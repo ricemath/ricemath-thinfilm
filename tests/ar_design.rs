@@ -8,8 +8,8 @@ use ricemath_thinfilm::quarterwave::{
 use ricemath_thinfilm::stack::stack_reflectance;
 use ricemath_thinfilm::{Complex, Error, Float, Layer, Polarization};
 
-const F64_ROWS: &str = "";
-const F32_ROWS: &str = "";
+const F64_ROWS: &str = include_str!("data/ar_design.tsv");
+const F32_ROWS: &str = include_str!("data/ar_design_f32.tsv");
 
 /// Call the function of a row; `variant` picks the element of the V-coat result.
 fn call<T: Float>(function: &str, variant: &str, a: &[T]) -> Result<T, Error> {

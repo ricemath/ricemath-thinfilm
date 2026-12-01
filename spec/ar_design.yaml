@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ar_design
+module: quarterwave
+status: implemented
+row: THINFILM-ANTIREFLECTION-DESIGN
+functions: [ideal_ar_index, quarter_wave_ar_reflectance, v_coat_thicknesses]
+signatures: |
+  pub fn ideal_ar_index<T: Float>(ambient: T, substrate: T) -> Result<T, Error>
+  pub fn quarter_wave_ar_reflectance<T: Float>(ambient: T, film: T, substrate: T) -> Result<T, Error>
+  pub fn v_coat_thicknesses<T: Float>(ambient: T, outer: T, inner: T, substrate: T, wavelength: T) -> Result<[T; 2], Error>
+summary: "the ideal single-layer antireflection index, the reflectance of a quarter-wave antireflection film, and the thicknesses of a two-layer V-coat"
+fixture: ../data/ar_design.tsv v_coat_thicknesses
+formula: "n = sqrt(n0 ns); R = ((n0 ns - n1^2)/(n0 ns + n1^2))^2; V-coat: tan^2 p1 = n1^2 (ns - n0)(n2^2 - n0 ns)/((n1^2 ns - n0 n2^2)(n0 ns - n1^2)), tan^2 p2 = n2^2 (ns - n0)(n0 ns - n1^2)/((n1^2 ns - n0 n2^2)(n2^2 - n0 ns)), d = p lambda/(2 pi n)"
+range_note: "all arguments finite and > 0 (else InvalidInput with the name); NoValue when no zero has both phases in (0, pi/2] or a result is not finite"
+citations:
+  - source: "H. A. Macleod, Thin-Film Optical Filters (antireflection coatings; the book was not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; route S solves the reflection of the Abeles matrix with findroot; the bound k eps scale of PLAN.md C8; the error rows"
+    test: tests/ar_design.rs
+  - route: X
+    what: "numpy float64 of the textbook forms"
+    test: tests/ar_design.rs
+  - route: P
+    what: "the V-coat stack reflectance is below 1e-12; the ideal index gives no reflection; the value equals the reflectance of the quarter-wave film"
+    test: tests/ar_design.rs
+types: [f32, f64]

@@ -26,8 +26,12 @@ fn readme_task_groups_have_indexed_guides() -> std::io::Result<()> {
         .nth(1)
         .and_then(|section| section.split("## Install").next())
         .unwrap_or("");
-    assert!(!tasks.is_empty());
-    for link in tasks.split("](docs/guide/").skip(1) {
+    assert_ne!(tasks, "");
+    for link in tasks
+        .lines()
+        .filter(|line| line.starts_with("- ["))
+        .flat_map(|line| line.split("](docs/guide/").skip(1))
+    {
         let page = link.split(')').next().unwrap_or("");
         assert!(root.join("docs/guide").join(page).is_file(), "{page}");
         assert!(index.contains(page), "guide missing from index: {page}");
@@ -96,7 +100,7 @@ fn guide_rust_blocks_have_executable_tests() -> std::io::Result<()> {
         for (number, block) in text.split("```rust\n").skip(1).enumerate() {
             let body = block.split("```").next().unwrap_or("");
             let name = format!("fn {page}_block_{}()", number + 1);
-            let test = tests
+            let example = tests
                 .split(&name)
                 .nth(1)
                 .and_then(|rest| rest.split("\n#[test]").next())
@@ -109,7 +113,7 @@ fn guide_rust_blocks_have_executable_tests() -> std::io::Result<()> {
                     .replace(",)", ")")
             };
             assert!(
-                compact(test).contains(&compact(body)),
+                compact(example).contains(&compact(body)),
                 "missing example: {name}"
             );
         }

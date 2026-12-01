@@ -2,3 +2,4 @@ Continue the existing colour extension and resolve the retained gate review find
 Read repository scope and provenance rules before changing source.
 Reproduce focused tests and the declared gate; repair only the necessary task files.
 Preserve generated data, protected shared files, and all acceptance criteria.
+Focused Rust tests pass (4/4); gate reproduced 10 Python lint errors in gen_color2.py. Fixing the unreachable return, extracting a helper, and wrapping header literals without changing fixture output.

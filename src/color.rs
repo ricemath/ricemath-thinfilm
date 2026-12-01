@@ -71,9 +71,8 @@ fn same_len<T: Float>(name: &'static str, values: &[T], n: usize) -> Result<(), 
 ///
 /// `X = 100 * sum(s_i * x_i) / sum(y_i)`, and the same form for `Y` and `Z`. The spectrum is
 /// dimensionless. Each weight is a colour-matching value times an illuminant times the wavelength
-/// step; that unit cancels. `Y` is 100 for a perfect reflector (every sample is 1). The crate
-/// holds no CIE table. `spectrum` must be non-empty and finite. Each weight slice must have that
-/// length and finite values.
+/// step; that unit cancels. `Y` is 100 for a perfect reflector. The crate holds no CIE table.
+/// `spectrum` must be non-empty and finite; each weight slice must match its length and be finite.
 ///
 /// # Errors
 ///
@@ -155,9 +154,9 @@ pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
 /// `L* = 116 f(Y/Yn) - 16`, `a* = 500 (f(X/Xn) - f(Y/Yn))` and `b* = 200 (f(Y/Yn) - f(Z/Zn))`,
 /// with `f(t) = cbrt(t)` when `t > (6/29)^3` and `f(t) = t / (3 (6/29)^2) + 4/29` otherwise.
 /// On that linear segment this uses `L* = (Y/Yn) * (24389/27)` and `(t1 - t2) * (841/108)`, which
-/// equal those formulas and do not cancel for a very dark colour. The coordinates are
-/// dimensionless: `L*` is 0 for black and 100 at the white point. `xyz` and `white` use the scale
-/// of [`tristimulus`]. `xyz` must be finite and at least 0. `white` must be finite and above 0.
+/// equal those formulas and do not cancel for a very dark colour. Coordinates are dimensionless
+/// (`L*` is 0 for black and 100 at the white point) on the scale of [`tristimulus`]. `xyz` must be
+/// finite and at least 0; `white` must be finite and above 0.
 ///
 /// # Errors
 ///
@@ -194,7 +193,6 @@ pub fn cielab<T: Float>(xyz: [T; 3], white: [T; 3]) -> Result<[T; 3], Error> {
             f(t1) - f(t2)
         }
     };
-    // `ty * KAPPA` equals `116 f(ty) - 16` on the linear segment, without that cancellation.
     let l_star = if ty <= d3 {
         ty * T::from_f64(24_389.0 / 27.0)
     } else {

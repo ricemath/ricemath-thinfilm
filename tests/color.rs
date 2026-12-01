@@ -25,13 +25,10 @@ fn counts<T: Float>() -> [(usize, usize); 3] {
 }
 
 #[test]
-fn replay_f64() {
-    assert_eq!(counts::<f64>(), [(27, 6), (17, 5), (35, 8)]);
-}
-
-#[test]
-fn replay_f32() {
-    assert_eq!(counts::<f32>(), [(27, 6), (17, 5), (35, 8)]);
+fn replay_counts() {
+    let want = [(27, 6), (17, 5), (35, 8)];
+    assert_eq!(counts::<f64>(), want);
+    assert_eq!(counts::<f32>(), want);
 }
 
 fn reflector_y<T: Float>(y_weights: &[f64]) {
@@ -143,59 +140,34 @@ fn white_point_and_chromaticity_bound() {
     assert_eq!(n, 20);
 }
 
-fn input_name(err: Error) -> &'static str {
-    match err {
+fn expect<T>(got: Result<T, Error>, want: &str) {
+    let name = match got.unwrap_err() {
         Error::InvalidInput { name, .. } => name,
         Error::NoValue { .. } => "NoValue",
         // `Error` is `non_exhaustive` outside this crate.
         _ => "other",
-    }
+    };
+    assert_eq!(name, want);
 }
 
 /// Route P: unequal slices name the first difference; an empty spectrum names `spectrum`.
 #[test]
 fn invalid_slices_name_the_first_difference() {
-    assert_eq!(
-        input_name(tristimulus::<f64>(&[], &[1.0], &[1.0], &[1.0]).unwrap_err()),
-        "spectrum"
-    );
-    assert_eq!(
-        input_name(tristimulus::<f32>(&[], &[], &[], &[]).unwrap_err()),
-        "spectrum"
-    );
-    assert_eq!(
-        input_name(tristimulus(&[1.0_f64, 0.2], &[1.0], &[1.0, 1.0], &[1.0, 1.0]).unwrap_err()),
-        "x_weights"
-    );
-    assert_eq!(
-        input_name(tristimulus(&[1.0_f64, 0.2], &[1.0, 2.0], &[9.0], &[1.0, 1.0]).unwrap_err()),
-        "y_weights"
-    );
-    assert_eq!(
-        input_name(tristimulus(&[1.0_f64], &[1.0], &[1.0], &[1.0, 2.0]).unwrap_err()),
-        "z_weights"
-    );
+    let empty: [f64; 0] = [];
+    let one = [1.0_f64];
+    let two = [1.0_f64, 0.2];
+    let pair = [1.0_f64, 1.0];
+    expect(tristimulus::<f64>(&empty, &one, &one, &one), "spectrum");
+    expect(tristimulus::<f32>(&[], &[], &[], &[]), "spectrum");
+    expect(tristimulus(&two, &one, &pair, &pair), "x_weights");
+    expect(tristimulus(&two, &pair, &one, &pair), "y_weights");
+    expect(tristimulus(&one, &one, &one, &pair), "z_weights");
     // `x_weights` is shorter, so it fails before the NaN in `y_weights`.
-    assert_eq!(
-        input_name(tristimulus(&[1.0_f64, 0.2], &[1.0], &[f64::NAN], &[]).unwrap_err()),
-        "x_weights"
-    );
-    assert_eq!(
-        input_name(tristimulus(&[1.0_f64], &[1.0], &[0.0], &[1.0]).unwrap_err()),
-        "NoValue"
-    );
-    assert_eq!(
-        input_name(chromaticity([0.0_f64, 0.0, 0.0]).unwrap_err()),
-        "NoValue"
-    );
-    assert_eq!(
-        input_name(cielab([-1.0_f64, 1.0, 1.0], [1.0, 1.0, 1.0]).unwrap_err()),
-        "xyz"
-    );
-    assert_eq!(
-        input_name(cielab([1.0_f64, 1.0, 1.0], [1.0, 0.0, 1.0]).unwrap_err()),
-        "white"
-    );
+    expect(tristimulus(&two, &one, &[f64::NAN], &empty), "x_weights");
+    expect(tristimulus(&one, &one, &[0.0], &one), "NoValue");
+    expect(chromaticity([0.0, 0.0, 0.0]), "NoValue");
+    expect(cielab([-1.0, 1.0, 1.0], [1.0, 1.0, 1.0]), "xyz");
+    expect(cielab([1.0, 1.0, 1.0], [1.0, 0.0, 1.0]), "white");
 }
 
 fn agrees(got: f32, expected: f64) {

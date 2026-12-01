@@ -56,6 +56,7 @@ Largest fixture error / bound k, in units of eps * scale ([validation report](..
 - Pass percent values as fractions: 4 % is 0.04.
 - The slab is bare. Mixed stacks of coherent films and an incoherent layer have no single function in this release.
 - A very thick absorbing slab gives a = 0 in the limit, so R is the front reflectance.
+- With `f32`, eps is 2^-23, so a very small k or 1 - T loses digits.
 
 ## Related
 

@@ -329,6 +329,16 @@ def scale_of(fn: str, v: str, a: list[float], o: mp.mpf) -> mp.mpf:
     return total
 
 
+def near_cut(a: list[float]) -> bool:
+    """Return True when CIEDE2000 is near its mean-hue jump (h1 + h2 = 2 pi or |h1 - h2| = pi)."""
+    (_, a1, b1), (_, a2, b2) = (a[:3], a[3:])
+    cm7 = ((mp.hypot(a1, b1) + mp.hypot(a2, b2)) / 2) ** 7
+    g = (1 - mp.sqrt(cm7 / (cm7 + mp.mpf(25) ** 7))) / 2
+    h1, h2 = _hue(b1, a1 * (1 + g)), _hue(b2, a2 * (1 + g))
+    gap = min(abs(h1 + h2 - 2 * mp.pi), abs(abs(h1 - h2) - mp.pi))
+    return mp.mpf(a[1] ** 2 + a[2] ** 2) > 0 and mp.mpf(a[4] ** 2 + a[5] ** 2) > 0 and gap < mp.mpf("0.02")
+
+
 def pow2_k(worst: float) -> int:
     """Return the smallest power of two that is at least 4 * worst and at least 16."""
     k = 16
@@ -353,12 +363,15 @@ def build(f32: bool) -> tuple[list[list[str]], dict[str, float]]:
         for args in input_rows(fn, f32):
             ar = [rnd(u) for u in args]
             am = [mp.mpf(u) for u in ar]
+            if fn == "delta_e2000" and near_cut(am):
+                continue
             for v in VARIANTS[fn]:
                 o, s = fo(v, am), fs(v, am)
                 sc = scale_of(fn, v, ar, o)
                 if abs(o - s) > mp.mpf(10) ** -35 * max(abs(o), sc) + mp.mpf(10) ** -55:
                     raise SystemExit(f"routes O and S differ: {fn} {v} {ar}: {o} {s}")
-                s_diff = max(s_diff, float(abs(o - s) / max(abs(o), sc, mp.mpf(10) ** -70)))
+                if max(abs(o), sc) > mp.mpf(10) ** -50:
+                    s_diff = max(s_diff, float(abs(o - s) / max(abs(o), sc)))
                 m = mirror(fn, v, d, ar)
                 if sc == 0 and m != 0:
                     continue

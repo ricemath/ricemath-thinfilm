@@ -149,6 +149,17 @@ fn bare_interface<T: Float>(
 }
 
 /// The seven cascade inputs of a bare slab, in the operation order of the module doc.
+struct SlabTerms<T> {
+    front_reflectance: T,
+    front_transmittance: T,
+    front_reflectance_back: T,
+    front_transmittance_back: T,
+    back_reflectance: T,
+    back_transmittance: T,
+    internal: T,
+}
+
+/// The cascade inputs of a slab whose inputs are already checked.
 fn slab_terms<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -156,7 +167,7 @@ fn slab_terms<T: Float>(
     exit: T,
     wavelength: T,
     angle: T,
-) -> Result<(T, T, T, T, T, T, T), Error> {
+) -> Result<SlabTerms<T>, Error> {
     let xi = ambient * angle.sin();
     let n0 = Complex::real(ambient);
     let ne = Complex::real(exit);
@@ -166,7 +177,7 @@ fn slab_terms<T: Float>(
         bare_interface(polarization, slab.index, n0, xi)?;
     let (back_reflectance, back_transmittance) = bare_interface(polarization, slab.index, ne, xi)?;
     let internal = internal_of(slab.index, slab.thickness, xi, wavelength)?;
-    Ok((
+    Ok(SlabTerms {
         front_reflectance,
         front_transmittance,
         front_reflectance_back,
@@ -174,7 +185,7 @@ fn slab_terms<T: Float>(
         back_reflectance,
         back_transmittance,
         internal,
-    ))
+    })
 }
 
 /// The internal transmittance of one crossing of a thick layer.
@@ -345,22 +356,14 @@ pub fn slab_reflectance<T: Float>(
     angle: T,
 ) -> Result<T, Error> {
     check_slab(ambient, slab, exit, wavelength, angle)?;
-    let (
-        front_reflectance,
-        front_transmittance,
-        front_reflectance_back,
-        front_transmittance_back,
-        back_reflectance,
-        _,
-        internal,
-    ) = slab_terms(polarization, ambient, slab, exit, wavelength, angle)?;
+    let terms = slab_terms(polarization, ambient, slab, exit, wavelength, angle)?;
     cascade_reflectance_of(
-        front_reflectance,
-        front_transmittance,
-        front_reflectance_back,
-        front_transmittance_back,
-        back_reflectance,
-        internal,
+        terms.front_reflectance,
+        terms.front_transmittance,
+        terms.front_reflectance_back,
+        terms.front_transmittance_back,
+        terms.back_reflectance,
+        terms.internal,
     )
 }
 
@@ -398,20 +401,12 @@ pub fn slab_transmittance<T: Float>(
     angle: T,
 ) -> Result<T, Error> {
     check_slab(ambient, slab, exit, wavelength, angle)?;
-    let (
-        _,
-        front_transmittance,
-        front_reflectance_back,
-        _,
-        back_reflectance,
-        back_transmittance,
-        internal,
-    ) = slab_terms(polarization, ambient, slab, exit, wavelength, angle)?;
+    let terms = slab_terms(polarization, ambient, slab, exit, wavelength, angle)?;
     cascade_transmittance_of(
-        front_transmittance,
-        front_reflectance_back,
-        back_reflectance,
-        back_transmittance,
-        internal,
+        terms.front_transmittance,
+        terms.front_reflectance_back,
+        terms.back_reflectance,
+        terms.back_transmittance,
+        terms.internal,
     )
 }

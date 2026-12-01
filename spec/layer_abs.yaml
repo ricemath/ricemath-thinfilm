@@ -1,0 +1,30 @@
+name: layer_abs
+module: stack
+status: implemented
+row: THINFILM-LAYER-ABSORPTANCE
+functions: [stack_layer_absorptance, stack_layer_absorptances]
+signatures: |
+  pub fn stack_layer_absorptance<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelength: T, angle: T, layer: usize) -> Result<T, Error>
+  pub fn stack_layer_absorptances<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelength: T, angle: T, out: &mut [T]) -> Result<(), Error>
+summary: "the absorptance of each layer of a coherent stack, for one layer or all layers into a caller slice"
+fixture: ../data/layer_abs.tsv stack_layer_absorptance
+formula: "A_j = F_top - F_bottom; F is the net normal Poynting flux over the incident flux: s Re q (|f|^2 - |b|^2) + 2 Im q Im(b conj f); p Re w (|f|^2 - |b|^2) - 2 Im w Im(b conj f), w = N conj(q)/conj(N)"
+range_note: "the arguments of stack_absorptance with the same rules; then InvalidInput layer when layer >= layers.len(), InvalidInput out when out.len() != layers.len(); NoValue when the result is not finite"
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics (stratified media; not read for this row)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, Abeles matrices, checked by quadrature of the absorbed power density; the bounds of the data header; the error rows"
+    test: tests/layer_abs.rs
+  - route: X
+    what: "numpy float64 transfer matrix; check as in the data header"
+    test: tests/layer_abs.rs
+  - route: P
+    what: "with a lossless substrate the layer sum is stack_absorptance; lossless layers give 0; the slice form equals the one-layer form bit for bit"
+    test: tests/layer_abs.rs
+types: [f32, f64]

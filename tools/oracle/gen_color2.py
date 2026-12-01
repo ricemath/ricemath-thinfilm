@@ -13,7 +13,6 @@ import argparse
 import math
 import pathlib
 import platform
-import random
 
 import mpmath as mp
 import numpy as np
@@ -292,7 +291,7 @@ def _x_2000(a: list[float]) -> float:
 
 def lab_pairs() -> list[list[float]]:
     """Return about 40 pairs of Lab colours (6 numbers each), with the hard cases first."""
-    rnd = random.Random(20261201)
+    rnd = np.random.default_rng(20261201)
     out: list[list[float]] = []
 
     def lab(h_deg: float, chroma: float, lum: float) -> list[float]:
@@ -443,6 +442,16 @@ def pow2_k(worst: float) -> int:
     return k
 
 
+def error_data(fn: str, *, f32: bool) -> list[list[str]]:
+    """Serialize error rows with arguments rounded to the fixture type."""
+    d = np.float32 if f32 else np.float64
+    return [
+        [fn, VARIANTS[fn][0], ";".join(repr(float(d(u)) + 0.0) for u in args),
+         err, "-", "-", "-", "-", "-"]
+        for args, err in error_rows(fn, f32=f32)
+    ]
+
+
 def keep_x(x: float, o: mp.mpf, scale: mp.mpf) -> bool:
     """Return whether route X is finite and within the coarse oracle check."""
     return math.isfinite(x) and abs(x - float(o)) <= 1e-6 * max(float(scale), 1.0)
@@ -495,21 +504,7 @@ def build(*, f32: bool) -> tuple[list[list[str]], dict[str, float]]:
         for r in vals:
             r[7] = str(pow2_k(worst.get(fn, 0.0)))
         rows += vals
-        for args, err in error_rows(fn, f32=f32):
-            ar = [rnd(u) for u in args]
-            rows.append(
-                [
-                    fn,
-                    VARIANTS[fn][0],
-                    ";".join(repr(u) for u in ar),
-                    err,
-                    "-",
-                    "-",
-                    "-",
-                    "-",
-                    "-",
-                ]
-            )
+        rows.extend(error_data(fn, f32=f32))
     worst["s_diff"] = s_diff
     return rows, worst
 

@@ -153,6 +153,20 @@ fn cielab_white_point_black_and_dark_linear_segment() {
     assert!(dark[0] > 1e-30 && dark[0] < 1e-28, "L={}", dark[0]);
 }
 
+/// `x >= 0`, `y >= 0`, and `x + y <= 1` aside from rounding of the two quotients.
+///
+/// Real arithmetic gives `x + y = 1 - Z / (X + Y + Z)`. `f32` of `[2, 3, 0]` sums to
+/// about `1 + 3e-8`, under 4 eps of that type.
+fn chromaticity_xy_at_most_one<T: Float>(xyz: [T; 3]) {
+    let [x, y] = chromaticity(xyz).unwrap();
+    let (xf, yf) = (x.to_f64(), y.to_f64());
+    assert!(xf >= 0.0 && yf >= 0.0, "{xf} {yf}");
+    assert!(
+        common::within(xf + yf - 1.0, 4.0 * common::eps::<T>()),
+        "{xf} + {yf}"
+    );
+}
+
 /// Route P: `x + y <= 1` for 20 non-negative XYZ triples.
 #[test]
 fn chromaticity_of_non_negative_xyz_has_x_plus_y_at_most_one() {
@@ -180,14 +194,8 @@ fn chromaticity_of_non_negative_xyz_has_x_plus_y_at_most_one() {
     ];
     assert_eq!(samples.len(), 20);
     for xyz in samples {
-        let [x, y] = chromaticity(xyz).unwrap();
-        assert!(x >= 0.0 && y >= 0.0 && x + y <= 1.0, "{xyz:?} -> {x}, {y}");
-        let [x32, y32] = chromaticity::<f32>(xyz.map(Float::from_f64)).unwrap();
-        let (cx, cy) = (f64::from(x32), f64::from(y32));
-        assert!(
-            cx >= 0.0 && cy >= 0.0 && cx + cy <= 1.0,
-            "{xyz:?} f32 -> {cx}, {cy}"
-        );
+        chromaticity_xy_at_most_one(xyz);
+        chromaticity_xy_at_most_one::<f32>(xyz.map(Float::from_f64));
     }
 }
 

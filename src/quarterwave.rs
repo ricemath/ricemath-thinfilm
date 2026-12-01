@@ -37,28 +37,36 @@ use crate::float::Float;
 /// The quarter-wave thickness of a layer of refractive index `index` at wavelength `wavelength`
 /// and tangential index `tangential_index`.
 ///
-/// The thickness and the wavelength are in one length unit of the caller. The indices have no
-/// unit. With `xi` the tangential index,
-/// `d = wavelength / (4 sqrt(index^2 - xi^2))`. At normal incidence (`xi = 0`) this is
-/// `wavelength / (4 index)`.
+/// # Usage
 ///
-/// `index` and `wavelength` must be finite and greater than 0. `tangential_index` must be finite
-/// and at least 0. There is no propagating wave when `tangential_index >= index`.
+/// Use this to size a lossless layer with quarter-wave optical thickness;
+/// use [`bragg_reflectance`] for a complete mirror at its design wavelength.
+/// `index` and `wavelength` must be finite and `> 0`; the index is dimensionless.
+/// The returned thickness uses the same length unit as `wavelength`.
+/// `tangential_index = n0 sin(theta0)` is dimensionless, finite and `>= 0`;
+/// use 0 at normal incidence. Do not pass an angle in its place.
+/// Require `tangential_index < index`: an evanescent wave has no quarter-wave thickness.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"index"` or `"wavelength"` when the value is not finite and greater
-/// than 0; `"tangential_index"` when it is not finite and at least 0. [`Error::NoValue`] when
+/// [`Error::InvalidInput`] for `index` or `wavelength` unless finite and `> 0`,
+/// or for `tangential_index` unless finite and `>= 0`. [`Error::NoValue`] when
 /// `tangential_index >= index` or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_thinfilm::quarterwave::quarter_wave_thickness;
-/// // n = 1 at normal incidence: the thickness is exactly 550 / 4 = 137.5.
-/// let d = quarter_wave_thickness(1.0_f64, 550.0, 0.0).unwrap();
-/// assert!((d - 137.5).abs() == 0.0);
+/// use ricemath_thinfilm::quarter_wave_thickness;
+/// // Glass at normal incidence, with wavelength and thickness in nm.
+/// let d = quarter_wave_thickness(1.5_f64, 600.0, 0.0).unwrap();
+/// assert_eq!(d.to_bits(), 100.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`bragg_reflectance`] gives mirror reflectance at the design wavelength;
+/// [`bragg_bandwidth`] gives its relative band width;
+/// [`crate::film_reflectance`] evaluates a film at a chosen wavelength and angle.
 pub fn quarter_wave_thickness<T: Float>(
     index: T,
     wavelength: T,
@@ -77,28 +85,34 @@ pub fn quarter_wave_thickness<T: Float>(
 /// The reflectance of a quarter-wave mirror `(high low)^pairs` at its design wavelength, between
 /// the ambient index `ambient` and the substrate index `substrate`.
 ///
-/// The high-index layer is next to the ambient. The reflectance has no unit and lies in `0..=1`.
-/// The indices have no unit. `pairs` is the number of high/low pairs. At normal incidence,
-/// `Y = (high / low)^(2 pairs) substrate` and `R = ((ambient - Y) / (ambient + Y))^2`.
-/// The value is `tanh(g)^2` with
-/// `g = pairs ln(high / low) + (1/2) ln(substrate / ambient)`, which stays finite when the
-/// textbook power overflows.
+/// # Usage
 ///
-/// `high`, `low`, `ambient` and `substrate` must be finite and greater than 0.
+/// Use this for a lossless quarter-wave mirror at normal incidence and its design
+/// wavelength; use [`crate::stack_reflectance`] for other wavelengths or angles.
+/// `high`, `low`, `ambient` and `substrate` are dimensionless, finite and `> 0`.
+/// `pairs` is a `u32` count of high/low pairs, with the high-index layer next to
+/// the ambient. Zero pairs gives the bare substrate; equal layer indices do too.
+/// The dimensionless result is in `0..=1`. The `tanh` form avoids overflow of
+/// the textbook power for large pair counts.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"high"`, `"low"`, `"ambient"` or `"substrate"` when that argument is
-/// not finite and greater than 0. [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for `high`, `low`, `ambient` or `substrate` unless finite
+/// and `> 0`. [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_thinfilm::quarterwave::bragg_reflectance;
-/// // Equal layer indices and equal ambient and substrate: the reflectance is exactly 0.
-/// let r = bragg_reflectance(2.0_f64, 2.0, 5, 1.5, 1.5).unwrap();
-/// assert!(r.abs() == 0.0);
+/// use ricemath_thinfilm::bragg_reflectance;
+/// let r = bragg_reflectance(2.0_f64, 1.5, 5, 1.0, 1.5).unwrap();
+/// let bare = bragg_reflectance(2.0_f64, 1.5, 0, 1.0, 1.5).unwrap();
+/// assert!(r > bare && r <= 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`quarter_wave_thickness`] sizes each layer; [`bragg_bandwidth`] gives the relative
+/// band width; [`crate::stack_reflectance`] evaluates an explicit layer slice.
 pub fn bragg_reflectance<T: Float>(
     high: T,
     low: T,
@@ -118,27 +132,34 @@ pub fn bragg_reflectance<T: Float>(
 
 /// The full width of the high-reflectance band of a quarter-wave mirror, in `g = lambda0 / lambda`.
 ///
-/// The width has no unit. For the layer indices `high` and `low` it is
-/// `(4 / pi) asin(|high - low| / (high + low))`. The same quantity, evaluated as
-/// `(4 / pi) atan2(|high - low|, 2 sqrt(high) sqrt(low))`, keeps its accuracy when the two
-/// indices are almost equal and when their ratio is very large. The width does not depend on
-/// which index is named first, and it is 0 when the two indices are equal.
+/// # Usage
 ///
-/// `high` and `low` must be finite and greater than 0.
+/// Use this for the relative band width of a lossless quarter-wave mirror at normal
+/// incidence; use [`bragg_reflectance`] for reflectance at its design wavelength.
+/// `high` and `low` are dimensionless layer indices, both finite and `> 0`.
+/// The result is dimensionless in `g = lambda0 / lambda`, not a width in nm.
+/// Swapping the indices leaves the width unchanged; equal indices give 0.
+/// The `atan2` form handles nearly equal indices and large index ratios.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"high"` or `"low"` when that argument is not finite and greater than
-/// 0. [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for `high` or `low` unless finite and `> 0`.
+/// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_thinfilm::quarterwave::bragg_bandwidth;
-/// // Equal indices: the high-reflectance band has width exactly 0.
-/// let w = bragg_bandwidth(2.0_f64, 2.0).unwrap();
-/// assert!(w.abs() == 0.0);
+/// use ricemath_thinfilm::bragg_bandwidth;
+/// let width = bragg_bandwidth(2.0_f64, 1.5).unwrap();
+/// let reversed = bragg_bandwidth(1.5_f64, 2.0).unwrap();
+/// assert!(width > 0.0);
+/// assert_eq!(width.to_bits(), reversed.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`bragg_reflectance`] gives reflectance at the design wavelength;
+/// [`quarter_wave_thickness`] sizes a layer for that wavelength.
 pub fn bragg_bandwidth<T: Float>(high: T, low: T) -> Result<T, Error> {
     check_positive("high", high)?;
     check_positive("low", low)?;

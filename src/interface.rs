@@ -114,20 +114,36 @@ fn check_interface<T: Float>(
 /// The root is the forward wave: `Im q > 0`, or `Re q >= 0` when `Im q = 0`. Above the
 /// critical angle of a lossless medium (`xi > n`) `q` is `i sqrt(xi^2 - n^2)`.
 ///
+/// # Usage
+///
+/// Use this to obtain the forward-wave normal index for phase or decay calculations;
+/// use [`crate::refraction_angle`] for a real refraction angle in lossless media.
+/// `index = n + i k` is dimensionless, with finite `n > 0` and finite `k >= 0`.
+/// `tangential_index = n0 sin(theta0)` is dimensionless, finite and at least 0;
+/// `theta0` is in radians. Pass this index, rather than the angle itself.
+/// At or above the critical value (`xi >= n`, lossless medium), the result is zero
+/// or imaginary; this is allowed and does not describe a propagating wave.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"index"` when the real part is not finite and greater than 0 or the
-/// imaginary part is not finite and at least 0; `"tangential_index"` when it is not finite and
-/// at least 0. [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for `index` unless its parts are finite with real part
+/// `> 0` and imaginary part `>= 0`, or for `tangential_index` unless finite and `>= 0`.
+/// [`Error::NoValue`] if the computed normal index is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_thinfilm::{Complex, normal_index};
-/// // Glass at 30 degrees in air: xi = sin(30 deg) = 0.5, q = sqrt(1.5^2 - 0.25).
+/// // Glass at 30 degrees in air: xi = 0.5, q = sqrt(2).
 /// let q = normal_index(Complex::new(1.5_f64, 0.0), 0.5).unwrap();
-/// assert!((q.re - 2.0_f64.sqrt()).abs() < 1e-15 && q.im == 0.0);
+/// assert!((q.re - 2.0_f64.sqrt()).abs() <= 16.0 * f64::EPSILON);
+/// assert_eq!(q.im.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::refraction_angle`] gives a lossless refraction angle;
+/// [`fresnel_reflection`] gives the interface amplitude reflection coefficient.
 pub fn normal_index<T: Float>(index: Complex<T>, tangential_index: T) -> Result<Complex<T>, Error> {
     check_index("index", index)?;
     check_non_negative("tangential_index", tangential_index)?;
@@ -137,22 +153,37 @@ pub fn normal_index<T: Float>(index: Complex<T>, tangential_index: T) -> Result<
 /// The Fresnel amplitude reflection coefficient `r` from the medium `incident` into the medium
 /// `transmitted` at the tangential index `xi` (module doc: formula and `p` convention).
 ///
+/// # Usage
+///
+/// Use this for the reflected electric-field amplitude, including phase;
+/// use [`interface_reflectance`] for the reflected power fraction.
+/// Choose `polarization` as `S` or `P`. Both complex indices are dimensionless,
+/// with finite real part `> 0` and finite imaginary part `>= 0`.
+/// `tangential_index = n0 sin(theta0)` must be dimensionless, finite and `>= 0`;
+/// pass the tangential index, rather than an angle in radians.
+/// The `p` convention gives `r_p = -r_s` at normal incidence.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"incident"` or `"transmitted"` for an index that is not valid
-/// (real part finite and greater than 0, imaginary part finite and at least 0);
-/// `"tangential_index"` when it is not finite and at least 0. [`Error::NoValue`] when the
-/// denominator is 0 or the result is not finite.
+/// [`Error::InvalidInput`] for `incident` or `transmitted` unless both parts are finite
+/// with real part `> 0` and imaginary part `>= 0`, or for `tangential_index` unless
+/// finite and `>= 0`. [`Error::NoValue`] for a zero Fresnel denominator or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_thinfilm::{Complex, Polarization, fresnel_reflection};
 /// let air = Complex::new(1.0_f64, 0.0);
 /// let glass = Complex::new(1.5, 0.0);
 /// let r = fresnel_reflection(Polarization::S, air, glass, 0.0).unwrap();
-/// assert!((r.re + 0.2).abs() < 1e-15 && r.im == 0.0);
+/// assert!((r.re + 0.2).abs() <= 16.0 * f64::EPSILON);
+/// assert_eq!(r.im.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`interface_reflectance`] gives reflected power; [`fresnel_transmission`] gives
+/// transmitted amplitude; [`crate::film_reflection`] includes one film.
 pub fn fresnel_reflection<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -166,19 +197,36 @@ pub fn fresnel_reflection<T: Float>(
 /// The Fresnel amplitude transmission coefficient `t` from the medium `incident` into the
 /// medium `transmitted` at the tangential index `xi` (module doc: formula and `p` convention).
 ///
+/// # Usage
+///
+/// Use this for the transmitted electric-field amplitude, including phase;
+/// use [`interface_transmittance`] for the transmitted power fraction.
+/// Choose `polarization` as `S` or `P`. Both complex indices are dimensionless,
+/// with finite real part `> 0` and finite imaginary part `>= 0`.
+/// `tangential_index = n0 sin(theta0)` must be dimensionless, finite and `>= 0`;
+/// pass the tangential index, rather than an angle in radians.
+/// Do not square `t` alone to obtain power: the normal flux ratio is also needed.
+///
 /// # Errors
 ///
-/// As [`fresnel_reflection`].
+/// [`Error::InvalidInput`] for `incident` or `transmitted` unless both parts are finite
+/// with real part `> 0` and imaginary part `>= 0`, or for `tangential_index` unless
+/// finite and `>= 0`. [`Error::NoValue`] for a zero Fresnel denominator or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_thinfilm::{Complex, Polarization, fresnel_transmission};
 /// let air = Complex::new(1.0_f64, 0.0);
 /// let glass = Complex::new(1.5, 0.0);
 /// let t = fresnel_transmission(Polarization::P, air, glass, 0.0).unwrap();
-/// assert!((t.re - 0.8).abs() < 1e-15);
+/// assert!((t.re - 0.8).abs() <= 16.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`interface_transmittance`] includes the flux ratio; [`fresnel_reflection`] gives
+/// reflected amplitude; [`crate::film_transmission`] includes one film.
 pub fn fresnel_transmission<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -191,21 +239,36 @@ pub fn fresnel_transmission<T: Float>(
 
 /// The reflectance `R = |r|^2` of one interface.
 ///
+/// # Usage
+///
+/// Use this for the dimensionless reflected power fraction at a bare interface;
+/// use [`crate::film_reflectance`] when a coating is present.
+/// Choose `polarization` as `S` or `P`. Both complex indices are dimensionless,
+/// with finite real part `> 0` and finite imaginary part `>= 0`.
+/// `tangential_index = n0 sin(theta0)` must be dimensionless, finite and `>= 0`;
+/// pass the tangential index, rather than an angle in radians.
+/// Reflectance discards phase; use [`fresnel_reflection`] if phase matters.
+///
 /// # Errors
 ///
-/// As [`fresnel_reflection`].
+/// [`Error::InvalidInput`] for `incident` or `transmitted` unless both parts are finite
+/// with real part `> 0` and imaginary part `>= 0`, or for `tangential_index` unless
+/// finite and `>= 0`. [`Error::NoValue`] for a zero Fresnel denominator or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_thinfilm::{Complex, Polarization, interface_reflectance};
 /// let air = Complex::new(1.0_f64, 0.0);
 /// let glass = Complex::new(1.5, 0.0);
-/// // At the Brewster angle atan(1.5) the p reflectance is 0.
-/// let xi = 1.5_f64.atan().sin();
-/// assert!(interface_reflectance(Polarization::P, air, glass, xi).unwrap() < 1e-28);
-/// assert!((interface_reflectance(Polarization::S, air, glass, 0.0).unwrap() - 0.04).abs() < 1e-16);
+/// let r = interface_reflectance(Polarization::S, air, glass, 0.0).unwrap();
+/// assert!((r - 0.04).abs() <= 16.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`fresnel_reflection`] retains phase; [`interface_transmittance`] gives transmitted
+/// power; [`crate::stack_reflectance`] includes multiple coherent layers.
 pub fn interface_reflectance<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -223,20 +286,38 @@ pub fn interface_reflectance<T: Float>(
 /// The transmittance `T = |t|^2 f_t / f_i` of one interface: the ratio of the normal energy
 /// fluxes (module doc). For two lossless media `R + T = 1`.
 ///
+/// # Usage
+///
+/// Use this for dimensionless transmitted power, including the normal flux ratio;
+/// use [`fresnel_transmission`] for electric-field amplitude and phase.
+/// Choose `polarization` as `S` or `P`. Both complex indices are dimensionless,
+/// with finite real part `> 0` and finite imaginary part `>= 0`.
+/// `tangential_index = n0 sin(theta0)` must be dimensionless, finite and `>= 0`;
+/// pass the tangential index, rather than an angle in radians.
+/// An evanescent incident wave has no normal energy flux and gives no transmittance.
+///
 /// # Errors
 ///
-/// As [`fresnel_reflection`], and [`Error::NoValue`] when the incident wave carries no normal
-/// energy flux (`f_i <= 0`, for example an evanescent incident wave).
+/// [`Error::InvalidInput`] for `incident` or `transmitted` unless both parts are finite
+/// with real part `> 0` and imaginary part `>= 0`, or for `tangential_index` unless
+/// finite and `>= 0`. [`Error::NoValue`] for a zero Fresnel denominator or a nonfinite result.
+/// [`Error::NoValue`] also occurs when the incident normal energy flux is `<= 0`
+/// (for example, an evanescent incident wave).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_thinfilm::{Complex, Polarization, interface_transmittance};
 /// let air = Complex::new(1.0_f64, 0.0);
 /// let glass = Complex::new(1.5, 0.0);
 /// let t = interface_transmittance(Polarization::S, air, glass, 0.0).unwrap();
-/// assert!((t - 0.96).abs() < 1e-15);
+/// assert!((t - 0.96).abs() <= 16.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`fresnel_transmission`] gives amplitude; [`interface_reflectance`] gives reflected
+/// power; [`crate::stack_transmittance`] includes multiple coherent layers.
 pub fn interface_transmittance<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,

@@ -7,3 +7,4 @@ Why: the stub holds signatures and the method; fixtures already exist and the ga
 Next: read error helpers, an existing replay test, and the fixture rows so the closures and route P tests match the counts.
 - 2026-12-01T08:27:33Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-92ea5eb0b8fd4d63adab98ca5022f57f.md.
 - 2026-12-01T08:28:33Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-92ea5eb0b8fd4d63adab98ca5022f57f.md.
+- 2026-12-01T08:29:33Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-92ea5eb0b8fd4d63adab98ca5022f57f.md.

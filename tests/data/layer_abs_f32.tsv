@@ -1,8 +1,6 @@
 # generator: tools/oracle/gen_layer_abs.py; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
-# file: float32 values; 134 rows; route O: Abeles matrices, mpmath 60 digits; route S: quad of Im(eps) |E|^2; |o - s| <= 1e-30 scale + 1e-80
-# variant: polarization.layer; args as values.tsv (the layer number is in the variant)
-# route O check: |y - o| <= k * eps * scale; scale: |o| + the sum of the flux terms at top and bottom + sum of |a do/da| (PLAN.md C8)
-# x: numpy float64 transfer matrix; check |y - x| <= k * eps * scale + |x - o|
+# float32; route O: Abeles matrices, mpmath 60 digits; route S: quad of Im(eps) |E|^2; |o - s| <= 1e-30 scale + 1e-80; variant: polarization.layer
+# |y - o| <= k eps scale; scale: |o| + flux terms at top and bottom + sum |a do/da|; x: numpy float64 matrices, |y - x| <= k eps scale + |x - o|
 # largest mirror error 2.1; rows below the normal range, not written: 2
 function	variant	args	error	o	o_dec	scale	k	x
 stack_layer_absorptance	s.0	1.0;2.4000000953674316;0.0;57.29999923706055;1.3799999952316284;0.0;99.5999984741211;1.5;0.0;550.0;0.0	-	0.0	0.0	1.432150125515819	16	0.0

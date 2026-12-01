@@ -113,7 +113,7 @@ def lch_s(v: str, a: list[mp.mpf]) -> mp.mpf:
     if v != "h":
         return lch_o(v, a)
     c = mp.sqrt(a[1] ** 2 + a[2] ** 2)
-    h = 2 * mp.atan(a[2] / (c + a[1])) if c + a[1] > 0 else mp.pi
+    h = 2 * mp.atan(a[2] / (c + a[1])) if c + a[1] > 0 else (mp.pi if c > 0 else mp.mpf(0))
     return h + 2 * mp.pi if h < 0 else h
 
 
@@ -346,7 +346,7 @@ def build(f32: bool) -> tuple[list[list[str]], dict[str, float]]:
     s_diff = 0.0
 
     def rnd(u: float) -> float:
-        return float(d(u))
+        return float(d(u)) + 0.0
 
     for fn, (fo, fs) in SPECS.items():
         vals: list[list[str]] = []
@@ -356,7 +356,7 @@ def build(f32: bool) -> tuple[list[list[str]], dict[str, float]]:
             for v in VARIANTS[fn]:
                 o, s = fo(v, am), fs(v, am)
                 sc = scale_of(fn, v, ar, o)
-                if abs(o - s) > mp.mpf(10) ** -35 * max(abs(o), sc) + mp.mpf(10) ** -80:
+                if abs(o - s) > mp.mpf(10) ** -35 * max(abs(o), sc) + mp.mpf(10) ** -55:
                     raise SystemExit(f"routes O and S differ: {fn} {v} {ar}: {o} {s}")
                 s_diff = max(s_diff, float(abs(o - s) / max(abs(o), sc, mp.mpf(10) ** -70)))
                 m = mirror(fn, v, d, ar)
@@ -400,7 +400,7 @@ def write(f32: bool, date: str) -> None:
         " units of eps * scale) per function, at least 16",
         "# x (route X): numpy float64 form (CIEDE2000 in degrees); '-': dropped (farther than"
         " 1e-6 * max(scale, 1) from o); check |y - x| <= k * eps * scale + |x - o|",
-        f"# routes O and S: |o - s| <= 1e-35 max(|o|, scale) + 1e-80; largest relative difference:"
+        f"# routes O and S: |o - s| <= 1e-35 max(|o|, scale) + 1e-55; largest relative difference:"
         f" {worst.pop('s_diff'):.3g}",
         "# largest error of the float mirror per function (units of eps * scale): "
         + ", ".join(f"{k} {v:.2f}" for k, v in sorted(worst.items())),

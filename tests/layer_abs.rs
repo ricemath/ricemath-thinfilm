@@ -21,7 +21,11 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
         let f: Vec<&str> = line.split('\t').collect();
         let (pol, layer) = f[1].split_once('.').unwrap();
         let layer: usize = layer.parse().unwrap();
-        let p = if pol == "s" { Polarization::S } else { Polarization::P };
+        let p = if pol == "s" {
+            Polarization::S
+        } else {
+            Polarization::P
+        };
         let a: Vec<T> = f[2].split(';').map(|v| T::from_f64(num(v))).collect();
         let n = a.len();
         let layers: Vec<Layer<T>> = a[1..n - 4]
@@ -48,22 +52,37 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
         values += 1;
         let y = got.unwrap().to_f64();
         let (o, bound) = (num(f[4]), num(f[7]) * eps * num(f[6]));
-        assert!((y - o).abs() <= bound, "route O: {line}: got {y:e}, bound {bound:e}");
+        assert!(
+            (y - o).abs() <= bound,
+            "route O: {line}: got {y:e}, bound {bound:e}"
+        );
         if f[8] != "-" {
             let x = num(f[8]);
-            assert!((y - x).abs() <= bound + (x - o).abs(), "route X: {line}: got {y:e}");
+            assert!(
+                (y - x).abs() <= bound + (x - o).abs(),
+                "route X: {line}: got {y:e}"
+            );
         }
-        assert_eq!(y.to_bits(), one(layer).unwrap().to_f64().to_bits(), "{line}");
+        assert_eq!(
+            y.to_bits(),
+            one(layer).unwrap().to_f64().to_bits(),
+            "{line}"
+        );
         // Lossless substrate: the layer sum is the absorptance of the stack.
         if f[0] == "stack_layer_absorptance" && sub.im <= T::ZERO {
             let total = stack_absorptance(p, a[0], &layers, sub, a[n - 2], a[n - 1]).unwrap();
-            let entry = sums
-                .entry((pol.to_string(), f[2].to_string()))
-                .or_insert((0, 0.0, 16.0 * eps * (2.0 + total.to_f64().abs())));
+            let entry = sums.entry((pol.to_string(), f[2].to_string())).or_insert((
+                0,
+                0.0,
+                16.0 * eps * (2.0 + total.to_f64().abs()),
+            ));
             *entry = (entry.0 + 1, entry.1 + y, entry.2 + bound);
             if entry.0 == layers.len() {
                 let (sum, limit) = (entry.1, entry.2);
-                assert!((sum - total.to_f64()).abs() <= limit, "sum {line}: {sum:e} {total}");
+                assert!(
+                    (sum - total.to_f64()).abs() <= limit,
+                    "sum {line}: {sum:e} {total}"
+                );
             }
         }
     }
@@ -94,7 +113,10 @@ fn lossless_layers_give_zero() {
         for angle in [0.0, 0.5, 1.2] {
             let mut out = [1.0; 3];
             stack_layer_absorptances(p, 1.5, &layers, sub, 550.0, angle, &mut out).unwrap();
-            assert!(out.iter().all(|a| a.abs() <= 1e-13), "{p:?} {angle} {out:?}");
+            assert!(
+                out.iter().all(|a| a.abs() <= 1e-13),
+                "{p:?} {angle} {out:?}"
+            );
         }
     }
 }
@@ -111,6 +133,12 @@ fn out_length_and_layer_number() {
         assert!(matches!(got, Err(Error::InvalidInput { name: "out", .. })));
     }
     let got = stack_layer_absorptance(p, 1.0, &layers, sub, 500.0, 0.0, 1);
-    assert!(matches!(got, Err(Error::InvalidInput { name: "layer", .. })));
-    assert_eq!(stack_layer_absorptances::<f64>(p, 1.0, &[], sub, 500.0, 0.0, &mut []), Ok(()));
+    assert!(matches!(
+        got,
+        Err(Error::InvalidInput { name: "layer", .. })
+    ));
+    assert_eq!(
+        stack_layer_absorptances::<f64>(p, 1.0, &[], sub, 500.0, 0.0, &mut []),
+        Ok(())
+    );
 }

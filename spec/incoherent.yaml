@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: incoherent
 module: incoherent
-status: planned
+status: implemented
 row: INCOHERENT-THICK-SLAB
 functions: [internal_transmittance, cascade_reflectance, cascade_transmittance, slab_reflectance, slab_transmittance]
 signatures: |

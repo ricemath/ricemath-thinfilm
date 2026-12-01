@@ -50,8 +50,8 @@
 
 use crate::complex::Complex;
 use crate::error::{
-    Error, check_finite, check_index, check_non_negative, check_positive, invalid, no_value,
-    value, value_complex,
+    Error, check_finite, check_index, check_non_negative, check_positive, invalid, no_value, value,
+    value_complex,
 };
 use crate::float::Float;
 use crate::interface::{coefficients, flux, power_transmittance, q_of};

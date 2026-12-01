@@ -159,9 +159,9 @@ fn chromaticity_of_non_negative_xyz_has_x_plus_y_at_most_one() {
     for xyz in samples {
         let [x, y] = chromaticity(xyz).unwrap();
         assert!(x >= 0.0 && y >= 0.0 && x + y <= 1.0, "{xyz:?} -> {x}, {y}");
-        let [x32, y32] = chromaticity(xyz.map(Float::from_f64)).unwrap();
-        let (x32, y32) = (f64::from(x32), f64::from(y32));
-        assert!(x32 >= 0.0 && y32 >= 0.0 && x32 + y32 <= 1.0, "{xyz:?} f32 -> {x32}, {y32}");
+        let [x32, y32] = chromaticity::<f32>(xyz.map(Float::from_f64)).unwrap();
+        let (cx, cy) = (f64::from(x32), f64::from(y32));
+        assert!(cx >= 0.0 && cy >= 0.0 && cx + cy <= 1.0, "{xyz:?} f32 -> {cx}, {cy}");
     }
 }
 
@@ -231,7 +231,7 @@ fn f32_agrees_with_f64() {
     let white = [95.047_f64, 100.0, 108.883];
     for xyz in [[20.0_f64, 30.0, 40.0], [0.5, 0.3, 0.1], white] {
         let lab64 = cielab(xyz, white).unwrap();
-        let lab32 = cielab(xyz.map(Float::from_f64), white.map(Float::from_f64)).unwrap();
+        let lab32 = cielab::<f32>(xyz.map(Float::from_f64), white.map(Float::from_f64)).unwrap();
         for i in 0..3 {
             f32_agrees(lab32[i], lab64[i]);
         }

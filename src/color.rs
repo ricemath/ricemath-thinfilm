@@ -47,10 +47,17 @@
 //! The linear-segment forms of `L*` and `diff` avoid the cancellation of `116 (t C1 + C2) - 16`
 //! for a very dark colour (the fixture has `XYZ = 1e-30`).
 
+use core::ops::Add;
+
 use crate::error::{
     Error, check_finite, check_non_negative, check_positive, invalid, no_value, value,
 };
 use crate::float::Float;
+
+// `Float` implements `Add` and not `AddAssign`.
+fn add<T: Float>(left: T, right: T) -> T {
+    left + right
+}
 
 fn finite<T: Float>(name: &'static str, values: &[T]) -> Result<(), Error> {
     for &v in values {
@@ -107,10 +114,10 @@ pub fn tristimulus<T: Float>(
         .iter()
         .zip(x_weights.iter().zip(y_weights.iter().zip(z_weights)))
     {
-        sx += sample * x;
-        sy += sample * y;
-        sz += sample * z;
-        w += y;
+        sx = add(sx, sample * x);
+        sy = add(sy, sample * y);
+        sz = add(sz, sample * z);
+        w = add(w, y);
     }
     if w.abs() <= T::ZERO {
         return Err(no_value("the sum of the y weights is 0"));

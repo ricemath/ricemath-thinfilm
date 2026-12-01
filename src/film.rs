@@ -52,3 +52,168 @@
 //! This form is stable for a thick absorbing film (`|e^(i beta)| <= 1`): the textbook
 //! characteristic matrix holds `e^(-i beta)`, which overflows for a gold film of 100 um at
 //! 550 nm (`f64`) and of 3 um (`f32`); the fixture has these rows.
+
+use crate::error::{
+    check_index, check_non_negative, check_positive, invalid, value, value_complex,
+};
+use crate::interface::{coefficients, power_transmittance, q_of};
+use crate::{Complex, Error, Float, Layer, Polarization};
+
+fn amplitudes<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    film: Layer<T>,
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<(Complex<T>, Complex<T>), Error> {
+    check_positive("ambient", ambient)?;
+    check_index("film", film.index)?;
+    check_non_negative("film", film.thickness)?;
+    check_index("substrate", substrate)?;
+    check_positive("wavelength", wavelength)?;
+    if !angle.is_finite() || angle < T::ZERO || angle >= T::PI * T::HALF {
+        return Err(invalid("angle", "must be finite and in [0, pi/2)"));
+    }
+    let xi = ambient * angle.sin();
+    let n0 = Complex::real(ambient);
+    let (r01, t01) = coefficients(polarization, n0, film.index, xi);
+    let (r12, t12) = coefficients(polarization, film.index, substrate, xi);
+    let beta = q_of(film.index, xi).scale((T::PI * T::TWO) * (film.thickness / wavelength));
+    let e1 = beta.cis();
+    let e2 = e1 * e1;
+    let x = r12 * e2;
+    let den = Complex::real(T::ONE) + r01 * x;
+    Ok(((r01 + x) / den, ((t01 * t12) * e1) / den))
+}
+
+/// The Airy reflection amplitude `r = (r01 + r12 exp(2 i beta)) / den`, where
+/// `den = 1 + r01 r12 exp(2 i beta)` and `beta = 2 pi d q1 / wavelength`.
+///
+/// Indices are dimensionless; thickness and vacuum wavelength share a length unit;
+/// angle is in radians. The ambient is lossless; film and substrate are passive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument: `ambient` and `wavelength`
+/// must be finite and positive; film and substrate indices have finite positive real
+/// and nonnegative imaginary parts; film thickness is finite and nonnegative;
+/// `angle` is finite in `[0, pi/2)`. [`Error::NoValue`] means a nonfinite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_thinfilm::{Complex, Layer, Polarization};
+/// let r = ricemath_thinfilm::film::film_reflection(Polarization::S, 1.0_f64,
+///     Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0).unwrap();
+/// assert!((r.re + 0.2).abs() < 1e-15 && r.im.abs() < 1e-15);
+/// ```
+pub fn film_reflection<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    film: Layer<T>,
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<Complex<T>, Error> {
+    let (r, _) = amplitudes(polarization, ambient, film, substrate, wavelength, angle)?;
+    value_complex(r)
+}
+
+/// The Airy transmission amplitude `t = t01 t12 exp(i beta) / den`, with `beta`
+/// and `den` as in [`film_reflection`]. Thickness and vacuum wavelength share a
+/// length unit; indices are dimensionless and the incidence angle is in radians.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for the input rules of [`film_reflection`]: positive finite
+/// ambient and wavelength, passive finite indices, nonnegative finite thickness,
+/// and finite angle in `[0, pi/2)`. Checks follow argument order.
+/// [`Error::NoValue`] when the amplitude is nonfinite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_thinfilm::{Complex, Layer, Polarization};
+/// let t = ricemath_thinfilm::film::film_transmission(Polarization::S, 1.0_f64,
+///     Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0).unwrap();
+/// assert!((t.re - 0.8).abs() < 1e-15 && t.im.abs() < 1e-15);
+/// ```
+pub fn film_transmission<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    film: Layer<T>,
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<Complex<T>, Error> {
+    let (_, t) = amplitudes(polarization, ambient, film, substrate, wavelength, angle)?;
+    value_complex(t)
+}
+
+/// The dimensionless film reflectance `R = |r|^2`, using [`film_reflection`].
+/// Thickness and vacuum wavelength share a length unit; the angle is in radians.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for the input rules of [`film_reflection`]: positive finite
+/// ambient and wavelength, passive finite indices, nonnegative finite thickness,
+/// and finite angle in `[0, pi/2)`. Checks follow argument order.
+/// [`Error::NoValue`] when the result is nonfinite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_thinfilm::{Complex, Layer, Polarization};
+/// let r = ricemath_thinfilm::film::film_reflectance(Polarization::S, 1.0_f64,
+///     Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0).unwrap();
+/// assert!((r - 0.04).abs() < 1e-15);
+/// ```
+pub fn film_reflectance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    film: Layer<T>,
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error> {
+    let (r, _) = amplitudes(polarization, ambient, film, substrate, wavelength, angle)?;
+    value(r.norm_sqr())
+}
+
+/// The dimensionless film transmittance `T = |t|^2 f_s / f_0`, using the flux
+/// factors of [`crate::interface`]. Thickness and vacuum wavelength share a length
+/// unit; indices are dimensionless and the incidence angle is in radians.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for the input rules of [`film_reflection`]: positive finite
+/// ambient and wavelength, passive finite indices, nonnegative finite thickness,
+/// and finite angle in `[0, pi/2)`. Checks follow argument order.
+/// [`Error::NoValue`] for nonpositive incident energy flux or a nonfinite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_thinfilm::{Complex, Layer, Polarization};
+/// let t = ricemath_thinfilm::film::film_transmittance(Polarization::S, 1.0_f64,
+///     Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0).unwrap();
+/// assert!((t - 0.96).abs() < 1e-15);
+/// ```
+pub fn film_transmittance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    film: Layer<T>,
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error> {
+    let (_, t) = amplitudes(polarization, ambient, film, substrate, wavelength, angle)?;
+    power_transmittance(
+        polarization,
+        t,
+        Complex::real(ambient),
+        substrate,
+        ambient * angle.sin(),
+    )
+}

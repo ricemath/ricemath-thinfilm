@@ -1,0 +1,19 @@
+description = "Thin-film optics in Rust: Fresnel coefficients, Airy films and coherent multilayer reflectance, transmittance and absorptance; incoherent slabs, ellipsometry, Brewster and critical angles, CIE color and quarter-wave Bragg mirrors. Supports f32, f64 and no_std without allocation."
+topics = ["thin-film", "optics", "fresnel", "airy-formula", "multilayer", "reflectance", "transmittance", "absorptance", "ellipsometry", "brewster-angle", "critical-angle", "refraction", "colorimetry", "cielab", "quarter-wave", "bragg-mirror", "rust", "no-std"]
+search_phrases = [
+    "thin film optics Rust",
+    "Fresnel reflection transmission coefficients",
+    "Airy formula thin film reflectance",
+    "coherent multilayer optical stack",
+    "absorbing film complex refractive index",
+    "incoherent thick slab transmittance",
+    "ellipsometry psi delta radians",
+    "pseudo dielectric function two phase model",
+    "Brewster angle critical angle Rust",
+    "Snell law refraction angle",
+    "CIE tristimulus spectrum weights",
+    "CIELAB chromaticity Rust",
+    "quarter wave coating thickness",
+    "Bragg mirror reflectance bandwidth",
+    "no_std optics f32 f64",
+]

@@ -2,42 +2,20 @@
 //! multiple reflections between two surfaces, and the reflectance and transmittance of a bare
 //! thick slab (no interference, for example a glass plate or a wafer under broad-band light).
 //!
-//! Status: planned. Row `INCOHERENT-THICK-SLAB` writes this module and its test file
-//! `tests/incoherent.rs`, and sets `status: implemented` in `spec/incoherent.yaml`. Nothing
-//! else is in this file yet.
+//! `internal_transmittance` is the fraction of the energy flux that crosses the layer once,
+//! `|e^(i beta)|^2 = exp(-4 pi d Im(q) / lambda)`, with `q` the normal index of
+//! [`crate::interface`]. The cascade sums the intensities of the multiple reflections between a
+//! front surface (reflectance `Rf` and transmittance `Tf` from outside, `Rf'` and `Tf'` from
+//! inside) and a back surface (`Rb`, `Tb` from inside) with the internal transmittance `a`:
+//! `R = Rf + Tf Tf' Rb a^2 / (1 - Rf' Rb a^2)`, `T = Tf Tb a / (1 - Rf' Rb a^2)`. A slab is
+//! that cascade of its two bare interfaces: from the lossless ambient into the slab, from the
+//! slab back into the ambient, and from the slab into the lossless exit medium.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
+//! Inputs are checked first, in the order of the arguments. A cascade argument that is not
+//! finite and in `[0, 1]` is [`Error::InvalidInput`] with its name.
 //!
-//! ```text
-//! pub fn internal_transmittance<T: Float>(layer: Layer<T>, tangential_index: T, wavelength: T) -> Result<T, Error>
-//! pub fn cascade_reflectance<T: Float>(front_reflectance: T, front_transmittance: T, front_reflectance_back: T, front_transmittance_back: T, back_reflectance: T, internal: T) -> Result<T, Error>
-//! pub fn cascade_transmittance<T: Float>(front_transmittance: T, front_reflectance_back: T, back_reflectance: T, back_transmittance: T, internal: T) -> Result<T, Error>
-//! pub fn slab_reflectance<T: Float>(polarization: Polarization, ambient: T, slab: Layer<T>, exit: T, wavelength: T, angle: T) -> Result<T, Error>
-//! pub fn slab_transmittance<T: Float>(polarization: Polarization, ambient: T, slab: Layer<T>, exit: T, wavelength: T, angle: T) -> Result<T, Error>
-//! ```
-//!
-//! Model: `internal_transmittance` is `|e^(i beta)|^2 = exp(-4 pi d Im(q) / lambda)`, the
-//! fraction of the energy flux that crosses the layer once (`q` of `crate::interface`). The
-//! cascade sums the intensities of the multiple reflections between a front surface (reflectance
-//! `Rf` and transmittance `Tf` from outside, `Rf'` and `Tf'` from inside) and a back surface
-//! (`Rb`, `Tb` from inside) with the internal transmittance `a`:
-//! `R = Rf + Tf Tf' Rb a^2 / (1 - Rf' Rb a^2)`, `T = Tf Tb a / (1 - Rf' Rb a^2)`. A slab is the
-//! cascade of its two bare interfaces (`crate::interface`): from the lossless ambient (real
-//! index `ambient`) into the slab, from the slab back to the ambient, and from the slab into the
-//! lossless exit medium (real index `exit`).
-//!
-//! Inputs, checked first in the order of the arguments: `layer`, `slab`: index valid
-//! (`check_index`) and thickness finite and at least 0, else `Error::InvalidInput` with the
-//! name; `tangential_index` finite and at least 0; `wavelength`, `ambient` and `exit` finite
-//! and greater than 0; each argument of a cascade finite and in `[0, 1]`, else
-//! `Error::InvalidInput` with its name (write this check in this module); `angle` finite with
-//! `0 <= angle < T::PI * T::HALF`, else `"angle"`. `Error::NoValue` when `1 - Rf' Rb a^2 <= 0`
-//! (the series does not converge), when an interface has no energy flux
-//! (`crate::interface::power_transmittance`), or for a result that is not finite.
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`):
+//! Method (the tolerance factors of the fixture rows were measured for this operation order,
+//! `tools/oracle/mirror.py`):
 //!
 //! ```text
 //! internal:  q = q_of(layer.index, xi);  x = ((T::PI * (T::TWO * T::TWO)) * (d / wavelength)) * q.im;  exp(-x)
@@ -49,6 +27,386 @@
 //!            rfb, tfb: the same from slab.index into n0;  rb, tb: from slab.index into ne
 //!            a = the internal transmittance of the slab at xi;  then the cascade above
 //! ```
-//!
-//! The functions of the cascade may share one crate-internal helper in this module; the
-//! public functions check their inputs before they call it.
+
+use crate::complex::Complex;
+use crate::error::{
+    Error, check_finite, check_index, check_non_negative, check_positive, invalid, no_value, value,
+};
+use crate::float::Float;
+use crate::interface::{coefficients, power_transmittance, q_of};
+use crate::types::{Layer, Polarization};
+
+/// `layer` has a valid index and a thickness that is finite and at least 0.
+fn check_layer<T: Float>(name: &'static str, layer: Layer<T>) -> Result<(), Error> {
+    check_index(name, layer.index)?;
+    check_non_negative(name, layer.thickness)
+}
+
+/// `angle` is finite and `0 <= angle < pi/2`.
+fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
+    check_finite("angle", angle)?;
+    if angle >= T::ZERO && angle < T::PI * T::HALF {
+        Ok(())
+    } else {
+        Err(invalid("angle", "must be at least 0 and less than pi/2"))
+    }
+}
+
+/// A cascade argument: finite and in `[0, 1]`.
+fn check_unit<T: Float>(name: &'static str, number: T) -> Result<(), Error> {
+    check_finite(name, number)?;
+    if number >= T::ZERO && number <= T::ONE {
+        Ok(())
+    } else {
+        Err(invalid(name, "must be in [0, 1]"))
+    }
+}
+
+/// The slab arguments except the polarization, in signature order.
+fn check_slab<T: Float>(
+    ambient: T,
+    slab: Layer<T>,
+    exit: T,
+    wavelength: T,
+    angle: T,
+) -> Result<(), Error> {
+    check_positive("ambient", ambient)?;
+    check_layer("slab", slab)?;
+    check_positive("exit", exit)?;
+    check_positive("wavelength", wavelength)?;
+    check_angle(angle)
+}
+
+/// `exp(-4 pi d Im(q) / wavelength)` with inputs already checked.
+fn internal_of<T: Float>(
+    index: Complex<T>,
+    thickness: T,
+    xi: T,
+    wavelength: T,
+) -> Result<T, Error> {
+    let q = q_of(index, xi);
+    let x = ((T::PI * (T::TWO * T::TWO)) * (thickness / wavelength)) * q.im;
+    value((-x).exp())
+}
+
+/// Cascade reflectance with inputs already checked (module-doc operation order).
+fn cascade_reflectance_of<T: Float>(
+    front_reflectance: T,
+    front_transmittance: T,
+    front_reflectance_back: T,
+    front_transmittance_back: T,
+    back_reflectance: T,
+    internal: T,
+) -> Result<T, Error> {
+    let a2 = internal * internal;
+    let den = T::ONE - (front_reflectance_back * back_reflectance) * a2;
+    if den > T::ZERO {
+        value(
+            front_reflectance
+                + ((front_transmittance * front_transmittance_back) * (back_reflectance * a2))
+                    / den,
+        )
+    } else {
+        Err(no_value("the reflection series does not converge"))
+    }
+}
+
+/// Cascade transmittance with inputs already checked (module-doc operation order).
+fn cascade_transmittance_of<T: Float>(
+    front_transmittance: T,
+    front_reflectance_back: T,
+    back_reflectance: T,
+    back_transmittance: T,
+    internal: T,
+) -> Result<T, Error> {
+    let den = T::ONE - (front_reflectance_back * back_reflectance) * (internal * internal);
+    if den > T::ZERO {
+        value(((front_transmittance * back_transmittance) * internal) / den)
+    } else {
+        Err(no_value("the reflection series does not converge"))
+    }
+}
+
+/// Reflectance and transmittance of one bare interface, calling `coefficients` twice as the
+/// module doc writes them.
+fn bare_interface<T: Float>(
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    xi: T,
+) -> Result<(T, T), Error> {
+    let reflectance = coefficients(polarization, incident, transmitted, xi)
+        .0
+        .norm_sqr();
+    let transmittance = power_transmittance(
+        polarization,
+        coefficients(polarization, incident, transmitted, xi).1,
+        incident,
+        transmitted,
+        xi,
+    )?;
+    Ok((reflectance, transmittance))
+}
+
+/// The seven cascade inputs of a bare slab, in the operation order of the module doc.
+struct SlabTerms<T> {
+    front_reflectance: T,
+    front_transmittance: T,
+    front_reflectance_back: T,
+    front_transmittance_back: T,
+    back_reflectance: T,
+    back_transmittance: T,
+    internal: T,
+}
+
+/// The cascade inputs of a slab whose inputs are already checked.
+fn slab_terms<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    slab: Layer<T>,
+    exit: T,
+    wavelength: T,
+    angle: T,
+) -> Result<SlabTerms<T>, Error> {
+    let xi = ambient * angle.sin();
+    let n0 = Complex::real(ambient);
+    let ne = Complex::real(exit);
+    let (front_reflectance, front_transmittance) =
+        bare_interface(polarization, n0, slab.index, xi)?;
+    let (front_reflectance_back, front_transmittance_back) =
+        bare_interface(polarization, slab.index, n0, xi)?;
+    let (back_reflectance, back_transmittance) = bare_interface(polarization, slab.index, ne, xi)?;
+    let internal = internal_of(slab.index, slab.thickness, xi, wavelength)?;
+    Ok(SlabTerms {
+        front_reflectance,
+        front_transmittance,
+        front_reflectance_back,
+        front_transmittance_back,
+        back_reflectance,
+        back_transmittance,
+        internal,
+    })
+}
+
+/// The internal transmittance of one crossing of a thick layer.
+///
+/// The value has no unit: it is the fraction of the normal energy flux that remains after one
+/// pass. The thickness of `layer` and `wavelength` are in one length unit of the caller.
+/// `tangential_index` has no unit. With `d` the thickness and `q` the normal index of the
+/// layer, the value is `exp(-4 pi d Im(q) / wavelength)`.
+///
+/// `layer` must have a valid index (real part finite and greater than 0, imaginary part finite
+/// and at least 0) and a thickness that is finite and at least 0. `tangential_index` must be
+/// finite and at least 0. `wavelength` must be finite and greater than 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"layer"` when the index is not valid or the thickness is not finite
+/// and at least 0; `"tangential_index"` when it is not finite and at least 0; `"wavelength"`
+/// when it is not finite and greater than 0. [`Error::NoValue`] when the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_thinfilm::{Complex, Layer};
+/// // A lossless layer (imaginary index 0) at normal incidence transmits all of the flux.
+/// let layer = Layer::new(Complex::new(1.5_f64, 0.0), 1_000.0);
+/// let a = ricemath_thinfilm::incoherent::internal_transmittance(layer, 0.0, 550.0).unwrap();
+/// assert!(a == 1.0);
+/// ```
+pub fn internal_transmittance<T: Float>(
+    layer: Layer<T>,
+    tangential_index: T,
+    wavelength: T,
+) -> Result<T, Error> {
+    check_layer("layer", layer)?;
+    check_non_negative("tangential_index", tangential_index)?;
+    check_positive("wavelength", wavelength)?;
+    internal_of(layer.index, layer.thickness, tangential_index, wavelength)
+}
+
+/// The incoherent reflectance of a front surface, a back surface and the layer between them.
+///
+/// The reflectance has no unit. Each argument is a fraction of energy flux, also with no unit:
+/// `Rf` and `Tf` of the front surface seen from outside, `Rf'` and `Tf'` seen from inside,
+/// `Rb` of the back surface seen from inside, and the internal transmittance `a`. The sum of
+/// the multiple reflections is `Rf + Tf Tf' Rb a^2 / (1 - Rf' Rb a^2)`.
+///
+/// Each argument must be finite and in `[0, 1]`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name of the first argument that is not finite and in
+/// `[0, 1]`. [`Error::NoValue`] when `1 - Rf' Rb a^2 <= 0` (the series does not converge) or
+/// the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// // No flux returns through the layer (`a = 0`): the reflectance is the front reflectance.
+/// let r =
+///     ricemath_thinfilm::incoherent::cascade_reflectance(0.25, 0.5, 0.25, 0.5, 0.25, 0.0)
+///         .unwrap();
+/// assert!(r == 0.25);
+/// ```
+pub fn cascade_reflectance<T: Float>(
+    front_reflectance: T,
+    front_transmittance: T,
+    front_reflectance_back: T,
+    front_transmittance_back: T,
+    back_reflectance: T,
+    internal: T,
+) -> Result<T, Error> {
+    check_unit("front_reflectance", front_reflectance)?;
+    check_unit("front_transmittance", front_transmittance)?;
+    check_unit("front_reflectance_back", front_reflectance_back)?;
+    check_unit("front_transmittance_back", front_transmittance_back)?;
+    check_unit("back_reflectance", back_reflectance)?;
+    check_unit("internal", internal)?;
+    cascade_reflectance_of(
+        front_reflectance,
+        front_transmittance,
+        front_reflectance_back,
+        front_transmittance_back,
+        back_reflectance,
+        internal,
+    )
+}
+
+/// The incoherent transmittance of a front surface, a back surface and the layer between them.
+///
+/// The transmittance has no unit. Each argument is a fraction of energy flux, also with no
+/// unit: `Tf` of the front surface seen from outside, `Rf'` of that surface seen from inside,
+/// `Rb` and `Tb` of the back surface seen from inside, and the internal transmittance `a`. The
+/// sum of the multiple reflections is `Tf Tb a / (1 - Rf' Rb a^2)`.
+///
+/// Each argument must be finite and in `[0, 1]`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name of the first argument that is not finite and in
+/// `[0, 1]`. [`Error::NoValue`] when `1 - Rf' Rb a^2 <= 0` (the series does not converge) or
+/// the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// // The back surface does not reflect: `T = Tf Tb a = 0.125`.
+/// let t = ricemath_thinfilm::incoherent::cascade_transmittance(0.5, 0.25, 0.0, 0.5, 0.5).unwrap();
+/// assert!(t == 0.125);
+/// ```
+pub fn cascade_transmittance<T: Float>(
+    front_transmittance: T,
+    front_reflectance_back: T,
+    back_reflectance: T,
+    back_transmittance: T,
+    internal: T,
+) -> Result<T, Error> {
+    check_unit("front_transmittance", front_transmittance)?;
+    check_unit("front_reflectance_back", front_reflectance_back)?;
+    check_unit("back_reflectance", back_reflectance)?;
+    check_unit("back_transmittance", back_transmittance)?;
+    check_unit("internal", internal)?;
+    cascade_transmittance_of(
+        front_transmittance,
+        front_reflectance_back,
+        back_reflectance,
+        back_transmittance,
+        internal,
+    )
+}
+
+/// The reflectance of a bare thick slab, with no interference.
+///
+/// The reflectance has no unit. `ambient` and `exit` are the real refractive indices (no unit)
+/// of the lossless media on the two sides. The thickness of `slab` and `wavelength` are in one
+/// length unit of the caller. `angle` is the angle of incidence in the ambient, in radians from
+/// the normal. The value is the incoherent cascade of the two bare interfaces.
+///
+/// `ambient`, `exit` and `wavelength` must be finite and greater than 0. `slab` must have a
+/// valid index and a thickness that is finite and at least 0. `angle` must be finite and
+/// satisfy `0 <= angle < pi/2`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"ambient"`, `"exit"` or `"wavelength"` when that value is not
+/// finite and greater than 0; `"slab"` when the index is not valid or the thickness is not
+/// finite and at least 0; `"angle"` when it is not finite or not in `[0, pi/2)`.
+/// [`Error::NoValue`] when `1 - Rf' Rb a^2 <= 0`, when an interface carries no energy flux, or
+/// when the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_thinfilm::{Complex, Layer, Polarization};
+/// // The slab index equals both surrounding media, so the reflectance is 0.
+/// let slab = Layer::new(Complex::new(1.5_f64, 0.0), 1_000.0);
+/// let r = ricemath_thinfilm::incoherent::slab_reflectance(
+///     Polarization::S, 1.5, slab, 1.5, 550.0, 0.0,
+/// )
+/// .unwrap();
+/// assert!(r == 0.0);
+/// ```
+pub fn slab_reflectance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    slab: Layer<T>,
+    exit: T,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error> {
+    check_slab(ambient, slab, exit, wavelength, angle)?;
+    let terms = slab_terms(polarization, ambient, slab, exit, wavelength, angle)?;
+    cascade_reflectance_of(
+        terms.front_reflectance,
+        terms.front_transmittance,
+        terms.front_reflectance_back,
+        terms.front_transmittance_back,
+        terms.back_reflectance,
+        terms.internal,
+    )
+}
+
+/// The transmittance of a bare thick slab, with no interference.
+///
+/// The transmittance has no unit. The arguments and their units are the same as for
+/// [`slab_reflectance`]: real indices `ambient` and `exit`, the layer `slab`, `wavelength` in
+/// the same length unit as the thickness, and `angle` in radians. The value is the incoherent
+/// cascade of the two bare interfaces.
+///
+/// The input rules are the same as for [`slab_reflectance`].
+///
+/// # Errors
+///
+/// As [`slab_reflectance`].
+///
+/// # Example
+///
+/// ```
+/// use ricemath_thinfilm::{Complex, Layer, Polarization};
+/// // The slab index equals both surrounding media, so the transmittance is 1.
+/// let slab = Layer::new(Complex::new(1.5_f64, 0.0), 1_000.0);
+/// let t = ricemath_thinfilm::incoherent::slab_transmittance(
+///     Polarization::S, 1.5, slab, 1.5, 550.0, 0.0,
+/// )
+/// .unwrap();
+/// assert!(t == 1.0);
+/// ```
+pub fn slab_transmittance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    slab: Layer<T>,
+    exit: T,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error> {
+    check_slab(ambient, slab, exit, wavelength, angle)?;
+    let terms = slab_terms(polarization, ambient, slab, exit, wavelength, angle)?;
+    cascade_transmittance_of(
+        terms.front_transmittance,
+        terms.front_reflectance_back,
+        terms.back_reflectance,
+        terms.back_transmittance,
+        terms.internal,
+    )
+}

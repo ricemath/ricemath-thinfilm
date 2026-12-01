@@ -1,7 +1,77 @@
-//! Executable README examples and documentation acceptance checks.
+//! Executable README and guide examples, with documentation acceptance checks.
 
 #[cfg(test)]
 mod common;
+
+fn guide_paths() -> std::io::Result<Vec<std::path::PathBuf>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut paths = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            paths.push(path);
+        }
+    }
+    Ok(paths)
+}
+
+#[test]
+fn readme_task_groups_have_indexed_guides() -> std::io::Result<()> {
+    // Given README task groups, when browsing the index, then each has a guide and question map.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    let readme = include_str!("../README.md");
+    let tasks = readme.split("## What you can compute").nth(1)
+        .and_then(|section| section.split("## Install").next()).unwrap_or("");
+    assert!(!tasks.is_empty());
+    for link in tasks.split("](docs/guide/").skip(1) {
+        let page = link.split(')').next().unwrap_or("");
+        assert!(root.join("docs/guide").join(page).is_file(), "{page}");
+        assert!(index.contains(page), "guide missing from index: {page}");
+    }
+    let questions = index.split("## Which function do I need?").nth(1).unwrap_or("");
+    for synonym in ["TE", "TM", "Airy", "thick plate", "psi", "Snell", "XYZ", "Bragg"] {
+        assert!(questions.contains(synonym), "missing question synonym: {synonym}");
+    }
+    Ok(())
+}
+
+#[test]
+fn readme_and_guide_links_resolve() -> std::io::Result<()> {
+    // Given README and guide links, when resolved relative to each page, then targets are repo files.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
+    for path in guide_paths()? {
+        let text = std::fs::read_to_string(&path)?;
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap_or("");
+            assert!(!target.contains("://"), "non-repository link: {target}");
+            let file = target.split('#').next().unwrap_or("");
+            let resolved = if file.is_empty() { path.clone() } else { path.with_file_name(file) };
+            let canonical = resolved.canonicalize()?;
+            assert!(canonical.starts_with(&root) && canonical.is_file(), "{target}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn guide_rust_blocks_have_executable_tests() -> std::io::Result<()> {
+    // Given guide Rust blocks, when examples change, then each body remains in its named Rust test.
+    let tests = include_str!("doc_examples.rs");
+    for path in guide_paths()? {
+        if path.ends_with("README.md") { continue; }
+        let text = std::fs::read_to_string(&path)?;
+        let page = path.file_stem().and_then(|stem| stem.to_str()).unwrap_or("").replace('-', "_");
+        for (number, block) in text.split("```rust\n").skip(1).enumerate() {
+            let body = block.split("```").next().unwrap_or("");
+            let name = format!("fn {page}_block_{}()", number + 1);
+            let test = tests.split(&name).nth(1).and_then(|rest| rest.split("\n#[test]").next()).unwrap_or("");
+            let compact = |source: &str| source.split_whitespace().collect::<String>();
+            assert!(compact(test).contains(&compact(body)), "missing example: {name}");
+        }
+    }
+    Ok(())
+}
 
 #[test]
 fn readme_quick_start_block_1() -> Result<(), ricemath_thinfilm::Error> {

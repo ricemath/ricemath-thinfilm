@@ -93,14 +93,29 @@ fn relative_change(before: f64, after: f64) -> bool {
 fn scaling_weights_by_seven_changes_tristimulus_by_at_most_1e_14() {
     let cases: &[(&[f64], &[f64], &[f64], &[f64])] = &[
         (&[0.5], &[1.5], &[2.5], &[0.5]),
-        (&[0.5, 0.25, 1.0, 0.125], &[1.0, 2.0, 0.5, 4.0], &[0.5, 1.0, 2.0, 1.0], &[0.25, 0.5, 1.0, 2.0]),
-        (&[0.2, 0.9, 0.4, 1.0], &[0.1, 0.4, 1.1, 0.2], &[0.3, 0.8, 0.5, 0.1], &[0.7, 0.2, 0.9, 0.4]),
+        (
+            &[0.5, 0.25, 1.0, 0.125],
+            &[1.0, 2.0, 0.5, 4.0],
+            &[0.5, 1.0, 2.0, 1.0],
+            &[0.25, 0.5, 1.0, 2.0],
+        ),
+        (
+            &[0.2, 0.9, 0.4, 1.0],
+            &[0.1, 0.4, 1.1, 0.2],
+            &[0.3, 0.8, 0.5, 0.1],
+            &[0.7, 0.2, 0.9, 0.4],
+        ),
         (&[1e30, 1e-30], &[1.0, 2.0], &[3.0, 4.0], &[5.0, 6.0]),
     ];
     for (spectrum, x, y, z) in cases {
         let before = tristimulus(spectrum, x, y, z).unwrap();
-        let after = tristimulus(spectrum, &scaled_by_seven(x), &scaled_by_seven(y), &scaled_by_seven(z))
-            .unwrap();
+        let after = tristimulus(
+            spectrum,
+            &scaled_by_seven(x),
+            &scaled_by_seven(y),
+            &scaled_by_seven(z),
+        )
+        .unwrap();
         for i in 0..3 {
             assert!(
                 relative_change(before[i], after[i]),
@@ -116,10 +131,18 @@ fn scaling_weights_by_seven_changes_tristimulus_by_at_most_1e_14() {
 /// A colour of `1e-30` stays on the linear segment (it does not cancel to 0).
 #[test]
 fn cielab_white_point_black_and_dark_linear_segment() {
-    let whites = [[1.0_f64, 1.0, 1.0], [95.047, 100.0, 108.883], [96.42, 100.0, 82.51]];
+    let whites = [
+        [1.0_f64, 1.0, 1.0],
+        [95.047, 100.0, 108.883],
+        [96.42, 100.0, 82.51],
+    ];
     for white in whites {
         let lab = cielab(white, white).unwrap();
-        assert!((lab[0] - 100.0).abs() <= 1e-12, "L={} white={white:?}", lab[0]);
+        assert!(
+            (lab[0] - 100.0).abs() <= 1e-12,
+            "L={} white={white:?}",
+            lab[0]
+        );
         assert!(lab[1].abs() <= 1e-12 && lab[2].abs() <= 1e-12, "{lab:?}");
     }
     let black = cielab([0.0_f64, 0.0, 0.0], [95.047, 100.0, 108.883]).unwrap();
@@ -161,7 +184,10 @@ fn chromaticity_of_non_negative_xyz_has_x_plus_y_at_most_one() {
         assert!(x >= 0.0 && y >= 0.0 && x + y <= 1.0, "{xyz:?} -> {x}, {y}");
         let [x32, y32] = chromaticity::<f32>(xyz.map(Float::from_f64)).unwrap();
         let (cx, cy) = (f64::from(x32), f64::from(y32));
-        assert!(cx >= 0.0 && cy >= 0.0 && cx + cy <= 1.0, "{xyz:?} f32 -> {cx}, {cy}");
+        assert!(
+            cx >= 0.0 && cy >= 0.0 && cx + cy <= 1.0,
+            "{xyz:?} f32 -> {cx}, {cy}"
+        );
     }
 }
 
@@ -170,18 +196,54 @@ fn chromaticity_of_non_negative_xyz_has_x_plus_y_at_most_one() {
 #[test]
 fn invalid_slices_and_no_value() {
     let err = tristimulus::<f64>(&[], &[1.0], &[1.0], &[1.0]).unwrap_err();
-    assert!(matches!(err, Error::InvalidInput { name: "spectrum", .. }));
+    assert!(matches!(
+        err,
+        Error::InvalidInput {
+            name: "spectrum",
+            ..
+        }
+    ));
     let err = tristimulus::<f32>(&[], &[], &[], &[]).unwrap_err();
-    assert!(matches!(err, Error::InvalidInput { name: "spectrum", .. }));
+    assert!(matches!(
+        err,
+        Error::InvalidInput {
+            name: "spectrum",
+            ..
+        }
+    ));
 
     let err = tristimulus(&[1.0_f64, 0.2], &[1.0], &[1.0, 1.0], &[1.0, 1.0]).unwrap_err();
-    assert!(matches!(err, Error::InvalidInput { name: "x_weights", .. }));
+    assert!(matches!(
+        err,
+        Error::InvalidInput {
+            name: "x_weights",
+            ..
+        }
+    ));
     let err = tristimulus(&[1.0_f64, 0.2], &[1.0, 2.0], &[9.0], &[1.0, 1.0]).unwrap_err();
-    assert!(matches!(err, Error::InvalidInput { name: "y_weights", .. }));
+    assert!(matches!(
+        err,
+        Error::InvalidInput {
+            name: "y_weights",
+            ..
+        }
+    ));
     let err = tristimulus(&[1.0_f64], &[1.0], &[1.0], &[1.0, 2.0]).unwrap_err();
-    assert!(matches!(err, Error::InvalidInput { name: "z_weights", .. }));
+    assert!(matches!(
+        err,
+        Error::InvalidInput {
+            name: "z_weights",
+            ..
+        }
+    ));
     let err = tristimulus(&[1.0_f64, 0.2], &[1.0], &[f64::NAN], &[]).unwrap_err();
-    assert!(matches!(err, Error::InvalidInput { name: "x_weights", .. }));
+    assert!(matches!(
+        err,
+        Error::InvalidInput {
+            name: "x_weights",
+            ..
+        }
+    ));
 
     let err = tristimulus(&[1.0_f64, 1.0], &[1.0, 1.0], &[1.0, -1.0], &[0.5, 0.5]).unwrap_err();
     assert!(matches!(err, Error::NoValue { .. }));
@@ -204,7 +266,10 @@ fn as_f32(values: &[f64]) -> Vec<f32> {
 fn f32_agrees(got: f32, expected: f64) {
     let g = f64::from(got);
     let scale = g.abs().max(expected.abs());
-    assert!((g - expected).abs() <= 1e-5 * scale, "{g:e} vs {expected:e}");
+    assert!(
+        (g - expected).abs() <= 1e-5 * scale,
+        "{g:e} vs {expected:e}"
+    );
 }
 
 /// Route P: `f32` agrees with `f64` within a relative `1e-5`.
@@ -220,7 +285,11 @@ fn f32_agrees_with_f64() {
         f32_agrees(xyz32[i], xyz64[i]);
     }
 
-    let triples = [[41.24_f64, 21.26, 1.93], [0.0, 1.0, 0.0], [1e-20, 2e-20, 3e-20]];
+    let triples = [
+        [41.24_f64, 21.26, 1.93],
+        [0.0, 1.0, 0.0],
+        [1e-20, 2e-20, 3e-20],
+    ];
     for xyz in triples {
         let c64 = chromaticity(xyz).unwrap();
         let c32 = chromaticity(xyz.map(Float::from_f64)).unwrap();

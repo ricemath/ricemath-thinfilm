@@ -234,3 +234,182 @@ pub fn cielab<T: Float>(xyz: [T; 3], white: [T; 3]) -> Result<[T; 3], Error> {
     let b_star = T::from_f64(200.0) * diff(ty, tz);
     Ok([value(l_star)?, value(a_star)?, value(b_star)?])
 }
+
+fn check_lab<T: Float>(name: &'static str, lab: [T; 3]) -> Result<(), Error> {
+    for v in lab {
+        check_finite(name, v)?;
+    }
+    Ok(())
+}
+
+/// The CIE tristimulus values `[X, Y, Z]` of the CIELAB coordinates `lab` for the white point `white`.
+///
+/// The inverse of [`cielab`]: `fy = (L* + 16) / 116`, `fx = fy + a* / 500`, `fz = fy - b* / 200`;
+/// `finv(f) = f^3` for `f > 6/29`, else `3 (6/29)^2 (f - 4/29)`; `X = Xn finv(fx)`, and the same
+/// for `Y` and `Z`. `lab` must be finite and `white` finite and above 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"lab"` when a coordinate is not finite; `"white"` when a component is
+/// not finite or not above 0. [`Error::NoValue`] when a result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let white = [95.047_f64, 100.0, 108.883];
+/// let xyz = ricemath_thinfilm::color::xyz_from_cielab([100.0, 0.0, 0.0], white).unwrap();
+/// assert!((xyz[1] - 100.0).abs() < 1e-9 && (xyz[0] - 95.047).abs() < 1e-9);
+/// ```
+pub fn xyz_from_cielab<T: Float>(lab: [T; 3], white: [T; 3]) -> Result<[T; 3], Error> {
+    check_lab("lab", lab)?;
+    for w in white {
+        check_positive("white", w)?;
+    }
+    let [l, a, b] = lab;
+    let fy = (l + T::from_f64(16.0)) / T::from_f64(116.0);
+    let fx = fy + a / T::from_f64(500.0);
+    let fz = fy - b / T::from_f64(200.0);
+    let edge = T::from_f64(6.0 / 29.0);
+    let c1 = T::from_f64(3.0 * (6.0 / 29.0) * (6.0 / 29.0));
+    let c2 = T::from_f64(4.0 / 29.0);
+    let inv = |f: T| if f > edge { f * f * f } else { c1 * (f - c2) };
+    Ok([
+        value(white[0] * inv(fx))?,
+        value(white[1] * inv(fy))?,
+        value(white[2] * inv(fz))?,
+    ])
+}
+
+fn hue<T: Float>(b: T, a: T) -> T {
+    let h = b.atan2(a);
+    if h < T::ZERO { h + T::TWO * T::PI } else { h }
+}
+
+/// CIE `LCh` coordinates `[L*, C*, h]` of the CIELAB coordinates `lab`.
+///
+/// `C* = hypot(a*, b*)` and `h = atan2(b*, a*)` in radians in `[0, 2 pi)`; `h` is 0 for
+/// `a* = b* = 0`. `lab` must be finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"lab"` when a coordinate is not finite. [`Error::NoValue`] when a
+/// result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let lch = ricemath_thinfilm::color::cielch([50.0_f64, 0.0, 3.0]).unwrap();
+/// assert!((lch[1] - 3.0).abs() < 1e-12 && (lch[2] - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
+/// ```
+pub fn cielch<T: Float>(lab: [T; 3]) -> Result<[T; 3], Error> {
+    check_lab("lab", lab)?;
+    let [l, a, b] = lab;
+    Ok([value(l)?, value(a.hypot(b))?, value(hue(b, a))?])
+}
+
+/// The colour difference CIE 1976 `Delta E*ab` of two CIELAB colours: `hypot` of the differences.
+///
+/// `sqrt((L2 - L1)^2 + (a2 - a1)^2 + (b2 - b1)^2)`, as `hypot(hypot(dL, da), db)`. Symmetric, 0
+/// for equal colours. Both inputs must be finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"lab1"` or `"lab2"` (`lab1` first) when a coordinate is not finite.
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let d = ricemath_thinfilm::color::delta_e76([50.0_f64, 0.0, 0.0], [53.0, 4.0, 0.0]).unwrap();
+/// assert!((d - 5.0).abs() < 1e-12);
+/// ```
+pub fn delta_e76<T: Float>(lab1: [T; 3], lab2: [T; 3]) -> Result<T, Error> {
+    check_lab("lab1", lab1)?;
+    check_lab("lab2", lab2)?;
+    let (dl, da, db) = (lab2[0] - lab1[0], lab2[1] - lab1[1], lab2[2] - lab1[2]);
+    value(dl.hypot(da).hypot(db))
+}
+
+fn pow7<T: Float>(x: T) -> T {
+    let x2 = x * x;
+    x2 * x2 * x2 * x
+}
+
+/// The colour difference CIEDE2000 of two CIELAB colours, with `kL = kC = kH = 1`.
+///
+/// The published equations: `G = (1 - sqrt(Cm^7 / (Cm^7 + 25^7))) / 2` with `Cm` the mean of the
+/// two `C*ab`; `a' = (1 + G) a*`; `C'`, `h'` (radians in `[0, 2 pi)`, 0 when `a' = b* = 0`);
+/// `dh'` is 0 when `C1' C2' = 0`, else `h2' - h1'` moved into `[-pi, pi]` by `2 pi`;
+/// `dH' = 2 sqrt(C1' C2') sin(dh' / 2)`; the mean hue is `h1' + h2'` when `C1' C2' = 0`, else the
+/// mean of the two, moved by `pi` when `|h1' - h2'| > pi`; then `T`, `dtheta`, `Rc`, `Sl`, `Sc`,
+/// `Sh` and `Rt` as published. Symmetric; 0 for equal colours. Both inputs must be finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"lab1"` or `"lab2"` (`lab1` first) when a coordinate is not finite.
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let d = ricemath_thinfilm::color::delta_e2000([50.0_f64, 2.6772, -79.7751], [50.0, 0.0, -82.7485])
+///     .unwrap();
+/// assert!((d - 2.0425).abs() < 1e-4);
+/// ```
+pub fn delta_e2000<T: Float>(lab1: [T; 3], lab2: [T; 3]) -> Result<T, Error> {
+    check_lab("lab1", lab1)?;
+    check_lab("lab2", lab2)?;
+    let two_pi = T::TWO * T::PI;
+    let deg = T::from_f64(core::f64::consts::PI / 180.0);
+    let p25 = T::from_f64(6_103_515_625.0); // 25^7
+    let [l1, a1, b1] = lab1;
+    let [l2, a2, b2] = lab2;
+    let cm = (a1.hypot(b1) + a2.hypot(b2)) * T::HALF;
+    let cm7 = pow7(cm);
+    let g = (T::ONE - (cm7 / (cm7 + p25)).sqrt()) * T::HALF;
+    let (ap1, ap2) = (a1 * (T::ONE + g), a2 * (T::ONE + g));
+    let (c1, c2) = (ap1.hypot(b1), ap2.hypot(b2));
+    let (h1, h2) = (hue(b1, ap1), hue(b2, ap2));
+    let prod = c1 * c2;
+    let zero = prod.abs() <= T::ZERO;
+    let mut dh = h2 - h1;
+    if dh > T::PI {
+        dh = dh - two_pi;
+    } else if dh < -T::PI {
+        dh = dh + two_pi;
+    }
+    if zero {
+        dh = T::ZERO;
+    }
+    let big_dh = T::TWO * prod.sqrt() * (dh * T::HALF).sin();
+    let (dl, dc) = (l2 - l1, c2 - c1);
+    let lm = (l1 + l2) * T::HALF;
+    let cmp = (c1 + c2) * T::HALF;
+    let hs = h1 + h2;
+    let hm = if zero {
+        hs
+    } else if (h1 - h2).abs() <= T::PI {
+        hs * T::HALF
+    } else if hs < two_pi {
+        (hs + two_pi) * T::HALF
+    } else {
+        (hs - two_pi) * T::HALF
+    };
+    let t = T::ONE - T::from_f64(0.17) * (hm - T::from_f64(30.0) * deg).cos()
+        + T::from_f64(0.24) * (T::TWO * hm).cos()
+        + T::from_f64(0.32) * (T::from_f64(3.0) * hm + T::from_f64(6.0) * deg).cos()
+        - T::from_f64(0.20) * (T::from_f64(4.0) * hm - T::from_f64(63.0) * deg).cos();
+    let z = (hm / deg - T::from_f64(275.0)) / T::from_f64(25.0);
+    let dtheta = T::from_f64(30.0) * deg * (-(z * z)).exp();
+    let cp7 = pow7(cmp);
+    let rc = T::TWO * (cp7 / (cp7 + p25)).sqrt();
+    let l50 = (lm - T::from_f64(50.0)) * (lm - T::from_f64(50.0));
+    let sl = T::ONE + T::from_f64(0.015) * l50 / (T::from_f64(20.0) + l50).sqrt();
+    let sc = T::ONE + T::from_f64(0.045) * cmp;
+    let sh = T::ONE + T::from_f64(0.015) * cmp * t;
+    let rt = -(T::TWO * dtheta).sin() * rc;
+    let (x, y, w) = (dl / sl, dc / sc, big_dh / sh);
+    let radicand = x * x + y * y + w * w + rt * y * w;
+    let radicand = value(radicand)?;
+    value(radicand.max(T::ZERO).sqrt())
+}

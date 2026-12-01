@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: quarterwave
 module: quarterwave
-status: planned
+status: implemented
 row: QUARTER-WAVE-AND-BRAGG-MIRROR
 functions: [quarter_wave_thickness, bragg_reflectance, bragg_bandwidth]
 signatures: |

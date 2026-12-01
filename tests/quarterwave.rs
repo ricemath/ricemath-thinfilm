@@ -83,8 +83,16 @@ fn bandwidth_is_symmetric_and_zero_when_indices_match() {
         let swapped = bragg_bandwidth(low, high).unwrap();
         assert!(common::close(forward, swapped, 0.0), "{high} {low}");
     }
-    assert!(common::close(bragg_bandwidth(2.0_f64, 2.0).unwrap(), 0.0, 0.0));
-    assert!(common::close(bragg_bandwidth(1.5_f32, 1.5).unwrap(), 0.0, 0.0));
+    assert!(common::close(
+        bragg_bandwidth(2.0_f64, 2.0).unwrap(),
+        0.0,
+        0.0
+    ));
+    assert!(common::close(
+        bragg_bandwidth(1.5_f32, 1.5).unwrap(),
+        0.0,
+        0.0
+    ));
     let forward = bragg_bandwidth(2.5_f32, 1.5).unwrap();
     let swapped = bragg_bandwidth(1.5_f32, 2.5).unwrap();
     assert!(common::close(forward, swapped, 0.0));

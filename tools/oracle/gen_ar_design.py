@@ -12,7 +12,6 @@ import argparse
 import math
 import pathlib
 import platform
-from collections.abc import Callable
 
 import mpmath as mp
 import numpy as np
@@ -202,6 +201,11 @@ def build(d: type) -> tuple[list, dict]:
     return out, worst
 
 
+def cell(v: float | None) -> str:
+    """Format one number cell."""
+    return "-" if v is None else repr(float(v))
+
+
 def write(d: type, name: str, date: str) -> None:
     """Write one data file."""
     out, worst = build(d)
@@ -222,9 +226,8 @@ def write(d: type, name: str, date: str) -> None:
         "# largest mirror error: " + ", ".join(f"{n} {e:.1f}" for n, e in worst.items()),
         "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx",
     ]
-    cell: Callable[[float | None], str] = lambda v: "-" if v is None else repr(float(v))
     for fn, variant, args, error, value, x in out:
-        o, sc = value if value else (None, None)
+        o, sc = value or (None, None)
         lines.append("\t".join([
             fn, variant, args, error, cell(o), "-" if o is None else mp.nstr(o, 30), cell(sc),
             "-" if o is None else str(ks[fn]), cell(x)]))

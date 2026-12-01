@@ -199,72 +199,75 @@ fn chromaticity_of_non_negative_xyz_has_x_plus_y_at_most_one() {
     }
 }
 
+/// The `InvalidInput` argument name, or `None` when the error is `NoValue`.
+fn invalid_input_name(err: Error) -> Option<&'static str> {
+    match err {
+        Error::InvalidInput { name, .. } => Some(name),
+        Error::NoValue { .. } => None,
+    }
+}
+
 /// Route P: unequal weight slices name the first slice that differs; an empty spectrum names
 /// `spectrum`. A zero y-sum and a zero `X + Y + Z` give [`Error::NoValue`].
 #[test]
 fn invalid_slices_and_no_value() {
-    let err = tristimulus::<f64>(&[], &[1.0], &[1.0], &[1.0]).unwrap_err();
-    assert!(matches!(
-        err,
-        Error::InvalidInput {
-            name: "spectrum",
-            ..
-        }
-    ));
-    let err = tristimulus::<f32>(&[], &[], &[], &[]).unwrap_err();
-    assert!(matches!(
-        err,
-        Error::InvalidInput {
-            name: "spectrum",
-            ..
-        }
-    ));
+    assert_eq!(
+        invalid_input_name(tristimulus::<f64>(&[], &[1.0], &[1.0], &[1.0]).unwrap_err()),
+        Some("spectrum")
+    );
+    assert_eq!(
+        invalid_input_name(tristimulus::<f32>(&[], &[], &[], &[]).unwrap_err()),
+        Some("spectrum")
+    );
 
-    let err = tristimulus(&[1.0_f64, 0.2], &[1.0], &[1.0, 1.0], &[1.0, 1.0]).unwrap_err();
-    assert!(matches!(
-        err,
-        Error::InvalidInput {
-            name: "x_weights",
-            ..
-        }
-    ));
-    let err = tristimulus(&[1.0_f64, 0.2], &[1.0, 2.0], &[9.0], &[1.0, 1.0]).unwrap_err();
-    assert!(matches!(
-        err,
-        Error::InvalidInput {
-            name: "y_weights",
-            ..
-        }
-    ));
-    let err = tristimulus(&[1.0_f64], &[1.0], &[1.0], &[1.0, 2.0]).unwrap_err();
-    assert!(matches!(
-        err,
-        Error::InvalidInput {
-            name: "z_weights",
-            ..
-        }
-    ));
-    let err = tristimulus(&[1.0_f64, 0.2], &[1.0], &[f64::NAN], &[]).unwrap_err();
-    assert!(matches!(
-        err,
-        Error::InvalidInput {
-            name: "x_weights",
-            ..
-        }
-    ));
+    assert_eq!(
+        invalid_input_name(
+            tristimulus(&[1.0_f64, 0.2], &[1.0], &[1.0, 1.0], &[1.0, 1.0]).unwrap_err()
+        ),
+        Some("x_weights")
+    );
+    assert_eq!(
+        invalid_input_name(
+            tristimulus(&[1.0_f64, 0.2], &[1.0, 2.0], &[9.0], &[1.0, 1.0]).unwrap_err()
+        ),
+        Some("y_weights")
+    );
+    assert_eq!(
+        invalid_input_name(tristimulus(&[1.0_f64], &[1.0], &[1.0], &[1.0, 2.0]).unwrap_err()),
+        Some("z_weights")
+    );
+    // `x_weights` is shorter, so it fails before the NaN in `y_weights`.
+    assert_eq!(
+        invalid_input_name(tristimulus(&[1.0_f64, 0.2], &[1.0], &[f64::NAN], &[]).unwrap_err()),
+        Some("x_weights")
+    );
 
-    let err = tristimulus(&[1.0_f64, 1.0], &[1.0, 1.0], &[1.0, -1.0], &[0.5, 0.5]).unwrap_err();
-    assert!(matches!(err, Error::NoValue { .. }));
-    let err = tristimulus(&[1e300_f64], &[1e300], &[1.0], &[1.0]).unwrap_err();
-    assert!(matches!(err, Error::NoValue { .. }));
-    let err = chromaticity([0.0_f64, 0.0, 0.0]).unwrap_err();
-    assert!(matches!(err, Error::NoValue { .. }));
-    let err = chromaticity([1.0_f64, -1.0, 0.0]).unwrap_err();
-    assert!(matches!(err, Error::NoValue { .. }));
-    let err = cielab([-1.0_f64, 1.0, 1.0], [1.0, 1.0, 1.0]).unwrap_err();
-    assert!(matches!(err, Error::InvalidInput { name: "xyz", .. }));
-    let err = cielab([1.0_f64, 1.0, 1.0], [1.0, 0.0, 1.0]).unwrap_err();
-    assert!(matches!(err, Error::InvalidInput { name: "white", .. }));
+    assert_eq!(
+        invalid_input_name(
+            tristimulus(&[1.0_f64, 1.0], &[1.0, 1.0], &[1.0, -1.0], &[0.5, 0.5]).unwrap_err()
+        ),
+        None
+    );
+    assert_eq!(
+        invalid_input_name(tristimulus(&[1e300_f64], &[1e300], &[1.0], &[1.0]).unwrap_err()),
+        None
+    );
+    assert_eq!(
+        invalid_input_name(chromaticity([0.0_f64, 0.0, 0.0]).unwrap_err()),
+        None
+    );
+    assert_eq!(
+        invalid_input_name(chromaticity([1.0_f64, -1.0, 0.0]).unwrap_err()),
+        None
+    );
+    assert_eq!(
+        invalid_input_name(cielab([-1.0_f64, 1.0, 1.0], [1.0, 1.0, 1.0]).unwrap_err()),
+        Some("xyz")
+    );
+    assert_eq!(
+        invalid_input_name(cielab([1.0_f64, 1.0, 1.0], [1.0, 0.0, 1.0]).unwrap_err()),
+        Some("white")
+    );
 }
 
 fn as_f32(values: &[f64]) -> Vec<f32> {

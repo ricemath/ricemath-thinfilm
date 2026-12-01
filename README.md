@@ -4,7 +4,7 @@ Compute thin-film reflectance, transmittance and ellipsometry in Rust for engine
 
 ## What you can compute
 
-The linked guides are planned companion pages; their paths are reserved for the next documentation rows.
+See the [guide index and “Which function do I need?” map](docs/guide/index.md).
 
 - [Compute Fresnel coefficients and interface reflectance](docs/guide/fresnel-coefficients-and-interface-reflectance.md).
 - [Compute film and multilayer reflectance with the Airy formula](docs/guide/film-and-multilayer-reflectance.md).

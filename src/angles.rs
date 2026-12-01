@@ -37,22 +37,32 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// The Brewster angle `atan(transmitted / incident)` of one interface, in radians from the
 /// normal.
 ///
-/// The formula is `transmitted.atan2(incident)`, equal to `atan(n2 / n1)`. At this angle the
-/// reflectance of `p` polarization is 0. `incident` and `transmitted` are real refractive
-/// indices (no unit) and must be finite and greater than 0. The result is in `(0, pi/2)`.
+/// # Usage
+///
+/// Find the incidence angle where `p` reflection vanishes at a lossless interface.
+/// Use [`critical_angle`] for the onset of total internal reflection instead.
+/// `incident` and `transmitted` are dimensionless real indices, finite and greater than 0.
+/// The result is in radians from the normal, in `(0, pi/2)`; do not interpret it as degrees.
+/// Absorbing media require complex Fresnel coefficients rather than this lossless formula.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"incident"` or `"transmitted"` when that index is not finite and
 /// greater than 0. [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::brewster_angle;
 /// // Equal indices: the Brewster angle is pi/4 (within 1e-15).
-/// let theta = ricemath_thinfilm::angles::brewster_angle(1.0_f64, 1.0).unwrap();
+/// let theta = brewster_angle(1.0_f64, 1.0).unwrap();
 /// assert!((theta - core::f64::consts::FRAC_PI_4).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`critical_angle`](crate::critical_angle): total internal reflection threshold.
+/// - [`refraction_angle`](crate::refraction_angle): transmitted ray direction.
 pub fn brewster_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;
@@ -62,10 +72,14 @@ pub fn brewster_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
 /// The critical angle of total internal reflection, `asin(transmitted / incident)`, in radians
 /// from the normal.
 ///
-/// The formula is `transmitted.atan2(sqrt((n1 - n2) * (n1 + n2)))`, equal to `asin(n2 / n1)`
-/// when `n2 < n1`. Above this angle a ray in the incident medium is totally reflected.
-/// `incident` and `transmitted` are real refractive indices (no unit) and must be finite and
-/// greater than 0. The result is in `(0, pi/2)`.
+/// # Usage
+///
+/// Find the onset of total internal reflection from a denser lossless medium.
+/// Use [`refraction_angle`] for the transmitted ray at a specified incidence angle.
+/// `incident` and `transmitted` are dimensionless real indices, finite and greater than 0;
+/// `transmitted` must be less than `incident` for a critical angle to exist.
+/// The result is in radians from the normal, in `(0, pi/2)`, not degrees.
+/// Equal indices have no critical angle.
 ///
 /// # Errors
 ///
@@ -73,13 +87,19 @@ pub fn brewster_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
 /// greater than 0. [`Error::NoValue`] when `transmitted >= incident` (the transmitted medium is
 /// not rarer, so there is no total internal reflection) or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::critical_angle;
 /// // n2 / n1 = 1/2: the critical angle is pi/6 (within 1e-12).
-/// let theta = ricemath_thinfilm::angles::critical_angle(2.0_f64, 1.0).unwrap();
+/// let theta = critical_angle(2.0_f64, 1.0).unwrap();
 /// assert!((theta - core::f64::consts::PI / 6.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`brewster_angle`](crate::brewster_angle): zero p reflection angle.
+/// - [`refraction_angle`](crate::refraction_angle): transmitted ray below the threshold.
 pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;
@@ -93,10 +113,13 @@ pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
 /// The angle of refraction `asin(n1 sin(angle) / n2)` of one interface, in radians from the
 /// normal.
 ///
-/// With `s = (incident * sin(angle)) / transmitted`, the formula is
-/// `s.atan2(sqrt((1 - s) * (1 + s)))`, equal to `asin(s)` when `s <= 1`. `incident` and
-/// `transmitted` are real refractive indices (no unit). `angle` is the angle of incidence in
-/// radians and must be finite and satisfy `0 <= angle < pi/2`.
+/// # Usage
+///
+/// Find the transmitted ray direction at a lossless interface using Snell's law.
+/// Use [`critical_angle`] to find the limit beyond which no real transmitted ray exists.
+/// `incident` and `transmitted` are dimensionless real indices, finite and greater than 0.
+/// `angle` is finite in `[0, pi/2)` radians from the normal; the result is also in radians.
+/// Do not pass degrees or expect a real angle under total internal reflection.
 ///
 /// # Errors
 ///
@@ -104,13 +127,19 @@ pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
 /// greater than 0; `"angle"` when the angle is not finite or is outside `[0, pi/2)`.
 /// [`Error::NoValue`] when `s > 1` (total internal reflection) or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::refraction_angle;
 /// // Normal incidence: the angle of refraction is 0.
-/// let theta = ricemath_thinfilm::angles::refraction_angle(1.5_f64, 1.0, 0.0).unwrap();
-/// assert!(theta == 0.0);
+/// let theta = refraction_angle(1.5_f64, 1.0, 0.0).unwrap();
+/// assert_eq!(theta.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`critical_angle`](crate::critical_angle): total internal reflection threshold.
+/// - [`brewster_angle`](crate::brewster_angle): zero p reflection angle.
 pub fn refraction_angle<T: Float>(incident: T, transmitted: T, angle: T) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;

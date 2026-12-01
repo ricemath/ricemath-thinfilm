@@ -57,29 +57,36 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// The ellipsometric angles `[psi, delta]` of the reflection coefficients `r_p` and `r_s`, in
 /// radians.
 ///
-/// `rho = r_p / r_s = tan(psi) e^(i delta)`, with `psi` in `[0, pi/2]` and `delta` in
-/// `[-pi, pi]`. The sign of a zero imaginary part of `rho` chooses `delta = pi` or
-/// `delta = -pi`. The coefficients use the `p` convention of [`crate::interface`]
-/// (`r_p = -r_s` at normal incidence). `psi` is `atan2(|r_p|, |r_s|)` with the modulus from
-/// `hypot`, and `delta` is the argument of the product of the two unit vectors.
+/// # Usage
 ///
-/// Both parts of `r_p` and of `r_s` must be finite. A coefficient of modulus 0 has no angle.
+/// Convert complex reflection amplitudes to `[psi, delta]` in radians, with
+/// `psi` in `[0, pi/2]` and `delta` in `[-pi, pi]` (the signed zero chooses the endpoint).
+/// Use [`pseudo_dielectric`] to infer the two-phase dielectric function instead.
+/// `r_p` and `r_s` are dimensionless with finite parts and nonzero modulus, using
+/// this crate's polarization convention (`r_p = -r_s` at normal incidence).
+/// Pass amplitudes, not reflectances; a zero coefficient has no defined phase.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"r_p"` or `"r_s"` when a part of that coefficient is not finite.
 /// [`Error::NoValue`] when `r_p` or `r_s` is 0, or when a result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_thinfilm::ellipsometry::ellipsometric_angles;
+/// use ricemath_thinfilm::ellipsometric_angles;
 /// use ricemath_thinfilm::Complex;
 /// // Equal coefficients: psi is pi/4 and delta is 0, within 1e-15.
 /// let r = Complex::new(0.5_f64, -0.25);
 /// let [psi, delta] = ellipsometric_angles(r, r).unwrap();
 /// assert!((psi - core::f64::consts::FRAC_PI_4).abs() < 1e-15 && delta.abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`pseudo_dielectric`](crate::pseudo_dielectric): infer the two-phase dielectric function.
+/// - [`film_reflection`](crate::film_reflection): compute one polarization amplitude.
+/// - [`fresnel_reflection`](crate::fresnel_reflection): compute a bare-interface amplitude.
 pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Result<[T; 2], Error> {
     check_coefficient("r_p", r_p)?;
     check_coefficient("r_s", r_s)?;
@@ -99,14 +106,15 @@ pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Resul
 
 /// The pseudo dielectric function of the two-phase model.
 ///
-/// For the reflection coefficients `r_p` and `r_s` measured in an ambient medium of real
-/// refractive index `ambient`, at the angle of incidence `angle` (radians from the normal):
-/// `<eps> = ambient^2 sin^2(angle) (1 + tan^2(angle) ((1 - rho) / (1 + rho))^2)`,
-/// with `rho = r_p / r_s`. `<eps>` has no unit. For the coefficients of one bare substrate it
-/// equals the dielectric function `N^2` of that substrate.
+/// # Usage
 ///
-/// Both parts of `r_p` and of `r_s` must be finite. `ambient` must be finite and greater than 0.
-/// `angle` must be finite and satisfy `0 < angle < pi/2`.
+/// Infer the dimensionless two-phase dielectric function from complex reflection
+/// amplitudes; for a bare substrate this equals its `N^2`. Use [`ellipsometric_angles`]
+/// for `[psi, delta]` instead. `r_p` and `r_s` have finite, dimensionless parts in
+/// this crate's polarization convention; `r_s` must be nonzero and `r_p / r_s != -1`.
+/// `ambient` is a finite positive real index; `angle` is finite in `(0, pi/2)` radians
+/// from the normal. Normal incidence is excluded; pass amplitudes, not reflectances.
+/// A coated sample gives a pseudo dielectric function, not necessarily a material's `N^2`.
 ///
 /// # Errors
 ///
@@ -115,10 +123,10 @@ pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Resul
 /// strictly between 0 and `pi/2`. [`Error::NoValue`] when `r_s` is 0, when `rho = -1`, or when
 /// the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_thinfilm::ellipsometry::pseudo_dielectric;
+/// use ricemath_thinfilm::pseudo_dielectric;
 /// use ricemath_thinfilm::Complex;
 /// // rho = 0, ambient 1, angle pi/4: <eps> is 1 within 1e-15.
 /// let eps = pseudo_dielectric(
@@ -130,6 +138,11 @@ pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Resul
 /// .unwrap();
 /// assert!((eps.re - 1.0).abs() < 1e-15 && eps.im.abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`ellipsometric_angles`](crate::ellipsometric_angles): report psi and delta.
+/// - [`fresnel_reflection`](crate::fresnel_reflection): compute bare-substrate input amplitudes.
 pub fn pseudo_dielectric<T: Float>(
     r_p: Complex<T>,
     r_s: Complex<T>,

@@ -74,10 +74,15 @@ fn same_len<T: Float>(name: &'static str, values: &[T], n: usize) -> Result<(), 
 
 /// CIE tristimulus values `[X, Y, Z]` of a reflectance or transmittance `spectrum`.
 ///
-/// `X = 100 * sum(s_i * x_i) / sum(y_i)`, and the same form for `Y` and `Z`. The spectrum is
-/// dimensionless. Each weight is a colour-matching value times an illuminant times the wavelength
-/// step; that unit cancels. `Y` is 100 for a perfect reflector. The crate holds no CIE table.
-/// `spectrum` must be non-empty and finite; each weight slice must match its length and be finite.
+/// # Usage
+///
+/// Integrate a reflectance or transmittance spectrum into `[X, Y, Z]` with `Y = 100`
+/// for a perfect reflector; use [`chromaticity`] for normalized colour coordinates afterward.
+/// `spectrum` is nonempty, finite and dimensionless; all weight slices are finite and match
+/// its length. Each weight is colour-matching value times illuminant times wavelength step;
+/// the weight unit cancels. No sign or `[0, 1]` restriction is imposed on these inputs.
+/// Supply weights at the spectrum's sample wavelengths; the crate supplies no CIE tables.
+/// Do not omit the wavelength step for uneven sampling or use weights whose y sum is zero.
 ///
 /// # Errors
 ///
@@ -85,14 +90,20 @@ fn same_len<T: Float>(name: &'static str, values: &[T], n: usize) -> Result<(), 
 /// `"y_weights"` or `"z_weights"` for the first slice whose length differs or that is not finite.
 /// [`Error::NoValue`] when `sum(y_i)` is 0, or a result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::tristimulus;
 /// // Made-up weights, one sample: X = 50, Y = 100 and Z = 25 exactly.
-/// let xyz = ricemath_thinfilm::color::tristimulus(&[1.0_f64], &[2.0], &[4.0], &[1.0]).unwrap();
+/// let xyz = tristimulus(&[1.0_f64], &[2.0], &[4.0], &[1.0]).unwrap();
 /// assert!((xyz[0] - 50.0).abs() < 1e-12 && (xyz[1] - 100.0).abs() < 1e-12);
 /// assert!((xyz[2] - 25.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`chromaticity`](crate::chromaticity): normalize XYZ.
+/// - [`cielab`](crate::cielab): convert XYZ relative to a white.
 pub fn tristimulus<T: Float>(
     spectrum: &[T],
     x_weights: &[T],
@@ -126,22 +137,32 @@ pub fn tristimulus<T: Float>(
 
 /// Chromaticity coordinates `[x, y]` of the tristimulus values `xyz`.
 ///
-/// `x = X / ((X + Y) + Z)` and `y = Y / ((X + Y) + Z)`. Both are dimensionless. For non-negative
-/// `X`, `Y` and `Z` that are not all 0, `x >= 0`, `y >= 0` and `x + y <= 1`. Each component of
-/// `xyz` must be finite.
+/// # Usage
+///
+/// Convert finite tristimulus values `[X, Y, Z]` to dimensionless `[x, y]`.
+/// Use [`cielab`] when lightness and a reference white are needed.
+/// The XYZ components share one scale; negative values are accepted, but the sum must
+/// be nonzero. Nonnegative XYZ gives `x >= 0`, `y >= 0` and `x + y <= 1`.
+/// Black (`[0, 0, 0]`) has no chromaticity; normalization discards brightness.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"xyz"` when a component is not finite. [`Error::NoValue`] when
 /// `X + Y + Z` is 0, or a result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::chromaticity;
 /// // (3 + 1) + 0 = 4, so x = 0.75 and y = 0.25 exactly.
-/// let xy = ricemath_thinfilm::color::chromaticity([3.0_f64, 1.0, 0.0]).unwrap();
+/// let xy = chromaticity([3.0_f64, 1.0, 0.0]).unwrap();
 /// assert!((xy[0] - 0.75).abs() < 1e-15 && (xy[1] - 0.25).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`tristimulus`](crate::tristimulus): integrate a spectrum into XYZ.
+/// - [`cielab`](crate::cielab): retain lightness relative to a white.
 pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
     let [x, y, z] = xyz;
     check_finite("xyz", x)?;
@@ -156,12 +177,14 @@ pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
 
 /// CIELAB coordinates `[L*, a*, b*]` of `xyz` relative to the white point `white`.
 ///
-/// `L* = 116 f(Y/Yn) - 16`, `a* = 500 (f(X/Xn) - f(Y/Yn))` and `b* = 200 (f(Y/Yn) - f(Z/Zn))`,
-/// with `f(t) = cbrt(t)` when `t > (6/29)^3` and `f(t) = t / (3 (6/29)^2) + 4/29` otherwise.
-/// On that linear segment this uses `L* = (Y/Yn) * (24389/27)` and `(t1 - t2) * (841/108)`, which
-/// equal those formulas and do not cancel for a very dark colour. Coordinates are dimensionless
-/// (`L*` is 0 for black and 100 at the white point) on the scale of [`tristimulus`]. `xyz` must be
-/// finite and at least 0; `white` must be finite and above 0.
+/// # Usage
+///
+/// Convert nonnegative, finite `[X, Y, Z]` to dimensionless `[L*, a*, b*]` relative
+/// to `white = [Xn, Yn, Zn]`, whose components must be finite and greater than 0.
+/// Use [`chromaticity`] when only normalized colour coordinates are needed.
+/// XYZ and white must share a scale: [`tristimulus`] uses `Y = 100` for a perfect reflector.
+/// Do not mix a white normalized to 1 with XYZ normalized to 100, or use a zero white.
+/// Black XYZ is valid; the linear segment preserves very dark colours.
 ///
 /// # Errors
 ///
@@ -169,14 +192,20 @@ pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
 /// component is not finite or is not above 0 (`xyz` is checked first). [`Error::NoValue`] when a
 /// result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::cielab;
 /// let white = [95.047_f64, 100.0, 108.883];
-/// let lab = ricemath_thinfilm::color::cielab(white, white).unwrap();
+/// let lab = cielab(white, white).unwrap();
 /// assert!((lab[0] - 100.0).abs() <= 1e-12);
 /// assert!(lab[1].abs() <= 1e-12 && lab[2].abs() <= 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`tristimulus`](crate::tristimulus): integrate a spectrum into XYZ.
+/// - [`chromaticity`](crate::chromaticity): normalize XYZ without a white.
 pub fn cielab<T: Float>(xyz: [T; 3], white: [T; 3]) -> Result<[T; 3], Error> {
     let [x, y, z] = xyz;
     check_non_negative("xyz", x)?;

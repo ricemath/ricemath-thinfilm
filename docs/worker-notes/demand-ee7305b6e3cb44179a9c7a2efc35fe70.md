@@ -5,3 +5,4 @@ Implement `quarter_wave_thickness`, `bragg_reflectance` and `bragg_bandwidth` in
 No other files: fixtures, tools, and `src/lib.rs` stay as they are. Tolerances were measured for that operation order.
 
 Next: write `tests/quarterwave.rs` and confirm it fails while the functions are missing.
+- 2026-12-01T08:36:29Z launcher: no commit for 60 s; 600 s elapsed. Files changed so far: docs/worker-notes/demand-ee7305b6e3cb44179a9c7a2efc35fe70.md, tests/quarterwave.rs.

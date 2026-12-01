@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: ellipsometry
 module: ellipsometry
-status: planned
+status: implemented
 row: ELLIPSOMETRIC-ANGLES-AND-PSEUDO-DIELECTRIC
 functions: [ellipsometric_angles, pseudo_dielectric]
 signatures: |

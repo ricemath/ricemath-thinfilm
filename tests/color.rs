@@ -66,27 +66,25 @@ fn relative(before: f64, after: f64, tol: f64) -> bool {
     (before - after).abs() <= tol * before.abs().max(after.abs())
 }
 
+fn scaled(spectrum: &[f64], x: &[f64], y: &[f64], z: &[f64]) {
+    let before = tristimulus(spectrum, x, y, z).unwrap();
+    let after = tristimulus(spectrum, &times_seven(x), &times_seven(y), &times_seven(z)).unwrap();
+    for i in 0..3 {
+        assert!(relative(before[i], after[i], 1e-14), "{i}");
+    }
+}
+
 /// Route P: scaling every weight by 7 changes the tristimulus values by at most a relative 1e-14.
 #[test]
 fn scaling_weights_by_seven() {
-    let cases: [(&[f64], &[f64], &[f64], &[f64]); 3] = [
-        (&[0.5], &[1.5], &[2.5], &[0.5]),
-        (
-            &[0.5, 0.25, 1.0, 0.125],
-            &[1.0, 2.0, 0.5, 4.0],
-            &[0.5, 1.0, 2.0, 1.0],
-            &[0.25, 0.5, 1.0, 2.0],
-        ),
-        (&[1e30, 1e-30], &[1.0, 2.0], &[3.0, 4.0], &[5.0, 6.0]),
-    ];
-    for (spectrum, x, y, z) in cases {
-        let before = tristimulus(spectrum, x, y, z).unwrap();
-        let after =
-            tristimulus(spectrum, &times_seven(x), &times_seven(y), &times_seven(z)).unwrap();
-        for i in 0..3 {
-            assert!(relative(before[i], after[i], 1e-14), "{i}");
-        }
-    }
+    scaled(&[0.5], &[1.5], &[2.5], &[0.5]);
+    scaled(
+        &[0.5, 0.25, 1.0, 0.125],
+        &[1.0, 2.0, 0.5, 4.0],
+        &[0.5, 1.0, 2.0, 1.0],
+        &[0.25, 0.5, 1.0, 2.0],
+    );
+    scaled(&[1e30, 1e-30], &[1.0, 2.0], &[3.0, 4.0], &[5.0, 6.0]);
 }
 
 fn x_plus_y<T: Float>(xyz: [T; 3]) {

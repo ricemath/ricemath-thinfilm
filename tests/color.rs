@@ -159,8 +159,9 @@ fn chromaticity_of_non_negative_xyz_has_x_plus_y_at_most_one() {
     for xyz in samples {
         let [x, y] = chromaticity(xyz).unwrap();
         assert!(x >= 0.0 && y >= 0.0 && x + y <= 1.0, "{xyz:?} -> {x}, {y}");
-        let xyz32 = xyz.map(f32::from_f64_placeholder);
-        let _ = xyz32;
+        let [x32, y32] = chromaticity(xyz.map(Float::from_f64)).unwrap();
+        let (x32, y32) = (f64::from(x32), f64::from(y32));
+        assert!(x32 >= 0.0 && y32 >= 0.0 && x32 + y32 <= 1.0, "{xyz:?} f32 -> {x32}, {y32}");
     }
 }
 

@@ -96,14 +96,13 @@ fn same_len<T: Float>(name: &'static str, values: &[T], n: usize) -> Result<(), 
 /// use ricemath_thinfilm::tristimulus;
 /// // Made-up weights, one sample: X = 50, Y = 100 and Z = 25 exactly.
 /// let xyz = tristimulus(&[1.0_f64], &[2.0], &[4.0], &[1.0]).unwrap();
-/// assert!((xyz[0] - 50.0).abs() < 1e-12 && (xyz[1] - 100.0).abs() < 1e-12);
-/// assert!((xyz[2] - 25.0).abs() < 1e-12);
+/// assert_eq!(xyz.map(f64::to_bits), [50.0_f64, 100.0, 25.0].map(f64::to_bits));
 /// ```
 ///
 /// # See also
 ///
-/// - [`chromaticity`](crate::chromaticity): normalize XYZ.
-/// - [`cielab`](crate::cielab): convert XYZ relative to a white.
+/// - [`chromaticity`]: normalize XYZ.
+/// - [`cielab`]: convert XYZ relative to a white.
 pub fn tristimulus<T: Float>(
     spectrum: &[T],
     x_weights: &[T],
@@ -156,13 +155,13 @@ pub fn tristimulus<T: Float>(
 /// use ricemath_thinfilm::chromaticity;
 /// // (3 + 1) + 0 = 4, so x = 0.75 and y = 0.25 exactly.
 /// let xy = chromaticity([3.0_f64, 1.0, 0.0]).unwrap();
-/// assert!((xy[0] - 0.75).abs() < 1e-15 && (xy[1] - 0.25).abs() < 1e-15);
+/// assert_eq!(xy.map(f64::to_bits), [0.75_f64, 0.25].map(f64::to_bits));
 /// ```
 ///
 /// # See also
 ///
-/// - [`tristimulus`](crate::tristimulus): integrate a spectrum into XYZ.
-/// - [`cielab`](crate::cielab): retain lightness relative to a white.
+/// - [`tristimulus`]: integrate a spectrum into XYZ.
+/// - [`cielab`]: retain lightness relative to a white.
 pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
     let [x, y, z] = xyz;
     check_finite("xyz", x)?;
@@ -198,14 +197,13 @@ pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
 /// use ricemath_thinfilm::cielab;
 /// let white = [95.047_f64, 100.0, 108.883];
 /// let lab = cielab(white, white).unwrap();
-/// assert!((lab[0] - 100.0).abs() <= 1e-12);
-/// assert!(lab[1].abs() <= 1e-12 && lab[2].abs() <= 1e-12);
+/// assert_eq!(lab.map(f64::to_bits), [100.0_f64, 0.0, 0.0].map(f64::to_bits));
 /// ```
 ///
 /// # See also
 ///
-/// - [`tristimulus`](crate::tristimulus): integrate a spectrum into XYZ.
-/// - [`chromaticity`](crate::chromaticity): normalize XYZ without a white.
+/// - [`tristimulus`]: integrate a spectrum into XYZ.
+/// - [`chromaticity`]: normalize XYZ without a white.
 pub fn cielab<T: Float>(xyz: [T; 3], white: [T; 3]) -> Result<[T; 3], Error> {
     let [x, y, z] = xyz;
     check_non_negative("xyz", x)?;

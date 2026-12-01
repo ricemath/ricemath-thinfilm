@@ -61,8 +61,8 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 ///
 /// # See also
 ///
-/// - [`critical_angle`](crate::critical_angle): total internal reflection threshold.
-/// - [`refraction_angle`](crate::refraction_angle): transmitted ray direction.
+/// - [`critical_angle`]: total internal reflection threshold.
+/// - [`refraction_angle`]: transmitted ray direction.
 pub fn brewster_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;
@@ -91,15 +91,15 @@ pub fn brewster_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
 ///
 /// ```
 /// use ricemath_thinfilm::critical_angle;
-/// // n2 / n1 = 1/2: the critical angle is pi/6 (within 1e-12).
+/// // n2 / n1 = 1/2: the critical angle is pi/6.
 /// let theta = critical_angle(2.0_f64, 1.0).unwrap();
-/// assert!((theta - core::f64::consts::PI / 6.0).abs() < 1e-12);
+/// assert!((theta - core::f64::consts::PI / 6.0).abs() <= 16.0 * f64::EPSILON);
 /// ```
 ///
 /// # See also
 ///
-/// - [`brewster_angle`](crate::brewster_angle): zero p reflection angle.
-/// - [`refraction_angle`](crate::refraction_angle): transmitted ray below the threshold.
+/// - [`brewster_angle`]: zero p reflection angle.
+/// - [`refraction_angle`]: transmitted ray below the threshold.
 pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;
@@ -138,8 +138,8 @@ pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
 ///
 /// # See also
 ///
-/// - [`critical_angle`](crate::critical_angle): total internal reflection threshold.
-/// - [`brewster_angle`](crate::brewster_angle): zero p reflection angle.
+/// - [`critical_angle`]: total internal reflection threshold.
+/// - [`brewster_angle`]: zero p reflection angle.
 pub fn refraction_angle<T: Float>(incident: T, transmitted: T, angle: T) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;

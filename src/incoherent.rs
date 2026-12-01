@@ -220,8 +220,8 @@ fn slab_terms<T: Float>(
 /// # See also
 ///
 /// - [`normal_index`](crate::normal_index): normal propagation index q.
-/// - [`cascade_transmittance`](crate::cascade_transmittance): include two surface coefficients.
-/// - [`slab_transmittance`](crate::slab_transmittance): include bare surfaces from indices.
+/// - [`cascade_transmittance`]: include two surface coefficients.
+/// - [`slab_transmittance`]: include bare surfaces from indices.
 pub fn internal_transmittance<T: Float>(
     layer: Layer<T>,
     tangential_index: T,
@@ -265,9 +265,9 @@ pub fn internal_transmittance<T: Float>(
 ///
 /// # See also
 ///
-/// - [`cascade_transmittance`](crate::cascade_transmittance): transmitted flux of the cascade.
-/// - [`internal_transmittance`](crate::internal_transmittance): one-pass attenuation factor.
-/// - [`slab_reflectance`](crate::slab_reflectance): bare slab from indices.
+/// - [`cascade_transmittance`]: transmitted flux of the cascade.
+/// - [`internal_transmittance`]: one-pass attenuation factor.
+/// - [`slab_reflectance`]: bare slab from indices.
 pub fn cascade_reflectance<T: Float>(
     front_reflectance: T,
     front_transmittance: T,
@@ -322,9 +322,9 @@ pub fn cascade_reflectance<T: Float>(
 ///
 /// # See also
 ///
-/// - [`cascade_reflectance`](crate::cascade_reflectance): reflected flux of the cascade.
-/// - [`internal_transmittance`](crate::internal_transmittance): one-pass attenuation factor.
-/// - [`slab_transmittance`](crate::slab_transmittance): bare slab from indices.
+/// - [`cascade_reflectance`]: reflected flux of the cascade.
+/// - [`internal_transmittance`]: one-pass attenuation factor.
+/// - [`slab_transmittance`]: bare slab from indices.
 pub fn cascade_transmittance<T: Float>(
     front_transmittance: T,
     front_reflectance_back: T,
@@ -383,8 +383,8 @@ pub fn cascade_transmittance<T: Float>(
 ///
 /// # See also
 ///
-/// - [`slab_transmittance`](crate::slab_transmittance): transmitted flux of the slab.
-/// - [`cascade_reflectance`](crate::cascade_reflectance): caller-supplied surface coefficients.
+/// - [`slab_transmittance`]: transmitted flux of the slab.
+/// - [`cascade_reflectance`]: caller-supplied surface coefficients.
 /// - [`film_reflectance`](crate::film_reflectance): coherent interference.
 pub fn slab_reflectance<T: Float>(
     polarization: Polarization,
@@ -443,8 +443,8 @@ pub fn slab_reflectance<T: Float>(
 ///
 /// # See also
 ///
-/// - [`slab_reflectance`](crate::slab_reflectance): reflected flux of the slab.
-/// - [`cascade_transmittance`](crate::cascade_transmittance): caller-supplied surface coefficients.
+/// - [`slab_reflectance`]: reflected flux of the slab.
+/// - [`cascade_transmittance`]: caller-supplied surface coefficients.
 /// - [`film_transmittance`](crate::film_transmittance): coherent interference.
 pub fn slab_transmittance<T: Float>(
     polarization: Polarization,

@@ -84,7 +84,7 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 ///
 /// # See also
 ///
-/// - [`pseudo_dielectric`](crate::pseudo_dielectric): infer the two-phase dielectric function.
+/// - [`pseudo_dielectric`]: infer the two-phase dielectric function.
 /// - [`film_reflection`](crate::film_reflection): compute one polarization amplitude.
 /// - [`fresnel_reflection`](crate::fresnel_reflection): compute a bare-interface amplitude.
 pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Result<[T; 2], Error> {
@@ -141,7 +141,7 @@ pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Resul
 ///
 /// # See also
 ///
-/// - [`ellipsometric_angles`](crate::ellipsometric_angles): report psi and delta.
+/// - [`ellipsometric_angles`]: report psi and delta.
 /// - [`fresnel_reflection`](crate::fresnel_reflection): compute bare-substrate input amplitudes.
 pub fn pseudo_dielectric<T: Float>(
     r_p: Complex<T>,

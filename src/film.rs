@@ -120,8 +120,8 @@ fn amplitudes<T: Float>(
 ///
 /// # See also
 ///
-/// - [`film_reflectance`](crate::film_reflectance): reflected flux fraction.
-/// - [`film_transmission`](crate::film_transmission): transmitted amplitude.
+/// - [`film_reflectance`]: reflected flux fraction.
+/// - [`film_transmission`]: transmitted amplitude.
 /// - [`stack_reflection`](crate::stack_reflection): multiple coherent layers.
 /// - [`slab_reflectance`](crate::slab_reflectance): incoherent bare slab.
 pub fn film_reflection<T: Float>(
@@ -170,8 +170,8 @@ pub fn film_reflection<T: Float>(
 ///
 /// # See also
 ///
-/// - [`film_transmittance`](crate::film_transmittance): transmitted flux fraction.
-/// - [`film_reflection`](crate::film_reflection): reflected amplitude.
+/// - [`film_transmittance`]: transmitted flux fraction.
+/// - [`film_reflection`]: reflected amplitude.
 /// - [`stack_transmission`](crate::stack_transmission): multiple coherent layers.
 pub fn film_transmission<T: Float>(
     polarization: Polarization,
@@ -218,8 +218,8 @@ pub fn film_transmission<T: Float>(
 ///
 /// # See also
 ///
-/// - [`film_reflection`](crate::film_reflection): complex reflected amplitude.
-/// - [`film_transmittance`](crate::film_transmittance): transmitted flux fraction.
+/// - [`film_reflection`]: complex reflected amplitude.
+/// - [`film_transmittance`]: transmitted flux fraction.
 /// - [`stack_reflectance`](crate::stack_reflectance): multiple coherent layers.
 /// - [`slab_reflectance`](crate::slab_reflectance): incoherent bare slab.
 pub fn film_reflectance<T: Float>(
@@ -268,8 +268,8 @@ pub fn film_reflectance<T: Float>(
 ///
 /// # See also
 ///
-/// - [`film_transmission`](crate::film_transmission): complex transmitted amplitude.
-/// - [`film_reflectance`](crate::film_reflectance): reflected flux fraction.
+/// - [`film_transmission`]: complex transmitted amplitude.
+/// - [`film_reflectance`]: reflected flux fraction.
 /// - [`stack_transmittance`](crate::stack_transmittance): multiple coherent layers.
 /// - [`slab_transmittance`](crate::slab_transmittance): incoherent bare slab.
 pub fn film_transmittance<T: Float>(

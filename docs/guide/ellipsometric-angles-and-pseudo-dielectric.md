@@ -54,7 +54,7 @@ Largest fixture error / bound k, in units of eps * scale ([validation report](..
 - Signs follow r_p = -r_s at normal incidence and the time factor exp(-i omega t). Check the convention of your instrument before you compare delta or the sign of Im <eps>.
 - Near delta = pi or -pi, the sign of a zero imaginary part chooses the end.
 - <eps> equals the dielectric function only for one bare substrate. With a film or overlayer it is an effective value.
-- Pass intensity ratios nowhere: the inputs are complex amplitudes, not R_p and R_s.
+- The inputs are complex amplitudes, not the intensities R_p and R_s. With `f32`, eps is 2^-23.
 
 ## Related
 

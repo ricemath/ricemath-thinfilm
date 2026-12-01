@@ -84,7 +84,11 @@ fn ellipsometric_angles_and_pseudo_dielectric_block_1() -> Result<(), ricemath_t
     let r_s = fresnel_reflection(Polarization::S, air, substrate, xi)?;
     let [psi, delta] = ellipsometric_angles(r_p, r_s)?;
     let eps = pseudo_dielectric(r_p, r_s, air.re, angle)?;
-    println!("psi = {:.4} deg, delta = {:.4} deg", psi.to_degrees(), delta.to_degrees());
+    println!(
+        "psi = {:.4} deg, delta = {:.4} deg",
+        psi.to_degrees(),
+        delta.to_degrees()
+    );
     println!("<eps> = {:.6} + {:.6} i", eps.re, eps.im);
     // For a bare substrate <eps> = N^2.
     assert!((eps.re - (3.9 * 3.9 - 0.02 * 0.02)).abs() < 1e-9);
@@ -111,8 +115,11 @@ fn film_and_multilayer_reflectance_block_1() -> Result<(), ricemath_thinfilm::Er
 }
 
 #[test]
-fn fresnel_coefficients_and_interface_reflectance_block_1() -> Result<(), ricemath_thinfilm::Error> {
-    use ricemath_thinfilm::{Complex, Polarization, interface_reflectance, interface_transmittance};
+fn fresnel_coefficients_and_interface_reflectance_block_1() -> Result<(), ricemath_thinfilm::Error>
+{
+    use ricemath_thinfilm::{
+        Complex, Polarization, interface_reflectance, interface_transmittance,
+    };
     let air = Complex::real(1.0_f64); // index, dimensionless
     let glass = Complex::real(1.5); // index, dimensionless
     let angle = 45.0_f64.to_radians(); // from the normal, in radians

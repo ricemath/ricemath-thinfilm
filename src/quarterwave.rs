@@ -116,6 +116,141 @@ pub fn bragg_reflectance<T: Float>(
     value(r * r)
 }
 
+/// The film index of an ideal single-layer antireflection coating at normal incidence:
+/// `sqrt(ambient) sqrt(substrate)`.
+///
+/// The indices are real and have no unit. A quarter-wave film of this index does not reflect.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"ambient"` or `"substrate"` when that argument is not finite and
+/// greater than 0. [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_thinfilm::quarterwave::ideal_ar_index;
+/// let n = ideal_ar_index(1.0_f64, 4.0).unwrap();
+/// assert!((n - 2.0).abs() == 0.0);
+/// ```
+pub fn ideal_ar_index<T: Float>(ambient: T, substrate: T) -> Result<T, Error> {
+    check_positive("ambient", ambient)?;
+    check_positive("substrate", substrate)?;
+    value(ambient.sqrt() * substrate.sqrt())
+}
+
+/// The reflectance of a quarter-wave film on a substrate at normal incidence, at the design
+/// wavelength.
+///
+/// With `m = sqrt(ambient) sqrt(substrate)` and the film index `film`,
+/// `R = ((m - film)(m + film) / (m^2 + film^2))^2`. The indices are real and have no unit.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"ambient"`, `"film"` or `"substrate"` when that argument is not
+/// finite and greater than 0. [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_thinfilm::quarterwave::quarter_wave_ar_reflectance;
+/// // The ideal film index 2 between 1 and 4: no reflection.
+/// let r = quarter_wave_ar_reflectance(1.0_f64, 2.0, 4.0).unwrap();
+/// assert!(r.abs() == 0.0);
+/// ```
+pub fn quarter_wave_ar_reflectance<T: Float>(
+    ambient: T,
+    film: T,
+    substrate: T,
+) -> Result<T, Error> {
+    check_positive("ambient", ambient)?;
+    check_positive("film", film)?;
+    check_positive("substrate", substrate)?;
+    let m = ambient.sqrt() * substrate.sqrt();
+    let h = m.hypot(film);
+    let r = ((m - film) / h) * ((m + film) / h);
+    value(r * r)
+}
+
+/// The thicknesses `[d_outer, d_inner]` of a two-layer V-coat with zero reflectance at
+/// `wavelength`, at normal incidence.
+///
+/// The layer `outer` is next to the ambient, the layer `inner` is next to the substrate. The
+/// indices are real and have no unit. The thicknesses are in the unit of `wavelength`.
+///
+/// With the indices `n0` (ambient), `n1` (outer), `n2` (inner), `ns` (substrate) and the phases
+/// `p_i = 2 pi n_i d_i / wavelength`, the characteristic matrix of a layer is
+/// `[[cos p, -i sin p / n], [-i n sin p, cos p]]`. Zero reflectance is `n0 B = C` with
+/// `[B, C] = M1 M2 [1, ns]`. With `t_i = tan p_i`, the real and imaginary parts are
+///
+/// ```text
+/// t1 t2 (n1 ns / n2 - n0 n2 / n1) = ns - n0
+/// t1 (n0 ns - n1^2) / n1 = t2 (n2^2 - n0 ns) / n2
+/// ```
+///
+/// With `a = ns - n0`, `b = n2^2 - n0 ns`, `c = n0 ns - n1^2`, `e = n1^2 ns - n0 n2^2`:
+///
+/// ```text
+/// tan^2 p1 = n1^2 a b / (e c)
+/// tan^2 p2 = n2^2 a c / (e b)
+/// ```
+///
+/// Both phases are in `(0, pi/2]` (`pi/2` when `e = 0`). Then both tangents are positive, so
+/// `b / c > 0` and `a / e > 0` are necessary. A negative `tan^2` has no solution. Two positive
+/// `tan^2` with `t1 t2 < 0` need one phase above `pi/2`: that is also [`Error::NoValue`]. An
+/// example is a low index outside and a high index inside on glass.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"ambient"`, `"outer"`, `"inner"`, `"substrate"` or `"wavelength"`
+/// when that argument is not finite and greater than 0. [`Error::NoValue`] when no zero has
+/// both phases in `(0, pi/2]` or a result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_thinfilm::quarterwave::v_coat_thicknesses;
+/// let [outer, inner] = v_coat_thicknesses(1.0_f64, 2.2, 1.38, 4.0, 550.0).unwrap();
+/// assert!(outer > 0.0 && inner > 0.0);
+/// ```
+pub fn v_coat_thicknesses<T: Float>(
+    ambient: T,
+    outer: T,
+    inner: T,
+    substrate: T,
+    wavelength: T,
+) -> Result<[T; 2], Error> {
+    check_positive("ambient", ambient)?;
+    check_positive("outer", outer)?;
+    check_positive("inner", inner)?;
+    check_positive("substrate", substrate)?;
+    check_positive("wavelength", wavelength)?;
+    let (root0, root_s) = (ambient.sqrt(), substrate.sqrt());
+    let m = root0 * root_s;
+    // The signs of a, b, c, e. The factored forms keep the digits of near-equal indices.
+    let a = substrate - ambient;
+    let b = inner - m;
+    let c = m - outer;
+    let e = outer * root_s - inner * root0;
+    let zero = T::ZERO;
+    let same_bc = (b > zero && c > zero) || (b < zero && c < zero);
+    let opposite_ae = (a > zero && e < zero) || (a < zero && e > zero);
+    if !same_bc || opposite_ae || a.abs() <= zero {
+        return Err(no_value("no solution with both phases in (0, pi/2]"));
+    }
+    let sa = a.abs().sqrt();
+    let sb = b.abs().sqrt() * (inner + m).sqrt();
+    let sc = c.abs().sqrt() * (m + outer).sqrt();
+    let se = e.abs().sqrt() * (outer * root_s + inner * root0).sqrt();
+    let two_pi = T::TWO * T::from_f64(<f64 as Float>::PI);
+    let p1 = (outer * (sa * sb)).atan2(se * sc);
+    let p2 = (inner * (sa * sc)).atan2(se * sb);
+    Ok([
+        value(p1 / (two_pi * outer) * wavelength)?,
+        value(p2 / (two_pi * inner) * wavelength)?,
+    ])
+}
+
 /// The full width of the high-reflectance band of a quarter-wave mirror, in `g = lambda0 / lambda`.
 ///
 /// The width has no unit. For the layer indices `high` and `low` it is

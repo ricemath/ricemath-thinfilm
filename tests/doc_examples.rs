@@ -53,22 +53,8 @@ fn brewster_critical_and_refraction_angles_block_1() -> Result<(), ricemath_thin
     let brewster = brewster_angle(glass, air)?;
     let critical = critical_angle(glass, air)?;
     let refracted = refraction_angle(glass, air, incidence)?;
-    println!("Brewster {:.4} deg", brewster.to_degrees());
-    println!("critical {:.4} deg", critical.to_degrees());
-    println!("refracted {:.4} deg", refracted.to_degrees());
+    println!("rad: {brewster:.6}, {critical:.6}, {refracted:.6}");
     assert!(brewster < critical && refracted > incidence);
-    Ok(())
-}
-
-#[test]
-fn brewster_critical_and_refraction_angles_block_2() -> Result<(), ricemath_thinfilm::Error> {
-    use ricemath_thinfilm::{Error, refraction_angle};
-    let steep = 60.0_f64.to_radians(); // above the critical angle of glass to air
-    match refraction_angle(1.5, 1.0, steep) {
-        Ok(angle) => println!("refracted {angle} rad"),
-        Err(Error::NoValue { reason }) => println!("no refracted ray: {reason}"),
-        Err(other) => return Err(other),
-    }
     Ok(())
 }
 
@@ -84,12 +70,7 @@ fn ellipsometric_angles_and_pseudo_dielectric_block_1() -> Result<(), ricemath_t
     let r_s = fresnel_reflection(Polarization::S, air, substrate, xi)?;
     let [psi, delta] = ellipsometric_angles(r_p, r_s)?;
     let eps = pseudo_dielectric(r_p, r_s, air.re, angle)?;
-    println!(
-        "psi = {:.4} deg, delta = {:.4} deg",
-        psi.to_degrees(),
-        delta.to_degrees()
-    );
-    println!("<eps> = {:.6} + {:.6} i", eps.re, eps.im);
+    println!("psi {psi:.6}, delta {delta:.6}, <eps> {eps:?}");
     // For a bare substrate <eps> = N^2.
     assert!((eps.re - (3.9 * 3.9 - 0.02 * 0.02)).abs() < 1e-9);
     Ok(())

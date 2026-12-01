@@ -12,23 +12,8 @@ let incidence = 30.0_f64.to_radians(); // radians
 let brewster = brewster_angle(glass, air)?;
 let critical = critical_angle(glass, air)?;
 let refracted = refraction_angle(glass, air, incidence)?;
-println!("Brewster {:.4} deg", brewster.to_degrees());
-println!("critical {:.4} deg", critical.to_degrees());
-println!("refracted {:.4} deg", refracted.to_degrees());
+println!("rad: {brewster:.6}, {critical:.6}, {refracted:.6}");
 assert!(brewster < critical && refracted > incidence);
-Ok(())
-```
-
-## Handle total internal reflection
-
-```rust
-use ricemath_thinfilm::{Error, refraction_angle};
-let steep = 60.0_f64.to_radians(); // above the critical angle of glass to air
-match refraction_angle(1.5, 1.0, steep) {
-    Ok(angle) => println!("refracted {angle} rad"),
-    Err(Error::NoValue { reason }) => println!("no refracted ray: {reason}"),
-    Err(other) => return Err(other),
-}
 Ok(())
 ```
 
@@ -42,7 +27,7 @@ Ok(())
 
 ## Handle errors
 
-`Error::InvalidInput { name, reason }` names the first bad argument. `Error::NoValue { reason }` means no answer exists: `critical_angle` when n2 >= n1, and `refraction_angle` when n1 sin(angle) / n2 > 1.
+`Error::InvalidInput { name, reason }` names the first bad argument. `Error::NoValue { reason }` means no answer exists: `critical_angle` when n2 >= n1, and `refraction_angle` when n1 sin(angle) / n2 > 1 (total internal reflection). Match the `NoValue` arm to handle that case; `Error` is non-exhaustive, so add a fallback arm.
 
 ## Accuracy
 

@@ -8,7 +8,7 @@ use std::process::{Command, Output, Stdio};
 
 fn check(source: &str) -> Result<Output, Box<dyn core::error::Error>> {
     let mut child = Command::new("python3")
-        .args(["-I", "-c", "import runpy, sys; m = runpy.run_path('tools/lint/check_fn_docs.py'); errors = m['check_source'](sys.stdin.read(), 'src/sample.rs'); print('\n'.join(errors)); sys.exit(bool(errors))"])
+        .args(["-I", "-c", "import runpy, sys; m = runpy.run_path('tools/lint/check_fn_docs.py'); errors = m['check_source'](sys.stdin.read(), 'src/sample.rs'); print(chr(10).join(errors)); sys.exit(bool(errors))"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

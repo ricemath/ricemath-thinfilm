@@ -292,7 +292,7 @@ def _x_2000(a: list[float]) -> float:
 
 def lab_pairs() -> list[list[float]]:
     """Return about 40 pairs of Lab colours (6 numbers each), with the hard cases first."""
-    rnd = random.Random(20261201)  # noqa: S311
+    rnd = random.Random(20261201)
     out: list[list[float]] = []
 
     def lab(h_deg: float, chroma: float, lum: float) -> list[float]:
@@ -388,7 +388,6 @@ def error_rows(fn: str, *, f32: bool) -> list[tuple[list[float], str]]:
         ([big, 0.0, 0.0, -big, 0.0, 0.0], "NoValue"),
         ([0.0, big, 0.0, 0.0, -big, 0.0], "NoValue"),
     ]
-    return rows
 
 
 SPECS = {
@@ -444,6 +443,11 @@ def pow2_k(worst: float) -> int:
     return k
 
 
+def keep_x(x: float, o: mp.mpf, scale: mp.mpf) -> bool:
+    """Return whether route X is finite and within the coarse oracle check."""
+    return math.isfinite(x) and abs(x - float(o)) <= 1e-6 * max(float(scale), 1.0)
+
+
 def build(*, f32: bool) -> tuple[list[list[str]], dict[str, float]]:
     """Return the data rows and the largest mirror error per function (units of eps * scale)."""
     d = np.float32 if f32 else np.float64
@@ -474,7 +478,7 @@ def build(*, f32: bool) -> tuple[list[list[str]], dict[str, float]]:
                 if sc > 0:
                     worst[fn] = max(worst.get(fn, 0.0), abs(m - float(o)) / (eps * float(sc)))
                 x = route_x(fn, v, ar)
-                keep = math.isfinite(x) and abs(x - float(o)) <= 1e-6 * max(float(sc), 1.0)
+                keep = keep_x(x, o, sc)
                 vals.append(
                     [
                         fn,
@@ -517,21 +521,27 @@ def write(date: str, *, f32: bool) -> None:
     eps = "2^-23" if f32 else "2^-52"
     head = [
         (
-            f"# generator: tools/oracle/gen_color2.py {VERSION}; python {platform.python_version()};"
+            f"# generator: tools/oracle/gen_color2.py {VERSION};"
+            f" python {platform.python_version()};"
             f" mpmath {mp.__version__}; numpy {np.__version__}; date {date}"
         ),
         (
-            f"# file: {'f32' if f32 else 'f64'} values of xyz_from_cielab, cielch, delta_e76, delta_e2000;"
-            f" {len(rows)} rows; eps = {eps}; the arguments are {'f32' if f32 else 'f64'} values and the"
+            f"# file: {'f32' if f32 else 'f64'} values of xyz_from_cielab, cielch,"
+            " delta_e76, delta_e2000;"
+            f" {len(rows)} rows; eps = {eps}; the arguments are"
+            f" {'f32' if f32 else 'f64'} values and the"
             " oracle is computed at them; route O: mpmath at 60 digits"
         ),
         (
-            "# columns: args are the numeric arguments in the order of the signature, ';' between them"
-            " (xyz_from_cielab: L;a;b;Xn;Yn;Zn; cielch: L;a;b; delta_e76 and delta_e2000: L1;a1;b1;L2;a2;b2);"
+            "# columns: args are the numeric arguments in the order of the signature,"
+            " ';' between them"
+            " (xyz_from_cielab: L;a;b;Xn;Yn;Zn; cielch: L;a;b;"
+            " delta_e76 and delta_e2000: L1;a1;b1;L2;a2;b2);"
             " variant: x, y, z (xyz_from_cielab), l, c, h (cielch; h in radians in [0, 2 pi)) or v"
         ),
         (
-            "# error: '-' (a value), NoValue (Error::NoValue) or InvalidInput:<name>; o: the oracle value"
+            "# error: '-' (a value), NoValue (Error::NoValue) or InvalidInput:<name>;"
+            " o: the oracle value"
             " ('-' for an error row); o_dec: 30 digits; an error row has the first variant only"
         ),
         (
@@ -539,7 +549,8 @@ def write(date: str, *, f32: bool) -> None:
             " |a * do/da| over the numeric arguments"
         ),
         (
-            "# k: the smallest power of two >= 4 * (largest error of the float mirror in this type, in"
+            "# k: the smallest power of two >= 4 * (largest error of the float mirror"
+            " in this type, in"
             " units of eps * scale) per function, at least 16"
         ),
         (
@@ -547,7 +558,8 @@ def write(date: str, *, f32: bool) -> None:
             " 1e-6 * max(scale, 1) from o); check |y - x| <= k * eps * scale + |x - o|"
         ),
         (
-            f"# routes O and S: |o - s| <= 1e-35 max(|o|, scale) + 1e-55; largest relative difference:"
+            "# routes O and S: |o - s| <= 1e-35 max(|o|, scale) + 1e-55;"
+            " largest relative difference:"
             f" {worst.pop('s_diff'):.3g}"
         ),
         "# largest error of the float mirror per function (units of eps * scale): "

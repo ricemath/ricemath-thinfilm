@@ -413,6 +413,9 @@ fn net_flux<T: Float>(
 /// conj(f))`; `p`: `Re w (|f|^2 - |b|^2) - 2 Im w Im(b conj(f))`, `w = N conj(q) / conj(N)`.
 /// The other arguments are those of [`stack_absorptance`]. Time grows with the layer count.
 ///
+/// # Usage
+/// Select a layer by its zero-based index; use one length unit and angles in radians.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] as [`stack_absorptance`], then `"layer"` when
@@ -429,6 +432,9 @@ fn net_flux<T: Float>(
 /// let a = stack_layer_absorptance(Polarization::S, 1.0, &layers, glass, 550.0, 0.0, 0);
 /// assert!(a.unwrap().abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`stack_absorptance`].
 pub fn stack_layer_absorptance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -475,6 +481,9 @@ pub fn stack_layer_absorptance<T: Float>(
 /// The absorptance of every layer: `out[j]` is [`stack_layer_absorptance`] of layer `j`, bit
 /// for bit. Nothing is allocated; time grows with the square of the layer count.
 ///
+/// # Usage
+/// Provide one output element per layer; use one length unit and angles in radians.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] as [`stack_absorptance`], then `"out"` when
@@ -490,6 +499,9 @@ pub fn stack_layer_absorptance<T: Float>(
 /// stack_layer_absorptances(Polarization::P, 1.0, &layers, glass, 550.0, 0.3, &mut out).unwrap();
 /// assert!(out[0] > 0.0 && out[0] < 1.0);
 /// ```
+///
+/// # See also
+/// [`stack_layer_absorptance`].
 pub fn stack_layer_absorptances<T: Float>(
     polarization: Polarization,
     ambient: T,

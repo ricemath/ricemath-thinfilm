@@ -53,9 +53,8 @@ Largest fixture error / bound k, in units of eps * scale, from the [validation r
 - T is a ratio of normal energy fluxes, not |t|^2. R + T = 1 holds for lossless media.
 - With `f32`, eps is 2^-23 instead of 2^-52.
 
-Source of the formulas as cited by the [spec](../../spec/interface.yaml): M. Born and E. Wolf, *Principles of Optics* (not read; no locator).
-
 ## Related
 
 - [Film and multilayer reflectance](film-and-multilayer-reflectance.md)
 - [Brewster, critical and refraction angles](brewster-critical-and-refraction-angles.md)
+- Formula source cited by the [spec](../../spec/interface.yaml): M. Born and E. Wolf, *Principles of Optics* (not read; no locator).

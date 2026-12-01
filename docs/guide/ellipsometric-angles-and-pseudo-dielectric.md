@@ -15,8 +15,7 @@ let r_p = fresnel_reflection(Polarization::P, air, substrate, xi)?;
 let r_s = fresnel_reflection(Polarization::S, air, substrate, xi)?;
 let [psi, delta] = ellipsometric_angles(r_p, r_s)?;
 let eps = pseudo_dielectric(r_p, r_s, air.re, angle)?;
-println!("psi = {:.4} deg, delta = {:.4} deg", psi.to_degrees(), delta.to_degrees());
-println!("<eps> = {:.6} + {:.6} i", eps.re, eps.im);
+println!("psi {psi:.6}, delta {delta:.6}, <eps> {eps:?}");
 // For a bare substrate <eps> = N^2.
 assert!((eps.re - (3.9 * 3.9 - 0.02 * 0.02)).abs() < 1e-9);
 Ok(())

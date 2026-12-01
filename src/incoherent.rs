@@ -190,14 +190,15 @@ fn slab_terms<T: Float>(
 
 /// The internal transmittance of one crossing of a thick layer.
 ///
-/// The value has no unit: it is the fraction of the normal energy flux that remains after one
-/// pass. The thickness of `layer` and `wavelength` are in one length unit of the caller.
-/// `tangential_index` has no unit. With `d` the thickness and `q` the normal index of the
-/// layer, the value is `exp(-4 pi d Im(q) / wavelength)`.
+/// # Usage
 ///
-/// `layer` must have a valid index (real part finite and greater than 0, imaginary part finite
-/// and at least 0) and a thickness that is finite and at least 0. `tangential_index` must be
-/// finite and at least 0. `wavelength` must be finite and greater than 0.
+/// Compute the dimensionless flux fraction surviving one pass through a layer,
+/// `exp(-4 pi d Im(q) / wavelength)`. Use [`slab_transmittance`] to include bare surfaces.
+/// `layer.index = n + i k` has finite `n > 0`, `k >= 0`; thickness is finite and
+/// nonnegative. `wavelength` is finite and positive, in the same length unit as thickness.
+/// `tangential_index = n0 sin(theta0)` is dimensionless, finite and nonnegative.
+/// Pass the tangential index, not an angle. This factor excludes interface losses;
+/// a lossless propagating layer has internal transmittance 1.
 ///
 /// # Errors
 ///
@@ -205,15 +206,22 @@ fn slab_terms<T: Float>(
 /// and at least 0; `"tangential_index"` when it is not finite and at least 0; `"wavelength"`
 /// when it is not finite and greater than 0. [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::internal_transmittance;
 /// use ricemath_thinfilm::{Complex, Layer};
 /// // A lossless layer (imaginary index 0) at normal incidence transmits all of the flux.
 /// let layer = Layer::new(Complex::new(1.5_f64, 0.0), 1_000.0);
-/// let a = ricemath_thinfilm::incoherent::internal_transmittance(layer, 0.0, 550.0).unwrap();
-/// assert!(a == 1.0);
+/// let a = internal_transmittance(layer, 0.0, 550.0).unwrap();
+/// assert_eq!(a.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`normal_index`](crate::normal_index): normal propagation index q.
+/// - [`cascade_transmittance`](crate::cascade_transmittance): include two surface coefficients.
+/// - [`slab_transmittance`](crate::slab_transmittance): include bare surfaces from indices.
 pub fn internal_transmittance<T: Float>(
     layer: Layer<T>,
     tangential_index: T,
@@ -227,12 +235,16 @@ pub fn internal_transmittance<T: Float>(
 
 /// The incoherent reflectance of a front surface, a back surface and the layer between them.
 ///
-/// The reflectance has no unit. Each argument is a fraction of energy flux, also with no unit:
-/// `Rf` and `Tf` of the front surface seen from outside, `Rf'` and `Tf'` seen from inside,
-/// `Rb` of the back surface seen from inside, and the internal transmittance `a`. The sum of
-/// the multiple reflections is `Rf + Tf Tf' Rb a^2 / (1 - Rf' Rb a^2)`.
+/// # Usage
 ///
-/// Each argument must be finite and in `[0, 1]`.
+/// Sum incoherent multiple reflections between two surfaces; use [`slab_reflectance`]
+/// for a bare slab whose surface coefficients should be computed from indices.
+/// All arguments are dimensionless energy-flux fractions, finite and in `[0, 1]`.
+/// `front_reflectance` and `front_transmittance` are seen from outside;
+/// `front_reflectance_back` and `front_transmittance_back` are seen from inside.
+/// `back_reflectance` is seen from inside; `internal` is the one-pass layer transmittance.
+/// Do not pass field amplitudes or interchange the front surface's two directions.
+/// The series requires `front_reflectance_back * back_reflectance * internal^2 < 1`.
 ///
 /// # Errors
 ///
@@ -240,15 +252,22 @@ pub fn internal_transmittance<T: Float>(
 /// `[0, 1]`. [`Error::NoValue`] when `1 - Rf' Rb a^2 <= 0` (the series does not converge) or
 /// the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::cascade_reflectance;
 /// // No flux returns through the layer (`a = 0`): the reflectance is the front reflectance.
 /// let r =
-///     ricemath_thinfilm::incoherent::cascade_reflectance(0.25, 0.5, 0.25, 0.5, 0.25, 0.0)
+///     cascade_reflectance(0.25_f64, 0.5, 0.25, 0.5, 0.25, 0.0)
 ///         .unwrap();
-/// assert!(r == 0.25);
+/// assert_eq!(r.to_bits(), 0.25_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`cascade_transmittance`](crate::cascade_transmittance): transmitted flux of the cascade.
+/// - [`internal_transmittance`](crate::internal_transmittance): one-pass attenuation factor.
+/// - [`slab_reflectance`](crate::slab_reflectance): bare slab from indices.
 pub fn cascade_reflectance<T: Float>(
     front_reflectance: T,
     front_transmittance: T,
@@ -275,12 +294,16 @@ pub fn cascade_reflectance<T: Float>(
 
 /// The incoherent transmittance of a front surface, a back surface and the layer between them.
 ///
-/// The transmittance has no unit. Each argument is a fraction of energy flux, also with no
-/// unit: `Tf` of the front surface seen from outside, `Rf'` of that surface seen from inside,
-/// `Rb` and `Tb` of the back surface seen from inside, and the internal transmittance `a`. The
-/// sum of the multiple reflections is `Tf Tb a / (1 - Rf' Rb a^2)`.
+/// # Usage
 ///
-/// Each argument must be finite and in `[0, 1]`.
+/// Sum incoherent transmitted flux; use [`slab_transmittance`] for a bare slab
+/// whose surface coefficients should be computed from indices.
+/// All arguments are dimensionless energy-flux fractions, finite and in `[0, 1]`.
+/// `front_transmittance` is seen from outside; `front_reflectance_back` is seen from inside.
+/// `back_reflectance` and `back_transmittance` are seen from inside the layer;
+/// `internal` is its one-pass transmittance. Do not pass field amplitudes.
+/// Do not substitute the front reflectance seen from outside for its reverse value.
+/// The series requires `front_reflectance_back * back_reflectance * internal^2 < 1`.
 ///
 /// # Errors
 ///
@@ -288,13 +311,20 @@ pub fn cascade_reflectance<T: Float>(
 /// `[0, 1]`. [`Error::NoValue`] when `1 - Rf' Rb a^2 <= 0` (the series does not converge) or
 /// the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::cascade_transmittance;
 /// // The back surface does not reflect: `T = Tf Tb a = 0.125`.
-/// let t = ricemath_thinfilm::incoherent::cascade_transmittance(0.5, 0.25, 0.0, 0.5, 0.5).unwrap();
-/// assert!(t == 0.125);
+/// let t = cascade_transmittance(0.5_f64, 0.25, 0.0, 0.5, 0.5).unwrap();
+/// assert_eq!(t.to_bits(), 0.125_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`cascade_reflectance`](crate::cascade_reflectance): reflected flux of the cascade.
+/// - [`internal_transmittance`](crate::internal_transmittance): one-pass attenuation factor.
+/// - [`slab_transmittance`](crate::slab_transmittance): bare slab from indices.
 pub fn cascade_transmittance<T: Float>(
     front_transmittance: T,
     front_reflectance_back: T,
@@ -318,14 +348,16 @@ pub fn cascade_transmittance<T: Float>(
 
 /// The reflectance of a bare thick slab, with no interference.
 ///
-/// The reflectance has no unit. `ambient` and `exit` are the real refractive indices (no unit)
-/// of the lossless media on the two sides. The thickness of `slab` and `wavelength` are in one
-/// length unit of the caller. `angle` is the angle of incidence in the ambient, in radians from
-/// the normal. The value is the incoherent cascade of the two bare interfaces.
+/// # Usage
 ///
-/// `ambient`, `exit` and `wavelength` must be finite and greater than 0. `slab` must have a
-/// valid index and a thickness that is finite and at least 0. `angle` must be finite and
-/// satisfy `0 <= angle < pi/2`.
+/// Compute a bare slab's dimensionless reflected flux fraction with interference averaged out.
+/// Use [`crate::film_reflectance`] when coherent film interference must be retained.
+/// `ambient` and `exit` are finite positive real indices of lossless surrounding media.
+/// `slab.index = n + i k` is dimensionless with finite `n > 0`, `k >= 0`;
+/// slab thickness is finite and nonnegative. Vacuum `wavelength` is finite and positive
+/// in the same length unit. `angle` is finite in `[0, pi/2)` radians from the normal;
+/// choose `S` or `P` polarization. Do not mix length units or use degrees.
+/// Zero thickness still uses the incoherent surface cascade, not coherent cancellation.
 ///
 /// # Errors
 ///
@@ -335,18 +367,25 @@ pub fn cascade_transmittance<T: Float>(
 /// [`Error::NoValue`] when `1 - Rf' Rb a^2 <= 0`, when an interface carries no energy flux, or
 /// when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::slab_reflectance;
 /// use ricemath_thinfilm::{Complex, Layer, Polarization};
 /// // The slab index equals both surrounding media, so the reflectance is 0.
 /// let slab = Layer::new(Complex::new(1.5_f64, 0.0), 1_000.0);
-/// let r = ricemath_thinfilm::incoherent::slab_reflectance(
+/// let r = slab_reflectance(
 ///     Polarization::S, 1.5, slab, 1.5, 550.0, 0.0,
 /// )
 /// .unwrap();
-/// assert!(r == 0.0);
+/// assert_eq!(r.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`slab_transmittance`](crate::slab_transmittance): transmitted flux of the slab.
+/// - [`cascade_reflectance`](crate::cascade_reflectance): caller-supplied surface coefficients.
+/// - [`film_reflectance`](crate::film_reflectance): coherent interference.
 pub fn slab_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -369,29 +408,44 @@ pub fn slab_reflectance<T: Float>(
 
 /// The transmittance of a bare thick slab, with no interference.
 ///
-/// The transmittance has no unit. The arguments and their units are the same as for
-/// [`slab_reflectance`]: real indices `ambient` and `exit`, the layer `slab`, `wavelength` in
-/// the same length unit as the thickness, and `angle` in radians. The value is the incoherent
-/// cascade of the two bare interfaces.
+/// # Usage
 ///
-/// The input rules are the same as for [`slab_reflectance`].
+/// Compute a bare slab's dimensionless transmitted flux fraction with interference averaged out.
+/// Use [`crate::film_transmittance`] when coherent film interference must be retained.
+/// `ambient` and `exit` are finite positive real indices of lossless surrounding media.
+/// `slab.index = n + i k` is dimensionless with finite `n > 0`, `k >= 0`;
+/// slab thickness is finite and nonnegative. Vacuum `wavelength` is finite and positive
+/// in the same length unit. `angle` is finite in `[0, pi/2)` radians from the normal;
+/// choose `S` or `P` polarization. Do not mix length units or use degrees.
+/// Zero thickness still uses the incoherent surface cascade, not coherent cancellation.
 ///
 /// # Errors
 ///
-/// As [`slab_reflectance`].
+/// [`Error::InvalidInput`] names `ambient`, `exit` or `wavelength` when not finite and
+/// positive; `slab` when its index has nonfinite parts, real part <= 0 or imaginary
+/// part < 0, or its thickness is nonfinite or negative; `angle` when nonfinite or
+/// outside `[0, pi/2)`. [`Error::NoValue`] when an interface has nonpositive incident
+/// energy flux, `1 - Rf' Rb a^2 <= 0`, or an intermediate or final result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::slab_transmittance;
 /// use ricemath_thinfilm::{Complex, Layer, Polarization};
 /// // The slab index equals both surrounding media, so the transmittance is 1.
 /// let slab = Layer::new(Complex::new(1.5_f64, 0.0), 1_000.0);
-/// let t = ricemath_thinfilm::incoherent::slab_transmittance(
+/// let t = slab_transmittance(
 ///     Polarization::S, 1.5, slab, 1.5, 550.0, 0.0,
 /// )
 /// .unwrap();
-/// assert!(t == 1.0);
+/// assert_eq!(t.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`slab_reflectance`](crate::slab_reflectance): reflected flux of the slab.
+/// - [`cascade_transmittance`](crate::cascade_transmittance): caller-supplied surface coefficients.
+/// - [`film_transmittance`](crate::film_transmittance): coherent interference.
 pub fn slab_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,

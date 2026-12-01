@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: film
 module: film
-status: planned
+status: implemented
 row: SINGLE-FILM-AIRY-FORMULA
 functions: [film_reflection, film_transmission, film_reflectance, film_transmittance]
 signatures: |

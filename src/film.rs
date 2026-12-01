@@ -90,8 +90,16 @@ fn amplitudes<T: Float>(
 /// The Airy reflection amplitude `r = (r01 + r12 exp(2 i beta)) / den`, where
 /// `den = 1 + r01 r12 exp(2 i beta)` and `beta = 2 pi d q1 / wavelength`.
 ///
-/// Indices are dimensionless; thickness and vacuum wavelength share a length unit;
-/// angle is in radians. The ambient is lossless; film and substrate are passive.
+/// # Usage
+///
+/// Compute the complex reflection amplitude `r` of one coherent film.
+/// Use [`film_reflectance`] for the flux fraction, or a stack function for multiple layers.
+/// `ambient` is a finite positive lossless index; film and substrate indices are
+/// finite `n + i k` with `n > 0`, `k >= 0`, all dimensionless. Film thickness is finite
+/// and nonnegative; vacuum `wavelength` is finite and positive in the same length unit.
+/// `angle` is finite in `[0, pi/2)` radians from the normal; choose `S` or `P` polarization.
+/// Do not mix thickness and wavelength units or confuse amplitude with flux.
+/// Use the incoherent slab functions when interference is averaged out.
 ///
 /// # Errors
 ///
@@ -100,14 +108,22 @@ fn amplitudes<T: Float>(
 /// and nonnegative imaginary parts; film thickness is finite and nonnegative;
 /// `angle` is finite in `[0, pi/2)`. [`Error::NoValue`] means a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::film_reflection;
 /// use ricemath_thinfilm::{Complex, Layer, Polarization};
-/// let r = ricemath_thinfilm::film::film_reflection(Polarization::S, 1.0_f64,
+/// let r = film_reflection(Polarization::S, 1.0_f64,
 ///     Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0).unwrap();
 /// assert!((r.re + 0.2).abs() < 1e-15 && r.im.abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`film_reflectance`]: reflected flux fraction.
+/// - [`film_transmission`]: transmitted amplitude.
+/// - [`stack_reflection`](crate::stack_reflection): multiple coherent layers.
+/// - [`slab_reflectance`](crate::slab_reflectance): incoherent bare slab.
 pub fn film_reflection<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -124,6 +140,17 @@ pub fn film_reflection<T: Float>(
 /// and `den` as in [`film_reflection`]. Thickness and vacuum wavelength share a
 /// length unit; indices are dimensionless and the incidence angle is in radians.
 ///
+/// # Usage
+///
+/// Compute the complex transmission amplitude `t` of one coherent film.
+/// Use [`film_transmittance`] for the flux fraction, or a stack function for multiple layers.
+/// `ambient` is a finite positive lossless index; film and substrate indices are
+/// finite `n + i k` with `n > 0`, `k >= 0`, all dimensionless. Film thickness is finite
+/// and nonnegative; vacuum `wavelength` is finite and positive in the same length unit.
+/// `angle` is finite in `[0, pi/2)` radians from the normal; choose `S` or `P` polarization.
+/// Do not mix thickness and wavelength units or confuse amplitude with flux.
+/// Use the incoherent slab functions when interference is averaged out.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the input rules of [`film_reflection`]: positive finite
@@ -131,14 +158,21 @@ pub fn film_reflection<T: Float>(
 /// and finite angle in `[0, pi/2)`. Checks follow argument order.
 /// [`Error::NoValue`] when the amplitude is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::film_transmission;
 /// use ricemath_thinfilm::{Complex, Layer, Polarization};
-/// let t = ricemath_thinfilm::film::film_transmission(Polarization::S, 1.0_f64,
+/// let t = film_transmission(Polarization::S, 1.0_f64,
 ///     Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0).unwrap();
 /// assert!((t.re - 0.8).abs() < 1e-15 && t.im.abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`film_transmittance`]: transmitted flux fraction.
+/// - [`film_reflection`]: reflected amplitude.
+/// - [`stack_transmission`](crate::stack_transmission): multiple coherent layers.
 pub fn film_transmission<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -154,6 +188,17 @@ pub fn film_transmission<T: Float>(
 /// The dimensionless film reflectance `R = |r|^2`, using [`film_reflection`].
 /// Thickness and vacuum wavelength share a length unit; the angle is in radians.
 ///
+/// # Usage
+///
+/// Compute the dimensionless reflected flux fraction `R` of one coherent film.
+/// Use [`film_reflection`] for the complex amplitude, or a stack function for multiple layers.
+/// `ambient` is a finite positive lossless index; film and substrate indices are
+/// finite `n + i k` with `n > 0`, `k >= 0`, all dimensionless. Film thickness is finite
+/// and nonnegative; vacuum `wavelength` is finite and positive in the same length unit.
+/// `angle` is finite in `[0, pi/2)` radians from the normal; choose `S` or `P` polarization.
+/// Do not mix thickness and wavelength units or confuse amplitude with flux.
+/// Use the incoherent slab functions when interference is averaged out.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the input rules of [`film_reflection`]: positive finite
@@ -161,14 +206,22 @@ pub fn film_transmission<T: Float>(
 /// and finite angle in `[0, pi/2)`. Checks follow argument order.
 /// [`Error::NoValue`] when the result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::film_reflectance;
 /// use ricemath_thinfilm::{Complex, Layer, Polarization};
-/// let r = ricemath_thinfilm::film::film_reflectance(Polarization::S, 1.0_f64,
+/// let r = film_reflectance(Polarization::S, 1.0_f64,
 ///     Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0).unwrap();
 /// assert!((r - 0.04).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`film_reflection`]: complex reflected amplitude.
+/// - [`film_transmittance`]: transmitted flux fraction.
+/// - [`stack_reflectance`](crate::stack_reflectance): multiple coherent layers.
+/// - [`slab_reflectance`](crate::slab_reflectance): incoherent bare slab.
 pub fn film_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -185,6 +238,17 @@ pub fn film_reflectance<T: Float>(
 /// factors of [`crate::interface`]. Thickness and vacuum wavelength share a length
 /// unit; indices are dimensionless and the incidence angle is in radians.
 ///
+/// # Usage
+///
+/// Compute the dimensionless transmitted flux fraction `T` of one coherent film.
+/// Use [`film_transmission`] for the complex amplitude, or a stack function for multiple layers.
+/// `ambient` is a finite positive lossless index; film and substrate indices are
+/// finite `n + i k` with `n > 0`, `k >= 0`, all dimensionless. Film thickness is finite
+/// and nonnegative; vacuum `wavelength` is finite and positive in the same length unit.
+/// `angle` is finite in `[0, pi/2)` radians from the normal; choose `S` or `P` polarization.
+/// Do not mix thickness and wavelength units or confuse amplitude with flux.
+/// Use the incoherent slab functions when interference is averaged out.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the input rules of [`film_reflection`]: positive finite
@@ -192,14 +256,22 @@ pub fn film_reflectance<T: Float>(
 /// and finite angle in `[0, pi/2)`. Checks follow argument order.
 /// [`Error::NoValue`] for nonpositive incident energy flux or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_thinfilm::film_transmittance;
 /// use ricemath_thinfilm::{Complex, Layer, Polarization};
-/// let t = ricemath_thinfilm::film::film_transmittance(Polarization::S, 1.0_f64,
+/// let t = film_transmittance(Polarization::S, 1.0_f64,
 ///     Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0).unwrap();
 /// assert!((t - 0.96).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`film_transmission`]: complex transmitted amplitude.
+/// - [`film_reflectance`]: reflected flux fraction.
+/// - [`stack_transmittance`](crate::stack_transmittance): multiple coherent layers.
+/// - [`slab_transmittance`](crate::slab_transmittance): incoherent bare slab.
 pub fn film_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,

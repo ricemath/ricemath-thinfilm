@@ -1,4 +1,4 @@
-"""Write tests/data/color2.tsv and color2_f32.tsv: fixtures of inverse CIELAB, CIE LCh, Delta E 1976, CIEDE2000.
+"""Write tests/data/color2.tsv and color2_f32.tsv (inverse CIELAB, LCh, Delta E 76, CIEDE2000).
 
 Run from the repository root with the oracle Python (mpmath and numpy):
 
@@ -42,6 +42,7 @@ def _finv(f: mp.mpf) -> mp.mpf:
 
 
 def xyz_o(v: str, a: list[mp.mpf]) -> mp.mpf:
+    """Return the inverse of cielab (closed form)."""
     fy = (a[0] + 16) / 116
     f = {"x": fy + a[1] / 500, "y": fy, "z": fy - a[2] / 200}[v]
     return a["xyz".index(v) + 3] * _finv(f)
@@ -53,14 +54,17 @@ def _hue(b: mp.mpf, a: mp.mpf) -> mp.mpf:
 
 
 def lch_o(v: str, a: list[mp.mpf]) -> mp.mpf:
+    """Return L, C or h of LCh."""
     return {"l": a[0], "c": mp.hypot(a[1], a[2]), "h": _hue(a[2], a[1])}[v]
 
 
 def de76_o(_v: str, a: list[mp.mpf]) -> mp.mpf:
+    """Return Delta E 1976."""
     return mp.sqrt(mp.fsum((a[i + 3] - a[i]) ** 2 for i in range(3)))
 
 
 def de2000_o(_v: str, a: list[mp.mpf]) -> mp.mpf:
+    """Return CIEDE2000 (angles in radians)."""
     (l1, a1, b1), (l2, a2, b2) = a[:3], a[3:]
     cm7 = ((mp.hypot(a1, b1) + mp.hypot(a2, b2)) / 2) ** 7
     g = (1 - mp.sqrt(cm7 / (cm7 + mp.mpf(25) ** 7))) / 2
@@ -120,18 +124,16 @@ def xyz_s(v: str, a: list[mp.mpf]) -> mp.mpf:
 
 
 def lch_s(v: str, a: list[mp.mpf]) -> mp.mpf:
+    """Return L, C or h with the hue by a half-angle form."""
     if v != "h":
         return lch_o(v, a)
     c = mp.sqrt(a[1] ** 2 + a[2] ** 2)
-    h = (
-        2 * mp.atan(a[2] / (c + a[1]))
-        if c + a[1] > 0
-        else (mp.pi if c > 0 else mp.mpf(0))
-    )
+    h = 2 * mp.atan(a[2] / (c + a[1])) if c + a[1] > 0 else (mp.pi if c > 0 else mp.mpf(0))
     return h + 2 * mp.pi if h < 0 else h
 
 
 def de76_s(_v: str, a: list[mp.mpf]) -> mp.mpf:
+    """Return Delta E 1976 as a norm."""
     return mp.norm([a[3] - a[0], a[4] - a[1], a[5] - a[2]])
 
 
@@ -279,11 +281,7 @@ def _x_2000(a: list[float]) -> float:
         + 0.32 * np.cos(r(3 * hm + 6))
         - 0.2 * np.cos(r(4 * hm - 63))
     )
-    rt = (
-        -np.sin(r(60 * np.exp(-(((hm - 275) / 25) ** 2))))
-        * 2
-        * np.sqrt(cm**7 / (cm**7 + 25.0**7))
-    )
+    rt = -np.sin(r(60 * np.exp(-(((hm - 275) / 25) ** 2)))) * 2 * np.sqrt(cm**7 / (cm**7 + 25.0**7))
     sl = 1 + 0.015 * (lm - 50) ** 2 / np.sqrt(20 + (lm - 50) ** 2)
     p, q, w = (l2 - l1) / sl, (c2 - c1) / (1 + 0.045 * cm), dhh / (1 + 0.015 * cm * t)
     return float(np.sqrt(max(p * p + q * q + w * w + rt * q * w, 0.0)))
@@ -294,7 +292,7 @@ def _x_2000(a: list[float]) -> float:
 
 def lab_pairs() -> list[list[float]]:
     """Return about 40 pairs of Lab colours (6 numbers each), with the hard cases first."""
-    rnd = random.Random(20261201)
+    rnd = random.Random(20261201)  # noqa: S311
     out: list[list[float]] = []
 
     def lab(h_deg: float, chroma: float, lum: float) -> list[float]:
@@ -309,11 +307,9 @@ def lab_pairs() -> list[list[float]]:
         lab(200, 0, 50) + lab(40, 30, 50),
         [60.0, 0.0, 0.0, 60.0, 0.0, 0.0],  # chroma 0
         [30.0, 0.0, 0.0, 70.0, 0.0, 0.0],
-        lab(10, 20, 50) + [50.0, 0.0, 0.0],
+        [*lab(10, 20, 50), 50.0, 0.0, 0.0],
     ]
-    out += [
-        c + c for c in (lab(120, 50, 40), lab(300, 80, 20), [100.0, 0.0, 0.0])
-    ]  # equal
+    out += [c + c for c in (lab(120, 50, 40), lab(300, 80, 20), [100.0, 0.0, 0.0])]  # equal
     out += [
         [l1, a1, b1, l2, a2, b2]
         for l1, a1, b1, l2, a2, b2 in (
@@ -325,7 +321,7 @@ def lab_pairs() -> list[list[float]]:
     ]  # L* < 8
     base = lab(70, 30, 45)
     out += [
-        base + [base[0] + s * 10.0**e, base[1] + s * 10.0**e, base[2] - 10.0**e]
+        [*base, base[0] + s * 10.0**e, base[1] + s * 10.0**e, base[2] - 10.0**e]
         for e, s in [(-6, 1), (-3, -1), (-9, 1), (-1, 1)]
     ]  # tiny differences
     out += [
@@ -347,7 +343,7 @@ def lab_pairs() -> list[list[float]]:
     return out
 
 
-def input_rows(fn: str, rnd_f32: bool) -> list[list[float]]:
+def input_rows(fn: str) -> list[list[float]]:
     """Return the argument lists of a function; a bad row is in error_rows."""
     pairs = lab_pairs()
     if fn in ("delta_e76", "delta_e2000"):
@@ -362,7 +358,7 @@ def input_rows(fn: str, rnd_f32: bool) -> list[list[float]]:
     return [lab + WHITES[i % len(WHITES)] for i, lab in enumerate(labs)]
 
 
-def error_rows(fn: str, f32: bool) -> list[tuple[list[float], str]]:
+def error_rows(fn: str, *, f32: bool) -> list[tuple[list[float], str]]:
     """Return the error rows: (arguments, error text)."""
     big = 3e38 if f32 else 1.7e308
     ok = [50.0, 10.0, -10.0]
@@ -384,7 +380,7 @@ def error_rows(fn: str, f32: bool) -> list[tuple[list[float], str]]:
             ([0.0, 0.0, INF], "InvalidInput:lab"),
             ([0.0, big, big], "NoValue"),
         ]
-    rows = [
+    return [
         ([NAN, 0, 0, *ok], "InvalidInput:lab1"),
         ([*ok, 0, INF, 0], "InvalidInput:lab2"),
         ([0, 0, -INF, 0, NAN, 0], "InvalidInput:lab1"),
@@ -434,6 +430,12 @@ def near_cut(a: list[float]) -> bool:
     )
 
 
+def check_s(what: str, o: mp.mpf, s: mp.mpf, sc: mp.mpf) -> None:
+    """Stop when the routes O and S differ more than 1e-35 max(|o|, scale) + 1e-55."""
+    if abs(o - s) > mp.mpf(10) ** -35 * max(abs(o), sc) + mp.mpf(10) ** -55:
+        raise SystemExit("routes O and S differ: " + what)
+
+
 def pow2_k(worst: float) -> int:
     """Return the smallest power of two that is at least 4 * worst and at least 16."""
     k = 16
@@ -442,7 +444,7 @@ def pow2_k(worst: float) -> int:
     return k
 
 
-def build(f32: bool) -> tuple[list[list[str]], dict[str, float]]:
+def build(*, f32: bool) -> tuple[list[list[str]], dict[str, float]]:
     """Return the data rows and the largest mirror error per function (units of eps * scale)."""
     d = np.float32 if f32 else np.float64
     eps = float(np.finfo(d).eps)
@@ -455,7 +457,7 @@ def build(f32: bool) -> tuple[list[list[str]], dict[str, float]]:
 
     for fn, (fo, fs) in SPECS.items():
         vals: list[list[str]] = []
-        for args in input_rows(fn, f32):
+        for args in input_rows(fn):
             ar = [rnd(u) for u in args]
             am = [mp.mpf(u) for u in ar]
             if fn == "delta_e2000" and near_cut(am):
@@ -463,21 +465,16 @@ def build(f32: bool) -> tuple[list[list[str]], dict[str, float]]:
             for v in VARIANTS[fn]:
                 o, s = fo(v, am), fs(v, am)
                 sc = scale_of(fn, v, ar, o)
-                if abs(o - s) > mp.mpf(10) ** -35 * max(abs(o), sc) + mp.mpf(10) ** -55:
-                    raise SystemExit(f"routes O and S differ: {fn} {v} {ar}: {o} {s}")
+                check_s(f"{fn} {v} {ar}", o, s, sc)
                 if max(abs(o), sc) > mp.mpf(10) ** -50:
                     s_diff = max(s_diff, float(abs(o - s) / max(abs(o), sc)))
                 m = mirror(fn, v, d, ar)
                 if sc == 0 and m != 0:
                     continue
                 if sc > 0:
-                    worst[fn] = max(
-                        worst.get(fn, 0.0), abs(m - float(o)) / (eps * float(sc))
-                    )
+                    worst[fn] = max(worst.get(fn, 0.0), abs(m - float(o)) / (eps * float(sc)))
                 x = route_x(fn, v, ar)
-                keep = math.isfinite(x) and abs(x - float(o)) <= 1e-6 * max(
-                    float(sc), 1.0
-                )
+                keep = math.isfinite(x) and abs(x - float(o)) <= 1e-6 * max(float(sc), 1.0)
                 vals.append(
                     [
                         fn,
@@ -494,7 +491,7 @@ def build(f32: bool) -> tuple[list[list[str]], dict[str, float]]:
         for r in vals:
             r[7] = str(pow2_k(worst.get(fn, 0.0)))
         rows += vals
-        for args, err in error_rows(fn, f32):
+        for args, err in error_rows(fn, f32=f32):
             ar = [rnd(u) for u in args]
             rows.append(
                 [
@@ -513,9 +510,9 @@ def build(f32: bool) -> tuple[list[list[str]], dict[str, float]]:
     return rows, worst
 
 
-def write(f32: bool, date: str) -> None:
+def write(date: str, *, f32: bool) -> None:
     """Write one data file."""
-    rows, worst = build(f32)
+    rows, worst = build(f32=f32)
     name = "color2_f32.tsv" if f32 else "color2.tsv"
     eps = "2^-23" if f32 else "2^-52"
     head = [
@@ -568,8 +565,8 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--date", required=True)
     date = p.parse_args().date
-    write(False, date)
-    write(True, date)
+    write(date, f32=False)
+    write(date, f32=True)
 
 
 if __name__ == "__main__":

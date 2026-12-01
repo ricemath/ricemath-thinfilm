@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: color2
+module: color
+status: implemented
+row: THINFILM-COLOR-DIFFERENCE-AND-INVERSE-CIELAB
+functions: [xyz_from_cielab, cielch, delta_e76, delta_e2000]
+signatures: |
+  pub fn xyz_from_cielab<T: Float>(lab: [T; 3], white: [T; 3]) -> Result<[T; 3], Error>
+  pub fn cielch<T: Float>(lab: [T; 3]) -> Result<[T; 3], Error>
+  pub fn delta_e76<T: Float>(lab1: [T; 3], lab2: [T; 3]) -> Result<T, Error>
+  pub fn delta_e2000<T: Float>(lab1: [T; 3], lab2: [T; 3]) -> Result<T, Error>
+summary: "the inverse of CIELAB, the CIE LCh coordinates, and the colour differences Delta E 1976 and CIEDE2000"
+fixture: ../data/color2.tsv delta_e2000
+formula: "fy = (L + 16)/116, fx = fy + a/500, fz = fy - b/200, X = Xn finv(fx) with finv(f) = f^3 for f > 6/29, else 3 (6/29)^2 (f - 4/29); C = hypot(a, b), h = atan2(b, a) in [0, 2 pi); Delta E76 = hypot of the differences; CIEDE2000 with kL = kC = kH = 1 (the hue of chroma 0 is 0, no hue difference when C1' C2' = 0, dh moved by 2 pi when |dh| > pi)"
+range_note: "lab, lab1, lab2 finite (else InvalidInput with the name, lab1 first); white finite and > 0; NoValue for a result that is not finite"
+citations:
+  - source: "Sharma, Wu and Dalal (2005), The CIEDE2000 color-difference formula: implementation notes, supplementary test data, and mathematical observations"
+    locator: "missing"
+    read: none
+  - source: "CIE 142-2001, Improvement to industrial colour-difference evaluation"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: CIEDE2000 in degrees, the inverse as a root of cielab, the hue by a half-angle form), color2.tsv and its _f32 twin; scale and k from the float mirror of the generator; the error rows"
+    test: tests/color2.rs
+  - route: X
+    what: "numpy float64 forms; check as in the data header"
+    test: tests/color2.rs
+  - route: P
+    what: "cielab(xyz_from_cielab(lab, w), w) returns lab; differences are symmetric and 0 for equal colours; the hue is in [0, 2 pi); f32 agrees with f64"
+    test: tests/color2.rs
+types: [f32, f64]

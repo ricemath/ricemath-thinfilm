@@ -1,9 +1,7 @@
 # PLAN: ricemath-thinfilm
 
-Status 2026-12-01: repository seeded (shared API, `interface` with tests, oracle and fixtures of every
-planned function, stubs and specs, lint standard v1, gate). The rows below are drafted for the SkyBuild
-project of this repository; a row key is written here by its tail (the service adds the project prefix
-`THINFILM-`). Nothing is published. Plan source: the owner's `ricemathplan` directory
+Status 2026-12-01: 0.1.0 ready for the owner's publish. All rows below are done; nothing is published.
+Plan source: the owner's `ricemathplan` directory
 (domains/wave-acoustics-optics.md row WAVE-3; 20-investigation-results-2026-11-21.md, the licence check
 of `tmm`; 08-owner-decisions.md decision D13; 14-citations-and-validation.md;
 29-lint-standard-and-refactory.md).
@@ -112,18 +110,18 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `interface`, oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| SINGLE-FILM-AIRY-FORMULA | `film`: 4 functions | - |
-| COHERENT-MULTILAYER-STACK | `stack`: 5 functions | - |
-| INCOHERENT-THICK-SLAB | `incoherent`: 5 functions | - |
-| ELLIPSOMETRIC-ANGLES-AND-PSEUDO-DIELECTRIC | `ellipsometry`: 2 functions | - |
-| BREWSTER-CRITICAL-AND-REFRACTION-ANGLES | `angles`: 3 functions | - |
-| FILM-COLOR-TRISTIMULUS-AND-CIELAB | `color`: 3 functions | - |
-| QUARTER-WAVE-AND-BRAGG-MIRROR | `quarterwave`: 3 functions | - |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `interface`, oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| SINGLE-FILM-AIRY-FORMULA | `film`: 4 functions | - | done |
+| COHERENT-MULTILAYER-STACK | `stack`: 5 functions | - | done |
+| INCOHERENT-THICK-SLAB | `incoherent`: 5 functions | - | done |
+| ELLIPSOMETRIC-ANGLES-AND-PSEUDO-DIELECTRIC | `ellipsometry`: 2 functions | - | done |
+| BREWSTER-CRITICAL-AND-REFRACTION-ANGLES | `angles`: 3 functions | - | done |
+| FILM-COLOR-TRISTIMULUS-AND-CIELAB | `color`: 3 functions | - | done |
+| QUARTER-WAVE-AND-BRAGG-MIRROR | `quarterwave`: 3 functions | - | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows without a dependency run in parallel without conflicts.
@@ -140,10 +138,9 @@ seven rows without a dependency run in parallel without conflicts.
 
 ## Not measured or not done in the seed
 
-- The tolerances of the stub functions are not yet met by crate code (no code exists); the seed tests
-  prove that the oracle values meet them and that the textbook forms fail (`tests/replay_guard.rs`).
-  The float mirror uses the C library of the host, the crate uses `libm`; the factor 4 covers the
-  difference.
+- All 30 implemented functions now meet their fixture bounds; measured errors are recorded in
+  `docs/validation-report.json`. The seed replay guard checks the oracle and textbook-form failures.
+  The float mirror uses the C library of the host; the crate uses `libm`.
 - No comparison with a published table of film reflectances (no source was read, nothing downloaded).
 - The no_std build for `thumbv7em-none-eabihf` is a gate step; `cargo test --no-default-features` runs
   the no_std mode on the host.

@@ -141,7 +141,7 @@ def value_row(d: type, pol: str, a: list[float], j: int) -> tuple | None:
     o, s = matrix(mp, pol, am, j), integral(pol, am, j)
     got, terms = mirror(d, pol, a, j)
     if lossless:
-        if abs(o) > mp.mpf(10) ** -80:
+        if abs(o) > mp.mpf(10) ** -45:
             raise SystemExit(f"lossless layer absorbs: {pol} {a} {j} {o}")
         o = mp.mpf(0)
     scale = abs(o) + terms

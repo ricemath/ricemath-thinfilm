@@ -8,8 +8,8 @@ use ricemath_thinfilm::stack::{
     stack_absorptance, stack_reflectance, stack_reflection, stack_transmission, stack_transmittance,
 };
 use ricemath_thinfilm::{
-    fresnel_reflection, fresnel_transmission, interface_reflectance, interface_transmittance,
-    Complex, Error, Float, Layer, Polarization,
+    Complex, Error, Float, Layer, Polarization, fresnel_reflection, fresnel_transmission,
+    interface_reflectance, interface_transmittance,
 };
 
 /// One replay. Arguments, in signature order: ambient, spread-out layers, substrate,
@@ -172,8 +172,7 @@ fn zero_thickness_does_not_change_reflectance() {
                 layers.push(zero);
                 layers.extend_from_slice(&base[at..]);
                 let changed =
-                    stack_reflectance(polarization, 1.0, &layers, substrate, 500.0, angle)
-                        .unwrap();
+                    stack_reflectance(polarization, 1.0, &layers, substrate, 500.0, angle).unwrap();
                 assert!(
                     (changed - original).abs() <= 1e-14,
                     "{polarization:?} {angle} at {at}: {original} then {changed}"
@@ -221,10 +220,7 @@ fn quarter_wave_stack_matches_the_closed_form() {
     let wavelength = 550.0_f64;
     let mut layers = Vec::new();
     for _ in 0..8 {
-        layers.push(Layer::new(
-            Complex::new(2.3, 0.0),
-            wavelength / (4.0 * 2.3),
-        ));
+        layers.push(Layer::new(Complex::new(2.3, 0.0), wavelength / (4.0 * 2.3)));
         layers.push(Layer::new(
             Complex::new(1.38, 0.0),
             wavelength / (4.0 * 1.38),

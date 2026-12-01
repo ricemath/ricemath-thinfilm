@@ -258,7 +258,7 @@ fn hue<T: Float>(b: T, a: T) -> T {
     if h < T::ZERO { h + T::TWO * T::PI } else { h }
 }
 
-/// CIE LCh coordinates `[L*, C*, h]` of the CIELAB coordinates `lab`.
+/// CIE `LCh` coordinates `[L*, C*, h]` of the CIELAB coordinates `lab`.
 ///
 /// `C* = hypot(a*, b*)` and `h = atan2(b*, a*)` in radians in `[0, 2 pi)`; `h` is 0 for
 /// `a* = b* = 0`. `lab` must be finite.

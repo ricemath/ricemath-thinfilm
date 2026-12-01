@@ -141,20 +141,34 @@ fn slab_equals_the_cascade_of_its_interfaces() {
     for polarization in POLS {
         let front_r = interface_reflectance(polarization, n0, slab.index, xi).unwrap();
         let front_t = interface_transmittance(polarization, n0, slab.index, xi).unwrap();
-        let front_rb = interface_reflectance(polarization, slab.index, n0, xi).unwrap();
-        let front_tb = interface_transmittance(polarization, slab.index, n0, xi).unwrap();
+        let reverse_reflectance = interface_reflectance(polarization, slab.index, n0, xi).unwrap();
+        let reverse_transmittance =
+            interface_transmittance(polarization, slab.index, n0, xi).unwrap();
         let back_r = interface_reflectance(polarization, slab.index, ne, xi).unwrap();
         let back_t = interface_transmittance(polarization, slab.index, ne, xi).unwrap();
         let internal = internal_transmittance(slab, xi, wavelength).unwrap();
-        let cascaded_r =
-            cascade_reflectance(front_r, front_t, front_rb, front_tb, back_r, internal).unwrap();
+        let cascaded_r = cascade_reflectance(
+            front_r,
+            front_t,
+            reverse_reflectance,
+            reverse_transmittance,
+            back_r,
+            internal,
+        )
+        .unwrap();
         let got_r = slab_reflectance(polarization, ambient, slab, exit, wavelength, angle).unwrap();
         assert!(
             (got_r - cascaded_r).abs() <= 1e-14 * cascaded_r.abs(),
             "{polarization:?} {got_r} {cascaded_r}"
         );
-        let cascaded_t =
-            cascade_transmittance(front_t, front_rb, back_r, back_t, internal).unwrap();
+        let cascaded_t = cascade_transmittance(
+            front_t,
+            reverse_reflectance,
+            back_r,
+            back_t,
+            internal,
+        )
+        .unwrap();
         let got_t =
             slab_transmittance(polarization, ambient, slab, exit, wavelength, angle).unwrap();
         assert!(

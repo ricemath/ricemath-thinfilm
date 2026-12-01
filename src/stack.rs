@@ -36,8 +36,8 @@
 
 use crate::complex::Complex;
 use crate::error::{
-    check_finite, check_index, check_non_negative, check_positive, invalid, value, value_complex,
-    Error,
+    Error, check_finite, check_index, check_non_negative, check_positive, invalid, value,
+    value_complex,
 };
 use crate::float::Float;
 use crate::interface::{coefficients, power_transmittance, q_of};
@@ -81,14 +81,16 @@ fn amplitudes<T: Float>(
     let tangential = ambient * angle.sin();
     let incident = Complex::real(ambient);
     let last = layers.last().map_or(incident, |layer| layer.index);
-    let (mut reflection, mut transmission) = coefficients(polarization, last, substrate, tangential);
+    let (mut reflection, mut transmission) =
+        coefficients(polarization, last, substrate, tangential);
     // Operation order of the module doc. The fixture bounds were measured for this order.
     for (j, layer) in layers.iter().enumerate().rev() {
-        let before = j.checked_sub(1).and_then(|i| layers.get(i)).map_or(incident, |previous| {
-            previous.index
-        });
-        let beta = q_of(layer.index, tangential)
-            .scale((T::PI * T::TWO) * (layer.thickness / wavelength));
+        let before = j
+            .checked_sub(1)
+            .and_then(|i| layers.get(i))
+            .map_or(incident, |previous| previous.index);
+        let beta =
+            q_of(layer.index, tangential).scale((T::PI * T::TWO) * (layer.thickness / wavelength));
         let phase = beta.cis();
         let round_trip = phase * phase;
         let (incoming, crossing) = coefficients(polarization, before, layer.index, tangential);

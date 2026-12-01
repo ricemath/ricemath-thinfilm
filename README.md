@@ -1,123 +1,151 @@
 # ricemath-thinfilm
 
-Thin-film optics in Rust for `f32` and `f64`: the normal index and the Fresnel coefficients of one
-interface; the Airy formula of one film; the amplitude coefficients, the reflectance, the transmittance
-and the absorptance of a coherent multilayer stack; incoherent thick slabs; the ellipsometric angles and
-the pseudo dielectric function; the Brewster, critical and refraction angles; quarter-wave mirrors; and the
-colour of a film (tristimulus values with caller weights, chromaticity, CIELAB). Every optical function
-works for `s` and `p` polarization at any angle of incidence and with complex refractive indices of
-absorbing media. `no_std`, no allocation (a stack is a slice of the caller), no unsafe code, results
-bit-identical on every platform (all transcendental math through `libm`).
+Compute thin-film reflectance, transmittance and ellipsometry in Rust for engineers and scientists using Fresnel coefficients, the Airy formula and coherent multilayer recursion.
 
-## Status: 0.1.0 ready for the owner's publish
+## What you can compute
 
-All 30 functions are implemented and re-exported at the crate root. Release preparation includes
-the validation report and [owner checklist](docs/release-checklist-0.1.md). Nothing is published;
-the crate retains `publish = false`.
+The linked guides are planned companion pages; their paths are reserved for the next documentation rows.
 
-Every function is checked against an mpmath oracle at 60 digits (two independent calculations that must
-agree), against numpy float64 of the textbook forms, and by properties. Each tolerance is measured for the
-stated method and is tight enough that the textbook forms fail where they overflow or cancel (the transfer
-matrix of a thick metal layer, the power of a quarter-wave mirror with many pairs, the modulus of a tiny
-reflection coefficient in `f32`, the lightness of a very dark colour).
+- [Compute Fresnel coefficients and interface reflectance](docs/guide/fresnel-coefficients-and-interface-reflectance.md).
+- [Compute film and multilayer reflectance with the Airy formula](docs/guide/film-and-multilayer-reflectance.md).
+- [Compute incoherent thick-slab transmittance](docs/guide/incoherent-thick-slab-transmittance.md).
+- [Compute ellipsometric angles and the pseudo dielectric function](docs/guide/ellipsometric-angles-and-pseudo-dielectric.md).
+- [Compute Brewster, critical and refraction angles](docs/guide/brewster-critical-and-refraction-angles.md).
+- [Compute CIE tristimulus values, chromaticity and CIELAB](docs/guide/cie-tristimulus-chromaticity-and-cielab.md).
+- [Design quarter-wave coatings and Bragg mirrors](docs/guide/quarter-wave-coatings-and-bragg-mirrors.md).
 
-```rust
-use ricemath_thinfilm::{Complex, Polarization, interface_reflectance};
+## Install and compute film reflectance
 
-// Air to glass at normal incidence: R = ((1 - 1.5) / (1 + 1.5))^2 = 0.04.
-let air = Complex::new(1.0_f64, 0.0);
-let glass = Complex::new(1.5, 0.0);
-let r = interface_reflectance(Polarization::S, air, glass, 0.0).unwrap();
-assert!((r - 0.04).abs() < 1e-16);
+The package is `ricemath-thinfilm`, version `0.1.0`. Release preparation is complete, but it is
+not published and retains `publish = false`; see the [owner checklist](docs/release-checklist-0.1.md).
+After publication, add this dependency under `[dependencies]`:
+
+```toml
+ricemath-thinfilm = "0.1.0"
 ```
 
-Conventions: time factor `exp(-i omega t)`; a complex index `n + i k` with `k >= 0`; the tangential index
-`xi = n0 sin(theta0)`; the `p` convention of Born and Wolf (`r_p = -r_s` at normal incidence). The thickness
-and the wavelength are in one length unit of the caller; angles in radians.
+Compute power reflectance at normal incidence. This zero-thickness film reduces to the air/glass interface:
 
-## Data: caller inputs
+```rust
+use ricemath_thinfilm::{Complex, Layer, Polarization, film_reflectance};
+// All lengths below are in nanometres; the incidence angle is in radians.
+let ambient = 1.0_f64;
+let substrate = Complex::real(1.5);
+let film = Layer::new(Complex::real(1.0), 0.0);
+let wavelength = 550.0;
+let angle = 0.0;
+let reflectance = film_reflectance(Polarization::S, ambient, film, substrate, wavelength, angle)?;
+assert!((reflectance - 0.04).abs() < 1e-15);
+Ok(())
+```
 
-The crate holds no table: refractive indices (and their dispersion), colour-matching functions and
-illuminants are inputs that the caller takes from a source of its choice. The sibling crate
-`ricemath-materials-optical` (planned) will give dispersion models.
+The example body runs in `tests/doc_examples.rs` in a function returning `Result<(), Error>`.
+Use `Polarization::S` or `Polarization::P`. Refractive indices, dispersion and colour weights are caller inputs.
 
-## Functions
+## Find a function
 
-Errors below come from [the validation report](docs/validation-report.json), not a uniform relative
-error guarantee. Each cell is **largest measured error / bound k**, in units of `eps * scale`:
-`abs(y - oracle) <= k * eps * scale`, with `eps = 2^-52` (f64) or `2^-23` (f32).
-`scale` is the fixture sensitivity scale defined in [PLAN.md](PLAN.md) (C8). Complex and array
-outputs are checked component by component. Report values are rounded to three decimal places.
-These measurements cover the generated fixtures; they do not certify every possible input.
+All 30 free functions below are re-exported by [src/lib.rs](src/lib.rs).
+Every call returns `Result<value, Error>`. Indices, amplitudes and power fractions are dimensionless.
+`N = n + i k` is a refractive index; `xi = n0 sin(theta0)` is the tangential index (dimensionless).
+`d` and vacuum wavelength `lambda` share any caller length unit; incidence angle `theta` is in radians.
+Film and stack inputs include polarization, lossless ambient index and substrate index.
+Slab inputs include polarization and lossless ambient and exit indices.
 
-| Function | What it gives | Stated range | f64 error / k | f32 error / k |
-|---|---|---|---|---|
-| `bragg_bandwidth` | Fractional high-reflectance bandwidth | [quarterwave](#range-quarterwave) | 0.500 / 16 | 0.796 / 16 |
-| `bragg_reflectance` | Design-wavelength mirror reflectance | [quarterwave](#range-quarterwave) | 0.363 / 16 | 0.433 / 16 |
-| `brewster_angle` | Brewster angle (radians) | [angles](#range-angles) | 0.361 / 16 | 0.156 / 16 |
-| `cascade_reflectance` | Two-surface incoherent reflectance R | [incoherent](#range-incoherent) | 0.072 / 16 | 0.053 / 16 |
-| `cascade_transmittance` | Two-surface incoherent transmittance T | [incoherent](#range-incoherent) | 0.135 / 16 | 0.104 / 16 |
-| `chromaticity` | Chromaticity x and y | [color](#range-color) | 0.337 / 16 | 0.335 / 16 |
-| `cielab` | CIELAB L*, a*, b* | [color](#range-color) | 0.259 / 16 | 0.360 / 16 |
-| `critical_angle` | Critical angle (radians) | [angles](#range-angles) | 0.169 / 16 | 0.318 / 16 |
-| `ellipsometric_angles` | Ellipsometric psi and delta (radians) | [ellipsometry](#range-ellipsometry) | 0.276 / 16 | 0.223 / 16 |
-| `film_reflectance` | Film power reflectance R | [film](#range-film) | 2.000 / 16 | 1.273 / 16 |
-| `film_reflection` | Film reflection amplitude r | [film](#range-film) | 1.005 / 16 | 0.982 / 16 |
-| `film_transmission` | Film transmission amplitude t | [film](#range-film) | 1.250 / 16 | 1.370 / 16 |
-| `film_transmittance` | Film power transmittance T | [film](#range-film) | 46.499 / 256 | 28.494 / 128 |
-| `fresnel_reflection` | Interface reflection amplitude r | [interface](#range-interface) | 5.066 / 32 | 1.209 / 16 |
-| `fresnel_transmission` | Interface transmission amplitude t | [interface](#range-interface) | 0.328 / 16 | 0.545 / 16 |
-| `interface_reflectance` | Interface power reflectance R | [interface](#range-interface) | 5.066 / 32 | 1.500 / 16 |
-| `interface_transmittance` | Interface power transmittance T | [interface](#range-interface) | 1.392 / 16 | 1.678 / 16 |
-| `internal_transmittance` | Internal intensity attenuation | [incoherent](#range-incoherent) | 0.199 / 16 | 0.242 / 16 |
-| `normal_index` | Forward normal index q | [interface](#range-interface) | 0.478 / 16 | 0.320 / 16 |
-| `pseudo_dielectric` | Two-phase pseudo dielectric function | [ellipsometry](#range-ellipsometry) | 0.215 / 16 | 0.211 / 16 |
-| `quarter_wave_thickness` | Quarter-wave layer thickness | [quarterwave](#range-quarterwave) | 0.222 / 16 | 0.171 / 16 |
-| `refraction_angle` | Refraction angle (radians) | [angles](#range-angles) | 0.226 / 16 | 0.275 / 16 |
-| `slab_reflectance` | Bare thick-slab reflectance R | [incoherent](#range-incoherent) | 1.018 / 16 | 0.753 / 16 |
-| `slab_transmittance` | Bare thick-slab transmittance T | [incoherent](#range-incoherent) | 2.823 / 16 | 0.977 / 16 |
-| `stack_absorptance` | Stack total absorptance A = 1 - R - T | [stack](#range-stack) | 2.250 / 16 | 1.500 / 16 |
-| `stack_reflectance` | Stack power reflectance R | [stack](#range-stack) | 2.000 / 16 | 1.000 / 16 |
-| `stack_reflection` | Stack reflection amplitude r | [stack](#range-stack) | 1.673 / 16 | 0.948 / 16 |
-| `stack_transmission` | Stack transmission amplitude t | [stack](#range-stack) | 2.866 / 16 | 1.595 / 16 |
-| `stack_transmittance` | Stack power transmittance T | [stack](#range-stack) | 2.532 / 16 | 2.438 / 16 |
-| `tristimulus` | Weighted spectrum XYZ | [color](#range-color) | 0.649 / 16 | 0.552 / 16 |
+Measured error columns retain **largest oracle error / bound k**, in units of `eps * scale`;
+see [validation](#check-accuracy-and-validation) for their limits.
 
-Ranges below reproduce `range_note` from each specification. Conditions apply to the arguments
-of the named function; indices are passive (`n > 0`, `k >= 0`). All required numeric inputs are finite.
+| Function | Returns (units) | Main inputs (units) | f64 error / k | f32 error / k | Method or note |
+|---|---|---|---|---|---|
+| `bragg_bandwidth` | Fractional high-reflectance bandwidth (dimensionless) | high, low indices (dimensionless) | 0.500 / 16 | 0.796 / 16 | Full band width in lambda0/lambda, not wavelength units. |
+| `bragg_reflectance` | Design-wavelength mirror reflectance (dimensionless) | high, low, ambient, substrate indices; pair count (dimensionless) | 0.363 / 16 | 0.433 / 16 | Normal incidence at design wavelength; high-index layer first. |
+| `brewster_angle` | Brewster angle (radians) (rad) | n1, n2 (dimensionless) | 0.361 / 16 | 0.156 / 16 | Lossless media; p reflection vanishes. |
+| `cascade_reflectance` | Two-surface incoherent reflectance R (dimensionless) | Rf, Tf, reverse Rf, reverse Tf, Rb, attenuation (dimensionless) | 0.072 / 16 | 0.053 / 16 | Incoherent intensity series of two surfaces. |
+| `cascade_transmittance` | Two-surface incoherent transmittance T (dimensionless) | Tf, reverse Rf, Rb, Tb, attenuation (dimensionless) | 0.135 / 16 | 0.104 / 16 | Incoherent intensity series of two surfaces. |
+| `chromaticity` | Chromaticity x and y (dimensionless) | XYZ (relative tristimulus units) | 0.337 / 16 | 0.335 / 16 | Normalizes by X + Y + Z. |
+| `cielab` | CIELAB L*, a*, b* (dimensionless CIELAB coordinates) | XYZ and white point (same relative units) | 0.259 / 16 | 0.360 / 16 | CIE 15 CIELAB relative to caller white. |
+| `critical_angle` | Critical angle (radians) (rad) | n1, n2 (dimensionless) | 0.169 / 16 | 0.318 / 16 | Requires n1 > n2. |
+| `ellipsometric_angles` | Ellipsometric psi and delta (radians) (rad) | r_p, r_s (dimensionless complex amplitudes) | 0.276 / 16 | 0.223 / 16 | Returns [psi, delta]; rho = r_p/r_s. |
+| `film_reflectance` | Film power reflectance R (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 2.000 / 16 | 1.273 / 16 | Airy formula; absorbing film and substrate allowed. |
+| `film_reflection` | Film reflection amplitude r (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 1.005 / 16 | 0.982 / 16 | Airy formula; absorbing film and substrate allowed. |
+| `film_transmission` | Film transmission amplitude t (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 1.250 / 16 | 1.370 / 16 | Airy formula; absorbing film and substrate allowed. |
+| `film_transmittance` | Film power transmittance T (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 46.499 / 256 | 28.494 / 128 | Airy formula; absorbing film and substrate allowed. |
+| `fresnel_reflection` | Interface reflection amplitude r (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 5.066 / 32 | 1.209 / 16 | Born and Wolf p convention; r_p = -r_s at normal incidence. |
+| `fresnel_transmission` | Interface transmission amplitude t (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 0.328 / 16 | 0.545 / 16 | Born and Wolf p convention; r_p = -r_s at normal incidence. |
+| `interface_reflectance` | Interface power reflectance R (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 5.066 / 32 | 1.500 / 16 | Born and Wolf p convention; r_p = -r_s at normal incidence. |
+| `interface_transmittance` | Interface power transmittance T (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 1.392 / 16 | 1.678 / 16 | Born and Wolf p convention; r_p = -r_s at normal incidence. |
+| `internal_transmittance` | Internal intensity attenuation (dimensionless) | layer N (dimensionless), d and lambda (length); xi (dimensionless) | 0.199 / 16 | 0.242 / 16 | Single-pass attenuation; excludes surfaces. |
+| `normal_index` | Forward normal index q (dimensionless) | N, xi (dimensionless) | 0.478 / 16 | 0.320 / 16 | Forward branch of sqrt((N - xi)(N + xi)). |
+| `pseudo_dielectric` | Two-phase pseudo dielectric function (dimensionless) | r_p, r_s, ambient index (dimensionless); theta (rad) | 0.215 / 16 | 0.211 / 16 | Azzam and Bashara two-phase inversion. |
+| `quarter_wave_thickness` | Quarter-wave layer thickness (same length unit as lambda) | index, xi (dimensionless); lambda (length) | 0.222 / 16 | 0.171 / 16 | Requires a propagating wave. |
+| `refraction_angle` | Refraction angle (radians) (rad) | n1, n2 (dimensionless); theta (rad) | 0.226 / 16 | 0.275 / 16 | Snell refraction for lossless media. |
+| `slab_reflectance` | Bare thick-slab reflectance R (dimensionless) | slab N (dimensionless), d and lambda (length); theta (rad) | 1.018 / 16 | 0.753 / 16 | Bare incoherent slab; no film interference. |
+| `slab_transmittance` | Bare thick-slab transmittance T (dimensionless) | slab N (dimensionless), d and lambda (length); theta (rad) | 2.823 / 16 | 0.977 / 16 | Bare incoherent slab; no film interference. |
+| `stack_absorptance` | Stack total absorptance A = 1 - R - T (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.250 / 16 | 1.500 / 16 | A = 1 - R - T in layers; substrate entry counts as T. |
+| `stack_reflectance` | Stack power reflectance R (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.000 / 16 | 1.000 / 16 | Airy recursion; first layer faces ambient; empty slice is an interface. |
+| `stack_reflection` | Stack reflection amplitude r (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 1.673 / 16 | 0.948 / 16 | Airy recursion; first layer faces ambient; empty slice is an interface. |
+| `stack_transmission` | Stack transmission amplitude t (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.866 / 16 | 1.595 / 16 | Airy recursion; first layer faces ambient; empty slice is an interface. |
+| `stack_transmittance` | Stack power transmittance T (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.532 / 16 | 2.438 / 16 | Airy recursion; first layer faces ambient; empty slice is an interface. |
+| `tristimulus` | Weighted spectrum XYZ (relative units, perfect reflector Y = 100) | spectrum (dimensionless), x/y/z weights (common unit) | 0.649 / 16 | 0.552 / 16 | CIE weighted sums; perfect reflector Y = 100. |
 
-### Range angles
+## Handle errors and choose input types
 
-From [spec/angles.yaml](spec/angles.yaml): indices finite and > 0; 0 <= angle < pi/2 (else InvalidInput angle); NoValue when n2 >= n1 (critical angle) or n1 sin(theta)/n2 > 1 (refraction)
+`Error` is non-exhaustive. `Error::InvalidInput { name, reason }` identifies the first invalid
+argument in signature order. `Error::NoValue { reason }` means valid inputs give an undefined or
+nonfinite result. Match with a fallback arm. The module specifications give the complete domains:
 
-### Range color
+- [Interfaces](spec/interface.yaml): finite indices with n > 0 and k >= 0; finite xi >= 0.
+  NoValue covers zero denominators, absent incident energy flux and nonfinite results.
+- [Films](spec/film.yaml) and [stacks](spec/stack.yaml): positive ambient and wavelength;
+  passive layer/substrate indices; thickness >= 0; 0 <= theta < pi/2. Invalid layers name
+  `film` or `layers`. Transmittance uses the interface flux rules.
+- [Incoherent layers](spec/incoherent.yaml): the same layer and angle rules; positive exit index;
+  cascade fractions in [0, 1]. A nonpositive reflection-series denominator gives NoValue.
+- [Angles](spec/angles.yaml): positive real indices; 0 <= theta < pi/2. `critical_angle`
+  gives NoValue for n2 >= n1; `refraction_angle` gives NoValue under total internal reflection.
+- [Ellipsometry](spec/ellipsometry.yaml): finite coefficients; positive ambient;
+  0 < theta < pi/2 for `pseudo_dielectric`. `ellipsometric_angles` gives NoValue if either
+  coefficient is zero; inversion gives NoValue if r_s is zero or rho = -1.
+- [Colour](spec/color.yaml): nonempty finite spectrum and finite weight slices of equal length;
+  chromaticity requires finite XYZ; CIELAB requires nonnegative XYZ and positive white components.
+  Zero sum of y weights or XYZ gives NoValue in the corresponding function.
+- [Quarter-wave design](spec/quarterwave.yaml): positive real indices and wavelength; xi >= 0.
+  `quarter_wave_thickness` gives NoValue for xi >= index.
 
-From [spec/color.yaml](spec/color.yaml): spectrum not empty and finite; each weight slice of the same length and finite (else InvalidInput with the name); xyz finite (chromaticity) or finite and >= 0 (cielab); white finite and > 0; NoValue when sum(y) = 0, X + Y + Z = 0 or a result that is not finite
+All required numeric inputs are finite. Nonfinite computed results give NoValue.
+The time convention is `exp(-i omega t)`, with passive complex indices `n + i k`.
+There are no built-in refractive-index, illuminant or colour-matching tables.
 
-### Range ellipsometry
+The sealed `Float` trait supports `f32` and `f64`; choose a suffix such as `1.0_f32` or
+`1.0_f64` for type inference. `Complex<T>` and `Layer<T>` use the same type.
+The crate allocates nothing and uses `libm` for transcendental math.
+For `no_std`, disable the default `std` feature:
 
-From [spec/ellipsometry.yaml](spec/ellipsometry.yaml): r_p, r_s with finite parts (else InvalidInput with the name); ambient finite and > 0; 0 < angle < pi/2 (else InvalidInput angle); NoValue when r_p or r_s is 0, rho = -1, or a result that is not finite
+```toml
+ricemath-thinfilm = { version = "0.1.0", default-features = false }
+```
 
-### Range film
+## Check accuracy and validation
 
-From [spec/film.yaml](spec/film.yaml): ambient finite and > 0; film index valid and thickness finite and >= 0 (else InvalidInput film); substrate index valid; wavelength finite and > 0; 0 <= angle < pi/2 (else InvalidInput angle); NoValue as the interface module
+The [validation report](docs/validation-report.json) records 30 functions: 3,523 f64 rows (506 error rows) and 3,435 f32 rows (510 error rows).
+Route O compares against mpmath at 60 digits (120 for cancellation cases); independent route S must agree during fixture generation.
+Route X checks numpy float64 textbook forms on 2,912 f64 rows and 2,820 f32 rows; it is a coarse check, with overflow cases excluded.
+Route P checks properties such as lossless R + T = 1, stack reductions and colour white points; P counts are not in the report.
+Bounds are abs(y - oracle) <= k * eps * scale, with eps = 2^-52 (f64) or 2^-23 (f32) and the sensitivity scale in [PLAN.md, C8](PLAN.md); complex/array components are checked separately.
+The table shows rounded fixture measurements, not a bound for every input; no speed measurement is claimed.
 
-### Range incoherent
+## Citations and licence
 
-From [spec/incoherent.yaml](spec/incoherent.yaml): layer and slab: index valid, thickness finite and >= 0; tangential index finite and >= 0; ambient, exit, wavelength finite and > 0; each cascade argument finite and in [0, 1] (else InvalidInput with the name); 0 <= angle < pi/2; NoValue when 1 - Rf' Rb a^2 <= 0, no energy flux, or a result that is not finite
+The specifications record these optics citations with `read: none` and `locator: missing`:
 
-### Range interface
+- M. Born and E. Wolf, *Principles of Optics*: Fresnel coefficients and stratified media ([interface spec](spec/interface.yaml)).
+- F. Abeles, matrix method of stratified media; S. J. Byrnes, multilayer notes and `tmm` ([stack spec](spec/stack.yaml)). The package was not read, installed or run.
+- R. M. A. Azzam and N. M. Bashara, *Ellipsometry and Polarized Light*: two-phase inversion ([ellipsometry spec](spec/ellipsometry.yaml)).
+- H. A. Macleod, *Thin-Film Optical Filters*: quarter-wave stacks and band width ([quarter-wave spec](spec/quarterwave.yaml)).
+- CIE 15 colorimetry: tristimulus sums and CIELAB ([colour spec](spec/color.yaml)); no CIE table is included.
 
-From [spec/interface.yaml](spec/interface.yaml): indices: real part finite and > 0, imaginary part finite and >= 0; tangential index finite and >= 0 (else InvalidInput with the name); NoValue for a zero denominator, no energy flux in the incident medium, or a result that is not finite
+The specs also list mpmath 1.4.1 (BSD-3-Clause), `read: none`, with the recorded locator
+“routes O and S of the generator; documentation only”. [PROVENANCE.md](PROVENANCE.md) records
+mpmath and numpy 2.5.5 (BSD-3-Clause) as oracle value sources, and distinguishes those calculations
+from reading source text. The Rust implementation was written from the mathematical relations.
 
-### Range quarterwave
-
-From [spec/quarterwave.yaml](spec/quarterwave.yaml): indices, wavelength, ambient, substrate finite and > 0; tangential index finite and >= 0 (else InvalidInput with the name); NoValue when xi >= n or a result that is not finite
-
-### Range stack
-
-From [spec/stack.yaml](spec/stack.yaml): ambient finite and > 0; each layer index valid and each thickness finite and >= 0 (else InvalidInput layers); substrate index valid; wavelength finite and > 0; 0 <= angle < pi/2 (else InvalidInput angle); NoValue as the interface module
-
-## Licence
-
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).

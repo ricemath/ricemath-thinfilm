@@ -142,7 +142,8 @@ def value_row(d: type, pol: str, a: list[float], j: int) -> tuple | None:
     got, terms = mirror(d, pol, a, j)
     if lossless:
         if abs(o) > mp.mpf(10) ** -45:
-            raise SystemExit(f"lossless layer absorbs: {pol} {a} {j} {o}")
+            msg = f"lossless layer absorbs: {pol} {a} {j} {o}"
+            raise SystemExit(msg)
         o = mp.mpf(0)
     scale = abs(o) + terms
     for i, v in enumerate(am):
@@ -152,7 +153,8 @@ def value_row(d: type, pol: str, a: list[float], j: int) -> tuple | None:
         hi, lo = (matrix(mp, pol, [*am[:i], v + e, *am[i + 1:]], j) for e in (h, -h))
         scale += abs(v * (hi - lo) / (2 * h))
     if abs(o - s) > mp.mpf(10) ** -30 * scale + mp.mpf(10) ** -80:
-        raise SystemExit(f"routes O and S differ: {pol} {a} {j} {o} {s}")
+        msg = f"routes O and S differ: {pol} {a} {j} {o} {s}"
+        raise SystemExit(msg)
     if scale < float(info.tiny) / float(info.eps) or 0 < abs(o) < float(info.tiny):
         return None
     with np.errstate(all="ignore"):
@@ -192,13 +194,13 @@ def write(d: type, name: str, date: str) -> None:
         out += [line(fname, variant, [float(d(v)) for v in a], f"InvalidInput:{why}", *["-"] * 5)
                 for variant, a, why in bad]
     head = [
-        f"# generator: tools/oracle/gen_layer_abs.py; python {platform.python_version()};"
-        f" mpmath {mp.__version__}; numpy {np.__version__}; date {date}",
-        f"# file: {d.__name__} values; {len(out)} rows; route O: Abeles matrices, mpmath"
-        f" {mp.mp.dps} digits; route S: quad of Im(eps) |E|^2; |o - s| <= 1e-30 scale + 1e-80",
+        (f"# generator: tools/oracle/gen_layer_abs.py; python {platform.python_version()};"
+         f" mpmath {mp.__version__}; numpy {np.__version__}; date {date}"),
+        (f"# file: {d.__name__} values; {len(out)} rows; route O: Abeles matrices, mpmath"
+         f" {mp.mp.dps} digits; route S: quad of Im(eps) |E|^2; |o - s| <= 1e-30 scale + 1e-80"),
         "# variant: polarization.layer; args as values.tsv (the layer number is in the variant)",
-        "# route O check: |y - o| <= k * eps * scale; scale: |o| + the sum of the flux terms at"
-        " top and bottom + sum of |a do/da| (PLAN.md C8)",
+        ("# route O check: |y - o| <= k * eps * scale; scale: |o| + the sum of the flux terms at"
+         " top and bottom + sum of |a do/da| (PLAN.md C8)"),
         "# x: numpy float64 transfer matrix; check |y - x| <= k * eps * scale + |x - o|",
         f"# largest mirror error {worst:.1f}; rows below the normal range, not written: {dropped}",
         "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx",

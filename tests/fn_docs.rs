@@ -14,7 +14,11 @@ fn check(source: &str) -> Result<Output, Box<dyn core::error::Error>> {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()?;
-    child.stdin.take().ok_or("missing stdin")?.write_all(source.as_bytes())?;
+    child
+        .stdin
+        .take()
+        .ok_or("missing stdin")?
+        .write_all(source.as_bytes())?;
     Ok(child.wait_with_output()?)
 }
 
@@ -34,27 +38,41 @@ fn missing_sections_report_location() -> Result<(), Box<dyn core::error::Error>>
 
 #[test]
 fn result_requires_errors_only_in_return_type() -> Result<(), Box<dyn core::error::Error>> {
-    let output = check(&format!("{DOCS}pub fn f()\n -> core::result::Result<(), Error> {{}}"))?;
+    let output = check(&format!(
+        "{DOCS}pub fn f()\n -> core::result::Result<(), Error> {{}}"
+    ))?;
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8(output.stdout)?.contains("# Errors"));
-    let output = check(&format!("{DOCS}/// # Errors\n#[must_use]\npub fn f() -> Result<(), Error> {{}}"))?;
+    let output = check(&format!(
+        "{DOCS}/// # Errors\n#[must_use]\npub fn f() -> Result<(), Error> {{}}"
+    ))?;
     assert!(output.status.success(), "{output:?}");
-    let output = check(&format!("{DOCS}pub fn f(x: Result<(), Error>) -> bool {{}}"))?;
+    let output = check(&format!(
+        "{DOCS}pub fn f(x: Result<(), Error>) -> bool {{}}"
+    ))?;
     assert!(output.status.success(), "{output:?}");
     Ok(())
 }
 
 #[test]
 fn methods_attributes_and_false_headings() -> Result<(), Box<dyn core::error::Error>> {
-    let output = check(&format!("impl Thing {{\n{DOCS}#[must_use]\npub const fn new() -> Self {{}}\n}}"))?;
+    let output = check(&format!(
+        "impl Thing {{\n{DOCS}#[must_use]\npub const fn new() -> Self {{}}\n}}"
+    ))?;
     assert!(output.status.success(), "{output:?}");
     for section in ["# Usage", "# Examples", "# See also"] {
-        let output = check(&format!("{}pub fn f() {{}}", DOCS.replace(section, "Details")))?;
+        let output = check(&format!(
+            "{}pub fn f() {{}}",
+            DOCS.replace(section, "Details")
+        ))?;
         assert_eq!(output.status.code(), Some(1));
     }
-    let output = check("/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn f() {}")?;
+    let output =
+        check("/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn f() {}")?;
     assert_eq!(output.status.code(), Some(1));
-    let output = check("/*\npub fn comment() {}\n*/\nconst S: &str = r#\"\npub fn string() {}\n\"#;\npub(crate) fn internal() {}\nfn private() {}")?;
+    let output = check(
+        "/*\npub fn comment() {}\n*/\nconst S: &str = r#\"\npub fn string() {}\n\"#;\npub(crate) fn internal() {}\nfn private() {}",
+    )?;
     assert!(output.status.success(), "{output:?}");
     Ok(())
 }

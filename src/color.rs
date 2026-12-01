@@ -248,6 +248,9 @@ fn check_lab<T: Float>(name: &'static str, lab: [T; 3]) -> Result<(), Error> {
 /// `finv(f) = f^3` for `f > 6/29`, else `3 (6/29)^2 (f - 4/29)`; `X = Xn finv(fx)`, and the same
 /// for `Y` and `Z`. `lab` must be finite and `white` finite and above 0.
 ///
+/// # Usage
+/// Convert CIELAB coordinates back to XYZ using the original reference white.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"lab"` when a coordinate is not finite; `"white"` when a component is
@@ -260,6 +263,9 @@ fn check_lab<T: Float>(name: &'static str, lab: [T; 3]) -> Result<(), Error> {
 /// let xyz = ricemath_thinfilm::color::xyz_from_cielab([100.0, 0.0, 0.0], white).unwrap();
 /// assert!((xyz[1] - 100.0).abs() < 1e-9 && (xyz[0] - 95.047).abs() < 1e-9);
 /// ```
+///
+/// # See also
+/// [`cielab`].
 pub fn xyz_from_cielab<T: Float>(lab: [T; 3], white: [T; 3]) -> Result<[T; 3], Error> {
     check_lab("lab", lab)?;
     for w in white {
@@ -290,6 +296,9 @@ fn hue<T: Float>(b: T, a: T) -> T {
 /// `C* = hypot(a*, b*)` and `h = atan2(b*, a*)` in radians in `[0, 2 pi)`; `h` is 0 for
 /// `a* = b* = 0`. `lab` must be finite.
 ///
+/// # Usage
+/// Convert CIELAB to cylindrical coordinates with hue in radians.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"lab"` when a coordinate is not finite. [`Error::NoValue`] when a
@@ -301,6 +310,9 @@ fn hue<T: Float>(b: T, a: T) -> T {
 /// let lch = ricemath_thinfilm::color::cielch([50.0_f64, 0.0, 3.0]).unwrap();
 /// assert!((lch[1] - 3.0).abs() < 1e-12 && (lch[2] - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
 /// ```
+///
+/// # See also
+/// [`cielab`].
 pub fn cielch<T: Float>(lab: [T; 3]) -> Result<[T; 3], Error> {
     check_lab("lab", lab)?;
     let [l, a, b] = lab;
@@ -311,6 +323,9 @@ pub fn cielch<T: Float>(lab: [T; 3]) -> Result<[T; 3], Error> {
 ///
 /// `sqrt((L2 - L1)^2 + (a2 - a1)^2 + (b2 - b1)^2)`, as `hypot(hypot(dL, da), db)`. Symmetric, 0
 /// for equal colours. Both inputs must be finite.
+///
+/// # Usage
+/// Compare two CIELAB colours measured with the same reference white.
 ///
 /// # Errors
 ///
@@ -323,6 +338,9 @@ pub fn cielch<T: Float>(lab: [T; 3]) -> Result<[T; 3], Error> {
 /// let d = ricemath_thinfilm::color::delta_e76([50.0_f64, 0.0, 0.0], [53.0, 4.0, 0.0]).unwrap();
 /// assert!((d - 5.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+/// [`delta_e2000`].
 pub fn delta_e76<T: Float>(lab1: [T; 3], lab2: [T; 3]) -> Result<T, Error> {
     check_lab("lab1", lab1)?;
     check_lab("lab2", lab2)?;
@@ -344,6 +362,9 @@ fn pow7<T: Float>(x: T) -> T {
 /// mean of the two, moved by `pi` when `|h1' - h2'| > pi`; then `T`, `dtheta`, `Rc`, `Sl`, `Sc`,
 /// `Sh` and `Rt` as published. Symmetric; 0 for equal colours. Both inputs must be finite.
 ///
+/// # Usage
+/// Compare two CIELAB colours with perceptual weighting and a common reference white.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"lab1"` or `"lab2"` (`lab1` first) when a coordinate is not finite.
@@ -356,6 +377,9 @@ fn pow7<T: Float>(x: T) -> T {
 ///     .unwrap();
 /// assert!((d - 2.0425).abs() < 1e-4);
 /// ```
+///
+/// # See also
+/// [`delta_e76`].
 pub fn delta_e2000<T: Float>(lab1: [T; 3], lab2: [T; 3]) -> Result<T, Error> {
     check_lab("lab1", lab1)?;
     check_lab("lab2", lab2)?;

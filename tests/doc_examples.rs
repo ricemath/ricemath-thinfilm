@@ -12,7 +12,8 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_thinfilm::Error> {
     let film = Layer::new(Complex::real(1.0), 0.0);
     let wavelength = 550.0;
     let angle = 0.0;
-    let reflectance = film_reflectance(Polarization::S, ambient, film, substrate, wavelength, angle)?;
+    let reflectance =
+        film_reflectance(Polarization::S, ambient, film, substrate, wavelength, angle)?;
     assert!((reflectance - 0.04).abs() < 1e-15);
     Ok(())
 }
@@ -32,7 +33,10 @@ fn readme_explains_tasks_inputs_and_validation() {
     let mut remaining = readme;
     for heading in headings {
         remaining = remaining.split_once(heading).map_or("", |(_, rest)| rest);
-        assert!(!remaining.is_empty(), "missing or misplaced heading: {heading}");
+        assert!(
+            !remaining.is_empty(),
+            "missing or misplaced heading: {heading}"
+        );
     }
     assert!(readme.contains("dimensionless"));
     assert!(readme.contains("Error::InvalidInput"));

@@ -9,10 +9,27 @@
 //! the thickness and the wavelength are in one length unit of the caller. Every function
 //! returns a value or an [`Error`]. The functions are generic over the sealed trait [`Float`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`interface`] is written. Each other function module holds the
-//! description of the functions that a row writes; functions are called by their module path,
-//! for example `ricemath_thinfilm::interface::interface_reflectance`.
+//! All 30 functions are available at the crate root and through their public modules.
+//!
+//! ```
+//! use ricemath_thinfilm as optics;
+//! use optics::{Complex, Layer, Polarization};
+//! # fn main() -> Result<(), optics::Error> {
+//! let glass = Complex::real(1.5_f64);
+//! let layer = Layer::new(glass, 100.0);
+//! let film = optics::film_reflectance(Polarization::S, 1.0, layer, glass, 550.0, 0.0)?;
+//! let stack = optics::stack_reflectance(Polarization::S, 1.0, &[layer], glass, 550.0, 0.0)?;
+//! assert!((film - stack).abs() < 1e-15);
+//! assert!(optics::internal_transmittance(layer, 0.0, 550.0)? > 0.99);
+//! let [psi, _] = optics::ellipsometric_angles(Complex::real(0.2), Complex::real(-0.2))?;
+//! assert!(psi > 0.0);
+//! assert!(optics::brewster_angle(1.0_f64, 1.5)? > 0.0);
+//! let [x, _] = optics::chromaticity([1.0_f64, 1.0, 1.0])?;
+//! assert!((x - 1.0 / 3.0).abs() < 1e-15);
+//! assert!(optics::quarter_wave_thickness(1.5_f64, 550.0, 0.0)? > 0.0);
+//! # Ok(())
+//! # }
+//! ```
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.

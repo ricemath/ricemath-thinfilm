@@ -88,43 +88,42 @@ fn relative_change(before: f64, after: f64) -> bool {
     (before - after).abs() <= 1e-14 * scale
 }
 
+fn assert_scale_invariant(spectrum: &[f64], x: &[f64], y: &[f64], z: &[f64]) {
+    let before = tristimulus(spectrum, x, y, z).unwrap();
+    let after = tristimulus(
+        spectrum,
+        &scaled_by_seven(x),
+        &scaled_by_seven(y),
+        &scaled_by_seven(z),
+    )
+    .unwrap();
+    for i in 0..3 {
+        assert!(
+            relative_change(before[i], after[i]),
+            "component {i}: {} vs {}",
+            before[i],
+            after[i]
+        );
+    }
+}
+
 /// Route P: scaling every weight by 7 changes the tristimulus values by at most a relative 1e-14.
 #[test]
 fn scaling_weights_by_seven_changes_tristimulus_by_at_most_1e_14() {
-    let cases: &[(&[f64], &[f64], &[f64], &[f64])] = &[
-        (&[0.5], &[1.5], &[2.5], &[0.5]),
-        (
-            &[0.5, 0.25, 1.0, 0.125],
-            &[1.0, 2.0, 0.5, 4.0],
-            &[0.5, 1.0, 2.0, 1.0],
-            &[0.25, 0.5, 1.0, 2.0],
-        ),
-        (
-            &[0.2, 0.9, 0.4, 1.0],
-            &[0.1, 0.4, 1.1, 0.2],
-            &[0.3, 0.8, 0.5, 0.1],
-            &[0.7, 0.2, 0.9, 0.4],
-        ),
-        (&[1e30, 1e-30], &[1.0, 2.0], &[3.0, 4.0], &[5.0, 6.0]),
-    ];
-    for (spectrum, x, y, z) in cases {
-        let before = tristimulus(spectrum, x, y, z).unwrap();
-        let after = tristimulus(
-            spectrum,
-            &scaled_by_seven(x),
-            &scaled_by_seven(y),
-            &scaled_by_seven(z),
-        )
-        .unwrap();
-        for i in 0..3 {
-            assert!(
-                relative_change(before[i], after[i]),
-                "component {i}: {} vs {}",
-                before[i],
-                after[i]
-            );
-        }
-    }
+    assert_scale_invariant(&[0.5], &[1.5], &[2.5], &[0.5]);
+    assert_scale_invariant(
+        &[0.5, 0.25, 1.0, 0.125],
+        &[1.0, 2.0, 0.5, 4.0],
+        &[0.5, 1.0, 2.0, 1.0],
+        &[0.25, 0.5, 1.0, 2.0],
+    );
+    assert_scale_invariant(
+        &[0.2, 0.9, 0.4, 1.0],
+        &[0.1, 0.4, 1.1, 0.2],
+        &[0.3, 0.8, 0.5, 0.1],
+        &[0.7, 0.2, 0.9, 0.4],
+    );
+    assert_scale_invariant(&[1e30, 1e-30], &[1.0, 2.0], &[3.0, 4.0], &[5.0, 6.0]);
 }
 
 /// Route P: CIELAB of the white point is `[100, 0, 0]` within `1e-12`. Black is exact 0.

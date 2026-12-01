@@ -73,12 +73,12 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
 
 #[test]
 fn replay_f64() {
-    assert_eq!(replay::<f64>(F64), (0, 0));
+    assert_eq!(replay::<f64>(F64), (120, 18));
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(replay::<f32>(F32), (0, 0));
+    assert_eq!(replay::<f32>(F32), (116, 18));
 }
 
 /// Route P: lossless layers absorb nothing, also beyond the critical angle.

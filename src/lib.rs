@@ -89,7 +89,77 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(test)]
 mod tests {
     #[test]
-    fn version_is_set() {
+    fn version_is_set() -> Result<(), &'static str> {
         assert_eq!(super::VERSION, "0.1.0");
+        assert!(include_str!("../Cargo.toml").contains("publish = false"));
+        assert!(
+            include_str!("../Cargo.lock")
+                .contains("name = \"ricemath-thinfilm\"\nversion = \"0.1.0\"")
+        );
+        assert!(include_str!("../CITATION.cff").contains("\nversion: 0.1.0\n"));
+        let readme = include_str!("../README.md");
+        let report = include_str!("../docs/validation-report.json");
+        let rows = || readme.lines().filter(|line| line.starts_with("| `"));
+        assert_eq!(rows().count(), 30);
+        // Given the report, each README row must retain both measured errors and bounds.
+        for line in report.lines().filter(|line| line.starts_with("  \"")) {
+            let (name, values) = line
+                .trim()
+                .trim_start_matches('"')
+                .split_once('"')
+                .ok_or("missing function name")?;
+            let row = rows()
+                .find(|row| {
+                    row.split('|')
+                        .nth(1)
+                        .is_some_and(|cell| cell.trim().trim_matches('`') == name)
+                })
+                .ok_or("missing README function")?;
+            for (kind, column) in [("f64", 4), ("f32", 5)] {
+                let data = values.split_once(kind).ok_or("missing float type")?.1;
+                let bound = data
+                    .split_once("\"k\": ")
+                    .ok_or("missing bound")?
+                    .1
+                    .split(',')
+                    .next()
+                    .ok_or("empty bound")?;
+                let error = data
+                    .split_once("\"largest_o_error\": ")
+                    .ok_or("missing error")?
+                    .1
+                    .split(',')
+                    .next()
+                    .ok_or("empty error")?;
+                let mut cell = row
+                    .split('|')
+                    .nth(column)
+                    .ok_or("missing error cell")?
+                    .split_whitespace();
+                assert_eq!(cell.next(), Some(error));
+                assert_eq!(cell.next(), Some("/"));
+                assert_eq!(cell.next(), Some(bound));
+                assert_eq!(cell.next(), None);
+            }
+        }
+        let checklist = include_str!("../docs/release-checklist-0.1.md");
+        for required in [
+            "licence",
+            "cargo package --list --allow-dirty --offline",
+            "publish = false",
+            "cargo publish --dry-run --locked",
+            "git tag -a v0.1.0",
+            "git push origin",
+            "O1:",
+            "O2:",
+            "O3:",
+            "All 3 fixture files are included; missing fixture files: 0.",
+        ] {
+            assert!(
+                checklist.contains(required),
+                "missing checklist item: {required}"
+            );
+        }
+        Ok(())
     }
 }

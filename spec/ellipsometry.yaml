@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ellipsometry
+module: ellipsometry
+status: planned
+row: ELLIPSOMETRIC-ANGLES-AND-PSEUDO-DIELECTRIC
+functions: [ellipsometric_angles, pseudo_dielectric]
+signatures: |
+  pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Result<[T; 2], Error>
+  pub fn pseudo_dielectric<T: Float>(r_p: Complex<T>, r_s: Complex<T>, ambient: T, angle: T) -> Result<Complex<T>, Error>
+summary: "the ellipsometric angles psi and delta of a pair of reflection coefficients, and the pseudo dielectric function of the two-phase model"
+fixture: values.tsv ellipsometric_angles
+formula: "rho = r_p/r_s = tan(psi) e^(i delta); <eps> = n0^2 sin^2(th) (1 + tan^2(th) ((1 - rho)/(1 + rho))^2)"
+range_note: "r_p, r_s with finite parts (else InvalidInput with the name); ambient finite and > 0; 0 < angle < pi/2 (else InvalidInput angle); NoValue when r_p or r_s is 0, rho = -1, or a result that is not finite"
+citations:
+  - source: "R. M. A. Azzam and N. M. Bashara, Ellipsometry and Polarized Light (the two-phase inversion; the book was not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S takes psi = asin(|r_p|/sqrt(|r_p|^2 + |r_s|^2)) and delta = arg r_p - arg r_s, and solves rho(eps) = rho for the eps of a bulk medium with mpmath findroot), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/ellipsometry.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of atan(|rho|), angle(rho) and the closed form; check as in the fixture header"
+    test: tests/ellipsometry.rs
+  - route: P
+    what: "psi = pi/4 and delta = 0 for r_p = r_s; the pseudo dielectric function of the coefficients of a bare substrate (interface module) gives its eps = N^2; scaling r_p and r_s by one complex factor changes nothing; f32 agrees with f64"
+    test: tests/ellipsometry.rs
+types: [f32, f64]

@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: incoherent
+module: incoherent
+status: planned
+row: INCOHERENT-THICK-SLAB
+functions: [internal_transmittance, cascade_reflectance, cascade_transmittance, slab_reflectance, slab_transmittance]
+signatures: |
+  pub fn internal_transmittance<T: Float>(layer: Layer<T>, tangential_index: T, wavelength: T) -> Result<T, Error>
+  pub fn cascade_reflectance<T: Float>(front_reflectance: T, front_transmittance: T, front_reflectance_back: T, front_transmittance_back: T, back_reflectance: T, internal: T) -> Result<T, Error>
+  pub fn cascade_transmittance<T: Float>(front_transmittance: T, front_reflectance_back: T, back_reflectance: T, back_transmittance: T, internal: T) -> Result<T, Error>
+  pub fn slab_reflectance<T: Float>(polarization: Polarization, ambient: T, slab: Layer<T>, exit: T, wavelength: T, angle: T) -> Result<T, Error>
+  pub fn slab_transmittance<T: Float>(polarization: Polarization, ambient: T, slab: Layer<T>, exit: T, wavelength: T, angle: T) -> Result<T, Error>
+summary: "the internal transmittance of a thick layer, the incoherent sum of the multiple reflections between two surfaces, and the reflectance and transmittance of a bare thick slab"
+fixture: values.tsv slab_reflectance
+formula: "a = exp(-4 pi d Im(q)/lambda); R = Rf + Tf Tf' Rb a^2/(1 - Rf' Rb a^2); T = Tf Tb a/(1 - Rf' Rb a^2); a slab is the cascade of its bare interfaces"
+range_note: "layer and slab: index valid, thickness finite and >= 0; tangential index finite and >= 0; ambient, exit, wavelength finite and > 0; each cascade argument finite and in [0, 1] (else InvalidInput with the name); 0 <= angle < pi/2; NoValue when 1 - Rf' Rb a^2 <= 0, no energy flux, or a result that is not finite"
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics (the Fresnel formulae, stratified media and the characteristic matrix; the book was not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S sums the series of the multiple reflections with mpmath nsum and takes |e^(i beta)|^2 for the internal transmittance), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/incoherent.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook forms; check as in the fixture header"
+    test: tests/incoherent.rs
+  - route: P
+    what: "a = 1 for k = 0 and a = 0 in the limit of a thick absorbing slab (R = Rf); a lossless slab gives R + T = 1; the slab equals the cascade of the interface functions; f32 agrees with f64"
+    test: tests/incoherent.rs
+types: [f32, f64]

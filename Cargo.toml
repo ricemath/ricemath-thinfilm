@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-thinfilm"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Thin-film optics for f32 and f64: complex normal indices and Fresnel coefficients, the Airy formula of one film, the transfer method of coherent multilayer stacks (reflectance, transmittance, absorptance for s and p polarization at any angle), incoherent thick slabs, ellipsometric angles, quarter-wave stacks and film colour from caller weights; no_std, no allocation, bit-identical on every platform through libm."

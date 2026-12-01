@@ -39,15 +39,33 @@ fn within_eps<T: Float>(got: T, want: T, k: f64) -> bool {
 /// Route P: the two Brewster angles of an interface are complementary.
 #[test]
 fn brewster_angles_sum_to_a_right_angle() {
-    let pairs = [(1.0_f64, 1.5_f64), (1.5, 1.0), (1.0, 1.0), (2.4, 1.38), (4.15, 1.0)];
+    let pairs = [
+        (1.0_f64, 1.5_f64),
+        (1.5, 1.0),
+        (1.0, 1.0),
+        (2.4, 1.38),
+        (4.15, 1.0),
+    ];
     for (n1, n2) in pairs {
         let sum = brewster_angle(n1, n2).unwrap() + brewster_angle(n2, n1).unwrap();
-        assert!(within_eps(sum, core::f64::consts::FRAC_PI_2, 4.0), "{n1} {n2}: {sum}");
+        assert!(
+            within_eps(sum, core::f64::consts::FRAC_PI_2, 4.0),
+            "{n1} {n2}: {sum}"
+        );
     }
-    let pairs32 = [(1.0_f32, 1.5_f32), (1.5, 1.0), (1.0, 1.0), (2.4, 1.38), (4.15, 1.0)];
+    let pairs32 = [
+        (1.0_f32, 1.5_f32),
+        (1.5, 1.0),
+        (1.0, 1.0),
+        (2.4, 1.38),
+        (4.15, 1.0),
+    ];
     for (n1, n2) in pairs32 {
         let sum = brewster_angle(n1, n2).unwrap() + brewster_angle(n2, n1).unwrap();
-        assert!(within_eps(sum, core::f32::consts::FRAC_PI_2, 4.0), "{n1} {n2}: {sum}");
+        assert!(
+            within_eps(sum, core::f32::consts::FRAC_PI_2, 4.0),
+            "{n1} {n2}: {sum}"
+        );
     }
 }
 
@@ -77,7 +95,10 @@ fn p_reflectance_is_zero_at_the_brewster_angle() {
 /// Route P: no critical angle into a denser medium, total reflection past it, and a bad angle.
 #[test]
 fn no_value_and_a_bad_angle() {
-    assert!(matches!(critical_angle(1.0_f64, 1.5), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        critical_angle(1.0_f64, 1.5),
+        Err(Error::NoValue { .. })
+    ));
     assert!(matches!(
         refraction_angle(1.5_f64, 1.0, 1.2),
         Err(Error::NoValue { .. })

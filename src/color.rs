@@ -383,5 +383,6 @@ pub fn delta_e2000<T: Float>(lab1: [T; 3], lab2: [T; 3]) -> Result<T, Error> {
     let rt = -(T::TWO * dtheta).sin() * rc;
     let (x, y, w) = (dl / sl, dc / sc, big_dh / sh);
     let radicand = x * x + y * y + w * w + rt * y * w;
+    let radicand = value(radicand)?;
     value(radicand.max(T::ZERO).sqrt())
 }

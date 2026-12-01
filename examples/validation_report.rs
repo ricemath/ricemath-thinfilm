@@ -17,7 +17,6 @@ use std::{
 };
 
 type Checked<T> = Result<T, Box<dyn StdError>>;
-
 fn part<T: Float>(v: &str, z: Complex<T>) -> Checked<T> {
     match v.rsplit('.').next() {
         Some("re") => Ok(z.re),
@@ -25,7 +24,6 @@ fn part<T: Float>(v: &str, z: Complex<T>) -> Checked<T> {
         _ => Err(format!("invalid complex variant {v}").into()),
     }
 }
-
 fn element<T: Float>(v: &str, a: &[T]) -> Checked<T> {
     let i = match v {
         "psi" | "x" | "l" => 0,
@@ -37,7 +35,6 @@ fn element<T: Float>(v: &str, a: &[T]) -> Checked<T> {
         .copied()
         .ok_or_else(|| "missing array element".into())
 }
-
 fn optical<T: Float>(name: &str, v: &str, a: &[T]) -> Checked<T> {
     let p = match v.split('.').next() {
         Some("s") => Polarization::S,
@@ -104,6 +101,11 @@ fn optical<T: Float>(name: &str, v: &str, a: &[T]) -> Checked<T> {
             wave,
             angle,
         )?),
+        _ => stack_value(name, v, p, a),
+    }
+}
+fn stack_value<T: Float>(name: &str, v: &str, p: Polarization, a: &[T]) -> Checked<T> {
+    match (name, a) {
         (name, &[ambient, ref layers @ .., sr, si, wave, angle]) if name.starts_with("stack_") => {
             let layers = layers
                 .chunks(3)
@@ -136,7 +138,6 @@ fn optical<T: Float>(name: &str, v: &str, a: &[T]) -> Checked<T> {
         _ => Err(format!("invalid arguments for {name}").into()),
     }
 }
-
 fn evaluate<T: Float>(name: &str, v: &str, a: &[T]) -> Checked<T> {
     match (name, a) {
         ("normal_index", &[nr, ni, xi]) => part(v, normal_index(Complex::new(nr, ni), xi)?),
@@ -183,7 +184,6 @@ fn evaluate<T: Float>(name: &str, v: &str, a: &[T]) -> Checked<T> {
         _ => optical(name, v, a),
     }
 }
-
 #[derive(Default)]
 struct Report {
     rows: usize,
@@ -192,7 +192,6 @@ struct Report {
     k: f64,
     x_rows: usize,
 }
-
 impl Report {
     fn record<T: Float>(&mut self, fields: &[&str]) -> Checked<()> {
         let &[name, variant, args, error, oracle, _decimal, scale, k, x] = fields else {
@@ -256,7 +255,6 @@ impl Report {
         )
     }
 }
-
 fn replay<T: Float>(file: &str) -> Checked<BTreeMap<String, Report>> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures")
@@ -285,7 +283,6 @@ fn replay<T: Float>(file: &str) -> Checked<BTreeMap<String, Report>> {
     }
     Ok(reports)
 }
-
 fn main() -> Checked<()> {
     let f32 = replay::<f32>("values_f32.tsv")?;
     let f64 = replay::<f64>("values.tsv")?;

@@ -2,3 +2,4 @@ Prepare the 0.1.0 release dry run within the assigned file set.
 Read repository guidance, validation results and specification ranges before editing.
 Keep publication disabled; verify package fixtures and run the declared gate.
 Record checks and outcomes here; do not publish, tag or push.
+Read guidance, all specification ranges and the report; CodeGraph has no indexed symbols. Start with a failing VERSION assertion, then prepare the release documents.

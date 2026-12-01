@@ -1,4 +1,4 @@
-//! Replay of tests/data/color2.tsv (f64) and color2_f32.tsv (f32), and the route P properties of the colour functions.
+//! Replay of the colour data files (routes O and X) and the route P properties of the colour functions.
 
 use ricemath_thinfilm::color::{cielab, cielch, delta_e76, delta_e2000, xyz_from_cielab};
 use ricemath_thinfilm::{Error, Float};
@@ -90,6 +90,10 @@ fn replay_rows() {
     }
 }
 
+fn to32(v: [f64; 3]) -> [f32; 3] {
+    v.map(<f32 as Float>::from_f64)
+}
+
 const WHITE: [f64; 3] = [95.047, 100.0, 108.883];
 const LABS: [[f64; 3]; 5] = [
     [50.0, 20.0, -30.0],
@@ -108,8 +112,8 @@ fn inverse_round_trip() {
         for i in 0..3 {
             assert!((back[i] - lab[i]).abs() <= 1e-9, "{lab:?} {back:?}");
         }
-        let w32 = WHITE.map(|v| v as f32);
-        let l32 = lab.map(|v| v as f32);
+        let w32 = to32(WHITE);
+        let l32 = to32(lab);
         let back32 = cielab(xyz_from_cielab(l32, w32).unwrap(), w32).unwrap();
         for i in 0..3 {
             assert!(
@@ -133,7 +137,7 @@ fn differences_symmetric_zero_and_f32() {
                 (d2000 - r2000).abs() <= 1e-9 * d2000.max(1.0),
                 "{a:?} {b:?}"
             );
-            let (a32, b32) = (a.map(|v| v as f32), b.map(|v| v as f32));
+            let (a32, b32) = (to32(*a), to32(*b));
             let near = |x: f32, y: f64| (f64::from(x) - y).abs() <= 1e-3 * y.max(1.0);
             assert!(near(delta_e76(a32, b32).unwrap(), d76), "{a:?} {b:?}");
             assert!(near(delta_e2000(a32, b32).unwrap(), d2000), "{a:?} {b:?}");
@@ -145,7 +149,7 @@ fn differences_symmetric_zero_and_f32() {
     assert!((d - 5.0).abs() <= 1e-12);
 }
 
-/// Route P: LCh has the hue in [0, 2 pi) and `C = hypot(a, b)`; hue 0 for chroma 0.
+/// Route P: `LCh` has the hue in [0, 2 pi) and `C = hypot(a, b)`; hue 0 for chroma 0.
 #[test]
 fn lch_range() {
     for lab in LABS {

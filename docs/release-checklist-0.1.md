@@ -93,9 +93,11 @@ workflow or speed measurements. The gate checks the microcontroller target only 
 - `cargo package --list --allow-dirty --offline`: exit 0. Last stdout line:
   `tools/oracle/mirror.py`. All 3 fixture files are included; missing fixture files: 0.
   These are MANIFEST and both values.tsv and values_f32.tsv. No fixture was changed.
-- `nice -n 10 tools/gate.sh`: verification pending; record the result before handoff.
+- `nice -n 10 tools/gate.sh`: exit 0. Last line: `GATE GREEN`. This run passed
+  std/no_std tests, report comparison, lint, documentation and the installed microcontroller build.
 - Focused Rust release check: `nice -n 10 cargo test --offline --locked -j 2 --lib version_is_set`.
-  The initial test failed because VERSION was 0.0.0; the final check must pass at 0.1.0.
+  The initial test failed because VERSION was 0.0.0. The final check exited 0 at 0.1.0;
+  last nonempty line: `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s`.
 
 ## Acceptance checks
 

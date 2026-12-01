@@ -8,3 +8,4 @@ Next: read error helpers, an existing replay test, and the fixture rows so the c
 - 2026-12-01T08:27:33Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-92ea5eb0b8fd4d63adab98ca5022f57f.md.
 - 2026-12-01T08:28:33Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-92ea5eb0b8fd4d63adab98ca5022f57f.md.
 - 2026-12-01T08:29:33Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-92ea5eb0b8fd4d63adab98ca5022f57f.md.
+- 2026-12-01T08:30:33Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-92ea5eb0b8fd4d63adab98ca5022f57f.md.

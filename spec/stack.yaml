@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: stack
 module: stack
-status: planned
+status: implemented
 row: COHERENT-MULTILAYER-STACK
 functions: [stack_reflection, stack_transmission, stack_reflectance, stack_transmittance, stack_absorptance]
 signatures: |

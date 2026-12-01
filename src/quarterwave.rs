@@ -135,6 +135,9 @@ pub fn bragg_reflectance<T: Float>(
 ///
 /// The indices are real and have no unit. A quarter-wave film of this index does not reflect.
 ///
+/// # Usage
+/// Choose the film index for a lossless quarter-wave coating at normal incidence.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"ambient"` or `"substrate"` when that argument is not finite and
@@ -147,6 +150,9 @@ pub fn bragg_reflectance<T: Float>(
 /// let n = ideal_ar_index(1.0_f64, 4.0).unwrap();
 /// assert!((n - 2.0).abs() == 0.0);
 /// ```
+///
+/// # See also
+/// [`quarter_wave_thickness`].
 pub fn ideal_ar_index<T: Float>(ambient: T, substrate: T) -> Result<T, Error> {
     check_positive("ambient", ambient)?;
     check_positive("substrate", substrate)?;
@@ -158,6 +164,9 @@ pub fn ideal_ar_index<T: Float>(ambient: T, substrate: T) -> Result<T, Error> {
 ///
 /// With `m = sqrt(ambient) sqrt(substrate)` and the film index `film`,
 /// `R = ((m - film)(m + film) / (m^2 + film^2))^2`. The indices are real and have no unit.
+///
+/// # Usage
+/// Evaluate a lossless coating at its quarter-wave design wavelength and normal incidence.
 ///
 /// # Errors
 ///
@@ -172,6 +181,9 @@ pub fn ideal_ar_index<T: Float>(ambient: T, substrate: T) -> Result<T, Error> {
 /// let r = quarter_wave_ar_reflectance(1.0_f64, 2.0, 4.0).unwrap();
 /// assert!(r.abs() == 0.0);
 /// ```
+///
+/// # See also
+/// [`ideal_ar_index`].
 pub fn quarter_wave_ar_reflectance<T: Float>(
     ambient: T,
     film: T,
@@ -214,6 +226,9 @@ pub fn quarter_wave_ar_reflectance<T: Float>(
 /// `tan^2` with `t1 t2 < 0` need one phase above `pi/2`: that is also [`Error::NoValue`]. An
 /// example is a low index outside and a high index inside on glass.
 ///
+/// # Usage
+/// Design two lossless layers at normal incidence, in the wavelength length unit.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"ambient"`, `"outer"`, `"inner"`, `"substrate"` or `"wavelength"`
@@ -227,6 +242,9 @@ pub fn quarter_wave_ar_reflectance<T: Float>(
 /// let [outer, inner] = v_coat_thicknesses(1.0_f64, 2.2, 1.38, 4.0, 550.0).unwrap();
 /// assert!(outer > 0.0 && inner > 0.0);
 /// ```
+///
+/// # See also
+/// [`quarter_wave_ar_reflectance`].
 pub fn v_coat_thicknesses<T: Float>(
     ambient: T,
     outer: T,

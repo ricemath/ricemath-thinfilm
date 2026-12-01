@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: angles
 module: angles
-status: planned
+status: implemented
 row: BREWSTER-CRITICAL-AND-REFRACTION-ANGLES
 functions: [brewster_angle, critical_angle, refraction_angle]
 signatures: |

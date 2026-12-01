@@ -161,14 +161,8 @@ fn slab_equals_the_cascade_of_its_interfaces() {
             (got_r - cascaded_r).abs() <= 1e-14 * cascaded_r.abs(),
             "{polarization:?} {got_r} {cascaded_r}"
         );
-        let cascaded_t = cascade_transmittance(
-            front_t,
-            reverse_reflectance,
-            back_r,
-            back_t,
-            internal,
-        )
-        .unwrap();
+        let cascaded_t =
+            cascade_transmittance(front_t, reverse_reflectance, back_r, back_t, internal).unwrap();
         let got_t =
             slab_transmittance(polarization, ambient, slab, exit, wavelength, angle).unwrap();
         assert!(

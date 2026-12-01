@@ -47,8 +47,6 @@
 //! The linear-segment forms of `L*` and `diff` avoid the cancellation of `116 (t C1 + C2) - 16`
 //! for a very dark colour (the fixture has `XYZ = 1e-30`).
 
-use core::ops::Add;
-
 use crate::error::{
     Error, check_finite, check_non_negative, check_positive, invalid, no_value, value,
 };

@@ -65,8 +65,19 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{Layer, Polarization};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use angles::{brewster_angle, critical_angle, refraction_angle};
+pub use color::{chromaticity, cielab, tristimulus};
+pub use ellipsometry::{ellipsometric_angles, pseudo_dielectric};
+pub use film::{film_reflectance, film_reflection, film_transmission, film_transmittance};
+pub use incoherent::{
+    cascade_reflectance, cascade_transmittance, internal_transmittance, slab_reflectance,
+    slab_transmittance,
+};
+pub use quarterwave::{bragg_bandwidth, bragg_reflectance, quarter_wave_thickness};
+pub use stack::{
+    stack_absorptance, stack_reflectance, stack_reflection, stack_transmission, stack_transmittance,
+};
+
 pub use interface::{
     fresnel_reflection, fresnel_transmission, interface_reflectance, interface_transmittance,
     normal_index,

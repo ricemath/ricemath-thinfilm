@@ -140,7 +140,7 @@ fn white_point_and_chromaticity_bound() {
     assert_eq!(n, 20);
 }
 
-fn expect<T>(got: Result<T, Error>, want: &str) {
+fn expect<T: core::fmt::Debug>(got: Result<T, Error>, want: &str) {
     let name = match got.unwrap_err() {
         Error::InvalidInput { name, .. } => name,
         Error::NoValue { .. } => "NoValue",

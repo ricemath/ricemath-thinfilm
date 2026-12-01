@@ -90,7 +90,7 @@ fn bandwidth_is_symmetric_and_zero_when_indices_match() {
     assert!(common::close(forward, swapped, 0.0));
 }
 
-/// Route P: no propagating wave is [`Error::NoValue`]; a negative index names the argument.
+/// Route P: no propagating wave is `Error::NoValue`; a negative index names the argument.
 #[test]
 fn evanescent_thickness_and_a_negative_high_index() {
     assert!(matches!(

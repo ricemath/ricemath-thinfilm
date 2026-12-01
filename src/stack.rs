@@ -131,39 +131,41 @@ fn recursion<T: Float>(
 
 /// The amplitude reflection coefficient `r` of a coherent stack.
 ///
-/// The coefficient has no unit. It is `g` of the Airy recursion in the module doc, run from
-/// the substrate up:
-/// `g = (r_j + g exp(2 i beta_j)) / (1 + r_j g exp(2 i beta_j))`.
-/// `layers[0]` is next to the ambient medium. An empty slice is the Fresnel coefficient of the
-/// bare interface. The thickness and `wavelength` are in one length unit of the caller.
-/// `angle` is in radians from the normal. `ambient` and the indices have no unit.
+/// # Usage
 ///
-/// `ambient` must be finite and greater than 0. Each layer index must be valid (real part
-/// finite and greater than 0, imaginary part finite and at least 0) and each thickness finite
-/// and at least 0. `substrate` must be a valid index. `wavelength` must be finite and greater
-/// than 0. `angle` must be finite and satisfy `0 <= angle < pi/2`.
+/// Use this for reflected amplitude and phase; use [`stack_reflectance`] for power.
+/// `ambient` is a finite real index `> 0`. Layer and `substrate` indices are
+/// dimensionless, with finite real part `> 0` and finite imaginary part `>= 0`.
+/// Layer thicknesses are finite and `>= 0`; `wavelength` is finite and `> 0`, in
+/// the same length unit. `angle` is finite, in radians from the normal, `0 <= angle < pi/2`.
+/// Choose `S` or `P`; order `layers` from ambient to substrate. An empty slice gives
+/// the bare interface. Do not mix length units or supply the angle in degrees.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ambient"`, `"layers"`, `"substrate"`, `"wavelength"` or `"angle"`
-/// when that argument fails the rule above. [`Error::NoValue`] when `r` is not finite.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `ambient` or `wavelength`;
+/// for `layers` if an index violates the real/imaginary ranges above or a thickness
+/// is nonfinite or negative; for `substrate` if its index violates those ranges;
+/// or for nonfinite `angle` or `angle` outside `0 <= angle < pi/2`.
+/// [`Error::NoValue`] if `r` is nonfinite, for example after a zero recursion denominator.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_thinfilm::{Complex, Polarization};
-/// // Equal indices and no layers: the reflection coefficient is exactly 0.
-/// let r = ricemath_thinfilm::stack::stack_reflection(
-///     Polarization::S,
-///     1.5_f64,
-///     &[],
-///     Complex::new(1.5, 0.0),
-///     550.0,
-///     0.0,
-/// )
-/// .unwrap();
-/// assert!(r.re.abs() == 0.0 && r.im.abs() == 0.0);
+/// use ricemath_thinfilm::{Complex, Layer, Polarization, stack_reflection};
+/// // A lossless glass layer on glass, all lengths in nm, at normal incidence.
+/// let layers = [Layer::new(Complex::new(1.5_f64, 0.0), 100.0)];
+/// let result = stack_reflection(
+///     Polarization::S, 1.0, &layers, Complex::new(1.5, 0.0), 600.0, 0.0,
+/// ).unwrap();
+/// assert!((result.re + 0.2).abs() <= 16.0 * f64::EPSILON);
+/// assert!(result.im.abs() <= 16.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`stack_reflectance`] gives reflected power; [`stack_transmission`] gives transmitted
+/// amplitude; [`crate::film_reflection`] handles a single film.
 pub fn stack_reflection<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -178,37 +180,41 @@ pub fn stack_reflection<T: Float>(
 
 /// The amplitude transmission coefficient `t` of a coherent stack.
 ///
-/// The coefficient has no unit. It is `tau` of the Airy recursion in the module doc:
-/// `tau = t_j tau exp(i beta_j) / (1 + r_j g exp(2 i beta_j))`.
-/// The thickness and `wavelength` are in one length unit of the caller. `angle` is in radians
-/// from the normal. `ambient` and the indices have no unit. An empty slice is the Fresnel
-/// transmission coefficient of the bare interface.
+/// # Usage
 ///
-/// `ambient` must be finite and greater than 0. Each layer index must be valid and each
-/// thickness finite and at least 0. `substrate` must be a valid index. `wavelength` must be
-/// finite and greater than 0. `angle` must be finite and satisfy `0 <= angle < pi/2`.
+/// Use this for transmitted amplitude and phase; use [`stack_transmittance`] for power.
+/// `ambient` is a finite real index `> 0`. Layer and `substrate` indices are
+/// dimensionless, with finite real part `> 0` and finite imaginary part `>= 0`.
+/// Layer thicknesses are finite and `>= 0`; `wavelength` is finite and `> 0`, in
+/// the same length unit. `angle` is finite, in radians from the normal, `0 <= angle < pi/2`.
+/// Choose `S` or `P`; order `layers` from ambient to substrate. An empty slice gives
+/// the bare interface. Do not mix length units or supply the angle in degrees.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ambient"`, `"layers"`, `"substrate"`, `"wavelength"` or `"angle"`
-/// when that argument fails the rule above. [`Error::NoValue`] when `t` is not finite.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `ambient` or `wavelength`;
+/// for `layers` if an index violates the real/imaginary ranges above or a thickness
+/// is nonfinite or negative; for `substrate` if its index violates those ranges;
+/// or for nonfinite `angle` or `angle` outside `0 <= angle < pi/2`.
+/// [`Error::NoValue`] if `t` is nonfinite, for example after a zero recursion denominator.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_thinfilm::{Complex, Polarization};
-/// // Equal indices and no layers: the transmission coefficient is exactly 1.
-/// let t = ricemath_thinfilm::stack::stack_transmission(
-///     Polarization::S,
-///     1.5_f64,
-///     &[],
-///     Complex::new(1.5, 0.0),
-///     550.0,
-///     0.0,
-/// )
-/// .unwrap();
-/// assert!(t.re.abs() == 1.0 && t.im.abs() == 0.0);
+/// use ricemath_thinfilm::{Complex, Layer, Polarization, stack_transmission};
+/// // A lossless glass layer on glass, all lengths in nm, at normal incidence.
+/// let layers = [Layer::new(Complex::new(1.5_f64, 0.0), 100.0)];
+/// let result = stack_transmission(
+///     Polarization::S, 1.0, &layers, Complex::new(1.5, 0.0), 600.0, 0.0,
+/// ).unwrap();
+/// assert!(result.re.abs() <= 16.0 * f64::EPSILON);
+/// assert!((result.im - 0.8).abs() <= 16.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`stack_transmittance`] includes the normal flux ratio; [`stack_reflection`] gives
+/// reflected amplitude; [`crate::film_transmission`] handles a single film.
 pub fn stack_transmission<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -223,36 +229,41 @@ pub fn stack_transmission<T: Float>(
 
 /// The reflectance `R = |r|^2` of a coherent stack.
 ///
-/// `R` is the fraction of the incident power that the stack reflects. It has no unit and is
-/// `|r|^2`, with `r` the amplitude reflection coefficient of [`stack_reflection`]. The
-/// thickness and `wavelength` are in one length unit of the caller. `angle` is in radians
-/// from the normal. `ambient` and the indices have no unit.
+/// # Usage
 ///
-/// `ambient` must be finite and greater than 0. Each layer index must be valid and each
-/// thickness finite and at least 0. `substrate` must be a valid index. `wavelength` must be
-/// finite and greater than 0. `angle` must be finite and satisfy `0 <= angle < pi/2`.
+/// Use this for reflected power fraction; use [`stack_reflection`] to retain phase.
+/// `ambient` is a finite real index `> 0`. Layer and `substrate` indices are
+/// dimensionless, with finite real part `> 0` and finite imaginary part `>= 0`.
+/// Layer thicknesses are finite and `>= 0`; `wavelength` is finite and `> 0`, in
+/// the same length unit. `angle` is finite, in radians from the normal, `0 <= angle < pi/2`.
+/// Choose `S` or `P`; order `layers` from ambient to substrate. An empty slice gives
+/// the bare interface. Do not mix length units or supply the angle in degrees.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ambient"`, `"layers"`, `"substrate"`, `"wavelength"` or `"angle"`
-/// when that argument fails the rule above. [`Error::NoValue`] when `R` is not finite.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `ambient` or `wavelength`;
+/// for `layers` if an index violates the real/imaginary ranges above or a thickness
+/// is nonfinite or negative; for `substrate` if its index violates those ranges;
+/// or for nonfinite `angle` or `angle` outside `0 <= angle < pi/2`.
+/// [`Error::NoValue`] if `R` is nonfinite, for example after a zero recursion denominator.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_thinfilm::{Complex, Polarization};
-/// // Equal indices and no layers: the reflectance is exactly 0.
-/// let r = ricemath_thinfilm::stack::stack_reflectance(
-///     Polarization::S,
-///     1.5_f64,
-///     &[],
-///     Complex::new(1.5, 0.0),
-///     550.0,
-///     0.0,
-/// )
-/// .unwrap();
-/// assert!(r.abs() == 0.0);
+/// use ricemath_thinfilm::{Complex, Layer, Polarization, stack_reflectance};
+/// // A lossless glass layer on glass, all lengths in nm, at normal incidence.
+/// let layers = [Layer::new(Complex::new(1.5_f64, 0.0), 100.0)];
+/// let result = stack_reflectance(
+///     Polarization::S, 1.0, &layers, Complex::new(1.5, 0.0), 600.0, 0.0,
+/// ).unwrap();
+/// assert!((result - 0.04).abs() <= 16.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`stack_reflection`] retains phase; [`stack_transmittance`] gives transmitted power;
+/// [`crate::film_reflectance`] handles a single film; [`crate::bragg_reflectance`]
+/// handles a quarter-wave mirror at its design wavelength.
 pub fn stack_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -267,38 +278,41 @@ pub fn stack_reflectance<T: Float>(
 
 /// The transmittance `T = |t|^2 f_s / f_0` of a coherent stack.
 ///
-/// `T` is the ratio of the normal energy flux in the substrate to the normal energy flux in
-/// the ambient medium. It has no unit. `f` is `Re q` for `s` and `Re(N conj(q) / conj(N))`
-/// for `p`, the same factors as the interface module. Light that enters an absorbing substrate
-/// counts in `T`. The thickness and `wavelength` are in one length unit of the caller.
-/// `angle` is in radians from the normal. `ambient` and the indices have no unit.
+/// # Usage
 ///
-/// `ambient` must be finite and greater than 0. Each layer index must be valid and each
-/// thickness finite and at least 0. `substrate` must be a valid index. `wavelength` must be
-/// finite and greater than 0. `angle` must be finite and satisfy `0 <= angle < pi/2`.
+/// Use this for transmitted power fraction; use [`stack_transmission`] to retain phase. Light entering an absorbing substrate counts as transmitted power.
+/// `ambient` is a finite real index `> 0`. Layer and `substrate` indices are
+/// dimensionless, with finite real part `> 0` and finite imaginary part `>= 0`.
+/// Layer thicknesses are finite and `>= 0`; `wavelength` is finite and `> 0`, in
+/// the same length unit. `angle` is finite, in radians from the normal, `0 <= angle < pi/2`.
+/// Choose `S` or `P`; order `layers` from ambient to substrate. An empty slice gives
+/// the bare interface. Do not mix length units or supply the angle in degrees.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ambient"`, `"layers"`, `"substrate"`, `"wavelength"` or `"angle"`
-/// when that argument fails the rule above. [`Error::NoValue`] when the incident wave carries
-/// no normal energy flux, or when `T` is not finite.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `ambient` or `wavelength`;
+/// for `layers` if an index violates the real/imaginary ranges above or a thickness
+/// is nonfinite or negative; for `substrate` if its index violates those ranges;
+/// or for nonfinite `angle` or `angle` outside `0 <= angle < pi/2`.
+/// [`Error::NoValue`] if the incident normal energy flux is `<= 0`, or if `T` is
+/// nonfinite (including a zero recursion denominator).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_thinfilm::{Complex, Polarization};
-/// // Equal indices and no layers: the transmittance is exactly 1.
-/// let t = ricemath_thinfilm::stack::stack_transmittance(
-///     Polarization::S,
-///     1.5_f64,
-///     &[],
-///     Complex::new(1.5, 0.0),
-///     550.0,
-///     0.0,
-/// )
-/// .unwrap();
-/// assert!(t.abs() == 1.0);
+/// use ricemath_thinfilm::{Complex, Layer, Polarization, stack_transmittance};
+/// // A lossless glass layer on glass, all lengths in nm, at normal incidence.
+/// let layers = [Layer::new(Complex::new(1.5_f64, 0.0), 100.0)];
+/// let result = stack_transmittance(
+///     Polarization::S, 1.0, &layers, Complex::new(1.5, 0.0), 600.0, 0.0,
+/// ).unwrap();
+/// assert!((result - 0.96).abs() <= 16.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`stack_transmission`] gives amplitude; [`stack_reflectance`] gives reflected power;
+/// [`stack_absorptance`] gives power absorbed in the layers.
 pub fn stack_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -319,37 +333,41 @@ pub fn stack_transmittance<T: Float>(
 
 /// The absorptance `A = (1 - R) - T` of a coherent stack.
 ///
-/// `A` is the fraction of the incident power absorbed in the layers. It has no unit. `R` is
-/// the reflectance and `T` is the transmittance, so light that enters an absorbing substrate
-/// is not counted here. The thickness and `wavelength` are in one length unit of the caller.
-/// `angle` is in radians from the normal. `ambient` and the indices have no unit.
+/// # Usage
 ///
-/// `ambient` must be finite and greater than 0. Each layer index must be valid and each
-/// thickness finite and at least 0. `substrate` must be a valid index. `wavelength` must be
-/// finite and greater than 0. `angle` must be finite and satisfy `0 <= angle < pi/2`.
+/// Use this for power absorbed in the layers; use [`stack_transmittance`] for power entering the substrate, including an absorbing substrate.
+/// `ambient` is a finite real index `> 0`. Layer and `substrate` indices are
+/// dimensionless, with finite real part `> 0` and finite imaginary part `>= 0`.
+/// Layer thicknesses are finite and `>= 0`; `wavelength` is finite and `> 0`, in
+/// the same length unit. `angle` is finite, in radians from the normal, `0 <= angle < pi/2`.
+/// Choose `S` or `P`; order `layers` from ambient to substrate. An empty slice gives
+/// the bare interface. Do not mix length units or supply the angle in degrees.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ambient"`, `"layers"`, `"substrate"`, `"wavelength"` or `"angle"`
-/// when that argument fails the rule above. [`Error::NoValue`] when `T` has no value, or when
-/// `A` is not finite.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `ambient` or `wavelength`;
+/// for `layers` if an index violates the real/imaginary ranges above or a thickness
+/// is nonfinite or negative; for `substrate` if its index violates those ranges;
+/// or for nonfinite `angle` or `angle` outside `0 <= angle < pi/2`.
+/// [`Error::NoValue`] if the incident normal energy flux is `<= 0`, or if `T` or `A`
+/// is nonfinite (including a zero recursion denominator).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_thinfilm::{Complex, Polarization};
-/// // Equal indices and no layers: nothing is absorbed, so A is exactly 0.
-/// let a = ricemath_thinfilm::stack::stack_absorptance(
-///     Polarization::S,
-///     1.5_f64,
-///     &[],
-///     Complex::new(1.5, 0.0),
-///     550.0,
-///     0.0,
-/// )
-/// .unwrap();
-/// assert!(a.abs() == 0.0);
+/// use ricemath_thinfilm::{Complex, Layer, Polarization, stack_absorptance};
+/// // A lossless glass layer on glass, all lengths in nm, at normal incidence.
+/// let layers = [Layer::new(Complex::new(1.5_f64, 0.0), 100.0)];
+/// let result = stack_absorptance(
+///     Polarization::S, 1.0, &layers, Complex::new(1.5, 0.0), 600.0, 0.0,
+/// ).unwrap();
+/// assert!(result.abs() <= 16.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`stack_reflectance`] gives reflected power; [`stack_transmittance`] gives power
+/// entering the substrate; [`stack_reflection`] retains reflected phase.
 pub fn stack_absorptance<T: Float>(
     polarization: Polarization,
     ambient: T,

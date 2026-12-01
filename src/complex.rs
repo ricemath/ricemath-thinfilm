@@ -25,18 +25,48 @@ pub struct Complex<T> {
 
 impl<T: Float> Complex<T> {
     /// `re + i im`.
+    ///
+    /// # Usage
+    /// Construct a complex value from its real and imaginary parts.
+    /// # Examples
+    /// ```
+    /// let z = ricemath_thinfilm::Complex::new(3.0_f64, 4.0);
+    /// assert!(z.re.to_bits() == 3.0_f64.to_bits());
+    /// ```
+    /// # See also
+    /// [`Self::real`].
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
 
     /// The real number `re + i 0`.
+    ///
+    /// # Usage
+    /// Construct a complex value with zero imaginary part.
+    /// # Examples
+    /// ```
+    /// let z = ricemath_thinfilm::Complex::real(3.0_f64);
+    /// assert!(z.im.to_bits() == 0.0_f64.to_bits());
+    /// ```
+    /// # See also
+    /// [`Self::new`].
     #[must_use]
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
 
     /// The complex conjugate `re - i im`.
+    ///
+    /// # Usage
+    /// Reverse the sign of the imaginary part.
+    /// # Examples
+    /// ```
+    /// let z = ricemath_thinfilm::Complex::new(3.0_f64, 4.0).conj();
+    /// assert!(z.im.to_bits() == (-4.0_f64).to_bits());
+    /// ```
+    /// # See also
+    /// [`Self::norm_sqr`].
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -46,18 +76,48 @@ impl<T: Float> Complex<T> {
     }
 
     /// `re^2 + im^2`.
+    ///
+    /// # Usage
+    /// Compute squared magnitude without a square root; large inputs can overflow.
+    /// # Examples
+    /// ```
+    /// let z = ricemath_thinfilm::Complex::new(3.0_f64, 4.0).norm_sqr();
+    /// assert!((z - 25.0).abs() < 1e-12);
+    /// ```
+    /// # See also
+    /// [`Self::abs`].
     #[must_use]
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
 
     /// The modulus `|z|`, computed with `hypot`.
+    ///
+    /// # Usage
+    /// Compute magnitude with scaling to avoid intermediate overflow.
+    /// # Examples
+    /// ```
+    /// let z = ricemath_thinfilm::Complex::new(3.0_f64, 4.0).abs();
+    /// assert!((z - 5.0).abs() < 1e-12);
+    /// ```
+    /// # See also
+    /// [`Self::norm_sqr`].
     #[must_use]
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
 
     /// The product with a real number: `(re s, im s)`.
+    ///
+    /// # Usage
+    /// Multiply both components by a real scalar.
+    /// # Examples
+    /// ```
+    /// let z = ricemath_thinfilm::Complex::new(3.0_f64, 4.0).scale(2.0);
+    /// assert!((z.re - 6.0).abs() < 1e-12);
+    /// ```
+    /// # See also
+    /// [`Self::new`].
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
@@ -72,6 +132,16 @@ impl<T: Float> Complex<T> {
     /// `t = sqrt((m + re) * 0.5)` and the root is `(t, im / (t * 2))`; for `re < 0`,
     /// `t = sqrt((m - re) * 0.5)` and the root is `(|im| / (t * 2), t)` with the sign of `im`
     /// (also of `-0.0`) on the imaginary part.
+    ///
+    /// # Usage
+    /// Compute the principal root; the imaginary sign follows the input.
+    /// # Examples
+    /// ```
+    /// let z = ricemath_thinfilm::Complex::new(-4.0_f64, 0.0).sqrt();
+    /// assert!((z.im - 2.0).abs() < 1e-12);
+    /// ```
+    /// # See also
+    /// [`Self::abs`].
     #[must_use]
     pub fn sqrt(self) -> Self {
         let (x, y) = (self.re, self.im);
@@ -91,6 +161,16 @@ impl<T: Float> Complex<T> {
 
     /// `exp(i z) = exp(-im) (cos re + i sin re)`: the phase factor of a wave with the complex
     /// phase `z`.
+    ///
+    /// # Usage
+    /// Convert a complex phase in radians to a wave propagation factor.
+    /// # Examples
+    /// ```
+    /// let z = ricemath_thinfilm::Complex::new(0.0_f64, 0.0).cis();
+    /// assert!((z.re - 1.0).abs() < 1e-12);
+    /// ```
+    /// # See also
+    /// [`Self::new`].
     #[must_use]
     pub fn cis(self) -> Self {
         let e = (-self.im).exp();
@@ -98,6 +178,16 @@ impl<T: Float> Complex<T> {
     }
 
     /// True when both parts are finite.
+    ///
+    /// # Usage
+    /// Check both components before passing a value to optical functions.
+    /// # Examples
+    /// ```
+    /// let z = ricemath_thinfilm::Complex::new(3.0_f64, 4.0).is_finite();
+    /// assert!(z);
+    /// ```
+    /// # See also
+    /// [`Self::new`].
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
     }

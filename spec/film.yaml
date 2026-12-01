@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: film
+module: film
+status: planned
+row: SINGLE-FILM-AIRY-FORMULA
+functions: [film_reflection, film_transmission, film_reflectance, film_transmittance]
+signatures: |
+  pub fn film_reflection<T: Float>(polarization: Polarization, ambient: T, film: Layer<T>, substrate: Complex<T>, wavelength: T, angle: T) -> Result<Complex<T>, Error>
+  pub fn film_transmission<T: Float>(polarization: Polarization, ambient: T, film: Layer<T>, substrate: Complex<T>, wavelength: T, angle: T) -> Result<Complex<T>, Error>
+  pub fn film_reflectance<T: Float>(polarization: Polarization, ambient: T, film: Layer<T>, substrate: Complex<T>, wavelength: T, angle: T) -> Result<T, Error>
+  pub fn film_transmittance<T: Float>(polarization: Polarization, ambient: T, film: Layer<T>, substrate: Complex<T>, wavelength: T, angle: T) -> Result<T, Error>
+summary: "one film on a substrate by the Airy formula: the amplitude coefficients r and t, the reflectance and the transmittance, for s and p polarization at any angle and for absorbing films and substrates"
+fixture: values.tsv film_reflectance
+formula: "r = (r01 + r12 e^(2 i beta))/(1 + r01 r12 e^(2 i beta)); t = t01 t12 e^(i beta)/(1 + r01 r12 e^(2 i beta)); beta = 2 pi d q1/lambda; R = |r|^2; T = |t|^2 f_s/f_0; the conventions of the interface module"
+range_note: "ambient finite and > 0; film index valid and thickness finite and >= 0 (else InvalidInput film); substrate index valid; wavelength finite and > 0; 0 <= angle < pi/2 (else InvalidInput angle); NoValue as the interface module"
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics (the Fresnel formulae, stratified media and the characteristic matrix; the book was not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S is the transfer matrix of the stack with the S forms of the interface coefficients), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/film.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook transfer matrix (dropped where it overflows: thick metal films); check as in the fixture header"
+    test: tests/film.rs
+  - route: P
+    what: "thickness 0 gives the bare interface to the substrate; a lossless film on a lossless substrate gives R + T = 1; a quarter-wave film with n1^2 = n0 ns gives R = 0 at normal incidence; a half-wave film gives the bare substrate; a thick absorbing film gives the reflectance of the bare film material; f32 agrees with f64"
+    test: tests/film.rs
+types: [f32, f64]

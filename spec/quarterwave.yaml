@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: quarterwave
+module: quarterwave
+status: planned
+row: QUARTER-WAVE-AND-BRAGG-MIRROR
+functions: [quarter_wave_thickness, bragg_reflectance, bragg_bandwidth]
+signatures: |
+  pub fn quarter_wave_thickness<T: Float>(index: T, wavelength: T, tangential_index: T) -> Result<T, Error>
+  pub fn bragg_reflectance<T: Float>(high: T, low: T, pairs: u32, ambient: T, substrate: T) -> Result<T, Error>
+  pub fn bragg_bandwidth<T: Float>(high: T, low: T) -> Result<T, Error>
+summary: "the quarter-wave thickness of a layer, the reflectance of a quarter-wave mirror at its design wavelength, and the width of its high-reflectance band"
+fixture: values.tsv bragg_reflectance
+formula: "d = lambda/(4 sqrt(n^2 - xi^2)); R = ((n0 - Y)/(n0 + Y))^2, Y = (nH/nL)^(2N) ns; band width in g = lambda0/lambda: (4/pi) asin(|nH - nL|/(nH + nL))"
+range_note: "indices, wavelength, ambient, substrate finite and > 0; tangential index finite and >= 0 (else InvalidInput with the name); NoValue when xi >= n or a result that is not finite"
+citations:
+  - source: "H. A. Macleod, Thin-Film Optical Filters (quarter-wave stacks and the width of the high-reflectance band; the book was not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S takes n cos(asin(xi/n)), the transfer matrix of the (HL)^N stack with quarter-wave thicknesses at normal incidence, and the atan form of the band width), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/quarterwave.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook forms (the power Y is dropped where it overflows); check as in the fixture header"
+    test: tests/quarterwave.rs
+  - route: P
+    what: "R rises with the number of pairs and tends to 1; 0 pairs gives the bare substrate; equal indices give band width 0 and the bare substrate; the band width is symmetric in high and low; f32 agrees with f64"
+    test: tests/quarterwave.rs
+types: [f32, f64]

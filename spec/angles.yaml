@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: angles
+module: angles
+status: planned
+row: BREWSTER-CRITICAL-AND-REFRACTION-ANGLES
+functions: [brewster_angle, critical_angle, refraction_angle]
+signatures: |
+  pub fn brewster_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
+  pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
+  pub fn refraction_angle<T: Float>(incident: T, transmitted: T, angle: T) -> Result<T, Error>
+summary: "the Brewster angle, the critical angle of total internal reflection and the angle of refraction of one interface between lossless media"
+fixture: values.tsv brewster_angle
+formula: "theta_B = atan(n2/n1); theta_c = asin(n2/n1) for n2 < n1; theta_t = asin(n1 sin(theta)/n2)"
+range_note: "indices finite and > 0; 0 <= angle < pi/2 (else InvalidInput angle); NoValue when n2 >= n1 (critical angle) or n1 sin(theta)/n2 > 1 (refraction)"
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics (the Fresnel formulae, stratified media and the characteristic matrix; the book was not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S uses asin(n2/sqrt(n1^2 + n2^2)), acos(sqrt(n1^2 - n2^2)/n1) and atan2(s, sqrt(1 - s^2))), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/angles.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook forms; check as in the fixture header"
+    test: tests/angles.rs
+  - route: P
+    what: "theta_B(n1, n2) + theta_B(n2, n1) = pi/2; refraction at the critical angle gives pi/2; the p reflectance of the interface module is 0 at the Brewster angle; f32 agrees with f64"
+    test: tests/angles.rs
+types: [f32, f64]

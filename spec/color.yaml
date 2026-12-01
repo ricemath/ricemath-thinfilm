@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: color
+module: color
+status: planned
+row: FILM-COLOR-TRISTIMULUS-AND-CIELAB
+functions: [tristimulus, chromaticity, cielab]
+signatures: |
+  pub fn tristimulus<T: Float>(spectrum: &[T], x_weights: &[T], y_weights: &[T], z_weights: &[T]) -> Result<[T; 3], Error>
+  pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error>
+  pub fn cielab<T: Float>(xyz: [T; 3], white: [T; 3]) -> Result<[T; 3], Error>
+summary: "the CIE tristimulus values of a spectrum with caller weights, the chromaticity coordinates and the CIELAB coordinates"
+fixture: values.tsv cielab
+formula: "X = 100 sum(s x)/sum(y) (also Y, Z); x = X/(X + Y + Z), y = Y/(X + Y + Z); L* = 116 f(Y/Yn) - 16, a* = 500 (f(X/Xn) - f(Y/Yn)), b* = 200 (f(Y/Yn) - f(Z/Zn)), f(t) = cbrt(t) for t > (6/29)^3, else t/(3 (6/29)^2) + 4/29"
+range_note: "spectrum not empty and finite; each weight slice of the same length and finite (else InvalidInput with the name); xyz finite (chromaticity) or finite and >= 0 (cielab); white finite and > 0; NoValue when sum(y) = 0, X + Y + Z = 0 or a result that is not finite"
+citations:
+  - source: "CIE colorimetry (the tristimulus integrals and the CIELAB equations of CIE 15; the publication was not read in the seed session; no table of it is in the crate)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S normalizes the weights first and sums in reverse order, writes chromaticity as 1/(1 + others/component), and takes the cube root as exp(ln(t)/3)), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/color.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook forms; check as in the fixture header"
+    test: tests/color.rs
+  - route: P
+    what: "a perfect reflector (spectrum 1) gives Y = 100; the white point gives L* = 100, a* = b* = 0; x + y <= 1; scaling the weights changes nothing; unequal slice lengths give InvalidInput; f32 agrees with f64"
+    test: tests/color.rs
+types: [f32, f64]

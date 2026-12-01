@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-thinfilm"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Thin-film optics for f32 and f64: Fresnel coefficients with complex indices, the Airy formula of one film, coherent multilayer stacks by a stable recursion, incoherent thick slabs, ellipsometric angles, quarter-wave mirrors and film colour from caller weights."

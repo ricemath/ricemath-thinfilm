@@ -204,6 +204,8 @@ fn invalid_input_name(err: Error) -> Option<&'static str> {
     match err {
         Error::InvalidInput { name, .. } => Some(name),
         Error::NoValue { .. } => None,
+        // `Error` is `non_exhaustive` outside its module.
+        _ => panic!("unexpected error {err}"),
     }
 }
 

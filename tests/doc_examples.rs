@@ -21,17 +21,35 @@ fn readme_task_groups_have_indexed_guides() -> std::io::Result<()> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     let readme = include_str!("../README.md");
-    let tasks = readme.split("## What you can compute").nth(1)
-        .and_then(|section| section.split("## Install").next()).unwrap_or("");
+    let tasks = readme
+        .split("## What you can compute")
+        .nth(1)
+        .and_then(|section| section.split("## Install").next())
+        .unwrap_or("");
     assert!(!tasks.is_empty());
     for link in tasks.split("](docs/guide/").skip(1) {
         let page = link.split(')').next().unwrap_or("");
         assert!(root.join("docs/guide").join(page).is_file(), "{page}");
         assert!(index.contains(page), "guide missing from index: {page}");
     }
-    let questions = index.split("## Which function do I need?").nth(1).unwrap_or("");
-    for synonym in ["TE", "TM", "Airy", "thick plate", "psi", "Snell", "XYZ", "Bragg"] {
-        assert!(questions.contains(synonym), "missing question synonym: {synonym}");
+    let questions = index
+        .split("## Which function do I need?")
+        .nth(1)
+        .unwrap_or("");
+    for synonym in [
+        "TE",
+        "TM",
+        "Airy",
+        "thick plate",
+        "psi",
+        "Snell",
+        "XYZ",
+        "Bragg",
+    ] {
+        assert!(
+            questions.contains(synonym),
+            "missing question synonym: {synonym}"
+        );
     }
     Ok(())
 }
@@ -46,9 +64,16 @@ fn readme_and_guide_links_resolve() -> std::io::Result<()> {
             let target = link.split(')').next().unwrap_or("");
             assert!(!target.contains("://"), "non-repository link: {target}");
             let file = target.split('#').next().unwrap_or("");
-            let resolved = if file.is_empty() { path.clone() } else { path.with_file_name(file) };
+            let resolved = if file.is_empty() {
+                path.clone()
+            } else {
+                path.with_file_name(file)
+            };
             let canonical = resolved.canonicalize()?;
-            assert!(canonical.starts_with(&root) && canonical.is_file(), "{target}");
+            assert!(
+                canonical.starts_with(&root) && canonical.is_file(),
+                "{target}"
+            );
         }
     }
     Ok(())
@@ -59,15 +84,34 @@ fn guide_rust_blocks_have_executable_tests() -> std::io::Result<()> {
     // Given guide Rust blocks, when examples change, then each body remains in its named Rust test.
     let tests = include_str!("doc_examples.rs");
     for path in guide_paths()? {
-        if path.ends_with("README.md") { continue; }
+        if path.ends_with("README.md") {
+            continue;
+        }
         let text = std::fs::read_to_string(&path)?;
-        let page = path.file_stem().and_then(|stem| stem.to_str()).unwrap_or("").replace('-', "_");
+        let page = path
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .unwrap_or("")
+            .replace('-', "_");
         for (number, block) in text.split("```rust\n").skip(1).enumerate() {
             let body = block.split("```").next().unwrap_or("");
             let name = format!("fn {page}_block_{}()", number + 1);
-            let test = tests.split(&name).nth(1).and_then(|rest| rest.split("\n#[test]").next()).unwrap_or("");
-            let compact = |source: &str| source.split_whitespace().collect::<String>();
-            assert!(compact(test).contains(&compact(body)), "missing example: {name}");
+            let test = tests
+                .split(&name)
+                .nth(1)
+                .and_then(|rest| rest.split("\n#[test]").next())
+                .unwrap_or("");
+            let compact = |source: &str| {
+                source
+                    .split_whitespace()
+                    .collect::<String>()
+                    .replace(",}", "}")
+                    .replace(",)", ")")
+            };
+            assert!(
+                compact(test).contains(&compact(body)),
+                "missing example: {name}"
+            );
         }
     }
     Ok(())
@@ -195,5 +239,58 @@ fn incoherent_thick_slab_transmittance_block_1() -> Result<(), ricemath_thinfilm
     let a = internal_transmittance(slab, 0.0, wavelength)?; // xi = 0 at normal incidence
     println!("T = {t:.6}, R = {r:.6}, single pass = {a:.6}");
     assert!(t < a && t + r < 1.0);
+    Ok(())
+}
+
+#[test]
+fn cie_tristimulus_chromaticity_and_cielab_block_1() -> Result<(), ricemath_thinfilm::Error> {
+    use ricemath_thinfilm::{chromaticity, cielab, tristimulus};
+    // Artificial weights from the rustdoc example, not a CIE table or an illuminant.
+    let spectrum = [1.0_f64]; // dimensionless perfect reflector
+    let x_weights = [2.0];
+    let y_weights = [4.0];
+    let z_weights = [1.0];
+    let xyz = tristimulus(&spectrum, &x_weights, &y_weights, &z_weights)?;
+    let white = tristimulus(&[1.0], &x_weights, &y_weights, &z_weights)?;
+    let [x, y] = chromaticity(xyz)?;
+    let lab = cielab(xyz, white)?;
+    assert_eq!(
+        xyz.map(f64::to_bits),
+        [50.0_f64, 100.0, 25.0].map(f64::to_bits)
+    );
+    assert!(x >= 0.0 && y >= 0.0 && x + y <= 1.0);
+    assert_eq!(
+        lab.map(f64::to_bits),
+        [100.0_f64, 0.0, 0.0].map(f64::to_bits)
+    );
+    Ok(())
+}
+
+#[test]
+fn quarter_wave_coatings_and_bragg_mirrors_block_1() -> Result<(), ricemath_thinfilm::Error> {
+    use ricemath_thinfilm::{Complex, Layer, Polarization, stack_reflectance};
+    use ricemath_thinfilm::{bragg_bandwidth, bragg_reflectance, quarter_wave_thickness};
+    let wavelength = 600.0_f64; // vacuum wavelength in nm
+    let high = 2.0; // lossless indices, dimensionless
+    let low = 1.5;
+    let d_high = quarter_wave_thickness(high, wavelength, 0.0)?; // xi = 0
+    let d_low = quarter_wave_thickness(low, wavelength, 0.0)?;
+    let layers = [
+        Layer::new(Complex::real(high), d_high), // faces ambient
+        Layer::new(Complex::real(low), d_low),
+    ];
+    let mirror = bragg_reflectance(high, low, 1, 1.0, 1.5)?;
+    let explicit = stack_reflectance(
+        Polarization::S,
+        1.0,
+        &layers,
+        Complex::real(1.5),
+        wavelength,
+        0.0,
+    )?;
+    let bandwidth = bragg_bandwidth(high, low)?;
+    assert!((mirror - explicit).abs() < 1e-14);
+    assert_eq!(d_low.to_bits(), 100.0_f64.to_bits());
+    assert!(bandwidth > 0.0);
     Ok(())
 }

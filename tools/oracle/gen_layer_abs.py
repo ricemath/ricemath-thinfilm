@@ -166,9 +166,6 @@ def value_row(d: type, pol: str, a: list[float], j: int) -> tuple | None:
 
 def write(d: type, name: str, date: str) -> None:
     """Write one data file."""
-    def line(fname: str, variant: str, a: list[float], *rest: str) -> str:
-        return "\t".join([fname, variant, ";".join(repr(v) for v in a), *rest])
-
     rows, dropped = [], 0
     for case in CASES:
         a = [float(d(v)) for v in case]
@@ -186,28 +183,27 @@ def write(d: type, name: str, date: str) -> None:
     out = []
     for fname in NAMES:
         for variant, a, (o, scale, x, _) in rows:
-            out.append(line(fname, variant, a, "-", repr(float(o)), mp.nstr(o, 30), repr(scale),
-                            str(k), "-" if x is None else repr(x)))
+            out.append([fname, variant, a, "-", repr(float(o)), mp.nstr(o, 30), repr(scale),
+                        str(k), "-" if x is None else repr(x)])
         bad = [("s.0", [*BASE[:i], v, *BASE[i + 1:]], why) for i, v, why in BAD]
         if fname == NAMES[0]:
             bad += [("s.2", BASE, "layer"), ("p.7", BASE, "layer")]
-        out += [line(fname, variant, [float(d(v)) for v in a], f"InvalidInput:{why}", *["-"] * 5)
+        out += [[fname, variant, [float(d(v)) for v in a], f"InvalidInput:{why}", *["-"] * 5]
                 for variant, a, why in bad]
+    lines = ["\t".join([*row[:2], ";".join(map(repr, row[2])), *row[3:]]) for row in out]
     head = [
         (f"# generator: tools/oracle/gen_layer_abs.py; python {platform.python_version()};"
          f" mpmath {mp.__version__}; numpy {np.__version__}; date {date}"),
-        (f"# file: {d.__name__} values; {len(out)} rows; route O: Abeles matrices, mpmath"
-         f" {mp.mp.dps} digits; route S: quad of Im(eps) |E|^2; |o - s| <= 1e-30 scale + 1e-80"),
-        "# variant: polarization.layer; args as values.tsv (the layer number is in the variant)",
-        ("# route O check: |y - o| <= k * eps * scale; scale: |o| + the sum of the flux terms at"
-         " top and bottom + sum of |a do/da| (PLAN.md C8)"),
-        "# x: numpy float64 transfer matrix; check |y - x| <= k * eps * scale + |x - o|",
+        (f"# {d.__name__}; route O: Abeles matrices, mpmath {mp.mp.dps} digits; route S: quad of"
+         " Im(eps) |E|^2; |o - s| <= 1e-30 scale + 1e-80; variant: polarization.layer"),
+        ("# |y - o| <= k eps scale; scale: |o| + flux terms at top and bottom + sum |a do/da|;"
+         " x: numpy float64 matrices, |y - x| <= k eps scale + |x - o|"),
         f"# largest mirror error {worst:.1f}; rows below the normal range, not written: {dropped}",
         "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx",
     ]
     path = HERE.parent.parent / "tests" / "data" / name
     path.parent.mkdir(exist_ok=True)
-    path.write_text("\n".join(head + out) + "\n", encoding="utf-8")
+    path.write_text("\n".join(head + lines) + "\n", encoding="utf-8")
     print(f"{name}: {len(rows)} value rows per function, {len(out)} rows, k {k},"
           f" mirror {worst:.1f}, dropped {dropped}")
 

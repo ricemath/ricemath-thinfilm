@@ -33,20 +33,6 @@
 //! T = power_transmittance(polarization, tau, n0, substrate, xi)
 //! A = (T::ONE - R) - T
 //! ```
-//!
-//! Absorptance of layer `j`: with the electric field amplitudes `f` (forward) and `b`
-//! (backward) at a depth in the layer, the net normal Poynting flux is proportional to
-//!
-//! ```text
-//! s:  Re q (|f|^2 - |b|^2) + 2 Im q Im(b conj(f))
-//! p:  Re w (|f|^2 - |b|^2) - 2 Im w Im(b conj(f)),   w = N conj(q) / conj(N)
-//! ```
-//!
-//! The second term is the cross term of the two waves; it is 0 for real `q` and real `N`.
-//! With `a` the forward amplitude at the top of layer `j` (the product of `t_i / den_i` for
-//! `i <= j` and of `e1_i` for `i < j`), the top has `f = a`, `b = x a` and the bottom has
-//! `f = a e1`, `b = g a e1`. `F` is the flux over the incident flux and
-//! `A_j = F_top - F_bottom`.
 
 use crate::complex::Complex;
 use crate::error::{
@@ -74,17 +60,6 @@ struct Amplitudes<T: Float> {
     tangential: T,
 }
 
-/// The quantities of one layer in one step of the recursion.
-struct Step<T: Float> {
-    /// `g` of the stack below the layer, at its bottom.
-    below: Complex<T>,
-    /// `e1`, `x = g e2`, `t_j` and `den` of the module doc.
-    phase: Complex<T>,
-    carried: Complex<T>,
-    crossing: Complex<T>,
-    denominator: Complex<T>,
-}
-
 /// The Airy recursion without a visitor of its steps.
 fn amplitudes<T: Float>(
     polarization: Polarization,
@@ -101,12 +76,12 @@ fn amplitudes<T: Float>(
         substrate,
         wavelength,
         angle,
-        |_, _| {},
+        |_, _| (),
     )
 }
 
 /// The Airy recursion. Checks every input before any optical calculation, then gives `visit`
-/// each layer number and its [`Step`], from the last layer to the first.
+/// each layer number and `[g below, e1, x, t_j, den]` of the module doc, last layer first.
 fn recursion<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -114,7 +89,7 @@ fn recursion<T: Float>(
     substrate: Complex<T>,
     wavelength: T,
     angle: T,
-    mut visit: impl FnMut(usize, Step<T>),
+    mut visit: impl FnMut(usize, [Complex<T>; 5]),
 ) -> Result<Amplitudes<T>, Error> {
     check_positive("ambient", ambient)?;
     for layer in layers {
@@ -143,14 +118,7 @@ fn recursion<T: Float>(
         let (incoming, crossing) = coefficients(polarization, before, layer.index, tangential);
         let carried = reflection * round_trip;
         let denominator = Complex::real(T::ONE) + incoming * carried;
-        let step = Step {
-            below: reflection,
-            phase,
-            carried,
-            crossing,
-            denominator,
-        };
-        visit(j, step);
+        visit(j, [reflection, phase, carried, crossing, denominator]);
         reflection = (incoming + carried) / denominator;
         transmission = ((crossing * transmission) * phase) / denominator;
     }
@@ -402,8 +370,7 @@ pub fn stack_absorptance<T: Float>(
     value((T::ONE - reflectance) - transmittance)
 }
 
-/// The net normal Poynting flux of the forward wave `f` and the backward wave `b` in a medium
-/// of index `n` and normal index `q` (the forms of the module doc, not yet normalized).
+/// Net normal Poynting flux of the forward wave `f` and backward wave `b`, not yet normalized.
 fn net_flux<T: Float>(
     polarization: Polarization,
     n: Complex<T>,
@@ -422,40 +389,27 @@ fn net_flux<T: Float>(
     }
 }
 
-/// The absorptance `A_j` of one layer of a coherent stack.
-///
-/// `A_j` is the fraction of the incident power absorbed in `layers[layer]`: the net normal
-/// Poynting flux at the top of the layer less that at its bottom, over the incident flux. In
-/// an absorbing medium the flux has a cross term of the forward and backward waves:
-/// `Re q (|f|^2 - |b|^2) + 2 Im q Im(b conj(f))` for `s`, and
-/// `Re w (|f|^2 - |b|^2) - 2 Im w Im(b conj(f))` with `w = N conj(q) / conj(N)` for `p`.
-/// The arguments and their units are those of [`stack_absorptance`]; `layer` counts from 0 at
-/// the ambient side. The time grows with the number of layers.
+/// The absorptance `A_j` of `layers[layer]`: the net normal Poynting flux at its top less that
+/// at its bottom, over the incident flux. In an absorbing medium the flux of the forward and
+/// backward amplitudes `f`, `b` has a cross term: `s`: `Re q (|f|^2 - |b|^2) + 2 Im q Im(b
+/// conj(f))`; `p`: `Re w (|f|^2 - |b|^2) - 2 Im w Im(b conj(f))`, `w = N conj(q) / conj(N)`.
+/// The other arguments are those of [`stack_absorptance`]. Time grows with the layer count.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ambient"`, `"layers"`, `"substrate"`, `"wavelength"` or `"angle"`
-/// as [`stack_absorptance`], then `"layer"` when `layer >= layers.len()`.
-/// [`Error::NoValue`] when the incident wave carries no normal energy flux, or when `A_j` is
-/// not finite.
+/// [`Error::InvalidInput`] as [`stack_absorptance`], then `"layer"` when
+/// `layer >= layers.len()`. [`Error::NoValue`] when the incident wave carries no normal energy
+/// flux, or when `A_j` is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_thinfilm::{Complex, Layer, Polarization};
+/// use ricemath_thinfilm::{Complex, Layer, Polarization, stack::stack_layer_absorptance};
 /// // A lossless layer absorbs nothing.
 /// let layers = [Layer::new(Complex::new(1.38_f64, 0.0), 99.6)];
-/// let a = ricemath_thinfilm::stack::stack_layer_absorptance(
-///     Polarization::S,
-///     1.0,
-///     &layers,
-///     Complex::new(1.5, 0.0),
-///     550.0,
-///     0.0,
-///     0,
-/// )
-/// .unwrap();
-/// assert!(a.abs() < 1e-15);
+/// let glass = Complex::new(1.5, 0.0);
+/// let a = stack_layer_absorptance(Polarization::S, 1.0, &layers, glass, 550.0, 0.0, 0);
+/// assert!(a.unwrap().abs() < 1e-15);
 /// ```
 pub fn stack_layer_absorptance<T: Float>(
     polarization: Polarization,
@@ -467,7 +421,7 @@ pub fn stack_layer_absorptance<T: Float>(
     layer: usize,
 ) -> Result<T, Error> {
     let zero = Complex::real(T::ZERO);
-    // x, g, e1 of the layer and the forward amplitude a at its top.
+    // x, g, e1 of the layer and the forward amplitude at its top.
     let (mut carried, mut below, mut phase, mut top) = (zero, zero, zero, zero);
     let wave = recursion(
         polarization,
@@ -476,12 +430,11 @@ pub fn stack_layer_absorptance<T: Float>(
         substrate,
         wavelength,
         angle,
-        |j, step| {
+        |j, [g, e1, x, t, den]| {
             if j == layer {
-                (carried, below, phase) = (step.carried, step.below, step.phase);
-                top = step.crossing / step.denominator;
+                (carried, below, phase, top) = (x, g, e1, t / den);
             } else if j < layer {
-                top = top * ((step.crossing * step.phase) / step.denominator);
+                top = top * ((t * e1) / den);
             }
         },
     )?;
@@ -501,10 +454,8 @@ pub fn stack_layer_absorptance<T: Float>(
     value(enters - leaves)
 }
 
-/// The absorptance of every layer of a coherent stack, into `out`.
-///
-/// `out[j]` is [`stack_layer_absorptance`] of layer `j`, bit for bit. Nothing is allocated;
-/// the time grows with the square of the number of layers.
+/// The absorptance of every layer: `out[j]` is [`stack_layer_absorptance`] of layer `j`, bit
+/// for bit. Nothing is allocated; time grows with the square of the layer count.
 ///
 /// # Errors
 ///
@@ -515,19 +466,10 @@ pub fn stack_layer_absorptance<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_thinfilm::{Complex, Layer, Polarization};
+/// use ricemath_thinfilm::{Complex, Layer, Polarization, stack::stack_layer_absorptances};
 /// let layers = [Layer::new(Complex::new(0.97_f64, 1.87), 20.0)];
-/// let mut out = [0.0];
-/// ricemath_thinfilm::stack::stack_layer_absorptances(
-///     Polarization::P,
-///     1.0,
-///     &layers,
-///     Complex::new(1.5, 0.0),
-///     550.0,
-///     0.3,
-///     &mut out,
-/// )
-/// .unwrap();
+/// let (glass, mut out) = (Complex::new(1.5, 0.0), [0.0]);
+/// stack_layer_absorptances(Polarization::P, 1.0, &layers, glass, 550.0, 0.3, &mut out).unwrap();
 /// assert!(out[0] > 0.0 && out[0] < 1.0);
 /// ```
 pub fn stack_layer_absorptances<T: Float>(
@@ -543,8 +485,8 @@ pub fn stack_layer_absorptances<T: Float>(
     if out.len() != layers.len() {
         return Err(invalid("out", "must have one element for each layer"));
     }
-    for (j, element) in out.iter_mut().enumerate() {
-        *element = stack_layer_absorptance(
+    let one = |j| {
+        stack_layer_absorptance(
             polarization,
             ambient,
             layers,
@@ -552,7 +494,10 @@ pub fn stack_layer_absorptances<T: Float>(
             wavelength,
             angle,
             j,
-        )?;
+        )
+    };
+    for (j, element) in out.iter_mut().enumerate() {
+        *element = one(j)?;
     }
     Ok(())
 }

@@ -10,7 +10,8 @@ import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("formulas", HERE / "formulas.py")
-assert SPEC is not None and SPEC.loader is not None
+assert SPEC is not None
+assert SPEC.loader is not None
 F = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(F)
 NAMES = ("stack_ellipsometric_angles", "rho_from_angles", "ellipsometric_nsc",
@@ -34,7 +35,8 @@ def oracle(fn: int, *a: mp.mpf) -> list:
 def route_x(fn: int, a: list) -> list:
     """Route X: numpy matrix and rational Stokes forms in float64."""
     if fn == 0:
-        rho = F._np_matrix("p", a)[0] / F._np_matrix("s", a)[0]
+        matrix = getattr(F, "_np_matrix")
+        rho = matrix("p", a)[0] / matrix("s", a)[0]
         return [np.arctan(abs(rho)), np.angle(rho)]
     rho = np.tan(a[0])*np.exp(1j*a[1])
     if fn == 2:
@@ -69,7 +71,9 @@ def generate(date: str) -> None:
                     if v:
                         order = tuple(int(i == j) for j in range(len(am)))
                         for j in range(len(o)):
-                            scales[j] += abs(v*mp.diff(lambda *b: oracle(fn, *b)[j], tuple(am), order))
+                            def evaluate(*b: mp.mpf, fn: int = fn, j: int = j) -> mp.mpf:
+                                return oracle(fn, *b)[j]
+                            scales[j] += abs(v*mp.diff(evaluate, tuple(am), order))
                 scale = max(scales)
                 assert all(abs(xx-oo) <= mp.mpf("1e-6")*max(scale, 1)
                            for oo, xx in zip(o, x, strict=True))

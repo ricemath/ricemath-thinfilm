@@ -1,0 +1,29 @@
+name: ellips2
+module: ellipsometry
+status: implemented
+row: THINFILM-ELLIPSOMETRY-STACK-NSC-AND-RHO
+functions: [stack_ellipsometric_angles, rho_from_angles, ellipsometric_nsc, pseudo_dielectric_from_angles]
+signatures: |
+  pub fn stack_ellipsometric_angles<T: Float>(ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelength: T, angle: T) -> Result<[T; 2], Error>
+  pub fn rho_from_angles<T: Float>(psi: T, delta: T) -> Result<Complex<T>, Error>
+  pub fn ellipsometric_nsc<T: Float>(psi: T, delta: T) -> Result<[T; 3], Error>
+  pub fn pseudo_dielectric_from_angles<T: Float>(psi: T, delta: T, ambient: T, angle: T) -> Result<Complex<T>, Error>
+summary: "stack psi and delta, angle-to-rho conversion, normalized N C S and pseudo dielectric inversion"
+fixture: ../data/ellips2.tsv ellipsometric_nsc
+formula: "rho = tan(psi) exp(i delta); N = cos(2 psi); C + i S = sin(2 psi) exp(i delta); stack rho = r_p/r_s"
+range_note: "psi finite in [0, pi/2), delta finite; stack domains as stack_reflection; inversion domains as pseudo_dielectric; some instruments flip S"
+citations:
+  - source: "R. M. A. Azzam and N. M. Bashara, Ellipsometry and Polarized Light"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60 digits; matrix_rt for stacks, trigonometric definitions and two-phase inversion; generated_references"
+    test: tests/ellips2.rs
+  - route: X
+    what: "numpy float64 matrix and rational N C S forms; generated_references"
+    test: tests/ellips2.rs
+  - route: P
+    what: "physical_identities: unit N C S norm, angle round trip, empty stack interface reduction, bare substrate index squared, both precisions"
+    test: tests/ellips2.rs
+types: [f32, f64]

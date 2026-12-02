@@ -20,7 +20,6 @@ FUNCTIONS = ["rough_reflection", "debye_waller_reflection", "rough_transmission"
              "rough_interface_reflectance"]
 mp.mp.dps = 60
 
-
 def oracle(fn: int, pol: str, a: list) -> mp.mpc:
     """Route O: high-precision direct complex-square-root Fresnel relations."""
     ni, nt = mp.mpc(*a[:2]), mp.mpc(*a[2:4])
@@ -33,7 +32,6 @@ def oracle(fn: int, pol: str, a: list) -> mp.mpc:
          (k1-k2)**2*a[6]**2/2][min(fn, 2) if fn < 3 else 0]
     z = (t if fn == 2 else r)*mp.exp(e)
     return abs(z)**2 if fn == 3 else z
-
 
 def mirror(fn: int, pol: str, a: list, d: type) -> complex:
     """Own rough extension of the numpy operation-order mirror, no crate calls."""
@@ -48,7 +46,6 @@ def mirror(fn: int, pol: str, a: list, d: type) -> complex:
         z = z*M.Cx(e.im, -e.re).cis()
     return complex(float(z.norm_sqr()), 0) if fn == 3 else complex(float(z.re), float(z.im))
 
-
 def route_x(fn: int, pol: str, a: list) -> complex:
     """Independent complex128 cosine-form Fresnel implementation."""
     ni, nt = complex(*a[:2]), complex(*a[2:4])
@@ -62,7 +59,6 @@ def route_x(fn: int, pol: str, a: list) -> complex:
     z = (t if fn == 2 else r)*np.exp(e)
     return complex(abs(z)**2, 0) if fn == 3 else z
 
-
 def scale(fn: int, pol: str, a: list, o: mp.mpc) -> mp.mpf:
     """C8: complex modulus plus input-weighted derivative moduli."""
     total = abs(o)
@@ -71,16 +67,15 @@ def scale(fn: int, pol: str, a: list, o: mp.mpc) -> mp.mpf:
             total += abs(v)*abs(mp.diff(lambda t, i=i: oracle(fn, pol, [*a[:i], t, *a[i+1:]]), v))
     return total
 
-
 def build(d: type, date: str) -> str:
     """Round inputs first, measure the mirror, then emit references and errors."""
     rows, worst = [], [0.0]*4
     for fn in range(4):
         for pol in ("s", "p"):
-            for j in range(20):
+            for j in range(32):
                 ni, nr, nk = [(1., 1.5, 0.), (1.5, 1., 0.), (1., 3.88, .02), (1., .18, 3.4)][j % 4]
-                ar = [ni, 0., nr, nk, ni*math.sin([0., .3, .7, .8, 1.5][j//4]),
-                      [550., 633.][j % 2], [0., .5, 2., 10.][(j//4+j) % 4]]
+                ar = [ni, 0., nr, nk, ni*math.sin([0., .3, .7, .8, 1.5, .72, .74, 1.2][j//4]),
+                      [550., 633.][(j//4) % 2], [0., .5, 2., 10.][(j//4+j) % 4]]
                 ar = [float(d(v)) for v in ar]
                 am = [mp.mpf(v) for v in ar]
                 o = oracle(fn, pol, am)
@@ -113,10 +108,11 @@ def build(d: type, date: str) -> str:
             for bad in bad_values:
                 ar = [1., 0., 1.5, 0., .5, 550., 2.]
                 ar[i] = bad
+                if bad < 0:
+                    ar[i+1:] = [-1.] * (6-i)
                 out.append("\t".join([name, "s", ";".join(map(repr, ar)), f"InvalidInput:{arg}",
                                       "-", "-", "-", "-", "-"]))
     return "\n".join(out)+"\n"
-
 
 def main() -> None:
     """Write only the two rough data files."""
@@ -126,7 +122,6 @@ def main() -> None:
     for d, name in [(np.float64, "rough.tsv"), (np.float32, "rough_f32.tsv")]:
         path = HERE.parent.parent / "tests" / "data" / name
         path.write_text(build(d, args.date), encoding="utf-8")
-
 
 if __name__ == "__main__":
     main()

@@ -79,10 +79,9 @@ fn slab_and_lossless_properties() {
         for angle in [0.0, 0.5, 1.2] {
             for k in [0.0, 1e-6, 0.044] {
                 let slab = Layer::new(Complex::new(1.5_f64, k), 3e6);
-                for (stack, single) in [
-                    (reflect as StackFn<f64>, slab_reflectance as SlabFn<f64>),
-                    (transmit, slab_transmittance),
-                ] {
+                let pairs: [(StackFn<f64>, SlabFn<f64>); 2] =
+                    [(reflect, slab_reflectance), (transmit, slab_transmittance)];
+                for (stack, single) in pairs {
                     let got = stack(p, 1.0, &[slab], 1.3, 550.0, angle).unwrap();
                     let want = single(p, 1.0, slab, 1.3, 550.0, angle).unwrap();
                     assert!((got - want).abs() <= 1e-14 * want.abs());

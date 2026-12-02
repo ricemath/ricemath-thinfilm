@@ -1,0 +1,28 @@
+name: fringes
+module: film
+status: implemented
+row: THINFILM-FILM-PHASE-AND-FRINGE-THICKNESS
+functions: [film_phase_thickness, film_extremum_wavelength, film_thickness_from_fringes]
+signatures: |
+  pub fn film_phase_thickness<T: Float>(ambient: T, film: Layer<T>, wavelength: T, angle: T) -> Result<Complex<T>, Error>
+  pub fn film_extremum_wavelength<T: Float>(ambient: T, film_index: T, thickness: T, angle: T, order: T) -> Result<T, Error>
+  pub fn film_thickness_from_fringes<T: Float>(ambient: T, film_index: T, angle: T, wavelength_1: T, wavelength_2: T) -> Result<T, Error>
+summary: "film phase thickness, the wavelengths of the interference extrema and the film thickness from two fringes"
+fixture: ../data/fringes.tsv film_extremum_wavelength
+formula: "beta = 2 pi d q / lambda; extremum at 2 beta = order pi, lambda = 4 d q / order; d = l1 l2 / (2 q |l1 - l2|) for orders m and m + 2; q = sqrt(n^2 - xi^2), xi = ambient sin(angle)"
+range_note: "ambient, film index, thickness, wavelengths finite and > 0; 0 <= angle < pi/2; order a whole number >= 1; equal wavelengths InvalidInput wavelength_2; n <= xi NoValue; real indices below the critical angle, no dispersion"
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60 digit closed forms, fringes.tsv and its float32 twin"
+    test: tests/fringes.rs
+  - route: X
+    what: "numpy closed forms and the thickness from two reflectance maxima found by search"
+    test: tests/fringes.rs
+  - route: P
+    what: "thickness from the wavelengths of orders m and m + 2 returns d; zero central difference of the reflectance at the extremum; real part of beta is order pi / 2"
+    test: tests/fringes.rs
+types: [f32, f64]

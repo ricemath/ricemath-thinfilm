@@ -7,35 +7,33 @@ use ricemath_thinfilm::ellipsometry::{
     stack_ellipsometric_angles as stack_angles,
 };
 use ricemath_thinfilm::{Complex, Error, Float, Layer, Polarization, fresnel_reflection};
-fn call<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
-    match name {
-        "stack_ellipsometric_angles" => {
-            let end = a.len() - 4;
-            let layers: Vec<_> = a[1..end]
-                .chunks_exact(3)
-                .map(|v| Layer::new(Complex::new(v[0], v[1]), v[2]))
-                .collect();
-            let ns = Complex::new(a[end], a[end + 1]);
-            stack_angles(a[0], &layers, ns, a[end + 2], a[end + 3]).map(Vec::from)
-        }
-        "ellipsometric_nsc" => nsc(a[0], a[1]).map(Vec::from),
-        _ => {
-            let z = if name == "rho_from_angles" {
-                rho(a[0], a[1])
-            } else {
-                dielectric(a[0], a[1], a[2], a[3])
-            }?;
-            Ok(vec![z.re, z.im])
-        }
-    }
-}
 fn replay<T: Float>(data: &str) {
     for line in data
         .lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
     {
         let c: Vec<_> = line.split('\t').collect();
-        let got = call::<T>(c[0], &common::args(c[1]));
+        let a = common::args::<T>(c[1]);
+        let got = match c[0] {
+            "stack_ellipsometric_angles" => {
+                let end = a.len() - 4;
+                let layers: Vec<_> = a[1..end]
+                    .chunks_exact(3)
+                    .map(|v| Layer::new(Complex::new(v[0], v[1]), v[2]))
+                    .collect();
+                let ns = Complex::new(a[end], a[end + 1]);
+                stack_angles(a[0], &layers, ns, a[end + 2], a[end + 3]).map(Vec::from)
+            }
+            "ellipsometric_nsc" => nsc(a[0], a[1]).map(Vec::from),
+            _ => {
+                let result = if c[0] == "rho_from_angles" {
+                    rho(a[0], a[1])
+                } else {
+                    dielectric(a[0], a[1], a[2], a[3])
+                };
+                result.map(|z| vec![z.re, z.im])
+            }
+        };
         if let Some(want) = c[2].strip_prefix("InvalidInput:") {
             assert!(
                 matches!(got, Err(Error::InvalidInput {name, ..}) if name == want),
@@ -56,13 +54,6 @@ fn replay<T: Float>(data: &str) {
             ));
         }
     }
-}
-#[test]
-fn generated_references() {
-    replay::<f64>(include_str!("data/ellips2.tsv"));
-    replay::<f32>(include_str!("data/ellips2_f32.tsv"));
-}
-fn identities<T: Float>() {
     let one = T::ONE;
     let tol = T::from_f64(256.0) * T::EPSILON;
     for psi in [T::from_f64(0.1), T::from_f64(0.7), T::from_f64(1.5)] {
@@ -95,7 +86,7 @@ fn identities<T: Float>() {
     }
 }
 #[test]
-fn physical_identities() {
-    identities::<f64>();
-    identities::<f32>();
+fn generated_references() {
+    replay::<f64>(include_str!("data/ellips2.tsv"));
+    replay::<f32>(include_str!("data/ellips2_f32.tsv"));
 }

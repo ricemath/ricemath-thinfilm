@@ -1,5 +1,8 @@
 //! Stateless C interface. Outputs are written only on success; returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
+// Hosted static and shared libraries need a panic runtime even with the std feature off.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
 use core::ffi::c_char;
 use ricemath_thinfilm::{Complex, Error, Layer, Polarization};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -631,27 +634,23 @@ mod tests {
                     let mut d = dirty_detail();
                     let mut out = 42.0;
                     let z = RmThinfilmComplex { re: 1.0, im: 0.0 };
-                    // SAFETY: each thread owns its distinct live outputs and detail.
-                    let status = unsafe {
-                        match code {
-                            769 => rm_thinfilm_refraction_angle(
-                                1.0,
-                                1.5,
-                                2.0,
-                                &raw mut out,
-                                &raw mut d,
-                            ),
-                            2 => rm_thinfilm_critical_angle(1.0, 1.5, &raw mut out, &raw mut d),
-                            257 => rm_thinfilm_interface_reflectance(
-                                2,
-                                &raw const z,
-                                &raw const z,
-                                0.0,
-                                &raw mut out,
-                                &raw mut d,
-                            ),
-                            _ => rm_thinfilm_brewster_angle(1.0, 1.5, ptr::null_mut(), &raw mut d),
-                        }
+                    macro_rules! own_call {
+                        ($f:ident($($arg:expr),*)) => {{
+                            // SAFETY: each thread owns its distinct live outputs and detail.
+                            unsafe { $f($($arg),*, &raw mut d) }
+                        }};
+                    }
+                    let status = match code {
+                        769 => own_call!(rm_thinfilm_refraction_angle(1.0, 1.5, 2.0, &raw mut out)),
+                        2 => own_call!(rm_thinfilm_critical_angle(1.0, 1.5, &raw mut out)),
+                        257 => own_call!(rm_thinfilm_interface_reflectance(
+                            2,
+                            &raw const z,
+                            &raw const z,
+                            0.0,
+                            &raw mut out
+                        )),
+                        _ => own_call!(rm_thinfilm_brewster_angle(1.0, 1.5, ptr::null_mut())),
                     };
                     assert_eq!(status, code);
                     assert_eq!(d.code, code);

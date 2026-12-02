@@ -235,11 +235,10 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 }
 
 func TestReplayHelpers(t *testing.T) {
-	require(t, closeTo(1.0, 1.0, 0), "relative bound")
 	require(t, pol("s.re") == PolarizationS && pol("p") == PolarizationP, "polarization")
 	require(t, part("re", fixtureComplex([]float64{1, -2})) == 1 && part("p.im", fixtureComplex([]float32{1, -2})) == -2, "complex parts")
 	require(t, len(layers([]float64{1.5, 0, 10, 2, .1, 5})) == 2 && layer([]float32{1.5, 0, 10}).Thickness == 10, "layers")
 	require(t, count(float32(2000)) == 2000 && len(quarters([]float64{1, 2, 3, 4})[3]) == 1, "slice and count")
-	require(t, !within(math.NaN(), 1) && within(0, 0), "NaN and zero bounds")
+	require(t, !within(math.NaN(), 1) && within(0, 0) && closeTo(1.0, 1.0, 0), "NaN and zero bounds")
 	require(t, !errorMatches(&InvalidInputError{Name: "angle"}, "InvalidInput:incident") && !errorMatches(ErrNoValue, "InvalidInput:angle"), "error name and kind")
 }

@@ -25,14 +25,11 @@ fn replay<T: Float>(data: &str) {
                 stack_angles(a[0], &layers, ns, a[end + 2], a[end + 3]).map(Vec::from)
             }
             "ellipsometric_nsc" => nsc(a[0], a[1]).map(Vec::from),
-            _ => {
-                let result = if c[0] == "rho_from_angles" {
-                    rho(a[0], a[1])
-                } else {
-                    dielectric(a[0], a[1], a[2], a[3])
-                };
-                result.map(|z| vec![z.re, z.im])
+            "rho_from_angles" => rho(a[0], a[1]).map(|z| vec![z.re, z.im]),
+            "pseudo_dielectric_from_angles" => {
+                dielectric(a[0], a[1], a[2], a[3]).map(|z| vec![z.re, z.im])
             }
+            name => panic!("unknown fixture function: {name}"),
         };
         if let Some(want) = c[2].strip_prefix("InvalidInput:") {
             assert!(

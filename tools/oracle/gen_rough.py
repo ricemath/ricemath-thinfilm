@@ -11,7 +11,8 @@ import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("rough_mirror", HERE / "mirror.py")
-assert SPEC is not None and SPEC.loader is not None
+assert SPEC is not None
+assert SPEC.loader is not None
 M = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = M
 SPEC.loader.exec_module(M)
@@ -20,7 +21,7 @@ FUNCTIONS = ["rough_reflection", "debye_waller_reflection", "rough_transmission"
 mp.mp.dps = 60
 
 
-def oracle(fn: int, pol: str, a: list):
+def oracle(fn: int, pol: str, a: list) -> mp.mpc:
     """Route O: high-precision direct complex-square-root Fresnel relations."""
     ni, nt = mp.mpc(*a[:2]), mp.mpc(*a[2:4])
     qi, qt = mp.sqrt(ni**2-a[4]**2), mp.sqrt(nt**2-a[4]**2)
@@ -34,7 +35,7 @@ def oracle(fn: int, pol: str, a: list):
     return abs(z)**2 if fn == 3 else z
 
 
-def mirror(fn: int, pol: str, a: list, d: type):
+def mirror(fn: int, pol: str, a: list, d: type) -> complex:
     """Own rough extension of the numpy operation-order mirror, no crate calls."""
     a = [d(v) for v in a]
     ni, nt = M.Cx(*a[:2]), M.Cx(*a[2:4])
@@ -48,7 +49,7 @@ def mirror(fn: int, pol: str, a: list, d: type):
     return complex(float(z.norm_sqr()), 0) if fn == 3 else complex(float(z.re), float(z.im))
 
 
-def route_x(fn: int, pol: str, a: list):
+def route_x(fn: int, pol: str, a: list) -> complex:
     """Independent complex128 cosine-form Fresnel implementation."""
     ni, nt = complex(*a[:2]), complex(*a[2:4])
     ci, ct = [np.sqrt(1-(a[4]/n)**2+0j) for n in (ni, nt)]
@@ -62,7 +63,7 @@ def route_x(fn: int, pol: str, a: list):
     return complex(abs(z)**2, 0) if fn == 3 else z
 
 
-def scale(fn: int, pol: str, a: list, o):
+def scale(fn: int, pol: str, a: list, o: mp.mpc) -> mp.mpf:
     """C8: complex modulus plus input-weighted derivative moduli."""
     total = abs(o)
     for i, v in enumerate(a):
@@ -87,21 +88,26 @@ def build(d: type, date: str) -> str:
                 mv, x = mirror(fn, pol, ar, d), route_x(fn, pol, ar)
                 err = abs(mp.mpc(mv)-o)/(float(np.finfo(d).eps)*sc)
                 worst[fn] = max(worst[fn], float(err))
-                assert abs(mp.mpc(x)-o) <= mp.mpf('1e-6')*max(sc, 1)
+                assert abs(mp.mpc(x)-o) <= mp.mpf("1e-6")*max(sc, 1)
                 rows.append((fn, pol, ar, o, sc, x))
     factors = [2**math.ceil(math.log2(max(16, 4*v))) for v in worst]
-    def pair(z, digits=False):
+    def pair(z: mp.mpc, *, digits: bool = False) -> str:
         return ";".join(mp.nstr(v, 30) if digits else repr(float(v)) for v in (mp.re(z), mp.im(z)))
-    out = [f"# generator: tools/oracle/gen_rough.py 1.0; python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; date {date}",
-           "# route O: mpmath 60 digits; args rounded to file type first; complex results re;im; o is nearest binary64; o_dec has 30 digits",
+    out = [f"# generator: tools/oracle/gen_rough.py 1.0;"
+    f"python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; date {date}",
+           "# route O: mpmath 60 digits; args rounded to file type first;"
+           "complex results re;im; o is nearest binary64; o_dec has 30 digits",
            "# C8 scale = |o| + sum |a| |do/da|; bound = k eps scale; eps = 2^-52 or 2^-23",
-           "# k = smallest power of two >= max(16, 4 * largest mirror error / (eps scale)) per function",
+           "# k = smallest power of two >= max(16, 4 * largest mirror error / (eps scale)) per "
+           "function",
            f"# measured mirror errors in eps scale: {worst}",
-           "# route X: independent numpy complex128 cosine Fresnel; |x-o| <= 1e-6 max(scale,1); |y-x| <= bound + |x-o| per component",
-           "# args: incident re;im;transmitted re;im;tangential_index;wavelength;roughness; variant: s or p; error: InvalidInput:name or -",
+           "# route X: independent numpy complex128 cosine Fresnel; |x-o| <= 1e-6 max(scale,1);"
+           "|y-x| <= bound + |x-o| per component",
+           "# args: incident re;im;transmitted re;im;tangential_index;wavelength;roughness;"
+           "variant: s or p; error: InvalidInput:name or -",
            "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx"]
     for fn, pol, ar, o, sc, x in rows:
-        out.append("\t".join([FUNCTIONS[fn], pol, ";".join(map(repr, ar)), "-", pair(o), pair(o, True), repr(float(sc)), str(factors[fn]), pair(x)]))
+        out.append("\t".join([FUNCTIONS[fn], pol, ";".join(map(repr, ar)), "-", pair(o), pair(o, digits=True), repr(float(sc)), str(factors[fn]), pair(x)]))
     for name in FUNCTIONS:
         for i, arg in enumerate(["incident", "incident", "transmitted", "transmitted", "tangential_index", "wavelength", "roughness"]):
             for bad in ([-1., 0., math.inf, math.nan] if i in (0, 2, 5) else [-1., math.inf, math.nan]):
@@ -111,7 +117,7 @@ def build(d: type, date: str) -> str:
     return "\n".join(out)+"\n"
 
 
-def main():
+def main() -> None:
     """Write only the two rough data files."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)

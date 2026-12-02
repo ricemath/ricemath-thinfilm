@@ -56,10 +56,7 @@ func bareInterface[T Float](p Polarization, ni, nt Complex[T], xi T) (T, T, erro
 	return r.NormSqr(), trans, e
 }
 
-// InternalTransmittance returns exp(-4*pi*d*Im(q)/wavelength), a dimensionless
-// one-pass flux fraction. Thickness and wavelength share a length unit; indices
-// are dimensionless. InvalidInputError names layer, tangential_index, or
-// wavelength in order; NoValueError means a nonfinite result.
+// InternalTransmittance returns exp(-4*pi*d*Im(q)/wavelength), a dimensionless one-pass flux fraction. Thickness and wavelength share a length unit; indices are dimensionless. InvalidInputError names layer, tangential_index, or wavelength in order; NoValueError means a nonfinite result.
 func InternalTransmittance[T Float](layer Layer[T], tangentialIndex, wavelength T) (T, error) {
 	if e := firstError(checkIncoherentLayer("layer", layer), checkNonNegative("tangential_index", tangentialIndex), checkPositive("wavelength", wavelength)); e != nil {
 		return 0, e
@@ -67,10 +64,7 @@ func InternalTransmittance[T Float](layer Layer[T], tangentialIndex, wavelength 
 	return internalOf(layer.Index, layer.Thickness, tangentialIndex, wavelength)
 }
 
-// CascadeReflectance returns Rf+Tf*TfBack*Rb*a^2/(1-RfBack*Rb*a^2), dimensionless.
-// All inputs are flux fractions in [0,1]. InvalidInputError names the first
-// invalid argument in signature order, using snake_case names; NoValueError
-// means the series does not converge or the result is nonfinite.
+// CascadeReflectance returns Rf+Tf*TfBack*Rb*a^2/(1-RfBack*Rb*a^2), dimensionless. All inputs are flux fractions in [0,1]. InvalidInputError names the first invalid argument in signature order, using snake_case names; NoValueError means the series does not converge or the result is nonfinite.
 func CascadeReflectance[T Float](frontReflectance, frontTransmittance, frontReflectanceBack, frontTransmittanceBack, backReflectance, internal T) (T, error) {
 	if e := firstError(checkUnit("front_reflectance", frontReflectance), checkUnit("front_transmittance", frontTransmittance), checkUnit("front_reflectance_back", frontReflectanceBack), checkUnit("front_transmittance_back", frontTransmittanceBack), checkUnit("back_reflectance", backReflectance), checkUnit("internal", internal)); e != nil {
 		return 0, e
@@ -78,10 +72,7 @@ func CascadeReflectance[T Float](frontReflectance, frontTransmittance, frontRefl
 	return cascadeReflectanceOf(frontReflectance, frontTransmittance, frontReflectanceBack, frontTransmittanceBack, backReflectance, internal)
 }
 
-// CascadeTransmittance returns Tf*Tb*a/(1-RfBack*Rb*a^2), dimensionless.
-// All inputs are flux fractions in [0,1]. InvalidInputError names the first
-// invalid argument in signature order, using snake_case names; NoValueError
-// means the series does not converge or the result is nonfinite.
+// CascadeTransmittance returns Tf*Tb*a/(1-RfBack*Rb*a^2), dimensionless. All inputs are flux fractions in [0,1]. InvalidInputError names the first invalid argument in signature order, using snake_case names; NoValueError means the series does not converge or the result is nonfinite.
 func CascadeTransmittance[T Float](frontTransmittance, frontReflectanceBack, backReflectance, backTransmittance, internal T) (T, error) {
 	if e := firstError(checkUnit("front_transmittance", frontTransmittance), checkUnit("front_reflectance_back", frontReflectanceBack), checkUnit("back_reflectance", backReflectance), checkUnit("back_transmittance", backTransmittance), checkUnit("internal", internal)); e != nil {
 		return 0, e
@@ -111,10 +102,7 @@ func slabTerms[T Float](p Polarization, ambient T, slab Layer[T], exit, waveleng
 	return [7]T{rf, tf, rfb, tfb, rb, tb, a}, e
 }
 
-// SlabReflectance cascades the bare surfaces: Rf+Tf*TfBack*Rb*a^2/(1-RfBack*Rb*a^2).
-// Output and indices are dimensionless, angle is radians, thickness and wavelength
-// share a length unit. InvalidInputError names ambient, slab, exit, wavelength,
-// or angle in order; NoValueError means no incident flux, divergence, or nonfinite output.
+// SlabReflectance cascades the bare surfaces: Rf+Tf*TfBack*Rb*a^2/(1-RfBack*Rb*a^2). Output and indices are dimensionless, angle is radians, thickness and wavelength share a length unit. InvalidInputError names ambient, slab, exit, wavelength, or angle in order; NoValueError means no incident flux, divergence, or nonfinite output.
 func SlabReflectance[T Float](polarization Polarization, ambient T, slab Layer[T], exit, wavelength, angle T) (T, error) {
 	s, e := slabTerms(polarization, ambient, slab, exit, wavelength, angle)
 	if e != nil {
@@ -123,10 +111,7 @@ func SlabReflectance[T Float](polarization Polarization, ambient T, slab Layer[T
 	return cascadeReflectanceOf(s[0], s[1], s[2], s[3], s[4], s[6])
 }
 
-// SlabTransmittance cascades bare surfaces: Tf*Tb*a/(1-RfBack*Rb*a^2).
-// Output and indices are dimensionless, angle is radians, thickness and wavelength
-// share a length unit. InvalidInputError names ambient, slab, exit, wavelength,
-// or angle in order; NoValueError means no incident flux, divergence, or nonfinite output.
+// SlabTransmittance cascades bare surfaces: Tf*Tb*a/(1-RfBack*Rb*a^2). Output and indices are dimensionless, angle is radians, thickness and wavelength share a length unit. InvalidInputError names ambient, slab, exit, wavelength, or angle in order; NoValueError means no incident flux, divergence, or nonfinite output.
 func SlabTransmittance[T Float](polarization Polarization, ambient T, slab Layer[T], exit, wavelength, angle T) (T, error) {
 	s, e := slabTerms(polarization, ambient, slab, exit, wavelength, angle)
 	if e != nil {
@@ -188,30 +173,19 @@ func incoherentStackTerms[T Float](p Polarization, ambient T, layers []Layer[T],
 	return rb, tb, nil
 }
 
-// IncoherentStackReflectance returns dimensionless R by cascading intensities
-// from the exit toward the ambient. Indices are dimensionless, angle is radians,
-// thicknesses and wavelength share a length unit. InvalidInputError names ambient,
-// layers, exit, wavelength, or angle in order; NoValueError means no incident flux,
-// a divergent cascade, or nonfinite output.
+// IncoherentStackReflectance returns dimensionless R by cascading intensities from the exit toward the ambient. Indices are dimensionless, angle is radians, thicknesses and wavelength share a length unit. InvalidInputError names ambient, layers, exit, wavelength, or angle in order; NoValueError means no incident flux, a divergent cascade, or nonfinite output.
 func IncoherentStackReflectance[T Float](polarization Polarization, ambient T, layers []Layer[T], exit, wavelength, angle T) (T, error) {
 	r, _, e := incoherentStackTerms(polarization, ambient, layers, exit, wavelength, angle)
 	return r, e
 }
 
-// IncoherentStackTransmittance returns dimensionless T by cascading intensities
-// from the exit toward the ambient. Indices are dimensionless, angle is radians,
-// thicknesses and wavelength share a length unit. InvalidInputError names ambient,
-// layers, exit, wavelength, or angle in order; NoValueError means no incident flux,
-// a divergent cascade, or nonfinite output.
+// IncoherentStackTransmittance returns dimensionless T by cascading intensities from the exit toward the ambient. Indices are dimensionless, angle is radians, thicknesses and wavelength share a length unit. InvalidInputError names ambient, layers, exit, wavelength, or angle in order; NoValueError means no incident flux, a divergent cascade, or nonfinite output.
 func IncoherentStackTransmittance[T Float](polarization Polarization, ambient T, layers []Layer[T], exit, wavelength, angle T) (T, error) {
 	_, t, e := incoherentStackTerms(polarization, ambient, layers, exit, wavelength, angle)
 	return t, e
 }
 
-// IncoherentStackAbsorptance returns (1-R)-T, dimensionless, without clamping.
-// Indices are dimensionless, angle is radians, thicknesses and wavelength share
-// a length unit. InvalidInputError names ambient, layers, exit, wavelength, or
-// angle in order; NoValueError means no incident flux, divergence, or nonfinite output.
+// IncoherentStackAbsorptance returns (1-R)-T, dimensionless, without clamping. Indices are dimensionless, angle is radians, thicknesses and wavelength share a length unit. InvalidInputError names ambient, layers, exit, wavelength, or angle in order; NoValueError means no incident flux, divergence, or nonfinite output.
 func IncoherentStackAbsorptance[T Float](polarization Polarization, ambient T, layers []Layer[T], exit, wavelength, angle T) (T, error) {
 	r, t, e := incoherentStackTerms(polarization, ambient, layers, exit, wavelength, angle)
 	if e != nil {

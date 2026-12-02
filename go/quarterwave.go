@@ -2,10 +2,7 @@ package thinfilm
 
 import "math"
 
-// QuarterWaveThickness returns wavelength/(4*sqrt((index-xi)*(index+xi))).
-// Indices are dimensionless; thickness uses the wavelength length unit.
-// InvalidInputError names index, wavelength, or tangential_index in order;
-// NoValueError means no propagating wave or a nonfinite result.
+// QuarterWaveThickness returns wavelength/(4*sqrt((index-xi)*(index+xi))). Indices are dimensionless; thickness uses the wavelength length unit. InvalidInputError names index, wavelength, or tangential_index in order; NoValueError means no propagating wave or a nonfinite result.
 func QuarterWaveThickness[T Float](index, wavelength, tangentialIndex T) (T, error) {
 	if e := firstError(checkPositive("index", index), checkPositive("wavelength", wavelength), checkNonNegative("tangential_index", tangentialIndex)); e != nil {
 		return 0, e
@@ -17,10 +14,7 @@ func QuarterWaveThickness[T Float](index, wavelength, tangentialIndex T) (T, err
 	return checkedValue(wavelength / (c * (T(2) * T(2))))
 }
 
-// BraggReflectance returns tanh(pairs*ln(high/low)+ln(substrate/ambient)/2)^2,
-// the dimensionless design-wavelength reflectance of a quarter-wave mirror.
-// InvalidInputError names high, low, ambient, or substrate in order;
-// NoValueError means a nonfinite result. All indices must be finite and positive.
+// BraggReflectance returns tanh(pairs*ln(high/low)+ln(substrate/ambient)/2)^2, the dimensionless design-wavelength reflectance of a quarter-wave mirror. InvalidInputError names high, low, ambient, or substrate in order; NoValueError means a nonfinite result. All indices must be finite and positive.
 func BraggReflectance[T Float](high, low T, pairs uint32, ambient, substrate T) (T, error) {
 	if e := firstError(checkPositive("high", high), checkPositive("low", low), checkPositive("ambient", ambient), checkPositive("substrate", substrate)); e != nil {
 		return 0, e
@@ -30,9 +24,7 @@ func BraggReflectance[T Float](high, low T, pairs uint32, ambient, substrate T) 
 	return checkedValue(r * r)
 }
 
-// IdealArIndex returns sqrt(ambient)*sqrt(substrate), a dimensionless index.
-// InvalidInputError names ambient or substrate for a nonpositive or nonfinite
-// index; NoValueError means a nonfinite result.
+// IdealArIndex returns sqrt(ambient)*sqrt(substrate), a dimensionless index. InvalidInputError names ambient or substrate for a nonpositive or nonfinite index; NoValueError means a nonfinite result.
 func IdealArIndex[T Float](ambient, substrate T) (T, error) {
 	if e := firstError(checkPositive("ambient", ambient), checkPositive("substrate", substrate)); e != nil {
 		return 0, e
@@ -40,10 +32,7 @@ func IdealArIndex[T Float](ambient, substrate T) (T, error) {
 	return checkedValue(sqrt(ambient) * sqrt(substrate))
 }
 
-// QuarterWaveArReflectance returns ((ambient*substrate-film^2)/
-// (ambient*substrate+film^2))^2, dimensionless, using a scaled factored form.
-// InvalidInputError names ambient, film, or substrate in order for nonpositive
-// or nonfinite indices; NoValueError means a nonfinite result.
+// QuarterWaveArReflectance returns ((ambient*substrate-film^2)/ (ambient*substrate+film^2))^2, dimensionless, using a scaled factored form. InvalidInputError names ambient, film, or substrate in order for nonpositive or nonfinite indices; NoValueError means a nonfinite result.
 func QuarterWaveArReflectance[T Float](ambient, film, substrate T) (T, error) {
 	if e := firstError(checkPositive("ambient", ambient), checkPositive("film", film), checkPositive("substrate", substrate)); e != nil {
 		return 0, e
@@ -54,11 +43,7 @@ func QuarterWaveArReflectance[T Float](ambient, film, substrate T) (T, error) {
 	return checkedValue(r * r)
 }
 
-// VCoatThicknesses returns outer and inner thicknesses p/(2*pi*n)*wavelength,
-// where the phases solve zero normal-incidence reflection in (0, pi/2].
-// Indices are dimensionless; thicknesses use the wavelength length unit.
-// InvalidInputError names ambient, outer, inner, substrate, or wavelength in
-// order; NoValueError means no admissible phases or a nonfinite thickness.
+// VCoatThicknesses returns outer and inner thicknesses p/(2*pi*n)*wavelength, where the phases solve zero normal-incidence reflection in (0, pi/2]. Indices are dimensionless; thicknesses use the wavelength length unit. InvalidInputError names ambient, outer, inner, substrate, or wavelength in order; NoValueError means no admissible phases or a nonfinite thickness.
 func VCoatThicknesses[T Float](ambient, outer, inner, substrate, wavelength T) ([2]T, error) {
 	if e := firstError(checkPositive("ambient", ambient), checkPositive("outer", outer), checkPositive("inner", inner), checkPositive("substrate", substrate), checkPositive("wavelength", wavelength)); e != nil {
 		return [2]T{}, e
@@ -90,9 +75,7 @@ func VCoatThicknesses[T Float](ambient, outer, inner, substrate, wavelength T) (
 	return [2]T{d1, d2}, nil
 }
 
-// BraggBandwidth returns (4/pi)*atan2(abs(high-low),2*sqrt(high)*sqrt(low)),
-// the dimensionless fractional stop-band width. InvalidInputError names high
-// or low for nonpositive or nonfinite indices; NoValueError means nonfinite output.
+// BraggBandwidth returns (4/pi)*atan2(abs(high-low),2*sqrt(high)*sqrt(low)), the dimensionless fractional stop-band width. InvalidInputError names high or low for nonpositive or nonfinite indices; NoValueError means nonfinite output.
 func BraggBandwidth[T Float](high, low T) (T, error) {
 	if e := firstError(checkPositive("high", high), checkPositive("low", low)); e != nil {
 		return 0, e

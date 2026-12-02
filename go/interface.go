@@ -2,7 +2,20 @@ package thinfilm
 
 import "math"
 
-func checkedComplex[T Float](z Complex[T]) (Complex[T], error) {
+// firstError preserves argument precedence for independent, side-effect-free checks.
+func firstError(checks ...error) error {
+	for _, e := range checks {
+		if e != nil {
+			return e
+		}
+	}
+	return nil
+}
+
+func checkedComplex[T Float](z Complex[T], inputError ...error) (Complex[T], error) {
+	if e := firstError(inputError...); e != nil {
+		return Complex[T]{}, e
+	}
 	if !z.IsFinite() {
 		return Complex[T]{}, &NoValueError{Reason: "the result is not finite"}
 	}
@@ -35,7 +48,10 @@ func flux[T Float](p Polarization, n, q Complex[T]) T {
 	return n.Mul(q.Conj()).Div(n.Conj()).Re
 }
 
-func powerTransmittance[T Float](p Polarization, t, ni, nt Complex[T], xi T) (T, error) {
+func powerTransmittance[T Float](p Polarization, t, ni, nt Complex[T], xi T, inputError ...error) (T, error) {
+	if e := firstError(inputError...); e != nil {
+		return 0, e
+	}
 	fi := flux(p, ni, qOf(ni, xi))
 	if fi > 0 {
 		return checkedValue(t.NormSqr() * (flux(p, nt, qOf(nt, xi)) / fi))
@@ -44,79 +60,63 @@ func powerTransmittance[T Float](p Polarization, t, ni, nt Complex[T], xi T) (T,
 }
 
 func checkInterface[T Float](incident, transmitted Complex[T], xi T) error {
-	if e := checkIndex("incident", incident); e != nil {
-		return e
+	return firstError(checkIndex("incident", incident), checkIndex("transmitted", transmitted), checkNonNegative("tangential_index", xi))
+}
+
+func interfaceAmplitudes[T Float](p Polarization, ni, nt Complex[T], xi T) (Complex[T], Complex[T], error) {
+	if e := checkInterface(ni, nt, xi); e != nil {
+		return Complex[T]{}, Complex[T]{}, e
 	}
-	if e := checkIndex("transmitted", transmitted); e != nil {
-		return e
+	r, t := coefficients(p, ni, nt, xi)
+	return r, t, nil
+}
+
+func reflectedPower[T Float](r Complex[T], e error) (T, error) {
+	if e != nil {
+		return 0, e
 	}
-	return checkNonNegative("tangential_index", xi)
+	return checkedValue(r.NormSqr())
 }
 
 // NormalIndex returns sqrt((index-xi)*(index+xi)), dimensionless, on the forward-wave branch.
 // InvalidInputError names index or tangential_index; NoValueError means nonfinite output.
 func NormalIndex[T Float](index Complex[T], tangentialIndex T) (Complex[T], error) {
-	if e := checkIndex("index", index); e != nil {
-		return Complex[T]{}, e
-	}
-	if e := checkNonNegative("tangential_index", tangentialIndex); e != nil {
+	if e := firstError(checkIndex("index", index), checkNonNegative("tangential_index", tangentialIndex)); e != nil {
 		return Complex[T]{}, e
 	}
 	return checkedComplex(qOf(index, tangentialIndex))
 }
 
-// FresnelReflection returns dimensionless r_s=(qi-qt)/(qi+qt) or
-// r_p=(Nt²*qi-Ni²*qt)/(Nt²*qi+Ni²*qt). Indices and xi are dimensionless.
+// FresnelReflection returns dimensionless r_s=(qi-qt)/(qi+qt) or r_p=(Nt²*qi-Ni²*qt)/(Nt²*qi+Ni²*qt). Indices and xi are dimensionless.
 // InvalidInputError names incident, transmitted, or tangential_index; NoValueError means nonfinite output.
 func FresnelReflection[T Float](polarization Polarization, incident, transmitted Complex[T], tangentialIndex T) (Complex[T], error) {
-	if e := checkInterface(incident, transmitted, tangentialIndex); e != nil {
-		return Complex[T]{}, e
-	}
-	r, _ := coefficients(polarization, incident, transmitted, tangentialIndex)
-	return checkedComplex(r)
+	r, _, e := interfaceAmplitudes(polarization, incident, transmitted, tangentialIndex)
+	return checkedComplex(r, e)
 }
 
-// FresnelTransmission returns dimensionless t_s=2*qi/(qi+qt) or
-// t_p=2*Ni*Nt*qi/(Nt²*qi+Ni²*qt). Indices and xi are dimensionless.
+// FresnelTransmission returns dimensionless t_s=2*qi/(qi+qt) or t_p=2*Ni*Nt*qi/(Nt²*qi+Ni²*qt). Indices and xi are dimensionless.
 // InvalidInputError names incident, transmitted, or tangential_index; NoValueError means nonfinite output.
 func FresnelTransmission[T Float](polarization Polarization, incident, transmitted Complex[T], tangentialIndex T) (Complex[T], error) {
-	if e := checkInterface(incident, transmitted, tangentialIndex); e != nil {
-		return Complex[T]{}, e
-	}
-	_, t := coefficients(polarization, incident, transmitted, tangentialIndex)
-	return checkedComplex(t)
+	_, t, e := interfaceAmplitudes(polarization, incident, transmitted, tangentialIndex)
+	return checkedComplex(t, e)
 }
 
 // InterfaceReflectance returns |r|², dimensionless, for dimensionless indices and xi.
 // InvalidInputError names incident, transmitted, or tangential_index; NoValueError means nonfinite output.
 func InterfaceReflectance[T Float](polarization Polarization, incident, transmitted Complex[T], tangentialIndex T) (T, error) {
-	if e := checkInterface(incident, transmitted, tangentialIndex); e != nil {
-		return 0, e
-	}
-	r, _ := coefficients(polarization, incident, transmitted, tangentialIndex)
-	return checkedValue(r.NormSqr())
+	r, _, e := interfaceAmplitudes(polarization, incident, transmitted, tangentialIndex)
+	return reflectedPower(r, e)
 }
 
-// InterfaceTransmittance returns |t|²*ft/fi, dimensionless, with f=Re(q) for s
-// and Re(N*conj(q)/conj(N)) for p. Indices and xi are dimensionless.
-// InvalidInputError names incident, transmitted, or tangential_index;
-// NoValueError means no incident energy flux or nonfinite output.
+// InterfaceTransmittance returns |t|²*ft/fi, dimensionless, with f=Re(q) for s and Re(N*conj(q)/conj(N)) for p. Indices and xi are dimensionless.
+// InvalidInputError names incident, transmitted, or tangential_index; NoValueError means no incident energy flux or nonfinite output.
 func InterfaceTransmittance[T Float](polarization Polarization, incident, transmitted Complex[T], tangentialIndex T) (T, error) {
-	if e := checkInterface(incident, transmitted, tangentialIndex); e != nil {
-		return 0, e
-	}
-	_, t := coefficients(polarization, incident, transmitted, tangentialIndex)
-	return powerTransmittance(polarization, t, incident, transmitted, tangentialIndex)
+	_, t, e := interfaceAmplitudes(polarization, incident, transmitted, tangentialIndex)
+	return powerTransmittance(polarization, t, incident, transmitted, tangentialIndex, e)
 }
 
 func roughAmplitude[T Float](p Polarization, ni, nt Complex[T], xi, wavelength, roughness T, kind uint8) (Complex[T], error) {
-	if e := checkInterface(ni, nt, xi); e != nil {
-		return Complex[T]{}, e
-	}
-	if e := checkPositive("wavelength", wavelength); e != nil {
-		return Complex[T]{}, e
-	}
-	if e := checkNonNegative("roughness", roughness); e != nil {
+	if e := firstError(checkInterface(ni, nt, xi), checkPositive("wavelength", wavelength), checkNonNegative("roughness", roughness)); e != nil {
 		return Complex[T]{}, e
 	}
 	r, t := coefficients(p, ni, nt, xi)
@@ -141,38 +141,27 @@ func roughAmplitude[T Float](p Polarization, ni, nt Complex[T], xi, wavelength, 
 	return checkedComplex(base.Mul(NewComplex(exponent.Im, -exponent.Re).Cis()))
 }
 
-// RoughReflection returns dimensionless r*exp(-2*k1*k2*roughness²), k=2*pi*q/wavelength.
-// Wavelength and roughness share a length unit; indices and xi are dimensionless.
-// InvalidInputError names the first invalid medium, xi, wavelength, or roughness;
-// NoValueError means nonfinite output. Medium and xi names match FresnelReflection.
+// RoughReflection returns dimensionless r*exp(-2*k1*k2*roughness²), k=2*pi*q/wavelength. Wavelength and roughness share a length unit; indices and xi are dimensionless.
+// InvalidInputError names the first invalid medium, xi, wavelength, or roughness; NoValueError means nonfinite output. Medium and xi names match FresnelReflection.
 func RoughReflection[T Float](polarization Polarization, incident, transmitted Complex[T], tangentialIndex, wavelength, roughness T) (Complex[T], error) {
 	return roughAmplitude(polarization, incident, transmitted, tangentialIndex, wavelength, roughness, 0)
 }
 
-// DebyeWallerReflection returns dimensionless r*exp(-2*k1²*roughness²), k1=2*pi*qi/wavelength.
-// Wavelength and roughness share a length unit; indices and xi are dimensionless.
-// InvalidInputError names invalid media, tangential_index, wavelength, or roughness;
-// NoValueError means nonfinite output.
+// DebyeWallerReflection returns dimensionless r*exp(-2*k1²*roughness²), k1=2*pi*qi/wavelength. Wavelength and roughness share a length unit; indices and xi are dimensionless.
+// InvalidInputError names invalid media, tangential_index, wavelength, or roughness; NoValueError means nonfinite output.
 func DebyeWallerReflection[T Float](polarization Polarization, incident, transmitted Complex[T], tangentialIndex, wavelength, roughness T) (Complex[T], error) {
 	return roughAmplitude(polarization, incident, transmitted, tangentialIndex, wavelength, roughness, 1)
 }
 
-// RoughTransmission returns dimensionless t*exp((k1-k2)²*roughness²/2), k=2*pi*q/wavelength.
-// Wavelength and roughness share a length unit; indices and xi are dimensionless.
-// InvalidInputError names invalid media, tangential_index, wavelength, or roughness;
-// NoValueError means nonfinite output.
+// RoughTransmission returns dimensionless t*exp((k1-k2)²*roughness²/2), k=2*pi*q/wavelength. Wavelength and roughness share a length unit; indices and xi are dimensionless.
+// InvalidInputError names invalid media, tangential_index, wavelength, or roughness; NoValueError means nonfinite output.
 func RoughTransmission[T Float](polarization Polarization, incident, transmitted Complex[T], tangentialIndex, wavelength, roughness T) (Complex[T], error) {
 	return roughAmplitude(polarization, incident, transmitted, tangentialIndex, wavelength, roughness, 2)
 }
 
-// RoughInterfaceReflectance returns |RoughReflection|², dimensionless.
-// Wavelength and roughness share a length unit; indices and xi are dimensionless.
-// InvalidInputError names invalid media, tangential_index, wavelength, or roughness;
-// NoValueError means nonfinite amplitude or power.
+// RoughInterfaceReflectance returns |RoughReflection|², dimensionless. Wavelength and roughness share a length unit; indices and xi are dimensionless.
+// InvalidInputError names invalid media, tangential_index, wavelength, or roughness; NoValueError means nonfinite amplitude or power.
 func RoughInterfaceReflectance[T Float](polarization Polarization, incident, transmitted Complex[T], tangentialIndex, wavelength, roughness T) (T, error) {
 	r, e := roughAmplitude(polarization, incident, transmitted, tangentialIndex, wavelength, roughness, 0)
-	if e != nil {
-		return 0, e
-	}
-	return checkedValue(r.NormSqr())
+	return reflectedPower(r, e)
 }

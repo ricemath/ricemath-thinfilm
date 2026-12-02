@@ -5,7 +5,6 @@ use ricemath_thinfilm::stack::{
     stack_absorption_density, stack_flux_at, stack_layer_absorptance, stack_reflectance,
 };
 use ricemath_thinfilm::{Complex, Error, Float, Layer, Polarization};
-
 fn replay<T: Float>(text: &str) {
     let mut count = 0;
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
@@ -101,7 +100,6 @@ fn conservation() {
         }
     }
 }
-
 #[test]
 fn precision_agreement() {
     for p in [Polarization::S, Polarization::P] {

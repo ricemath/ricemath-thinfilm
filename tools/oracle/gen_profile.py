@@ -40,8 +40,7 @@ def mirror(d: type, pol: str, a: list, position: tuple, *, density: bool) -> tup
         elif i < j:
             top = top * ((t * e) / den)
         g = (r + x) / den
-    n = idx[j + 1]
-    q = M.q_of(n, xi)
+    n, q = idx[j + 1], M.q_of(idx[j + 1], xi)
     k = q.scale(M.two_pi(d) / lam)
     f = top * k.scale(d(z)).cis()
     b = (below * (top * phase)) * k.scale(layers[j][2] - d(z)).cis()
@@ -98,8 +97,7 @@ def write(d: type, date: str) -> None:
     k = 16
     while k < 4 * max(r[-1] for r in rows):
         k *= 2
-    names = ["stack_flux_at", "stack_absorption_density"]
-    lines = []
+    names, lines = ["stack_flux_at", "stack_absorption_density"], []
     for density, variant, a, o, scale, x, _ in rows:
         lines.append([names[density], variant, a, "-", repr(float(o)), mp.nstr(o, 30),
                       repr(scale), str(k), "-" if x is None else repr(x)])

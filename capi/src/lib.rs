@@ -356,18 +356,23 @@ mod tests {
             assert_eq!($v.to_bits(), $expected?.to_bits());
         }};
     }
+    macro_rules! detail_call {
+        ($d:ident; $f:ident($($arg:expr),*)) => {{
+            // SAFETY: distinct live aligned output and detail, or null for rejection.
+            unsafe { $f($($arg),*, &raw mut $d) }
+        }};
+    }
     macro_rules! failure {
-                        ($d:ident, $v:ident, $z:ident, $air:ident, $t:ty; $code:expr, $field:expr, $reason:expr; $f:ident($($arg:expr),*)) => {{
-                            $d = dirty_detail();
-                            // SAFETY: live aligned values, distinct output and detail, or null for rejection.
-                            assert_eq!(unsafe { $f($($arg),*, &raw mut $d) }, $code);
-                            assert_detail(&$d, $code, $field, $reason);
-                            assert_eq!(call!($f($($arg),*)), $code);
-                            assert_eq!($v.to_bits(), { let marker: $t = 42.0; marker.to_bits() });
-                            assert_eq!( $z.re.to_bits(), $air.re.to_bits());
-                            assert_eq!( $z.im.to_bits(), $air.im.to_bits());
-                        }};
-                    }
+        ($d:ident, $v:ident, $z:ident, $air:ident, $t:ty; $code:expr, $field:expr, $reason:expr; $f:ident($($arg:expr),*)) => {{
+            $d = dirty_detail();
+            assert_eq!(detail_call!($d; $f($($arg),*)), $code);
+            assert_detail(&$d, $code, $field, $reason);
+            assert_eq!(call!($f($($arg),*)), $code);
+            assert_eq!($v.to_bits(), { let marker: $t = 42.0; marker.to_bits() });
+            assert_eq!($z.re.to_bits(), $air.re.to_bits());
+            assert_eq!($z.im.to_bits(), $air.im.to_bits());
+        }};
+    }
     macro_rules! precision {
         ($test:ident $t:ty; $normal:ident, $reflection:ident, $transmission:ident,
          $reflectance:ident, $transmittance:ident, $brewster:ident, $critical:ident, $refraction:ident) => {
@@ -422,6 +427,34 @@ mod tests {
                     // SAFETY: output and detail are distinct live aligned values.
                     assert_eq!(unsafe { $brewster(1.0, 1.5, &raw mut v, &raw mut d) }, 0);
                     assert_detail(&d, 0, "", "");
+                }
+                #[cfg(feature = "std")]
+                #[test]
+                fn concurrent_details() {
+                    std::thread::scope(|scope| {
+                        for (code, field) in [(769, "angle"), (2, ""), (257, "polarization"), (771, "out")] {
+                            scope.spawn(move || {
+                                let mut d = dirty_detail();
+                                let mut out: $t = 42.0;
+                                let z = RmThinfilmComplex { re: 1.0, im: 0.0 };
+                                let status = match code {
+                                    769 => detail_call!(d; $refraction(1.0, 1.5, 2.0, &raw mut out)),
+                                    2 => detail_call!(d; $critical(1.0, 1.5, &raw mut out)),
+                                    257 => detail_call!(d; $reflectance(
+                                        2,
+                                        &raw const z,
+                                        &raw const z,
+                                        0.0,
+                                        &raw mut out
+                                    )),
+                                    _ => detail_call!(d; $brewster(1.0, 1.5, ptr::null_mut())),
+                                };
+                                assert_eq!(status, code);
+                                assert_eq!(d.code, code);
+                                text(&d.field, field);
+                            });
+                        }
+                    });
                 }
                 #[test]
                 fn errors() {
@@ -623,40 +656,10 @@ mod tests {
     }
     #[cfg(feature = "std")]
     #[test]
-    fn panic_and_threads() {
+    fn panic_details() {
         let mut d = dirty_detail();
         let result = invoke(|| std::panic::resume_unwind(Box::new(())));
         assert_eq!(finish(result, &raw mut d), 4);
         assert_detail(&d, 4, "", "the library had an internal error");
-        std::thread::scope(|scope| {
-            for (code, field) in [(769, "angle"), (2, ""), (257, "polarization"), (771, "out")] {
-                scope.spawn(move || {
-                    let mut d = dirty_detail();
-                    let mut out = 42.0;
-                    let z = RmThinfilmComplex { re: 1.0, im: 0.0 };
-                    macro_rules! own_call {
-                        ($f:ident($($arg:expr),*)) => {{
-                            // SAFETY: each thread owns its distinct live outputs and detail.
-                            unsafe { $f($($arg),*, &raw mut d) }
-                        }};
-                    }
-                    let status = match code {
-                        769 => own_call!(rm_thinfilm_refraction_angle(1.0, 1.5, 2.0, &raw mut out)),
-                        2 => own_call!(rm_thinfilm_critical_angle(1.0, 1.5, &raw mut out)),
-                        257 => own_call!(rm_thinfilm_interface_reflectance(
-                            2,
-                            &raw const z,
-                            &raw const z,
-                            0.0,
-                            &raw mut out
-                        )),
-                        _ => own_call!(rm_thinfilm_brewster_angle(1.0, 1.5, ptr::null_mut())),
-                    };
-                    assert_eq!(status, code);
-                    assert_eq!(d.code, code);
-                    text(&d.field, field);
-                });
-            }
-        });
     }
 }

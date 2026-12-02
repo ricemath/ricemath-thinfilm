@@ -9,3 +9,4 @@ Focused tests pass in both precisions. Gate started; correcting route-X registry
 Gate ended GATE GREEN, including all tests, no_std host tests, rustdoc, and microcontroller build. Regenerated references after registry correction.
 Reduced source and test formatting without changing behavior; preserving row line budget before final gate rerun.
 Final references regenerated successfully. Focused tests remain green; final scope and line-count checks in progress.
+Complete: final gate ended GATE GREEN; f32/f64 O/X replay, P identities, doctests and no_std builds pass. Protected paths match base; 399 added lines including notes.

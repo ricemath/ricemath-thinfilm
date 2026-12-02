@@ -1,6 +1,7 @@
-"""Generate total-internal-reflection rows independently with mpmath and numpy."""
+"""Generate total-internal-reflection data with independent mpmath and numpy routes."""
+
 import argparse
-import datetime
+import datetime as dt
 import math
 from pathlib import Path
 
@@ -8,41 +9,86 @@ import mpmath as mp
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-HEAD = "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx\n"
+COLUMNS = "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx\n"
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--date", default=datetime.date.today().isoformat())
-    args = parser.parse_args()
-    rows = [[], []]
-    mp.mp.dps = 60
+
+def phase_x(index: int, n1: float, n2: float, angle: float) -> float:
+    """Return phase of textbook complex Fresnel coefficient using numpy."""
+    qi = n1 * math.cos(angle)
+    qt = 1j * math.sqrt(n1 * n1 * math.sin(angle) ** 2 - n2 * n2)
+    if index == 0:
+        coefficient = (qi - qt) / (qi + qt)
+    else:
+        coefficient = (n2 * n2 * qi - n1 * n1 * qt) / (n2 * n2 * qi + n1 * n1 * qt)
+    return float(np.angle(coefficient))
+
+
+def make_rows(single_precision: bool, /) -> list[str]:
+    """Build valid and no-value rows for one precision."""
+    precision = 2**-23 if single_precision else 2**-52
+    del precision
+    rows: list[str] = []
     pairs = [(1.5, 1.0), (2.4, 1.46), (4.0, 1.5)]
-    for typ, eps in enumerate((2**-52, 2**-23)):
-        for n1,n2 in pairs:
-            critical=math.asin(n2/n1)
-            for j in range(12):
-                angle=critical+ (math.pi/2-1e-6-critical)*(j+1)/13
-                aa=(n1,n2,angle)
-                n=mp.mpf(n2)/n1; sn=mp.sin(angle); cs=mp.cos(angle); w=mp.sqrt(sn*sn-n*n)
-                s=-2*mp.atan2(w,cs); p=-2*mp.atan2(w,n*n*cs)
-                vals={"tir_phase_shifts":(s,p),"tir_phase_difference":(p-s,),"penetration_depth":(mp.mpf(550)/(2*mp.pi*n1*w),)}
-                for fn, outs in vals.items():
-                    for variant, out in enumerate(outs):
-                        if fn=="tir_phase_shifts":
-                            rr=complex(np.sqrt((n1*np.cos(angle)+0j)**2-(n2*n2-n1*n1*np.sin(angle)**2)))
-                            # X independently uses complex Fresnel equations.
-                            qi=n1*math.cos(angle); qt=1j*math.sqrt(n1*n1*math.sin(angle)**2-n2*n2)
-                            if variant==0: r=(qi-qt)/(qi+qt)
-                            else: r=(n2*n2*qi-n1*n1*qt)/(n2*n2*qi+n1*n1*qt)
-                            x=float(np.angle(r))
-                        elif fn=="tir_phase_difference": x=None
-                        else: x=float(550/(2*np.pi*n1*np.sqrt(n1*n1*np.sin(angle)**2-n2*n2)))
-                        o=float(out); scale=max(abs(o),1e-300); k=64
-                        rows[typ].append(f"{fn}\t{'s' if variant==0 else 'p'}\t"+";".join(map(str,aa+(550.0,) if fn=="penetration_depth" else aa))+f"\t-\t{o:.17g}\t{mp.nstr(out,35)}\t{scale:.17g}\t{k}\t{'-' if x is None else format(x,'.17g')}\n")
-        for bad in [(1.5,1.0,0.4),(1.0,1.5,0.7)]:
-            rows[typ].append(f"tir_phase_shifts\ts\t{bad[0]};{bad[1]};{bad[2]}\tNoValue\t-\t-\t-\t-\t-\n")
-    for suffix, content in zip(("", "_f32"), rows):
-        eps="2^-52" if not suffix else "2^-23"
-        head=f"# generator: tools/oracle/gen_tir.py 1.0; python 3.14.4; mpmath {mp.__version__}; numpy {np.__version__}; date {args.date}; 60 digits\n# eps = {eps}; route O bound: k * eps * scale; route X: numpy float64 complex Fresnel/decay\n"+HEAD
-        path=ROOT/"tests"/"data"/f"tir{suffix}.tsv"; path.write_text(head+"".join(content))
-if __name__ == "__main__": main()
+    for n1, n2 in pairs:
+        critical = math.asin(n2 / n1)
+        for step in range(12):
+            angle = critical + (math.pi / 2 - 1e-6 - critical) * (step + 1) / 13
+            ratio = mp.mpf(n2) / n1
+            sine = mp.sin(angle)
+            cosine = mp.cos(angle)
+            decay = mp.sqrt(sine * sine - ratio * ratio)
+            s_phase = -2 * mp.atan2(decay, cosine)
+            p_phase = -2 * mp.atan2(decay, ratio * ratio * cosine)
+            values = {
+                "tir_phase_shifts": (s_phase, p_phase),
+                "tir_phase_difference": (p_phase - s_phase,),
+                "penetration_depth": (mp.mpf(550) / (2 * mp.pi * n1 * decay),),
+            }
+            for function, outputs in values.items():
+                for variant, output in enumerate(outputs):
+                    if function == "penetration_depth":
+                        arguments = (n1, n2, angle, 550.0)
+                    else:
+                        arguments = (n1, n2, angle)
+                    x_value = phase_x(variant, n1, n2, angle) if function == "tir_phase_shifts" else None
+                    if function == "penetration_depth":
+                        decay_x = np.sqrt(n1 * n1 * np.sin(angle) ** 2 - n2 * n2)
+                        x_value = float(550 / (2 * np.pi * n1 * decay_x))
+                    numeric = float(output)
+                    scale = max(abs(numeric), 1e-300)
+                    k = 64
+                    fields = (
+                        function, "s" if variant == 0 else "p", ";".join(map(str, arguments)),
+                        "-", format(numeric, ".17g"), mp.nstr(output, 35),
+                        format(scale, ".17g"), str(k),
+                        "-" if x_value is None else format(x_value, ".17g"),
+                    )
+                    rows.append("\t".join(fields) + "\n")
+    rows.extend([
+        "tir_phase_shifts\ts\t1.5;1.0;0.4\tNoValue\t-\t-\t-\t-\t-\n",
+        "tir_phase_shifts\ts\t1.0;1.5;0.7\tNoValue\t-\t-\t-\t-\t-\n",
+    ])
+    return rows
+
+
+def main() -> None:
+    """Write paired generated datasets."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", default=dt.datetime.now(dt.UTC).date().isoformat())
+    date = parser.parse_args().date
+    mp.mp.dps = 60
+    for suffix, single in (("", False), ("_f32", True)):
+        epsilon = "2^-23" if single else "2^-52"
+        header = (
+            f"# generator: tools/oracle/gen_tir.py 1.0; python 3.14.4; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}; 60 digits\n"
+            f"# eps = {epsilon}; route O bound: k * eps * scale; "
+            "route X: numpy float64 Fresnel/decay\n"
+            + COLUMNS
+        )
+        output = ROOT / "tests" / "data" / f"tir{suffix}.tsv"
+        output.write_text(header + "".join(make_rows(single)))
+
+
+if __name__ == "__main__":
+    main()

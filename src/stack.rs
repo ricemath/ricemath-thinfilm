@@ -545,7 +545,7 @@ fn profile<T: Float>(
 ) -> Result<(T, T), Error> {
     let zero = Complex::real(T::ZERO);
     // x, g, e1 of the layer and the forward amplitude at its top.
-    let (mut _carried, mut below, mut phase, mut top) = (zero, zero, zero, zero);
+    let (mut below, mut phase, mut top) = (zero, zero, zero);
     let wave = recursion(
         polarization,
         ambient,
@@ -553,9 +553,9 @@ fn profile<T: Float>(
         substrate,
         wavelength,
         angle,
-        |j, [g, e1, x, t, den]| {
+        |j, [g, e1, _, t, den]| {
             if j == layer {
-                (_carried, below, phase, top) = (x, g, e1, t / den);
+                (below, phase, top) = (g, e1, t / den);
             } else if j < layer {
                 top = top * ((t * e1) / den);
             }
@@ -597,16 +597,10 @@ fn profile<T: Float>(
 }
 
 /// Net normal Poynting flux divided by incident flux.
-///
 /// # Usage
-/// Order layers from ambient to substrate; depth is measured from the layer top.
-/// Use the same length unit for depth, thickness and wavelength, and radians for angle.
-///
+/// Measure depth from layer top in the thickness unit; angle is in radians.
 /// # Errors
-/// As [`stack_layer_absorptance`], then `InvalidInput` named `"depth"` for nonfinite
-/// depth or depth outside the closed interval from zero to layer thickness.
-/// Returns [`Error::NoValue`] for a nonfinite result or zero incident flux.
-///
+/// As [`stack_layer_absorptance`]; invalid depth outside [0, thickness] or nonfinite.
 /// # Examples
 /// ```
 /// use ricemath_thinfilm::{Complex, Layer, Polarization, stack::stack_flux_at};
@@ -615,7 +609,6 @@ fn profile<T: Float>(
 ///     Complex::new(1.5, 0.0), 550.0, 0.0, 0, 50.0).unwrap();
 /// assert!(result.is_finite());
 /// ```
-///
 /// # See also
 /// [`stack_absorption_density`].
 pub fn stack_flux_at<T: Float>(
@@ -642,16 +635,10 @@ pub fn stack_flux_at<T: Float>(
 }
 
 /// Absorbed power density per caller length unit, divided by incident flux.
-///
 /// # Usage
-/// Order layers from ambient to substrate; depth is measured from the layer top.
-/// Use the same length unit for depth, thickness and wavelength, and radians for angle.
-///
+/// Measure depth from layer top in the thickness unit; angle is in radians.
 /// # Errors
-/// As [`stack_layer_absorptance`], then `InvalidInput` named `"depth"` for nonfinite
-/// depth or depth outside the closed interval from zero to layer thickness.
-/// Returns [`Error::NoValue`] for a nonfinite result or zero incident flux.
-///
+/// As [`stack_layer_absorptance`]; invalid depth outside [0, thickness] or nonfinite.
 /// # Examples
 /// ```
 /// use ricemath_thinfilm::{Complex, Layer, Polarization, stack::stack_absorption_density};
@@ -660,7 +647,6 @@ pub fn stack_flux_at<T: Float>(
 ///     Complex::new(1.5, 0.0), 550.0, 0.0, 0, 50.0).unwrap();
 /// assert!(result.is_finite());
 /// ```
-///
 /// # See also
 /// [`stack_flux_at`].
 pub fn stack_absorption_density<T: Float>(

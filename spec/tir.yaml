@@ -1,0 +1,28 @@
+name: tir
+module: angles
+status: implemented
+row: THINFILM-TOTAL-REFLECTION-PHASE-AND-DEPTH
+functions: [tir_phase_shifts, tir_phase_difference, penetration_depth]
+signatures: |
+  pub fn tir_phase_shifts<T: Float>(incident: T, transmitted: T, angle: T) -> Result<[T; 2], Error>
+  pub fn tir_phase_difference<T: Float>(incident: T, transmitted: T, angle: T) -> Result<T, Error>
+  pub fn penetration_depth<T: Float>(incident: T, transmitted: T, angle: T, wavelength: T) -> Result<T, Error>
+summary: "total internal reflection phase shifts and evanescent field depth"
+fixture: ../data/tir.tsv tir_phase_shifts
+formula: "w=sqrt(sin(angle)^2-(n2/n1)^2); phases match arguments of interface Fresnel coefficients; depth=lambda/(2*pi*n1*w)"
+range_note: "positive finite indices, angle in [0,pi/2); transmitted < incident; angle above critical; positive wavelength"
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60 digit generated rows and float32 twin"
+    test: tests/tir.rs
+  - route: X
+    what: "numpy float64 complex Fresnel phase and decay checks"
+    test: tests/tir.rs
+  - route: P
+    what: "Fresnel phase agreement, limiting differences, rhomb case, and f32 agreement"
+    test: tests/tir.rs
+types: [f32, f64]

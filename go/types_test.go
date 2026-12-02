@@ -43,3 +43,38 @@ func TestLayerChecks(t *testing.T) {
 		t.Fatal("negative zero rejected")
 	}
 }
+
+func TestLayerFloatHelpers(t *testing.T) {
+	type real32 float32
+	if !is32[real32]() || is32[float64]() || math.Abs(float64(epsilon[float64]())-0x1p-52) > 0 {
+		t.Fatal("precision")
+	}
+	for _, tc := range []struct{ got, want float64 }{
+		{float64(fromF64[float32](0.1)), float64(float32(0.1))},
+		{abs(-2.5), 2.5},
+		{sqrt(4.0), 2},
+		{cbrt(27.0), 3},
+		{exp(0.0), 1},
+		{ln(1.0), 0},
+		{sin(0.0), 0},
+		{cos(0.0), 1},
+		{tanh(0.0), 0},
+		{asin(1.0), math.Pi / 2},
+		{atan2(1.0, 0.0), math.Pi / 2},
+		{hypot(3.0, 4.0), 5},
+		{fmin(math.NaN(), 2.0), 2},
+		{fmax(math.NaN(), 2.0), 2},
+		{fmin(1.0, 2.0), 1},
+		{fmax(1.0, 2.0), 2},
+	} {
+		if math.Abs(tc.got-tc.want) > 4e-16 {
+			t.Fatalf("got %g, want %g", tc.got, tc.want)
+		}
+	}
+	if !isNaN(fmin(2.0, math.NaN())) || !isNaN(fmax(2.0, math.NaN())) || isSignNegative(abs(math.Copysign(0, -1))) {
+		t.Fatal("NaN or zero flags")
+	}
+	if !isSignNegative(fmin(0.0, math.Copysign(0, -1))) || !isSignNegative(fmax(0.0, math.Copysign(0, -1))) {
+		t.Fatal("equal values must return second argument")
+	}
+}

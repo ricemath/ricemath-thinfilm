@@ -8,7 +8,7 @@ import (
  "strings"
  "testing"
 
- "github.com/ricemath/ricemath-thinfilm/go/internal/fixture"
+ "github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture"
 )
 
 func num(s string) float64 {v,ok,e:=fixture.Float(s);if e!=nil||!ok {panic("bad number: "+s)};return v}

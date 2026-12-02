@@ -23,7 +23,7 @@ def phase_x(index: int, n1: float, n2: float, angle: float) -> float:
     return float(np.angle(coefficient))
 
 
-def make_rows(single_precision: bool, /) -> list[str]:
+def make_rows(*, single_precision: bool) -> list[str]:
     """Build valid and no-value rows for one precision."""
     precision = 2**-23 if single_precision else 2**-52
     del precision
@@ -50,7 +50,9 @@ def make_rows(single_precision: bool, /) -> list[str]:
                         arguments = (n1, n2, angle, 550.0)
                     else:
                         arguments = (n1, n2, angle)
-                    x_value = phase_x(variant, n1, n2, angle) if function == "tir_phase_shifts" else None
+                    x_value = None
+                    if function == "tir_phase_shifts":
+                        x_value = phase_x(variant, n1, n2, angle)
                     if function == "penetration_depth":
                         decay_x = np.sqrt(n1 * n1 * np.sin(angle) ** 2 - n2 * n2)
                         x_value = float(550 / (2 * np.pi * n1 * decay_x))
@@ -87,7 +89,7 @@ def main() -> None:
             + COLUMNS
         )
         output = ROOT / "tests" / "data" / f"tir{suffix}.tsv"
-        output.write_text(header + "".join(make_rows(single)))
+        output.write_text(header + "".join(make_rows(single_precision=single)))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_tir.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01; 60 digits
-# eps = 2^-52; route O bound: k * eps * scale; route X: numpy float64 complex Fresnel/decay
+# eps = 2^-52; route O bound: k * eps * scale; route X: numpy float64 Fresnel/decay
 function	variant	args	error	o	o_dec	scale	k	x
 tir_phase_shifts	s	1.5;1.0;0.7944251693475763	-	-0.695857102241904	-0.69585710224190400554137142559098638	0.695857102241904	64	-0.69585710224190445
 tir_phase_shifts	p	1.5;1.0;0.7944251693475763	-	-1.368885956200685	-1.3688859562006850941514052808055586	1.368885956200685	64	-1.3688859562006856

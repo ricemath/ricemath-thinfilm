@@ -114,8 +114,8 @@ def expanded(match: re.Match[str], precision: str, template: str) -> str:
         pointer = "*const " if kind in {"In3", "Complex", "Layer"} else ""
         inputs.append(f"{name}: {pointer}{kinds[kind]}")
     out = precision if match[5] in {"Out2", "Out3"} else kinds[match[5]]
-    args = template.replace("$($a: abi!(@type $t, $kind),)*", ", ".join(inputs) + ",")
-    return args.replace("abi!(@out $t, $out)", out)
+    return template.replace("$($a: abi!(@type $t, $kind),)*", ", ".join(inputs) + ",").replace(
+        "abi!(@out $t, $out)", out)
 
 
 def exports(text: str, templates: dict[str, str]) -> tuple[str, list[str]]:
@@ -125,7 +125,7 @@ def exports(text: str, templates: dict[str, str]) -> tuple[str, list[str]]:
     if macro == "export":
         match = matched(r'"[^"\n]*", (\w+), (\w+), (\w+)::\w+, '
                         r'\((.*)\) -> (\w+)\);', body)
-        for name, precision in [(match[1], "f64"), (match[2], "f32")]:
+        for name, precision in ((match[1], "f64"), (match[2], "f32")):
             args = expanded(match, precision, templates[macro])
             rendered = declaration(name, args.replace("$t", precision), "i32")
             for arg in re.findall(r"(\w+): In3", match[4]):

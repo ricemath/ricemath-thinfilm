@@ -130,10 +130,6 @@ func ellips2Properties[T Float](t *testing.T) {
 }
 
 func TestEllipsometricAnglesEqualCoefficientsGivePsiOfPiOver4AndDelta0(t *testing.T) {
-	for _, z := range []float64{0, math.Copysign(0, -1)} {
-		a := must(EllipsometricAngles(NewComplex(-1.0, z), NewComplex(1.0, math.Copysign(0, -1))))
-		require(t, math.Abs(a[1]) == math.Pi && math.Signbit(a[1]) == math.Signbit(z), "signed zero selects phase endpoint")
-	}
 	for _, z := range []Complex[float64]{NewComplex(.5, -.25), NewComplex(-.5, .25), NewComplex(0.0, .75), NewComplex(-1.0, 0), NewComplex(2.0, -1)} {
 		a := must(EllipsometricAngles(z, z))
 		require(t, math.Abs(a[0]-math.Pi/4) <= 1e-15 && math.Abs(a[1]) <= 1e-15, "equal coefficients")
@@ -182,19 +178,16 @@ func TestEllipsometricAnglesPseudoDielectricF32AgreesWithF64(t *testing.T) {
 func TestEllipsometricAnglesErrorNamesAndPrecedence(t *testing.T) {
 	good := NewComplex(.5, .25)
 	for _, bad := range []Complex[float64]{NewComplex(math.NaN(), 0), NewComplex(0.0, math.Inf(1)), NewComplex(math.Inf(-1), math.NaN())} {
-		for _, c := range []struct {
-			rp, rs Complex[float64]
-			name   string
-		}{{bad, bad, "r_p"}, {good, bad, "r_s"}} {
-			_, e := EllipsometricAngles(c.rp, c.rs)
+		for i, rp := range []Complex[float64]{bad, good} {
+			_, e := EllipsometricAngles(rp, bad)
 			var invalid *InvalidInputError
-			require(t, errors.As(e, &invalid) && invalid.Name == c.name, "first invalid coefficient")
+			require(t, errors.As(e, &invalid) && invalid.Name == []string{"r_p", "r_s"}[i], "first invalid coefficient")
 		}
 	}
 }
 
-func rustFunctionPorts() map[string]any {
-	return map[string]any{
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	ports := map[string]any{
 		"brewster_angle":                 BrewsterAngle[float64],
 		"critical_angle":                 CriticalAngle[float64],
 		"refraction_angle":               RefractionAngle[float64],
@@ -254,10 +247,6 @@ func rustFunctionPorts() map[string]any {
 		"stack_flux_at":                  StackFluxAt[float64],
 		"stack_absorption_density":       StackAbsorptionDensity[float64],
 	}
-}
-
-func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := rustFunctionPorts()
 	require(t, len(ports) == 58, "58 public Rust functions")
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)

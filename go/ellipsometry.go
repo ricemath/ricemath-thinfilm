@@ -30,8 +30,8 @@ func checkEllipsometricAngles[T Float](psi, delta T) error {
 }
 
 // EllipsometricAngles returns [atan2(|rp|,|rs|), arg(rp/rs)] in radians.
-// InvalidInputError names r_p or r_s with nonfinite parts; NoValueError means
-// a zero coefficient or a nonfinite result. Coefficients are dimensionless.
+// Coefficients are dimensionless. InvalidInputError names nonfinite r_p or r_s;
+// NoValueError means a zero coefficient or a nonfinite result.
 func EllipsometricAngles[T Float](rp, rs Complex[T]) ([2]T, error) {
 	if e := checkCoefficient("r_p", rp); e != nil {
 		return [2]T{}, e
@@ -74,10 +74,9 @@ func PseudoDielectric[T Float](rp, rs Complex[T], ambient, angle T) (Complex[T],
 	return checkedComplex(one.Add(g.Mul(g).Scale(tangent * tangent)).Scale(st * st))
 }
 
-// StackEllipsometricAngles returns [psi,delta] from the P/S stack reflection
-// ratio tan(psi)*exp(i*delta), in radians. Thickness and wavelength share caller
-// units; indices are dimensionless. InvalidInputError and NoValueError propagate
-// from StackReflection (P then S) and EllipsometricAngles, in that order.
+// StackEllipsometricAngles returns [psi,delta] from P/S = tan(psi)*exp(i*delta),
+// in radians. Thickness and wavelength share units; indices are dimensionless.
+// Errors propagate from StackReflection (P then S) then EllipsometricAngles.
 func StackEllipsometricAngles[T Float](ambient T, layers []Layer[T], substrate Complex[T], wavelength, angle T) ([2]T, error) {
 	rp, e := StackReflection(PolarizationP, ambient, layers, substrate, wavelength, angle)
 	if e != nil {
@@ -115,8 +114,7 @@ func EllipsometricNsc[T Float](psi, delta T) ([3]T, error) {
 
 // PseudoDielectricFromAngles returns PseudoDielectric(tan(psi)*exp(i*delta),1,
 // ambient,angle), dimensionless for radian angles and a dimensionless ambient.
-// InvalidInputError and NoValueError propagate from RhoFromAngles then
-// PseudoDielectric, preserving argument validation order.
+// Errors propagate from RhoFromAngles then PseudoDielectric, in that order.
 func PseudoDielectricFromAngles[T Float](psi, delta, ambient, angle T) (Complex[T], error) {
 	rho, e := RhoFromAngles(psi, delta)
 	if e != nil {

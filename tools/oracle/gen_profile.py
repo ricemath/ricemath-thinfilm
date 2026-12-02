@@ -4,16 +4,20 @@ import importlib.util
 import math
 import pathlib
 import platform
+from types import ModuleType
 
-import mpmath as mp
 import numpy as np
 
 SPEC = importlib.util.spec_from_file_location(
     "gen_layer_abs", pathlib.Path(__file__).with_name("gen_layer_abs.py")
 )
+if SPEC is None or SPEC.loader is None:
+    msg = "Cannot load the layer absorptance oracle"
+    raise ImportError(msg)
 G = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(G)
-def matrix(lib: object, pol: str, a: list, position: tuple, *, density: bool) -> object:
+mp = G.mp
+def matrix(lib: ModuleType, pol: str, a: list, position: tuple, *, density: bool) -> mp.mpf:
     """Independent tangential fields and local dissipated power."""
     j, z = position
     eta, norm, field, xi, eps, k0, _ = G.fields(lib, pol, a, j)
@@ -29,6 +33,10 @@ def mirror(d: type, pol: str, a: list, position: tuple, *, density: bool) -> tup
     n0, layers, sub, lam, th = G.split([d(v) for v in a])
     xi = n0 * np.sin(th)
     idx = [M.real(d, n0)] + [M.Cx(re, im) for re, im, _ in layers] + [M.Cx(*sub)]
+    if not 0 <= j < len(layers):
+        msg = "Layer index out of range"
+        raise ValueError(msg)
+    top = below = phase = M.one(d)
     g = M.fresnel(pol, idx[-2], idx[-1], xi)[0]
     for i in range(len(layers) - 1, -1, -1):
         e = M.q_of(idx[i + 1], xi).scale(M.two_pi(d) * (layers[i][2] / lam)).cis()
@@ -69,11 +77,14 @@ def value_row(d: type, pol: str, a: list, position: tuple, *, density: bool) -> 
         if not v:
             continue
         h = v * mp.mpf("1e-50")
-        def shifted(e: mp.mpf, i: int = i) -> mp.mpf:
-            args = [*am, mp.mpf(z)]
-            args[i] += e
-            return matrix(mp, pol, args[:-1], (j, args[-1]), density=density)
-        scale += abs(v * (shifted(h) - shifted(-h)) / (2 * h))
+        args = [*am, mp.mpf(z)]
+        hi, lo = (
+            matrix(mp, pol, [*args[:i], v + e, *args[i + 1:-1]],
+                   (j, args[-1]), density=density)
+            if i < len(am) else matrix(mp, pol, am, (j, v + e), density=density)
+            for e in (h, -h)
+        )
+        scale += abs(v * (hi - lo) / (2 * h))
     if scale < float(info.tiny) / float(info.eps) or 0 < abs(o) < float(info.tiny):
         return None
     x = float(matrix(np, pol, [np.float64(v) for v in a], (j, z), density=density))
@@ -87,10 +98,10 @@ def write(d: type, date: str) -> None:
     for case in G.CASES:
         a = [float(d(v)) for v in case]
         for j, (_, _, thickness) in enumerate(G.split(a)[1]):
-            for fraction in [0, 1 / 3, 1 / 2, 1]:
+            for fraction in (0, 1 / 3, 1 / 2, 1):
                 z = float(d(thickness * fraction))
                 for pol in "sp":
-                    for density in [False, True]:
+                    for density in (False, True):
                         row = value_row(d, pol, a, (j, z), density=density)
                         if row is not None:
                             rows.append(row)
@@ -104,7 +115,7 @@ def write(d: type, date: str) -> None:
     for name in names:
         bad = [("s.0", [*G.BASE[:i], v, *G.BASE[i + 1 :], 0.0], why) for i, v, why in G.BAD]
         bad += [("s.2", [*G.BASE, 0.0], "layer")]
-        bad += [("p.0", [*G.BASE, z], "depth") for z in [-1.0, 58.0, math.nan, math.inf]]
+        bad += [("p.0", [*G.BASE, z], "depth") for z in (-1.0, 58.0, math.nan, math.inf)]
         lines += [[name, v, a, "InvalidInput:" + why, *["-"] * 5] for v, a, why in bad]
     header = [
         (
@@ -124,7 +135,7 @@ def write(d: type, date: str) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
-    mp.mp.dps = 60
     date = parser.parse_args().date
-    write(np.float64, date)
-    write(np.float32, date)
+    with mp.workdps(60):
+        write(np.float64, date)
+        write(np.float32, date)

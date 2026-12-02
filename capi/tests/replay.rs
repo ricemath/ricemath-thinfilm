@@ -333,11 +333,13 @@ mod tests {
                     if row[3] == "-" {
                         rows.entry(row[0]).or_insert_with(|| {
                             let mut values: Vec<$t> = row[2].split(';').map(|s| <$t>::from_f64(s.parse().unwrap())).collect();
-                            // The first stack fixture is empty: extend it by a zero-thickness substrate layer to check its fields.
+                            // The first stack fixture is empty: extend it by two zero-thickness substrate layers to check its fields.
                             if row[0].starts_with("stack_") && values.len() == 5 {
                                 let layer = [values[1], values[2], <$t>::ZERO];
-                                values.splice(1..1, layer);
+                                values.splice(1..1, layer.into_iter().cycle().take(6));
                             }
+                            // Duplicate the one-sample fixture so a slice check must reach beyond its first item.
+                            if row[0] == "tristimulus" { values = values.into_iter().flat_map(|v| [v, v]).collect(); }
                             (row[1], values)
                         });
                     }
@@ -366,6 +368,7 @@ mod tests {
                         }
                     }
                 }
+                assert_eq!(checks, 328);
                 println!("{}: {checks} input checks, {:.6} seconds", $file, start.elapsed().as_secs_f64());
             }
             #[test]
@@ -389,6 +392,7 @@ mod tests {
                         }
                     }
                 }
+                assert_eq!(checks, 107);
                 println!("{}: {checks} null/polarization checks (each with and without detail), {:.6} seconds", $file, start.elapsed().as_secs_f64());
             }
             #[test]

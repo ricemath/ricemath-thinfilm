@@ -31,6 +31,12 @@ mod tests {
         values: Vec<T>,
         error: &'static str,
     }
+    macro_rules! call {
+        ($function:ident; $($arg:expr),*) => {{
+            // SAFETY: all calls below provide live aligned inputs and disjoint caller-owned output and detail.
+            unsafe { c::$function($($arg),*) }
+        }};
+    }
     macro_rules! suite {
         ($name:ident, $t:ty, $file:literal, $marker:expr, $film:ident, $stack:ident, $bragg:ident) => {
             mod $name {
@@ -76,18 +82,7 @@ mod tests {
                                 im: output[1],
                             };
                             // SAFETY: all inputs are live aligned values and each call owns output and detail.
-                            let code = unsafe {
-                                c::$film(
-                                    pol,
-                                    v[0],
-                                    &raw const film,
-                                    &raw const substrate,
-                                    v[6],
-                                    v[7],
-                                    &raw mut out,
-                                    &raw mut d,
-                                )
-                            };
+                            let code = call!($film; pol, v[0], &raw const film, &raw const substrate, v[6], v[7], &raw mut out, &raw mut d);
                             output = [out.re, out.im];
                             code
                         }
@@ -105,34 +100,12 @@ mod tests {
                                 im: v[end + 1],
                             };
                             // SAFETY: the layer slice is valid even when empty; output and detail belong to this call.
-                            unsafe {
-                                c::$stack(
-                                    pol,
-                                    v[0],
-                                    layers.as_ptr(),
-                                    layers.len(),
-                                    &raw const substrate,
-                                    v[end + 2],
-                                    v[end + 3],
-                                    &raw mut output[0],
-                                    &raw mut d,
-                                )
-                            }
+                            call!($stack; pol, v[0], layers.as_ptr(), layers.len(), &raw const substrate, v[end + 2], v[end + 3], &raw mut output[0], &raw mut d)
                         }
                         "bragg_reflectance" => {
                             let pairs = v[2].to_f64().to_string().parse::<u32>().unwrap();
                             // SAFETY: output and detail are aligned, writable, and disjoint.
-                            unsafe {
-                                c::$bragg(
-                                    v[0],
-                                    v[1],
-                                    pairs,
-                                    v[3],
-                                    v[4],
-                                    &raw mut output[0],
-                                    &raw mut d,
-                                )
-                            }
+                            call!($bragg; v[0], v[1], pairs, v[3], v[4], &raw mut output[0], &raw mut d)
                         }
                         _ => unreachable!(),
                     };

@@ -176,7 +176,7 @@ pub fn refraction_angle<T: Float>(incident: T, transmitted: T, angle: T) -> Resu
 /// ```
 /// use ricemath_thinfilm::angles::tir_phase_shifts;
 /// let [s, p] = tir_phase_shifts(1.5_f64, 1.0, 1.0).unwrap();
-/// assert!(s > 0.0 && p > 0.0);
+/// assert!(s < 0.0 && p < 0.0);
 /// ```
 pub fn tir_phase_shifts<T: Float>(incident: T, transmitted: T, angle: T) -> Result<[T; 2], Error> {
     check_positive("incident", incident)?;

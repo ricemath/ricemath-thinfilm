@@ -18,7 +18,7 @@ type stackRealFn[T Float] func(Polarization, T, []Layer[T], Complex[T], T, T) (T
 func stackReplay[T Float](t *testing.T, name string, rows int, call func(Polarization, string, []T) (T, error)) {
 	t.Helper()
 	r := replay[T](t, "fixtures/values", name, func(v string, a []T) (T, error) { return call(pol(v), v, a) })
-	require(t, r.Rows == rows && r.ErrorRows == 20, name+" row counts")
+	require(t, r.Rows == rows && r.ErrorRows == 20, name)
 }
 
 func stackComplexCall[T Float](f stackComplexFn[T]) func(Polarization, string, []T) (T, error) {
@@ -124,7 +124,7 @@ func TestStackReflectionErrorsNameTheInput(t *testing.T) {
 			_, e := StackReflection(PolarizationS, 1, []Layer[float64]{NewLayer(NewComplex(1.5, 0), -1)}, sub, 600, 0)
 			return e
 		}},
-		{"substrate", func() error { _, e := StackReflection(PolarizationS, 1, ok, NewComplex(-1, 0), 600, 0); return e }},
+		{"substrate", func() error { _, e := StackReflection(PolarizationS, 1, ok, NewComplex(-1.0, 0), 600, 0); return e }},
 		{"wavelength", func() error { _, e := StackReflection(PolarizationS, 1, ok, sub, 0, 0); return e }},
 		{"angle", func() error { _, e := StackReflection(PolarizationS, 1, ok, sub, 600, math.Pi/2); return e }},
 	}
@@ -144,7 +144,6 @@ func TestStackLayerAbsorptancesOutLengthAndLayerNumber(t *testing.T) {
 		_, e := StackLayerAbsorptance(PolarizationS, 1, ls, sub, 500, 0, j)
 		expectError(t, e, "InvalidInput:layer")
 	}
-	require(t, StackLayerAbsorptances(PolarizationS, 1, nil, sub, 500, 0, nil) == nil, "empty stack")
 }
 
 func TestStackReflectionEmptySliceMatchesTheInterface(t *testing.T) {

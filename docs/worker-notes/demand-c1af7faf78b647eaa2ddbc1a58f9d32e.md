@@ -8,3 +8,5 @@ Focused race tests and lint are running; reviewed fixture references and correct
 The first focused compile found goimports removed an unaliased import for the module ending in /go. Added the explicit thinfilm alias; rerunning race checks and lint with a writable temporary cache.
 All five examples and both document tests pass under the race detector; the deliberate output mutation reports its exact line. Lint reports zero issues; required sections and status rows checked. Full gate is running.
 The gate passed Rust, no_std, C and Go format/build checks, then staticcheck could not write its default cache. Rerunning the unchanged gate with XDG_CACHE_HOME and the lint cache under /tmp.
+With writable caches, all lint checks and the complete Go race suite passed. Cross builds are the last gate step; reviewing the README diff against its starting revision.
+Reviewed the README diff: exactly the required paragraph. Source and fixture files were not edited by this task; waiting for the remaining cross-compilation checks.

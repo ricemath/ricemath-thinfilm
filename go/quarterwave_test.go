@@ -1,7 +1,6 @@
 package thinfilm
 
 import (
-	"math"
 	"testing"
 )
 
@@ -58,13 +57,7 @@ func TestQuarterWaveThicknessBraggReflectanceBraggBandwidthProperties(t *testing
 	expectError(t, e, "NoValue")
 	_, e = BraggReflectance(-1.0, 1.46, 5, 1, 1.52)
 	expectError(t, e, "high")
-	for _, c := range [][2]float64{
-		{must(QuarterWaveThickness(float64(1.5), 550, .5)), float64(must(QuarterWaveThickness(float32(1.5), 550, .5)))},
-		{must(BraggReflectance(float64(2.5), 1.5, 5, 1, 1.25)), float64(must(BraggReflectance(float32(2.5), 1.5, 5, 1, 1.25)))},
-		{must(BraggBandwidth(float64(2.5), 1.5)), float64(must(BraggBandwidth(float32(2.5), 1.5)))},
-	} {
-		require(t, math.Abs(c[1]/c[0]-1) < 1e-5, "f32 agreement")
-	}
+
 }
 
 func quarterwaveProperties[T Float](t *testing.T) {

@@ -18,12 +18,9 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath 60 digits; matrix_rt for stacks, trigonometric definitions and two-phase inversion; generated_references"
-    test: tests/ellips2.rs
+    test: tests/ellips2.rs # mpmath 60 digits; matrix_rt for stacks, trigonometric definitions and two-phase inversion; generated_references
   - route: X
-    what: "numpy float64 matrix and rational N C S forms; generated_references"
-    test: tests/ellips2.rs
+    test: tests/ellips2.rs # numpy float64 matrix and rational N C S forms; generated_references
   - route: P
-    what: "physical_identities: unit N C S norm, angle round trip, empty stack interface reduction, bare substrate index squared, both precisions"
-    test: tests/ellips2.rs
+    test: tests/ellips2.rs # physical_identities: unit N C S norm, angle round trip, empty stack interface reduction, bare substrate index squared, both precisions
 types: [f32, f64]

@@ -16,7 +16,6 @@ F = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(F)
 NAMES = ("stack_ellipsometric_angles", "rho_from_angles", "ellipsometric_nsc",
          "pseudo_dielectric_from_angles")
-
 def oracle(fn: int, *a: mp.mpf) -> list:
     """Route O: transfer matrix, trigonometric definitions and two-phase inversion."""
     if fn == 0:
@@ -29,7 +28,6 @@ def oracle(fn: int, *a: mp.mpf) -> list:
     z = rho if fn == 1 else a[2]**2*mp.sin(a[3])**2*(
         1+mp.tan(a[3])**2*((1-rho)/(1+rho))**2)
     return [mp.re(z), mp.im(z)]
-
 def route_x(fn: int, a: list) -> list:
     """Route X: numpy matrix and rational Stokes forms in float64."""
     if fn == 0:
@@ -44,7 +42,6 @@ def route_x(fn: int, a: list) -> list:
     z = rho if fn == 1 else a[2]**2*np.sin(a[3])**2*(
         1+np.tan(a[3])**2*((1-rho)/(1+rho))**2)
     return [z.real, z.imag]
-
 def generate(date: str) -> None:
     """Write both precisions with C8 derivative scales and conservative k=64."""
     stacks = [[1., 1.46, 0., d, 3.88, .02, 633., math.radians(70)]
@@ -54,7 +51,7 @@ def generate(date: str) -> None:
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = [f"# gen_ellips2.py 1.0; date {date}; Python {platform.python_version()}",
                 f"# mpmath {mp.__version__} 60 digits; numpy {np.__version__} float64 X",
-                "# O binary64; args rounded; scale=max C8; |y-o|<=64 eps scale; |x-o|<=1e-6 max(scale,1)",
+                "# scale=max(|o|+sum |a do/da|); eps=2^-52/2^-23; bound=64 eps scale",
                 "function\targs\terror\to\tscale\tk\tx"]
         for fn in range(4):
             cases = stacks if fn == 0 else [[p, d]+([1., 1.2] if fn == 3 else [])
@@ -87,7 +84,6 @@ def generate(date: str) -> None:
                                   f"InvalidInput:{error}", "-", "-", "-", "-"]))
         (HERE.parent.parent / "tests" / "data" / f"ellips2{suffix}.tsv").write_text(
             "\n".join(rows)+"\n", encoding="utf-8")
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)

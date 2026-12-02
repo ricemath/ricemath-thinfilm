@@ -139,24 +139,24 @@ def generate(source: str) -> str:
                         kinds = {"T": precision, "Pol": "i32", "u32": "u32",
                                  "Complex": f"RmThinfilmComplex<{precision}>"}
                         inputs = []
-                        for part in match[5].split(","):
+                        for part in match[4].split(","):
                             arg, kind = part.strip().split(": ")
                             if kind == "In3":
                                 inputs.append(f"{arg}: *const {precision}")
                             else:
                                 value = f"RmThinfilmLayer<{precision}>" if kind == "Layer" else kinds[kind]
                                 inputs.append(f"{arg}: " + ("*const " if kind in {"Complex", "Layer"} else "") + value)
-                        out = precision if match[6] in {"T", "Out2", "Out3"} else kinds[match[6]]
+                        out = precision if match[5] in {"T", "Out2", "Out3"} else kinds[match[5]]
                         args = args.replace("$($a: abi!(@type $t, $kind),)*", ", ".join(inputs) + ",")
                         args = args.replace("abi!(@out $t, $out)", out)
                     args = args.replace("$out", parts[3] if macro == "stack_export" else precision)
                     args = args.replace("$t", precision)
                     rendered = declaration(name, args, "i32")
                     if macro == "export":
-                        for arg in re.findall(r"(\w+): In3", match[5]):
+                        for arg in re.findall(r"(\w+): In3", match[4]):
                             rendered = rendered.replace(f"*{arg}", f"{arg}[3]")
-                        if match[6] in {"Out2", "Out3"}:
-                            rendered = rendered.replace("*out", f"out[{match[6][-1]}]")
+                        if match[5] in {"Out2", "Out3"}:
+                            rendered = rendered.replace("*out", f"out[{match[5][-1]}]")
                     lines.append(rendered)
         except (ValueError, KeyError, IndexError, TypeError) as error:
             number = source.count("\n", 0, item.start()) + 1

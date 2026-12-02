@@ -3,6 +3,9 @@ module: stack
 status: implemented
 row: THINFILM-STACK-FLUX-AND-ABSORPTION-PROFILE
 functions: [stack_flux_at, stack_absorption_density]
+signatures: |
+  pub fn stack_flux_at<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelength: T, angle: T, layer: usize, depth: T) -> Result<T, Error>
+  pub fn stack_absorption_density<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelength: T, angle: T, layer: usize, depth: T) -> Result<T, Error>
 summary: "Net normal flux and absorbed power density at depth inside a coherent layer"
 fixture: ../data/profile.tsv stack_flux_at
 formula: "F(z) from forward and backward waves; density = -dF/dz analytically"

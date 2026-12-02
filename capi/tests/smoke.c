@@ -55,7 +55,7 @@ static void TEST(void) { \
     COMPLEX(S, stack_reflection, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3); \
     COMPLEX(S, stack_transmission, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3); \
     SCALAR(S, stack_reflectance, 0, (T)1, layers, 0, &glass, (T)550, (T)0); \
-    CHECK(fabs((double)v - (double)reference) <= 4 * (EPS) * fabs((double)reference)); \
+    CHECK(fabs((double)v - (double)reference) <= 4 * (double)(EPS) * fabs((double)reference)); \
     SCALAR(S, stack_transmittance, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3); \
     SCALAR(S, stack_absorptance, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3); \
     CHECK(fabs((double)v) <= (TOL)); \

@@ -464,3 +464,109 @@ pub fn slab_transmittance<T: Float>(
         terms.internal,
     )
 }
+
+/// Stack fluxes by the intensity cascade, starting at the exit interface.
+fn incoherent_stack_terms<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    layers: &[Layer<T>],
+    exit: T,
+    wavelength: T,
+    angle: T,
+) -> Result<(T, T), Error> {
+    check_positive("ambient", ambient)?;
+    for &layer in layers {
+        check_layer("layers", layer)?;
+    }
+    check_positive("exit", exit)?;
+    check_positive("wavelength", wavelength)?;
+    check_angle(angle)?;
+    let xi = ambient * angle.sin();
+    let n0 = Complex::real(ambient);
+    let last = layers.last().map_or(n0, |layer| layer.index);
+    let (mut rb, mut tb) = bare_interface(polarization, last, Complex::real(exit), xi)?;
+    for (i, layer) in layers.iter().enumerate().rev() {
+        let above = i
+            .checked_sub(1)
+            .and_then(|j| layers.get(j))
+            .map_or(n0, |l| l.index);
+        let (rf, tf) = bare_interface(polarization, above, layer.index, xi)?;
+        let (rfb, tfb) = bare_interface(polarization, layer.index, above, xi)?;
+        let a = internal_of(layer.index, layer.thickness, xi, wavelength)?;
+        let r = cascade_reflectance_of(rf, tf, rfb, tfb, rb, a)?;
+        tb = cascade_transmittance_of(tf, rfb, rb, tb, a)?;
+        rb = r;
+    }
+    Ok((rb, tb))
+}
+
+/// Reflectance of any number of bare, thick, incoherent slabs.
+/// # Usage
+/// Pass positive lossless ambient/exit indices, passive layers with nonnegative thickness,
+/// positive wavelength in the thickness unit, and angle in `[0, pi/2)`. Empty layers
+/// give a bare interface; zero thickness retains incoherent surfaces. No allocation.
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument in signature order:
+/// `ambient`, `layers`, `exit`, `wavelength`, `angle`, using [`slab_reflectance`] rules.
+/// [`Error::NoValue`] indicates nonpositive incident flux, a nonconvergent series,
+/// or a nonfinite result. The flux definition is that of the bare slab.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{incoherent::incoherent_stack_reflectance, Polarization};
+/// let r = incoherent_stack_reflectance(Polarization::S, 1.0_f64, &[], 1.0, 550.0, 0.0)?;
+/// assert!(r.abs() < 1e-15);
+/// # Ok::<(), ricemath_thinfilm::Error>(())
+/// ```
+/// # See also
+/// [`incoherent_stack_transmittance`], [`incoherent_stack_absorptance`].
+pub fn incoherent_stack_reflectance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    layers: &[Layer<T>],
+    exit: T,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error> {
+    incoherent_stack_terms(polarization, ambient, layers, exit, wavelength, angle).map(|rt| rt.0)
+}
+
+/// Transmittance includes interface and bulk losses.
+/// # Usage
+/// Arguments, units and empty-slice behavior follow [`incoherent_stack_reflectance`].
+/// # Errors
+/// [`Error::InvalidInput`] and [`Error::NoValue`] follow [`incoherent_stack_reflectance`].
+/// # Examples
+/// Use the arguments in the [`incoherent_stack_reflectance`] example to obtain transmittance.
+/// # See also
+/// [`incoherent_stack_reflectance`].
+pub fn incoherent_stack_transmittance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    layers: &[Layer<T>],
+    exit: T,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error> {
+    incoherent_stack_terms(polarization, ambient, layers, exit, wavelength, angle).map(|rt| rt.1)
+}
+
+/// Absorptance is `1 - R - T`; rounding is not clamped.
+/// # Usage
+/// Arguments, units and empty-slice behavior follow [`incoherent_stack_reflectance`].
+/// # Errors
+/// [`Error::InvalidInput`] and [`Error::NoValue`] follow [`incoherent_stack_reflectance`].
+/// # Examples
+/// Use the arguments in the [`incoherent_stack_reflectance`] example to obtain absorptance.
+/// # See also
+/// [`incoherent_stack_reflectance`].
+pub fn incoherent_stack_absorptance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    layers: &[Layer<T>],
+    exit: T,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error> {
+    let (r, t) = incoherent_stack_terms(polarization, ambient, layers, exit, wavelength, angle)?;
+    value(T::ONE - r - t)
+}

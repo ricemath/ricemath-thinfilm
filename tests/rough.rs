@@ -1,0 +1,101 @@
+//! Rough-interface routes O and X replay, and route P limiting properties.
+#[cfg(test)]
+mod common;
+use ricemath_thinfilm::interface::{
+    debye_waller_reflection, rough_interface_reflectance, rough_reflection, rough_transmission,
+};
+use ricemath_thinfilm::{
+    Complex, Error, Float, Polarization, fresnel_reflection, fresnel_transmission,
+};
+
+fn call<T: Float>(name: &str, p: Polarization, a: &[T]) -> Result<Complex<T>, Error> {
+    let ni = Complex::new(a[0], a[1]);
+    let nt = Complex::new(a[2], a[3]);
+    match name {
+        "rough_reflection" => rough_reflection(p, ni, nt, a[4], a[5], a[6]),
+        "debye_waller_reflection" => debye_waller_reflection(p, ni, nt, a[4], a[5], a[6]),
+        "rough_transmission" => rough_transmission(p, ni, nt, a[4], a[5], a[6]),
+        "rough_interface_reflectance" => {
+            rough_interface_reflectance(p, ni, nt, a[4], a[5], a[6]).map(Complex::real)
+        }
+        _ => panic!("unknown function {name}"),
+    }
+}
+fn replay<T: Float>(data: &str) {
+    let mut counts = [0; 4];
+    let mut errors = 0;
+    for line in data
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+    {
+        let c: Vec<_> = line.split('\t').collect();
+        assert_eq!(c.len(), 9);
+        let a = common::args::<T>(c[2]);
+        let p = common::pol(c[1]);
+        let got = call(c[0], p, &a);
+        if let Some(want) = c[3].strip_prefix("InvalidInput:") {
+            assert!(
+                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                "{line}: {got:?}"
+            );
+            errors += 1;
+            continue;
+        }
+        let y = got.unwrap();
+        let ni = Complex::new(a[0], a[1]);
+        let nt = Complex::new(a[2], a[3]);
+        if a[6] == T::ZERO {
+            let want = match c[0] {
+                "rough_transmission" => fresnel_transmission(p, ni, nt, a[4]).unwrap(),
+                "rough_interface_reflectance" => {
+                    Complex::real(fresnel_reflection(p, ni, nt, a[4]).unwrap().norm_sqr())
+                }
+                _ => fresnel_reflection(p, ni, nt, a[4]).unwrap(),
+            };
+            assert_eq!(y.re.to_f64().to_bits(), want.re.to_f64().to_bits());
+            assert_eq!(y.im.to_f64().to_bits(), want.im.to_f64().to_bits());
+        }
+        let double = call(c[0], p, &common::args::<f64>(c[2])).unwrap();
+        let scale = c[6].parse::<f64>().unwrap();
+        let bound = c[7].parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
+        for ((part, double), (o, x)) in [y.re, y.im].into_iter().zip([double.re, double.im]).zip(
+            common::args::<f64>(c[4])
+                .into_iter()
+                .zip(common::args::<f64>(c[8])),
+        ) {
+            let part = part.to_f64();
+            for (actual, expected, limit) in [
+                (part, double, 32.0 * T::EPSILON.to_f64() * scale),
+                (part, o, bound),
+                (x, o, 1e-6 * scale.max(1.0)),
+                (part, x, bound + (x - o).abs()),
+            ] {
+                assert!(
+                    common::within((actual - expected).abs(), limit),
+                    "{line}: {actual} {expected} {limit}"
+                );
+            }
+        }
+        let index = usize::from(c[0] == "debye_waller_reflection")
+            + 2 * usize::from(c[0] == "rough_transmission")
+            + 3 * usize::from(c[0] == "rough_interface_reflectance");
+        counts[index] += 1;
+    }
+    assert!(counts.into_iter().all(|n| n >= 30));
+    assert!(errors >= 40);
+}
+#[test]
+fn replay_both_precisions() {
+    replay::<f64>(include_str!("data/rough.tsv"));
+    replay::<f32>(include_str!("data/rough_f32.tsv"));
+}
+
+#[test]
+fn equal_wavevectors() {
+    for p in [Polarization::S, Polarization::P] {
+        let n = Complex::new(1.5_f64, 0.2);
+        let r = rough_reflection(p, n, n, 0.7, 550.0, 10.0).unwrap();
+        let d = debye_waller_reflection(p, n, n, 0.7, 550.0, 10.0).unwrap();
+        assert!(common::within((r - d).abs(), 0.0));
+    }
+}

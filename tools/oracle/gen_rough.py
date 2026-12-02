@@ -93,27 +93,28 @@ def build(d: type, date: str) -> str:
     factors = [2**math.ceil(math.log2(max(16, 4*v))) for v in worst]
     def pair(z: mp.mpc, *, digits: bool = False) -> str:
         return ";".join(mp.nstr(v, 30) if digits else repr(float(v)) for v in (mp.re(z), mp.im(z)))
-    out = [f"# generator: tools/oracle/gen_rough.py 1.0;"
-    f"python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; date {date}",
-           "# route O: mpmath 60 digits; args rounded to file type first;"
-           "complex results re;im; o is nearest binary64; o_dec has 30 digits",
-           "# C8 scale = |o| + sum |a| |do/da|; bound = k eps scale; eps = 2^-52 or 2^-23",
-           "# k = smallest power of two >= max(16, 4 * largest mirror error / (eps scale)) per "
-           "function",
-           f"# measured mirror errors in eps scale: {worst}",
-           "# route X: independent numpy complex128 cosine Fresnel; |x-o| <= 1e-6 max(scale,1);"
-           "|y-x| <= bound + |x-o| per component",
-           "# args: incident re;im;transmitted re;im;tangential_index;wavelength;roughness;"
-           "variant: s or p; error: InvalidInput:name or -",
+    out = [f"# generator: tools/oracle/gen_rough.py 1.0; date {date}",
+           f"# python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}",
+           "# O: mpmath 60 digits; args rounded to file type; o nearest binary64; o_dec 30 digits",
+           "# scale = |o| + sum |a| |do/da|; bound = k eps scale; eps = 2^-52 or 2^-23",
+           "# k = next power of two >= max(16, 4 * max mirror error / (eps scale)) per function",
+           f"# mirror errors in eps scale: {worst}",
+           "# X: numpy cosine Fresnel; |x-o| <= 1e-6 max(scale,1); |y-x| <= bound + |x-o|",
+           "# args: ni.re;ni.im;nt.re;nt.im;xi;wavelength;roughness; complex output: re;im",
+           "# variant: s or p; error: InvalidInput:name or -",
            "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx"]
     for fn, pol, ar, o, sc, x in rows:
-        out.append("\t".join([FUNCTIONS[fn], pol, ";".join(map(repr, ar)), "-", pair(o), pair(o, digits=True), repr(float(sc)), str(factors[fn]), pair(x)]))
+        out.append("\t".join([FUNCTIONS[fn], pol, ";".join(map(repr, ar)), "-", pair(o),
+                              pair(o, digits=True), repr(float(sc)), str(factors[fn]), pair(x)]))
     for name in FUNCTIONS:
-        for i, arg in enumerate(["incident", "incident", "transmitted", "transmitted", "tangential_index", "wavelength", "roughness"]):
-            for bad in ([-1., 0., math.inf, math.nan] if i in (0, 2, 5) else [-1., math.inf, math.nan]):
+        for i, arg in enumerate(["incident", "incident", "transmitted", "transmitted",
+                                 "tangential_index", "wavelength", "roughness"]):
+            bad_values = [-1., math.inf, math.nan] + ([0.] if i in (0, 2, 5) else [])
+            for bad in bad_values:
                 ar = [1., 0., 1.5, 0., .5, 550., 2.]
                 ar[i] = bad
-                out.append("\t".join([name, "s", ";".join(map(repr, ar)), f"InvalidInput:{arg}", "-", "-", "-", "-", "-"]))
+                out.append("\t".join([name, "s", ";".join(map(repr, ar)), f"InvalidInput:{arg}",
+                                      "-", "-", "-", "-", "-"]))
     return "\n".join(out)+"\n"
 
 
@@ -123,7 +124,8 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     for d, name in [(np.float64, "rough.tsv"), (np.float32, "rough_f32.tsv")]:
-        (HERE.parent.parent / "tests" / "data" / name).write_text(build(d, args.date), encoding="utf-8")
+        path = HERE.parent.parent / "tests" / "data" / name
+        path.write_text(build(d, args.date), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -1,10 +1,12 @@
-# generator: tools/oracle/gen_rough.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
-# route O: mpmath 60 digits; args rounded to file type first; complex results re;im; o is nearest binary64; o_dec has 30 digits
-# C8 scale = |o| + sum |a| |do/da|; bound = k eps scale; eps = 2^-52 or 2^-23
-# k = smallest power of two >= max(16, 4 * largest mirror error / (eps scale)) per function
-# measured mirror errors in eps scale: [0.6140411316222847, 0.4973041613330933, 0.36071600937859327, 2.495747326161523]
-# route X: independent numpy complex128 cosine Fresnel; |x-o| <= 1e-6 max(scale,1); |y-x| <= bound + |x-o| per component
-# args: incident re;im;transmitted re;im;tangential_index;wavelength;roughness; variant: s or p; error: InvalidInput:name or -
+# generator: tools/oracle/gen_rough.py 1.0; date 2026-12-01
+# python 3.14.4; mpmath 1.4.1; numpy 2.5.5
+# O: mpmath 60 digits; args rounded to file type; o nearest binary64; o_dec 30 digits
+# scale = |o| + sum |a| |do/da|; bound = k eps scale; eps = 2^-52 or 2^-23
+# k = next power of two >= max(16, 4 * max mirror error / (eps scale)) per function
+# mirror errors in eps scale: [0.6140411316222847, 0.4973041613330933, 0.36071600937859327, 2.495747326161523]
+# X: numpy cosine Fresnel; |x-o| <= 1e-6 max(scale,1); |y-x| <= bound + |x-o|
+# args: ni.re;ni.im;nt.re;nt.im;xi;wavelength;roughness; complex output: re;im
+# variant: s or p; error: InvalidInput:name or -
 function	variant	args	error	o	o_dec	scale	k	x
 rough_reflection	s	1.0;0.0;1.5;0.0;0.0;550.0;0.0	-	-0.2;0.0	-0.2;0.0	1.16	16	-0.2;0.0
 rough_reflection	s	1.5;0.0;1.0;0.0;0.0;633.0;0.5	-	0.19998522159616944;0.0	0.199985221596169448455191623029;0.0	1.159973396689039	16	0.19998522159616947;0.0
@@ -167,16 +169,16 @@ rough_interface_reflectance	p	1.5;0.0;1.0;0.0;1.4962425231933594;633.0;0.5	-	1.0
 rough_interface_reflectance	p	1.0;0.0;3.880000114440918;0.019999999552965164;0.9974949955940247;550.0;2.0	-	0.3107751776363355;0.0	0.310775177636335488021038251358;0.0	153.05112065938766	16	0.31077517763633566;0.0
 rough_interface_reflectance	p	1.0;0.0;0.18000000715255737;3.4000000953674316;0.9974949955940247;633.0;10.0	-	0.9506993846894726;0.0	0.950699384689472617482797365466;0.0	18.164636030221946	16	0.9506993846894723;0.0
 rough_reflection	s	-1.0;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
-rough_reflection	s	0.0;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_reflection	s	inf;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_reflection	s	nan;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
+rough_reflection	s	0.0;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_reflection	s	1.0;-1.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_reflection	s	1.0;inf;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_reflection	s	1.0;nan;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_reflection	s	1.0;0.0;-1.0;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
-rough_reflection	s	1.0;0.0;0.0;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_reflection	s	1.0;0.0;inf;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_reflection	s	1.0;0.0;nan;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
+rough_reflection	s	1.0;0.0;0.0;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_reflection	s	1.0;0.0;1.5;-1.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_reflection	s	1.0;0.0;1.5;inf;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_reflection	s	1.0;0.0;1.5;nan;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
@@ -184,23 +186,23 @@ rough_reflection	s	1.0;0.0;1.5;0.0;-1.0;550.0;2.0	InvalidInput:tangential_index	
 rough_reflection	s	1.0;0.0;1.5;0.0;inf;550.0;2.0	InvalidInput:tangential_index	-	-	-	-	-
 rough_reflection	s	1.0;0.0;1.5;0.0;nan;550.0;2.0	InvalidInput:tangential_index	-	-	-	-	-
 rough_reflection	s	1.0;0.0;1.5;0.0;0.5;-1.0;2.0	InvalidInput:wavelength	-	-	-	-	-
-rough_reflection	s	1.0;0.0;1.5;0.0;0.5;0.0;2.0	InvalidInput:wavelength	-	-	-	-	-
 rough_reflection	s	1.0;0.0;1.5;0.0;0.5;inf;2.0	InvalidInput:wavelength	-	-	-	-	-
 rough_reflection	s	1.0;0.0;1.5;0.0;0.5;nan;2.0	InvalidInput:wavelength	-	-	-	-	-
+rough_reflection	s	1.0;0.0;1.5;0.0;0.5;0.0;2.0	InvalidInput:wavelength	-	-	-	-	-
 rough_reflection	s	1.0;0.0;1.5;0.0;0.5;550.0;-1.0	InvalidInput:roughness	-	-	-	-	-
 rough_reflection	s	1.0;0.0;1.5;0.0;0.5;550.0;inf	InvalidInput:roughness	-	-	-	-	-
 rough_reflection	s	1.0;0.0;1.5;0.0;0.5;550.0;nan	InvalidInput:roughness	-	-	-	-	-
 debye_waller_reflection	s	-1.0;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
-debye_waller_reflection	s	0.0;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 debye_waller_reflection	s	inf;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 debye_waller_reflection	s	nan;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
+debye_waller_reflection	s	0.0;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 debye_waller_reflection	s	1.0;-1.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 debye_waller_reflection	s	1.0;inf;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 debye_waller_reflection	s	1.0;nan;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;-1.0;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
-debye_waller_reflection	s	1.0;0.0;0.0;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;inf;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;nan;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
+debye_waller_reflection	s	1.0;0.0;0.0;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;1.5;-1.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;1.5;inf;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;1.5;nan;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
@@ -208,23 +210,23 @@ debye_waller_reflection	s	1.0;0.0;1.5;0.0;-1.0;550.0;2.0	InvalidInput:tangential
 debye_waller_reflection	s	1.0;0.0;1.5;0.0;inf;550.0;2.0	InvalidInput:tangential_index	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;1.5;0.0;nan;550.0;2.0	InvalidInput:tangential_index	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;1.5;0.0;0.5;-1.0;2.0	InvalidInput:wavelength	-	-	-	-	-
-debye_waller_reflection	s	1.0;0.0;1.5;0.0;0.5;0.0;2.0	InvalidInput:wavelength	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;1.5;0.0;0.5;inf;2.0	InvalidInput:wavelength	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;1.5;0.0;0.5;nan;2.0	InvalidInput:wavelength	-	-	-	-	-
+debye_waller_reflection	s	1.0;0.0;1.5;0.0;0.5;0.0;2.0	InvalidInput:wavelength	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;1.5;0.0;0.5;550.0;-1.0	InvalidInput:roughness	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;1.5;0.0;0.5;550.0;inf	InvalidInput:roughness	-	-	-	-	-
 debye_waller_reflection	s	1.0;0.0;1.5;0.0;0.5;550.0;nan	InvalidInput:roughness	-	-	-	-	-
 rough_transmission	s	-1.0;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
-rough_transmission	s	0.0;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_transmission	s	inf;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_transmission	s	nan;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
+rough_transmission	s	0.0;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_transmission	s	1.0;-1.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_transmission	s	1.0;inf;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_transmission	s	1.0;nan;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_transmission	s	1.0;0.0;-1.0;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
-rough_transmission	s	1.0;0.0;0.0;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_transmission	s	1.0;0.0;inf;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_transmission	s	1.0;0.0;nan;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
+rough_transmission	s	1.0;0.0;0.0;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_transmission	s	1.0;0.0;1.5;-1.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_transmission	s	1.0;0.0;1.5;inf;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_transmission	s	1.0;0.0;1.5;nan;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
@@ -232,23 +234,23 @@ rough_transmission	s	1.0;0.0;1.5;0.0;-1.0;550.0;2.0	InvalidInput:tangential_inde
 rough_transmission	s	1.0;0.0;1.5;0.0;inf;550.0;2.0	InvalidInput:tangential_index	-	-	-	-	-
 rough_transmission	s	1.0;0.0;1.5;0.0;nan;550.0;2.0	InvalidInput:tangential_index	-	-	-	-	-
 rough_transmission	s	1.0;0.0;1.5;0.0;0.5;-1.0;2.0	InvalidInput:wavelength	-	-	-	-	-
-rough_transmission	s	1.0;0.0;1.5;0.0;0.5;0.0;2.0	InvalidInput:wavelength	-	-	-	-	-
 rough_transmission	s	1.0;0.0;1.5;0.0;0.5;inf;2.0	InvalidInput:wavelength	-	-	-	-	-
 rough_transmission	s	1.0;0.0;1.5;0.0;0.5;nan;2.0	InvalidInput:wavelength	-	-	-	-	-
+rough_transmission	s	1.0;0.0;1.5;0.0;0.5;0.0;2.0	InvalidInput:wavelength	-	-	-	-	-
 rough_transmission	s	1.0;0.0;1.5;0.0;0.5;550.0;-1.0	InvalidInput:roughness	-	-	-	-	-
 rough_transmission	s	1.0;0.0;1.5;0.0;0.5;550.0;inf	InvalidInput:roughness	-	-	-	-	-
 rough_transmission	s	1.0;0.0;1.5;0.0;0.5;550.0;nan	InvalidInput:roughness	-	-	-	-	-
 rough_interface_reflectance	s	-1.0;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
-rough_interface_reflectance	s	0.0;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_interface_reflectance	s	inf;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_interface_reflectance	s	nan;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
+rough_interface_reflectance	s	0.0;0.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_interface_reflectance	s	1.0;-1.0;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_interface_reflectance	s	1.0;inf;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_interface_reflectance	s	1.0;nan;1.5;0.0;0.5;550.0;2.0	InvalidInput:incident	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;-1.0;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
-rough_interface_reflectance	s	1.0;0.0;0.0;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;inf;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;nan;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
+rough_interface_reflectance	s	1.0;0.0;0.0;0.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;1.5;-1.0;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;1.5;inf;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;1.5;nan;0.5;550.0;2.0	InvalidInput:transmitted	-	-	-	-	-
@@ -256,9 +258,9 @@ rough_interface_reflectance	s	1.0;0.0;1.5;0.0;-1.0;550.0;2.0	InvalidInput:tangen
 rough_interface_reflectance	s	1.0;0.0;1.5;0.0;inf;550.0;2.0	InvalidInput:tangential_index	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;1.5;0.0;nan;550.0;2.0	InvalidInput:tangential_index	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;1.5;0.0;0.5;-1.0;2.0	InvalidInput:wavelength	-	-	-	-	-
-rough_interface_reflectance	s	1.0;0.0;1.5;0.0;0.5;0.0;2.0	InvalidInput:wavelength	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;1.5;0.0;0.5;inf;2.0	InvalidInput:wavelength	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;1.5;0.0;0.5;nan;2.0	InvalidInput:wavelength	-	-	-	-	-
+rough_interface_reflectance	s	1.0;0.0;1.5;0.0;0.5;0.0;2.0	InvalidInput:wavelength	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;1.5;0.0;0.5;550.0;-1.0	InvalidInput:roughness	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;1.5;0.0;0.5;550.0;inf	InvalidInput:roughness	-	-	-	-	-
 rough_interface_reflectance	s	1.0;0.0;1.5;0.0;0.5;550.0;nan	InvalidInput:roughness	-	-	-	-	-

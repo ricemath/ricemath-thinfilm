@@ -49,6 +49,29 @@ fn replay<T: Float>(data: &str) {
             continue;
         }
         let y = got.unwrap();
+        let ni = Complex::new(a[0], a[1]);
+        let nt = Complex::new(a[2], a[3]);
+        if a[6] == T::ZERO {
+            let want = match c[0] {
+                "rough_transmission" => fresnel_transmission(p, ni, nt, a[4]).unwrap(),
+                "rough_interface_reflectance" => {
+                    Complex::real(fresnel_reflection(p, ni, nt, a[4]).unwrap().norm_sqr())
+                }
+                _ => fresnel_reflection(p, ni, nt, a[4]).unwrap(),
+            };
+            assert_eq!(y.re.to_f64().to_bits(), want.re.to_f64().to_bits());
+            assert_eq!(y.im.to_f64().to_bits(), want.im.to_f64().to_bits());
+        }
+        let double = call(c[0], p, &numbers(c[2])).unwrap();
+        assert!(common::close(
+            y.re.to_f64(),
+            double.re,
+            32.0 * T::EPSILON.to_f64() / f64::EPSILON
+        ));
+        assert!(common::within(
+            (y.im.to_f64() - double.im).abs(),
+            32.0 * T::EPSILON.to_f64()
+        ));
         let o = numbers(c[4]);
         let bound =
             c[7].parse::<f64>().unwrap() * T::EPSILON.to_f64() * c[6].parse::<f64>().unwrap();
@@ -95,51 +118,11 @@ fn replay_f32() {
 }
 
 #[test]
-fn smooth_limit_and_equal_wavevectors() {
+fn equal_wavevectors() {
     for p in [Polarization::S, Polarization::P] {
-        for nt in [Complex::new(1.5, 0.0), Complex::new(0.18, 3.4)] {
-            let ni = Complex::new(1.0_f64, 0.0);
-            for xi in [0.0, 0.7, 1.2] {
-                let a = [1.0, 0.0, nt.re, nt.im, xi, 550.0, 0.0];
-                for (name, want) in [
-                    (
-                        "rough_reflection",
-                        fresnel_reflection(p, ni, nt, xi).unwrap(),
-                    ),
-                    (
-                        "debye_waller_reflection",
-                        fresnel_reflection(p, ni, nt, xi).unwrap(),
-                    ),
-                    (
-                        "rough_transmission",
-                        fresnel_transmission(p, ni, nt, xi).unwrap(),
-                    ),
-                ] {
-                    let got = call(name, p, &a).unwrap();
-                    assert_eq!(got.re.to_bits(), want.re.to_bits());
-                    assert_eq!(got.im.to_bits(), want.im.to_bits());
-                }
-                let r = rough_reflection(p, nt, nt, xi, 633.0, 10.0).unwrap();
-                let d = debye_waller_reflection(p, nt, nt, xi, 633.0, 10.0).unwrap();
-                assert!(common::within((r - d).abs(), 0.0));
-            }
-        }
-    }
-}
-#[test]
-fn f32_near_f64() {
-    for name in [
-        "rough_reflection",
-        "debye_waller_reflection",
-        "rough_transmission",
-        "rough_interface_reflectance",
-    ] {
-        for p in [Polarization::S, Polarization::P] {
-            let a = [1.5, 0.0, 1.0, 0.0, 1.2, 550.0, 10.0];
-            let y = call(name, p, &a).unwrap();
-            let z = call(name, p, &a.map(f32::from_f64)).unwrap();
-            assert!(common::close(y.re, f64::from(z.re), 1e10));
-            assert!(common::within((y.im - f64::from(z.im)).abs(), 2e-6));
-        }
+        let n = Complex::new(1.5_f64, 0.2);
+        let r = rough_reflection(p, n, n, 0.7, 550.0, 10.0).unwrap();
+        let d = debye_waller_reflection(p, n, n, 0.7, 550.0, 10.0).unwrap();
+        assert!(common::within((r - d).abs(), 0.0));
     }
 }

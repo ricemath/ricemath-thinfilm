@@ -1,6 +1,6 @@
 # gen_ellips2.py 1.0; date 2026-12-01; Python 3.14.4
 # mpmath 1.4.1 60 digits; numpy 2.5.5 float64 X
-# O f64; args rounded; scale=max C8; eps=2^-52/2^-23; bound=64 eps scale
+# scale=max(|o|+sum |a do/da|); eps=2^-52/2^-23; bound=64 eps scale
 function	args	error	o	scale	k	x
 stack_ellipsometric_angles	1.0;1.46;0.0;0.0;3.88;0.02;633.0;1.2217304763960306	-	0.184275278780976;-3.1274133472899917	3.411901886854456	64	0.18427527878097638;-3.1274133472899917
 stack_ellipsometric_angles	1.0;1.46;0.0;2.0;3.88;0.02;633.0;1.2217304763960306	-	0.18507985706099417;-3.0273625810894558	5.153104465111633	64	0.18507985706099456;-3.027362581089456

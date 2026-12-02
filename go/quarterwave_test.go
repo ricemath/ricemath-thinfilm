@@ -1,29 +1,6 @@
 package thinfilm
 
-import (
-	"testing"
-)
-
-func quarterwaveCall[T Float](name, v string, a []T) (T, error) {
-	switch name {
-	case "quarter_wave_thickness":
-		return QuarterWaveThickness(a[0], a[1], a[2])
-	case "bragg_reflectance":
-		return BraggReflectance(a[0], a[1], count(a[2]), a[3], a[4])
-	case "bragg_bandwidth":
-		return BraggBandwidth(a[0], a[1])
-	case "ideal_ar_index":
-		return IdealArIndex(a[0], a[1])
-	case "quarter_wave_ar_reflectance":
-		return QuarterWaveArReflectance(a[0], a[1], a[2])
-	default:
-		r, e := VCoatThicknesses(a[0], a[1], a[2], a[3], a[4])
-		if v == "outer" {
-			return r[0], e
-		}
-		return r[1], e
-	}
-}
+import "testing"
 
 func TestQuarterWaveThicknessBraggReflectanceBraggBandwidthIdealArIndexQuarterWaveArReflectanceVCoatThicknessesReplay(t *testing.T) {
 	quarterwaveReplay[float64](t)
@@ -31,21 +8,27 @@ func TestQuarterWaveThicknessBraggReflectanceBraggBandwidthIdealArIndexQuarterWa
 }
 
 func quarterwaveReplay[T Float](t *testing.T) {
+	thicknessErrors := 13
+	if is32[T]() {
+		thicknessErrors++
+	}
 	for _, c := range []struct {
-		name, path string
+		report     replayReport
 		rows, errs int
 	}{
-		{"quarter_wave_thickness", "fixtures/values", 32, 13},
-		{"bragg_reflectance", "fixtures/values", 27, 16},
-		{"bragg_bandwidth", "fixtures/values", 14, 8},
-		{"ideal_ar_index", "data/ar_design", 21, 8},
-		{"quarter_wave_ar_reflectance", "data/ar_design", 31, 12},
-		{"v_coat_thicknesses", "data/ar_design", 70, 34},
+		{replay3(t, "fixtures/values", "quarter_wave_thickness", QuarterWaveThickness[T]), 32, thicknessErrors},
+		{replay[T](t, "fixtures/values", "bragg_reflectance", func(_ string, a []T) (T, error) { return BraggReflectance(a[0], a[1], count(a[2]), a[3], a[4]) }), 27, 16},
+		{replay2(t, "fixtures/values", "bragg_bandwidth", BraggBandwidth[T]), 14, 8},
+		{replay2(t, "data/ar_design", "ideal_ar_index", IdealArIndex[T]), 21, 8},
+		{replay3(t, "data/ar_design", "quarter_wave_ar_reflectance", QuarterWaveArReflectance[T]), 31, 12},
+		{replay[T](t, "data/ar_design", "v_coat_thicknesses", func(v string, a []T) (T, error) {
+			r, e := VCoatThicknesses(a[0], a[1], a[2], a[3], a[4])
+			if v == "outer" {
+				return r[0], e
+			}
+			return r[1], e
+		}), 70, 34},
 	} {
-		if is32[T]() && c.name == "quarter_wave_thickness" {
-			c.errs++
-		}
-		r := replay[T](t, c.path, c.name, func(v string, a []T) (T, error) { return quarterwaveCall(c.name, v, a) })
-		require(t, r.Rows == c.rows && r.ErrorRows == c.errs, "quarterwave counts")
+		require(t, c.report.Rows == c.rows && c.report.ErrorRows == c.errs, "quarterwave counts")
 	}
 }

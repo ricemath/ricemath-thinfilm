@@ -35,9 +35,6 @@ def mirror(d: type, pol: str, a: list, position: tuple, *, density: bool) -> tup
     n0, layers, sub, lam, th = G.split([d(v) for v in a])
     xi = n0 * np.sin(th)
     idx = [M.real(d, n0)] + [M.Cx(re, im) for re, im, _ in layers] + [M.Cx(*sub)]
-    if not 0 <= j < len(layers):
-        msg = "Layer index out of range"
-        raise ValueError(msg)
     top = below = phase = M.one(d)
     g = M.fresnel(pol, idx[-2], idx[-1], xi)[0]
     for i in range(len(layers) - 1, -1, -1):

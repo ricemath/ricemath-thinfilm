@@ -6,17 +6,17 @@ It has no cgo dependency and is not published.
 
 ## Status
 
-| Part | Content | Status |
-|---|---|---|
-| 1 | Module, floating-point helpers, complex values, layers and errors | done |
-| 2 | Interface and rough-interface functions | done |
-| 3 | Angles and total internal reflection | done |
-| 4 | Colour and quarter-wave design | done |
-| 5 | Film functions | done |
-| 6 | Coherent and incoherent stacks | done |
-| 7 | Ellipsometry and complete public-function coverage | done |
-| 8 | This document and checked examples | done |
-| 9 | cgo package | planned |
+| Part | Status |
+|---|---|
+| 1 | done |
+| 2 | done |
+| 3 | done |
+| 4 | done |
+| 5 | done |
+| 6 | done |
+| 7 | done |
+| 8: document and checked examples | done |
+| 9: cgo package | planned |
 
 ## Use
 
@@ -181,8 +181,8 @@ rounds the product so an architecture cannot fuse it with the sum into an FMA
 ## Tests
 
 Tests replay the generated files in `tests/fixtures/`: `values.tsv`,
-`values_f32.tsv`, `complex.tsv` and `complex_f32.tsv`. They also replay the
-`tests/data/` tables `rough`, `angles2`, `ar_design`, `color2`, `inc_stack`,
+`values_f32.tsv`. They also replay the
+`tests/data/` tables `rough`, `tir`, `ar_design`, `color2`, `inc_stack`,
 `layer_abs`, `profile` and `ellips2`, each with `.tsv` and `_f32.tsv` variants.
 The generator sources and manifest remain the reference for fixture values.
 Property tests cover limiting cases and error handling in both precisions.
@@ -224,7 +224,7 @@ cgo. A successful full gate ends with `GATE GREEN`.
 ## Example
 
 These bodies are copied from the marked regions of `go/example_test.go`.
-The five executable examples use the first good row for their function in
+The four successful examples use the first good row for their function in
 `tests/fixtures/values.tsv`; the error example uses the first `normal_index`
 `InvalidInput:index` row. Numbers print to 10 significant digits.
 

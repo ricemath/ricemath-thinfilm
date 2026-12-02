@@ -3,6 +3,8 @@ package thinfilm_test
 import (
 	"errors"
 	"fmt"
+
+	thinfilm "github.com/ricemath/ricemath-thinfilm-rust/go"
 )
 
 // Each example uses the first matching row of tests/fixtures/values.tsv.

@@ -7,6 +7,7 @@ import "math"
 // libm, computing float32 inputs in float64 before conversion. Agreement with
 // Rust is within fixture tolerances, rather than a promise of identical bits.
 func is32[T Float]() bool { return T(16777217) == T(16777216) }
+
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return fromF64[T](0x1p-23)
@@ -20,6 +21,7 @@ func fmin[T Float](a, b T) T {
 	}
 	return b
 }
+
 func fmax[T Float](a, b T) T {
 	if a > b {
 		return a
@@ -46,6 +48,7 @@ func checkFinite[T Float](name string, v T) error {
 	}
 	return nil
 }
+
 func checkNonNegative[T Float](name string, v T) error {
 	if err := checkFinite(name, v); err != nil {
 		return err
@@ -55,6 +58,7 @@ func checkNonNegative[T Float](name string, v T) error {
 	}
 	return nil
 }
+
 func checkPositive[T Float](name string, v T) error {
 	if err := checkFinite(name, v); err != nil {
 		return err
@@ -64,6 +68,7 @@ func checkPositive[T Float](name string, v T) error {
 	}
 	return nil
 }
+
 func checkIndex[T Float](name string, v Complex[T]) error {
 	if err := checkPositive(name, v.Re); err != nil {
 		return err

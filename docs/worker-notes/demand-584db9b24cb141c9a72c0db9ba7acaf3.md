@@ -4,3 +4,4 @@ Preserve numeric operation order, error details, and fixture validation routes.
 Run focused race tests and the declared gate; leave commits to the launcher.
 Read Rust definitions: constructors do not validate; optical callers perform shared checks. CodeGraph index is empty; direct source reads required.
 Added Rust unit-test ports, normal-index fixture replay for the complex square root, and ordered validation checks. Started focused tests before implementation.
+Confirmed tests fail on missing Complex and constructors. Implemented all five files, preserving Rust signed-zero branches and explicit product rounding; 351 formatted Go lines so far.

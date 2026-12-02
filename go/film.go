@@ -43,8 +43,7 @@ func FilmTransmission[T Float](polarization Polarization, ambient T, film Layer[
 
 // FilmReflectance returns |FilmReflection|², dimensionless. Thickness and wavelength share a length unit, angle is radians, indices are dimensionless. InvalidInputError names ambient, film, substrate, wavelength, or angle; NoValueError means nonfinite output.
 func FilmReflectance[T Float](polarization Polarization, ambient T, film Layer[T], substrate Complex[T], wavelength, angle T) (T, error) {
-	r, _, e := filmAmplitudes(polarization, ambient, film, substrate, wavelength, angle)
-	return reflectedPower(r, e)
+	return reflectedPower(FilmReflection(polarization, ambient, film, substrate, wavelength, angle))
 }
 
 // FilmTransmittance returns |FilmTransmission|²*ft/f0, dimensionless, using normal energy flux. Thickness and wavelength share a length unit, angle is radians, indices are dimensionless. InvalidInputError names ambient, film, substrate, wavelength, or angle; NoValueError means no incident flux or nonfinite output.

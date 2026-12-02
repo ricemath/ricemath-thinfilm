@@ -59,12 +59,8 @@ func powerTransmittance[T Float](p Polarization, t, ni, nt Complex[T], xi T, inp
 	return 0, &NoValueError{Reason: "no energy flux in the incident medium"}
 }
 
-func checkInterface[T Float](incident, transmitted Complex[T], xi T) error {
-	return firstError(checkIndex("incident", incident), checkIndex("transmitted", transmitted), checkNonNegative("tangential_index", xi))
-}
-
 func interfaceAmplitudes[T Float](p Polarization, ni, nt Complex[T], xi T) (Complex[T], Complex[T], error) {
-	if e := checkInterface(ni, nt, xi); e != nil {
+	if e := firstError(checkIndex("incident", ni), checkIndex("transmitted", nt), checkNonNegative("tangential_index", xi)); e != nil {
 		return Complex[T]{}, Complex[T]{}, e
 	}
 	r, t := coefficients(p, ni, nt, xi)
@@ -100,8 +96,7 @@ func FresnelTransmission[T Float](polarization Polarization, incident, transmitt
 
 // InterfaceReflectance returns |r|², dimensionless, for dimensionless indices and xi. InvalidInputError names incident, transmitted, or tangential_index; NoValueError means nonfinite output.
 func InterfaceReflectance[T Float](polarization Polarization, incident, transmitted Complex[T], tangentialIndex T) (T, error) {
-	r, _, e := interfaceAmplitudes(polarization, incident, transmitted, tangentialIndex)
-	return reflectedPower(r, e)
+	return reflectedPower(FresnelReflection(polarization, incident, transmitted, tangentialIndex))
 }
 
 // InterfaceTransmittance returns |t|²*ft/fi, dimensionless, with f=Re(q) for s and Re(N*conj(q)/conj(N)) for p. Indices and xi are dimensionless. InvalidInputError names incident, transmitted, or tangential_index; NoValueError means no incident energy flux or nonfinite output.
@@ -111,7 +106,7 @@ func InterfaceTransmittance[T Float](polarization Polarization, incident, transm
 }
 
 func roughAmplitude[T Float](p Polarization, ni, nt Complex[T], xi, wavelength, roughness T, kind uint8) (Complex[T], error) {
-	if e := firstError(checkInterface(ni, nt, xi), checkPositive("wavelength", wavelength), checkNonNegative("roughness", roughness)); e != nil {
+	if e := firstError(firstError(checkIndex("incident", ni), checkIndex("transmitted", nt), checkNonNegative("tangential_index", xi)), checkPositive("wavelength", wavelength), checkNonNegative("roughness", roughness)); e != nil {
 		return Complex[T]{}, e
 	}
 	r, t := coefficients(p, ni, nt, xi)

@@ -16,10 +16,7 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath 60 digit Abeles fields, flux and local dissipated power; error rows"
-    test: tests/profile.rs
-  - route: S
-    what: "density checked against negative mpmath.diff of flux in generator"
+    what: "mpmath 60 digit Abeles fields, flux and local dissipated power; route S: negative mpmath.diff of flux; error rows"
     test: tests/profile.rs
   - route: X
     what: "numpy float64 transfer matrices"

@@ -16,8 +16,9 @@ G = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(G)
 
 
-def matrix(lib: object, pol: str, a: list, j: int, z: object, *, density: bool) -> object:
+def matrix(lib: object, pol: str, a: list, position: tuple, *, density: bool) -> object:
     """Independent tangential fields and local dissipated power."""
+    j, z = position
     eta, norm, field, xi, eps, k0, _ = G.fields(lib, pol, a, j)
     b, c = field(z)
     if density:
@@ -32,8 +33,9 @@ def matrix(lib: object, pol: str, a: list, j: int, z: object, *, density: bool) 
     return 4 * eta * (b * c.conjugate()).real / norm
 
 
-def mirror(d: type, pol: str, a: list, j: int, z: float, *, density: bool) -> tuple:
+def mirror(d: type, pol: str, a: list, position: tuple, *, density: bool) -> tuple:
     """Numpy mirror of stable amplitudes and analytic flux derivative."""
+    j, z = position
     M = G.M
     n0, layers, sub, lam, th = G.split([d(v) for v in a])
     xi = n0 * np.sin(th)
@@ -66,48 +68,56 @@ def mirror(d: type, pol: str, a: list, j: int, z: float, *, density: bool) -> tu
     return float((base + sign * cross) / incoming), float((abs(base) + abs(cross)) / incoming)
 
 
+def value_row(d: type, pol: str, a: list, position: tuple, *, density: bool) -> tuple | None:
+    """Measure one reference, its sensitivity and mirror error."""
+    j, z = position
+    am = [mp.mpf(v) for v in a]
+    info = np.finfo(d)
+    o = matrix(mp, pol, am, (j, mp.mpf(z)), density=density)
+    if density:
+        s = -mp.diff(
+            lambda t: matrix(mp, pol, am, (j, t), density=False), mp.mpf(z)
+        )
+        assert abs(o - s) < mp.mpf("1e-45") * (1 + abs(o))
+    got, terms = mirror(d, pol, a, (j, z), density=density)
+    scale = abs(o) + terms
+    for i, v in enumerate([*am, mp.mpf(z)]):
+        if not v:
+            return None
+        h = v * mp.mpf("1e-50")
+
+        def shifted(e: mp.mpf, i: int = i) -> mp.mpf:
+            args = [*am, mp.mpf(z)]
+            args[i] += e
+            return matrix(mp, pol, args[:-1], (j, args[-1]), density=density)
+
+        scale += abs(v * (shifted(h) - shifted(-h)) / (2 * h))
+    if scale < float(info.tiny) / float(info.eps) or 0 < abs(o) < float(
+        info.tiny
+    ):
+        return None
+    x = float(
+        matrix(np, pol, [np.float64(v) for v in a], (j, z), density=density)
+    )
+    if not math.isfinite(x):
+        x = None
+    error = float(abs(got - o) / (float(info.eps) * scale))
+    return density, f"{pol}.{j}", [*a, z], o, float(scale), x, error
+
+
 def write(d: type, date: str) -> None:
     """Measure condition scales and mirror errors, then write the reference rows."""
     rows = []
-    info = np.finfo(d)
     for case in G.CASES:
         a = [float(d(v)) for v in case]
         for j, (_, _, thickness) in enumerate(G.split(a)[1]):
             for fraction in [0, 1 / 3, 1 / 2, 1]:
                 z = float(d(thickness * fraction))
-                am = [mp.mpf(v) for v in a]
                 for pol in "sp":
                     for density in [False, True]:
-                        o = matrix(mp, pol, am, j, mp.mpf(z), density=density)
-                        if density:
-                            s = -mp.diff(
-                                lambda t: matrix(mp, pol, am, j, t, density=False), mp.mpf(z)
-                            )
-                            assert abs(o - s) < mp.mpf("1e-45") * (1 + abs(o))
-                        got, terms = mirror(d, pol, a, j, z, density=density)
-                        scale = abs(o) + terms
-                        for i, v in enumerate([*am, mp.mpf(z)]):
-                            if not v:
-                                continue
-                            h = v * mp.mpf("1e-50")
-
-                            def shifted(e: mp.mpf) -> mp.mpf:
-                                args = [*am, mp.mpf(z)]
-                                args[i] += e
-                                return matrix(mp, pol, args[:-1], j, args[-1], density=density)
-
-                            scale += abs(v * (shifted(h) - shifted(-h)) / (2 * h))
-                        if scale < float(info.tiny) / float(info.eps) or 0 < abs(o) < float(
-                            info.tiny
-                        ):
-                            continue
-                        x = float(
-                            matrix(np, pol, [np.float64(v) for v in a], j, z, density=density)
-                        )
-                        if not math.isfinite(x):
-                            x = None
-                        error = float(abs(got - o) / (float(info.eps) * scale))
-                        rows.append((density, f"{pol}.{j}", [*a, z], o, float(scale), x, error))
+                        row = value_row(d, pol, a, (j, z), density=density)
+                        if row is not None:
+                            rows.append(row)
     k = 16
     while k < 4 * max(r[-1] for r in rows):
         k *= 2
@@ -137,8 +147,8 @@ def write(d: type, date: str) -> None:
             f"# generator: tools/oracle/gen_profile.py v1; Python {platform.python_version()};"
             f" mpmath {mp.__version__}; numpy {np.__version__}; date {date}"
         ),
-        "# O: Abeles fields, 60 digits; S: -mpmath.diff(flux); X: numpy float64; variant polarization.layer",
-        "# |y-o| <= k eps scale; scale = |o| + terms + sum |a do/da| (depth too); k >= 4 worst error",
+        "# O: Abeles fields, 60 digits; S: -mpmath.diff(flux); X: numpy float64; pol.layer",
+        "# |y-o| <= k eps scale; scale = |o| + terms + sum |a do/da| (depth too); k >= 4 error",
         "# |y-x| <= k eps scale + |x-o|; subnormals omitted; args rounded to target type",
         "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx",
     ]

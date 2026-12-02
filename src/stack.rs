@@ -615,6 +615,9 @@ fn profile<T: Float>(
 ///     Complex::new(1.5, 0.0), 550.0, 0.0, 0, 50.0).unwrap();
 /// assert!(result.is_finite());
 /// ```
+///
+/// # See also
+/// [`stack_absorption_density`].
 pub fn stack_flux_at<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -657,6 +660,9 @@ pub fn stack_flux_at<T: Float>(
 ///     Complex::new(1.5, 0.0), 550.0, 0.0, 0, 50.0).unwrap();
 /// assert!(result.is_finite());
 /// ```
+///
+/// # See also
+/// [`stack_flux_at`].
 pub fn stack_absorption_density<T: Float>(
     polarization: Polarization,
     ambient: T,

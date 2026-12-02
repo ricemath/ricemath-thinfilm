@@ -48,6 +48,23 @@ func TestFilmExtremumWavelengthPhaseThicknessThicknessFromFringesReplay(t *testi
 	fringeReplay[float32](t)
 }
 
+func fringeCall[T Float](name, v string, a []T) (T, error) {
+	switch name {
+	case "film_extremum_wavelength":
+		return FilmExtremumWavelength(a[0], a[1], a[2], a[3], a[4])
+	case "film_thickness_from_fringes":
+		return FilmThicknessFromFringes(a[0], a[1], a[2], a[3], a[4])
+	case "film_phase_thickness":
+		z, e := FilmPhaseThickness(a[0], layer(a[1:]), a[4], a[5])
+		if v == "im" {
+			return z.Im, e
+		}
+		return z.Re, e
+	default:
+		panic("unknown fringe function: " + name)
+	}
+}
+
 func fringeReplay[T Float](t *testing.T) {
 	suffix := ".tsv"
 	if is32[T]() {
@@ -57,23 +74,7 @@ func fringeReplay[T Float](t *testing.T) {
 	reports := map[string]*replayReport{}
 	for _, row := range table.Rows {
 		name, v, a := row[0], row[1], args[T](row[2])
-		var y T
-		var e error
-		switch name {
-		case "film_extremum_wavelength":
-			y, e = FilmExtremumWavelength(a[0], a[1], a[2], a[3], a[4])
-		case "film_thickness_from_fringes":
-			y, e = FilmThicknessFromFringes(a[0], a[1], a[2], a[3], a[4])
-		case "film_phase_thickness":
-			var z Complex[T]
-			z, e = FilmPhaseThickness(a[0], layer(a[1:]), a[4], a[5])
-			y = z.Re
-			if v == "im" {
-				y = z.Im
-			}
-		default:
-			t.Fatalf("unknown fringe function %s", name)
-		}
+		y, e := fringeCall(name, v, a)
 		if reports[name] == nil {
 			reports[name] = &replayReport{}
 		}

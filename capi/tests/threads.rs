@@ -1,47 +1,30 @@
 //! Concurrent fixture replay checks that every caller owns its output and error details.
 #[cfg(test)]
 mod tests {
-    use ricemath_thinfilm::{Float, Layer};
+    use ricemath_thinfilm::Float;
     use ricemath_thinfilm_capi::{
         self as c, RmThinfilmComplex as Complex, RmThinfilmErrorDetail as Detail, RmThinfilmLayer,
     };
 
-    fn detail() -> Detail {
+    fn detail(fill: u8) -> Detail {
         Detail {
-            code: 73,
-            set: 73,
-            expected: 73,
-            found: 73,
-            index: 73,
-            expected_value: 73.0,
-            found_value: 73.0,
-            field: [73; 32],
-            reason: [73; 128],
+            code: i32::from(fill),
+            set: u32::from(fill),
+            expected: u64::from(fill),
+            found: u64::from(fill),
+            index: u64::from(fill),
+            expected_value: f64::from(fill),
+            found_value: f64::from(fill),
+            field: [core::ffi::c_char::from_ne_bytes([fill]); 32],
+            reason: [core::ffi::c_char::from_ne_bytes([fill]); 128],
         }
     }
     fn same_detail(a: &Detail, b: &Detail) -> bool {
-        (
-            a.code,
-            a.set,
-            a.expected,
-            a.found,
-            a.index,
-            a.expected_value.to_bits(),
-            a.found_value.to_bits(),
-            a.field,
-            a.reason,
-        ) == (
-            b.code,
-            b.set,
-            b.expected,
-            b.found,
-            b.index,
-            b.expected_value.to_bits(),
-            b.found_value.to_bits(),
-            b.field,
-            b.reason,
-        )
+        a == b
+            && [a.expected_value.to_bits(), a.found_value.to_bits()]
+                == [b.expected_value.to_bits(), b.found_value.to_bits()]
     }
+
     struct Row<T> {
         function: &'static str,
         variant: &'static str,
@@ -78,15 +61,15 @@ mod tests {
                 }
                 fn run(row: &Row<$t>) -> (i32, [u64; 2], Detail) {
                     let v = &row.values;
-                    let mut d = detail();
+                    let mut d = detail(73);
                     let mut output = [<$t>::from_bits($marker); 2];
                     let pol = i32::from(row.variant.starts_with('p'));
                     let code = match row.function {
                         "film_reflection" => {
-                            let film = RmThinfilmLayer::from(Layer::new(
-                                ricemath_thinfilm::Complex::new(v[1], v[2]),
-                                v[3],
-                            ));
+                            let film = RmThinfilmLayer {
+                                index: Complex { re: v[1], im: v[2] },
+                                thickness: v[3],
+                            };
                             let substrate = Complex { re: v[4], im: v[5] };
                             let mut out = Complex {
                                 re: output[0],
@@ -154,26 +137,6 @@ mod tests {
                         _ => unreachable!(),
                     };
                     let bits = output.map(|value| u64::from(value.to_bits()));
-                    if code == 0 {
-                        let mut zero = detail();
-                        zero.code = 0;
-                        zero.set = 0;
-                        zero.expected = 0;
-                        zero.found = 0;
-                        zero.index = 0;
-                        zero.expected_value = 0.0;
-                        zero.found_value = 0.0;
-                        zero.field.fill(0);
-                        zero.reason.fill(0);
-                        assert!(same_detail(&d, &zero), "{} success detail", row.function);
-                    } else {
-                        assert_eq!(
-                            bits,
-                            [u64::from($marker); 2],
-                            "{} error output",
-                            row.function
-                        );
-                    }
                     (code, bits, d)
                 }
                 #[test]
@@ -183,6 +146,20 @@ mod tests {
                     assert!(rows.iter().any(|r| r.error == "InvalidInput:ambient"));
                     let baseline: Vec<_> = rows.iter().map(run).collect();
                     for (row, result) in rows.iter().zip(&baseline) {
+                        if result.0 == 0 {
+                            assert!(
+                                same_detail(&result.2, &detail(0)),
+                                "{} success detail",
+                                row.function
+                            );
+                        } else {
+                            assert_eq!(
+                                result.1,
+                                [u64::from($marker); 2],
+                                "{} error output",
+                                row.function
+                            );
+                        }
                         assert_eq!(
                             result.0 & 255,
                             if row.error == "-" {

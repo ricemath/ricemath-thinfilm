@@ -35,8 +35,9 @@ def oracle(fn: int, *a: mp.mpf) -> list:
 def route_x(fn: int, a: list) -> list:
     """Route X: numpy matrix and rational Stokes forms in float64."""
     if fn == 0:
-        matrix = getattr(F, "_np_matrix")
-        rho = matrix("p", a)[0] / matrix("s", a)[0]
+        reflection = F.ROUTE_X["stack_reflection"]
+        rp, rs = [complex(reflection(p+"_re", a), reflection(p+"_im", a)) for p in ("p", "s")]
+        rho = rp / rs
         return [np.arctan(abs(rho)), np.angle(rho)]
     rho = np.tan(a[0])*np.exp(1j*a[1])
     if fn == 2:

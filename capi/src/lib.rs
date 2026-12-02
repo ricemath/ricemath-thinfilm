@@ -373,6 +373,100 @@ mod tests {
             assert_eq!($z.im.to_bits(), $air.im.to_bits());
         }};
     }
+    macro_rules! array_bits {
+        ($v:ident; $f:ident($($a:expr),*) => $expected:expr) => {{
+            assert_eq!(call!($f($($a),*, $v.as_mut_ptr())), 0);
+            assert_eq!($v.map(<_>::to_bits), $expected?.map(<_>::to_bits));
+        }};
+    }
+    macro_rules! remaining_precision {
+        ($test:ident, $t:ty; $film_reflection:ident, $film_transmission:ident, $film_reflectance:ident, $film_transmittance:ident, $stack_reflection:ident, $stack_transmission:ident, $stack_reflectance:ident, $stack_transmittance:ident, $stack_absorptance:ident, $internal_transmittance:ident, $cascade_reflectance:ident, $cascade_transmittance:ident, $slab_reflectance:ident, $slab_transmittance:ident, $ellipsometric_angles:ident, $pseudo_dielectric:ident, $tristimulus:ident, $chromaticity:ident, $cielab:ident, $quarter_wave_thickness:ident, $bragg_reflectance:ident, $bragg_bandwidth:ident) => {
+            mod $test {
+                use super::*;
+                use ricemath_thinfilm::{film, stack, incoherent, ellipsometry, color, quarterwave};
+                #[test]
+                fn remaining_values() -> Result<(), Error> {
+                    let substrate = RmThinfilmComplex::<$t> { re: 1.5, im: 0.0 };
+                    let film = RmThinfilmLayer { index: RmThinfilmComplex { re: 1.38, im: 0.0 }, thickness: 99.6 };
+                    let layers = [RmThinfilmLayer { index: RmThinfilmComplex { re: 2.4, im: 0.0 }, thickness: 57.3 }, film];
+                    let core_layers = layers.map(Layer::from);
+                    let slab = RmThinfilmLayer { index: substrate, thickness: 1000.0 };
+                    let absorbing = RmThinfilmLayer { index: RmThinfilmComplex { re: 1.5, im: 0.001 }, thickness: 1000.0 };
+                    let mut z = substrate;
+                    let mut v: $t = 42.0;
+                    for (code, pol) in [(0, Polarization::S), (1, Polarization::P)] {
+                        complex_bits!(z; $film_reflection(code, 1.0, &raw const film, &raw const substrate, 550.0, 0.3) => film::film_reflection(pol, 1.0, film.into(), substrate.into(), 550.0, 0.3));
+                        complex_bits!(z; $film_transmission(code, 1.0, &raw const film, &raw const substrate, 550.0, 0.3) => film::film_transmission(pol, 1.0, film.into(), substrate.into(), 550.0, 0.3));
+                        scalar_bits!(v; $film_reflectance(code, 1.0, &raw const film, &raw const substrate, 550.0, 0.3) => film::film_reflectance(pol, 1.0, film.into(), substrate.into(), 550.0, 0.3));
+                        scalar_bits!(v; $film_transmittance(code, 1.0, &raw const film, &raw const substrate, 550.0, 0.3) => film::film_transmittance(pol, 1.0, film.into(), substrate.into(), 550.0, 0.3));
+                        complex_bits!(z; $stack_reflection(code, 1.0, layers.as_ptr(), 2, &raw const substrate, 550.0, 0.3) => stack::stack_reflection(pol, 1.0, &core_layers, substrate.into(), 550.0, 0.3));
+                        complex_bits!(z; $stack_transmission(code, 1.0, layers.as_ptr(), 2, &raw const substrate, 550.0, 0.3) => stack::stack_transmission(pol, 1.0, &core_layers, substrate.into(), 550.0, 0.3));
+                        scalar_bits!(v; $stack_reflectance(code, 1.0, layers.as_ptr(), 2, &raw const substrate, 550.0, 0.3) => stack::stack_reflectance(pol, 1.0, &core_layers, substrate.into(), 550.0, 0.3));
+                        scalar_bits!(v; $stack_transmittance(code, 1.0, layers.as_ptr(), 2, &raw const substrate, 550.0, 0.3) => stack::stack_transmittance(pol, 1.0, &core_layers, substrate.into(), 550.0, 0.3));
+                        scalar_bits!(v; $stack_absorptance(code, 1.0, layers.as_ptr(), 2, &raw const substrate, 550.0, 0.3) => stack::stack_absorptance(pol, 1.0, &core_layers, substrate.into(), 550.0, 0.3));
+                        scalar_bits!(v; $slab_reflectance(code, 1.0, &raw const slab, 1.0, 550.0, 0.3) => incoherent::slab_reflectance(pol, 1.0, slab.into(), 1.0, 550.0, 0.3));
+                        scalar_bits!(v; $slab_transmittance(code, 1.0, &raw const slab, 1.0, 550.0, 0.3) => incoherent::slab_transmittance(pol, 1.0, slab.into(), 1.0, 550.0, 0.3));
+                    }
+                    scalar_bits!(v; $internal_transmittance(&raw const absorbing, 0.0, 550.0) => incoherent::internal_transmittance(absorbing.into(), 0.0, 550.0));
+                    scalar_bits!(v; $cascade_reflectance(0.04, 0.96, 0.04, 0.96, 0.04, 0.9) => incoherent::cascade_reflectance(0.04, 0.96, 0.04, 0.96, 0.04, 0.9));
+                    scalar_bits!(v; $cascade_transmittance(0.96, 0.04, 0.04, 0.96, 0.9) => incoherent::cascade_transmittance(0.96, 0.04, 0.04, 0.96, 0.9));
+                    let air = Complex::real(1.0);
+                    let rp: RmThinfilmComplex<$t> = interface::fresnel_reflection(Polarization::P, air, substrate.into(), 0.5)?.into();
+                    let rs: RmThinfilmComplex<$t> = interface::fresnel_reflection(Polarization::S, air, substrate.into(), 0.5)?.into();
+                    let mut pair: [$t; 2] = [42.0; 2];
+                    let mut triple: [$t; 3] = [42.0; 3];
+                    array_bits!(pair; $ellipsometric_angles(&raw const rp, &raw const rs) => ellipsometry::ellipsometric_angles(rp.into(), rs.into()));
+                    complex_bits!(z; $pseudo_dielectric(&raw const rp, &raw const rs, 1.0, 0.5236) => ellipsometry::pseudo_dielectric(rp.into(), rs.into(), 1.0, 0.5236));
+                    let spectrum: [$t; 5] = [1.0; 5];
+                    let weights: [$t; 5] = [0.1, 0.2, 0.3, 0.2, 0.1];
+                    array_bits!(triple; $tristimulus(spectrum.as_ptr(), weights.as_ptr(), weights.as_ptr(), weights.as_ptr(), 5) => color::tristimulus(&spectrum, &weights, &weights, &weights));
+                    let xyz: [$t; 3] = [0.3, 0.4, 0.3];
+                    let white: [$t; 3] = [0.9505, 1.0, 1.089];
+                    array_bits!(pair; $chromaticity(xyz.as_ptr()) => color::chromaticity(xyz));
+                    array_bits!(triple; $cielab(xyz.as_ptr(), white.as_ptr()) => color::cielab(xyz, white));
+                    scalar_bits!(v; $quarter_wave_thickness(1.38, 550.0, 0.0) => quarterwave::quarter_wave_thickness::<$t>(1.38, 550.0, 0.0));
+                    scalar_bits!(v; $bragg_reflectance(2.4, 1.38, 5, 1.0, 1.5) => quarterwave::bragg_reflectance::<$t>(2.4, 1.38, 5, 1.0, 1.5));
+                    scalar_bits!(v; $bragg_bandwidth(2.4, 1.38) => quarterwave::bragg_bandwidth::<$t>(2.4, 1.38));
+                    Ok(())
+                }
+                #[test]
+                fn remaining_errors() {
+                    let air = RmThinfilmComplex::<$t> { re: 1.0, im: 0.0 };
+                    let layer = RmThinfilmLayer { index: air, thickness: 0.0 };
+                    let bad = RmThinfilmLayer { thickness: -1.0, ..layer };
+                    let layers = [layer; 65];
+                    let mut v: $t = 42.0;
+                    let mut z = air;
+                    let mut d;
+                    d = dirty_detail();
+                    assert_eq!(detail_call!(d; $stack_reflectance(0, 1.0, layers.as_ptr(), 65, &raw const air, 550.0, 0.3, &raw mut v)), 1025);
+                    assert_eq!((d.code, d.set, d.expected, d.found), (1025, 3, 64, 65));
+                    text(&d.field, "layers_len"); text(&d.reason, "must be at most 64");
+                    assert_eq!(call!($stack_reflectance(0, 1.0, layers.as_ptr(), 65, &raw const air, 550.0, 0.3, &raw mut v)), 1025);
+                    failure!(d, v, z, air, $t; 771, "layers", "the pointer is null"; $stack_reflectance(0, 1.0, ptr::null(), 0, &raw const air, 550.0, 0.3, &raw mut v));
+                    failure!(d, v, z, air, $t; 769, "layers", "must be at least 0"; $stack_reflectance(0, 1.0, &raw const bad, 1, &raw const air, 550.0, 0.3, &raw mut v));
+                    failure!(d, v, z, air, $t; 1537, "angle", "must be finite and in [0, pi/2)"; $film_reflection(0, 1.0, &raw const layer, &raw const air, 550.0, 2.0, &raw mut z));
+                    failure!(d, v, z, air, $t; 257, "polarization", "the code is not 0 or 1"; $film_reflection(7, 1.0, &raw const layer, &raw const air, 550.0, 0.3, &raw mut z));
+                    failure!(d, v, z, air, $t; 771, "film", "the pointer is null"; $film_reflectance(0, 1.0, ptr::null(), &raw const air, 550.0, 0.3, &raw mut v));
+                    let samples: [$t; 3] = [0.0; 3];
+                    let mut out: [$t; 3] = [42.0; 3];
+                    for (len, weights, code, field, reason) in [(0, samples.as_ptr(), 257, "spectrum", "must not be empty"), (3, ptr::null(), 1027, "z_weights", "the pointer is null")] {
+                        assert_eq!(detail_call!(d; $tristimulus(samples.as_ptr(), samples.as_ptr(), samples.as_ptr(), weights, len, out.as_mut_ptr())), code);
+                        assert_detail(&d, code, field, reason);
+                        assert_eq!(call!($tristimulus(samples.as_ptr(), samples.as_ptr(), samples.as_ptr(), weights, len, out.as_mut_ptr())), code);
+                        assert_eq!(out.map(<$t>::to_bits), [42.0 as $t; 3].map(<$t>::to_bits));
+                    }
+                    assert_eq!(detail_call!(d; $chromaticity(samples.as_ptr(), out.as_mut_ptr())), 2);
+                    assert_detail(&d, 2, "", "X + Y + Z is 0");
+                    assert_eq!(call!($chromaticity(samples.as_ptr(), out.as_mut_ptr())), 2);
+                    assert_eq!(out.map(<$t>::to_bits), [42.0 as $t; 3].map(<$t>::to_bits));
+                    assert_eq!(call!($stack_reflectance(0, 1.0, &raw const layer, 0, &raw const air, 550.0, 0.3, &raw mut v)), 0);
+                }
+            }
+        };
+    }
+    remaining_precision!(remaining_double, f64; rm_thinfilm_film_reflection, rm_thinfilm_film_transmission, rm_thinfilm_film_reflectance, rm_thinfilm_film_transmittance, rm_thinfilm_stack_reflection, rm_thinfilm_stack_transmission, rm_thinfilm_stack_reflectance, rm_thinfilm_stack_transmittance, rm_thinfilm_stack_absorptance, rm_thinfilm_internal_transmittance, rm_thinfilm_cascade_reflectance, rm_thinfilm_cascade_transmittance, rm_thinfilm_slab_reflectance, rm_thinfilm_slab_transmittance, rm_thinfilm_ellipsometric_angles, rm_thinfilm_pseudo_dielectric, rm_thinfilm_tristimulus, rm_thinfilm_chromaticity, rm_thinfilm_cielab, rm_thinfilm_quarter_wave_thickness, rm_thinfilm_bragg_reflectance, rm_thinfilm_bragg_bandwidth);
+    remaining_precision!(remaining_single, f32; rm_thinfilm_film_reflection_f32, rm_thinfilm_film_transmission_f32, rm_thinfilm_film_reflectance_f32, rm_thinfilm_film_transmittance_f32, rm_thinfilm_stack_reflection_f32, rm_thinfilm_stack_transmission_f32, rm_thinfilm_stack_reflectance_f32, rm_thinfilm_stack_transmittance_f32, rm_thinfilm_stack_absorptance_f32, rm_thinfilm_internal_transmittance_f32, rm_thinfilm_cascade_reflectance_f32, rm_thinfilm_cascade_transmittance_f32, rm_thinfilm_slab_reflectance_f32, rm_thinfilm_slab_transmittance_f32, rm_thinfilm_ellipsometric_angles_f32, rm_thinfilm_pseudo_dielectric_f32, rm_thinfilm_tristimulus_f32, rm_thinfilm_chromaticity_f32, rm_thinfilm_cielab_f32, rm_thinfilm_quarter_wave_thickness_f32, rm_thinfilm_bragg_reflectance_f32, rm_thinfilm_bragg_bandwidth_f32);
     macro_rules! precision {
         ($test:ident $t:ty; $normal:ident, $reflection:ident, $transmission:ident,
          $reflectance:ident, $transmittance:ident, $brewster:ident, $critical:ident, $refraction:ident) => {

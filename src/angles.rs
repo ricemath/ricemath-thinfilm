@@ -150,3 +150,127 @@ pub fn refraction_angle<T: Float>(incident: T, transmitted: T, angle: T) -> Resu
     }
     value(s.atan2(((T::ONE - s) * (T::ONE + s)).sqrt()))
 }
+
+/// Total-internal-reflection Fresnel phase shifts `[s, p]`, in radians.
+///
+/// The phases use the argument of `interface::fresnel_reflection` with the crate's p convention
+/// (`r_p = -r_s` at normal incidence). Indices are finite and positive; angle is radians in
+/// `[0, pi/2)`. The transmitted index must be less than the incident index and angle must exceed
+/// the critical angle.
+///
+/// # Usage
+///
+/// Use when calculating Fresnel rhomb retardance or the phase of total reflection.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for invalid indices or angle, and `NoValue` if total internal
+/// reflection does not occur or a result is nonfinite.
+///
+/// # See also
+///
+/// [`tir_phase_difference`] returns p minus s; [`penetration_depth`] returns evanescent depth.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_thinfilm::angles::tir_phase_shifts;
+/// let [s, p] = tir_phase_shifts(1.5_f64, 1.0, 1.0).unwrap();
+/// assert!(s < 0.0 && p < 0.0);
+/// ```
+pub fn tir_phase_shifts<T: Float>(incident: T, transmitted: T, angle: T) -> Result<[T; 2], Error> {
+    check_positive("incident", incident)?;
+    check_positive("transmitted", transmitted)?;
+    check_angle(angle)?;
+    if transmitted >= incident {
+        return Err(no_value("no total internal reflection"));
+    }
+    let n = transmitted / incident;
+    let sin = angle.sin();
+    let cos = angle.cos();
+    let w2 = sin * sin - n * n;
+    if w2 <= T::ZERO {
+        return Err(no_value("angle is not beyond the critical angle"));
+    }
+    let w = w2.sqrt();
+    let s = -(w.atan2(cos) * T::TWO);
+    let p = -(w.atan2(n * n * cos) * T::TWO);
+    value(s)?;
+    value(p)?;
+    Ok([s, p])
+}
+
+/// Total-internal-reflection p-minus-s phase difference, in radians.
+///
+/// See [`tir_phase_shifts`] for phase convention and input domain.
+///
+/// # Usage
+///
+/// Use for retardance between p and s reflected fields.
+///
+/// # Errors
+///
+/// Returns the errors of [`tir_phase_shifts`].
+///
+/// # See also
+///
+/// [`tir_phase_shifts`] returns both phases.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_thinfilm::angles::tir_phase_difference;
+/// let d = tir_phase_difference(1.5_f64, 1.0, 1.0).unwrap();
+/// assert!(d.is_finite());
+/// ```
+pub fn tir_phase_difference<T: Float>(incident: T, transmitted: T, angle: T) -> Result<T, Error> {
+    let [s, p] = tir_phase_shifts(incident, transmitted, angle)?;
+    value(p - s)
+}
+
+/// Field 1/e penetration depth of the evanescent transmitted wave.
+///
+/// Indices are dimensionless, angle is radians, and wavelength and result use the same length
+/// unit. Requires total internal reflection and positive finite wavelength.
+///
+/// # Usage
+///
+/// Use to estimate decay distance of the evanescent electric field.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for invalid inputs and `NoValue` when total internal reflection does
+/// not occur or result is nonfinite.
+///
+/// # See also
+///
+/// [`tir_phase_shifts`] gives phase of reflected fields.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_thinfilm::angles::penetration_depth;
+/// let d = penetration_depth(1.5_f64, 1.0, 1.0, 550.0).unwrap();
+/// assert!(d > 0.0);
+/// ```
+pub fn penetration_depth<T: Float>(
+    incident: T,
+    transmitted: T,
+    angle: T,
+    wavelength: T,
+) -> Result<T, Error> {
+    check_positive("incident", incident)?;
+    check_positive("transmitted", transmitted)?;
+    check_angle(angle)?;
+    check_positive("wavelength", wavelength)?;
+    if transmitted >= incident {
+        return Err(no_value("no total internal reflection"));
+    }
+    let s = angle.sin();
+    let gap = s * s - (transmitted / incident) * (transmitted / incident);
+    if gap <= T::ZERO {
+        return Err(no_value("angle is not beyond the critical angle"));
+    }
+    let denominator = T::TWO * T::PI * incident * gap.sqrt();
+    value(wavelength / denominator)
+}

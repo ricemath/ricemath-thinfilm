@@ -360,8 +360,7 @@ fn rough_amplitude<T: Float>(
 
 /// Rough-interface amplitude: `r exp(-2 k1 k2 sigma^2)`.
 /// # Usage
-/// Indices and tangential index are dimensionless; wavelength and roughness share
-/// one length unit. `kj = 2 pi qj / wavelength` uses forward-wave normal indices.
+/// Dimensionless indices and xi; wavelength and roughness share units; `kj = 2 pi qj / wavelength`.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid indices, xi < 0, wavelength <= 0, sigma < 0
 /// or nonfinite inputs (argument order); [`Error::NoValue`] for nonfinite results.
@@ -386,8 +385,7 @@ pub fn rough_reflection<T: Float>(
 
 /// Rough-interface amplitude: `r exp(-2 k1^2 sigma^2)`.
 /// # Usage
-/// Indices and tangential index are dimensionless; wavelength and roughness share
-/// one length unit. `kj = 2 pi qj / wavelength` uses forward-wave normal indices.
+/// Dimensionless indices and xi; wavelength and roughness share units; `kj = 2 pi qj / wavelength`.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid indices, xi < 0, wavelength <= 0, sigma < 0
 /// or nonfinite inputs (argument order); [`Error::NoValue`] for nonfinite results.
@@ -412,8 +410,7 @@ pub fn debye_waller_reflection<T: Float>(
 
 /// Rough-interface amplitude: `t exp((k1-k2)^2 sigma^2 / 2)`.
 /// # Usage
-/// Indices and tangential index are dimensionless; wavelength and roughness share
-/// one length unit. `kj = 2 pi qj / wavelength` uses forward-wave normal indices.
+/// Dimensionless indices and xi; wavelength and roughness share units; `kj = 2 pi qj / wavelength`.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid indices, xi < 0, wavelength <= 0, sigma < 0
 /// or nonfinite inputs (argument order); [`Error::NoValue`] for nonfinite results.
@@ -438,8 +435,7 @@ pub fn rough_transmission<T: Float>(
 
 /// Rough-interface power: `|rough_reflection|^2`.
 /// # Usage
-/// Indices and tangential index are dimensionless; wavelength and roughness share
-/// one length unit. `kj = 2 pi qj / wavelength` uses forward-wave normal indices.
+/// Dimensionless indices and xi; wavelength and roughness share units; `kj = 2 pi qj / wavelength`.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid indices, xi < 0, wavelength <= 0, sigma < 0
 /// or nonfinite inputs (argument order); [`Error::NoValue`] for nonfinite results.

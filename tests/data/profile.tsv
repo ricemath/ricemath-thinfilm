@@ -1,7 +1,7 @@
 # generator: tools/oracle/gen_profile.py v1; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
-# O: Abeles fields, 60 digits; S: -mpmath.diff(flux); X: numpy float64 matrices; variant polarization.layer
-# |y-o| <= k eps scale; scale = |o| + mirror terms + sum |a do/da| including depth; k >= 4 largest mirror error
-# |y-x| <= k eps scale + |x-o|; subnormal outputs omitted; arguments rounded to target type
+# O: Abeles fields, 60 digits; S: -mpmath.diff(flux); X: numpy float64; pol.layer
+# |y-o| <= k eps scale; scale = |o| + terms + sum |a do/da| (depth too); k >= 4 error
+# |y-x| <= k eps scale + |x-o|; subnormals omitted; args rounded to target type
 function	variant	args	error	o	o_dec	scale	k	x
 stack_flux_at	s.0	1.0;2.4;0.0;57.3;1.38;0.0;99.6;1.5;0.0;550.0;0.0;0.0	-	0.5919543003215005	0.591954300321500567924366310842	3.4527249615982645	16	0.5919543003215006
 stack_flux_at	p.0	1.0;2.4;0.0;57.3;1.38;0.0;99.6;1.5;0.0;550.0;0.0;0.0	-	0.5919543003215005	0.591954300321500567924366310842	3.4527249615982645	16	0.5919543003215006

@@ -1,5 +1,4 @@
 """Generate depth profiles: Abeles fields (O), differentiated flux (S), numpy matrices (X)."""
-
 import argparse
 import importlib.util
 import math
@@ -14,8 +13,6 @@ SPEC = importlib.util.spec_from_file_location(
 )
 G = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(G)
-
-
 def matrix(lib: object, pol: str, a: list, position: tuple, *, density: bool) -> object:
     """Independent tangential fields and local dissipated power."""
     j, z = position
@@ -25,8 +22,6 @@ def matrix(lib: object, pol: str, a: list, position: tuple, *, density: bool) ->
         electric = abs(b)**2 + (0 if pol == "s" else abs(xi*c/eps)**2)
         return 4 * eta * k0 * eps.imag * electric / norm
     return 4 * eta * (b * c.conjugate()).real / norm
-
-
 def mirror(d: type, pol: str, a: list, position: tuple, *, density: bool) -> tuple:
     """Numpy mirror of stable amplitudes and analytic flux derivative."""
     j, z = position
@@ -60,8 +55,6 @@ def mirror(d: type, pol: str, a: list, position: tuple, *, density: bool) -> tup
         base = w.re * (f.norm_sqr() - b.norm_sqr())
         cross = d(2) * w.im * (b * f.conj()).im
     return float((base + sign * cross) / incoming), float((abs(base) + abs(cross)) / incoming)
-
-
 def value_row(d: type, pol: str, a: list, position: tuple, *, density: bool) -> tuple | None:
     """Measure one reference, its sensitivity and mirror error."""
     j, z = position
@@ -77,12 +70,10 @@ def value_row(d: type, pol: str, a: list, position: tuple, *, density: bool) -> 
         if not v:
             continue
         h = v * mp.mpf("1e-50")
-
         def shifted(e: mp.mpf, i: int = i) -> mp.mpf:
             args = [*am, mp.mpf(z)]
             args[i] += e
             return matrix(mp, pol, args[:-1], (j, args[-1]), density=density)
-
         scale += abs(v * (shifted(h) - shifted(-h)) / (2 * h))
     if scale < float(info.tiny) / float(info.eps) or 0 < abs(o) < float(info.tiny):
         return None
@@ -91,8 +82,6 @@ def value_row(d: type, pol: str, a: list, position: tuple, *, density: bool) -> 
         x = None
     error = float(abs(got - o) / (float(info.eps) * scale))
     return density, f"{pol}.{j}", [*a, z], o, float(scale), x, error
-
-
 def write(d: type, date: str) -> None:
     """Measure condition scales and mirror errors, then write the reference rows."""
     rows = []
@@ -136,8 +125,6 @@ def write(d: type, date: str) -> None:
         + "\n"
     )
     print(path.name, len(rows), "values; k", k)
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)

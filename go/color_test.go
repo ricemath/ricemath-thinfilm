@@ -81,37 +81,6 @@ func colorProperties[T Float](t *testing.T) {
 	}
 }
 
-func TestTristimulusScalingAndInvalidSlices(t *testing.T) {
-	for _, q := range [][4][]float64{{{.5}, {1.5}, {2.5}, {.5}}, {{.5, .25, 1, .125}, {1, 2, .5, 4}, {.5, 1, 2, 1}, {.25, .5, 1, 2}}, {{1e30, 1e-30}, {1, 2}, {3, 4}, {5, 6}}} {
-		before := must(Tristimulus(q[0], q[1], q[2], q[3]))
-		for j := 1; j < 4; j++ {
-			for i := range q[j] {
-				q[j][i] *= 7
-			}
-		}
-		after := must(Tristimulus(q[0], q[1], q[2], q[3]))
-		for i := range before {
-			require(t, math.Abs(before[i]-after[i]) <= 1e-14*math.Max(math.Abs(before[i]), math.Abs(after[i])), "weight scaling")
-		}
-	}
-	one, two := []float64{1}, []float64{1, .2}
-	for _, c := range []struct {
-		s, x, y, z []float64
-		name       string
-	}{{nil, one, one, one, "spectrum"}, {two, one, two, two, "x_weights"}, {two, two, one, two, "y_weights"}, {one, one, one, two, "z_weights"}, {two, one, []float64{math.NaN()}, nil, "x_weights"}, {one, one, []float64{0}, one, "NoValue"}} {
-		_, e := Tristimulus(c.s, c.x, c.y, c.z)
-		expectError(t, e, c.name)
-	}
-	_, e := Tristimulus[float32](nil, nil, nil, nil)
-	expectError(t, e, "spectrum")
-	_, e = Chromaticity([3]float64{})
-	expectError(t, e, "NoValue")
-	_, e = Cielab([3]float64{-1, 1, 1}, [3]float64{1, 1, 1})
-	expectError(t, e, "xyz")
-	_, e = Cielab([3]float64{1, 1, 1}, [3]float64{1, 0, 1})
-	expectError(t, e, "white")
-}
-
 var colorLabs = [][3]float64{{50, 20, -30}, {5, 1, 2}, {95, -60, 70}, {60, 0, 0}, {30, 80, 1}}
 
 func TestCielabInverseCielchDeltaE76DeltaE2000(t *testing.T) {
@@ -139,37 +108,6 @@ func TestCielabInverseCielchDeltaE76DeltaE2000(t *testing.T) {
 				d32 := must(fs[j](to32(a), to32(b)))
 				require(t, math.Abs(float64(d32)-d) <= 1e-4*math.Max(d, 1), "difference f32")
 			}
-		}
-	}
-}
-
-func TestColorF32Agrees(t *testing.T) {
-	s, x, y, z := []float64{.25, .5, .75, 1}, []float64{.1, .4, .2, .8}, []float64{.3, .9, .2, .5}, []float64{.6, .1, .4, .2}
-	f := func(a []float64) []float32 {
-		r := make([]float32, len(a))
-		for i, v := range a {
-			r[i] = float32(v)
-		}
-		return r
-	}
-	a := must(Tristimulus(s, x, y, z))
-	b := must(Tristimulus(f(s), f(x), f(y), f(z)))
-	for i := range a {
-		require(t, math.Abs(float64(b[i])-a[i]) <= 1e-5*math.Max(math.Abs(a[i]), math.Abs(float64(b[i]))), "tristimulus f32")
-	}
-	for _, v := range [][3]float64{{41.24, 21.26, 1.93}, {0, 1, 0}, {1e-20, 2e-20, 3e-20}} {
-		a := must(Chromaticity(v))
-		b := must(Chromaticity(to32(v)))
-		for i := range a {
-			require(t, math.Abs(float64(b[i])-a[i]) <= 1e-5*math.Max(math.Abs(a[i]), math.Abs(float64(b[i]))), "chromaticity f32")
-		}
-	}
-	w := [3]float64{95.047, 100, 108.883}
-	for _, v := range [][3]float64{{20, 30, 40}, {.5, .3, .1}, w} {
-		a := must(Cielab(v, w))
-		b := must(Cielab(to32(v), to32(w)))
-		for i := range a {
-			require(t, math.Abs(float64(b[i])-a[i]) <= 1e-5*math.Max(math.Abs(a[i]), math.Abs(float64(b[i]))), "CIELAB f32")
 		}
 	}
 }

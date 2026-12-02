@@ -30,13 +30,17 @@ func args[T Float](s string) []T {
 	if s == "-" {
 		return nil
 	}
-	p := strings.Split(s, ";")
-	a := make([]T, len(p))
-	for i, v := range p {
-		a[i] = T(num(v))
+	values, e := fixture.Floats(s, ";")
+	if e != nil {
+		panic(e)
+	}
+	a := make([]T, len(values))
+	for i, v := range values {
+		a[i] = T(v)
 	}
 	return a
 }
+
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 func pol(v string) Polarization {

@@ -10,3 +10,4 @@ All five examples and both document tests pass under the race detector; the deli
 The gate passed Rust, no_std, C and Go format/build checks, then staticcheck could not write its default cache. Rerunning the unchanged gate with XDG_CACHE_HOME and the lint cache under /tmp.
 With writable caches, all lint checks and the complete Go race suite passed. Cross builds are the last gate step; reviewing the README diff against its starting revision.
 Reviewed the README diff: exactly the required paragraph. Source and fixture files were not edited by this task; waiting for the remaining cross-compilation checks.
+Complete: tools/gate.sh exited 0 with final line GATE GREEN using writable temporary caches. All five examples, both document tests, output-mutation detection, lint, race tests and all five cross builds passed; 198 Go lines added. No commit or push was run; the launcher owns snapshots.

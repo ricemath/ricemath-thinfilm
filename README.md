@@ -133,6 +133,12 @@ Route P checks properties such as lossless R + T = 1, stack reductions and colou
 Bounds are abs(y - oracle) <= k * eps * scale, with eps = 2^-52 (f64) or 2^-23 (f32) and the sensitivity scale in [PLAN.md, C8](PLAN.md); complex/array components are checked separately.
 The table shows rounded fixture measurements, not a bound for every input; no speed measurement is claimed.
 
+## C library
+
+The C library `capi/` gives every function to C in f64 and f32 with the bits of the Rust result,
+also without `std` for microcontrollers. It uses `unsafe` only at the C boundary; the Rust crate
+has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The specifications record these optics citations with `read: none` and `locator: missing`:

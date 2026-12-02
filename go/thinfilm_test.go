@@ -116,6 +116,9 @@ func TestFixtureNumbers(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestFixtureLists(t *testing.T) {
 	values, err := fixture.Floats("1;2", ";")
 	if err != nil || !reflect.DeepEqual(values, []float64{1, 2}) {
 		t.Fatal("list parsing")

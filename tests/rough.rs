@@ -40,11 +40,7 @@ fn replay<T: Float>(data: &str) {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 9);
         let a: Vec<_> = numbers(c[2]).into_iter().map(T::from_f64).collect();
-        let p = if c[1] == "s" {
-            Polarization::S
-        } else {
-            Polarization::P
-        };
+        let p = [Polarization::S, Polarization::P][usize::from(c[1] == "p")];
         let got = call(c[0], p, &a);
         if let Some(want) = c[3].strip_prefix("InvalidInput:") {
             assert!(
@@ -82,12 +78,9 @@ fn replay<T: Float>(data: &str) {
             bounded(x, o, 1e-6 * scale.max(1.0), line);
             bounded(part, x, bound + (x - o).abs(), line);
         }
-        let index = match c[0] {
-            "rough_reflection" => 0,
-            "debye_waller_reflection" => 1,
-            "rough_transmission" => 2,
-            _ => 3,
-        };
+        let index = usize::from(c[0] == "debye_waller_reflection")
+            + 2 * usize::from(c[0] == "rough_transmission")
+            + 3 * usize::from(c[0] == "rough_interface_reflectance");
         counts[index] += 1;
     }
     assert!(counts.into_iter().all(|n| n >= 30));

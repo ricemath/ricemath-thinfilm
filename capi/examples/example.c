@@ -3,7 +3,8 @@
 #include <stdio.h>
 
 int main(void) {
-    const rm_thinfilm_complex air = {1.0, 0.0}, glass = {1.5, 0.0};
+    const rm_thinfilm_complex air = {1.0, 0.0};
+    const rm_thinfilm_complex glass = {1.5, 0.0};
     const rm_thinfilm_layer film = {{1.38, 0.0}, 99.6};
     const rm_thinfilm_layer layers[2] = {{{2.4, 0.0}, 57.3}, {{1.38, 0.0}, 99.6}};
     const rm_thinfilm_complex_f32 glass32 = {1.5f, 0.0f};

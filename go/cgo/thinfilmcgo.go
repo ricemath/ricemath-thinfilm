@@ -345,14 +345,14 @@ func QuarterWaveThicknessF32(index float32, wavelength float32, tangentialIndex 
 }
 
 // BraggReflectance calls the Rust bragg_reflectance function through the C library.
-func BraggReflectance(high float64, low float64, pairs thinfilm.Polarization, ambient float64, substrate float64) (float64, error) {
+func BraggReflectance(high float64, low float64, pairs uint32, ambient float64, substrate float64) (float64, error) {
 	return invoke("high,low,pairs,ambient,substrate", func(out *float64, detail *C.rm_thinfilm_error_detail) C.int32_t {
 		return C.rm_thinfilm_bragg_reflectance(C.double(high), C.double(low), C.uint32_t(pairs), C.double(ambient), C.double(substrate), boundaryPointer[C.double](out), detail)
 	})
 }
 
 // BraggReflectanceF32 calls the Rust bragg_reflectance function through the C library.
-func BraggReflectanceF32(high float32, low float32, pairs thinfilm.Polarization, ambient float32, substrate float32) (float32, error) {
+func BraggReflectanceF32(high float32, low float32, pairs uint32, ambient float32, substrate float32) (float32, error) {
 	return invoke("high,low,pairs,ambient,substrate", func(out *float32, detail *C.rm_thinfilm_error_detail) C.int32_t {
 		return C.rm_thinfilm_bragg_reflectance_f32(C.float(high), C.float(low), C.uint32_t(pairs), C.float(ambient), C.float(substrate), boundaryPointer[C.float](out), detail)
 	})

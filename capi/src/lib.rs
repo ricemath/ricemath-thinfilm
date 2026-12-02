@@ -15,9 +15,9 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
 
 /// Success.
 pub const RM_THINFILM_OK: i32 = 0;
-/// Core Error::InvalidInput.
+/// Core `Error::InvalidInput`.
 pub const RM_THINFILM_INVALID_INPUT: i32 = 1;
-/// Core Error::NoValue.
+/// Core `Error::NoValue`.
 pub const RM_THINFILM_NO_VALUE: i32 = 2;
 /// A required pointer is null.
 pub const RM_THINFILM_NULL_POINTER: i32 = 3;
@@ -202,12 +202,15 @@ pub extern "C" fn rm_thinfilm_error_kind_name(code: i32) -> *const c_char {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_thinfilm_version() -> *const c_char {
     static VERSION: [u8; ricemath_thinfilm::VERSION.len() + 1] = const {
-        let source = ricemath_thinfilm::VERSION.as_bytes();
+        let mut source = ricemath_thinfilm::VERSION.as_bytes();
         let mut bytes = [0; ricemath_thinfilm::VERSION.len() + 1];
-        let mut i = 0;
-        while i < source.len() {
-            bytes[i] = source[i];
-            i += 1;
+        let mut remaining: &mut [u8] = &mut bytes;
+        while let (Some((src, rest)), Some((dst, tail))) =
+            (source.split_first(), remaining.split_first_mut())
+        {
+            *dst = *src;
+            source = rest;
+            remaining = tail;
         }
         bytes
     };
@@ -245,129 +248,120 @@ mod tests {
                     }};
                 }
     macro_rules! precision {
-        ($test:ident, $t:ty, $normal:ident, $reflection:ident, $transmission:ident,
+        ($test:ident $t:ty; $normal:ident, $reflection:ident, $transmission:ident,
          $reflectance:ident, $transmittance:ident, $brewster:ident, $critical:ident, $refraction:ident) => {
-            #[test]
-            fn $test() -> Result<(), Error> {
-                let air: RmThinfilmComplex<$t> = RmThinfilmComplex { re: 1.0, im: 0.0 };
-                let glass: RmThinfilmComplex<$t> = RmThinfilmComplex { re: 1.5, im: 0.0 };
-                let absorbing: RmThinfilmComplex<$t> = RmThinfilmComplex { re: 1.5, im: 0.01 };
-                let mut z = air;
-                let marker: $t = 42.0;
-                let mut v = marker;
-                complex_bits!(
-                    z,
-                    $normal(&raw const absorbing, 0.5),
-                    interface::normal_index(absorbing.into(), 0.5)
-                );
-                for (code, pol) in [(0, Polarization::S), (1, Polarization::P)] {
-                    for xi in [0.0, 0.5] {
-                        complex_bits!(
-                            z,
-                            $reflection(code, &raw const air, &raw const glass, xi),
-                            interface::fresnel_reflection(pol, air.into(), glass.into(), xi)
-                        );
-                        complex_bits!(
-                            z,
-                            $transmission(code, &raw const air, &raw const glass, xi),
-                            interface::fresnel_transmission(pol, air.into(), glass.into(), xi)
-                        );
-                        scalar_bits!(
-                            v,
-                            $reflectance(code, &raw const air, &raw const glass, xi),
-                            interface::interface_reflectance(pol, air.into(), glass.into(), xi)
-                        );
-                        scalar_bits!(
-                            v,
-                            $transmittance(code, &raw const air, &raw const glass, xi),
-                            interface::interface_transmittance(pol, air.into(), glass.into(), xi)
-                        );
-                    }
-                }
-                scalar_bits!(
-                    v,
-                    $brewster(1.0, 1.5),
-                    angles::brewster_angle::<$t>(1.0, 1.5)
-                );
-                scalar_bits!(
-                    v,
-                    $critical(1.5, 1.0),
-                    angles::critical_angle::<$t>(1.5, 1.0)
-                );
-                scalar_bits!(
-                    v,
-                    $refraction(1.0, 1.5, 0.5),
-                    angles::refraction_angle::<$t>(1.0, 1.5, 0.5)
-                );
-                assert_eq!(
-                    call!($reflection(
-                        0,
-                        &raw const air,
-                        &raw const glass,
-                        0.0,
-                        &raw mut z
-                    )),
-                    0
-                );
-                let s = z;
-                assert_eq!(
-                    call!($reflection(
-                        1,
-                        &raw const air,
-                        &raw const glass,
-                        0.0,
-                        &raw mut z
-                    )),
-                    0
-                );
-                assert_eq!(z.re.to_bits(), (-s.re).to_bits());
-                assert_eq!(z.im.to_bits() << 1, s.im.to_bits() << 1);
-                v = 42.0;
-                assert_eq!(call!($critical(1.0, 1.5, &raw mut v)), 2);
-                assert_eq!(v.to_bits(), marker.to_bits());
-                let bad: RmThinfilmComplex<$t> = RmThinfilmComplex { re: 0.0, im: 0.0 };
-                z = glass;
-                for (pol, ni, xi, status) in [
-                    (0, &raw const bad, 0.0, 513),
-                    (0, &raw const air, -1.0, 1025),
-                    (2, &raw const air, 0.0, 257),
-                    (0, ptr::null(), 0.0, 515),
-                ] {
-                    assert_eq!(
-                        call!($reflection(pol, ni, &raw const glass, xi, &raw mut z)),
-                        status
+            mod $test {
+                use super::*;
+                #[test]
+                fn values() -> Result<(), Error> {
+                    let air: RmThinfilmComplex<$t> = RmThinfilmComplex { re: 1.0, im: 0.0 };
+                    let glass: RmThinfilmComplex<$t> = RmThinfilmComplex { re: 1.5, im: 0.0 };
+                    let absorbing: RmThinfilmComplex<$t> = RmThinfilmComplex { re: 1.5, im: 0.01 };
+                    let a = &raw const air;
+                    let b = &raw const glass;
+                    let mut z = air;
+                    let marker: $t = 42.0;
+                    let mut v = marker;
+                    complex_bits!(
+                        z,
+                        $normal(&raw const absorbing, 0.5),
+                        interface::normal_index(absorbing.into(), 0.5)
                     );
-                    assert_eq!(z.re.to_bits(), glass.re.to_bits());
-                    assert_eq!(z.im.to_bits(), glass.im.to_bits());
+                    for (code, pol) in [(0, Polarization::S), (1, Polarization::P)] {
+                        for xi in [0.0, 0.5] {
+                            complex_bits!(
+                                z,
+                                $reflection(code, a, b, xi),
+                                interface::fresnel_reflection(pol, air.into(), glass.into(), xi)
+                            );
+                            complex_bits!(
+                                z,
+                                $transmission(code, a, b, xi),
+                                interface::fresnel_transmission(pol, air.into(), glass.into(), xi)
+                            );
+                            scalar_bits!(
+                                v,
+                                $reflectance(code, a, b, xi),
+                                interface::interface_reflectance(pol, air.into(), glass.into(), xi)
+                            );
+                            scalar_bits!(
+                                v,
+                                $transmittance(code, a, b, xi),
+                                interface::interface_transmittance(
+                                    pol,
+                                    air.into(),
+                                    glass.into(),
+                                    xi
+                                )
+                            );
+                        }
+                    }
+                    scalar_bits!(
+                        v,
+                        $brewster(1.0, 1.5),
+                        angles::brewster_angle::<$t>(1.0, 1.5)
+                    );
+                    scalar_bits!(
+                        v,
+                        $critical(1.5, 1.0),
+                        angles::critical_angle::<$t>(1.5, 1.0)
+                    );
+                    scalar_bits!(
+                        v,
+                        $refraction(1.0, 1.5, 0.5),
+                        angles::refraction_angle::<$t>(1.0, 1.5, 0.5)
+                    );
+                    assert_eq!(call!($reflection(0, a, b, 0.0, &raw mut z)), 0);
+                    let s = z;
+                    assert_eq!(call!($reflection(1, a, b, 0.0, &raw mut z)), 0);
+                    assert_eq!(z.re.to_bits(), (-s.re).to_bits());
+                    assert_eq!(z.im.to_bits() << 1, s.im.to_bits() << 1);
+                    Ok(())
                 }
-                assert_eq!(call!($refraction(1.0, 1.5, 2.0, &raw mut v)), 769);
-                assert_eq!(v.to_bits(), marker.to_bits());
-                assert_eq!(call!($brewster(1.0, 1.5, ptr::null_mut())), 771);
-                assert_eq!(
-                    call!($reflection(
-                        2,
-                        &raw const air,
-                        ptr::null(),
-                        0.0,
-                        ptr::null_mut()
-                    )),
-                    771
-                );
-                let layer = RmThinfilmLayer {
-                    index: absorbing,
-                    thickness: 3.0,
-                };
-                let roundtrip: RmThinfilmLayer<$t> = Layer::from(layer).into();
-                assert_eq!(roundtrip.index.re.to_bits(), layer.index.re.to_bits());
-                assert_eq!(roundtrip.index.im.to_bits(), layer.index.im.to_bits());
-                assert_eq!(roundtrip.thickness.to_bits(), layer.thickness.to_bits());
-                Ok(())
+                #[test]
+                fn errors() {
+                    let air: RmThinfilmComplex<$t> = RmThinfilmComplex { re: 1.0, im: 0.0 };
+                    let glass: RmThinfilmComplex<$t> = RmThinfilmComplex { re: 1.5, im: 0.0 };
+                    let absorbing: RmThinfilmComplex<$t> = RmThinfilmComplex { re: 1.5, im: 0.01 };
+                    let marker: $t = 42.0;
+                    let mut v = marker;
+                    let a = &raw const air;
+                    let b = &raw const glass;
+                    let mut z;
+                    assert_eq!(call!($critical(1.0, 1.5, &raw mut v)), 2);
+                    assert_eq!(v.to_bits(), marker.to_bits());
+                    let bad: RmThinfilmComplex<$t> = RmThinfilmComplex { re: 0.0, im: 0.0 };
+                    z = glass;
+                    for (pol, ni, xi, status) in [
+                        (0, &raw const bad, 0.0, 513),
+                        (0, a, -1.0, 1025),
+                        (2, a, 0.0, 257),
+                        (0, ptr::null(), 0.0, 515),
+                    ] {
+                        assert_eq!(call!($reflection(pol, ni, b, xi, &raw mut z)), status);
+                        assert_eq!(z.re.to_bits(), glass.re.to_bits());
+                        assert_eq!(z.im.to_bits(), glass.im.to_bits());
+                    }
+                    assert_eq!(call!($refraction(1.0, 1.5, 2.0, &raw mut v)), 769);
+                    assert_eq!(v.to_bits(), marker.to_bits());
+                    assert_eq!(call!($brewster(1.0, 1.5, ptr::null_mut())), 771);
+                    assert_eq!(
+                        call!($reflection(2, a, ptr::null(), 0.0, ptr::null_mut())),
+                        771
+                    );
+                    let layer = RmThinfilmLayer {
+                        index: absorbing,
+                        thickness: 3.0,
+                    };
+                    let roundtrip: RmThinfilmLayer<$t> = Layer::from(layer).into();
+                    assert_eq!(roundtrip.index.re.to_bits(), layer.index.re.to_bits());
+                    assert_eq!(roundtrip.index.im.to_bits(), layer.index.im.to_bits());
+                    assert_eq!(roundtrip.thickness.to_bits(), layer.thickness.to_bits());
+                }
             }
         };
     }
-    precision!(
-        double,
-        f64,
+    precision!(double f64;
         rm_thinfilm_normal_index,
         rm_thinfilm_fresnel_reflection,
         rm_thinfilm_fresnel_transmission,
@@ -377,9 +371,7 @@ mod tests {
         rm_thinfilm_critical_angle,
         rm_thinfilm_refraction_angle
     );
-    precision!(
-        single,
-        f32,
+    precision!(single f32;
         rm_thinfilm_normal_index_f32,
         rm_thinfilm_fresnel_reflection_f32,
         rm_thinfilm_fresnel_transmission_f32,
@@ -416,43 +408,21 @@ mod tests {
         ] {
             assert_eq!(rm_thinfilm_error_kind(code), code & 255);
             // SAFETY: the function returns a static nul-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_thinfilm_error_kind_name(code)) },
-                name
-            );
+            let actual = unsafe { CStr::from_ptr(rm_thinfilm_error_kind_name(code)) };
+            assert_eq!(actual, name);
         }
         // SAFETY: the function returns a static nul-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_thinfilm_version()) }.to_bytes(),
-            ricemath_thinfilm::VERSION.as_bytes()
-        );
-        assert_eq!(
-            (
-                size_of::<RmThinfilmComplex<f64>>(),
-                offset_of!(RmThinfilmComplex<f64>, im)
-            ),
-            (16, 8)
-        );
-        assert_eq!(
-            (
-                size_of::<RmThinfilmComplex<f32>>(),
-                offset_of!(RmThinfilmComplex<f32>, im)
-            ),
-            (8, 4)
-        );
-        assert_eq!(
-            (
-                size_of::<RmThinfilmLayer<f64>>(),
-                offset_of!(RmThinfilmLayer<f64>, thickness)
-            ),
-            (24, 16)
-        );
-        assert_eq!(
-            (
-                size_of::<RmThinfilmLayer<f32>>(),
-                offset_of!(RmThinfilmLayer<f32>, thickness)
-            ),
-            (12, 8)
-        );
+        let version = unsafe { CStr::from_ptr(rm_thinfilm_version()) };
+        assert_eq!(version.to_bytes(), ricemath_thinfilm::VERSION.as_bytes());
+        macro_rules! layout {
+            ($ty:ty, $field:ident, $size:expr, $offset:expr) => {
+                assert_eq!(size_of::<$ty>(), $size);
+                assert_eq!(offset_of!($ty, $field), $offset);
+            };
+        }
+        layout!(RmThinfilmComplex<f64>, im, 16, 8);
+        layout!(RmThinfilmComplex<f32>, im, 8, 4);
+        layout!(RmThinfilmLayer<f64>, thickness, 24, 16);
+        layout!(RmThinfilmLayer<f32>, thickness, 12, 8);
     }
 }

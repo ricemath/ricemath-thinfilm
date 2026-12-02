@@ -4,7 +4,7 @@
 #[cfg(all(not(feature = "std"), not(target_os = "none")))]
 extern crate std;
 use core::ffi::c_char;
-use ricemath_thinfilm::{Complex, Error, Layer, Polarization};
+use ricemath_thinfilm::{Complex, Error, Float, Layer, Polarization};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -231,6 +231,26 @@ macro_rules! abi {
     (@type $t:ty, Pol) => { i32 };
     (@type $t:ty, u32) => { u32 };
     (@type $t:ty, Complex) => { *const RmThinfilmComplex<$t> };
+    (@type $t:ty, In3) => { *const $t };
+    (@out $t:ty, Out2) => { $t };
+    (@out $t:ty, Out3) => { $t };
+    (@null In3, $a:ident) => { $a.is_null() };
+    (@read In3, $a:ident) => {
+        // SAFETY: null was rejected; the caller provides three aligned initialized values.
+        let $a = unsafe { $a.cast::<[_; 3]>().read() };
+    };
+    (@write Out2, $out:ident, $value:ident) => {
+        // SAFETY: the caller provides two aligned writable values.
+        unsafe { $out.cast::<[_; 2]>().write($value); }
+    };
+    (@write Out3, $out:ident, $value:ident) => {
+        // SAFETY: the caller provides three aligned writable values.
+        unsafe { $out.cast::<[_; 3]>().write($value); }
+    };
+    (@write $kind:ident, $out:ident, $value:ident) => {
+        // SAFETY: null was rejected; the caller guarantees writable aligned output.
+        unsafe { $out.write($value.into()); }
+    };
     (@type $t:ty, Layer) => { *const RmThinfilmLayer<$t> };
     (@out $t:ty, T) => { $t };
     (@out $t:ty, Complex) => { RmThinfilmComplex<$t> };
@@ -264,6 +284,7 @@ macro_rules! export {
         /// # Safety
         /// Non-null inputs must point to initialized, aligned values, readable for this call.
         /// Non-null `out` must be aligned and writable for one result. Inputs may alias `out`.
+        /// Array inputs hold three values; array outputs hold two or three as documented.
         /// `detail` is null, or aligned and writable for one detail struct, with no overlap
         /// with another argument (not checked). Each thread or task owns a struct per call in progress.
         /// No pointed-to memory may be concurrently modified during this call.
@@ -278,8 +299,7 @@ macro_rules! export {
                 $(abi!(@pol $kind, $a, inputs);)*
                 $(abi!(@read $kind, $a);)*
                 let value = ricemath_thinfilm::$module::$core($($a),*).map_err(|e| fault_of(&e, inputs))?;
-                // SAFETY: null was rejected; the caller guarantees writable aligned output.
-                unsafe { out.write(value.into()); }
+                abi!(@write $out, out, value);
                 Ok(())
             });
             finish(result, detail)
@@ -294,6 +314,116 @@ export!("Interface transmittance, dimensionless.", rm_thinfilm_interface_transmi
 export!("Brewster angle in radians.", rm_thinfilm_brewster_angle, rm_thinfilm_brewster_angle_f32, angles::brewster_angle, (incident: T, transmitted: T) -> T);
 export!("Critical angle in radians.", rm_thinfilm_critical_angle, rm_thinfilm_critical_angle_f32, angles::critical_angle, (incident: T, transmitted: T) -> T);
 export!("Refraction angle in radians.", rm_thinfilm_refraction_angle, rm_thinfilm_refraction_angle_f32, angles::refraction_angle, (incident: T, transmitted: T, angle: T) -> T);
+export!("Film reflection, dimensionless; lengths share a unit, angle in radians.", rm_thinfilm_film_reflection, rm_thinfilm_film_reflection_f32, film::film_reflection, (polarization: Pol, ambient: T, film: Layer, substrate: Complex, wavelength: T, angle: T) -> Complex);
+export!("Film transmission, dimensionless; lengths share a unit, angle in radians.", rm_thinfilm_film_transmission, rm_thinfilm_film_transmission_f32, film::film_transmission, (polarization: Pol, ambient: T, film: Layer, substrate: Complex, wavelength: T, angle: T) -> Complex);
+export!("Film reflectance, dimensionless; lengths share a unit, angle in radians.", rm_thinfilm_film_reflectance, rm_thinfilm_film_reflectance_f32, film::film_reflectance, (polarization: Pol, ambient: T, film: Layer, substrate: Complex, wavelength: T, angle: T) -> T);
+export!("Film transmittance, dimensionless; lengths share a unit, angle in radians.", rm_thinfilm_film_transmittance, rm_thinfilm_film_transmittance_f32, film::film_transmittance, (polarization: Pol, ambient: T, film: Layer, substrate: Complex, wavelength: T, angle: T) -> T);
+export!("Incoherent internal transmittance, dimensionless; lengths share a unit, angles in radians.", rm_thinfilm_internal_transmittance, rm_thinfilm_internal_transmittance_f32, incoherent::internal_transmittance, (layer: Layer, tangential_index: T, wavelength: T) -> T);
+export!("Incoherent cascade reflectance, dimensionless; lengths share a unit, angles in radians.", rm_thinfilm_cascade_reflectance, rm_thinfilm_cascade_reflectance_f32, incoherent::cascade_reflectance, (front_reflectance: T, front_transmittance: T, front_reflectance_back: T, front_transmittance_back: T, back_reflectance: T, internal: T) -> T);
+export!("Incoherent cascade transmittance, dimensionless; lengths share a unit, angles in radians.", rm_thinfilm_cascade_transmittance, rm_thinfilm_cascade_transmittance_f32, incoherent::cascade_transmittance, (front_transmittance: T, front_reflectance_back: T, back_reflectance: T, back_transmittance: T, internal: T) -> T);
+export!("Incoherent slab reflectance, dimensionless; lengths share a unit, angles in radians.", rm_thinfilm_slab_reflectance, rm_thinfilm_slab_reflectance_f32, incoherent::slab_reflectance, (polarization: Pol, ambient: T, slab: Layer, exit: T, wavelength: T, angle: T) -> T);
+export!("Incoherent slab transmittance, dimensionless; lengths share a unit, angles in radians.", rm_thinfilm_slab_transmittance, rm_thinfilm_slab_transmittance_f32, incoherent::slab_transmittance, (polarization: Pol, ambient: T, slab: Layer, exit: T, wavelength: T, angle: T) -> T);
+export!("Pseudo dielectric function, dimensionless; angle in radians.", rm_thinfilm_pseudo_dielectric, rm_thinfilm_pseudo_dielectric_f32, ellipsometry::pseudo_dielectric, (r_p: Complex, r_s: Complex, ambient: T, angle: T) -> Complex);
+export!("Quarter-wave thickness in the wavelength unit.", rm_thinfilm_quarter_wave_thickness, rm_thinfilm_quarter_wave_thickness_f32, quarterwave::quarter_wave_thickness, (index: T, wavelength: T, tangential_index: T) -> T);
+export!("Bragg reflectance, dimensionless.", rm_thinfilm_bragg_reflectance, rm_thinfilm_bragg_reflectance_f32, quarterwave::bragg_reflectance, (high: T, low: T, pairs: u32, ambient: T, substrate: T) -> T);
+export!("Bragg bandwidth in inverse relative wavelength, dimensionless.", rm_thinfilm_bragg_bandwidth, rm_thinfilm_bragg_bandwidth_f32, quarterwave::bragg_bandwidth, (high: T, low: T) -> T);
+export!("Ellipsometric angles [psi, delta], two values in radians.", rm_thinfilm_ellipsometric_angles, rm_thinfilm_ellipsometric_angles_f32, ellipsometry::ellipsometric_angles, (r_p: Complex, r_s: Complex) -> Out2);
+export!("Chromaticity [x, y], two dimensionless values from three XYZ values.", rm_thinfilm_chromaticity, rm_thinfilm_chromaticity_f32, color::chromaticity, (xyz: In3) -> Out2);
+export!("CIELAB [L, a, b], three dimensionless values from XYZ and reference white.", rm_thinfilm_cielab, rm_thinfilm_cielab_f32, color::cielab, (xyz: In3, white: In3) -> Out3);
+fn required(null: bool, name: &'static str, inputs: &[&str]) -> Result<(), Fault> {
+    if null {
+        Err(Fault::new(argument_code(RM_THINFILM_NULL_POINTER, name, inputs), name, "the pointer is null"))
+    } else {
+        Ok(())
+    }
+}
+fn stack_call<T: Float, V: Into<R>, R>(
+    pol: i32, ambient: T, layers: (*const RmThinfilmLayer<T>, usize),
+    substrate: *const RmThinfilmComplex<T>, wave_angle: (T, T), out: *mut R,
+    call: impl FnOnce(Polarization, T, &[Layer<T>], Complex<T>, T, T) -> Result<V, Error>,
+) -> Result<(), Fault> {
+    let inputs = &["polarization", "ambient", "layers", "layers_len", "substrate", "wavelength", "angle", "out"];
+    let (layers, len) = layers;
+    required(layers.is_null(), "layers", inputs)?;
+    required(substrate.is_null(), "substrate", inputs)?;
+    required(out.is_null(), "out", inputs)?;
+    let pol = polarization(pol).ok_or_else(|| Fault::new(257, "polarization", "the code is not 0 or 1"))?;
+    if len > RM_THINFILM_MAX_LAYERS {
+        return Err(Fault { code: 1025, field: "layers_len", reason: "must be at most 64", expected: Some(64), found: u64::try_from(len).ok() });
+    }
+    let mut buffer = [Layer { index: Complex { re: T::ONE, im: T::ZERO }, thickness: T::ZERO }; RM_THINFILM_MAX_LAYERS];
+    let target = buffer.get_mut(..len).ok_or_else(|| Fault::new(1025, "layers_len", "must be at most 64"))?;
+    // SAFETY: non-null caller storage holds len initialized aligned layers; len is at most 64.
+    let source = unsafe { core::slice::from_raw_parts(layers, len) };
+    for (dst, src) in target.iter_mut().zip(source) { *dst = (*src).into(); }
+    // SAFETY: null was rejected; the caller provides an initialized aligned substrate.
+    let substrate = unsafe { substrate.read() }.into();
+    let value = call(pol, ambient, target, substrate, wave_angle.0, wave_angle.1).map_err(|e| fault_of(&e, inputs))?;
+    // SAFETY: null was rejected; the caller provides an aligned writable result.
+    unsafe { out.write(value.into()); }
+    Ok(())
+}
+macro_rules! stack_export {
+    ($name:ident, $t:ty, $core:ident, $out:ty) => {
+        /// Coherent stack result, dimensionless; thickness and wavelength share a unit, angle in radians.
+        /// # Safety
+        /// Non-null layers hold `layers_len` aligned initialized layers (at most 64 are read).
+        /// Substrate holds one aligned initialized complex value; out holds one writable result.
+        /// Inputs may alias out; memory must not be concurrently modified.
+        /// Detail is null or aligned writable storage disjoint from every other argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(polarization: i32, ambient: $t,
+            layers: *const RmThinfilmLayer<$t>, layers_len: usize,
+            substrate: *const RmThinfilmComplex<$t>, wavelength: $t, angle: $t,
+            out: *mut $out, detail: *mut RmThinfilmErrorDetail) -> i32 {
+            let result = invoke(|| stack_call(polarization, ambient, (layers, layers_len), substrate, (wavelength, angle), out, ricemath_thinfilm::stack::$core));
+            finish(result, detail)
+        }
+    };
+}
+stack_export!(rm_thinfilm_stack_reflection, f64, stack_reflection, RmThinfilmComplex<f64>);
+stack_export!(rm_thinfilm_stack_reflection_f32, f32, stack_reflection, RmThinfilmComplex<f32>);
+stack_export!(rm_thinfilm_stack_transmission, f64, stack_transmission, RmThinfilmComplex<f64>);
+stack_export!(rm_thinfilm_stack_transmission_f32, f32, stack_transmission, RmThinfilmComplex<f32>);
+stack_export!(rm_thinfilm_stack_reflectance, f64, stack_reflectance, f64);
+stack_export!(rm_thinfilm_stack_reflectance_f32, f32, stack_reflectance, f32);
+stack_export!(rm_thinfilm_stack_transmittance, f64, stack_transmittance, f64);
+stack_export!(rm_thinfilm_stack_transmittance_f32, f32, stack_transmittance, f32);
+stack_export!(rm_thinfilm_stack_absorptance, f64, stack_absorptance, f64);
+stack_export!(rm_thinfilm_stack_absorptance_f32, f32, stack_absorptance, f32);
+fn tristimulus_call<T: Float>(pointers: [*const T; 4], len: usize, out: *mut T) -> Result<(), Fault> {
+    let inputs = &["spectrum", "x_weights", "y_weights", "z_weights", "len", "out"];
+    for (pointer, &name) in pointers.iter().zip(inputs.iter()) { required(pointer.is_null(), name, inputs)?; }
+    required(out.is_null(), "out", inputs)?;
+    // SAFETY: non-null caller storage holds len initialized aligned values per input;
+    // each range fits one allocation and is no larger than isize::MAX bytes, even for len zero.
+    let [spectrum, x, y, z] = pointers.map(|p| unsafe { core::slice::from_raw_parts(p, len) });
+    let value = ricemath_thinfilm::color::tristimulus(spectrum, x, y, z).map_err(|e| fault_of(&e, inputs))?;
+    // SAFETY: null was rejected; the caller provides three aligned writable output values.
+    unsafe { out.cast::<[T; 3]>().write(value); }
+    Ok(())
+}
+macro_rules! tristimulus_export {
+    ($name:ident, $t:ty) => {
+        /// Tristimulus [X, Y, Z], three values with Y = 100 for a perfect reflector.
+        /// # Safety
+        /// Non-null inputs hold len initialized aligned values within one allocation,
+        /// with byte size at most isize::MAX, including when len is zero.
+        /// Non-null out holds three aligned writable values and may alias inputs.
+        /// Detail is null or aligned writable storage disjoint from other arguments.
+        /// No pointed-to memory may be concurrently modified.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(spectrum: *const $t, x_weights: *const $t,
+            y_weights: *const $t, z_weights: *const $t, len: usize,
+            out: *mut $t, detail: *mut RmThinfilmErrorDetail) -> i32 {
+            let result = invoke(|| tristimulus_call([spectrum, x_weights, y_weights, z_weights], len, out));
+            finish(result, detail)
+        }
+    };
+}
+tristimulus_export!(rm_thinfilm_tristimulus, f64);
+tristimulus_export!(rm_thinfilm_tristimulus_f32, f32);
+
 /// Extract the low-byte error kind from a status code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_thinfilm_error_kind(code: i32) -> i32 {

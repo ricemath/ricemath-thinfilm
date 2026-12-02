@@ -1,0 +1,29 @@
+name: rough
+module: interface
+status: implemented
+row: THINFILM-ROUGH-INTERFACE-NEVOT-CROCE
+functions: [rough_reflection, debye_waller_reflection, rough_transmission, rough_interface_reflectance]
+signatures: |
+  pub fn rough_reflection<T: Float>(polarization: Polarization, incident: Complex<T>, transmitted: Complex<T>, tangential_index: T, wavelength: T, roughness: T) -> Result<Complex<T>, Error>
+  pub fn debye_waller_reflection<T: Float>(polarization: Polarization, incident: Complex<T>, transmitted: Complex<T>, tangential_index: T, wavelength: T, roughness: T) -> Result<Complex<T>, Error>
+  pub fn rough_transmission<T: Float>(polarization: Polarization, incident: Complex<T>, transmitted: Complex<T>, tangential_index: T, wavelength: T, roughness: T) -> Result<Complex<T>, Error>
+  pub fn rough_interface_reflectance<T: Float>(polarization: Polarization, incident: Complex<T>, transmitted: Complex<T>, tangential_index: T, wavelength: T, roughness: T) -> Result<T, Error>
+summary: "Rough reflection (Nevot-Croce or Debye-Waller), transmission amplitude and Nevot-Croce reflectance."
+fixture: ../data/rough.tsv rough_reflection
+formula: "kj = 2 pi qj / wavelength; rNC = r exp(-2 k1 k2 sigma^2); rDW = r exp(-2 k1^2 sigma^2); tR = t exp((k1-k2)^2 sigma^2/2); R = |rNC|^2"
+range_note: "Finite passive indices, tangential_index >= 0, wavelength > 0, roughness >= 0; checked in argument order, else InvalidInput; nonfinite results give NoValue. Equal length units."
+citations:
+  - source: "Nevot and Croce, 1980 (no source text read)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "gen_rough.py: mpmath at 60 digits, C8 derivatives and operation-order numpy mirror-derived k; f64/f32 replay and invalid input rows."
+    test: tests/rough.rs
+  - route: X
+    what: "Independent numpy complex128 cosine Fresnel coefficients; coarse checks and replay as in header."
+    test: tests/rough.rs
+  - route: P
+    what: "Zero roughness returns Fresnel amplitudes bit for bit; equal wavevectors give equal reflection models; f32 near f64."
+    test: tests/rough.rs
+types: [f32, f64]

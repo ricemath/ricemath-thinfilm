@@ -3,12 +3,10 @@ package thinfilm
 import "testing"
 
 func filmCall[T Float](name, v string, a []T) (T, error) {
-	switch name {
-	case "film_extremum_wavelength":
-		return FilmExtremumWavelength(a[0], a[1], a[2], a[3], a[4])
-	case "film_thickness_from_fringes":
-		return FilmThicknessFromFringes(a[0], a[1], a[2], a[3], a[4])
-	case "film_phase_thickness":
+	if f := map[string]func(T, T, T, T, T) (T, error){"film_extremum_wavelength": FilmExtremumWavelength[T], "film_thickness_from_fringes": FilmThicknessFromFringes[T]}[name]; f != nil {
+		return f(a[0], a[1], a[2], a[3], a[4])
+	}
+	if name == "film_phase_thickness" {
 		z, e := FilmPhaseThickness(a[0], layer(a[1:]), a[4], a[5])
 		if v == "im" {
 			return z.Im, e
@@ -16,20 +14,11 @@ func filmCall[T Float](name, v string, a []T) (T, error) {
 		return z.Re, e
 	}
 	p, f, s := pol(v), layer(a[1:]), fixtureComplex(a[4:])
-	var z Complex[T]
-	var e error
-	switch name {
-	case "film_reflectance":
-		return FilmReflectance(p, a[0], f, s, a[6], a[7])
-	case "film_transmittance":
-		return FilmTransmittance(p, a[0], f, s, a[6], a[7])
-	case "film_reflection":
-		z, e = FilmReflection(p, a[0], f, s, a[6], a[7])
-	case "film_transmission":
-		z, e = FilmTransmission(p, a[0], f, s, a[6], a[7])
-	default:
-		panic(name)
+	if call := map[string]func(Polarization, T, Layer[T], Complex[T], T, T) (T, error){"film_reflectance": FilmReflectance[T], "film_transmittance": FilmTransmittance[T]}[name]; call != nil {
+		return call(p, a[0], f, s, a[6], a[7])
 	}
+	call := map[string]func(Polarization, T, Layer[T], Complex[T], T, T) (Complex[T], error){"film_reflection": FilmReflection[T], "film_transmission": FilmTransmission[T]}[name]
+	z, e := call(p, a[0], f, s, a[6], a[7])
 	return part(v, z), e
 }
 func TestFilmReflectionTransmissionReflectanceTransmittancePhaseThicknessExtremumWavelengthThicknessFromFringesReplay(t *testing.T) {

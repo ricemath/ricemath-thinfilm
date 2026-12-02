@@ -81,7 +81,6 @@ mod tests {
                                 re: output[0],
                                 im: output[1],
                             };
-                            // SAFETY: all inputs are live aligned values and each call owns output and detail.
                             let code = call!($film; pol, v[0], &raw const film, &raw const substrate, v[6], v[7], &raw mut out, &raw mut d);
                             output = [out.re, out.im];
                             code
@@ -99,12 +98,10 @@ mod tests {
                                 re: v[end],
                                 im: v[end + 1],
                             };
-                            // SAFETY: the layer slice is valid even when empty; output and detail belong to this call.
                             call!($stack; pol, v[0], layers.as_ptr(), layers.len(), &raw const substrate, v[end + 2], v[end + 3], &raw mut output[0], &raw mut d)
                         }
                         "bragg_reflectance" => {
                             let pairs = v[2].to_f64().to_string().parse::<u32>().unwrap();
-                            // SAFETY: output and detail are aligned, writable, and disjoint.
                             call!($bragg; v[0], v[1], pairs, v[3], v[4], &raw mut output[0], &raw mut d)
                         }
                         _ => unreachable!(),
@@ -158,12 +155,7 @@ mod tests {
                                         let actual = run(&rows[i]);
                                         let expected = &baseline[i];
                                         assert_eq!(
-                                            actual.0, expected.0,
-                                            "{} row={i} thread={thread} round={round}",
-                                            rows[i].function
-                                        );
-                                        assert_eq!(
-                                            actual.1, expected.1,
+                                            (actual.0, actual.1), (expected.0, expected.1),
                                             "{} row={i} thread={thread} round={round}",
                                             rows[i].function
                                         );

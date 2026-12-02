@@ -35,18 +35,18 @@ func internalOf[T Float](index Complex[T], thickness, xi, wavelength T) (T, erro
 func cascadeReflectanceOf[T Float](rf, tf, rfb, tfb, rb, a T) (T, error) {
 	a2 := a * a
 	den := T(1) - T(T(rfb*rb)*a2)
-	if !(den > 0) {
-		return 0, &NoValueError{Reason: "the reflection series does not converge"}
+	if den > 0 {
+		return checkedValue(rf + T(((tf*tfb)*(rb*a2))/den))
 	}
-	return checkedValue(rf + T(((tf*tfb)*(rb*a2))/den))
+	return 0, &NoValueError{Reason: "the reflection series does not converge"}
 }
 
 func cascadeTransmittanceOf[T Float](tf, rfb, rb, tb, a T) (T, error) {
 	den := T(1) - T(T(rfb*rb)*(a*a))
-	if !(den > 0) {
-		return 0, &NoValueError{Reason: "the reflection series does not converge"}
+	if den > 0 {
+		return checkedValue(((tf * tb) * a) / den)
 	}
-	return checkedValue(((tf * tb) * a) / den)
+	return 0, &NoValueError{Reason: "the reflection series does not converge"}
 }
 
 func bareInterface[T Float](p Polarization, ni, nt Complex[T], xi T) (T, T, error) {

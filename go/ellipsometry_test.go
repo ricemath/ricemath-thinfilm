@@ -344,7 +344,7 @@ func TestStackEllipsometricAnglesValidationAndZeroPhase(t *testing.T) {
 	_, e := StackEllipsometricAngles(1, nil, ComplexReal(1.0), 633, .7)
 	expectError(t, e, "NoValue")
 	for _, z := range []float64{0, math.Copysign(0, -1)} {
-		a := must(EllipsometricAngles(NewComplex(-1.0, z), ComplexReal(1.0)))
+		a := must(EllipsometricAngles(NewComplex(-1.0, z), NewComplex(1.0, math.Copysign(0, -1))))
 		require(t, math.Abs(a[1]) == math.Pi && math.Signbit(a[1]) == math.Signbit(z), "signed zero selects phase endpoint")
 	}
 }

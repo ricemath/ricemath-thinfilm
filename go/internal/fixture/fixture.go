@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -19,7 +20,7 @@ type Table struct {
 // Read reads a tab-separated table, skipping comment lines beginning with #.
 func Read(path string) (*Table, error) {
 	// The caller chooses the fixture path.
-	file, err := os.Open(path) //nolint:gosec // Fixture paths come from the caller.
+	file, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return nil, err
 	}

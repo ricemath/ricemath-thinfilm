@@ -58,18 +58,19 @@ func number(s string) float64 {
 // unpack reconstructs typed arguments from the oracle's flattened numeric inputs.
 func unpack(typ reflect.Type, a *[]float64) reflect.Value {
 	v := reflect.New(typ).Elem()
-	if typ.Kind() == reflect.Struct {
+	switch {
+	case typ.Kind() == reflect.Struct:
 		for i := 0; i < typ.NumField(); i++ {
 			v.Field(i).Set(unpack(typ.Field(i).Type, a))
 		}
-	} else if typ.Kind() == reflect.Array {
+	case typ.Kind() == reflect.Array:
 		for i := 0; i < typ.Len(); i++ {
 			v.Index(i).Set(unpack(typ.Elem(), a))
 		}
-	} else if typ.Kind() == reflect.Uint32 {
+	case typ.Kind() == reflect.Uint32:
 		v.SetUint(uint64((*a)[0]))
 		*a = (*a)[1:]
-	} else {
+	default:
 		v.SetFloat((*a)[0])
 		*a = (*a)[1:]
 	}

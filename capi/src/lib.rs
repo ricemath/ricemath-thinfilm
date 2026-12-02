@@ -1,9 +1,7 @@
 //! Stateless C interface. Outputs are written only on success; returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_thinfilm::{Complex, Error, Layer, Polarization};
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -12,7 +10,6 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_THINFILM_OK: i32 = 0;
 /// Core `Error::InvalidInput`.
@@ -31,7 +28,6 @@ pub const RM_THINFILM_POLARIZATION_S: i32 = 0;
 pub const RM_THINFILM_POLARIZATION_P: i32 = 1;
 /// Maximum layer count supported by the C interface.
 pub const RM_THINFILM_MAX_LAYERS: usize = 64;
-
 /// C layout of a complex value.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -76,7 +72,6 @@ impl<T> From<Layer<T>> for RmThinfilmLayer<T> {
         }
     }
 }
-
 fn argument_code(kind: i32, name: &str, inputs: &[&str]) -> i32 {
     inputs
         .iter()
@@ -110,7 +105,6 @@ fn invoke<R>(inputs: &[&str], call: impl FnOnce() -> Result<R, Error>) -> Result
     let result = call();
     result.map_err(|e| error_code(&e, inputs))
 }
-
 macro_rules! abi {
     (@type $t:ty, T) => { $t };
     (@type $t:ty, Pol) => { i32 };
@@ -178,7 +172,6 @@ export!("Interface transmittance, dimensionless.", rm_thinfilm_interface_transmi
 export!("Brewster angle in radians.", rm_thinfilm_brewster_angle, rm_thinfilm_brewster_angle_f32, angles::brewster_angle, (incident: T, transmitted: T) -> T);
 export!("Critical angle in radians.", rm_thinfilm_critical_angle, rm_thinfilm_critical_angle_f32, angles::critical_angle, (incident: T, transmitted: T) -> T);
 export!("Refraction angle in radians.", rm_thinfilm_refraction_angle, rm_thinfilm_refraction_angle_f32, angles::refraction_angle, (incident: T, transmitted: T, angle: T) -> T);
-
 /// Extract the low-byte error kind from a status code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_thinfilm_error_kind(code: i32) -> i32 {
@@ -216,17 +209,11 @@ pub extern "C" fn rm_thinfilm_version() -> *const c_char {
     };
     VERSION.as_ptr().cast()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::{
-        ffi::CStr,
-        mem::{offset_of, size_of},
-        ptr,
-    };
+    use core::{ffi::CStr, mem, ptr};
     use ricemath_thinfilm::{angles, interface};
-
     macro_rules! call {
         ($f:ident($($a:expr),*)) => {{
             // SAFETY: test pointers refer to live, aligned values, or are null for rejection.
@@ -268,7 +255,7 @@ mod tests {
                             complex_bits!(z; $reflection(code, a, b, xi) => interface::fresnel_reflection(pol, air.into(), glass.into(), xi));
                             complex_bits!(z; $transmission(code, a, b, xi) => interface::fresnel_transmission(pol, air.into(), glass.into(), xi));
                             scalar_bits!(v; $reflectance(code, a, b, xi) => interface::interface_reflectance(pol, air.into(), glass.into(), xi));
-                            scalar_bits!(v; $transmittance(code, a, b, xi) => interface::interface_transmittance( pol, air.into(), glass.into(), xi ));
+                            scalar_bits!(v; $transmittance(code, a, b, xi) => interface::interface_transmittance(pol, air.into(), glass.into(), xi));
                         }
                     }
                     scalar_bits!(v; $brewster(1.0, 1.5) => angles::brewster_angle::<$t>(1.0, 1.5));
@@ -324,30 +311,19 @@ mod tests {
         };
     }
     precision!(double f64;
-        rm_thinfilm_normal_index, rm_thinfilm_fresnel_reflection,
-        rm_thinfilm_fresnel_transmission, rm_thinfilm_interface_reflectance,
-        rm_thinfilm_interface_transmittance, rm_thinfilm_brewster_angle,
-        rm_thinfilm_critical_angle, rm_thinfilm_refraction_angle
+        rm_thinfilm_normal_index, rm_thinfilm_fresnel_reflection, rm_thinfilm_fresnel_transmission, rm_thinfilm_interface_reflectance, rm_thinfilm_interface_transmittance, rm_thinfilm_brewster_angle, rm_thinfilm_critical_angle, rm_thinfilm_refraction_angle
     );
     precision!(single f32;
-        rm_thinfilm_normal_index_f32, rm_thinfilm_fresnel_reflection_f32,
-        rm_thinfilm_fresnel_transmission_f32, rm_thinfilm_interface_reflectance_f32,
-        rm_thinfilm_interface_transmittance_f32, rm_thinfilm_brewster_angle_f32,
-        rm_thinfilm_critical_angle_f32, rm_thinfilm_refraction_angle_f32
+        rm_thinfilm_normal_index_f32, rm_thinfilm_fresnel_reflection_f32, rm_thinfilm_fresnel_transmission_f32, rm_thinfilm_interface_reflectance_f32, rm_thinfilm_interface_transmittance_f32, rm_thinfilm_brewster_angle_f32, rm_thinfilm_critical_angle_f32, rm_thinfilm_refraction_angle_f32
     );
     #[test]
     fn metadata_and_layout() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
-        assert_eq!(
-            error_code(
-                &Error::InvalidInput {
-                    name: "other",
-                    reason: "r"
-                },
-                &["index"]
-            ),
-            1
-        );
+        let unknown = Error::InvalidInput {
+            name: "other",
+            reason: "r",
+        };
+        assert_eq!(error_code(&unknown, &["index"]), 1);
         assert_eq!(polarization(2), None);
         for (code, name) in [
             (0, c"ok"),
@@ -369,8 +345,8 @@ mod tests {
         assert_eq!(version.to_bytes(), ricemath_thinfilm::VERSION.as_bytes());
         macro_rules! layout {
             ($ty:ty, $field:ident, $size:expr, $offset:expr) => {
-                assert_eq!(size_of::<$ty>(), $size);
-                assert_eq!(offset_of!($ty, $field), $offset);
+                assert_eq!(mem::size_of::<$ty>(), $size);
+                assert_eq!(mem::offset_of!($ty, $field), $offset);
             };
         }
         layout!(RmThinfilmComplex<f64>, im, 16, 8);

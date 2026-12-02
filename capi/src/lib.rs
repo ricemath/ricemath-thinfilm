@@ -50,7 +50,7 @@ mod tests {
                 let s = z;
                 assert_eq!(call!($reflection(1, &raw const air, &raw const glass, 0.0, &raw mut z)), 0);
                 assert_eq!(z.re.to_bits(), (-s.re).to_bits());
-                assert_eq!(z.im.to_bits() & (<$t>::INFINITY.to_bits() * 2 + 1), s.im.to_bits() & (<$t>::INFINITY.to_bits() * 2 + 1));
+                assert_eq!(z.im.to_bits() << 1, s.im.to_bits() << 1);
                 v = 42.0;
                 assert_eq!(call!($critical(1.0, 1.5, &raw mut v)), 2);
                 assert_eq!(v.to_bits(), (42.0 as $t).to_bits());

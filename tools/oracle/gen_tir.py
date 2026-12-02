@@ -24,7 +24,7 @@ def main():
                 angle=critical+ (math.pi/2-1e-6-critical)*(j+1)/13
                 aa=(n1,n2,angle)
                 n=mp.mpf(n2)/n1; sn=mp.sin(angle); cs=mp.cos(angle); w=mp.sqrt(sn*sn-n*n)
-                s=-2*mp.atan2(w,cs); p0=2*mp.atan2(w,n*n*cs); p=p0-mp.pi if p0<mp.pi else p0-3*mp.pi
+                s=-2*mp.atan2(w,cs); p=-2*mp.atan2(w,n*n*cs)
                 vals={"tir_phase_shifts":(s,p),"tir_phase_difference":(p-s,),"penetration_depth":(mp.mpf(550)/(2*mp.pi*n1*w),)}
                 for fn, outs in vals.items():
                     for variant, out in enumerate(outs):

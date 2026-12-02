@@ -176,6 +176,52 @@ mod tests {
             }
         }
     }
+    #[derive(Clone, Copy)]
+    enum Mode<'a> { Replay, Null(&'a str, bool), Polarization(i32) }
+    fn input_pointer<T>(p: *const T, name: &str, mode: Mode<'_>) -> *const T {
+        if matches!(mode, Mode::Null(field, _) if field == name) { ptr::null() } else { p }
+    }
+    fn length(n: usize, mode: Mode<'_>) -> usize {
+        if matches!(mode, Mode::Null(_, true)) { 0 } else { n }
+    }
+    fn boundary(inputs: &[&str], marker: &[u64], mode: Mode<'_>, mut call: impl FnMut(*mut Detail) -> (i32, Vec<u64>)) -> bool {
+        let (field, reason, kind) = match mode {
+            Mode::Null(field, _) => (field, "the pointer is null", 3),
+            Mode::Polarization(_) => ("polarization", "the code is not 0 or 1", 1),
+            Mode::Replay => return false,
+        };
+        let position = inputs.iter().position(|&name| name == field).unwrap() + 1;
+        let code = kind + 256 * i32::try_from(position).unwrap();
+        let mut expected = detail(0);
+        expected.code = code;
+        for (dst, byte) in expected.field.iter_mut().zip(field.bytes()) { *dst = core::ffi::c_char::from_ne_bytes([byte]); }
+        for (dst, byte) in expected.reason.iter_mut().zip(reason.bytes()) { *dst = core::ffi::c_char::from_ne_bytes([byte]); }
+        let mut d = detail(73);
+        let (actual, output) = call(&raw mut d);
+        let (without_detail, other) = call(ptr::null_mut());
+        actual == code && without_detail == code && output == marker && other == marker && same_detail(&d, &expected)
+    }
+    // All 30 contracts reject NaN and infinity. Arrays use every field; slices use their last item.
+    fn layout(n: usize, args: &[(&'static str, &str)]) -> (Vec<(usize, &'static str)>, Vec<&'static str>) {
+        let (mut fields, mut pointers, mut offset) = (Vec::new(), Vec::new(), 0);
+        for &(name, kind) in args {
+            let width = match kind { "Pol" => 0, "Complex" => 2, "Layer" | "In3" => 3, "Stack" => n - 5, "Spectrum" => n, _ => 1 };
+            match kind {
+                "Pol" | "Count" => (),
+                "Stack" => fields.extend((offset + width - 3..offset + width).map(|i| (i, name))),
+                "Spectrum" => {
+                    for (i, field) in ["spectrum", "x_weights", "y_weights", "z_weights"].into_iter().enumerate() {
+                        fields.push((offset + (i + 1) * (n / 4) - 1, field)); pointers.push(field);
+                    }
+                }
+                _ => fields.extend((offset..offset + width).map(|i| (i, name))),
+            }
+            if matches!(kind, "Complex" | "Layer" | "In3" | "Stack") { pointers.push(name); }
+            offset += width;
+        }
+        pointers.push("out");
+        (fields, pointers)
+    }
     macro_rules! replay {
     (@read $a:ident, T) => { $a.number() };
     (@read $a:ident, Complex) => { $a.complex() };
@@ -187,11 +233,11 @@ mod tests {
     (@read $a:ident, Count) => { $a.number().to_f64().to_string().parse::<u32>().unwrap() };
     (@core Stack, $v:ident) => { &$v.0 };
     (@core $kind:ident, $v:ident) => { $v };
-    (@c Pol, $v:ident) => { match $v { Polarization::S => 0, Polarization::P => 1 } };
-    (@c Complex, $v:ident) => { ptr::from_ref(&RmThinfilmComplex::from($v)) };
-    (@c Layer, $v:ident) => { ptr::from_ref(&RmThinfilmLayer::from($v)) };
-    (@c In3, $v:ident) => { $v.as_ptr() };
-    (@c $kind:ident, $v:ident) => { $v };
+    (@c $mode:ident, Pol, $v:ident) => { if let Mode::Polarization(code) = $mode { code } else { match $v { Polarization::S => 0, Polarization::P => 1 } } };
+    (@c $mode:ident, Complex, $v:ident) => { input_pointer(ptr::from_ref(&RmThinfilmComplex::from($v)), stringify!($v), $mode) };
+    (@c $mode:ident, Layer, $v:ident) => { input_pointer(ptr::from_ref(&RmThinfilmLayer::from($v)), stringify!($v), $mode) };
+    (@c $mode:ident, In3, $v:ident) => { input_pointer($v.as_ptr(), stringify!($v), $mode) };
+    (@c $mode:ident, $kind:ident, $v:ident) => { $v };
     (@type $t:ty, Complex) => { RmThinfilmComplex<$t> };
     (@type $t:ty, Out2) => { [$t; 2] };
     (@type $t:ty, Out3) => { [$t; 3] };
@@ -199,38 +245,110 @@ mod tests {
     (@ptr Out2, $out:ident) => { $out.as_mut_ptr() };
     (@ptr Out3, $out:ident) => { $out.as_mut_ptr() };
     (@ptr $kind:ident, $out:ident) => { &raw mut $out };
-    (@args $meta:tt [$($core:expr,)*] [$($abi:expr,)*] [$($names:expr,)*]; $v:ident: Stack $(, $a:ident: $kind:ident)*) => {
-        replay!(@args $meta [$($core,)* &$v.0,] [$($abi,)* $v.1.as_ptr(), $v.1.len(),] [$($names,)* stringify!($v), "layers_len",]; $($a: $kind),*)
+    (@args $mode:ident, $meta:tt [$($core:expr,)*] [$($abi:expr,)*] [$($names:expr,)*]; $v:ident: Stack $(, $a:ident: $kind:ident)*) => {
+        replay!(@args $mode, $meta [$($core,)* &$v.0,] [$($abi,)* input_pointer($v.1.as_ptr(), "layers", $mode), length($v.1.len(), $mode),] [$($names,)* stringify!($v), "layers_len",]; $($a: $kind),*)
     };
-    (@args $meta:tt [$($core:expr,)*] [$($abi:expr,)*] [$($names:expr,)*]; $v:ident: Spectrum) => {
-        replay!(@args $meta [$($core,)* $v[0], $v[1], $v[2], $v[3],] [$($abi,)* $v[0].as_ptr(), $v[1].as_ptr(), $v[2].as_ptr(), $v[3].as_ptr(), $v[0].len(),] [$($names,)* "spectrum", "x_weights", "y_weights", "z_weights", "len",];)
+    (@args $mode:ident, $meta:tt [$($core:expr,)*] [$($abi:expr,)*] [$($names:expr,)*]; $v:ident: Spectrum) => {
+        replay!(@args $mode, $meta [$($core,)* $v[0], $v[1], $v[2], $v[3],] [$($abi,)* input_pointer($v[0].as_ptr(), "spectrum", $mode), input_pointer($v[1].as_ptr(), "x_weights", $mode), input_pointer($v[2].as_ptr(), "y_weights", $mode), input_pointer($v[3].as_ptr(), "z_weights", $mode), length($v[0].len(), $mode),] [$($names,)* "spectrum", "x_weights", "y_weights", "z_weights", "len",];)
     };
-    (@args $meta:tt [$($core:expr,)*] [$($abi:expr,)*] [$($names:expr,)*]; $v:ident: $kind:ident $(, $a:ident: $rest:ident)*) => {
-        replay!(@args $meta [$($core,)* replay!(@core $kind, $v),] [$($abi,)* replay!(@c $kind, $v),] [$($names,)* stringify!($v),]; $($a: $rest),*)
+    (@args $mode:ident, $meta:tt [$($core:expr,)*] [$($abi:expr,)*] [$($names:expr,)*]; $v:ident: $kind:ident $(, $a:ident: $rest:ident)*) => {
+        replay!(@args $mode, $meta [$($core,)* replay!(@core $kind, $v),] [$($abi,)* replay!(@c $mode, $kind, $v),] [$($names,)* stringify!($v),]; $($a: $rest),*)
     };
-    (@args ($t:ty, $module:ident::$function:ident, $c:ident, $out:ident, $variant:ident, $error:ident) [$($core:expr,)*] [$($abi:expr,)*] [$($names:expr,)*];) => {{
+    (@args $mode:ident, ($t:ty, $module:ident::$function:ident, $c:ident, $out:ident, $variant:ident, $error:ident) [$($core:expr,)*] [$($abi:expr,)*] [$($names:expr,)*];) => {{
         let expected = ricemath_thinfilm::$module::$function($($core),*).map(|v| v.bits());
         let marker = <replay!(@type $t, $out)>::marker().bits();
-        compare(expected, $variant, $error, &[$($names,)* "out"], &marker, |d| {
+        let mut call = |d| {
             let mut output = <replay!(@type $t, $out)>::marker();
             // SAFETY: all pointers reference live aligned storage; output and detail are disjoint.
-            let code = unsafe { c::$c($($abi,)* replay!(@ptr $out, output), d) };
+            let code = unsafe { c::$c($($abi,)* if matches!($mode, Mode::Null("out", _)) { ptr::null_mut() } else { replay!(@ptr $out, output) }, d) };
             (code, output.bits())
-        })
+        };
+        match $mode {
+            Mode::Replay => compare(expected, $variant, $error, &[$($names,)* "out"], &marker, &mut call),
+            _ => boundary(&[$($names,)* "out"], &marker, $mode, &mut call),
+        }
     }};
     (@suite $suite:ident, $t:ty, $file:literal, $rows:literal, $errors:literal; $($module:ident::$function:ident, $c:ident, ($($a:ident: $kind:ident),*) -> $out:ident;)*) => {
         mod $suite {
             use super::*;
             fn dispatch(function: &str, variant: &str, values: &[$t], error: &str) -> bool {
+                dispatch_mode(function, variant, values, error, Mode::Replay)
+            }
+            fn dispatch_mode(function: &str, variant: &str, values: &[$t], error: &str, mode: Mode<'_>) -> bool {
                 let mut args = Arguments { values, variant };
                 match function {
                     $(stringify!($function) => {
                         $(let $a = replay!(@read args, $kind);)*
                         assert!(args.values.is_empty(), "unused arguments: {function}");
-                        replay!(@args ($t, $module::$function, $c, $out, variant, error) [] [] []; $($a: $kind),*)
+                        replay!(@args mode, ($t, $module::$function, $c, $out, variant, error) [] [] []; $($a: $kind),*)
                     },)*
                     _ => false,
                 }
+            }
+            fn valid_rows() -> BTreeMap<&'static str, (&'static str, Vec<$t>)> {
+                let mut rows = BTreeMap::new();
+                for line in include_str!($file).lines().filter(|l| !l.starts_with('#')).skip(1) {
+                    let row: Vec<_> = line.split('\t').collect();
+                    if row[3] == "-" {
+                        rows.entry(row[0]).or_insert_with(|| {
+                            let mut values: Vec<$t> = row[2].split(';').map(|s| <$t>::from_f64(s.parse().unwrap())).collect();
+                            // The first stack fixture is empty: extend it by a zero-thickness substrate layer to check its fields.
+                            if row[0].starts_with("stack_") && values.len() == 5 {
+                                let layer = [values[1], values[2], <$t>::ZERO];
+                                values.splice(1..1, layer);
+                            }
+                            (row[1], values)
+                        });
+                    }
+                }
+                rows
+            }
+            fn arguments(function: &str, n: usize) -> (Vec<(usize, &'static str)>, Vec<&'static str>) {
+                match function {
+                    $(stringify!($function) => layout(n, &[$((stringify!($a), stringify!($kind))),*]),)*
+                    _ => unreachable!(),
+                }
+            }
+            #[test]
+            fn input_checks() {
+                let start = Instant::now();
+                let rows = valid_rows();
+                assert_eq!(rows.len(), 30);
+                let mut checks = 0;
+                for (function, (variant, values)) in rows {
+                    assert!(dispatch(function, variant, &values, "-"), "{function} valid baseline");
+                    for (index, field) in arguments(function, values.len()).0 {
+                        for bad in [<$t>::NAN, <$t>::INFINITY] {
+                            let mut changed = values.clone(); changed[index] = bad;
+                            assert!(dispatch(function, variant, &changed, &format!("InvalidInput:{field}")), "{function} {field} index={index} value={bad}");
+                            checks += 1;
+                        }
+                    }
+                }
+                println!("{}: {checks} input checks, {:.6} seconds", $file, start.elapsed().as_secs_f64());
+            }
+            #[test]
+            fn null_and_polarization_checks() {
+                let start = Instant::now();
+                let mut checks = 0;
+                for (function, (variant, values)) in valid_rows() {
+                    for field in arguments(function, values.len()).1 {
+                        assert!(dispatch_mode(function, variant, &values, "-", Mode::Null(field, false)), "{function} null {field}");
+                        checks += 1;
+                    }
+                    if function.starts_with("stack_") || function == "tristimulus" {
+                        let field = if function == "tristimulus" { "spectrum" } else { "layers" };
+                        assert!(dispatch_mode(function, variant, &values, "-", Mode::Null(field, true)), "{function} null {field} length zero");
+                        checks += 1;
+                    }
+                    if variant.starts_with('s') || variant.starts_with('p') {
+                        for code in [-1, 2] {
+                            assert!(dispatch_mode(function, variant, &values, "-", Mode::Polarization(code)), "{function} polarization={code}");
+                            checks += 1;
+                        }
+                    }
+                }
+                println!("{}: {checks} null/polarization checks (each with and without detail), {:.6} seconds", $file, start.elapsed().as_secs_f64());
             }
             #[test]
             fn all_rows_match_core() {

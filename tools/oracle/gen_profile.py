@@ -17,7 +17,7 @@ if SPEC is None or SPEC.loader is None:
 G = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(G)
 mp = G.mp
-def matrix(lib: ModuleType, pol: str, a: list, position: tuple, *, density: bool) -> mp.mpf:
+def matrix(lib: ModuleType, pol: str, a: list, position: tuple, *, density: bool) -> mp.mpf | np.float64:
     """Independent tangential fields and local dissipated power."""
     j, z = position
     eta, norm, field, xi, eps, k0, _ = G.fields(lib, pol, a, j)

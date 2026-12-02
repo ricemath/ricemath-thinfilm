@@ -34,6 +34,8 @@
 use crate::complex::Complex;
 use crate::error::{Error, check_finite, check_positive, invalid, no_value, value, value_complex};
 use crate::float::Float;
+use crate::stack::stack_reflection;
+use crate::types::{Layer, Polarization};
 
 /// Both parts of a reflection coefficient are finite.
 fn check_coefficient<T: Float>(name: &'static str, coefficient: Complex<T>) -> Result<(), Error> {
@@ -163,4 +165,113 @@ pub fn pseudo_dielectric<T: Float>(
     let tan = s / c;
     let eps = (one + (g * g).scale(tan * tan)).scale(st * st);
     value_complex(eps)
+}
+
+/// Ellipsometric angles `[psi, delta]` of a coherent layer stack, in radians.
+/// # Usage
+/// Use [`stack_reflection`] domains and units; returns P/S amplitude angles.
+/// # Errors
+/// Propagates [`stack_reflection`] and [`ellipsometric_angles`] errors.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Complex, ellipsometry::stack_ellipsometric_angles};
+/// let angles = stack_ellipsometric_angles(1.0_f64, &[], Complex::real(1.5), 633.0, 0.7).unwrap();
+/// assert!(angles[0] > 0.0);
+/// ```
+/// # See also
+/// [`ellipsometric_angles`], [`ellipsometric_nsc`].
+pub fn stack_ellipsometric_angles<T: Float>(
+    ambient: T,
+    layers: &[Layer<T>],
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<[T; 2], Error> {
+    let rp = stack_reflection(
+        Polarization::P,
+        ambient,
+        layers,
+        substrate,
+        wavelength,
+        angle,
+    )?;
+    let rs = stack_reflection(
+        Polarization::S,
+        ambient,
+        layers,
+        substrate,
+        wavelength,
+        angle,
+    )?;
+    ellipsometric_angles(rp, rs)
+}
+/// Validate angle conversion inputs in argument order.
+fn check_angles<T: Float>(psi: T, delta: T) -> Result<(), Error> {
+    check_finite("psi", psi)?;
+    if psi < T::ZERO || psi >= T::PI * T::HALF {
+        return Err(invalid("psi", "must be in [0, pi/2)"));
+    }
+    check_finite("delta", delta)
+}
+/// Reflection ratio `rho = tan(psi) exp(i delta)`.
+/// # Usage
+/// Pass `psi` in `[0, pi/2)` and finite `delta`, in radians; zero rho has no phase.
+/// # Errors
+/// [`Error::InvalidInput`] `"psi"` outside its finite range, or `"delta"` when not finite.
+/// [`Error::NoValue`] when the result is not finite.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::ellipsometry::rho_from_angles;
+/// assert!(rho_from_angles(0.5_f64, 0.0).unwrap().re > 0.0);
+/// ```
+/// # See also
+/// [`ellipsometric_angles`], [`pseudo_dielectric_from_angles`].
+pub fn rho_from_angles<T: Float>(psi: T, delta: T) -> Result<Complex<T>, Error> {
+    check_angles(psi, delta)?;
+    let tangent = psi.sin() / psi.cos();
+    value_complex(Complex::new(tangent * delta.cos(), tangent * delta.sin()))
+}
+/// Normalized ellipsometric `[N, C, S]` values.
+/// # Usage
+/// Returns `[cos(2 psi), sin(2 psi) cos(delta), sin(2 psi) sin(delta)]`.
+/// Domains as [`rho_from_angles`]. Some instruments flip the sign of S.
+/// # Errors
+/// [`Error::InvalidInput`] `"psi"` outside its finite range, or `"delta"` when not finite.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::ellipsometry::ellipsometric_nsc;
+/// assert!(ellipsometric_nsc(0.5_f64, 0.0).unwrap()[1] > 0.0);
+/// ```
+/// # See also
+/// [`rho_from_angles`], [`stack_ellipsometric_angles`].
+pub fn ellipsometric_nsc<T: Float>(psi: T, delta: T) -> Result<[T; 3], Error> {
+    check_angles(psi, delta)?;
+    let twice = T::TWO * psi;
+    let sine = twice.sin();
+    Ok([twice.cos(), sine * delta.cos(), sine * delta.sin()])
+}
+/// Two-phase pseudo dielectric function from measured angles.
+/// # Usage
+/// Domains as [`rho_from_angles`] and [`pseudo_dielectric`]; a bare substrate returns index squared.
+/// # Errors
+/// Propagates [`rho_from_angles`] then [`pseudo_dielectric`] errors in argument order.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::ellipsometry::pseudo_dielectric_from_angles;
+/// assert!(pseudo_dielectric_from_angles(0.0_f64, 0.0, 1.0, 0.7).unwrap().re > 0.0);
+/// ```
+/// # See also
+/// [`pseudo_dielectric`], [`rho_from_angles`].
+pub fn pseudo_dielectric_from_angles<T: Float>(
+    psi: T,
+    delta: T,
+    ambient: T,
+    angle: T,
+) -> Result<Complex<T>, Error> {
+    pseudo_dielectric(
+        rho_from_angles(psi, delta)?,
+        Complex::real(T::ONE),
+        ambient,
+        angle,
+    )
 }

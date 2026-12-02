@@ -105,7 +105,7 @@ func arguments(f any, variant string, a []float64) []reflect.Value {
 		}
 	}
 	if len(a) != 0 {
-		panic("unused fixture arguments for " + reflect.TypeOf(f).String() + " variant=" + variant)
+		panic("unused fixture arguments")
 	}
 	return result
 }

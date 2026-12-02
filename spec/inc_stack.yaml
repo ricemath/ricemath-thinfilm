@@ -1,0 +1,28 @@
+name: inc_stack
+module: incoherent
+status: implemented
+row: THINFILM-INCOHERENT-MULTI-SLAB-STACK
+functions: [incoherent_stack_reflectance, incoherent_stack_transmittance, incoherent_stack_absorptance]
+signatures: |
+  pub fn incoherent_stack_reflectance<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], exit: T, wavelength: T, angle: T) -> Result<T, Error>
+  pub fn incoherent_stack_transmittance<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], exit: T, wavelength: T, angle: T) -> Result<T, Error>
+  pub fn incoherent_stack_absorptance<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], exit: T, wavelength: T, angle: T) -> Result<T, Error>
+summary: "R, T, A of bare incoherent slabs, by an intensity cascade from the exit"
+fixture: ../data/inc_stack.tsv incoherent_stack_reflectance
+formula: "den = 1 - Rfb Rb a^2; R = Rf + Tf Tfb Rb a^2 / den; T = Tf Tb a / den; A = 1 - R - T"
+range_note: "slab_reflectance argument rules; layers are checked in slice order with error name layers; empty slice gives the bare interface; NoValue for nonpositive incident flux, nonconvergent series or nonfinite output"
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics (not read for this row)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, formulas.py interface terms and intensity cascade; input errors"
+    test: tests/inc_stack.rs
+  - route: X
+    what: "numpy float64 scaled intensity matrices multiplied from the top, independent interface algebra"
+    test: tests/inc_stack.rs
+  - route: P
+    what: "one layer equals slab R and T at 1e-14 relative; R+T+A=1; lossless A=0; matching lossless layer changes nothing"
+    test: tests/inc_stack.rs
+types: [f32, f64]

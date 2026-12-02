@@ -47,11 +47,11 @@ func stackValuesReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		tn, ab = 72, 56
 	}
-	stackReplay(t, "stack_reflection", 156+20, stackComplexCall(StackReflection[T]))
-	stackReplay(t, "stack_transmission", 140+20, stackComplexCall(StackTransmission[T]))
-	stackReplay(t, "stack_reflectance", 88+20, stackRealCall(StackReflectance[T]))
-	stackReplay(t, "stack_transmittance", tn+20, stackRealCall(StackTransmittance[T]))
-	stackReplay(t, "stack_absorptance", ab+20, stackRealCall(StackAbsorptance[T]))
+	stackReplay(t, "stack_reflection", 156, stackComplexCall(StackReflection[T]))
+	stackReplay(t, "stack_transmission", 140, stackComplexCall(StackTransmission[T]))
+	stackReplay(t, "stack_reflectance", 88, stackRealCall(StackReflectance[T]))
+	stackReplay(t, "stack_transmittance", tn, stackRealCall(StackTransmittance[T]))
+	stackReplay(t, "stack_absorptance", ab, stackRealCall(StackAbsorptance[T]))
 }
 
 func TestStackReflectionTransmissionReflectanceTransmittanceAbsorptanceReplay(t *testing.T) {

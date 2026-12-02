@@ -61,7 +61,7 @@ Adjustments to the plan row WAVE-3 (2026-12-01):
 Later, not in 0.1: mixed coherent/incoherent stacks; the absorption per layer and the field profile;
 anisotropic and magneto-optic layers (4x4 matrices); rough interfaces; dispersion models and index data
 (WAVE-6); sRGB; sweeps over wavelength and angle; unit types; the Python package (its own repository),
-calculator pages, a C ABI and other languages, the platform matrix of the owner decision of 2026-11-28 (a
+calculator pages, other languages, the platform matrix of the owner decision of 2026-11-28 (a
 row of its own after 0.1).
 
 ## Design points
@@ -122,6 +122,7 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 | QUARTER-WAVE-AND-BRAGG-MIRROR | `quarterwave`: 3 functions | - | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 30 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows without a dependency run in parallel without conflicts.

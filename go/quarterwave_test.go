@@ -57,7 +57,6 @@ func TestQuarterWaveThicknessBraggReflectanceBraggBandwidthProperties(t *testing
 	expectError(t, e, "NoValue")
 	_, e = BraggReflectance(-1.0, 1.46, 5, 1, 1.52)
 	expectError(t, e, "high")
-
 }
 
 func quarterwaveProperties[T Float](t *testing.T) {

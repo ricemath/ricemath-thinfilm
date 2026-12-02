@@ -18,12 +18,14 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func opt(s string) (float64, bool) {
 	if s == "-" {
 		return 0, false
 	}
 	return num(s), true
 }
+
 func args[T Float](s string) []T {
 	if s == "-" {
 		return nil
@@ -59,10 +61,12 @@ func layers[T Float](a []T) []Layer[T] {
 	}
 	return r
 }
+
 func quarters[T Float](a []T) [4][]T {
 	n := len(a) / 4
 	return [4][]T{a[:n], a[n : 2*n], a[2*n : 3*n], a[3*n:]}
 }
+
 func count[T Float](v T) uint32 {
 	n, e := strconv.ParseUint(strconv.FormatFloat(float64(v), 'f', -1, 64), 10, 32)
 	if e != nil {
@@ -97,18 +101,21 @@ func triple[T Float](a []T) [3]T { return [3]T{a[0], a[1], a[2]} }
 func closeTo[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
+
 func must[T any](v T, e error) T {
 	if e != nil {
 		panic(e)
 	}
 	return v
 }
+
 func require(t *testing.T, ok bool, message string) {
 	t.Helper()
 	if !ok {
 		t.Error(message)
 	}
 }
+
 func expectError(t *testing.T, e error, name string) {
 	t.Helper()
 	require(t, errorMatches(e, name), fmt.Sprintf("expected %s, got %v", name, e))
@@ -170,27 +177,7 @@ func replay[T Float](t replaySink, path, function string, f func(string, []T) (T
 			}
 			continue
 		}
-		o := num(col(row, "o"))
-		if e != nil {
-			failures = append(failures, fmt.Sprintf("%s expected %g got %v", at, o, e))
-			continue
-		}
-		y := float64(got)
-		unit := eps[T]() * num(col(row, "scale"))
-		bound := num(col(row, "k")) * unit
-		err := math.Abs(y - o)
-		if unit > 0 {
-			r.Worst = math.Max(r.Worst, err/unit)
-		}
-		if !within(err, bound) {
-			failures = append(failures, fmt.Sprintf("%s route O got %.17g oracle %.17g error %g bound %g", at, y, o, err, bound))
-		}
-		if x, ok := opt(col(row, "x")); ok {
-			r.XRows++
-			if !within(math.Abs(y-x), bound+math.Abs(x-o)) {
-				failures = append(failures, at+" route X")
-			}
-		}
+		failures = replayValue(got, e, at, row, col, &r, failures)
 	}
 	if r.Rows == 0 {
 		failures = append(failures, "no rows of "+function)
@@ -200,6 +187,31 @@ func replay[T Float](t replaySink, path, function string, f func(string, []T) (T
 	}
 	t.Logf("%s %s %T: %+v", path, function, *new(T), r)
 	return r
+}
+
+func replayValue[T Float](got T, e error, at string, row []string, col func([]string, string) string, r *replayReport, failures []string) []string {
+	o := num(col(row, "o"))
+	if e != nil {
+		failures = append(failures, fmt.Sprintf("%s expected %g got %v", at, o, e))
+		return failures
+	}
+	y := float64(got)
+	unit := eps[T]() * num(col(row, "scale"))
+	bound := num(col(row, "k")) * unit
+	err := math.Abs(y - o)
+	if unit > 0 {
+		r.Worst = math.Max(r.Worst, err/unit)
+	}
+	if !within(err, bound) {
+		failures = append(failures, fmt.Sprintf("%s route O got %.17g oracle %.17g error %g bound %g", at, y, o, err, bound))
+	}
+	if x, ok := opt(col(row, "x")); ok {
+		r.XRows++
+		if !within(math.Abs(y-x), bound+math.Abs(x-o)) {
+			failures = append(failures, at+" route X")
+		}
+	}
+	return failures
 }
 
 func replay2[T Float](t replaySink, path, name string, f func(T, T) (T, error)) replayReport {
@@ -225,4 +237,15 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	c := &replayCapture{}
 	replay2(c, "fixtures/values", "missing", BrewsterAngle[float64])
 	require(t, len(c.messages) == 1, "missing function must fail")
+}
+
+func TestReplayHelpers(t *testing.T) {
+	require(t, num("1.5") == 1.5 && len(args[float64]("-")) == 0 && len(args[float32]("1;2.5")) == 2, "numeric fields")
+	require(t, pol("s.re") == PolarizationS && pol("p") == PolarizationP, "polarization")
+	require(t, part("re", fixtureComplex([]float64{1, -2})) == 1 && part("p.im", fixtureComplex([]float32{1, -2})) == -2, "complex parts")
+	require(t, len(layers([]float64{1.5, 0, 10, 2, .1, 5})) == 2 && layer([]float32{1.5, 0, 10}).Thickness == 10, "layers")
+	require(t, count(float32(2000)) == 2000 && len(quarters([]float64{1, 2, 3, 4})[3]) == 1, "slice and count")
+	require(t, element("delta", []float64{1, 2}) == 2 && element("b", []float32{1, 2, 3}) == 3, "array elements")
+	require(t, !within(math.NaN(), 1) && within(0, 0), "NaN and zero bounds")
+	require(t, !errorMatches(&InvalidInputError{Name: "angle"}, "InvalidInput:incident") && !errorMatches(ErrNoValue, "InvalidInput:angle"), "error name and kind")
 }

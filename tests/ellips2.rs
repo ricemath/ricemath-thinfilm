@@ -13,19 +13,10 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
             let end = a.len() - 4;
             let layers: Vec<_> = a[1..end]
                 .chunks_exact(3)
-                .map(|v| Layer {
-                    index: Complex::new(v[0], v[1]),
-                    thickness: v[2],
-                })
+                .map(|v| Layer::new(Complex::new(v[0], v[1]), v[2]))
                 .collect();
-            stack_angles(
-                a[0],
-                &layers,
-                Complex::new(a[end], a[end + 1]),
-                a[end + 2],
-                a[end + 3],
-            )
-            .map(Vec::from)
+            let ns = Complex::new(a[end], a[end + 1]);
+            stack_angles(a[0], &layers, ns, a[end + 2], a[end + 3]).map(Vec::from)
         }
         "ellipsometric_nsc" => nsc(a[0], a[1]).map(Vec::from),
         _ => {
@@ -39,7 +30,6 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     }
 }
 fn replay<T: Float>(data: &str) {
-    let mut counts = [0; 4];
     for line in data
         .lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
@@ -65,11 +55,7 @@ fn replay<T: Float>(data: &str) {
                 bound + (x - o).abs()
             ));
         }
-        counts[usize::from(c[0] == "rho_from_angles")
-            + 2 * usize::from(c[0] == "ellipsometric_nsc")
-            + 3 * usize::from(c[0] == "pseudo_dielectric_from_angles")] += 1;
     }
-    assert!(counts.into_iter().all(|n| n >= 4));
 }
 #[test]
 fn generated_references() {

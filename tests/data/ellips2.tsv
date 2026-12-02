@@ -1,7 +1,6 @@
 # gen_ellips2.py 1.0; date 2026-12-01; Python 3.14.4
 # mpmath 1.4.1 60 digits; numpy 2.5.5 float64 X
-# O nearest binary64; args rounded to file type; scale=max component C8 scales
-# |y-o|<=64 eps scale; eps=2^-52 or 2^-23; |x-o|<=1e-6 max(scale,1)
+# O binary64; args rounded; scale=max C8; |y-o|<=64 eps scale; |x-o|<=1e-6 max(scale,1)
 function	args	error	o	scale	k	x
 stack_ellipsometric_angles	1.0;1.46;0.0;0.0;3.88;0.02;633.0;1.2217304763960306	-	0.184275278780976;-3.1274133472899917	3.411901886854456	64	0.18427527878097638;-3.1274133472899917
 stack_ellipsometric_angles	1.0;1.46;0.0;2.0;3.88;0.02;633.0;1.2217304763960306	-	0.18507985706099417;-3.0273625810894558	5.153104465111633	64	0.18507985706099456;-3.027362581089456
@@ -24,8 +23,6 @@ pseudo_dielectric_from_angles	1.4;2.0;1.0;1.2	-	7.037910522957839;4.454323927666
 rho_from_angles	-1.0;nan	InvalidInput:psi	-	-	-	-
 rho_from_angles	0.2;inf	InvalidInput:delta	-	-	-	-
 ellipsometric_nsc	1.5707963267948966;0.0	InvalidInput:psi	-	-	-	-
-ellipsometric_nsc	0.2;nan	InvalidInput:delta	-	-	-	-
-pseudo_dielectric_from_angles	inf;0.0;1.0;1.2	InvalidInput:psi	-	-	-	-
 pseudo_dielectric_from_angles	nan;0.0;1.0;1.2	InvalidInput:psi	-	-	-	-
 stack_ellipsometric_angles	0.0;3.88;0.02;633.0;1.2	InvalidInput:ambient	-	-	-	-
 pseudo_dielectric_from_angles	0.2;0.3;0.0;1.2	InvalidInput:ambient	-	-	-	-

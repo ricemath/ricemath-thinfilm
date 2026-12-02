@@ -175,9 +175,8 @@ pub fn pseudo_dielectric<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_thinfilm::{Complex, ellipsometry::stack_ellipsometric_angles};
-/// let angles = stack_ellipsometric_angles(1.0_f64, &[], Complex::real(1.5), 633.0, 0.7)?;
+/// let angles = stack_ellipsometric_angles(1.0_f64, &[], Complex::real(1.5), 633.0, 0.7).unwrap();
 /// assert!(angles[0] > 0.0);
-/// # Ok::<(), ricemath_thinfilm::Error>(())
 /// ```
 /// # See also
 /// [`ellipsometric_angles`], [`ellipsometric_nsc`].
@@ -224,7 +223,6 @@ fn check_angles<T: Float>(psi: T, delta: T) -> Result<(), Error> {
 /// ```
 /// use ricemath_thinfilm::ellipsometry::rho_from_angles;
 /// assert!(rho_from_angles(0.5_f64, 0.0)?.re > 0.0);
-/// # Ok::<(), ricemath_thinfilm::Error>(())
 /// ```
 /// # See also
 /// [`ellipsometric_angles`], [`pseudo_dielectric_from_angles`].
@@ -243,7 +241,6 @@ pub fn rho_from_angles<T: Float>(psi: T, delta: T) -> Result<Complex<T>, Error> 
 /// ```
 /// use ricemath_thinfilm::ellipsometry::ellipsometric_nsc;
 /// assert!(ellipsometric_nsc(0.5_f64, 0.0)?[1] > 0.0);
-/// # Ok::<(), ricemath_thinfilm::Error>(())
 /// ```
 /// # See also
 /// [`rho_from_angles`], [`stack_ellipsometric_angles`].
@@ -262,7 +259,6 @@ pub fn ellipsometric_nsc<T: Float>(psi: T, delta: T) -> Result<[T; 3], Error> {
 /// ```
 /// use ricemath_thinfilm::ellipsometry::pseudo_dielectric_from_angles;
 /// assert!(pseudo_dielectric_from_angles(0.0_f64, 0.0, 1.0, 0.7)?.re > 0.0);
-/// # Ok::<(), ricemath_thinfilm::Error>(())
 /// ```
 /// # See also
 /// [`pseudo_dielectric`], [`rho_from_angles`].

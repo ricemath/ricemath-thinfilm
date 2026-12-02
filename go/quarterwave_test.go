@@ -39,15 +39,15 @@ func quarterwaveReplay[T Float](t *testing.T) {
 		{"quarter_wave_thickness", "fixtures/values", 32, 13},
 		{"bragg_reflectance", "fixtures/values", 27, 16},
 		{"bragg_bandwidth", "fixtures/values", 14, 8},
-		{"ideal_ar_index", "data/ar_design", 21, -1},
-		{"quarter_wave_ar_reflectance", "data/ar_design", 31, -1},
-		{"v_coat_thicknesses", "data/ar_design", 70, -1},
+		{"ideal_ar_index", "data/ar_design", 21, 8},
+		{"quarter_wave_ar_reflectance", "data/ar_design", 31, 12},
+		{"v_coat_thicknesses", "data/ar_design", 70, 34},
 	} {
 		if is32[T]() && c.name == "quarter_wave_thickness" {
 			c.errs++
 		}
 		r := replay[T](t, c.path, c.name, func(v string, a []T) (T, error) { return quarterwaveCall(c.name, v, a) })
-		require(t, r.Rows == c.rows && (c.errs < 0 || r.ErrorRows == c.errs), "quarterwave counts")
+		require(t, r.Rows == c.rows && r.ErrorRows == c.errs, "quarterwave counts")
 	}
 }
 

@@ -29,7 +29,9 @@
 //! the complex operations of [`Complex`] (Smith's division).
 
 use crate::complex::Complex;
-use crate::error::{Error, check_index, check_non_negative, check_positive, no_value, value, value_complex};
+use crate::error::{
+    Error, check_index, check_non_negative, check_positive, no_value, value, value_complex,
+};
 use crate::float::Float;
 use crate::types::Polarization;
 
@@ -358,15 +360,22 @@ mod tests {
 }
 
 fn rough_amplitude<T: Float>(
-    p: Polarization, ni: Complex<T>, nt: Complex<T>, xi: T, wavelength: T,
-    roughness: T, kind: u8,
+    p: Polarization,
+    ni: Complex<T>,
+    nt: Complex<T>,
+    xi: T,
+    wavelength: T,
+    roughness: T,
+    kind: u8,
 ) -> Result<Complex<T>, Error> {
     check_interface(ni, nt, xi)?;
     check_positive("wavelength", wavelength)?;
     check_non_negative("roughness", roughness)?;
     let (r, t) = coefficients(p, ni, nt, xi);
     let base = if kind == 2 { t } else { r };
-    if roughness == T::ZERO { return value_complex(base); }
+    if roughness == T::ZERO {
+        return value_complex(base);
+    }
     let factor = (T::TWO * T::PI) / wavelength;
     let k1 = q_of(ni, xi).scale(factor);
     let k2 = q_of(nt, xi).scale(factor);
@@ -395,10 +404,22 @@ fn rough_amplitude<T: Float>(
 /// # See also
 /// [`fresnel_reflection`], [`fresnel_transmission`].
 pub fn rough_reflection<T: Float>(
-    polarization: Polarization, incident: Complex<T>, transmitted: Complex<T>,
-    tangential_index: T, wavelength: T, roughness: T,
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    tangential_index: T,
+    wavelength: T,
+    roughness: T,
 ) -> Result<Complex<T>, Error> {
-    rough_amplitude(polarization, incident, transmitted, tangential_index, wavelength, roughness, 0)
+    rough_amplitude(
+        polarization,
+        incident,
+        transmitted,
+        tangential_index,
+        wavelength,
+        roughness,
+        0,
+    )
 }
 
 /// Rough-interface amplitude: `r exp(-2 k1^2 sigma^2)`.
@@ -418,10 +439,22 @@ pub fn rough_reflection<T: Float>(
 /// # See also
 /// [`fresnel_reflection`], [`fresnel_transmission`].
 pub fn debye_waller_reflection<T: Float>(
-    polarization: Polarization, incident: Complex<T>, transmitted: Complex<T>,
-    tangential_index: T, wavelength: T, roughness: T,
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    tangential_index: T,
+    wavelength: T,
+    roughness: T,
 ) -> Result<Complex<T>, Error> {
-    rough_amplitude(polarization, incident, transmitted, tangential_index, wavelength, roughness, 1)
+    rough_amplitude(
+        polarization,
+        incident,
+        transmitted,
+        tangential_index,
+        wavelength,
+        roughness,
+        1,
+    )
 }
 
 /// Rough-interface amplitude: `t exp((k1-k2)^2 sigma^2 / 2)`.
@@ -441,10 +474,22 @@ pub fn debye_waller_reflection<T: Float>(
 /// # See also
 /// [`fresnel_reflection`], [`fresnel_transmission`].
 pub fn rough_transmission<T: Float>(
-    polarization: Polarization, incident: Complex<T>, transmitted: Complex<T>,
-    tangential_index: T, wavelength: T, roughness: T,
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    tangential_index: T,
+    wavelength: T,
+    roughness: T,
 ) -> Result<Complex<T>, Error> {
-    rough_amplitude(polarization, incident, transmitted, tangential_index, wavelength, roughness, 2)
+    rough_amplitude(
+        polarization,
+        incident,
+        transmitted,
+        tangential_index,
+        wavelength,
+        roughness,
+        2,
+    )
 }
 
 /// Rough-interface power: `|rough_reflection|^2`.
@@ -464,8 +509,22 @@ pub fn rough_transmission<T: Float>(
 /// # See also
 /// [`fresnel_reflection`], [`fresnel_transmission`].
 pub fn rough_interface_reflectance<T: Float>(
-    polarization: Polarization, incident: Complex<T>, transmitted: Complex<T>,
-    tangential_index: T, wavelength: T, roughness: T,
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    tangential_index: T,
+    wavelength: T,
+    roughness: T,
 ) -> Result<T, Error> {
-    value(rough_reflection(polarization, incident, transmitted, tangential_index, wavelength, roughness)?.norm_sqr())
+    value(
+        rough_reflection(
+            polarization,
+            incident,
+            transmitted,
+            tangential_index,
+            wavelength,
+            roughness,
+        )?
+        .norm_sqr(),
+    )
 }

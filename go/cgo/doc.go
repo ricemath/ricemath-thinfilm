@@ -6,5 +6,12 @@
 // Float32 entry points have the suffix F32. The C API limits stacks to 64 layers.
 // The pure Go package thinfilm is the default and also supports cross builds.
 // Functions available only in pure Go are:
-// XyzFromCielab, Cielch, DeltaE76, DeltaE2000, StackEllipsometricAngles, RhoFromAngles, EllipsometricNsc, PseudoDielectricFromAngles, StackLayerAbsorptance, StackLayerAbsorptances, StackFluxAt, StackAbsorptionDensity, IncoherentStackReflectance, IncoherentStackTransmittance, IncoherentStackAbsorptance, TirPhaseShifts, TirPhaseDifference, PenetrationDepth, IdealArIndex, QuarterWaveArReflectance, VCoatThicknesses, FilmPhaseThickness, FilmExtremumWavelength, FilmThicknessFromFringes, RoughReflection, DebyeWallerReflection, RoughTransmission, RoughInterfaceReflectance.
+// XyzFromCielab, Cielch, DeltaE76, DeltaE2000, StackEllipsometricAngles, RhoFromAngles,
+// EllipsometricNsc, PseudoDielectricFromAngles, StackLayerAbsorptance,
+// StackLayerAbsorptances, StackFluxAt, StackAbsorptionDensity,
+// IncoherentStackReflectance, IncoherentStackTransmittance, IncoherentStackAbsorptance,
+// TirPhaseShifts, TirPhaseDifference, PenetrationDepth, IdealArIndex,
+// QuarterWaveArReflectance, VCoatThicknesses, FilmPhaseThickness, FilmExtremumWavelength,
+// FilmThicknessFromFringes, RoughReflection, DebyeWallerReflection, RoughTransmission,
+// RoughInterfaceReflectance.
 package thinfilmcgo

@@ -28,9 +28,9 @@ FUNCTIONS = ("rough_reflection", "debye_waller_reflection", "rough_transmission"
 
 def oracle(fn: int, pol: str, *a: float) -> complex:
     """Route O: reuse the high-precision Fresnel and forward normal-index helpers."""
-    ni, nt = mp.mpc(*a[:2]), mp.mpc(*a[2:4])
-    base = (F.t_o if fn == 2 else F.r_o)(pol, ni, nt, a[4])
-    k1, k2 = (2*mp.pi*F.q_o(n, a[4])/a[5] for n in (ni, nt))
+    ni, nt, xi = F._iface(a)
+    base = (F.t_o if fn == 2 else F.r_o)(pol, ni, nt, xi)
+    k1, k2 = (2*mp.pi*F.q_o(n, xi)/a[5] for n in (ni, nt))
     e = (k1-k2)**2*a[6]**2/2 if fn == 2 else -2*k1*(k1 if fn == 1 else k2)*a[6]**2
     z = base*mp.exp(e)
     return abs(z)**2 if fn == 3 else z

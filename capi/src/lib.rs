@@ -332,35 +332,72 @@ export!("Chromaticity [x, y], two dimensionless values from three XYZ values.", 
 export!("CIELAB [L, a, b], three dimensionless values from XYZ and reference white.", rm_thinfilm_cielab, rm_thinfilm_cielab_f32, color::cielab, (xyz: In3, white: In3) -> Out3);
 fn required(null: bool, name: &'static str, inputs: &[&str]) -> Result<(), Fault> {
     if null {
-        Err(Fault::new(argument_code(RM_THINFILM_NULL_POINTER, name, inputs), name, "the pointer is null"))
+        Err(Fault::new(
+            argument_code(RM_THINFILM_NULL_POINTER, name, inputs),
+            name,
+            "the pointer is null",
+        ))
     } else {
         Ok(())
     }
 }
 fn stack_call<T: Float, V: Into<R>, R>(
-    pol: i32, ambient: T, layers: (*const RmThinfilmLayer<T>, usize),
-    substrate: *const RmThinfilmComplex<T>, wave_angle: (T, T), out: *mut R,
+    pol: i32,
+    ambient: T,
+    layers: (*const RmThinfilmLayer<T>, usize),
+    substrate: *const RmThinfilmComplex<T>,
+    wave_angle: (T, T),
+    out: *mut R,
     call: impl FnOnce(Polarization, T, &[Layer<T>], Complex<T>, T, T) -> Result<V, Error>,
 ) -> Result<(), Fault> {
-    let inputs = &["polarization", "ambient", "layers", "layers_len", "substrate", "wavelength", "angle", "out"];
+    let inputs = &[
+        "polarization",
+        "ambient",
+        "layers",
+        "layers_len",
+        "substrate",
+        "wavelength",
+        "angle",
+        "out",
+    ];
     let (layers, len) = layers;
     required(layers.is_null(), "layers", inputs)?;
     required(substrate.is_null(), "substrate", inputs)?;
     required(out.is_null(), "out", inputs)?;
-    let pol = polarization(pol).ok_or_else(|| Fault::new(257, "polarization", "the code is not 0 or 1"))?;
+    let pol = polarization(pol)
+        .ok_or_else(|| Fault::new(257, "polarization", "the code is not 0 or 1"))?;
     if len > RM_THINFILM_MAX_LAYERS {
-        return Err(Fault { code: 1025, field: "layers_len", reason: "must be at most 64", expected: Some(64), found: u64::try_from(len).ok() });
+        return Err(Fault {
+            code: 1025,
+            field: "layers_len",
+            reason: "must be at most 64",
+            expected: Some(64),
+            found: u64::try_from(len).ok(),
+        });
     }
-    let mut buffer = [Layer { index: Complex { re: T::ONE, im: T::ZERO }, thickness: T::ZERO }; RM_THINFILM_MAX_LAYERS];
-    let target = buffer.get_mut(..len).ok_or_else(|| Fault::new(1025, "layers_len", "must be at most 64"))?;
+    let mut buffer = [Layer {
+        index: Complex {
+            re: T::ONE,
+            im: T::ZERO,
+        },
+        thickness: T::ZERO,
+    }; RM_THINFILM_MAX_LAYERS];
+    let target = buffer
+        .get_mut(..len)
+        .ok_or_else(|| Fault::new(1025, "layers_len", "must be at most 64"))?;
     // SAFETY: non-null caller storage holds len initialized aligned layers; len is at most 64.
     let source = unsafe { core::slice::from_raw_parts(layers, len) };
-    for (dst, src) in target.iter_mut().zip(source) { *dst = (*src).into(); }
+    for (dst, src) in target.iter_mut().zip(source) {
+        *dst = (*src).into();
+    }
     // SAFETY: null was rejected; the caller provides an initialized aligned substrate.
     let substrate = unsafe { substrate.read() }.into();
-    let value = call(pol, ambient, target, substrate, wave_angle.0, wave_angle.1).map_err(|e| fault_of(&e, inputs))?;
+    let value = call(pol, ambient, target, substrate, wave_angle.0, wave_angle.1)
+        .map_err(|e| fault_of(&e, inputs))?;
     // SAFETY: null was rejected; the caller provides an aligned writable result.
-    unsafe { out.write(value.into()); }
+    unsafe {
+        out.write(value.into());
+    }
     Ok(())
 }
 macro_rules! stack_export {
@@ -372,35 +409,108 @@ macro_rules! stack_export {
         /// Inputs may alias out; memory must not be concurrently modified.
         /// Detail is null or aligned writable storage disjoint from every other argument.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(polarization: i32, ambient: $t,
-            layers: *const RmThinfilmLayer<$t>, layers_len: usize,
-            substrate: *const RmThinfilmComplex<$t>, wavelength: $t, angle: $t,
-            out: *mut $out, detail: *mut RmThinfilmErrorDetail) -> i32 {
-            let result = invoke(|| stack_call(polarization, ambient, (layers, layers_len), substrate, (wavelength, angle), out, ricemath_thinfilm::stack::$core));
+        pub unsafe extern "C" fn $name(
+            polarization: i32,
+            ambient: $t,
+            layers: *const RmThinfilmLayer<$t>,
+            layers_len: usize,
+            substrate: *const RmThinfilmComplex<$t>,
+            wavelength: $t,
+            angle: $t,
+            out: *mut $out,
+            detail: *mut RmThinfilmErrorDetail,
+        ) -> i32 {
+            let result = invoke(|| {
+                stack_call(
+                    polarization,
+                    ambient,
+                    (layers, layers_len),
+                    substrate,
+                    (wavelength, angle),
+                    out,
+                    ricemath_thinfilm::stack::$core,
+                )
+            });
             finish(result, detail)
         }
     };
 }
-stack_export!(rm_thinfilm_stack_reflection, f64, stack_reflection, RmThinfilmComplex<f64>);
-stack_export!(rm_thinfilm_stack_reflection_f32, f32, stack_reflection, RmThinfilmComplex<f32>);
-stack_export!(rm_thinfilm_stack_transmission, f64, stack_transmission, RmThinfilmComplex<f64>);
-stack_export!(rm_thinfilm_stack_transmission_f32, f32, stack_transmission, RmThinfilmComplex<f32>);
+stack_export!(
+    rm_thinfilm_stack_reflection,
+    f64,
+    stack_reflection,
+    RmThinfilmComplex<f64>
+);
+stack_export!(
+    rm_thinfilm_stack_reflection_f32,
+    f32,
+    stack_reflection,
+    RmThinfilmComplex<f32>
+);
+stack_export!(
+    rm_thinfilm_stack_transmission,
+    f64,
+    stack_transmission,
+    RmThinfilmComplex<f64>
+);
+stack_export!(
+    rm_thinfilm_stack_transmission_f32,
+    f32,
+    stack_transmission,
+    RmThinfilmComplex<f32>
+);
 stack_export!(rm_thinfilm_stack_reflectance, f64, stack_reflectance, f64);
-stack_export!(rm_thinfilm_stack_reflectance_f32, f32, stack_reflectance, f32);
-stack_export!(rm_thinfilm_stack_transmittance, f64, stack_transmittance, f64);
-stack_export!(rm_thinfilm_stack_transmittance_f32, f32, stack_transmittance, f32);
+stack_export!(
+    rm_thinfilm_stack_reflectance_f32,
+    f32,
+    stack_reflectance,
+    f32
+);
+stack_export!(
+    rm_thinfilm_stack_transmittance,
+    f64,
+    stack_transmittance,
+    f64
+);
+stack_export!(
+    rm_thinfilm_stack_transmittance_f32,
+    f32,
+    stack_transmittance,
+    f32
+);
 stack_export!(rm_thinfilm_stack_absorptance, f64, stack_absorptance, f64);
-stack_export!(rm_thinfilm_stack_absorptance_f32, f32, stack_absorptance, f32);
-fn tristimulus_call<T: Float>(pointers: [*const T; 4], len: usize, out: *mut T) -> Result<(), Fault> {
-    let inputs = &["spectrum", "x_weights", "y_weights", "z_weights", "len", "out"];
-    for (pointer, &name) in pointers.iter().zip(inputs.iter()) { required(pointer.is_null(), name, inputs)?; }
+stack_export!(
+    rm_thinfilm_stack_absorptance_f32,
+    f32,
+    stack_absorptance,
+    f32
+);
+fn tristimulus_call<T: Float>(
+    pointers: [*const T; 4],
+    len: usize,
+    out: *mut T,
+) -> Result<(), Fault> {
+    let inputs = &[
+        "spectrum",
+        "x_weights",
+        "y_weights",
+        "z_weights",
+        "len",
+        "out",
+    ];
+    for (pointer, &name) in pointers.iter().zip(inputs.iter()) {
+        required(pointer.is_null(), name, inputs)?;
+    }
     required(out.is_null(), "out", inputs)?;
     // SAFETY: non-null caller storage holds len initialized aligned values per input;
     // each range fits one allocation and is no larger than isize::MAX bytes, even for len zero.
     let [spectrum, x, y, z] = pointers.map(|p| unsafe { core::slice::from_raw_parts(p, len) });
-    let value = ricemath_thinfilm::color::tristimulus(spectrum, x, y, z).map_err(|e| fault_of(&e, inputs))?;
+    let value = ricemath_thinfilm::color::tristimulus(spectrum, x, y, z)
+        .map_err(|e| fault_of(&e, inputs))?;
     // SAFETY: null was rejected; the caller provides three aligned writable output values.
-    unsafe { out.cast::<[T; 3]>().write(value); }
+    unsafe {
+        out.cast::<[T; 3]>().write(value);
+    }
     Ok(())
 }
 macro_rules! tristimulus_export {
@@ -408,15 +518,22 @@ macro_rules! tristimulus_export {
         /// Tristimulus [X, Y, Z], three values with Y = 100 for a perfect reflector.
         /// # Safety
         /// Non-null inputs hold len initialized aligned values within one allocation,
-        /// with byte size at most isize::MAX, including when len is zero.
+        /// with byte size at most `isize::MAX`, including when len is zero.
         /// Non-null out holds three aligned writable values and may alias inputs.
         /// Detail is null or aligned writable storage disjoint from other arguments.
         /// No pointed-to memory may be concurrently modified.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(spectrum: *const $t, x_weights: *const $t,
-            y_weights: *const $t, z_weights: *const $t, len: usize,
-            out: *mut $t, detail: *mut RmThinfilmErrorDetail) -> i32 {
-            let result = invoke(|| tristimulus_call([spectrum, x_weights, y_weights, z_weights], len, out));
+        pub unsafe extern "C" fn $name(
+            spectrum: *const $t,
+            x_weights: *const $t,
+            y_weights: *const $t,
+            z_weights: *const $t,
+            len: usize,
+            out: *mut $t,
+            detail: *mut RmThinfilmErrorDetail,
+        ) -> i32 {
+            let result =
+                invoke(|| tristimulus_call([spectrum, x_weights, y_weights, z_weights], len, out));
             finish(result, detail)
         }
     };
@@ -547,7 +664,7 @@ mod tests {
                     let mut pair: [$t; 2] = [42.0; 2];
                     let mut triple: [$t; 3] = [42.0; 3];
                     array_bits!(pair; $ellipsometric_angles(&raw const rp, &raw const rs) => ellipsometry::ellipsometric_angles(rp.into(), rs.into()));
-                    complex_bits!(z; $pseudo_dielectric(&raw const rp, &raw const rs, 1.0, 0.5236) => ellipsometry::pseudo_dielectric(rp.into(), rs.into(), 1.0, 0.5236));
+                    complex_bits!(z; $pseudo_dielectric(&raw const rp, &raw const rs, 1.0, (5236.0 / 10000.0)) => ellipsometry::pseudo_dielectric(rp.into(), rs.into(), 1.0, (5236.0 / 10000.0)));
                     let spectrum: [$t; 5] = [1.0; 5];
                     let weights: [$t; 5] = [0.1, 0.2, 0.3, 0.2, 0.1];
                     array_bits!(triple; $tristimulus(spectrum.as_ptr(), weights.as_ptr(), weights.as_ptr(), weights.as_ptr(), 5) => color::tristimulus(&spectrum, &weights, &weights, &weights));

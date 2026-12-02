@@ -307,7 +307,7 @@ macro_rules! export {
     };
 }
 export!("Normal refractive index, dimensionless.", rm_thinfilm_normal_index, rm_thinfilm_normal_index_f32, interface::normal_index, (index: Complex, tangential_index: T) -> Complex);
-export!("Fresnel reflection amplitude, dimensionless.", rm_thinfilm_fresnel_reflection, rm_thinfilm_fresnel_reflection_f32, interface::fresnel_reflection, (polarization: Pol, transmitted: Complex, incident: Complex, tangential_index: T) -> Complex);
+export!("Fresnel reflection amplitude, dimensionless.", rm_thinfilm_fresnel_reflection, rm_thinfilm_fresnel_reflection_f32, interface::fresnel_reflection, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T) -> Complex);
 export!("Fresnel transmission amplitude, dimensionless.", rm_thinfilm_fresnel_transmission, rm_thinfilm_fresnel_transmission_f32, interface::fresnel_transmission, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T) -> Complex);
 export!("Interface reflectance, dimensionless.", rm_thinfilm_interface_reflectance, rm_thinfilm_interface_reflectance_f32, interface::interface_reflectance, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T) -> T);
 export!("Interface transmittance, dimensionless.", rm_thinfilm_interface_transmittance, rm_thinfilm_interface_transmittance_f32, interface::interface_transmittance, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T) -> T);

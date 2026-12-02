@@ -59,7 +59,8 @@ if __name__ == "__main__":
                     "function\targs\terror\to\tscale\tk\tx"]
             for fn in range(4):
                 cases = stacks if fn == 0 else [[p, d]+([1., 1.2] if fn == 3 else [])
-                                                for p, d in ((0., 0.), (.2, -2.), (.7, 0.), (1.4, 2.))]
+                                               for p, d in (
+                                                   (0., 0.), (.2, -2.), (.7, 0.), (1.4, 2.))]
                 for case in cases:
                     a = [float(dtype(v)) for v in case]
                     am = [mp.mpf(v) for v in a]
@@ -70,12 +71,14 @@ if __name__ == "__main__":
                         if v:
                             order = tuple(int(i == j) for j in range(len(am)))
                             for j in range(len(o)):
-                                scales[j] += abs(v*mp.diff(partial(oracle, fn, j), tuple(am), order))
+                                derivative = mp.diff(partial(oracle, fn, j), tuple(am), order)
+                                scales[j] += abs(v*derivative)
                     scale = max(scales)
                     assert all(abs(xx-oo) <= mp.mpf("1e-6")*max(scale, 1)
                                for oo, xx in zip(o, x, strict=True))
                     rows.append("\t".join([NAMES[fn], ";".join(map(repr, a)), "-",
-                                          ";".join(repr(float(v)) for v in o), str(float(scale)), "64",
+                                          ";".join(repr(float(v)) for v in o),
+                                          str(float(scale)), "64",
                                           ";".join(repr(float(v)) for v in x)]))
             errors = [(1, [-1., math.nan], "psi"), (1, [.2, math.inf], "delta"),
                       (2, [math.pi/2, 0.], "psi"),

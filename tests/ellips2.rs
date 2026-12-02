@@ -2,8 +2,9 @@
 #[cfg(test)]
 mod common;
 use ricemath_thinfilm::ellipsometry::{
-    ellipsometric_angles, ellipsometric_nsc, pseudo_dielectric_from_angles, rho_from_angles,
-    stack_ellipsometric_angles,
+    ellipsometric_angles as angles, ellipsometric_nsc as nsc,
+    pseudo_dielectric_from_angles as dielectric, rho_from_angles as rho,
+    stack_ellipsometric_angles as stack_angles,
 };
 use ricemath_thinfilm::{Complex, Error, Float, Layer, Polarization, fresnel_reflection};
 
@@ -18,7 +19,7 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
                     thickness: v[2],
                 })
                 .collect();
-            stack_ellipsometric_angles(
+            stack_angles(
                 a[0],
                 &layers,
                 Complex::new(a[end], a[end + 1]),
@@ -27,12 +28,12 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
             )
             .map(Vec::from)
         }
-        "ellipsometric_nsc" => ellipsometric_nsc(a[0], a[1]).map(Vec::from),
+        "ellipsometric_nsc" => nsc(a[0], a[1]).map(Vec::from),
         _ => {
             let z = if name == "rho_from_angles" {
-                rho_from_angles(a[0], a[1])
+                rho(a[0], a[1])
             } else {
-                pseudo_dielectric_from_angles(a[0], a[1], a[2], a[3])
+                dielectric(a[0], a[1], a[2], a[3])
             }?;
             Ok(vec![z.re, z.im])
         }
@@ -53,26 +54,13 @@ fn replay<T: Float>(data: &str) {
             );
             continue;
         }
-        if c[2] == "NoValue" {
-            assert!(matches!(got, Err(Error::NoValue { .. })));
-            continue;
-        }
-        let bound =
-            c[5].parse::<f64>().unwrap() * T::EPSILON.to_f64() * c[4].parse::<f64>().unwrap();
-        for ((y, o), x) in got
-            .unwrap()
-            .into_iter()
-            .zip(common::args::<f64>(c[3]))
-            .zip(common::args::<f64>(c[6]))
-        {
-            assert!(
-                common::within((y.to_f64() - o).abs(), bound),
-                "{line}: {y} {o} {bound}"
-            );
-            assert!(common::within(
-                (x - o).abs(),
-                1e-6 * c[4].parse::<f64>().unwrap().max(1.0)
-            ));
+        let scale = c[4].parse::<f64>().unwrap();
+        let bound = c[5].parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
+        let os = common::args::<f64>(c[3]);
+        let xs = common::args::<f64>(c[6]);
+        for ((y, o), x) in got.unwrap().into_iter().zip(os).zip(xs) {
+            assert!(common::within((y.to_f64() - o).abs(), bound), "{line}: {y}");
+            assert!(common::within((x - o).abs(), 1e-6 * scale.max(1.0)));
             assert!(common::within(
                 (y.to_f64() - x).abs(),
                 bound + (x - o).abs()
@@ -94,11 +82,9 @@ fn identities<T: Float>() {
     let tol = T::from_f64(256.0) * T::EPSILON;
     for psi in [T::from_f64(0.1), T::from_f64(0.7), T::from_f64(1.5)] {
         for delta in [-T::PI, -one, T::ZERO, one, T::PI] {
-            let [n, c, s] = ellipsometric_nsc(psi, delta).unwrap();
+            let [n, c, s] = nsc(psi, delta).unwrap();
             assert!((n * n + c * c + s * s - one).abs() <= tol);
-            let [p, d] =
-                ellipsometric_angles(rho_from_angles(psi, delta).unwrap(), Complex::real(one))
-                    .unwrap();
+            let [p, d] = angles(rho(psi, delta).unwrap(), Complex::real(one)).unwrap();
             // The f32 representation of pi lies across the principal-phase branch cut.
             assert!((p - psi).abs() <= tol);
             assert!((d - delta).sin().abs() <= tol && (d - delta).cos() > T::ZERO);
@@ -115,12 +101,10 @@ fn identities<T: Float>() {
                 fresnel_reflection(Polarization::P, Complex::real(ambient), substrate, xi).unwrap();
             let rs =
                 fresnel_reflection(Polarization::S, Complex::real(ambient), substrate, xi).unwrap();
-            let want = ellipsometric_angles(rp, rs).unwrap();
-            let got =
-                stack_ellipsometric_angles(ambient, &[], substrate, T::from_f64(633.0), angle)
-                    .unwrap();
+            let want = angles(rp, rs).unwrap();
+            let got = stack_angles(ambient, &[], substrate, T::from_f64(633.0), angle).unwrap();
             assert!((got[0] - want[0]).abs() <= tol && (got[1] - want[1]).abs() <= tol);
-            let eps = pseudo_dielectric_from_angles(got[0], got[1], ambient, angle).unwrap();
+            let eps = dielectric(got[0], got[1], ambient, angle).unwrap();
             assert!((eps - substrate * substrate).abs() <= tol * (substrate * substrate).abs());
         }
     }

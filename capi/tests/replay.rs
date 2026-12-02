@@ -177,14 +177,31 @@ mod tests {
         }
     }
     #[derive(Clone, Copy)]
-    enum Mode<'a> { Replay, Null(&'a str, bool), Polarization(i32) }
+    enum Mode<'a> {
+        Replay,
+        Null(&'a str, bool),
+        Polarization(i32),
+    }
     fn input_pointer<T>(p: *const T, name: &str, mode: Mode<'_>) -> *const T {
-        if matches!(mode, Mode::Null(field, _) if field == name) { ptr::null() } else { p }
+        if matches!(mode, Mode::Null(field, _) if field == name) {
+            ptr::null()
+        } else {
+            p
+        }
     }
     fn length(n: usize, mode: Mode<'_>) -> usize {
-        if matches!(mode, Mode::Null(_, true)) { 0 } else { n }
+        if matches!(mode, Mode::Null(_, true)) {
+            0
+        } else {
+            n
+        }
     }
-    fn boundary(inputs: &[&str], marker: &[u64], mode: Mode<'_>, mut call: impl FnMut(*mut Detail) -> (i32, Vec<u64>)) -> bool {
+    fn boundary(
+        inputs: &[&str],
+        marker: &[u64],
+        mode: Mode<'_>,
+        mut call: impl FnMut(*mut Detail) -> (i32, Vec<u64>),
+    ) -> bool {
         let (field, reason, kind) = match mode {
             Mode::Null(field, _) => (field, "the pointer is null", 3),
             Mode::Polarization(_) => ("polarization", "the code is not 0 or 1", 1),
@@ -194,29 +211,53 @@ mod tests {
         let code = kind + 256 * i32::try_from(position).unwrap();
         let mut expected = detail(0);
         expected.code = code;
-        for (dst, byte) in expected.field.iter_mut().zip(field.bytes()) { *dst = core::ffi::c_char::from_ne_bytes([byte]); }
-        for (dst, byte) in expected.reason.iter_mut().zip(reason.bytes()) { *dst = core::ffi::c_char::from_ne_bytes([byte]); }
+        for (dst, byte) in expected.field.iter_mut().zip(field.bytes()) {
+            *dst = core::ffi::c_char::from_ne_bytes([byte]);
+        }
+        for (dst, byte) in expected.reason.iter_mut().zip(reason.bytes()) {
+            *dst = core::ffi::c_char::from_ne_bytes([byte]);
+        }
         let mut d = detail(73);
         let (actual, output) = call(&raw mut d);
         let (without_detail, other) = call(ptr::null_mut());
-        actual == code && without_detail == code && output == marker && other == marker && same_detail(&d, &expected)
+        actual == code
+            && without_detail == code
+            && output == marker
+            && other == marker
+            && same_detail(&d, &expected)
     }
     // All 30 contracts reject NaN and infinity. Arrays use every field; slices use their last item.
-    fn layout(n: usize, args: &[(&'static str, &str)]) -> (Vec<(usize, &'static str)>, Vec<&'static str>) {
+    fn layout(
+        n: usize,
+        args: &[(&'static str, &str)],
+    ) -> (Vec<(usize, &'static str)>, Vec<&'static str>) {
         let (mut fields, mut pointers, mut offset) = (Vec::new(), Vec::new(), 0);
         for &(name, kind) in args {
-            let width = match kind { "Pol" => 0, "Complex" => 2, "Layer" | "In3" => 3, "Stack" => n - 5, "Spectrum" => n, _ => 1 };
+            let width = match kind {
+                "Pol" => 0,
+                "Complex" => 2,
+                "Layer" | "In3" => 3,
+                "Stack" => n - 5,
+                "Spectrum" => n,
+                _ => 1,
+            };
             match kind {
                 "Pol" | "Count" => (),
                 "Stack" => fields.extend((offset + width - 3..offset + width).map(|i| (i, name))),
                 "Spectrum" => {
-                    for (i, field) in ["spectrum", "x_weights", "y_weights", "z_weights"].into_iter().enumerate() {
-                        fields.push((offset + (i + 1) * (n / 4) - 1, field)); pointers.push(field);
+                    for (i, field) in ["spectrum", "x_weights", "y_weights", "z_weights"]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        fields.push((offset + (i + 1) * (n / 4) - 1, field));
+                        pointers.push(field);
                     }
                 }
                 _ => fields.extend((offset..offset + width).map(|i| (i, name))),
             }
-            if matches!(kind, "Complex" | "Layer" | "In3" | "Stack") { pointers.push(name); }
+            if matches!(kind, "Complex" | "Layer" | "In3" | "Stack") {
+                pointers.push(name);
+            }
             offset += width;
         }
         pointers.push("out");

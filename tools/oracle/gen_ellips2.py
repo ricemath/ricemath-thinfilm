@@ -17,7 +17,6 @@ SPEC.loader.exec_module(F)
 NAMES = ("stack_ellipsometric_angles", "rho_from_angles", "ellipsometric_nsc",
          "pseudo_dielectric_from_angles")
 
-
 def oracle(fn: int, *a: mp.mpf) -> list:
     """Route O: transfer matrix, trigonometric definitions and two-phase inversion."""
     if fn == 0:
@@ -30,7 +29,6 @@ def oracle(fn: int, *a: mp.mpf) -> list:
     z = rho if fn == 1 else a[2]**2*mp.sin(a[3])**2*(
         1+mp.tan(a[3])**2*((1-rho)/(1+rho))**2)
     return [mp.re(z), mp.im(z)]
-
 
 def route_x(fn: int, a: list) -> list:
     """Route X: numpy matrix and rational Stokes forms in float64."""
@@ -46,7 +44,6 @@ def route_x(fn: int, a: list) -> list:
     z = rho if fn == 1 else a[2]**2*np.sin(a[3])**2*(
         1+np.tan(a[3])**2*((1-rho)/(1+rho))**2)
     return [z.real, z.imag]
-
 
 def generate(date: str) -> None:
     """Write both precisions with C8 derivative scales and conservative k=64."""
@@ -91,7 +88,6 @@ def generate(date: str) -> None:
                                   f"InvalidInput:{error}", "-", "-", "-", "-"]))
         (HERE.parent.parent / "tests" / "data" / f"ellips2{suffix}.tsv").write_text(
             "\n".join(rows)+"\n", encoding="utf-8")
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

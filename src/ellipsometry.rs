@@ -169,12 +169,9 @@ pub fn pseudo_dielectric<T: Float>(
 
 /// Ellipsometric angles `[psi, delta]` of a coherent layer stack, in radians.
 /// # Usage
-/// Pass a positive real ambient index, passive layer and substrate indices, thicknesses
-/// and positive wavelength in one unit, and incidence angle in `[0, pi/2)` radians.
-/// Uses the P and S amplitudes of [`stack_reflection`] with `rho = r_p / r_s`.
+/// Use [`stack_reflection`] domains and units; returns P/S amplitude angles.
 /// # Errors
-/// Propagates [`stack_reflection`] input errors in argument order. [`Error::NoValue`]
-/// when either reflection coefficient is zero or the angles have no finite value.
+/// Propagates [`stack_reflection`] and [`ellipsometric_angles`] errors.
 /// # Examples
 /// ```
 /// use ricemath_thinfilm::{Complex, ellipsometry::stack_ellipsometric_angles};
@@ -209,7 +206,6 @@ pub fn stack_ellipsometric_angles<T: Float>(
     )?;
     ellipsometric_angles(rp, rs)
 }
-
 /// Validate angle conversion inputs in argument order.
 fn check_angles<T: Float>(psi: T, delta: T) -> Result<(), Error> {
     check_finite("psi", psi)?;
@@ -218,11 +214,9 @@ fn check_angles<T: Float>(psi: T, delta: T) -> Result<(), Error> {
     }
     check_finite("delta", delta)
 }
-
 /// Reflection ratio `rho = tan(psi) exp(i delta)`.
 /// # Usage
-/// Pass `psi` in `[0, pi/2)` and any finite `delta`, in radians.
-/// Zero `psi` gives zero rho; its phase cannot be recovered.
+/// Pass `psi` in `[0, pi/2)` and finite `delta`, in radians; zero rho has no phase.
 /// # Errors
 /// [`Error::InvalidInput`] `"psi"` outside its finite range, or `"delta"` when not finite.
 /// [`Error::NoValue`] when the result is not finite.
@@ -239,11 +233,10 @@ pub fn rho_from_angles<T: Float>(psi: T, delta: T) -> Result<Complex<T>, Error> 
     let tangent = psi.sin() / psi.cos();
     value_complex(Complex::new(tangent * delta.cos(), tangent * delta.sin()))
 }
-
 /// Normalized ellipsometric `[N, C, S]` values.
 /// # Usage
 /// Returns `[cos(2 psi), sin(2 psi) cos(delta), sin(2 psi) sin(delta)]`.
-/// Pass `psi` in `[0, pi/2)` and finite `delta`, in radians. Some instruments flip S's sign.
+/// Domains as [`rho_from_angles`]. Some instruments flip the sign of S.
 /// # Errors
 /// [`Error::InvalidInput`] `"psi"` outside its finite range, or `"delta"` when not finite.
 /// # Examples
@@ -260,11 +253,9 @@ pub fn ellipsometric_nsc<T: Float>(psi: T, delta: T) -> Result<[T; 3], Error> {
     let sine = twice.sin();
     Ok([twice.cos(), sine * delta.cos(), sine * delta.sin()])
 }
-
 /// Two-phase pseudo dielectric function from measured angles.
 /// # Usage
-/// Pass `psi` in `[0, pi/2)`, finite `delta`, positive ambient index and
-/// incidence angle in `(0, pi/2)`, all angles in radians. A bare substrate returns its index squared.
+/// Domains as [`rho_from_angles`] and [`pseudo_dielectric`]; a bare substrate returns index squared.
 /// # Errors
 /// Propagates [`rho_from_angles`] then [`pseudo_dielectric`] errors in argument order.
 /// # Examples

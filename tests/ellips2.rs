@@ -7,7 +7,6 @@ use ricemath_thinfilm::ellipsometry::{
     stack_ellipsometric_angles as stack_angles,
 };
 use ricemath_thinfilm::{Complex, Error, Float, Layer, Polarization, fresnel_reflection};
-
 fn call<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     match name {
         "stack_ellipsometric_angles" => {

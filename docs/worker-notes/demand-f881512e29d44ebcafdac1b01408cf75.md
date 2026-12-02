@@ -7,3 +7,4 @@ Base test failed on the four missing imports. Implemented all APIs and spec; che
 O/X replay passes. Fixed the identity test to compare phase modulo 2pi at the f32 branch cut; clippy passes.
 Focused tests pass in both precisions. Gate started; correcting route-X registry polarization variant encoding before final regeneration.
 Gate ended GATE GREEN, including all tests, no_std host tests, rustdoc, and microcontroller build. Regenerated references after registry correction.
+Reduced source and test formatting without changing behavior; preserving row line budget before final gate rerun.

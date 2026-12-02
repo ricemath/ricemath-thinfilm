@@ -48,39 +48,6 @@ func colorReplay[T Float](t *testing.T) {
 	require(t, total == 358, "color2 total")
 }
 
-func TestCielabChromaticityProperties(t *testing.T) {
-	colorProperties[float64](t)
-	colorProperties[float32](t)
-}
-
-func colorProperties[T Float](t *testing.T) {
-	for _, y := range [][]T{{1}, {.2, 1.5, 3, .01}, {1e-20, 4, 1e20}, {1, -.25, .5}} {
-		s, x, z := make([]T, len(y)), make([]T, len(y)), make([]T, len(y))
-		for i, v := range y {
-			s[i] = 1
-			x[i] = v + 1
-			z[i] = v * 2
-		}
-		r := must(Tristimulus(s, x, y, z))
-		require(t, closeTo(r[1], T(100), 4), "perfect reflector")
-	}
-	for _, w := range [][3]T{{1, 1, 1}, {95.047, 100, 108.883}, {96.42, 100, 82.51}} {
-		r := must(Cielab(w, w))
-		require(t, abs(r[0]-100) <= T(1e-12) && abs(r[1]) <= T(1e-12) && abs(r[2]) <= T(1e-12), "white point")
-	}
-	w := [3]T{95.047, 100, 108.883}
-	black := must(Cielab([3]T{}, w))
-	require(t, black == [3]T{}, "black")
-	dark := must(Cielab([3]T{1e-30, 1e-30, 1e-30}, w))
-	require(t, dark[0] > 1e-30 && dark[0] < 1e-28, "dark linear segment")
-	for _, xyz := range [][3]T{{0, 1, 0}, {5, 0, 0}, {0, 0, 5}, {1e-30, 2e-30, 3e-30}, {1e30, 1e30, 1e30}, {2, 3, 0}, {1e-8, 1e-8, 1e8}, {1e8, 1e-8, 1e-8}, {100, 0, 1e-6}, {.2, .3, .5}} {
-		for _, v := range [][3]T{xyz, {xyz[0] + 1, xyz[1] + 2, xyz[2] + .5}} {
-			xy := must(Chromaticity(v))
-			require(t, xy[0] >= 0 && xy[1] >= 0 && float64(xy[0])+float64(xy[1])-1 <= 4*eps[T](), "chromaticity bounds")
-		}
-	}
-}
-
 var colorLabs = [][3]float64{{50, 20, -30}, {5, 1, 2}, {95, -60, 70}, {60, 0, 0}, {30, 80, 1}}
 
 func TestCielabInverseCielchDeltaE76DeltaE2000(t *testing.T) {

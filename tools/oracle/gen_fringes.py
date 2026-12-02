@@ -134,8 +134,8 @@ def make_rows(*, single: bool) -> list[str]:
                 for sub in SUBSTRATES:
                     xd, first = fringe_thickness_x(n, sub, d, angle)
                     for start, x in ((first, xd), (first + 1, None)):
-                        l = [4 * d * float(q) / (start + 2 * j) for j in (0, 1)]
-                        a = cut([1.0, n, angle, l[0], l[1]])
+                        pair = [4 * d * float(q) / (start + 2 * j) for j in (0, 1)]
+                        a = cut([1.0, n, angle, pair[0], pair[1]])
                         qq = q_of(a[1], a[2], a[0])
                         value = mp.mpf(a[3]) * a[4] / (2 * qq * abs(mp.mpf(a[3]) - a[4]))
                         rows.append(row("film_thickness_from_fringes", "-", a, value,

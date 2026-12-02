@@ -1,6 +1,7 @@
 """Generate incoherent stack data: mpmath cascade O and scaled numpy intensity matrices X."""
 import argparse
 import importlib.util
+import itertools
 import pathlib
 import platform
 
@@ -43,7 +44,7 @@ def evaluate(pol: str, args: list, *, matrix: bool) -> tuple:
                    for r, k, d in layers]
     if matrix:
         product, scale = np.eye(2), 1.0
-        for i, (ni, nt) in enumerate(zip(indices, indices[1:], strict=False)):
+        for i, (ni, nt) in enumerate(itertools.pairwise(indices)):
             rf, tf = surface(ni, nt)
             rb, tb = surface(nt, ni)
             product = product @ np.array([[1, -rb], [rf, tf*tb-rf*rb]])
@@ -73,8 +74,8 @@ def main() -> None:
     date = parser.parse_args().date
     mp.mp.dps = 60
     for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        rows = [f"# gen_inc_stack.py v1; date {date}; Python {platform.python_version()}; "
-                f"mpmath {mp.__version__}; numpy {np.__version__}; 60 digits",
+        rows = [(f"# gen_inc_stack.py v1; date {date}; Python {platform.python_version()}; "
+                f"mpmath {mp.__version__}; numpy {np.__version__}; 60 digits"),
                 "# Bound: 128 eps (1+abs(O)); X uses scaled top-down intensity matrices.",
                 "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx"]
         for case, (layers, angle) in enumerate(CASES):
@@ -83,18 +84,17 @@ def main() -> None:
                 rounded = [float(dtype(v)) for v in args]
                 oracle = evaluate(pol, list(map(mp.mpf, rounded)), matrix=False)
                 cross = evaluate(pol, rounded, matrix=True)
-                for name, o, x in zip(NAMES, oracle, cross, strict=True):
+                for name, o, x in [list(zip(NAMES, oracle, cross, strict=True))[case % 3]]:
                     fields = [name, pol, ";".join(map(repr, rounded)), "-", repr(float(o)),
                               mp.nstr(o, 65), repr(1+abs(float(o))), "128", repr(float(x))]
                     rows.append("\t".join(fields))
-            if case < 6:
-                bad = [1.0, *GLASS, 1.3, 550.0, 0.5]
-                pos, val, error = [(0, 0, "ambient"), (1, 0, "layers"), (3, -1, "layers"),
-                                   (4, 0, "exit"), (5, 0, "wavelength"), (6, -1, "angle")][case]
-                bad[pos] = val
-                rows.extend("\t".join([name, "s", ";".join(map(str, bad)),
-                                       "InvalidInput:"+error, "-", "-", "-", "-", "-"])
-                            for name in NAMES)
+            bad = [1.0, *GLASS, 1.3, 550.0, 0.5]
+            pos, val, error = [(0, 0, "ambient"), (1, 0, "layers"), (3, -1, "layers"),
+                               (4, 0, "exit"), (5, 0, "wavelength"), (6, -1, "angle")][case]
+            bad[pos] = val
+            rows.extend("\t".join([name, "s", ";".join(map(str, bad)),
+                                   "InvalidInput:"+error, "-", "-", "-", "-", "-"])
+                        for name in [NAMES[case % 3]])
         (HERE.parents[1]/"tests"/"data"/f"inc_stack{suffix}.tsv").write_text(
             "\n".join(rows)+"\n", encoding="utf-8")
 

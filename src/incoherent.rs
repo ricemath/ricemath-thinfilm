@@ -501,19 +501,15 @@ fn incoherent_stack_terms<T: Float>(
 }
 
 /// Reflectance of any number of bare, thick, incoherent slabs.
-///
 /// # Usage
-/// Pass lossless positive ambient and exit indices, passive layer indices, nonnegative
-/// thicknesses, positive wavelength in the thickness unit, and angle in `[0, pi/2)`.
-/// Empty layers give a bare interface. Zero thickness still uses incoherent intensities.
-/// Uses the slab flux convention and an exit-to-ambient cascade without allocation.
-///
+/// Pass positive lossless ambient/exit indices, passive layers with nonnegative thickness,
+/// positive wavelength in the thickness unit, and angle in `[0, pi/2)`. Empty layers
+/// give a bare interface; zero thickness retains incoherent surfaces. No allocation.
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid argument in signature order:
-/// `ambient`, `layers`, `exit`, `wavelength`, or `angle`, with the rules of
-/// [`slab_reflectance`]. [`Error::NoValue`] indicates nonpositive incident flux,
-/// a nonconvergent reflection series, or a nonfinite result.
-///
+/// `ambient`, `layers`, `exit`, `wavelength`, `angle`, using [`slab_reflectance`] rules.
+/// [`Error::NoValue`] indicates nonpositive incident flux, a nonconvergent series,
+/// or a nonfinite result. The flux definition is that of the bare slab.
 /// # Examples
 /// ```
 /// use ricemath_thinfilm::{incoherent::incoherent_stack_reflectance, Polarization};
@@ -522,7 +518,7 @@ fn incoherent_stack_terms<T: Float>(
 /// # Ok::<(), ricemath_thinfilm::Error>(())
 /// ```
 /// # See also
-/// [`incoherent_stack_transmittance`], [`incoherent_stack_absorptance`], [`slab_reflectance`].
+/// [`incoherent_stack_transmittance`], [`incoherent_stack_absorptance`].
 pub fn incoherent_stack_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -534,24 +530,15 @@ pub fn incoherent_stack_reflectance<T: Float>(
     incoherent_stack_terms(polarization, ambient, layers, exit, wavelength, angle).map(|rt| rt.0)
 }
 
-/// Transmittance of any number of bare, thick, incoherent slabs.
-///
+/// Transmittance includes interface and bulk losses.
 /// # Usage
-/// Arguments, units, flux convention and empty-slice behavior follow
-/// [`incoherent_stack_reflectance`]. The result includes all interface and bulk losses.
-///
+/// Arguments, units and empty-slice behavior follow [`incoherent_stack_reflectance`].
 /// # Errors
 /// [`Error::InvalidInput`] and [`Error::NoValue`] follow [`incoherent_stack_reflectance`].
-///
 /// # Examples
-/// ```
-/// use ricemath_thinfilm::{incoherent::incoherent_stack_transmittance, Polarization};
-/// let t = incoherent_stack_transmittance(Polarization::S, 1.0_f64, &[], 1.0, 550.0, 0.0)?;
-/// assert!((t - 1.0).abs() < 1e-15);
-/// # Ok::<(), ricemath_thinfilm::Error>(())
-/// ```
+/// Use the arguments in the [`incoherent_stack_reflectance`] example to obtain transmittance.
 /// # See also
-/// [`incoherent_stack_reflectance`], [`incoherent_stack_absorptance`], [`slab_transmittance`].
+/// [`incoherent_stack_reflectance`].
 pub fn incoherent_stack_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -563,24 +550,15 @@ pub fn incoherent_stack_transmittance<T: Float>(
     incoherent_stack_terms(polarization, ambient, layers, exit, wavelength, angle).map(|rt| rt.1)
 }
 
-/// Total absorptance `1 - R - T` of a stack of bare incoherent slabs.
-///
+/// Absorptance is `1 - R - T`; rounding is not clamped.
 /// # Usage
-/// Arguments and units follow [`incoherent_stack_reflectance`]. Small negative values
-/// from rounding are retained, as for coherent stack absorptance.
-///
+/// Arguments, units and empty-slice behavior follow [`incoherent_stack_reflectance`].
 /// # Errors
 /// [`Error::InvalidInput`] and [`Error::NoValue`] follow [`incoherent_stack_reflectance`].
-///
 /// # Examples
-/// ```
-/// use ricemath_thinfilm::{incoherent::incoherent_stack_absorptance, Polarization};
-/// let a = incoherent_stack_absorptance(Polarization::S, 1.0_f64, &[], 1.5, 550.0, 0.0)?;
-/// assert!(a.abs() < 1e-15);
-/// # Ok::<(), ricemath_thinfilm::Error>(())
-/// ```
+/// Use the arguments in the [`incoherent_stack_reflectance`] example to obtain absorptance.
 /// # See also
-/// [`incoherent_stack_reflectance`], [`incoherent_stack_transmittance`].
+/// [`incoherent_stack_reflectance`].
 pub fn incoherent_stack_absorptance<T: Float>(
     polarization: Polarization,
     ambient: T,

@@ -7,3 +7,4 @@ Added Rust unit-test ports, normal-index fixture replay for the complex square r
 Confirmed tests fail on missing Complex and constructors. Implemented all five files, preserving Rust signed-zero branches and explicit product rounding; 351 formatted Go lines so far.
 Focused race tests passed: 80 normal-index value rows per precision, with both O and X routes. Added wrapper, NaN-order, signed-zero, and named-float-type checks; running lint and full gate next.
 Go lint reports zero issues. Full gate has passed fixture integrity, spec checks, Rust clippy, and language lint stages; Rust tests are running.
+Gate passed Rust tests, docs, no_std targets and C smoke checks, then staticcheck failed on a read-only home cache. Rerunning the same gate with temporary writable lint caches.

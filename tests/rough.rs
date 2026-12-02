@@ -24,6 +24,12 @@ fn call<T: Float>(name: &str, p: Polarization, a: &[T]) -> Result<Complex<T>, Er
 fn numbers(s: &str) -> Vec<f64> {
     s.split(';').map(|v| v.parse().unwrap()).collect()
 }
+fn bounded(a: f64, b: f64, bound: f64, context: &str) {
+    assert!(
+        common::within((a - b).abs(), bound),
+        "{context}: {a} {b} {bound}"
+    );
+}
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 4];
     let mut errors = 0;
@@ -63,39 +69,18 @@ fn replay<T: Float>(data: &str) {
             assert_eq!(y.im.to_f64().to_bits(), want.im.to_f64().to_bits());
         }
         let double = call(c[0], p, &numbers(c[2])).unwrap();
-        assert!(common::close(
-            y.re.to_f64(),
-            double.re,
-            32.0 * T::EPSILON.to_f64() / f64::EPSILON
-        ));
-        assert!(common::within(
-            (y.im.to_f64() - double.im).abs(),
-            32.0 * T::EPSILON.to_f64()
-        ));
-        let o = numbers(c[4]);
-        let bound =
-            c[7].parse::<f64>().unwrap() * T::EPSILON.to_f64() * c[6].parse::<f64>().unwrap();
-        for (part, reference) in [y.re, y.im].into_iter().zip(o.iter().copied()) {
-            assert!(
-                common::within((part.to_f64() - reference).abs(), bound),
-                "{line}: {y:?}"
-            );
-        }
-        for ((part, reference), coarse) in [y.re, y.im].into_iter().zip(o).zip(numbers(c[8])) {
-            assert!(
-                common::within(
-                    (coarse - reference).abs(),
-                    1e-6 * c[6].parse::<f64>().unwrap().max(1.0)
-                ),
-                "{line}"
-            );
-            assert!(
-                common::within(
-                    (part.to_f64() - coarse).abs(),
-                    bound + (coarse - reference).abs()
-                ),
-                "{line}"
-            );
+        let scale = c[6].parse::<f64>().unwrap();
+        let bound = c[7].parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
+        for ((part, double), (o, x)) in [y.re, y.im]
+            .into_iter()
+            .zip([double.re, double.im])
+            .zip(numbers(c[4]).into_iter().zip(numbers(c[8])))
+        {
+            let part = part.to_f64();
+            bounded(part, double, 32.0 * T::EPSILON.to_f64() * scale, line);
+            bounded(part, o, bound, line);
+            bounded(x, o, 1e-6 * scale.max(1.0), line);
+            bounded(part, x, bound + (x - o).abs(), line);
         }
         let index = match c[0] {
             "rough_reflection" => 0,

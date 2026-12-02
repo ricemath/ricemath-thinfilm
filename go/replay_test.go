@@ -235,6 +235,7 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 }
 
 func TestReplayHelpers(t *testing.T) {
+	require(t, closeTo(1.0, 1.0, 0), "relative bound")
 	require(t, num("1.5") == 1.5 && len(args[float64]("-")) == 0 && len(args[float32]("1;2.5")) == 2, "numeric fields")
 	require(t, pol("s.re") == PolarizationS && pol("p") == PolarizationP, "polarization")
 	require(t, part("re", fixtureComplex([]float64{1, -2})) == 1 && part("p.im", fixtureComplex([]float32{1, -2})) == -2, "complex parts")

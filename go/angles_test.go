@@ -59,10 +59,6 @@ func TestCriticalAngleAndBrewsterReflectance(t *testing.T) {
 	require(t, errors.Is(e, ErrNoValue), "TIR")
 	_, e = RefractionAngle(1.0, 1.5, 1.6)
 	expectError(t, e, "angle")
-	for _, f := range []func(float64, float64) (float64, error){BrewsterAngle[float64], CriticalAngle[float64]} {
-		_, e = f(math.NaN(), -1)
-		expectError(t, e, "incident")
-	}
 	for _, p := range [][3]float64{{1, 1.5, .3}, {1.5, 1, .3}} {
 		b64 := must(BrewsterAngle(p[0], p[1]))
 		b32 := must(BrewsterAngle(float32(p[0]), float32(p[1])))

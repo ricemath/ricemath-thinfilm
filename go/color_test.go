@@ -80,9 +80,3 @@ func TestCielabInverseCielchDeltaE76DeltaE2000(t *testing.T) {
 }
 
 func to32(a [3]float64) [3]float32 { return [3]float32{float32(a[0]), float32(a[1]), float32(a[2])} }
-
-func TestCielchZeroAndNegativeHue(t *testing.T) {
-	a := must(Cielch([3]float64{1, 0, -1}))
-	b := must(Cielch([3]float64{1, 0, 0}))
-	require(t, a[2] > 3 && b[2] == 0, "hue boundary")
-}

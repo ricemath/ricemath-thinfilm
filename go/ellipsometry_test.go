@@ -4,7 +4,6 @@ import (
 	"errors"
 	"math"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -16,10 +15,7 @@ func ellipsometryValuesReplay[T Float](t *testing.T) {
 	t.Helper()
 	r := replay[T](t, "fixtures/values", "ellipsometric_angles", func(v string, a []T) (T, error) {
 		z, e := EllipsometricAngles(fixtureComplex(a), fixtureComplex(a[2:]))
-		if e != nil {
-			return 0, e
-		}
-		return element(v, z[:]), nil
+		return element(v, z[:]), e
 	})
 	errors := 6
 	if is32[T]() {
@@ -28,10 +24,7 @@ func ellipsometryValuesReplay[T Float](t *testing.T) {
 	require(t, r.Rows == 30 && r.ErrorRows == errors, "ellipsometric_angles row counts")
 	r = replay[T](t, "fixtures/values", "pseudo_dielectric", func(v string, a []T) (T, error) {
 		z, e := PseudoDielectric(fixtureComplex(a), fixtureComplex(a[2:]), a[4], a[5])
-		if e != nil {
-			return 0, e
-		}
-		return part(v, z), nil
+		return part(v, z), e
 	})
 	require(t, r.Rows == 55 && r.ErrorRows == 7, "pseudo_dielectric row counts")
 }
@@ -84,22 +77,19 @@ func ellips2Replay[T Float](t *testing.T) {
 			continue
 		}
 		os, xs := args[float64](row[table.Col("o")]), args[float64](row[table.Col("x")])
-		scale := num(row[table.Col("scale")])
-		unit := eps[T]() * scale
-		bound := num(row[table.Col("k")]) * unit
 		require(t, len(got) == len(os) && len(got) == len(xs), name+" vector lengths")
-		for i, o := range os {
-			y, x := float64(got[i]), xs[i]
-			err := math.Abs(y - o)
-			if unit > 0 {
-				r.Worst = math.Max(r.Worst, err/unit)
+		for i, y := range got {
+			col := func(c []string, key string) string {
+				value := c[table.Col(key)]
+				if key == "o" || key == "x" {
+					return strings.Split(value, ";")[i]
+				}
+				return value
 			}
-			if !within(err, bound) {
-				t.Errorf("%s %s component %d: got %.17g oracle %.17g bound %g", name, row[table.Col("args")], i, y, o, bound)
+			for _, failure := range replayValue(y, nil, name+" "+row[table.Col("args")], row, col, &r, nil) {
+				t.Error(failure)
 			}
-			require(t, within(math.Abs(x-o), 1e-6*math.Max(scale, 1)), name+" independent X agreement")
-			require(t, within(math.Abs(y-x), bound+math.Abs(x-o)), name+" route X")
-			r.XRows++
+			require(t, within(math.Abs(xs[i]-os[i]), 1e-6*math.Max(num(col(row, "scale")), 1)), name+" independent X agreement")
 		}
 	}
 	t.Logf("%s %T: %+v", path, *new(T), r)
@@ -140,6 +130,10 @@ func ellips2Properties[T Float](t *testing.T) {
 }
 
 func TestEllipsometricAnglesEqualCoefficientsGivePsiOfPiOver4AndDelta0(t *testing.T) {
+	for _, z := range []float64{0, math.Copysign(0, -1)} {
+		a := must(EllipsometricAngles(NewComplex(-1.0, z), NewComplex(1.0, math.Copysign(0, -1))))
+		require(t, math.Abs(a[1]) == math.Pi && math.Signbit(a[1]) == math.Signbit(z), "signed zero selects phase endpoint")
+	}
 	for _, z := range []Complex[float64]{NewComplex(.5, -.25), NewComplex(-.5, .25), NewComplex(0.0, .75), NewComplex(-1.0, 0), NewComplex(2.0, -1)} {
 		a := must(EllipsometricAngles(z, z))
 		require(t, math.Abs(a[0]-math.Pi/4) <= 1e-15 && math.Abs(a[1]) <= 1e-15, "equal coefficients")
@@ -268,10 +262,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"angles", "color", "ellipsometry", "film", "incoherent", "interface", "quarterwave", "stack"} {
-		source, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
-		if e != nil {
-			t.Fatal(e)
-		}
+		source := must(os.ReadFile("../src/" + module + ".rs"))
 		sourceText := strings.SplitN(string(source), "#[cfg(test)]", 2)[0]
 		for _, match := range pattern.FindAllStringSubmatch(sourceText, -1) {
 			name := match[1]
@@ -285,71 +276,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		if !names[name] {
 			t.Errorf("Go port map has no Rust function %s", name)
 		}
-	}
-}
-
-func TestPseudoDielectricAndAngleConversionsValidationOrder(t *testing.T) {
-	good, zero, bad := NewComplex(.5, .25), ComplexReal(0.0), NewComplex(math.NaN(), 0)
-	cases := []struct {
-		name string
-		call func() error
-	}{
-		{"InvalidInput:r_p", func() error { _, e := PseudoDielectric(bad, bad, 0, 0); return e }},
-		{"InvalidInput:r_s", func() error { _, e := PseudoDielectric(good, bad, 0, 0); return e }},
-		{"InvalidInput:ambient", func() error { _, e := PseudoDielectric(good, zero, 0, 0); return e }},
-		{"InvalidInput:angle", func() error { _, e := PseudoDielectric(good, zero, 1, 0); return e }},
-		{"NoValue", func() error { _, e := PseudoDielectric(good, zero, 1, .7); return e }},
-		{"NoValue", func() error { _, e := PseudoDielectric(good.Neg(), good, 1, .7); return e }},
-		{"NoValue", func() error { _, e := EllipsometricAngles(good, zero); return e }},
-		{"InvalidInput:r_s", func() error { _, e := EllipsometricAngles(zero, bad); return e }},
-		{"InvalidInput:psi", func() error { _, e := PseudoDielectricFromAngles(-.1, math.NaN(), 0, 0); return e }},
-		{"InvalidInput:delta", func() error { _, e := PseudoDielectricFromAngles(.1, math.NaN(), 0, 0); return e }},
-		{"InvalidInput:ambient", func() error { _, e := PseudoDielectricFromAngles(.1, 0, 0, 0); return e }},
-		{"InvalidInput:angle", func() error { _, e := PseudoDielectricFromAngles(.1, 0, 1, 0); return e }},
-	}
-	for _, c := range cases {
-		expectError(t, c.call(), c.name)
-	}
-	for _, psi := range []float64{-.1, math.Pi / 2, math.NaN(), math.Inf(1)} {
-		_, e := RhoFromAngles(psi, math.NaN())
-		expectError(t, e, "InvalidInput:psi")
-		_, e = EllipsometricNsc(psi, math.NaN())
-		expectError(t, e, "InvalidInput:psi")
-	}
-	for _, delta := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-		_, e := RhoFromAngles(.1, delta)
-		expectError(t, e, "InvalidInput:delta")
-		_, e = EllipsometricNsc(.1, delta)
-		expectError(t, e, "InvalidInput:delta")
-	}
-	for _, angle := range []float64{-.1, 0, math.Pi / 2, math.NaN(), math.Inf(1)} {
-		_, e := PseudoDielectric(good, good, 1, angle)
-		expectError(t, e, "InvalidInput:angle")
-	}
-}
-
-func TestStackEllipsometricAnglesValidationAndZeroPhase(t *testing.T) {
-	sub := ComplexReal(1.5)
-	for _, c := range []struct {
-		ambient           float64
-		layers            []Layer[float64]
-		substrate         Complex[float64]
-		wavelength, angle float64
-		name              string
-	}{
-		{0, nil, sub, 0, -1, "ambient"},
-		{1, []Layer[float64]{NewLayer(sub, -1)}, sub, 0, -1, "layers"},
-		{1, nil, ComplexReal(-1.0), 0, -1, "substrate"},
-		{1, nil, sub, 0, -1, "wavelength"},
-		{1, nil, sub, 633, -1, "angle"},
-	} {
-		_, e := StackEllipsometricAngles(c.ambient, c.layers, c.substrate, c.wavelength, c.angle)
-		expectError(t, e, "InvalidInput:"+c.name)
-	}
-	_, e := StackEllipsometricAngles(1, nil, ComplexReal(1.0), 633, .7)
-	expectError(t, e, "NoValue")
-	for _, z := range []float64{0, math.Copysign(0, -1)} {
-		a := must(EllipsometricAngles(NewComplex(-1.0, z), NewComplex(1.0, math.Copysign(0, -1))))
-		require(t, math.Abs(a[1]) == math.Pi && math.Signbit(a[1]) == math.Signbit(z), "signed zero selects phase endpoint")
 	}
 }

@@ -1,8 +1,6 @@
 # Pure Go library
 
-`go/` is a pure Go port of every public function in the Rust crate. Package
-`thinfilm` supports `float32` and `float64` and uses the standard library only.
-It has no cgo dependency and is not published.
+`go/` is a pure Go port of every public function in the Rust crate. Package `thinfilm` supports `float32` and `float64` and uses the standard library only. It has no cgo dependency and is not published.
 
 ## Status
 
@@ -20,10 +18,7 @@ It has no cgo dependency and is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-thinfilm-rust/go`; the package name is `thinfilm`.
-Until publication, use a local clone. In your application's `go.mod`, require
-the module and replace it with the clone's `go/` directory (change the path):
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-thinfilm-rust/go`; the package name is `thinfilm`. Until publication, use a local clone. In your application's `go.mod`, require the module and replace it with the clone's `go/` directory (change the path):
 
 ```go.mod
 require github.com/ricemath/ricemath-thinfilm-rust/go v0.0.0
@@ -37,17 +32,11 @@ Import it with:
 import "github.com/ricemath/ricemath-thinfilm-rust/go"
 ```
 
-The example bodies below belong in a function, with `fmt` and, for the error
-example, `errors` imported from the standard library.
+The example bodies below belong in a function, with `fmt` and, for the error example, `errors` imported from the standard library.
 
 ## API
 
-The 58 optical functions return a result and an `error`, except
-`StackLayerAbsorptances`, which fills the caller's output slice and returns
-only an `error`. A nil error means success. Check the error before using a result.
-Function arguments follow the Rust signatures, using slices for borrowed arrays.
-Explicitly instantiate a generic function when its type cannot be inferred,
-for example `thinfilm.BrewsterAngle[float32](1, 1.5)`.
+The 58 optical functions return a result and an `error`, except `StackLayerAbsorptances`, which fills the caller's output slice and returns only an `error`. A nil error means success. Check the error before using a result. Function arguments follow the Rust signatures, using slices for borrowed arrays. Explicitly instantiate a generic function when its type cannot be inferred, for example `thinfilm.BrewsterAngle[float32](1, 1.5)`.
 
 | Rust type, variant or constant | Go name | Meaning |
 |---|---|---|
@@ -64,18 +53,9 @@ for example `thinfilm.BrewsterAngle[float32](1, 1.5)`.
 | `Error::NoValue { reason }` | `NoValueError`, `ErrNoValue` | Typed error and sentinel |
 | Crate version | `Version` | Library version string |
 
-Angles and phase thicknesses are in radians. Thickness, depth, roughness,
-penetration depth and wavelength share a caller-chosen length unit. Refractive
-indices, tangential indices, amplitudes, reflectance, transmittance and
-absorptance are dimensionless. Absorption density is per caller length unit.
-The incident medium is lossless; passive complex indices use `n + i*k`, with
-`n > 0` and `k >= 0`. Layers run from ambient to substrate. Layer positions are
-zero-based; layer errors name `layers`.
+Angles and phase thicknesses are in radians. Thickness, depth, roughness, penetration depth and wavelength share a caller-chosen length unit. Refractive indices, tangential indices, amplitudes, reflectance, transmittance and absorptance are dimensionless. Absorption density is per caller length unit. The incident medium is lossless; passive complex indices use `n + i*k`, with `n > 0` and `k >= 0`. Layers run from ambient to substrate. Layer positions are zero-based; layer errors name `layers`.
 
-Colour weights and index data are caller inputs. `Tristimulus` returns relative
-XYZ with Y = 100 for a perfect reflector; `Chromaticity` returns dimensionless
-[x, y]. Lab, LCh and colour differences use CIELAB coordinates (hue in radians).
-`BraggBandwidth` is a fractional width in design-wavelength / wavelength.
+Colour weights and index data are caller inputs. `Tristimulus` returns relative XYZ with Y = 100 for a perfect reflector; `Chromaticity` returns dimensionless [x, y]. Lab, LCh and colour differences use CIELAB coordinates (hue in radians). `BraggBandwidth` is a fractional width in design-wavelength / wavelength.
 
 | Rust function | Go function |
 |---|---|
@@ -140,13 +120,7 @@ XYZ with Y = 100 for a perfect reflector; `Chromaticity` returns dimensionless
 
 ## Errors
 
-`ErrInvalidInput` and `ErrNoValue` are the two sentinels. Use
-`errors.Is(err, thinfilm.ErrInvalidInput)` or
-`errors.Is(err, thinfilm.ErrNoValue)` to classify errors, including wrapped errors.
-Use `errors.As` with a `*thinfilm.InvalidInputError` or
-`*thinfilm.NoValueError` variable to read details. `InvalidInputError` has
-`Name` and `Reason`; `NoValueError` has `Reason`. Both implement `error` and
-an `Is(error) bool` method. The marked example below shows both checks.
+`ErrInvalidInput` and `ErrNoValue` are the two sentinels. Use `errors.Is(err, thinfilm.ErrInvalidInput)` or `errors.Is(err, thinfilm.ErrNoValue)` to classify errors, including wrapped errors. Use `errors.As` with a `*thinfilm.InvalidInputError` or `*thinfilm.NoValueError` variable to read details. `InvalidInputError` has `Name` and `Reason`; `NoValueError` has `Reason`. Both implement `error` and an `Is(error) bool` method. The marked example below shows both checks.
 
 The error text formats match the Rust `Display` templates:
 
@@ -155,41 +129,19 @@ invalid input {name}: {reason}
 no value: {reason}
 ```
 
-Inputs are checked in argument order. The first invalid argument supplies the
-name; names use the Rust snake_case spelling. Valid inputs can still have no
-finite result, for example a nonconvergent reflection series. Reason text is
-provided by the particular check; use the sentinels and typed fields to handle
-errors rather than parsing strings.
+Inputs are checked in argument order. The first invalid argument supplies the name; names use the Rust snake_case spelling. Valid inputs can still have no finite result, for example a nonconvergent reflection series. Reason text is provided by the particular check; use the sentinels and typed fields to handle errors rather than parsing strings.
 
 ## Results and bits
 
-Go functions take the steps of the Rust code. Go's `math` transcendental
-functions are not the Rust `libm` algorithms, and the Go port computes the
-`float32` transcendental operations in `float64` before converting back.
-Results can differ in the last bits: Go results are not bit-identical to Rust.
+Go functions take the steps of the Rust code. Go's `math` transcendental functions are not the Rust `libm` algorithms, and the Go port computes the `float32` transcendental operations in `float64` before converting back. Results can differ in the last bits: Go results are not bit-identical to Rust.
 
-The Go fixture tests hold every tested result within the tolerance of its
-fixture row, using the same bounds as the Rust tests. The oracle bound is
-`abs(result - oracle) <= k * eps * scale`, with `eps = 2^-52` for `float64`
-and `eps = 2^-23` for `float32`. Each row supplies `k` and `scale`; the
-independent textbook route is checked where the fixture supplies it.
+The Go fixture tests hold every tested result within the tolerance of its fixture row, using the same bounds as the Rust tests. The oracle bound is `abs(result - oracle) <= k * eps * scale`, with `eps = 2^-52` for `float64` and `eps = 2^-23` for `float32`. Each row supplies `k` and `scale`; the independent textbook route is checked where the fixture supplies it.
 
-Products that feed a sum are written `T(x*y) + z`. The explicit conversion
-rounds the product so an architecture cannot fuse it with the sum into an FMA
-(fused multiply-add). This preserves the intended sequence of rounding steps.
+Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product so an architecture cannot fuse it with the sum into an FMA (fused multiply-add). This preserves the intended sequence of rounding steps.
 
 ## Tests
 
-Tests replay the generated files in `tests/fixtures/`: `values.tsv`,
-`values_f32.tsv`. They also replay the
-`tests/data/` tables `rough`, `tir`, `ar_design`, `color2`, `inc_stack`,
-`layer_abs`, `profile` and `ellips2`, each with `.tsv` and `_f32.tsv` variants.
-The generator sources and manifest remain the reference for fixture values.
-Property tests cover limiting cases and error handling in both precisions.
-`TestEveryRustFunctionHasAGoFunction` checks all 58 Rust functions against the
-Go port map. `TestDocsGoNamesEveryFunction` uses that map to check this document.
-`TestDocsGoHoldsTheExample` checks the marked code blocks and expected output,
-and verifies that changing an output line reports the document line number.
+Tests replay the generated files in `tests/fixtures/`: `values.tsv`, `values_f32.tsv`. They also replay the `tests/data/` tables `rough`, `tir`, `ar_design`, `color2`, `inc_stack`, `layer_abs`, `profile` and `ellips2`, each with `.tsv` and `_f32.tsv` variants. The generator sources and manifest remain the reference for fixture values. Property tests cover limiting cases and error handling in both precisions. `TestEveryRustFunctionHasAGoFunction` checks all 58 Rust functions against the Go port map. `TestDocsGoNamesEveryFunction` uses that map to check this document. `TestDocsGoHoldsTheExample` checks the marked code blocks and expected output, and verifies that changing an output line reports the document line number.
 
 Run the repository gate from the root:
 
@@ -197,10 +149,7 @@ Run the repository gate from the root:
 tools/gate.sh
 ```
 
-The Go steps use the following commands (from the root unless `cd go` is shown).
-Optional tools run when installed; the race detector requires a C compiler.
-The gate disables network module lookup with `GOPROXY=off` and uses the local
-Go toolchain. The library has no `require` directive and no `go.sum`.
+The Go steps use the following commands (from the root unless `cd go` is shown). Optional tools run when installed; the race detector requires a C compiler. The gate disables network module lookup with `GOPROXY=off` and uses the local Go toolchain. The library has no `require` directive and no `go.sum`.
 
 ```sh
 gofumpt -l go
@@ -216,17 +165,11 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 ```
 
-The last target checks big-endian support. Cross builds check compilation;
-they do not execute tests on those targets. Without a C compiler the gate uses
-`CGO_ENABLED=0 go test -count=1 ./...` and the same benchmark command without
-cgo. A successful full gate ends with `GATE GREEN`.
+The last target checks big-endian support. Cross builds check compilation; they do not execute tests on those targets. Without a C compiler the gate uses `CGO_ENABLED=0 go test -count=1 ./...` and the same benchmark command without cgo. A successful full gate ends with `GATE GREEN`.
 
 ## Example
 
-These bodies are copied from the marked regions of `go/example_test.go`.
-The four successful examples use the first good row for their function in
-`tests/fixtures/values.tsv`; the error example uses the first `normal_index`
-`InvalidInput:index` row. Numbers print to 10 significant digits.
+These bodies are copied from the marked regions of `go/example_test.go`. The four successful examples use the first good row for their function in `tests/fixtures/values.tsv`; the error example uses the first `normal_index` `InvalidInput:index` row. Numbers print to 10 significant digits.
 
 ```go
 angle, err := thinfilm.BrewsterAngle(1.0, 1.5)

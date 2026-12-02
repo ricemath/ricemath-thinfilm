@@ -78,91 +78,113 @@ def declaration(name: str, args: str, result: str) -> str:
         ", ".join(argument(*part) for part in parts) or "void") + ");"
 
 
+def matched(pattern: str, text: str) -> re.Match[str]:
+    """Require the whole item to have a supported shape."""
+    match = re.fullmatch(pattern, text, re.DOTALL)
+    if match is None:
+        raise ValueError(text)
+    return match
+
+
+def structure(text: str) -> list[str]:
+    """Emit each precision of a generic struct, or one non-generic typedef."""
+    match = matched(r"#\[repr\(C\)\].*?pub struct (\w+)(<T>)? \{(.*)\}", text)
+    result = []
+    for precision in (["f64", "f32"] if match[2] else ["f64"]):
+        fields = []
+        for field in match[3].strip().splitlines():
+            if field.strip().startswith("///"):
+                fields.append(f"/* {field.strip()[3:].strip()} */")
+            else:
+                part = matched(r"\s*pub (\w+): (.+),", field)
+                fields.append(argument(part[1], re.sub(r"\bT\b", precision, part[2])) + ";")
+        name = c_type(match[1] + (f"<{precision}>" if match[2] else ""))
+        result.append(f"typedef struct {name} {{ {' '.join(fields)} }} {name};")
+    return result
+
+
+def expanded(match: re.Match[str], precision: str, template: str) -> str:
+    """Substitute the ABI kinds into the Rust export template."""
+    kinds = {"T": precision, "Pol": "i32", "u32": "u32", "In3": precision,
+             "Complex": f"RmThinfilmComplex<{precision}>",
+             "Layer": f"RmThinfilmLayer<{precision}>"}
+    inputs = []
+    for part in match[4].split(","):
+        name, kind = part.strip().split(": ")
+        pointer = "*const " if kind in {"In3", "Complex", "Layer"} else ""
+        inputs.append(f"{name}: {pointer}{kinds[kind]}")
+    out = precision if match[5] in {"Out2", "Out3"} else kinds[match[5]]
+    args = template.replace("$($a: abi!(@type $t, $kind),)*", ", ".join(inputs) + ",")
+    return args.replace("abi!(@out $t, $out)", out)
+
+
+def exports(text: str, templates: dict[str, str]) -> tuple[str, list[str]]:
+    """Expand a supported macro invocation into C declarations."""
+    macro, body = text.split("!(", 1)
+    result = []
+    if macro == "export":
+        match = matched(r'"[^"\n]*", (\w+), (\w+), (\w+)::\w+, '
+                        r'\((.*)\) -> (\w+)\);', body)
+        for name, precision in [(match[1], "f64"), (match[2], "f32")]:
+            args = expanded(match, precision, templates[macro])
+            rendered = declaration(name, args.replace("$t", precision), "i32")
+            for arg in re.findall(r"(\w+): In3", match[4]):
+                rendered = rendered.replace(f"*{arg}", f"{arg}[3]")
+            if match[5] in {"Out2", "Out3"}:
+                rendered = rendered.replace("*out", f"out[{match[5][-1]}]")
+            result.append(rendered)
+        return match[3], result
+    parts = matched(r"\s*(\w+),\s*(f64|f32),?\s*(.*?)\);", body)
+    args = templates[macro]
+    if macro == "stack_export":
+        tail = matched(r"(\w+),\s*(.+?)\s*", parts[3])
+        args = args.replace("$out", tail[2])
+    elif parts[3]:
+        raise ValueError(text)
+    return ("stack" if macro == "stack_export" else "color",
+            [declaration(parts[1], args.replace("$t", parts[2]), "i32")])
+
+
+def item_lines(text: str, templates: dict[str, str]) -> tuple[str, list[str]]:
+    """Map a single item; unknown types or item shapes raise ValueError."""
+    if text.startswith("pub const"):
+        match = matched(r"pub const (\w+): (i32|u32|usize) = (\d+);", text)
+        return "", [f"#define {match[1]} {match[3]}{'U' if match[2] == 'u32' else ''}"]
+    if text.startswith("#[repr(C)]"):
+        return "", structure(text)
+    if text.startswith("pub "):
+        match = matched(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.+)\s*', text)
+        return "", [declaration(match[1], match[2], match[3].strip())]
+    return exports(text, templates)
+
+
 def generate(source: str) -> str:
-    """Read source items in order, expanding the three supported export templates."""
+    """Read source items in order, rejecting unmapped items with their source line."""
     lines, group = [PREAMBLE], ""
-    templates = {name: re.search(
-        rf'macro_rules! {name} \{{.*?pub unsafe extern "C" fn \$name\((.*?)\) -> i32',
-        source, re.DOTALL)[1] for name in ("export", "stack_export", "tristimulus_export")}
+    templates = {}
+    for name in ("export", "stack_export", "tristimulus_export"):
+        template = re.search(
+            rf'macro_rules! {name} \{{.*?pub unsafe extern "C" fn \$name\((.*?)\) -> i32',
+            source, re.DOTALL)
+        if template is None:
+            msg = f"capi/src/lib.rs:1: missing supported {name} template"
+            raise ValueError(msg)
+        templates[name] = template[1]
     pattern = (r"^pub const RM_THINFILM_.*?$|^#\[repr\(C\)\].*?^\}"
                r'|^(?:export|stack_export|tristimulus_export)!\(.*?\);'
-               r'|^pub (?:unsafe )?extern "C" fn rm_thinfilm_\w+\(.*?\) -> [^{]+')
+               r'|^pub (?:unsafe )?extern "C" fn \w+\(.*?\) -> [^{]+')
     for item in re.finditer(pattern, source, re.MULTILINE | re.DOTALL):
-        text = item[0]
         try:
-            if text.startswith("pub const"):
-                match = re.fullmatch(r"pub const (\w+): (i32|u32|usize) = (\d+);", text)
-                if not match:
-                    raise ValueError(text)
-                lines.append(f"#define {match[1]} {match[3]}{'U' if match[2] == 'u32' else ''}")
-            elif text.startswith("#[repr(C)]"):
-                match = re.search(r"pub struct (\w+)(<T>)? \{(.*)\}", text, re.DOTALL)
-                if not match:
-                    raise ValueError(text)
-                for precision in (["f64", "f32"] if match[2] else ["f64"]):
-                    fields = []
-                    for field in match[3].strip().splitlines():
-                        if field.strip().startswith("///"):
-                            fields.append(f"/* {field.strip()[3:].strip()} */")
-                        else:
-                            part = re.fullmatch(r"\s*pub (\w+): (.+),", field)
-                            if not part:
-                                raise ValueError(field)
-                            kind = re.sub(r"\bT\b", precision, part[2])
-                            fields.append(argument(part[1], kind) + ";")
-                    name = c_type(match[1] + (f"<{precision}>" if match[2] else ""))
-                    lines.append(f"typedef struct {name} {{ {' '.join(fields)} }} {name};")
-            elif text.startswith("pub "):
-                match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.+)\s*',
-                                     text, re.DOTALL)
-                if not match:
-                    raise ValueError(text)
-                lines.append(declaration(match[1], match[2], match[3].strip()))
-            else:
-                macro, body = text.split("!(", 1)
-                if macro == "export":
-                    match = re.fullmatch(r'"[^"\n]*", (\w+), (\w+), (\w+)::\w+, \((.*)\) -> (\w+)\);',
-                                         body, re.DOTALL)
-                    if not match:
-                        raise ValueError(text)
-                    names, module = [(match[1], "f64"), (match[2], "f32")], match[3]
-                else:
-                    parts = [part.strip() for part in body[:-2].split(",")]
-                    names = [(parts[0], parts[1])]
-                    module = "stack" if macro == "stack_export" else "color"
-                if group != module:
-                    lines.append(f"/* {module}: {UNITS[module]}. */")
-                    group = module
-                for name, precision in names:
-                    args = templates[macro]
-                    if macro == "export":
-                        kinds = {"T": precision, "Pol": "i32", "u32": "u32",
-                                 "Complex": f"RmThinfilmComplex<{precision}>"}
-                        inputs = []
-                        for part in match[4].split(","):
-                            arg, kind = part.strip().split(": ")
-                            if kind == "In3":
-                                inputs.append(f"{arg}: *const {precision}")
-                            else:
-                                value = f"RmThinfilmLayer<{precision}>" if kind == "Layer" else kinds[kind]
-                                inputs.append(f"{arg}: " + ("*const " if kind in {"Complex", "Layer"} else "") + value)
-                        out = precision if match[5] in {"T", "Out2", "Out3"} else kinds[match[5]]
-                        args = args.replace("$($a: abi!(@type $t, $kind),)*", ", ".join(inputs) + ",")
-                        args = args.replace("abi!(@out $t, $out)", out)
-                    args = args.replace("$out", parts[3] if macro == "stack_export" else precision)
-                    args = args.replace("$t", precision)
-                    rendered = declaration(name, args, "i32")
-                    if macro == "export":
-                        for arg in re.findall(r"(\w+): In3", match[4]):
-                            rendered = rendered.replace(f"*{arg}", f"{arg}[3]")
-                        if match[5] in {"Out2", "Out3"}:
-                            rendered = rendered.replace("*out", f"out[{match[5][-1]}]")
-                    lines.append(rendered)
+            module, rendered = item_lines(item[0], templates)
+            if module and group != module:
+                lines.append(f"/* {module}: {UNITS[module]}. */")
+                group = module
+            lines.extend(rendered)
         except (ValueError, KeyError, IndexError, TypeError) as error:
             number = source.count("\n", 0, item.start()) + 1
-            msg = f"capi/src/lib.rs:{number}: {error} ({text.splitlines()[0]})"
+            msg = f"capi/src/lib.rs:{number}: {error} ({item[0].splitlines()[0]})"
             raise ValueError(msg) from error
-    return "\n".join([*lines, '#ifdef __cplusplus', '}', '#endif', '#endif', ''])
+    return "\n".join([*lines, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 
 def main() -> int:

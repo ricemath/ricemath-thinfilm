@@ -1,11 +1,11 @@
 """Generate rough-interface O/X references and mirror-derived C8 bounds (version 1.0)."""
 import argparse
 import importlib.util
-from functools import partial
 import math
 import pathlib
 import platform
 import sys
+from functools import partial
 
 import numpy as np
 
@@ -26,7 +26,7 @@ FUNCTIONS = ("rough_reflection", "debye_waller_reflection", "rough_transmission"
              "rough_interface_reflectance")
 
 
-def oracle(fn: int, pol: str, *a):
+def oracle(fn: int, pol: str, *a: mp.mpf) -> mp.mpc:
     """Route O: reuse the high-precision Fresnel and forward normal-index helpers."""
     ni, nt = mp.mpc(*a[:2]), mp.mpc(*a[2:4])
     base = (F.t_o if fn == 2 else F.r_o)(pol, ni, nt, a[4])
@@ -71,8 +71,10 @@ if __name__ == "__main__":
             for fn in range(4):
                 for pol in ("s", "p"):
                     for j in range(32):
-                        ni, nr, nk = [(1., 1.5, 0.), (1.5, 1., 0.), (1., 3.88, .02), (1., .18, 3.4)][j % 4]
-                        ar = [ni, 0., nr, nk, ni*math.sin([0., .3, .7, .8, 1.5, .72, .74, 1.2][j//4]),
+                        ni, nr, nk = ((1., 1.5, 0.), (1.5, 1., 0.),
+                                      (1., 3.88, .02), (1., .18, 3.4))[j % 4]
+                        angle = (0., .3, .7, .8, 1.5, .72, .74, 1.2)[j//4]
+                        ar = [ni, 0., nr, nk, ni*math.sin(angle),
                               [550., 633.][(j//4) % 2], [0., .5, 2., 10.][(j//4+j) % 4]]
                         ar = [float(d(v)) for v in ar]
                         am = [mp.mpf(v) for v in ar]
@@ -91,10 +93,13 @@ if __name__ == "__main__":
                         rows.append((fn, pol, ar, o, sc, x))
             factors = [2**math.ceil(math.log2(max(16, 4*v))) for v in worst]
             out = [f"# generator: tools/oracle/gen_rough.py 1.0; date {args.date}",
-                   f"# python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}",
-                   "# O: mpmath 60 digits; args rounded to file type; o nearest binary64; o_dec 30 digits",
+                   f"# python {platform.python_version()}; mpmath {mp.__version__}; "
+                   f"numpy {np.__version__}",
+                   "# O: mpmath 60 digits; args rounded to file type; "
+                   "o nearest binary64; o_dec 30 digits",
                    "# scale = |o| + sum |a| |do/da|; bound = k eps scale; eps = 2^-52 or 2^-23",
-                   "# k = next power of two >= max(16, 4 * max mirror error / (eps scale)) per function",
+                   "# k = next power of two >= max(16, 4 * max mirror error / (eps scale)) "
+                   "per function",
                    f"# mirror errors in eps scale: {worst}",
                    "# X: numpy cosine Fresnel; |x-o| <= 1e-6 max(scale,1); |y-x| <= bound + |x-o|",
                    "# args: ni.re;ni.im;nt.re;nt.im;xi;wavelength;roughness; complex output: re;im",
@@ -114,7 +119,8 @@ if __name__ == "__main__":
                         ar[i] = bad
                         if bad < 0:
                             ar[i+1:] = [-1.] * (6-i)
-                        out.append("\t".join([name, "s", ";".join(map(repr, ar)), f"InvalidInput:{arg}",
+                        out.append("\t".join([name, "s", ";".join(map(repr, ar)),
+                                              f"InvalidInput:{arg}",
                                               "-", "-", "-", "-", "-"]))
             path = HERE.parent.parent / "tests" / "data" / filename
             path.write_text("\n".join(out)+"\n", encoding="utf-8")

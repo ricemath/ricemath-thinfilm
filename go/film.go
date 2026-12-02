@@ -70,13 +70,9 @@ func realQ[T Float](ambient, index, angle T) (T, error) {
 	return checkedValue(sqrt(diff))
 }
 
-func checkFringe[T Float](ambient, index T) error {
-	return firstError(checkPositive("ambient", ambient), checkPositive("film_index", index))
-}
-
 // FilmExtremumWavelength returns 4*thickness*sqrt(filmIndex²-(ambient*sin(angle))²)/order, in the thickness length unit. Angle is radians; indices and integer order>=1 are dimensionless. InvalidInputError names ambient, film_index, thickness, angle, or order; NoValueError means no propagating film wave or nonfinite output.
 func FilmExtremumWavelength[T Float](ambient, filmIndex, thickness, angle, order T) (T, error) {
-	if e := firstError(checkFringe(ambient, filmIndex), checkPositive("thickness", thickness), checkFilmAngle(angle), checkPositive("order", order)); e != nil {
+	if e := firstError(checkPositive("ambient", ambient), checkPositive("film_index", filmIndex), checkPositive("thickness", thickness), checkFilmAngle(angle), checkPositive("order", order)); e != nil {
 		return 0, e
 	}
 	if order < 1 || math.Floor(float64(order)) < float64(order) {
@@ -91,7 +87,7 @@ func FilmExtremumWavelength[T Float](ambient, filmIndex, thickness, angle, order
 
 // FilmThicknessFromFringes returns wavelength1*wavelength2/(2*q*abs(wavelength1-wavelength2)), in the shared wavelength length unit. Indices are dimensionless; angle is radians. InvalidInputError names ambient, film_index, angle, wavelength_1, or wavelength_2; equal wavelengths name wavelength_2. NoValueError means no propagating film wave or nonfinite output.
 func FilmThicknessFromFringes[T Float](ambient, filmIndex, angle, wavelength1, wavelength2 T) (T, error) {
-	if e := firstError(checkFringe(ambient, filmIndex), checkFilmAngle(angle), checkPositive("wavelength_1", wavelength1), checkPositive("wavelength_2", wavelength2)); e != nil {
+	if e := firstError(checkPositive("ambient", ambient), checkPositive("film_index", filmIndex), checkFilmAngle(angle), checkPositive("wavelength_1", wavelength1), checkPositive("wavelength_2", wavelength2)); e != nil {
 		return 0, e
 	}
 	gap := abs(wavelength1 - wavelength2)

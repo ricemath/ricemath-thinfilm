@@ -8,10 +8,7 @@ func filmCall[T Float](name, v string, a []T) (T, error) {
 	}
 	if name == "film_phase_thickness" {
 		z, e := FilmPhaseThickness(a[0], layer(a[1:]), a[4], a[5])
-		if v == "im" {
-			return z.Im, e
-		}
-		return z.Re, e
+		return part(v, z), e
 	}
 	p, f, s := pol(v), layer(a[1:]), fixtureComplex(a[4:])
 	if call := map[string]func(Polarization, T, Layer[T], Complex[T], T, T) (T, error){"film_reflectance": FilmReflectance[T], "film_transmittance": FilmTransmittance[T]}[name]; call != nil {

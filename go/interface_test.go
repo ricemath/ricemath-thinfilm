@@ -40,13 +40,9 @@ func dataReplay[T Float](t *testing.T, path string, call func(string, string, []
 		suffix = "_f32.tsv"
 	}
 	table := must(fixture.Read("../tests/data/" + path + suffix))
-	reports := map[string]*replayReport{}
+	r := &replayReport{}
 	for _, row := range table.Rows {
 		name, v, a := row[0], row[1], args[T](row[2])
-		if reports[name] == nil {
-			reports[name] = &replayReport{}
-		}
-		r := reports[name]
 		r.Rows++
 		parts := []string{"re"}
 		if path == "rough" && name != "rough_interface_reflectance" {
@@ -54,17 +50,16 @@ func dataReplay[T Float](t *testing.T, path string, call func(string, string, []
 		}
 		for i, component := range parts {
 			variant := v
+			if variant == "-" {
+				variant = "re"
+			}
 			if path == "rough" {
 				variant += "." + component
 			}
 			y, e := call(name, variant, a)
 			if row[3] != "-" {
 				r.ErrorRows++
-				if row[3] == "InvalidInput" {
-					require(t, errors.Is(e, ErrInvalidInput), "invalid kind")
-				} else {
-					expectError(t, e, row[3])
-				}
+				require(t, errorMatches(e, row[3]) || row[3] == "InvalidInput" && errors.Is(e, ErrInvalidInput), "data error: "+name+" "+row[2])
 				break
 			}
 			col := func(c []string, key string) string {
@@ -80,9 +75,7 @@ func dataReplay[T Float](t *testing.T, path string, call func(string, string, []
 		}
 	}
 	require(t, len(table.Rows) == count, "data replay row count")
-	for name, r := range reports {
-		t.Logf("%s %s %T: %+v", path, name, *new(T), *r)
-	}
+	t.Logf("%s %T: %+v", path, *new(T), *r)
 }
 
 func TestInterfaceDebyeWallerReflectionReplay(t *testing.T) {

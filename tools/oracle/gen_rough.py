@@ -26,7 +26,7 @@ FUNCTIONS = ("rough_reflection", "debye_waller_reflection", "rough_transmission"
              "rough_interface_reflectance")
 
 
-def oracle(fn: int, pol: str, *a: mp.mpf) -> mp.mpc:
+def oracle(fn: int, pol: str, *a: float) -> complex:
     """Route O: reuse the high-precision Fresnel and forward normal-index helpers."""
     ni, nt = mp.mpc(*a[:2]), mp.mpc(*a[2:4])
     base = (F.t_o if fn == 2 else F.r_o)(pol, ni, nt, a[4])
@@ -93,13 +93,13 @@ if __name__ == "__main__":
                         rows.append((fn, pol, ar, o, sc, x))
             factors = [2**math.ceil(math.log2(max(16, 4*v))) for v in worst]
             out = [f"# generator: tools/oracle/gen_rough.py 1.0; date {args.date}",
-                   f"# python {platform.python_version()}; mpmath {mp.__version__}; "
-                   f"numpy {np.__version__}",
-                   "# O: mpmath 60 digits; args rounded to file type; "
-                   "o nearest binary64; o_dec 30 digits",
+                   (f"# python {platform.python_version()}; mpmath {mp.__version__}; "
+                   f"numpy {np.__version__}"),
+                   ("# O: mpmath 60 digits; args rounded to file type; "
+                   "o nearest binary64; o_dec 30 digits"),
                    "# scale = |o| + sum |a| |do/da|; bound = k eps scale; eps = 2^-52 or 2^-23",
-                   "# k = next power of two >= max(16, 4 * max mirror error / (eps scale)) "
-                   "per function",
+                   ("# k = next power of two >= max(16, 4 * max mirror error / (eps scale)) "
+                   "per function"),
                    f"# mirror errors in eps scale: {worst}",
                    "# X: numpy cosine Fresnel; |x-o| <= 1e-6 max(scale,1); |y-x| <= bound + |x-o|",
                    "# args: ni.re;ni.im;nt.re;nt.im;xi;wavelength;roughness; complex output: re;im",

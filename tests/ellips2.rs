@@ -99,7 +99,9 @@ fn identities<T: Float>() {
             let [p, d] =
                 ellipsometric_angles(rho_from_angles(psi, delta).unwrap(), Complex::real(one))
                     .unwrap();
-            assert!((p - psi).abs() <= tol && (d - delta).abs() <= tol);
+            // The f32 representation of pi lies across the principal-phase branch cut.
+            assert!((p - psi).abs() <= tol);
+            assert!((d - delta).sin().abs() <= tol && (d - delta).cos() > T::ZERO);
         }
     }
     for ambient in [one, T::from_f64(1.3)] {

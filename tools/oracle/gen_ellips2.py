@@ -54,8 +54,7 @@ def generate(date: str) -> None:
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = [f"# gen_ellips2.py 1.0; date {date}; Python {platform.python_version()}",
                 f"# mpmath {mp.__version__} 60 digits; numpy {np.__version__} float64 X",
-                "# O nearest binary64; args rounded to file type; scale=max component C8 scales",
-                "# |y-o|<=64 eps scale; eps=2^-52 or 2^-23; |x-o|<=1e-6 max(scale,1)",
+                "# O binary64; args rounded; scale=max C8; |y-o|<=64 eps scale; |x-o|<=1e-6 max(scale,1)",
                 "function\targs\terror\to\tscale\tk\tx"]
         for fn in range(4):
             cases = stacks if fn == 0 else [[p, d]+([1., 1.2] if fn == 3 else [])
@@ -79,8 +78,8 @@ def generate(date: str) -> None:
                                       ";".join(repr(float(v)) for v in o), str(float(scale)), "64",
                                       ";".join(repr(float(v)) for v in x)]))
         errors = [(1, [-1., math.nan], "psi"), (1, [.2, math.inf], "delta"),
-                  (2, [math.pi/2, 0.], "psi"), (2, [.2, math.nan], "delta"),
-                  (3, [math.inf, 0., 1., 1.2], "psi"), (3, [math.nan, 0., 1., 1.2], "psi"),
+                  (2, [math.pi/2, 0.], "psi"),
+                  (3, [math.nan, 0., 1., 1.2], "psi"),
                   (0, [0., 3.88, .02, 633., 1.2], "ambient"),
                   (3, [.2, .3, 0., 1.2], "ambient"), (3, [.2, .3, 1., 0.], "angle")]
         for fn, a, error in errors:

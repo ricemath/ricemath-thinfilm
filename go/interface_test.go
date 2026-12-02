@@ -9,33 +9,26 @@ import (
 )
 
 func interfaceCall[T Float](name, v string, a []T) (T, error) {
-	var z Complex[T]
-	var e error
 	if name == "normal_index" {
-		z, e = NormalIndex(fixtureComplex(a), a[2])
-	} else {
-		p, ni, nt, xi := pol(v), fixtureComplex(a), fixtureComplex(a[2:]), a[4]
-		switch name {
-		case "fresnel_reflection":
-			z, e = FresnelReflection(p, ni, nt, xi)
-		case "fresnel_transmission":
-			z, e = FresnelTransmission(p, ni, nt, xi)
-		case "interface_reflectance":
-			return InterfaceReflectance(p, ni, nt, xi)
-		case "interface_transmittance":
-			return InterfaceTransmittance(p, ni, nt, xi)
-		case "rough_reflection":
-			z, e = RoughReflection(p, ni, nt, xi, a[5], a[6])
-		case "debye_waller_reflection":
-			z, e = DebyeWallerReflection(p, ni, nt, xi, a[5], a[6])
-		case "rough_transmission":
-			z, e = RoughTransmission(p, ni, nt, xi, a[5], a[6])
-		case "rough_interface_reflectance":
-			return RoughInterfaceReflectance(p, ni, nt, xi, a[5], a[6])
-		default:
-			panic(name)
-		}
+		z, e := NormalIndex(fixtureComplex(a), a[2])
+		return part(v, z), e
 	}
+	p, ni, nt, xi := pol(v), fixtureComplex(a), fixtureComplex(a[2:]), a[4]
+	if name == "rough_interface_reflectance" {
+		return RoughInterfaceReflectance(p, ni, nt, xi, a[5], a[6])
+	}
+	if strings.Contains(name, "rough") || name == "debye_waller_reflection" {
+		f := map[string]func(Polarization, Complex[T], Complex[T], T, T, T) (Complex[T], error){
+			"rough_reflection": RoughReflection[T], "debye_waller_reflection": DebyeWallerReflection[T], "rough_transmission": RoughTransmission[T],
+		}[name]
+		z, e := f(p, ni, nt, xi, a[5], a[6])
+		return part(v, z), e
+	}
+	if f := map[string]func(Polarization, Complex[T], Complex[T], T) (T, error){"interface_reflectance": InterfaceReflectance[T], "interface_transmittance": InterfaceTransmittance[T]}[name]; f != nil {
+		return f(p, ni, nt, xi)
+	}
+	f := map[string]func(Polarization, Complex[T], Complex[T], T) (Complex[T], error){"fresnel_reflection": FresnelReflection[T], "fresnel_transmission": FresnelTransmission[T]}[name]
+	z, e := f(p, ni, nt, xi)
 	return part(v, z), e
 }
 

@@ -185,9 +185,9 @@ pub fn tir_phase_shifts<T: Float>(incident: T, transmitted: T, angle: T) -> Resu
         return Err(no_value("angle is not beyond the critical angle"));
     }
     let w = w2.sqrt();
-    let s = (w.atan2(cos) * T::TWO);
+    let s = w.atan2(cos) * T::TWO;
     // Fresnel p convention contributes a negative real coefficient branch offset.
-    let p0 = (w.atan2(n * n * cos) * T::TWO);
+    let p0 = w.atan2(n * n * cos) * T::TWO;
     let pi = T::PI;
     let p = if p0 < pi { p0 + pi } else { p0 - pi };
     value(s)?;

@@ -29,7 +29,9 @@
 //! the complex operations of [`Complex`] (Smith's division).
 
 use crate::complex::Complex;
-use crate::error::{Error, check_index, check_non_negative, no_value, value, value_complex};
+use crate::error::{
+    Error, check_index, check_non_negative, check_positive, no_value, value, value_complex,
+};
 use crate::float::Float;
 use crate::types::Polarization;
 
@@ -327,6 +329,133 @@ pub fn interface_transmittance<T: Float>(
     check_interface(incident, transmitted, tangential_index)?;
     let (_, t) = coefficients(polarization, incident, transmitted, tangential_index);
     power_transmittance(polarization, t, incident, transmitted, tangential_index)
+}
+
+fn rough_amplitude<T: Float>(
+    p: Polarization,
+    media: (Complex<T>, Complex<T>, T),
+    wavelength: T,
+    roughness: T,
+    kind: u8,
+) -> Result<Complex<T>, Error> {
+    let (ni, nt, xi) = media;
+    check_interface(ni, nt, xi)?;
+    check_positive("wavelength", wavelength)?;
+    check_non_negative("roughness", roughness)?;
+    let (r, t) = coefficients(p, ni, nt, xi);
+    let base = if kind == 2 { t } else { r };
+    if roughness == T::ZERO {
+        return value_complex(base);
+    }
+    let factor = (T::TWO * T::PI) / wavelength;
+    let k1 = q_of(ni, xi).scale(factor);
+    let k2 = q_of(nt, xi).scale(factor);
+    let exponent = match kind {
+        0 => (k1 * k2).scale(-T::TWO * (roughness * roughness)),
+        1 => (k1 * k1).scale(-T::TWO * (roughness * roughness)),
+        _ => ((k1 - k2) * (k1 - k2)).scale((roughness * roughness) * T::HALF),
+    };
+    value_complex(base * Complex::new(exponent.im, -exponent.re).cis())
+}
+
+/// Rough-interface amplitude: `r exp(-2 k1 k2 sigma^2)`.
+/// # Usage
+/// Dimensionless indices and xi; wavelength and roughness share units; `kj = 2 pi qj / wavelength`.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid indices, xi < 0, wavelength <= 0, sigma < 0
+/// or nonfinite inputs (argument order); [`Error::NoValue`] for nonfinite results.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Complex, Polarization, interface::rough_reflection};
+/// let z = rough_reflection(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0, 550.0, 2.0).unwrap();
+/// ```
+/// # See also
+/// [`fresnel_reflection`], [`fresnel_transmission`].
+pub fn rough_reflection<T: Float>(
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    tangential_index: T,
+    wavelength: T,
+    roughness: T,
+) -> Result<Complex<T>, Error> {
+    let media = (incident, transmitted, tangential_index);
+    rough_amplitude(polarization, media, wavelength, roughness, 0)
+}
+
+/// Rough-interface amplitude: `r exp(-2 k1^2 sigma^2)`.
+/// # Usage
+/// Dimensionless indices and xi; wavelength and roughness share units; `kj = 2 pi qj / wavelength`.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid indices, xi < 0, wavelength <= 0, sigma < 0
+/// or nonfinite inputs (argument order); [`Error::NoValue`] for nonfinite results.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Complex, Polarization, interface::debye_waller_reflection};
+/// let z = debye_waller_reflection(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0, 550.0, 2.0).unwrap();
+/// ```
+/// # See also
+/// [`fresnel_reflection`], [`fresnel_transmission`].
+pub fn debye_waller_reflection<T: Float>(
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    tangential_index: T,
+    wavelength: T,
+    roughness: T,
+) -> Result<Complex<T>, Error> {
+    let media = (incident, transmitted, tangential_index);
+    rough_amplitude(polarization, media, wavelength, roughness, 1)
+}
+
+/// Rough-interface amplitude: `t exp((k1-k2)^2 sigma^2 / 2)`.
+/// # Usage
+/// Dimensionless indices and xi; wavelength and roughness share units; `kj = 2 pi qj / wavelength`.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid indices, xi < 0, wavelength <= 0, sigma < 0
+/// or nonfinite inputs (argument order); [`Error::NoValue`] for nonfinite results.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Complex, Polarization, interface::rough_transmission};
+/// let z = rough_transmission(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0, 550.0, 2.0).unwrap();
+/// ```
+/// # See also
+/// [`fresnel_reflection`], [`fresnel_transmission`].
+pub fn rough_transmission<T: Float>(
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    tangential_index: T,
+    wavelength: T,
+    roughness: T,
+) -> Result<Complex<T>, Error> {
+    let media = (incident, transmitted, tangential_index);
+    rough_amplitude(polarization, media, wavelength, roughness, 2)
+}
+
+/// Rough-interface power: `|rough_reflection|^2`.
+/// # Usage
+/// Dimensionless indices and xi; wavelength and roughness share units; `kj = 2 pi qj / wavelength`.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid indices, xi < 0, wavelength <= 0, sigma < 0
+/// or nonfinite inputs (argument order); [`Error::NoValue`] for nonfinite results.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Complex, Polarization, interface::rough_interface_reflectance};
+/// let z = rough_interface_reflectance(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0, 550.0, 2.0).unwrap();
+/// ```
+/// # See also
+/// [`fresnel_reflection`], [`fresnel_transmission`].
+pub fn rough_interface_reflectance<T: Float>(
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    tangential_index: T,
+    wavelength: T,
+    roughness: T,
+) -> Result<T, Error> {
+    let media = (incident, transmitted, tangential_index);
+    value(rough_amplitude(polarization, media, wavelength, roughness, 0)?.norm_sqr())
 }
 
 #[cfg(test)]

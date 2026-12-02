@@ -102,3 +102,11 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C function is caller-owned `detail`; null is allowed.
+`rm_thinfilm_error_kind`, `rm_thinfilm_error_kind_name` and `rm_thinfilm_version` have no detail argument.
+Carry failures as `Fault`; use `finish` once, after panic capture, to write details and return the code.
+Order: null checks, conversions, core call, successful outputs, detail write, return.
+The code identifies the C argument position; `field` holds the core argument name.
+Each call in progress uses its own detail struct; the library stores no error state.

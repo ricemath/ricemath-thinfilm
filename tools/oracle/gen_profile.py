@@ -22,14 +22,8 @@ def matrix(lib: object, pol: str, a: list, position: tuple, *, density: bool) ->
     eta, norm, field, xi, eps, k0, _ = G.fields(lib, pol, a, j)
     b, c = field(z)
     if density:
-        return (
-            4
-            * eta
-            * k0
-            * eps.imag
-            * (abs(b) ** 2 + (0 if pol == "s" else abs(xi * c / eps) ** 2))
-            / norm
-        )
+        electric = abs(b)**2 + (0 if pol == "s" else abs(xi*c/eps)**2)
+        return 4 * eta * k0 * eps.imag * electric / norm
     return 4 * eta * (b * c.conjugate()).real / norm
 
 
@@ -75,15 +69,13 @@ def value_row(d: type, pol: str, a: list, position: tuple, *, density: bool) -> 
     info = np.finfo(d)
     o = matrix(mp, pol, am, (j, mp.mpf(z)), density=density)
     if density:
-        s = -mp.diff(
-            lambda t: matrix(mp, pol, am, (j, t), density=False), mp.mpf(z)
-        )
+        s = -mp.diff(lambda t: matrix(mp, pol, am, (j, t), density=False), mp.mpf(z))
         assert abs(o - s) < mp.mpf("1e-45") * (1 + abs(o))
     got, terms = mirror(d, pol, a, (j, z), density=density)
     scale = abs(o) + terms
     for i, v in enumerate([*am, mp.mpf(z)]):
         if not v:
-            return None
+            continue
         h = v * mp.mpf("1e-50")
 
         def shifted(e: mp.mpf, i: int = i) -> mp.mpf:
@@ -92,13 +84,9 @@ def value_row(d: type, pol: str, a: list, position: tuple, *, density: bool) -> 
             return matrix(mp, pol, args[:-1], (j, args[-1]), density=density)
 
         scale += abs(v * (shifted(h) - shifted(-h)) / (2 * h))
-    if scale < float(info.tiny) / float(info.eps) or 0 < abs(o) < float(
-        info.tiny
-    ):
+    if scale < float(info.tiny) / float(info.eps) or 0 < abs(o) < float(info.tiny):
         return None
-    x = float(
-        matrix(np, pol, [np.float64(v) for v in a], (j, z), density=density)
-    )
+    x = float(matrix(np, pol, [np.float64(v) for v in a], (j, z), density=density))
     if not math.isfinite(x):
         x = None
     error = float(abs(got - o) / (float(info.eps) * scale))
@@ -124,19 +112,8 @@ def write(d: type, date: str) -> None:
     names = ["stack_flux_at", "stack_absorption_density"]
     lines = []
     for density, variant, a, o, scale, x, _ in rows:
-        lines.append(
-            [
-                names[density],
-                variant,
-                a,
-                "-",
-                repr(float(o)),
-                mp.nstr(o, 30),
-                repr(scale),
-                str(k),
-                "-" if x is None else repr(x),
-            ]
-        )
+        lines.append([names[density], variant, a, "-", repr(float(o)), mp.nstr(o, 30),
+                      repr(scale), str(k), "-" if x is None else repr(x)])
     for name in names:
         bad = [("s.0", [*G.BASE[:i], v, *G.BASE[i + 1 :], 0.0], why) for i, v, why in G.BAD]
         bad += [("s.2", [*G.BASE, 0.0], "layer")]
@@ -152,12 +129,8 @@ def write(d: type, date: str) -> None:
         "# |y-x| <= k eps scale + |x-o|; subnormals omitted; args rounded to target type",
         "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx",
     ]
-    path = (
-        G.HERE.parent.parent
-        / "tests"
-        / "data"
-        / ("profile.tsv" if d is np.float64 else "profile_f32.tsv")
-    )
+    name = "profile.tsv" if d is np.float64 else "profile_f32.tsv"
+    path = G.HERE.parent.parent / "tests" / "data" / name
     path.write_text(
         "\n".join(header + ["\t".join([*r[:2], ";".join(map(repr, r[2])), *r[3:]]) for r in lines])
         + "\n"

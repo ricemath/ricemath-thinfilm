@@ -52,7 +52,7 @@ fn phases_match_fresnel_and_rhomb_case() {
 fn difference_limits_and_f32_agrees() {
     let n1=1.5_f64; let n2=1.0_f64; let critical=Float::asin(n2/n1);
     let low=tir_phase_difference(n1,n2,critical+1e-7).unwrap();
-    let high=tir_phase_difference(n1,n2,f64::FRAC_PI_2-1e-7).unwrap();
+    let high=tir_phase_difference(n1,n2,core::f64::consts::FRAC_PI_2-1e-7).unwrap();
     assert!(low.abs()<0.01 && high.abs()<0.01, "{low} {high}");
     let a=1.0_f64; let d64=penetration_depth(n1,n2,a,550.0).unwrap();
     let d32=penetration_depth(1.5_f32,1.0,1.0,550.0).unwrap();

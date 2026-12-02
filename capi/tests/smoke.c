@@ -85,11 +85,41 @@ static void TEST(void) { \
 }
 PRECISION(test_double, double, , rm_thinfilm_complex, rm_thinfilm_layer, DBL_EPSILON, 1e-12)
 PRECISION(test_float, float, _f32, rm_thinfilm_complex_f32, rm_thinfilm_layer_f32, FLT_EPSILON, 1e-5)
+static int all_zero(const rm_thinfilm_error_detail *d) {
+    const unsigned char *b = (const unsigned char *)d; size_t i;
+    for (i = 0; i < sizeof(*d); ++i) { if (b[i] != 0) { return 0; } }
+    return 1;
+}
+static void test_detail(void) {
+    rm_thinfilm_error_detail d; double out = 42; rm_thinfilm_complex z; float f = 1.0f;
+    const rm_thinfilm_complex air = {1, 0}; const rm_thinfilm_complex bad = {0, 0};
+    static const rm_thinfilm_layer many[65] = {{{1.5, 0}, 100.0}};
+    const rm_thinfilm_layer_f32 film = {{1.38f, 0.0f}, 99.6f}; const rm_thinfilm_complex_f32 glass = {1.5f, 0.0f};
+    CHECK(sizeof(d) == 208); CHECK(offsetof(rm_thinfilm_error_detail, code) == 0);
+    CHECK(offsetof(rm_thinfilm_error_detail, set) == 4); CHECK(offsetof(rm_thinfilm_error_detail, expected) == 8);
+    CHECK(offsetof(rm_thinfilm_error_detail, found) == 16); CHECK(offsetof(rm_thinfilm_error_detail, index) == 24);
+    CHECK(offsetof(rm_thinfilm_error_detail, expected_value) == 32); CHECK(offsetof(rm_thinfilm_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_thinfilm_error_detail, field) == 48); CHECK(offsetof(rm_thinfilm_error_detail, reason) == 80);
+    CHECK(RM_THINFILM_DETAIL_EXPECTED == 1U && RM_THINFILM_DETAIL_FOUND == 2U && RM_THINFILM_DETAIL_INDEX == 4U);
+    CHECK(RM_THINFILM_DETAIL_EXPECTED_VALUE == 8U && RM_THINFILM_DETAIL_FOUND_VALUE == 16U);
+    (void)memset(&d, 0x5a, sizeof(d));
+    CHECK(rm_thinfilm_critical_angle(1.0, 1.5, &out, &d) == 2); CHECK(d.code == 2); CHECK(d.field[0] == 0);
+    CHECK(strcmp(d.reason, "no total internal reflection") == 0); CHECK(d.set == 0);
+    CHECK(rm_thinfilm_fresnel_reflection(0, &bad, &air, 0.0, &z, &d) == 513);
+    CHECK(strcmp(d.field, "incident") == 0); CHECK(strcmp(d.reason, "must be greater than 0") == 0);
+    CHECK(rm_thinfilm_stack_reflectance(0, 1.0, many, 65, &air, 550.0, 0.0, &out, &d) == 1025);
+    CHECK(strcmp(d.field, "layers_len") == 0); CHECK(d.set == 3U); CHECK(d.expected == 64U); CHECK(d.found == 65U);
+    CHECK(rm_thinfilm_brewster_angle(1.0, 1.5, NULL, &d) == 771); CHECK(strcmp(d.field, "out") == 0);
+    CHECK(strcmp(d.reason, "the pointer is null") == 0);
+    CHECK(rm_thinfilm_brewster_angle(1.0, 1.5, &out, &d) == 0); CHECK(all_zero(&d));
+    CHECK(rm_thinfilm_film_reflectance_f32(0, 1.0f, &film, &glass, 550.0f, 2.0f, &f, &d) == 1537);
+    CHECK(strcmp(d.field, "angle") == 0);
+}
 
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     int32_t i;
-    test_double(); test_float();
+    test_double(); test_float(); test_detail();
     CHECK(rm_thinfilm_error_kind(513) == 1);
     CHECK(strcmp(rm_thinfilm_error_kind_name(513), "invalid_input") == 0);
     for (i = 0; i < 6; ++i) { CHECK(strcmp(rm_thinfilm_error_kind_name(i), names[i]) == 0); }

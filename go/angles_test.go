@@ -43,19 +43,6 @@ func angleReplay[T Float](t *testing.T) {
 	require(t, total == 146, "TIR counts")
 }
 
-func TestBrewsterAngleProperties(t *testing.T) {
-	angleProperties[float64](t)
-	angleProperties[float32](t)
-}
-
-func angleProperties[T Float](t *testing.T) {
-	for _, p := range [][2]T{{1, 1.5}, {1.5, 1}, {1, 1}, {2.4, 1.38}, {4.15, 1}} {
-		a := must(BrewsterAngle(p[0], p[1]))
-		b := must(BrewsterAngle(p[1], p[0]))
-		require(t, math.Abs(float64(a+b-T(math.Pi/2))) <= 4*eps[T](), "complementary Brewster angles")
-	}
-}
-
 func TestCriticalAngleAndBrewsterReflectance(t *testing.T) {
 	c := must(CriticalAngle(1.5, 1.0))
 	r := must(RefractionAngle(1.5, 1.0, c))

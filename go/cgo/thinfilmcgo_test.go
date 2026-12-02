@@ -58,19 +58,18 @@ func number(s string) float64 {
 // unpack reconstructs typed arguments from the oracle's flattened numeric inputs.
 func unpack(typ reflect.Type, a *[]float64) reflect.Value {
 	v := reflect.New(typ).Elem()
-	switch typ.Kind() {
-	case reflect.Struct:
+	if typ.Kind() == reflect.Struct {
 		for i := 0; i < typ.NumField(); i++ {
 			v.Field(i).Set(unpack(typ.Field(i).Type, a))
 		}
-	case reflect.Array:
+	} else if typ.Kind() == reflect.Array {
 		for i := 0; i < typ.Len(); i++ {
 			v.Index(i).Set(unpack(typ.Elem(), a))
 		}
-	case reflect.Uint32:
+	} else if typ.Kind() == reflect.Uint32 {
 		v.SetUint(uint64((*a)[0]))
 		*a = (*a)[1:]
-	default:
+	} else {
 		v.SetFloat((*a)[0])
 		*a = (*a)[1:]
 	}
@@ -285,5 +284,30 @@ func BenchmarkEllipsometricAnglesCgo(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		pairSink, errorSink = EllipsometricAngles(rp, rs)
+	}
+}
+
+func TestBoundaryInputs(t *testing.T) {
+	for _, p := range []thinfilm.Polarization{-1, 2, thinfilm.Polarization(int64(1) << 32)} {
+		_, err := InterfaceReflectance(p, thinfilm.ComplexReal(1.0), thinfilm.ComplexReal(1.5), 0)
+		_, want := thinfilm.InterfaceReflectance(p, thinfilm.ComplexReal(1.0), thinfilm.ComplexReal(1.5), 0)
+		if errorName(err) != errorName(want) {
+			t.Errorf("polarization %d: %v, want %v", p, err, want)
+		}
+	}
+	for _, weights := range [][][]float64{{nil, nil, nil, nil}, {{math.NaN()}, nil, nil, nil}, {{1}, nil, {1}, {1}}, {{1}, {1}, {1}, {1, 2}}, {{1}, {math.Inf(1)}, {1}, {1}}} {
+		_, err := Tristimulus(weights[0], weights[1], weights[2], weights[3])
+		_, want := thinfilm.Tristimulus(weights[0], weights[1], weights[2], weights[3])
+		if errorName(err) != errorName(want) {
+			t.Errorf("weights: %v, want %v", err, want)
+		}
+	}
+	_, err := StackReflectance(thinfilm.PolarizationS, 1, nil, thinfilm.ComplexReal(1.5), 500, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = StackReflectance(thinfilm.PolarizationS, 1, make([]thinfilm.Layer[float64], 65), thinfilm.ComplexReal(1.5), 500, 0)
+	if errorName(err) != "InvalidInput:layers" {
+		t.Errorf("layer limit: %v", err)
 	}
 }

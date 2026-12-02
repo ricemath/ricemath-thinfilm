@@ -16,26 +16,23 @@ static void check(int condition, const char *name) {
 #define CHECK(x) check((x), #x)
 #define FN_(name, suffix) rm_thinfilm_##name##suffix
 #define FN(name, suffix) FN_(name, suffix)
-#define SCALAR(S, name, ...) do { \
-    v = nan_value; CHECK(FN(name, S)(__VA_ARGS__, &v, NULL) == 0); CHECK(isfinite(v)); \
-} while (0)
-#define COMPLEX(S, name, ...) do { \
-    z.re = nan_value; z.im = nan_value; \
-    CHECK(FN(name, S)(__VA_ARGS__, &z, NULL) == 0); \
-    CHECK(isfinite(z.re) && isfinite(z.im)); \
-} while (0)
+#define SCALAR(S, name, ...) (v = nan_value, \
+    CHECK(FN(name, S)(__VA_ARGS__, &v, NULL) == 0), CHECK(isfinite(v)))
+#define COMPLEX(S, name, ...) (z.re = nan_value, z.im = nan_value, \
+    CHECK(FN(name, S)(__VA_ARGS__, &z, NULL) == 0), \
+    CHECK(isfinite(z.re)), CHECK(isfinite(z.im)))
 /* One body expands into the same checks for double and float. */
 #define PRECISION(TEST, T, S, C, L, EPS, TOL) \
 static void TEST(void) { \
-    const C air = {(T)1, (T)0}, glass = {(T)1.5, (T)0}, bad = {(T)0, (T)0}; \
+    const C air = {(T)1, (T)0}; const C glass = {(T)1.5, (T)0}; const C bad = {(T)0, (T)0}; \
     const L film = {{(T)1.38, (T)0}, (T)99.6}; \
     const L layers[2] = {{{(T)2.4, (T)0}, (T)57.3}, {{(T)1.38, (T)0}, (T)99.6}}; \
     const L slab = {{(T)1.5, (T)0}, (T)1000}; \
     const T samples[3] = {(T)0.2, (T)0.5, (T)0.8}; \
     const T white[3] = {(T)95, (T)100, (T)108}; \
     const T nan_value = (T)NAN; \
-    T v = (T)42, reference, out[3] = {(T)NAN, (T)NAN, (T)NAN}; \
-    C z = air, rs, rp; \
+    T v = (T)42; T reference; T out[3] = {(T)NAN, (T)NAN, (T)NAN}; \
+    C z = air; C rs; C rp; \
     CHECK(sizeof(C) == 2 * sizeof(T)); CHECK(offsetof(C, re) == 0); \
     CHECK(offsetof(C, im) == sizeof(T)); CHECK(sizeof(L) == 3 * sizeof(T)); \
     CHECK(offsetof(L, index) == 0); CHECK(offsetof(L, thickness) == 2 * sizeof(T)); \

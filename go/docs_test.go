@@ -13,15 +13,6 @@ import (
 
 const docsOutputMarker = "<!-- expected output of go/example_test.go -->"
 
-func readGoDoc(t *testing.T) string {
-	t.Helper()
-	b, err := os.ReadFile("../docs/go.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(b)
-}
-
 // checkGoDocExamples reports document line numbers so output drift is easy to fix.
 func checkGoDocExamples(doc, source string) error {
 	marked := regexp.MustCompile(`(?s)\t// docs:start\n(.*?)\n\t// docs:end\n\n\t// Output:\n((?:\t//[^\n]*\n)+)`)
@@ -67,19 +58,16 @@ func checkGoDocExamples(doc, source string) error {
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	// Given the document and examples, when compared, then code and output agree.
-	doc := readGoDoc(t)
-	source, err := os.ReadFile("example_test.go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := checkGoDocExamples(doc, string(source)); err != nil {
+	doc := string(must(os.ReadFile("../docs/go.md")))
+	source := string(must(os.ReadFile("example_test.go")))
+	if err := checkGoDocExamples(doc, source); err != nil {
 		t.Fatal(err)
 	}
 	// Given changed output, when compared, then report the offending document line.
 	start := strings.Index(doc, docsOutputMarker+"\n\n```text\n") + len(docsOutputMarker+"\n\n```text\n")
 	line := strings.Count(doc[:start], "\n") + 1
 	changed := doc[:start] + "changed " + doc[start:]
-	err = checkGoDocExamples(changed, string(source))
+	err := checkGoDocExamples(changed, source)
 	if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("docs/go.md:%d:", line)) {
 		t.Fatalf("changed output must name line %d, got %v", line, err)
 	}
@@ -87,11 +75,8 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	// Given the existing port map, when read, then every function has a document entry.
-	doc := readGoDoc(t)
-	file, err := parser.ParseFile(token.NewFileSet(), "ellipsometry_test.go", nil, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := string(must(os.ReadFile("../docs/go.md")))
+	file := must(parser.ParseFile(token.NewFileSet(), "ellipsometry_test.go", nil, 0))
 	count := 0
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)

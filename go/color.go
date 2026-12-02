@@ -48,7 +48,7 @@ func Tristimulus[T Float](spectrum, xWeights, yWeights, zWeights []T) ([3]T, err
 		sx = T(s*xWeights[i]) + sx
 		sy = T(s*yWeights[i]) + sy
 		sz = T(s*zWeights[i]) + sz
-		w = w + yWeights[i]
+		w += yWeights[i]
 	}
 	if abs(w) <= 0 {
 		return [3]T{}, &NoValueError{Reason: "the sum of the y weights is 0"}
@@ -124,6 +124,7 @@ func XyzFromCielab[T Float](lab, white [3]T) ([3]T, error) {
 	}
 	return checkedTriple([3]T{white[0] * inv(fx), white[1] * inv(fy), white[2] * inv(fz)})
 }
+
 func hue[T Float](b, a T) T {
 	h := atan2(b, a)
 	if h < 0 {
@@ -166,7 +167,7 @@ func DeltaE2000[T Float](lab1, lab2 [3]T) (T, error) {
 	if e := colorCheck("lab2", lab2[:], checkFinite[T]); e != nil {
 		return 0, e
 	}
-	twoPi, deg, p25 := T(2)*T(math.Pi), T(math.Pi/180), T(6103515625)
+	twoPi, p25 := T(2)*T(math.Pi), T(6103515625)
 	l1, a1, b1 := lab1[0], lab1[1], lab1[2]
 	l2, a2, b2 := lab2[0], lab2[1], lab2[2]
 	cm := (hypot(a1, b1) + hypot(a2, b2)) * T(.5)
@@ -179,9 +180,9 @@ func DeltaE2000[T Float](lab1, lab2 [3]T) (T, error) {
 	zero := abs(prod) <= 0
 	dh := h2 - h1
 	if dh > T(math.Pi) {
-		dh = dh - twoPi
+		dh -= twoPi
 	} else if dh < -T(math.Pi) {
-		dh = dh + twoPi
+		dh += twoPi
 	}
 	if zero {
 		dh = 0
@@ -201,10 +202,15 @@ func DeltaE2000[T Float](lab1, lab2 [3]T) (T, error) {
 			hm = (hs - twoPi) * T(.5)
 		}
 	}
+	return deltaEWeighted(dl, dc, bigDh, lm, cmp, hm)
+}
+
+func deltaEWeighted[T Float](dl, dc, bigDh, lm, cmp, hm T) (T, error) {
+	deg, p25 := T(math.Pi/180), T(6103515625)
 	t := T(1) - T(T(.17)*cos(hm-T(30)*deg))
-	t = t + T(T(.24)*cos(T(2)*hm))
-	t = t + T(T(.32)*cos(T(T(3)*hm)+T(T(6)*deg)))
-	t = t - T(T(.20)*cos(T(T(4)*hm)-T(T(63)*deg)))
+	t += T(T(.24) * cos(T(2)*hm))
+	t += T(T(.32) * cos(T(T(3)*hm)+T(T(6)*deg)))
+	t -= T(T(.20) * cos(T(T(4)*hm)-T(T(63)*deg)))
 	z := (hm/deg - T(275)) / T(25)
 	dtheta := T(30) * deg * exp(-T(z*z))
 	cp7 := pow7(cmp)

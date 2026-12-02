@@ -155,7 +155,9 @@ func TestStackReflectionEmptySliceMatchesTheInterface(t *testing.T) {
 			r := must(StackReflection(p, c[0], nil, sub, 550, c[2]))
 			f := must(FresnelReflection(p, ComplexReal(c[0]), sub, xi))
 			require(t, math.Abs(r.Re-f.Re) <= 1e-14*math.Max(math.Abs(r.Re), math.Abs(f.Re)) && math.Abs(r.Im-f.Im) <= 1e-14*math.Max(math.Abs(r.Im), math.Abs(f.Im)), "reflection")
-			it := must(InterfaceTransmittance(p, ComplexReal(c[0]), sub, xi))
+			rr := must(StackReflectance(p, c[0], nil, sub, 550, c[2]))
+			ir := must(InterfaceReflectance(p, ComplexReal(c[0]), sub, xi))
 			require(t, math.Abs(rr-ir) <= 1e-14, "power")
 		}
 	}
+}

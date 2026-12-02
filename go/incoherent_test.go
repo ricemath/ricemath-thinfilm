@@ -1,6 +1,7 @@
 package thinfilm
 
 import (
+ "errors"
  "math"
  "testing"
 )
@@ -37,11 +38,16 @@ func incoherentReplay[T Float](t *testing.T) {
    var sum T
    for _,other := range []string{"incoherent_stack_reflectance","incoherent_stack_transmittance","incoherent_stack_absorptance"} {
     x,err := incoherentCall[T](other,v,a)
-    if e != nil { require(t,errorMatches(err,"InvalidInput:"+inputName(e)),"stack error agreement") } else { require(t,err==nil,"stack result"); sum += x }
+    if e != nil { require(t,sameIncoherentError(e,err),"stack error agreement") } else { require(t,err==nil,"stack result"); sum += x }
    }
    if e==nil { require(t,abs(sum-1)<=8*epsilon[T](),"stack energy sum") }
    return got,e
   })
   require(t,r.Rows==6 && r.ErrorRows==2,"stack replay counts")
  }
+}
+
+func sameIncoherentError(a,b error) bool {
+ var x,y *InvalidInputError
+ return errors.As(a,&x) && errors.As(b,&y) && x.Name==y.Name
 }

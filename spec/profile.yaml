@@ -1,0 +1,27 @@
+name: profile
+module: stack
+status: implemented
+row: THINFILM-STACK-FLUX-AND-ABSORPTION-PROFILE
+functions: [stack_flux_at, stack_absorption_density]
+summary: "Net normal flux and absorbed power density at depth inside a coherent layer"
+fixture: ../data/profile.tsv stack_flux_at
+formula: "F(z) from forward and backward waves; density = -dF/dz analytically"
+range_note: "As stack_layer_absorptance; depth finite within [0, thickness], else InvalidInput depth"
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60 digit Abeles fields, flux and local dissipated power; error rows"
+    test: tests/profile.rs
+  - route: S
+    what: "density checked against negative mpmath.diff of flux in generator"
+    test: tests/profile.rs
+  - route: X
+    what: "numpy float64 transfer matrices"
+    test: tests/profile.rs
+  - route: P
+    what: "flux difference equals layer absorptance; entrance flux equals 1-R; Simpson density integral; lossless density zero"
+    test: tests/profile.rs
+types: [f32, f64]

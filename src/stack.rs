@@ -590,7 +590,10 @@ fn profile<T: Float>(
         Polarization::S => base + interference,
         Polarization::P => base - interference,
     } / incoming;
-    Ok((net_flux(polarization, n, q, forward, backward) / incoming, density))
+    Ok((
+        net_flux(polarization, n, q, forward, backward) / incoming,
+        density,
+    ))
 }
 
 /// Net normal Poynting flux divided by incident flux.
@@ -622,8 +625,17 @@ pub fn stack_flux_at<T: Float>(
     layer: usize,
     depth: T,
 ) -> Result<T, Error> {
-    profile(polarization, ambient, layers, substrate, wavelength, angle, layer, depth)
-        .and_then(|result| value(result.0))
+    profile(
+        polarization,
+        ambient,
+        layers,
+        substrate,
+        wavelength,
+        angle,
+        layer,
+        depth,
+    )
+    .and_then(|result| value(result.0))
 }
 
 /// Absorbed power density per caller length unit, divided by incident flux.
@@ -655,6 +667,15 @@ pub fn stack_absorption_density<T: Float>(
     layer: usize,
     depth: T,
 ) -> Result<T, Error> {
-    profile(polarization, ambient, layers, substrate, wavelength, angle, layer, depth)
-        .and_then(|result| value(result.1))
+    profile(
+        polarization,
+        ambient,
+        layers,
+        substrate,
+        wavelength,
+        angle,
+        layer,
+        depth,
+    )
+    .and_then(|result| value(result.1))
 }

@@ -341,7 +341,7 @@ mod tests {
                         assert!(dispatch_mode(function, variant, &values, "-", Mode::Null(field, true)), "{function} null {field} length zero");
                         checks += 1;
                     }
-                    if variant.starts_with('s') || variant.starts_with('p') {
+                    if matches!(variant, "s" | "p") || variant.starts_with("s.") || variant.starts_with("p.") {
                         for code in [-1, 2] {
                             assert!(dispatch_mode(function, variant, &values, "-", Mode::Polarization(code)), "{function} polarization={code}");
                             checks += 1;

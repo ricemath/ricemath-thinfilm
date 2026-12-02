@@ -2,10 +2,11 @@ package thinfilm
 
 import (
 	"errors"
-	"github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture"
 	"math"
 	"strings"
 	"testing"
+
+	"github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture"
 )
 
 func interfaceCall[T Float](name, v string, a []T) (T, error) {
@@ -83,10 +84,12 @@ func dataReplay[T Float](t *testing.T, path string, call func(string, string, []
 		t.Logf("%s %s %T: %+v", path, name, *new(T), *r)
 	}
 }
+
 func TestInterfaceDebyeWallerReflectionReplay(t *testing.T) {
 	interfaceReplay[float64](t)
 	interfaceReplay[float32](t)
 }
+
 func interfaceReplay[T Float](t *testing.T) {
 	for name, count := range map[string]int{"normal_index": 90, "fresnel_reflection": 269, "fresnel_transmission": 269, "interface_reflectance": 143, "interface_transmittance": 143} {
 		r := replay[T](t, "fixtures/values", name, func(v string, a []T) (T, error) { return interfaceCall(name, v, a) })
@@ -94,6 +97,7 @@ func interfaceReplay[T Float](t *testing.T) {
 	}
 	dataReplay[T](t, "rough", interfaceCall[T], 352)
 }
+
 func TestNormalIndexErrorOrder(t *testing.T) {
 	for i, a := range [][3]float64{{0, -1, -1}, {1, -1, math.NaN()}, {1, 0, -1}, {math.Inf(1), 0, 0}, {math.MaxFloat64, 0, 0}} {
 		_, e := NormalIndex(NewComplex(a[0], a[1]), a[2])

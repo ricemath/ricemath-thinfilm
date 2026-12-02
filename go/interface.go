@@ -11,6 +11,7 @@ func firstError(checks ...error) error {
 	}
 	return nil
 }
+
 func checkedComplex[T Float](z Complex[T], inputError ...error) (Complex[T], error) {
 	if e := firstError(inputError...); e != nil {
 		return Complex[T]{}, e
@@ -20,6 +21,7 @@ func checkedComplex[T Float](z Complex[T], inputError ...error) (Complex[T], err
 	}
 	return z, nil
 }
+
 func qOf[T Float](n Complex[T], xi T) Complex[T] {
 	q := NewComplex(n.Re-xi, n.Im).Mul(NewComplex(n.Re+xi, n.Im)).Sqrt()
 	if q.Im < 0 || (q.Im == 0 && q.Re < 0) {
@@ -27,6 +29,7 @@ func qOf[T Float](n Complex[T], xi T) Complex[T] {
 	}
 	return q
 }
+
 func coefficients[T Float](p Polarization, ni, nt Complex[T], xi T) (Complex[T], Complex[T]) {
 	qi, qt := qOf(ni, xi), qOf(nt, xi)
 	if p == PolarizationS {
@@ -37,12 +40,14 @@ func coefficients[T Float](p Polarization, ni, nt Complex[T], xi T) (Complex[T],
 	den := u.Add(v)
 	return u.Sub(v).Div(den), ni.Mul(nt).Mul(qi).Scale(2).Div(den)
 }
+
 func flux[T Float](p Polarization, n, q Complex[T]) T {
 	if p == PolarizationS {
 		return q.Re
 	}
 	return n.Mul(q.Conj()).Div(n.Conj()).Re
 }
+
 func powerTransmittance[T Float](p Polarization, t, ni, nt Complex[T], xi T, inputError ...error) (T, error) {
 	if e := firstError(inputError...); e != nil {
 		return 0, e
@@ -53,9 +58,11 @@ func powerTransmittance[T Float](p Polarization, t, ni, nt Complex[T], xi T, inp
 	}
 	return 0, &NoValueError{Reason: "no energy flux in the incident medium"}
 }
+
 func checkInterface[T Float](incident, transmitted Complex[T], xi T) error {
 	return firstError(checkIndex("incident", incident), checkIndex("transmitted", transmitted), checkNonNegative("tangential_index", xi))
 }
+
 func interfaceAmplitudes[T Float](p Polarization, ni, nt Complex[T], xi T) (Complex[T], Complex[T], error) {
 	if e := checkInterface(ni, nt, xi); e != nil {
 		return Complex[T]{}, Complex[T]{}, e
@@ -63,6 +70,7 @@ func interfaceAmplitudes[T Float](p Polarization, ni, nt Complex[T], xi T) (Comp
 	r, t := coefficients(p, ni, nt, xi)
 	return r, t, nil
 }
+
 func reflectedPower[T Float](r Complex[T], e error) (T, error) {
 	if e != nil {
 		return 0, e
@@ -101,6 +109,7 @@ func InterfaceTransmittance[T Float](polarization Polarization, incident, transm
 	_, t, e := interfaceAmplitudes(polarization, incident, transmitted, tangentialIndex)
 	return powerTransmittance(polarization, t, incident, transmitted, tangentialIndex, e)
 }
+
 func roughAmplitude[T Float](p Polarization, ni, nt Complex[T], xi, wavelength, roughness T, kind uint8) (Complex[T], error) {
 	if e := firstError(checkInterface(ni, nt, xi), checkPositive("wavelength", wavelength), checkNonNegative("roughness", roughness)); e != nil {
 		return Complex[T]{}, e

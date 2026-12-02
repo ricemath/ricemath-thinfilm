@@ -21,11 +21,15 @@ func filmCall[T Float](name, v string, a []T) (T, error) {
 	z, e := call(p, a[0], f, s, a[6], a[7])
 	return part(v, z), e
 }
+
 func TestFilmReflectionTransmissionReflectanceTransmittancePhaseThicknessExtremumWavelengthThicknessFromFringesReplay(t *testing.T) {
 	filmReplay[float64](t)
 	filmReplay[float32](t)
 }
+
 func filmReplay[T Float](t *testing.T) {
+	_, e := FilmThicknessFromFringes(T(1), T(1.5), T(.2), T(500), T(500))
+	expectError(t, e, "wavelength_2")
 	for name, count := range map[string]int{"film_reflection": 473, "film_transmission": 425, "film_reflectance": 251, "film_transmittance": 227} {
 		if is32[T]() && name == "film_transmittance" {
 			count -= 24

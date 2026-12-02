@@ -235,9 +235,9 @@ macro_rules! abi {
     (@out $t:ty, Out2) => { $t };
     (@out $t:ty, Out3) => { $t };
     (@null In3, $a:ident) => { $a.is_null() };
-    (@read In3, $a:ident) => {
+    (@read $t:ty, In3, $a:ident) => {
         // SAFETY: null was rejected; the caller provides three aligned initialized values.
-        let $a = unsafe { $a.cast::<[_; 3]>().read() };
+        let $a = unsafe { $a.cast::<[$t; 3]>().read() };
     };
     (@write Out2, $out:ident, $value:ident) => {
         // SAFETY: the caller provides two aligned writable values.
@@ -263,15 +263,15 @@ macro_rules! abi {
         };
     };
     (@pol $kind:ident, $a:ident, $inputs:ident) => {};
-    (@read Complex, $a:ident) => {
+    (@read $t:ty, Complex, $a:ident) => {
         // SAFETY: null was rejected; the caller guarantees a valid aligned input.
         let $a = Complex::from(unsafe { $a.read() });
     };
-    (@read Layer, $a:ident) => {
+    (@read $t:ty, Layer, $a:ident) => {
         // SAFETY: null was rejected; the caller guarantees a valid aligned input.
         let $a = Layer::from(unsafe { $a.read() });
     };
-    (@read $kind:ident, $a:ident) => {};
+    (@read $t:ty, $kind:ident, $a:ident) => {};
 }
 macro_rules! export {
     ($doc:literal, $f64:ident, $f32:ident, $module:ident::$core:ident, ($($a:ident: $kind:ident),*) -> $out:ident) => {
@@ -297,7 +297,7 @@ macro_rules! export {
                 })*
                 if out.is_null() { return Err(Fault::new(argument_code(RM_THINFILM_NULL_POINTER, "out", inputs), "out", "the pointer is null")); }
                 $(abi!(@pol $kind, $a, inputs);)*
-                $(abi!(@read $kind, $a);)*
+                $(abi!(@read $t, $kind, $a);)*
                 let value = ricemath_thinfilm::$module::$core($($a),*).map_err(|e| fault_of(&e, inputs))?;
                 abi!(@write $out, out, value);
                 Ok(())
@@ -506,7 +506,8 @@ mod tests {
     macro_rules! array_bits {
         ($v:ident; $f:ident($($a:expr),*) => $expected:expr) => {{
             assert_eq!(call!($f($($a),*, $v.as_mut_ptr())), 0);
-            assert_eq!($v.map(<_>::to_bits), $expected?.map(<_>::to_bits));
+            let expected = $expected?;
+            for (actual, expected) in $v.iter().zip(expected) { assert_eq!(actual.to_bits(), expected.to_bits()); }
         }};
     }
     macro_rules! remaining_precision {
@@ -538,8 +539,8 @@ mod tests {
                         scalar_bits!(v; $slab_transmittance(code, 1.0, &raw const slab, 1.0, 550.0, 0.3) => incoherent::slab_transmittance(pol, 1.0, slab.into(), 1.0, 550.0, 0.3));
                     }
                     scalar_bits!(v; $internal_transmittance(&raw const absorbing, 0.0, 550.0) => incoherent::internal_transmittance(absorbing.into(), 0.0, 550.0));
-                    scalar_bits!(v; $cascade_reflectance(0.04, 0.96, 0.04, 0.96, 0.04, 0.9) => incoherent::cascade_reflectance(0.04, 0.96, 0.04, 0.96, 0.04, 0.9));
-                    scalar_bits!(v; $cascade_transmittance(0.96, 0.04, 0.04, 0.96, 0.9) => incoherent::cascade_transmittance(0.96, 0.04, 0.04, 0.96, 0.9));
+                    scalar_bits!(v; $cascade_reflectance(0.04, 0.96, 0.04, 0.96, 0.04, 0.9) => incoherent::cascade_reflectance::<$t>(0.04, 0.96, 0.04, 0.96, 0.04, 0.9));
+                    scalar_bits!(v; $cascade_transmittance(0.96, 0.04, 0.04, 0.96, 0.9) => incoherent::cascade_transmittance::<$t>(0.96, 0.04, 0.04, 0.96, 0.9));
                     let air = Complex::real(1.0);
                     let rp: RmThinfilmComplex<$t> = interface::fresnel_reflection(Polarization::P, air, substrate.into(), 0.5)?.into();
                     let rs: RmThinfilmComplex<$t> = interface::fresnel_reflection(Polarization::S, air, substrate.into(), 0.5)?.into();
@@ -584,12 +585,12 @@ mod tests {
                         assert_eq!(detail_call!(d; $tristimulus(samples.as_ptr(), samples.as_ptr(), samples.as_ptr(), weights, len, out.as_mut_ptr())), code);
                         assert_detail(&d, code, field, reason);
                         assert_eq!(call!($tristimulus(samples.as_ptr(), samples.as_ptr(), samples.as_ptr(), weights, len, out.as_mut_ptr())), code);
-                        assert_eq!(out.map(<$t>::to_bits), [42.0 as $t; 3].map(<$t>::to_bits));
+                        assert_eq!(out.map(<$t>::to_bits), { let marker: $t = 42.0; [marker; 3] }.map(<$t>::to_bits));
                     }
                     assert_eq!(detail_call!(d; $chromaticity(samples.as_ptr(), out.as_mut_ptr())), 2);
                     assert_detail(&d, 2, "", "X + Y + Z is 0");
                     assert_eq!(call!($chromaticity(samples.as_ptr(), out.as_mut_ptr())), 2);
-                    assert_eq!(out.map(<$t>::to_bits), [42.0 as $t; 3].map(<$t>::to_bits));
+                    assert_eq!(out.map(<$t>::to_bits), { let marker: $t = 42.0; [marker; 3] }.map(<$t>::to_bits));
                     assert_eq!(call!($stack_reflectance(0, 1.0, &raw const layer, 0, &raw const air, 550.0, 0.3, &raw mut v)), 0);
                 }
             }

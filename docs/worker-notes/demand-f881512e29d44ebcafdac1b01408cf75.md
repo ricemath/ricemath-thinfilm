@@ -4,3 +4,5 @@ Preserve protected files and validate the focused tests plus the project gate.
 Read repository contracts; CodeGraph index is empty, so direct source reads are required. Add failing tests next.
 Added Rust replay and identity tests; generator computes mpmath C8 scales and independent numpy references.
 Base test failed on the four missing imports. Implemented all APIs and spec; checking f32 identities and generator lint.
+O/X replay passes. Fixed the identity test to compare phase modulo 2pi at the f32 branch cut; clippy passes.
+Focused tests pass in both precisions. Gate started; correcting route-X registry polarization variant encoding before final regeneration.

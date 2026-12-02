@@ -126,16 +126,14 @@ func errorMatches(e error, name string) bool {
 	return errors.As(e, &v) && v.Name == strings.TrimPrefix(name, "InvalidInput:")
 }
 
-type (
-	replayReport struct {
-		Rows, ErrorRows, XRows int
-		Worst                  float64
-	}
-	replaySink interface {
-		Errorf(string, ...any)
-		Logf(string, ...any)
-	}
-)
+type replayReport struct {
+	Rows, ErrorRows, XRows int
+	Worst                  float64
+}
+type replaySink interface {
+	Errorf(string, ...any)
+	Logf(string, ...any)
+}
 
 // replay preserves route O |y-o| <= k*eps*scale and route X bound+|x-o|.
 // Zero scale requires exact agreement; NaN fails. Errors match kind and name.
@@ -234,4 +232,15 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	c := &replayCapture{}
 	replay2(c, "fixtures/values", "missing", BrewsterAngle[float64])
 	require(t, len(c.messages) == 1, "missing function must fail")
+}
+
+func TestReplayHelpers(t *testing.T) {
+	require(t, num("1.5") == 1.5 && len(args[float64]("-")) == 0 && len(args[float32]("1;2.5")) == 2, "numeric fields")
+	require(t, pol("s.re") == PolarizationS && pol("p") == PolarizationP, "polarization")
+	require(t, part("re", fixtureComplex([]float64{1, -2})) == 1 && part("p.im", fixtureComplex([]float32{1, -2})) == -2, "complex parts")
+	require(t, len(layers([]float64{1.5, 0, 10, 2, .1, 5})) == 2 && layer([]float32{1.5, 0, 10}).Thickness == 10, "layers")
+	require(t, count(float32(2000)) == 2000 && len(quarters([]float64{1, 2, 3, 4})[3]) == 1, "slice and count")
+	require(t, element("delta", []float64{1, 2}) == 2 && element("b", []float32{1, 2, 3}) == 3, "array elements")
+	require(t, !within(math.NaN(), 1) && within(0, 0), "NaN and zero bounds")
+	require(t, !errorMatches(&InvalidInputError{Name: "angle"}, "InvalidInput:incident") && !errorMatches(ErrNoValue, "InvalidInput:angle"), "error name and kind")
 }

@@ -8,11 +8,9 @@ func checkFilmAngle[T Float](angle T) error {
 	}
 	return nil
 }
-
 func checkFilm[T Float](ambient T, film Layer[T]) error {
 	return firstError(checkPositive("ambient", ambient), checkIndex("film", film.Index), checkNonNegative("film", film.Thickness))
 }
-
 func filmAmplitudes[T Float](p Polarization, ambient T, film Layer[T], substrate Complex[T], wavelength, angle T) (Complex[T], Complex[T], error) {
 	if e := firstError(checkFilm(ambient, film), checkIndex("substrate", substrate), checkPositive("wavelength", wavelength), checkFilmAngle(angle)); e != nil {
 		return Complex[T]{}, Complex[T]{}, e
@@ -29,43 +27,37 @@ func filmAmplitudes[T Float](p Polarization, ambient T, film Layer[T], substrate
 	return r01.Add(x).Div(den), t01.Mul(t12).Mul(e1).Div(den), nil
 }
 
-// FilmReflection returns (r01+r12*exp(2i*beta))/(1+r01*r12*exp(2i*beta)), dimensionless. Thickness and wavelength share a length unit, angle is radians, indices are dimensionless.
-// InvalidInputError names ambient, film, substrate, wavelength, or angle; NoValueError means nonfinite output.
+// FilmReflection returns (r01+r12*exp(2i*beta))/(1+r01*r12*exp(2i*beta)), dimensionless. Thickness and wavelength share a length unit, angle is radians, indices are dimensionless. InvalidInputError names ambient, film, substrate, wavelength, or angle; NoValueError means nonfinite output.
 func FilmReflection[T Float](polarization Polarization, ambient T, film Layer[T], substrate Complex[T], wavelength, angle T) (Complex[T], error) {
 	r, _, e := filmAmplitudes(polarization, ambient, film, substrate, wavelength, angle)
 	return checkedComplex(r, e)
 }
 
-// FilmTransmission returns t01*t12*exp(i*beta)/(1+r01*r12*exp(2i*beta)), dimensionless. Thickness and wavelength share a length unit, angle is radians, indices are dimensionless.
-// InvalidInputError names ambient, film, substrate, wavelength, or angle; NoValueError means nonfinite output.
+// FilmTransmission returns t01*t12*exp(i*beta)/(1+r01*r12*exp(2i*beta)), dimensionless. Thickness and wavelength share a length unit, angle is radians, indices are dimensionless. InvalidInputError names ambient, film, substrate, wavelength, or angle; NoValueError means nonfinite output.
 func FilmTransmission[T Float](polarization Polarization, ambient T, film Layer[T], substrate Complex[T], wavelength, angle T) (Complex[T], error) {
 	_, t, e := filmAmplitudes(polarization, ambient, film, substrate, wavelength, angle)
 	return checkedComplex(t, e)
 }
 
-// FilmReflectance returns |FilmReflection|², dimensionless. Thickness and wavelength share a length unit, angle is radians, indices are dimensionless.
-// InvalidInputError names ambient, film, substrate, wavelength, or angle; NoValueError means nonfinite output.
+// FilmReflectance returns |FilmReflection|², dimensionless. Thickness and wavelength share a length unit, angle is radians, indices are dimensionless. InvalidInputError names ambient, film, substrate, wavelength, or angle; NoValueError means nonfinite output.
 func FilmReflectance[T Float](polarization Polarization, ambient T, film Layer[T], substrate Complex[T], wavelength, angle T) (T, error) {
 	r, _, e := filmAmplitudes(polarization, ambient, film, substrate, wavelength, angle)
 	return reflectedPower(r, e)
 }
 
-// FilmTransmittance returns |FilmTransmission|²*ft/f0, dimensionless, using normal energy flux. Thickness and wavelength share a length unit, angle is radians, indices are dimensionless.
-// InvalidInputError names ambient, film, substrate, wavelength, or angle; NoValueError means no incident flux or nonfinite output.
+// FilmTransmittance returns |FilmTransmission|²*ft/f0, dimensionless, using normal energy flux. Thickness and wavelength share a length unit, angle is radians, indices are dimensionless. InvalidInputError names ambient, film, substrate, wavelength, or angle; NoValueError means no incident flux or nonfinite output.
 func FilmTransmittance[T Float](polarization Polarization, ambient T, film Layer[T], substrate Complex[T], wavelength, angle T) (T, error) {
 	_, t, e := filmAmplitudes(polarization, ambient, film, substrate, wavelength, angle)
 	return powerTransmittance(polarization, t, ComplexReal(ambient), substrate, ambient*sin(angle), e)
 }
 
-// FilmPhaseThickness returns beta=2*pi*q*thickness/wavelength in radians. Thickness and wavelength share a length unit, angle is radians, indices are dimensionless.
-// InvalidInputError names ambient, film, wavelength, or angle; NoValueError means nonfinite output.
+// FilmPhaseThickness returns beta=2*pi*q*thickness/wavelength in radians. Thickness and wavelength share a length unit, angle is radians, indices are dimensionless. InvalidInputError names ambient, film, wavelength, or angle; NoValueError means nonfinite output.
 func FilmPhaseThickness[T Float](ambient T, film Layer[T], wavelength, angle T) (Complex[T], error) {
 	if e := firstError(checkFilm(ambient, film), checkPositive("wavelength", wavelength), checkFilmAngle(angle)); e != nil {
 		return Complex[T]{}, e
 	}
 	return checkedComplex(qOf(film.Index, ambient*sin(angle)).Scale((T(math.Pi) * T(2)) * (film.Thickness / wavelength)))
 }
-
 func realQ[T Float](ambient, index, angle T) (T, error) {
 	xi := ambient * sin(angle)
 	diff := T(index*index) - T(xi*xi)
@@ -74,13 +66,11 @@ func realQ[T Float](ambient, index, angle T) (T, error) {
 	}
 	return checkedValue(sqrt(diff))
 }
-
 func checkFringe[T Float](ambient, index T) error {
 	return firstError(checkPositive("ambient", ambient), checkPositive("film_index", index))
 }
 
-// FilmExtremumWavelength returns 4*thickness*sqrt(filmIndex²-(ambient*sin(angle))²)/order, in the thickness length unit. Angle is radians; indices and integer order>=1 are dimensionless.
-// InvalidInputError names ambient, film_index, thickness, angle, or order; NoValueError means no propagating film wave or nonfinite output.
+// FilmExtremumWavelength returns 4*thickness*sqrt(filmIndex²-(ambient*sin(angle))²)/order, in the thickness length unit. Angle is radians; indices and integer order>=1 are dimensionless. InvalidInputError names ambient, film_index, thickness, angle, or order; NoValueError means no propagating film wave or nonfinite output.
 func FilmExtremumWavelength[T Float](ambient, filmIndex, thickness, angle, order T) (T, error) {
 	if e := firstError(checkFringe(ambient, filmIndex), checkPositive("thickness", thickness), checkFilmAngle(angle), checkPositive("order", order)); e != nil {
 		return 0, e
@@ -95,8 +85,7 @@ func FilmExtremumWavelength[T Float](ambient, filmIndex, thickness, angle, order
 	return checkedValue(((T(2) * T(2)) * thickness * q) / order)
 }
 
-// FilmThicknessFromFringes returns wavelength1*wavelength2/(2*q*abs(wavelength1-wavelength2)), in the shared wavelength length unit. Indices are dimensionless; angle is radians.
-// InvalidInputError names ambient, film_index, angle, wavelength_1, or wavelength_2; equal wavelengths name wavelength_2. NoValueError means no propagating film wave or nonfinite output.
+// FilmThicknessFromFringes returns wavelength1*wavelength2/(2*q*abs(wavelength1-wavelength2)), in the shared wavelength length unit. Indices are dimensionless; angle is radians. InvalidInputError names ambient, film_index, angle, wavelength_1, or wavelength_2; equal wavelengths name wavelength_2. NoValueError means no propagating film wave or nonfinite output.
 func FilmThicknessFromFringes[T Float](ambient, filmIndex, angle, wavelength1, wavelength2 T) (T, error) {
 	if e := firstError(checkFringe(ambient, filmIndex), checkFilmAngle(angle), checkPositive("wavelength_1", wavelength1), checkPositive("wavelength_2", wavelength2)); e != nil {
 		return 0, e

@@ -90,7 +90,6 @@ func dataReplay[T Float](t *testing.T, path string, call func(string, string, []
 		t.Logf("%s %s %T: %+v", path, name, *new(T), *r)
 	}
 }
-
 func TestInterfaceDebyeWallerReflectionReplay(t *testing.T) {
 	interfaceReplay[float64](t)
 	interfaceReplay[float32](t)
@@ -103,14 +102,8 @@ func interfaceReplay[T Float](t *testing.T) {
 	dataReplay[T](t, "rough", interfaceCall[T], 352)
 }
 func TestNormalIndexErrorOrder(t *testing.T) {
-	for _, c := range []struct {
-		n    Complex[float64]
-		xi   float64
-		name string
-	}{
-		{NewComplex(0.0, -1.0), -1, "index"}, {NewComplex(1.0, -1.0), math.NaN(), "index"}, {ComplexReal(1.0), -1, "tangential_index"}, {ComplexReal(math.Inf(1)), 0, "index"}, {ComplexReal(math.MaxFloat64), 0, "NoValue"},
-	} {
-		_, e := NormalIndex(c.n, c.xi)
-		expectError(t, e, c.name)
+	for i, a := range [][3]float64{{0, -1, -1}, {1, -1, math.NaN()}, {1, 0, -1}, {math.Inf(1), 0, 0}, {math.MaxFloat64, 0, 0}} {
+		_, e := NormalIndex(NewComplex(a[0], a[1]), a[2])
+		expectError(t, e, []string{"index", "index", "tangential_index", "index", "NoValue"}[i])
 	}
 }

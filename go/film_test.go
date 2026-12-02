@@ -10,7 +10,10 @@ func filmCall[T Float](name, v string, a []T) (T, error) {
 		return FilmThicknessFromFringes(a[0], a[1], a[2], a[3], a[4])
 	case "film_phase_thickness":
 		z, e := FilmPhaseThickness(a[0], layer(a[1:]), a[4], a[5])
-		return part(v, z), e
+		if v == "im" {
+			return z.Im, e
+		}
+		return z.Re, e
 	}
 	p, f, s := pol(v), layer(a[1:]), fixtureComplex(a[4:])
 	var z Complex[T]

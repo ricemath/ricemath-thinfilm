@@ -3,3 +3,4 @@ Read the repository plan and API before changing the four task paths.
 Preserve all existing gate steps and add the requested offline C library checks.
 Verify stale-header detection, layout mismatch detection, and the project gate.
 Initial check failed on the first export: the existing generator used the output regex group as the input list. Corrected group indexes, generated the missing header, and appended the four gate steps without changing existing steps.
+Focused release build passed; initial smoke failed because pseudo-dielectric used normal-incidence coefficients. Oblique coefficients now give 174 passing checks. Split the generator into small mapping helpers to pass ruff without suppressions; next run the full gate and negative checks.

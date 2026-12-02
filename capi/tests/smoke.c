@@ -64,6 +64,8 @@ static void TEST(void) { \
     SCALAR(S, cascade_transmittance, (T)0.96, (T)0.04, (T)0.04, (T)0.96, (T)0.8); \
     SCALAR(S, slab_reflectance, 0, (T)1, &slab, (T)1, (T)550, (T)0.3); \
     SCALAR(S, slab_transmittance, 0, (T)1, &slab, (T)1, (T)550, (T)0.3); \
+    COMPLEX(S, fresnel_reflection, 0, &air, &glass, (T)0.5); rs = z; \
+    COMPLEX(S, fresnel_reflection, 1, &air, &glass, (T)0.5); rp = z; \
     COMPLEX(S, pseudo_dielectric, &rp, &rs, (T)1, (T)0.3); \
     CHECK(FN(ellipsometric_angles, S)(&rp, &rs, out, NULL) == 0); \
     CHECK(isfinite(out[0]) && isfinite(out[1])); \

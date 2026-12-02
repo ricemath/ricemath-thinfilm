@@ -8,9 +8,11 @@ func checkFilmAngle[T Float](angle T) error {
 	}
 	return nil
 }
+
 func checkFilm[T Float](ambient T, film Layer[T]) error {
 	return firstError(checkPositive("ambient", ambient), checkIndex("film", film.Index), checkNonNegative("film", film.Thickness))
 }
+
 func filmAmplitudes[T Float](p Polarization, ambient T, film Layer[T], substrate Complex[T], wavelength, angle T) (Complex[T], Complex[T], error) {
 	if e := firstError(checkFilm(ambient, film), checkIndex("substrate", substrate), checkPositive("wavelength", wavelength), checkFilmAngle(angle)); e != nil {
 		return Complex[T]{}, Complex[T]{}, e
@@ -58,6 +60,7 @@ func FilmPhaseThickness[T Float](ambient T, film Layer[T], wavelength, angle T) 
 	}
 	return checkedComplex(qOf(film.Index, ambient*sin(angle)).Scale((T(math.Pi) * T(2)) * (film.Thickness / wavelength)))
 }
+
 func realQ[T Float](ambient, index, angle T) (T, error) {
 	xi := ambient * sin(angle)
 	diff := T(index*index) - T(xi*xi)
@@ -66,6 +69,7 @@ func realQ[T Float](ambient, index, angle T) (T, error) {
 	}
 	return checkedValue(sqrt(diff))
 }
+
 func checkFringe[T Float](ambient, index T) error {
 	return firstError(checkPositive("ambient", ambient), checkPositive("film_index", index))
 }

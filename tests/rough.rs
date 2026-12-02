@@ -21,15 +21,6 @@ fn call<T: Float>(name: &str, p: Polarization, a: &[T]) -> Result<Complex<T>, Er
         _ => panic!("unknown function {name}"),
     }
 }
-fn numbers(s: &str) -> Vec<f64> {
-    s.split(';').map(|v| v.parse().unwrap()).collect()
-}
-fn bounded(a: f64, b: f64, bound: f64, context: &str) {
-    assert!(
-        common::within((a - b).abs(), bound),
-        "{context}: {a} {b} {bound}"
-    );
-}
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 4];
     let mut errors = 0;
@@ -39,8 +30,8 @@ fn replay<T: Float>(data: &str) {
     {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 9);
-        let a: Vec<_> = numbers(c[2]).into_iter().map(T::from_f64).collect();
-        let p = [Polarization::S, Polarization::P][usize::from(c[1] == "p")];
+        let a = common::args::<T>(c[2]);
+        let p = common::pol(c[1]);
         let got = call(c[0], p, &a);
         if let Some(want) = c[3].strip_prefix("InvalidInput:") {
             assert!(
@@ -64,19 +55,26 @@ fn replay<T: Float>(data: &str) {
             assert_eq!(y.re.to_f64().to_bits(), want.re.to_f64().to_bits());
             assert_eq!(y.im.to_f64().to_bits(), want.im.to_f64().to_bits());
         }
-        let double = call(c[0], p, &numbers(c[2])).unwrap();
+        let double = call(c[0], p, &common::args::<f64>(c[2])).unwrap();
         let scale = c[6].parse::<f64>().unwrap();
         let bound = c[7].parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
-        for ((part, double), (o, x)) in [y.re, y.im]
-            .into_iter()
-            .zip([double.re, double.im])
-            .zip(numbers(c[4]).into_iter().zip(numbers(c[8])))
-        {
+        for ((part, double), (o, x)) in [y.re, y.im].into_iter().zip([double.re, double.im]).zip(
+            common::args::<f64>(c[4])
+                .into_iter()
+                .zip(common::args::<f64>(c[8])),
+        ) {
             let part = part.to_f64();
-            bounded(part, double, 32.0 * T::EPSILON.to_f64() * scale, line);
-            bounded(part, o, bound, line);
-            bounded(x, o, 1e-6 * scale.max(1.0), line);
-            bounded(part, x, bound + (x - o).abs(), line);
+            for (actual, expected, limit) in [
+                (part, double, 32.0 * T::EPSILON.to_f64() * scale),
+                (part, o, bound),
+                (x, o, 1e-6 * scale.max(1.0)),
+                (part, x, bound + (x - o).abs()),
+            ] {
+                assert!(
+                    common::within((actual - expected).abs(), limit),
+                    "{line}: {actual} {expected} {limit}"
+                );
+            }
         }
         let index = usize::from(c[0] == "debye_waller_reflection")
             + 2 * usize::from(c[0] == "rough_transmission")
@@ -87,11 +85,8 @@ fn replay<T: Float>(data: &str) {
     assert!(errors >= 40);
 }
 #[test]
-fn replay_f64() {
+fn replay_both_precisions() {
     replay::<f64>(include_str!("data/rough.tsv"));
-}
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/rough_f32.tsv"));
 }
 

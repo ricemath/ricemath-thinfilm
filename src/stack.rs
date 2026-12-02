@@ -531,3 +531,123 @@ pub fn stack_layer_absorptances<T: Float>(
     }
     Ok(())
 }
+
+/// Flux and its negative depth derivative from the layer amplitudes.
+fn profile<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    layers: &[Layer<T>],
+    substrate: Complex<T>,
+    position: (T, T, usize, T),
+) -> Result<(T, T), Error> {
+    let (wavelength, angle, layer, depth) = position;
+    let zero = Complex::real(T::ZERO);
+    // Bottom reflection, propagation phase and layer-top forward amplitude.
+    let (mut below, mut phase, mut top) = (zero, zero, zero);
+    let wave = recursion(
+        polarization,
+        ambient,
+        layers,
+        substrate,
+        wavelength,
+        angle,
+        |j, [g, e1, _, t, den]| {
+            if j == layer {
+                (below, phase, top) = (g, e1, t / den);
+            } else if j < layer {
+                top = top * ((t * e1) / den);
+            }
+        },
+    )?;
+    let selected = layers
+        .get(layer)
+        .ok_or_else(|| invalid("layer", "must be less than the number of layers"))?;
+    check_finite("depth", depth)?;
+    if depth < T::ZERO || depth > selected.thickness {
+        return Err(invalid("depth", "must lie within the layer"));
+    }
+    let n = selected.index;
+    let incident = Complex::real(ambient);
+    let incoming = flux(polarization, incident, q_of(incident, wave.tangential));
+    if incoming <= T::ZERO {
+        return Err(no_value("no energy flux in the incident medium"));
+    }
+    let q = q_of(n, wave.tangential);
+    let k = q.scale((T::PI * T::TWO) / wavelength);
+    let forward = top * k.scale(depth).cis();
+    // Propagate the reflected wave from the bottom, avoiding a growing exponential.
+    let backward = (below * (top * phase)) * k.scale(selected.thickness - depth).cis();
+    let w = match polarization {
+        Polarization::S => q,
+        Polarization::P => (n * q.conj()) / n.conj(),
+    };
+    let cross = (backward * forward.conj()).re;
+    let interference = (T::TWO * T::TWO) * k.re * w.im * cross;
+    let base = T::TWO * k.im * w.re * (forward.norm_sqr() + backward.norm_sqr());
+    let density = match polarization {
+        Polarization::S => base + interference,
+        Polarization::P => base - interference,
+    } / incoming;
+    Ok((
+        net_flux(polarization, n, q, forward, backward) / incoming,
+        density,
+    ))
+}
+
+/// Net normal Poynting flux divided by incident flux.
+/// # Usage
+/// Measure depth from layer top in the thickness unit; angle is in radians.
+/// # Errors
+/// As [`stack_layer_absorptance`]; invalid depth outside [0, thickness] or nonfinite.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Complex, Layer, Polarization, stack::stack_flux_at};
+/// let layers = [Layer::new(Complex::new(1.5_f64, 0.0), 100.0)];
+/// let result = stack_flux_at(Polarization::S, 1.0, &layers,
+///     Complex::new(1.5, 0.0), 550.0, 0.0, 0, 50.0).unwrap();
+/// assert!(result.is_finite());
+/// ```
+/// # See also
+/// [`stack_absorption_density`].
+pub fn stack_flux_at<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    layers: &[Layer<T>],
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+    layer: usize,
+    depth: T,
+) -> Result<T, Error> {
+    let position = (wavelength, angle, layer, depth);
+    profile(polarization, ambient, layers, substrate, position).and_then(|result| value(result.0))
+}
+
+/// Absorbed power density per caller length unit, divided by incident flux.
+/// # Usage
+/// Measure depth from layer top in the thickness unit; angle is in radians.
+/// # Errors
+/// As [`stack_layer_absorptance`]; invalid depth outside [0, thickness] or nonfinite.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Complex, Layer, Polarization, stack::stack_absorption_density};
+/// let layers = [Layer::new(Complex::new(1.5_f64, 0.0), 100.0)];
+/// let result = stack_absorption_density(Polarization::S, 1.0, &layers,
+///     Complex::new(1.5, 0.0), 550.0, 0.0, 0, 50.0).unwrap();
+/// assert!(result.is_finite());
+/// ```
+/// # See also
+/// [`stack_flux_at`].
+pub fn stack_absorption_density<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    layers: &[Layer<T>],
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+    layer: usize,
+    depth: T,
+) -> Result<T, Error> {
+    let position = (wavelength, angle, layer, depth);
+    profile(polarization, ambient, layers, substrate, position).and_then(|result| value(result.1))
+}

@@ -217,7 +217,7 @@ mod tests {
     macro_rules! call {
         ($f:ident($($a:expr),*)) => {{
             // SAFETY: test pointers refer to live, aligned values, or are null for rejection.
-            unsafe { $f($($a),*) }
+            unsafe { $f($($a),*, ptr::null_mut()) }
         }};
     }
     macro_rules! complex_bits {
@@ -267,6 +267,39 @@ mod tests {
                     assert_eq!(z.re.to_bits(), (-s.re).to_bits());
                     assert_eq!(z.im.to_bits() << 1, s.im.to_bits() << 1);
                     Ok(())
+                }
+                #[test]
+                fn error_details() {
+                    let air = RmThinfilmComplex::<$t> { re: 1.0, im: 0.0 };
+                    let bad = RmThinfilmComplex::<$t> { re: 0.0, im: 0.0 };
+                    let mut v: $t = 42.0;
+                    let mut z = air;
+                    let mut d = dirty_detail();
+                    macro_rules! failure {
+                        ($code:expr, $field:expr, $reason:expr; $f:ident($($arg:expr),*)) => {{
+                            d = dirty_detail();
+                            // SAFETY: live aligned values, distinct output and detail, or null for rejection.
+                            assert_eq!(unsafe { $f($($arg),*, &raw mut d) }, $code);
+                            assert_detail(&d, $code, $field, $reason);
+                            assert_eq!(call!($f($($arg),*)), $code);
+                            assert_eq!(v.to_bits(), { let marker: $t = 42.0; marker.to_bits() });
+                            assert_eq!(z.re.to_bits(), air.re.to_bits());
+                            assert_eq!(z.im.to_bits(), air.im.to_bits());
+                        }};
+                    }
+                    failure!(769, "angle", "must be at least 0 and less than pi/2";
+                        $refraction(1.0, 1.5, 2.0, &raw mut v));
+                    failure!(2, "", "no total internal reflection"; $critical(1.0, 1.5, &raw mut v));
+                    failure!(513, "incident", "must be greater than 0";
+                        $reflection(0, &raw const bad, &raw const air, 0.0, &raw mut z));
+                    failure!(257, "polarization", "the code is not 0 or 1";
+                        $reflection(2, &raw const air, &raw const air, 0.0, &raw mut z));
+                    failure!(515, "incident", "the pointer is null";
+                        $reflection(0, ptr::null(), &raw const air, 0.0, &raw mut z));
+                    failure!(771, "out", "the pointer is null"; $brewster(1.0, 1.5, ptr::null_mut()));
+                    // SAFETY: output and detail are distinct live aligned values.
+                    assert_eq!(unsafe { $brewster(1.0, 1.5, &raw mut v, &raw mut d) }, 0);
+                    assert_detail(&d, 0, "", "");
                 }
                 #[test]
                 fn errors() {
@@ -354,4 +387,85 @@ mod tests {
         layout!(RmThinfilmLayer<f64>, thickness, 24, 16);
         layout!(RmThinfilmLayer<f32>, thickness, 12, 8);
     }
+    fn dirty_detail() -> RmThinfilmErrorDetail {
+        RmThinfilmErrorDetail { code: -1, set: 31, expected: 9, found: 9, index: 9,
+            expected_value: 9.0, found_value: 9.0, field: [1; 32], reason: [1; 128] }
+    }
+    fn text(bytes: &[c_char], expected: &str) {
+        let actual: std::vec::Vec<u8> = bytes.iter().map(|b| u8::from_ne_bytes(b.to_ne_bytes())).collect();
+        let (prefix, tail) = actual.split_at(expected.len());
+        assert_eq!(core::str::from_utf8(prefix), Ok(expected));
+        assert!(tail.iter().all(|b| *b == 0));
+    }
+    fn assert_detail(d: &RmThinfilmErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!(d.expected_value.to_bits(), 0);
+        assert_eq!(d.found_value.to_bits(), 0);
+        text(&d.field, field);
+        text(&d.reason, reason);
+    }
+    #[test]
+    fn detail_layout_and_faults() {
+        assert_eq!(mem::size_of::<RmThinfilmErrorDetail>(), 208);
+        macro_rules! offset {
+            ($($field:ident: $offset:expr),*) => { $(assert_eq!(mem::offset_of!(RmThinfilmErrorDetail, $field), $offset);)* };
+        }
+        offset!(code: 0, set: 4, expected: 8, found: 16, index: 24,
+            expected_value: 32, found_value: 40, field: 48, reason: 80);
+        for (name, reason, inputs, code) in [
+            ("tangential_index", "must be at least 0", &["polarization", "incident", "transmitted", "tangential_index", "out"][..], 1025),
+            ("front_transmittance_back", "r", &["x"][..], 1),
+        ] {
+            assert_detail(&fault_of(&Error::InvalidInput { name, reason }, inputs).detail(), code, name, reason);
+        }
+        let reason = "the reflection series does not converge";
+        assert_detail(&fault_of(&Error::NoValue { reason }, &[]).detail(), 2, "", reason);
+        let fault = Fault { code: 1, field: "", reason: "", expected: Some(64), found: Some(0) };
+        let d = fault.detail();
+        assert_eq!((d.set, d.expected, d.found, d.index), (3, 64, 0, 0));
+        assert_eq!(d.expected_value.to_bits(), 0);
+        assert_eq!(d.found_value.to_bits(), 0);
+    }
+    #[test]
+    fn text_boundaries() {
+        for (source, expected) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            let d = Fault { code: 1, field: source, reason: source, expected: None, found: None }.detail();
+            text(&d.field, expected);
+            text(&d.reason, source);
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_and_threads() {
+        let mut d = dirty_detail();
+        let result = invoke::<()>(&[], || { std::panic::resume_unwind(std::boxed::Box::new(())) });
+        assert_eq!(finish(result, &raw mut d), 4);
+        assert_detail(&d, 4, "", "the library had an internal error");
+        std::thread::scope(|scope| {
+            for (code, field) in [(769, "angle"), (2, ""), (257, "polarization"), (771, "out")] {
+                scope.spawn(move || {
+                    let mut d = dirty_detail();
+                    let mut out = 42.0;
+                    let z = RmThinfilmComplex { re: 1.0, im: 0.0 };
+                    // SAFETY: each thread owns its distinct live outputs and detail.
+                    let status = unsafe { match code {
+                        769 => rm_thinfilm_refraction_angle(1.0, 1.5, 2.0, &raw mut out, &raw mut d),
+                        2 => rm_thinfilm_critical_angle(1.0, 1.5, &raw mut out, &raw mut d),
+                        257 => rm_thinfilm_interface_reflectance(2, &raw const z, &raw const z, 0.0, &raw mut out, &raw mut d),
+                        _ => rm_thinfilm_brewster_angle(1.0, 1.5, ptr::null_mut(), &raw mut d),
+                    } };
+                    assert_eq!(status, code);
+                    assert_eq!(d.code, code);
+                    text(&d.field, field);
+                });
+            }
+        });
+    }
+
 }

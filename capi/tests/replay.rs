@@ -1,0 +1,227 @@
+//! Replay all value fixtures through the C boundary and compare with the Rust core.
+use core::ptr;
+use ricemath_thinfilm::{Complex, Error, Float, Layer, Polarization};
+use ricemath_thinfilm_capi::{self as c, RmThinfilmComplex, RmThinfilmErrorDetail as Detail, RmThinfilmLayer};
+use std::collections::BTreeMap;
+use std::time::Instant;
+
+trait Output: Sized {
+    fn marker() -> Self;
+    fn bits(&self) -> Vec<u64>;
+}
+macro_rules! scalar {
+    ($t:ty, $marker:expr) => {
+        impl Output for $t {
+            fn marker() -> Self { Self::from_bits($marker) }
+            fn bits(&self) -> Vec<u64> { vec![u64::from(self.to_bits())] }
+        }
+    };
+}
+scalar!(f64, 0x7ff4_dead_beef_0001);
+scalar!(f32, 0x7fa0_beef);
+impl<T: Output> Output for Complex<T> {
+    fn marker() -> Self { Self { re: T::marker(), im: T::marker() } }
+    fn bits(&self) -> Vec<u64> { [self.re.bits(), self.im.bits()].concat() }
+}
+impl<T: Output> Output for RmThinfilmComplex<T> {
+    fn marker() -> Self { Self { re: T::marker(), im: T::marker() } }
+    fn bits(&self) -> Vec<u64> { [self.re.bits(), self.im.bits()].concat() }
+}
+impl<T: Output, const N: usize> Output for [T; N] {
+    fn marker() -> Self { core::array::from_fn(|_| T::marker()) }
+    fn bits(&self) -> Vec<u64> { self.iter().flat_map(Output::bits).collect() }
+}
+struct Arguments<'a, T> { values: &'a [T], variant: &'a str }
+impl<'a, T: Float> Arguments<'a, T> {
+    fn take<const N: usize>(&mut self) -> [T; N] {
+        let (head, tail) = self.values.split_at(N);
+        self.values = tail;
+        core::array::from_fn(|i| head[i])
+    }
+    fn number(&mut self) -> T { self.take::<1>()[0] }
+    fn complex(&mut self) -> Complex<T> { let [re, im] = self.take(); Complex::new(re, im) }
+    fn layer(&mut self) -> Layer<T> { Layer::new(self.complex(), self.number()) }
+    fn layers(&mut self) -> (Vec<Layer<T>>, Vec<RmThinfilmLayer<T>>) {
+        let n = (self.values.len() - 4) / 3;
+        let core: Vec<_> = (0..n).map(|_| self.layer()).collect();
+        let abi = core.iter().copied().map(Into::into).collect();
+        (core, abi)
+    }
+    fn quarters(&mut self) -> [&'a [T]; 4] {
+        let n = self.values.len() / 4;
+        let values = self.values;
+        self.values = &[];
+        core::array::from_fn(|i| &values[i * n..(i + 1) * n])
+    }
+    fn polarization(&self) -> Polarization {
+        match self.variant.split('.').next() {
+            Some("s") => Polarization::S,
+            Some("p") => Polarization::P,
+            _ => panic!("missing polarization: {}", self.variant),
+        }
+    }
+}
+fn detail(fill: i32) -> Detail {
+    Detail { code: fill, set: u32::from(fill != 0), expected: u64::from(fill != 0),
+        found: u64::from(fill != 0), index: u64::from(fill != 0),
+        expected_value: f64::from(fill), found_value: f64::from(fill),
+        field: [core::ffi::c_char::from(fill != 0); 32], reason: [core::ffi::c_char::from(fill != 0); 128] }
+}
+fn same_detail(a: &Detail, b: &Detail) -> bool {
+    (a.code, a.set, a.expected, a.found, a.index, a.expected_value.to_bits(), a.found_value.to_bits(), a.field, a.reason)
+        == (b.code, b.set, b.expected, b.found, b.index, b.expected_value.to_bits(), b.found_value.to_bits(), b.field, b.reason)
+}
+fn compare(
+    expected: Result<Vec<u64>, Error>, variant: &str, error: &str, inputs: &[&str],
+    marker: &[u64], mut call: impl FnMut(*mut Detail) -> (i32, Vec<u64>),
+) -> bool {
+    let mut d = detail(73);
+    let (code, actual) = call(&raw mut d);
+    match expected {
+        Ok(bits) => {
+            let part = variant.rsplit('.').next().unwrap();
+            let position = match part {
+                "-" | "s" | "p" | "re" | "psi" | "x" | "l" => 0,
+                "im" | "delta" | "y" | "a" => 1,
+                "z" | "b" => 2,
+                _ => usize::MAX,
+            };
+            error == "-" && position < bits.len() && code == 0 && actual == bits && same_detail(&d, &detail(0))
+        }
+        Err(e) => {
+            let expected_code = c::error_code(&e, inputs);
+            let fixture_agrees = match error.strip_prefix("InvalidInput:") {
+                Some(name) => inputs.iter().position(|&v| v == name).is_some_and(|i| {
+                    code & 255 == 1 && usize::try_from(code >> 8).ok() == Some(i + 1)
+                }),
+                None => error == "NoValue" && code == 2,
+            };
+            let (null_code, null_output) = call(ptr::null_mut());
+            code == expected_code && fixture_agrees && actual == marker && null_code == code
+                && null_output == marker && same_detail(&d, &c::fault_of(&e, inputs).detail())
+        }
+    }
+}
+macro_rules! replay {
+    (@read $a:ident, T) => { $a.number() };
+    (@read $a:ident, Complex) => { $a.complex() };
+    (@read $a:ident, Layer) => { $a.layer() };
+    (@read $a:ident, Stack) => { $a.layers() };
+    (@read $a:ident, In3) => { $a.take::<3>() };
+    (@read $a:ident, Spectrum) => { $a.quarters() };
+    (@read $a:ident, Pol) => { $a.polarization() };
+    (@read $a:ident, Count) => { $a.number().to_f64().to_string().parse::<u32>().unwrap() };
+    (@core Stack, $v:ident) => { &$v.0 };
+    (@core $kind:ident, $v:ident) => { $v };
+    (@c Pol, $v:ident) => { match $v { Polarization::S => 0, Polarization::P => 1 } };
+    (@c Complex, $v:ident) => { ptr::from_ref(&RmThinfilmComplex::from($v)) };
+    (@c Layer, $v:ident) => { ptr::from_ref(&RmThinfilmLayer::from($v)) };
+    (@c In3, $v:ident) => { $v.as_ptr() };
+    (@c $kind:ident, $v:ident) => { $v };
+    (@type $t:ty, Complex) => { RmThinfilmComplex<$t> };
+    (@type $t:ty, Out2) => { [$t; 2] };
+    (@type $t:ty, Out3) => { [$t; 3] };
+    (@type $t:ty, T) => { $t };
+    (@ptr Out2, $out:ident) => { $out.as_mut_ptr() };
+    (@ptr Out3, $out:ident) => { $out.as_mut_ptr() };
+    (@ptr $kind:ident, $out:ident) => { &raw mut $out };
+    (@args $meta:tt [$($core:expr,)*] [$($abi:expr,)*] [$($names:expr,)*]; $v:ident: Stack $(, $a:ident: $kind:ident)*) => {
+        replay!(@args $meta [$($core,)* &$v.0,] [$($abi,)* $v.1.as_ptr(), $v.1.len(),] [$($names,)* stringify!($v), "layers_len",]; $($a: $kind),*)
+    };
+    (@args $meta:tt [$($core:expr,)*] [$($abi:expr,)*] [$($names:expr,)*]; $v:ident: Spectrum) => {
+        replay!(@args $meta [$($core,)* $v[0], $v[1], $v[2], $v[3],] [$($abi,)* $v[0].as_ptr(), $v[1].as_ptr(), $v[2].as_ptr(), $v[3].as_ptr(), $v[0].len(),] [$($names,)* "spectrum", "x_weights", "y_weights", "z_weights", "len",];)
+    };
+    (@args $meta:tt [$($core:expr,)*] [$($abi:expr,)*] [$($names:expr,)*]; $v:ident: $kind:ident $(, $a:ident: $rest:ident)*) => {
+        replay!(@args $meta [$($core,)* replay!(@core $kind, $v),] [$($abi,)* replay!(@c $kind, $v),] [$($names,)* stringify!($v),]; $($a: $rest),*)
+    };
+    (@args ($t:ty, $module:ident::$function:ident, $c:ident, $out:ident, $variant:ident, $error:ident) [$($core:expr,)*] [$($abi:expr,)*] [$($names:expr,)*];) => {{
+        let expected = ricemath_thinfilm::$module::$function($($core),*).map(|v| v.bits());
+        let marker = <replay!(@type $t, $out)>::marker().bits();
+        compare(expected, $variant, $error, &[$($names,)* "out"], &marker, |d| {
+            let mut output = <replay!(@type $t, $out)>::marker();
+            // SAFETY: all pointers reference live aligned storage; output and detail are disjoint.
+            let code = unsafe { c::$c($($abi,)* replay!(@ptr $out, output), d) };
+            (code, output.bits())
+        })
+    }};
+    (@suite $suite:ident, $t:ty, $file:literal, $rows:literal, $errors:literal; $($module:ident::$function:ident, $c:ident, ($($a:ident: $kind:ident),*) -> $out:ident;)*) => {
+        mod $suite {
+            use super::*;
+            fn dispatch(function: &str, variant: &str, values: &[$t], error: &str) -> bool {
+                let mut args = Arguments { values, variant };
+                match function {
+                    $(stringify!($function) => {
+                        $(let $a = replay!(@read args, $kind);)*
+                        assert!(args.values.is_empty(), "unused arguments: {function}");
+                        replay!(@args ($t, $module::$function, $c, $out, variant, error) [] [] []; $($a: $kind),*)
+                    },)*
+                    _ => false,
+                }
+            }
+            #[test]
+            fn all_rows_match_core() {
+                let start = Instant::now();
+                let mut lines = include_str!($file).lines().filter(|l| !l.starts_with('#'));
+                let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+                let col = |name| columns.iter().position(|&s| s == name).unwrap();
+                let [cf, cv, ca, ce] = ["function", "variant", "args", "error"].map(col);
+                let mut counts = BTreeMap::<&str, usize>::new();
+                let (mut rows, mut errors) = (0, 0);
+                let mut failures = Vec::new();
+                for line in lines {
+                    let row: Vec<_> = line.split('\t').collect();
+                    assert_eq!(row.len(), columns.len());
+                    let (function, variant, args, error) = (row[cf], row[cv], row[ca], row[ce]);
+                    let values: Vec<$t> = args.split(';').filter(|&s| s != "-").map(|s| <$t>::from_f64(s.parse::<f64>().unwrap())).collect();
+                    rows += 1;
+                    errors += usize::from(error != "-");
+                    *counts.entry(function).or_default() += 1;
+                    if !dispatch(function, variant, &values, error) {
+                        failures.push(format!("{} {function} variant={variant} args={args}", $file));
+                    }
+                }
+                println!("{}: {rows} rows, {errors} error rows, {:.3} seconds", $file, start.elapsed().as_secs_f64());
+                assert_eq!((rows, errors), ($rows, $errors));
+                assert_eq!(counts.len(), 30);
+                $(assert!(counts.get(stringify!($function)).is_some_and(|&n| n > 0));)*
+                assert!(failures.is_empty(), "{} failed rows:\n{}", failures.len(), failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+            }
+        }
+    };
+    ($($module:ident::$function:ident, $c64:ident, $c32:ident, ($($a:ident: $kind:ident),*) -> $out:ident;)*) => {
+        replay!(@suite binary64, f64, "../../tests/fixtures/values.tsv", 3523, 506; $($module::$function, $c64, ($($a: $kind),*) -> $out;)*);
+        replay!(@suite binary32, f32, "../../tests/fixtures/values_f32.tsv", 3435, 510; $($module::$function, $c32, ($($a: $kind),*) -> $out;)*);
+    };
+}
+replay! {
+    interface::normal_index, rm_thinfilm_normal_index, rm_thinfilm_normal_index_f32, (index: Complex, tangential_index: T) -> Complex;
+    interface::fresnel_reflection, rm_thinfilm_fresnel_reflection, rm_thinfilm_fresnel_reflection_f32, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T) -> Complex;
+    interface::fresnel_transmission, rm_thinfilm_fresnel_transmission, rm_thinfilm_fresnel_transmission_f32, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T) -> Complex;
+    interface::interface_reflectance, rm_thinfilm_interface_reflectance, rm_thinfilm_interface_reflectance_f32, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T) -> T;
+    interface::interface_transmittance, rm_thinfilm_interface_transmittance, rm_thinfilm_interface_transmittance_f32, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T) -> T;
+    angles::brewster_angle, rm_thinfilm_brewster_angle, rm_thinfilm_brewster_angle_f32, (incident: T, transmitted: T) -> T;
+    angles::critical_angle, rm_thinfilm_critical_angle, rm_thinfilm_critical_angle_f32, (incident: T, transmitted: T) -> T;
+    angles::refraction_angle, rm_thinfilm_refraction_angle, rm_thinfilm_refraction_angle_f32, (incident: T, transmitted: T, angle: T) -> T;
+    film::film_reflection, rm_thinfilm_film_reflection, rm_thinfilm_film_reflection_f32, (polarization: Pol, ambient: T, film: Layer, substrate: Complex, wavelength: T, angle: T) -> Complex;
+    film::film_transmission, rm_thinfilm_film_transmission, rm_thinfilm_film_transmission_f32, (polarization: Pol, ambient: T, film: Layer, substrate: Complex, wavelength: T, angle: T) -> Complex;
+    film::film_reflectance, rm_thinfilm_film_reflectance, rm_thinfilm_film_reflectance_f32, (polarization: Pol, ambient: T, film: Layer, substrate: Complex, wavelength: T, angle: T) -> T;
+    film::film_transmittance, rm_thinfilm_film_transmittance, rm_thinfilm_film_transmittance_f32, (polarization: Pol, ambient: T, film: Layer, substrate: Complex, wavelength: T, angle: T) -> T;
+    incoherent::internal_transmittance, rm_thinfilm_internal_transmittance, rm_thinfilm_internal_transmittance_f32, (layer: Layer, tangential_index: T, wavelength: T) -> T;
+    incoherent::cascade_reflectance, rm_thinfilm_cascade_reflectance, rm_thinfilm_cascade_reflectance_f32, (front_reflectance: T, front_transmittance: T, front_reflectance_back: T, front_transmittance_back: T, back_reflectance: T, internal: T) -> T;
+    incoherent::cascade_transmittance, rm_thinfilm_cascade_transmittance, rm_thinfilm_cascade_transmittance_f32, (front_transmittance: T, front_reflectance_back: T, back_reflectance: T, back_transmittance: T, internal: T) -> T;
+    incoherent::slab_reflectance, rm_thinfilm_slab_reflectance, rm_thinfilm_slab_reflectance_f32, (polarization: Pol, ambient: T, slab: Layer, exit: T, wavelength: T, angle: T) -> T;
+    incoherent::slab_transmittance, rm_thinfilm_slab_transmittance, rm_thinfilm_slab_transmittance_f32, (polarization: Pol, ambient: T, slab: Layer, exit: T, wavelength: T, angle: T) -> T;
+    ellipsometry::pseudo_dielectric, rm_thinfilm_pseudo_dielectric, rm_thinfilm_pseudo_dielectric_f32, (r_p: Complex, r_s: Complex, ambient: T, angle: T) -> Complex;
+    quarterwave::quarter_wave_thickness, rm_thinfilm_quarter_wave_thickness, rm_thinfilm_quarter_wave_thickness_f32, (index: T, wavelength: T, tangential_index: T) -> T;
+    quarterwave::bragg_reflectance, rm_thinfilm_bragg_reflectance, rm_thinfilm_bragg_reflectance_f32, (high: T, low: T, pairs: Count, ambient: T, substrate: T) -> T;
+    quarterwave::bragg_bandwidth, rm_thinfilm_bragg_bandwidth, rm_thinfilm_bragg_bandwidth_f32, (high: T, low: T) -> T;
+    ellipsometry::ellipsometric_angles, rm_thinfilm_ellipsometric_angles, rm_thinfilm_ellipsometric_angles_f32, (r_p: Complex, r_s: Complex) -> Out2;
+    color::chromaticity, rm_thinfilm_chromaticity, rm_thinfilm_chromaticity_f32, (xyz: In3) -> Out2;
+    color::cielab, rm_thinfilm_cielab, rm_thinfilm_cielab_f32, (xyz: In3, white: In3) -> Out3;
+    stack::stack_reflection, rm_thinfilm_stack_reflection, rm_thinfilm_stack_reflection_f32, (polarization: Pol, ambient: T, layers: Stack, substrate: Complex, wavelength: T, angle: T) -> Complex;
+    stack::stack_transmission, rm_thinfilm_stack_transmission, rm_thinfilm_stack_transmission_f32, (polarization: Pol, ambient: T, layers: Stack, substrate: Complex, wavelength: T, angle: T) -> Complex;
+    stack::stack_reflectance, rm_thinfilm_stack_reflectance, rm_thinfilm_stack_reflectance_f32, (polarization: Pol, ambient: T, layers: Stack, substrate: Complex, wavelength: T, angle: T) -> T;
+    stack::stack_transmittance, rm_thinfilm_stack_transmittance, rm_thinfilm_stack_transmittance_f32, (polarization: Pol, ambient: T, layers: Stack, substrate: Complex, wavelength: T, angle: T) -> T;
+    stack::stack_absorptance, rm_thinfilm_stack_absorptance, rm_thinfilm_stack_absorptance_f32, (polarization: Pol, ambient: T, layers: Stack, substrate: Complex, wavelength: T, angle: T) -> T;
+    color::tristimulus, rm_thinfilm_tristimulus, rm_thinfilm_tristimulus_f32, (spectrum: Spectrum) -> Out3;
+}

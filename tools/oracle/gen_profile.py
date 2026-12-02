@@ -75,16 +75,14 @@ def value_row(d: type, pol: str, a: list, position: tuple, *, density: bool) -> 
         assert abs(o - s) < mp.mpf("1e-45") * (1 + abs(o))
     got, terms = mirror(d, pol, a, (j, z), density=density)
     scale = abs(o) + terms
-    for i, v in enumerate([*am, mp.mpf(z)]):
+    args = [*am, mp.mpf(z)]
+    for i, v in enumerate(args):
         if not v:
             continue
         h = v * mp.mpf("1e-50")
-        args = [*am, mp.mpf(z)]
         hi, lo = (
-            matrix(mp, pol, [*args[:i], v + e, *args[i + 1:-1]],
-                   (j, args[-1]), density=density)
-            if i < len(am) else matrix(mp, pol, am, (j, v + e), density=density)
-            for e in (h, -h)
+            matrix(mp, pol, perturbed[:-1], (j, perturbed[-1]), density=density)
+            for perturbed in ([*args[:i], v + e, *args[i + 1:]] for e in (h, -h))
         )
         scale += abs(v * (hi - lo) / (2 * h))
     if scale < float(info.tiny) / float(info.eps) or 0 < abs(o) < float(info.tiny):

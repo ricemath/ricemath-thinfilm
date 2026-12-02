@@ -102,16 +102,16 @@ fn conservation() {
 }
 #[test]
 fn precision_agreement() {
+    let a = [Layer::new(Complex::new(1.7_f32, 0.02), 100.0)];
+    let b = [Layer::new(Complex::new(1.7_f64, 0.02), 100.0)];
     for p in [Polarization::S, Polarization::P] {
-        let a = [Layer::new(Complex::new(1.7_f32, 0.02), 100.0)];
-        let b = [Layer::new(Complex::new(1.7_f64, 0.02), 100.0)];
-        let x = stack_flux_at(p, 1.0, &a, Complex::new(1.5, 0.0), 550.0, 0.5, 0, 33.0).unwrap();
-        let y = stack_flux_at(p, 1.0, &b, Complex::new(1.5, 0.0), 550.0, 0.5, 0, 33.0).unwrap();
-        assert!((f64::from(x) - y).abs() < 1e-6);
-        let x = stack_absorption_density(p, 1.0, &a, Complex::new(1.5, 0.0), 550.0, 0.5, 0, 33.0)
-            .unwrap();
-        let y = stack_absorption_density(p, 1.0, &b, Complex::new(1.5, 0.0), 550.0, 0.5, 0, 33.0)
-            .unwrap();
-        assert!((f64::from(x) - y).abs() < 1e-9);
+        for (single, double, bound) in [
+            (stack_flux_at::<f32>, stack_flux_at::<f64>, 1e-6),
+            (stack_absorption_density, stack_absorption_density, 1e-9),
+        ] {
+            let x = single(p, 1.0, &a, Complex::new(1.5, 0.0), 550.0, 0.5, 0, 33.0).unwrap();
+            let y = double(p, 1.0, &b, Complex::new(1.5, 0.0), 550.0, 0.5, 0, 33.0).unwrap();
+            assert!((f64::from(x) - y).abs() < bound);
+        }
     }
 }

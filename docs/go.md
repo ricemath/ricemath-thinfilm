@@ -14,7 +14,7 @@
 | 6 | done |
 | 7 | done |
 | 8: document and checked examples | done |
-| 9: cgo package | planned |
+| 9: cgo package | done |
 
 ## Use
 
@@ -197,3 +197,52 @@ Invalid input: true
 Argument: index; reason: must be greater than 0
 Error: invalid input index: must be greater than 0
 ```
+
+## cgo package
+
+The optional package `thinfilmcgo` returns Rust results through the C library.
+Build the static library from the repository root before building Go code:
+
+```sh
+cargo build --release -p ricemath-thinfilm-capi
+```
+
+Import the package with:
+
+```go
+import thinfilmcgo "github.com/ricemath/ricemath-thinfilm-rust/go/cgo"
+```
+
+A C compiler and `CGO_ENABLED=1` are required. The package links the static
+library at `target/release/libricemath_thinfilm_capi.a` and the system libraries
+`dl`, `pthread` and `m`. The supplied link flags target a Unix host with those
+libraries. Cross builds with `CGO_ENABLED=0` build only the package documentation;
+its numerical entry points are unavailable in that mode.
+
+The 30 optical functions exposed by the C header have `float64` entry points
+with the pure Go names and `float32` entry points with the suffix `F32`. Inputs
+and outputs use `thinfilm.Complex`, `thinfilm.Layer`, `thinfilm.Polarization`,
+and fixed arrays. Invalid inputs and missing values return the pure Go typed
+errors, usable with `errors.As` and `errors.Is`. Each call owns its C error
+detail record, so concurrent calls have independent errors. C rejects invalid
+polarization codes and limits a stack to 64 layers (`InvalidInputError` names
+`layers_len` above that limit). Spectrum and weight slices must have equal
+lengths. The package comment lists the optical functions available only in Go.
+
+One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, using the first
+successful fixture row of each function, on Intel(R) Xeon(R) CPU @ 2.80GHz:
+
+| Benchmark | ns/op |
+|---|---:|
+| BrewsterAngleGo | 7536 |
+| BrewsterAngleCgo | 18071 |
+| EllipsometricAnglesGo | 2300 |
+| EllipsometricAnglesCgo | 11668 |
+
+These single-iteration measurements include first-call overhead and are not
+steady-state throughput estimates. Choose pure Go by default for deployment
+without Rust or a C compiler and for cross compilation. Choose cgo when results
+must have the exact Rust bits in the same precision; it adds a language-boundary
+call and does not guarantee the same bits as the pure Go math implementation.
+The agreement test checks both precisions against every generated fixture row
+and reports equal-bit counts alongside the oracle tolerance checks.

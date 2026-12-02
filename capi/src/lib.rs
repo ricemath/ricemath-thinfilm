@@ -234,19 +234,19 @@ mod tests {
         }};
     }
     macro_rules! complex_bits {
-                    ($z:ident, $f:ident($($a:expr),*), $expected:expr) => {{
-                        assert_eq!(call!($f($($a),*, &raw mut $z)), 0);
-                        let expected = $expected?;
-                        assert_eq!($z.re.to_bits(), expected.re.to_bits());
-                        assert_eq!($z.im.to_bits(), expected.im.to_bits());
-                    }};
-                }
+        ($z:ident; $f:ident($($a:expr),*) => $expected:expr) => {{
+            assert_eq!(call!($f($($a),*, &raw mut $z)), 0);
+            let expected = $expected?;
+            assert_eq!($z.re.to_bits(), expected.re.to_bits());
+            assert_eq!($z.im.to_bits(), expected.im.to_bits());
+        }};
+    }
     macro_rules! scalar_bits {
-                    ($v:ident, $f:ident($($a:expr),*), $expected:expr) => {{
-                        assert_eq!(call!($f($($a),*, &raw mut $v)), 0);
-                        assert_eq!($v.to_bits(), $expected?.to_bits());
-                    }};
-                }
+        ($v:ident; $f:ident($($a:expr),*) => $expected:expr) => {{
+            assert_eq!(call!($f($($a),*, &raw mut $v)), 0);
+            assert_eq!($v.to_bits(), $expected?.to_bits());
+        }};
+    }
     macro_rules! precision {
         ($test:ident $t:ty; $normal:ident, $reflection:ident, $transmission:ident,
          $reflectance:ident, $transmittance:ident, $brewster:ident, $critical:ident, $refraction:ident) => {
@@ -262,55 +262,18 @@ mod tests {
                     let mut z = air;
                     let marker: $t = 42.0;
                     let mut v = marker;
-                    complex_bits!(
-                        z,
-                        $normal(&raw const absorbing, 0.5),
-                        interface::normal_index(absorbing.into(), 0.5)
-                    );
+                    complex_bits!(z; $normal(&raw const absorbing, 0.5) => interface::normal_index(absorbing.into(), 0.5));
                     for (code, pol) in [(0, Polarization::S), (1, Polarization::P)] {
                         for xi in [0.0, 0.5] {
-                            complex_bits!(
-                                z,
-                                $reflection(code, a, b, xi),
-                                interface::fresnel_reflection(pol, air.into(), glass.into(), xi)
-                            );
-                            complex_bits!(
-                                z,
-                                $transmission(code, a, b, xi),
-                                interface::fresnel_transmission(pol, air.into(), glass.into(), xi)
-                            );
-                            scalar_bits!(
-                                v,
-                                $reflectance(code, a, b, xi),
-                                interface::interface_reflectance(pol, air.into(), glass.into(), xi)
-                            );
-                            scalar_bits!(
-                                v,
-                                $transmittance(code, a, b, xi),
-                                interface::interface_transmittance(
-                                    pol,
-                                    air.into(),
-                                    glass.into(),
-                                    xi
-                                )
-                            );
+                            complex_bits!(z; $reflection(code, a, b, xi) => interface::fresnel_reflection(pol, air.into(), glass.into(), xi));
+                            complex_bits!(z; $transmission(code, a, b, xi) => interface::fresnel_transmission(pol, air.into(), glass.into(), xi));
+                            scalar_bits!(v; $reflectance(code, a, b, xi) => interface::interface_reflectance(pol, air.into(), glass.into(), xi));
+                            scalar_bits!(v; $transmittance(code, a, b, xi) => interface::interface_transmittance( pol, air.into(), glass.into(), xi ));
                         }
                     }
-                    scalar_bits!(
-                        v,
-                        $brewster(1.0, 1.5),
-                        angles::brewster_angle::<$t>(1.0, 1.5)
-                    );
-                    scalar_bits!(
-                        v,
-                        $critical(1.5, 1.0),
-                        angles::critical_angle::<$t>(1.5, 1.0)
-                    );
-                    scalar_bits!(
-                        v,
-                        $refraction(1.0, 1.5, 0.5),
-                        angles::refraction_angle::<$t>(1.0, 1.5, 0.5)
-                    );
+                    scalar_bits!(v; $brewster(1.0, 1.5) => angles::brewster_angle::<$t>(1.0, 1.5));
+                    scalar_bits!(v; $critical(1.5, 1.0) => angles::critical_angle::<$t>(1.5, 1.0));
+                    scalar_bits!(v; $refraction(1.0, 1.5, 0.5) => angles::refraction_angle::<$t>(1.0, 1.5, 0.5));
                     assert_eq!(call!($reflection(0, a, b, 0.0, &raw mut z)), 0);
                     let s = z;
                     assert_eq!(call!($reflection(1, a, b, 0.0, &raw mut z)), 0);
@@ -327,11 +290,10 @@ mod tests {
                     let mut v = marker;
                     let a = &raw const air;
                     let b = &raw const glass;
-                    let mut z;
+                    let mut z = glass;
                     assert_eq!(call!($critical(1.0, 1.5, &raw mut v)), 2);
                     assert_eq!(v.to_bits(), marker.to_bits());
                     let bad: RmThinfilmComplex<$t> = RmThinfilmComplex { re: 0.0, im: 0.0 };
-                    z = glass;
                     for (pol, ni, xi, status) in [
                         (0, &raw const bad, 0.0, 513),
                         (0, a, -1.0, 1025),
@@ -362,26 +324,17 @@ mod tests {
         };
     }
     precision!(double f64;
-        rm_thinfilm_normal_index,
-        rm_thinfilm_fresnel_reflection,
-        rm_thinfilm_fresnel_transmission,
-        rm_thinfilm_interface_reflectance,
-        rm_thinfilm_interface_transmittance,
-        rm_thinfilm_brewster_angle,
-        rm_thinfilm_critical_angle,
-        rm_thinfilm_refraction_angle
+        rm_thinfilm_normal_index, rm_thinfilm_fresnel_reflection,
+        rm_thinfilm_fresnel_transmission, rm_thinfilm_interface_reflectance,
+        rm_thinfilm_interface_transmittance, rm_thinfilm_brewster_angle,
+        rm_thinfilm_critical_angle, rm_thinfilm_refraction_angle
     );
     precision!(single f32;
-        rm_thinfilm_normal_index_f32,
-        rm_thinfilm_fresnel_reflection_f32,
-        rm_thinfilm_fresnel_transmission_f32,
-        rm_thinfilm_interface_reflectance_f32,
-        rm_thinfilm_interface_transmittance_f32,
-        rm_thinfilm_brewster_angle_f32,
-        rm_thinfilm_critical_angle_f32,
-        rm_thinfilm_refraction_angle_f32
+        rm_thinfilm_normal_index_f32, rm_thinfilm_fresnel_reflection_f32,
+        rm_thinfilm_fresnel_transmission_f32, rm_thinfilm_interface_reflectance_f32,
+        rm_thinfilm_interface_transmittance_f32, rm_thinfilm_brewster_angle_f32,
+        rm_thinfilm_critical_angle_f32, rm_thinfilm_refraction_angle_f32
     );
-
     #[test]
     fn metadata_and_layout() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);

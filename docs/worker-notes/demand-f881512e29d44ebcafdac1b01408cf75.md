@@ -6,3 +6,4 @@ Added Rust replay and identity tests; generator computes mpmath C8 scales and in
 Base test failed on the four missing imports. Implemented all APIs and spec; checking f32 identities and generator lint.
 O/X replay passes. Fixed the identity test to compare phase modulo 2pi at the f32 branch cut; clippy passes.
 Focused tests pass in both precisions. Gate started; correcting route-X registry polarization variant encoding before final regeneration.
+Gate ended GATE GREEN, including all tests, no_std host tests, rustdoc, and microcontroller build. Regenerated references after registry correction.

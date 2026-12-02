@@ -36,7 +36,7 @@ def route_x(fn: int, a: list) -> list:
     """Route X: numpy matrix and rational Stokes forms in float64."""
     if fn == 0:
         reflection = F.ROUTE_X["stack_reflection"]
-        rp, rs = [complex(reflection(p+"_re", a), reflection(p+"_im", a)) for p in ("p", "s")]
+        rp, rs = [complex(reflection(p+".re", a), reflection(p+".im", a)) for p in ("p", "s")]
         rho = rp / rs
         return [np.arctan(abs(rho)), np.angle(rho)]
     rho = np.tan(a[0])*np.exp(1j*a[1])
@@ -81,13 +81,14 @@ def generate(date: str) -> None:
                 rows.append("\t".join([NAMES[fn], ";".join(map(repr, a)), "-",
                                       ";".join(repr(float(v)) for v in o), str(float(scale)), "64",
                                       ";".join(repr(float(v)) for v in x)]))
-        for fn in (1, 2, 3):
-            for p, d, error in ((-1., math.nan, "psi"), (math.pi/2, 0., "psi"),
-                                (math.inf, 0., "psi"), (math.nan, 0., "psi"),
-                                (.2, math.inf, "delta"), (.2, math.nan, "delta")):
-                a = [float(dtype(p)), d]+([1., 1.2] if fn == 3 else [])
-                rows.append("\t".join([NAMES[fn], ";".join(map(repr, a)),
-                                      f"InvalidInput:{error}", "-", "-", "-", "-"]))
+        errors = [(1, [-1., math.nan], "psi"), (1, [.2, math.inf], "delta"),
+                  (2, [math.pi/2, 0.], "psi"), (2, [.2, math.nan], "delta"),
+                  (3, [math.inf, 0., 1., 1.2], "psi"), (3, [math.nan, 0., 1., 1.2], "psi"),
+                  (0, [0., 3.88, .02, 633., 1.2], "ambient"),
+                  (3, [.2, .3, 0., 1.2], "ambient"), (3, [.2, .3, 1., 0.], "angle")]
+        for fn, a, error in errors:
+            rows.append("\t".join([NAMES[fn], ";".join(repr(float(dtype(v))) for v in a),
+                                  f"InvalidInput:{error}", "-", "-", "-", "-"]))
         (HERE.parent.parent / "tests" / "data" / f"ellips2{suffix}.tsv").write_text(
             "\n".join(rows)+"\n", encoding="utf-8")
 

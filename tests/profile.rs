@@ -10,20 +10,10 @@ fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
         let (pol, j) = f[1].split_once('.').unwrap();
-        let p = if pol == "s" {
-            Polarization::S
-        } else {
-            Polarization::P
-        };
-        let a: Vec<T> = f[2]
-            .split(';')
-            .map(|s| T::from_f64(s.parse().unwrap()))
-            .collect();
+        let p = common::pol(pol);
+        let a = common::args::<T>(f[2]);
         let n = a.len();
-        let layers: Vec<_> = a[1..n - 5]
-            .chunks(3)
-            .map(|c| Layer::new(Complex::new(c[0], c[1]), c[2]))
-            .collect();
+        let layers = common::layers(&a[1..n - 5]);
         let fun = if f[0] == "stack_flux_at" {
             stack_flux_at
         } else {
@@ -102,16 +92,16 @@ fn conservation() {
 }
 #[test]
 fn precision_agreement() {
-    let a = [Layer::new(Complex::new(1.7_f32, 0.02), 100.0)];
-    let b = [Layer::new(Complex::new(1.7_f64, 0.02), 100.0)];
     for p in [Polarization::S, Polarization::P] {
-        for (single, double, bound) in [
-            (stack_flux_at::<f32>, stack_flux_at::<f64>, 1e-6),
-            (stack_absorption_density, stack_absorption_density, 1e-9),
-        ] {
-            let x = single(p, 1.0, &a, Complex::new(1.5, 0.0), 550.0, 0.5, 0, 33.0).unwrap();
-            let y = double(p, 1.0, &b, Complex::new(1.5, 0.0), 550.0, 0.5, 0, 33.0).unwrap();
-            assert!((f64::from(x) - y).abs() < bound);
-        }
+        let a = [Layer::new(Complex::new(1.7_f32, 0.02), 100.0)];
+        let b = [Layer::new(Complex::new(1.7_f64, 0.02), 100.0)];
+        let x = stack_flux_at(p, 1.0, &a, Complex::new(1.5, 0.0), 550.0, 0.5, 0, 33.0).unwrap();
+        let y = stack_flux_at(p, 1.0, &b, Complex::new(1.5, 0.0), 550.0, 0.5, 0, 33.0).unwrap();
+        assert!((f64::from(x) - y).abs() < 1e-6);
+        let x = stack_absorption_density(p, 1.0, &a, Complex::new(1.5, 0.0), 550.0, 0.5, 0, 33.0)
+            .unwrap();
+        let y = stack_absorption_density(p, 1.0, &b, Complex::new(1.5, 0.0), 550.0, 0.5, 0, 33.0)
+            .unwrap();
+        assert!((f64::from(x) - y).abs() < 1e-9);
     }
 }

@@ -17,7 +17,7 @@ SPEC.loader.exec_module(F)
 mp = F.mp
 NAMES = ("stack_ellipsometric_angles", "rho_from_angles", "ellipsometric_nsc",
          "pseudo_dielectric_from_angles")
-def oracle(fn: int, component: int, *a: float) -> float:
+def oracle(fn: int, component: int, *a: mp.mpf) -> mp.mpf:
     """Route O: transfer matrix, trigonometric definitions and two-phase inversion."""
     if fn == 0:
         rho = F.matrix_rt("p", list(a))[0] / F.matrix_rt("s", list(a))[0]
@@ -29,20 +29,6 @@ def oracle(fn: int, component: int, *a: float) -> float:
     z = rho if fn == 1 else a[2]**2*mp.sin(a[3])**2*(
         1+mp.tan(a[3])**2*((1-rho)/(1+rho))**2)
     return F.part(z, ("re", "im")[component])
-def route_x(fn: int, a: list) -> list:
-    """Route X: numpy matrix and rational Stokes forms in float64."""
-    if fn == 0:
-        reflection = F.ROUTE_X["stack_reflection"]
-        rp, rs = [complex(reflection(p+".re", a), reflection(p+".im", a)) for p in ("p", "s")]
-        rho = rp / rs
-        return [np.arctan(abs(rho)), np.angle(rho)]
-    rho = np.tan(a[0])*np.exp(1j*a[1])
-    if fn == 2:
-        m = 1+abs(rho)**2
-        return [(2-m)/m, 2*rho.real/m, 2*rho.imag/m]
-    z = rho if fn == 1 else a[2]**2*np.sin(a[3])**2*(
-        1+np.tan(a[3])**2*((1-rho)/(1+rho))**2)
-    return [z.real, z.imag]
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -65,7 +51,22 @@ if __name__ == "__main__":
                     a = [float(dtype(v)) for v in case]
                     am = [mp.mpf(v) for v in a]
                     o = [oracle(fn, j, *am) for j in range(3 if fn == 2 else 2)]
-                    x = route_x(fn, a)
+                    # Route X reuses the independent numpy stack matrix evaluator.
+                    if fn == 0:
+                        reflection = F.ROUTE_X["stack_reflection"]
+                        rp, rs = [complex(reflection(p+".re", a), reflection(p+".im", a))
+                                  for p in ("p", "s")]
+                        ratio = rp / rs
+                        x = [np.arctan(abs(ratio)), np.angle(ratio)]
+                    else:
+                        ratio = np.tan(a[0])*np.exp(1j*a[1])
+                        if fn == 2:
+                            m = 1+abs(ratio)**2
+                            x = [(2-m)/m, 2*ratio.real/m, 2*ratio.imag/m]
+                        else:
+                            z = ratio if fn == 1 else a[2]**2*np.sin(a[3])**2*(
+                                1+np.tan(a[3])**2*((1-ratio)/(1+ratio))**2)
+                            x = [z.real, z.imag]
                     scales = [abs(v) for v in o]
                     for i, v in enumerate(am):
                         if v:
@@ -77,9 +78,9 @@ if __name__ == "__main__":
                     assert all(abs(xx-oo) <= mp.mpf("1e-6")*max(scale, 1)
                                for oo, xx in zip(o, x, strict=True))
                     rows.append("\t".join([NAMES[fn], ";".join(map(repr, a)), "-",
-                                          ";".join(repr(float(v)) for v in o),
-                                          str(float(scale)), "64",
-                                          ";".join(repr(float(v)) for v in x)]))
+                                          ";".join(map(str, o)),
+                                          str(scale), "64",
+                                          ";".join(map(str, x))]))
             errors = [(1, [-1., math.nan], "psi"), (1, [.2, math.inf], "delta"),
                       (2, [math.pi/2, 0.], "psi"),
                       (3, [math.nan, 0., 1., 1.2], "psi"),

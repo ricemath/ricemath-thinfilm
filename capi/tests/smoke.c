@@ -16,11 +16,11 @@ static void check(int condition, const char *name) {
 #define CHECK(x) check((x), #x)
 #define FN_(name, suffix) rm_thinfilm_##name##suffix
 #define FN(name, suffix) FN_(name, suffix)
-#define SCALAR(name, ...) do { \
-    v = (T)NAN; CHECK(FN(name, S)(__VA_ARGS__, &v, NULL) == 0); CHECK(isfinite(v)); \
+#define SCALAR(S, name, ...) do { \
+    v = nan_value; CHECK(FN(name, S)(__VA_ARGS__, &v, NULL) == 0); CHECK(isfinite(v)); \
 } while (0)
-#define COMPLEX(name, ...) do { \
-    z.re = (T)NAN; z.im = (T)NAN; \
+#define COMPLEX(S, name, ...) do { \
+    z.re = nan_value; z.im = nan_value; \
     CHECK(FN(name, S)(__VA_ARGS__, &z, NULL) == 0); \
     CHECK(isfinite(z.re) && isfinite(z.im)); \
 } while (0)
@@ -33,37 +33,38 @@ static void TEST(void) { \
     const L slab = {{(T)1.5, (T)0}, (T)1000}; \
     const T samples[3] = {(T)0.2, (T)0.5, (T)0.8}; \
     const T white[3] = {(T)95, (T)100, (T)108}; \
+    const T nan_value = (T)NAN; \
     T v = (T)42, reference, out[3] = {(T)NAN, (T)NAN, (T)NAN}; \
     C z = air, rs, rp; \
     CHECK(sizeof(C) == 2 * sizeof(T)); CHECK(offsetof(C, re) == 0); \
     CHECK(offsetof(C, im) == sizeof(T)); CHECK(sizeof(L) == 3 * sizeof(T)); \
     CHECK(offsetof(L, index) == 0); CHECK(offsetof(L, thickness) == 2 * sizeof(T)); \
-    COMPLEX(normal_index, &glass, (T)0.5); \
-    COMPLEX(fresnel_reflection, 0, &air, &glass, (T)0); rs = z; \
-    COMPLEX(fresnel_reflection, 1, &air, &glass, (T)0); rp = z; \
+    COMPLEX(S, normal_index, &glass, (T)0.5); \
+    COMPLEX(S, fresnel_reflection, 0, &air, &glass, (T)0); rs = z; \
+    COMPLEX(S, fresnel_reflection, 1, &air, &glass, (T)0); rp = z; \
     CHECK(rp.re == -rs.re && rp.im == -rs.im); \
-    COMPLEX(fresnel_transmission, 0, &air, &glass, (T)0.5); \
-    SCALAR(interface_reflectance, 0, &air, &glass, (T)0); reference = v; \
-    SCALAR(interface_transmittance, 0, &air, &glass, (T)0.5); \
-    SCALAR(brewster_angle, (T)1, (T)1.5); SCALAR(critical_angle, (T)1.5, (T)1); \
-    SCALAR(refraction_angle, (T)1, (T)1.5, (T)0.5); \
-    COMPLEX(film_reflection, 0, (T)1, &film, &glass, (T)550, (T)0.3); \
-    COMPLEX(film_transmission, 0, (T)1, &film, &glass, (T)550, (T)0.3); \
-    SCALAR(film_reflectance, 0, (T)1, &film, &glass, (T)550, (T)0.3); \
-    SCALAR(film_transmittance, 0, (T)1, &film, &glass, (T)550, (T)0.3); \
-    COMPLEX(stack_reflection, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3); \
-    COMPLEX(stack_transmission, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3); \
-    SCALAR(stack_reflectance, 0, (T)1, layers, 0, &glass, (T)550, (T)0); \
+    COMPLEX(S, fresnel_transmission, 0, &air, &glass, (T)0.5); \
+    SCALAR(S, interface_reflectance, 0, &air, &glass, (T)0); reference = v; \
+    SCALAR(S, interface_transmittance, 0, &air, &glass, (T)0.5); \
+    SCALAR(S, brewster_angle, (T)1, (T)1.5); SCALAR(S, critical_angle, (T)1.5, (T)1); \
+    SCALAR(S, refraction_angle, (T)1, (T)1.5, (T)0.5); \
+    COMPLEX(S, film_reflection, 0, (T)1, &film, &glass, (T)550, (T)0.3); \
+    COMPLEX(S, film_transmission, 0, (T)1, &film, &glass, (T)550, (T)0.3); \
+    SCALAR(S, film_reflectance, 0, (T)1, &film, &glass, (T)550, (T)0.3); \
+    SCALAR(S, film_transmittance, 0, (T)1, &film, &glass, (T)550, (T)0.3); \
+    COMPLEX(S, stack_reflection, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3); \
+    COMPLEX(S, stack_transmission, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3); \
+    SCALAR(S, stack_reflectance, 0, (T)1, layers, 0, &glass, (T)550, (T)0); \
     CHECK(fabs((double)v - (double)reference) <= 4 * (EPS) * fabs((double)reference)); \
-    SCALAR(stack_transmittance, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3); \
-    SCALAR(stack_absorptance, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3); \
+    SCALAR(S, stack_transmittance, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3); \
+    SCALAR(S, stack_absorptance, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3); \
     CHECK(fabs((double)v) <= (TOL)); \
-    SCALAR(internal_transmittance, &slab, (T)0.3, (T)550); \
-    SCALAR(cascade_reflectance, (T)0.04, (T)0.96, (T)0.04, (T)0.04, (T)0.8); \
-    SCALAR(cascade_transmittance, (T)0.96, (T)0.04, (T)0.04, (T)0.96, (T)0.8); \
-    SCALAR(slab_reflectance, 0, (T)1, &slab, (T)1, (T)550, (T)0.3); \
-    SCALAR(slab_transmittance, 0, (T)1, &slab, (T)1, (T)550, (T)0.3); \
-    COMPLEX(pseudo_dielectric, &rp, &rs, (T)1, (T)0.3); \
+    SCALAR(S, internal_transmittance, &slab, (T)0.3, (T)550); \
+    SCALAR(S, cascade_reflectance, (T)0.04, (T)0.96, (T)0.04, (T)0.96, (T)0.04, (T)0.9); \
+    SCALAR(S, cascade_transmittance, (T)0.96, (T)0.04, (T)0.04, (T)0.96, (T)0.8); \
+    SCALAR(S, slab_reflectance, 0, (T)1, &slab, (T)1, (T)550, (T)0.3); \
+    SCALAR(S, slab_transmittance, 0, (T)1, &slab, (T)1, (T)550, (T)0.3); \
+    COMPLEX(S, pseudo_dielectric, &rp, &rs, (T)1, (T)0.3); \
     CHECK(FN(ellipsometric_angles, S)(&rp, &rs, out, NULL) == 0); \
     CHECK(isfinite(out[0]) && isfinite(out[1])); \
     CHECK(FN(tristimulus, S)(samples, samples, samples, samples, 3, out, NULL) == 0); \
@@ -72,10 +73,10 @@ static void TEST(void) { \
     CHECK(isfinite(out[0]) && isfinite(out[1])); \
     CHECK(FN(cielab, S)(white, white, out, NULL) == 0); \
     CHECK(isfinite(out[0]) && isfinite(out[1]) && isfinite(out[2])); \
-    SCALAR(quarter_wave_thickness, (T)1.38, (T)550, (T)0); \
+    SCALAR(S, quarter_wave_thickness, (T)1.38, (T)550, (T)0); \
     CHECK(fabs((double)v - 550 / (4 * 1.38)) <= (TOL) * (550 / (4 * 1.38))); \
-    SCALAR(bragg_reflectance, (T)2.4, (T)1.38, 5, (T)1, (T)1.5); \
-    SCALAR(bragg_bandwidth, (T)2.4, (T)1.38); \
+    SCALAR(S, bragg_reflectance, (T)2.4, (T)1.38, 5, (T)1, (T)1.5); \
+    SCALAR(S, bragg_bandwidth, (T)2.4, (T)1.38); \
     v = (T)42; CHECK(FN(critical_angle, S)((T)1, (T)1.5, &v, NULL) == 2); \
     CHECK(v == (T)42); \
     CHECK(FN(fresnel_reflection, S)(0, &bad, &glass, (T)0, &z, NULL) == 513); \

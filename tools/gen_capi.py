@@ -81,9 +81,9 @@ def declaration(name: str, args: str, result: str) -> str:
 def generate(source: str) -> str:
     """Read source items in order, expanding the three supported export templates."""
     lines, group = [PREAMBLE], ""
-    templates = dict(re.findall(
-        r'macro_rules! (\w+) \{.*?pub unsafe extern "C" fn \$name\((.*?)\) -> i32',
-        source, re.DOTALL))
+    templates = {name: re.search(
+        rf'macro_rules! {name} \{{.*?pub unsafe extern "C" fn \$name\((.*?)\) -> i32',
+        source, re.DOTALL)[1] for name in ("export", "stack_export", "tristimulus_export")}
     pattern = (r"^pub const RM_THINFILM_.*?$|^#\[repr\(C\)\].*?^\}"
                r'|^(?:export|stack_export|tristimulus_export)!\(.*?\);'
                r'|^pub (?:unsafe )?extern "C" fn rm_thinfilm_\w+\(.*?\) -> [^{]+')
@@ -153,8 +153,8 @@ def generate(source: str) -> str:
                     args = args.replace("$t", precision)
                     rendered = declaration(name, args, "i32")
                     if macro == "export":
-                        for arg, extent in re.findall(r"(\w+): In3", match[5]):
-                            rendered = rendered.replace(f"*{arg}", f"{arg}[{extent}]")
+                        for arg in re.findall(r"(\w+): In3", match[5]):
+                            rendered = rendered.replace(f"*{arg}", f"{arg}[3]")
                         if match[6] in {"Out2", "Out3"}:
                             rendered = rendered.replace("*out", f"out[{match[6][-1]}]")
                     lines.append(rendered)

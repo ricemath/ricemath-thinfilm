@@ -34,11 +34,11 @@ fn replay<T: Float>(data: &str) {
         let o = numbers(c[4]);
         let bound = c[7].parse::<f64>().unwrap() * T::EPSILON.to_f64() * c[6].parse::<f64>().unwrap();
         for (part, reference) in [y.re, y.im].into_iter().zip(o.iter().copied()) {
-            common::within(part.to_f64(), reference, bound, line);
+            assert!(common::within((part.to_f64() - reference).abs(), bound), "{line}: {y:?}");
         }
-        let x = numbers(c[8]);
-        for (reference, coarse) in o.iter().zip(x) {
-            common::within(coarse, *reference, 1e-6 * c[6].parse::<f64>().unwrap().max(1.0), line);
+        for ((part, reference), coarse) in [y.re, y.im].into_iter().zip(o).zip(numbers(c[8])) {
+            assert!(common::within((coarse-reference).abs(), 1e-6*c[6].parse::<f64>().unwrap().max(1.0)), "{line}");
+            assert!(common::within((part.to_f64()-coarse).abs(), bound+(coarse-reference).abs()), "{line}");
         }
         let index = match c[0] { "rough_reflection" => 0, "debye_waller_reflection" => 1, "rough_transmission" => 2, _ => 3 };
         counts[index] += 1;
@@ -65,7 +65,7 @@ fn smooth_limit_and_equal_wavevectors() {
                 }
                 let r = rough_reflection(p, nt, nt, xi, 633.0, 10.0).unwrap();
                 let d = debye_waller_reflection(p, nt, nt, xi, 633.0, 10.0).unwrap();
-                common::within((r-d).abs(), 0.0, 0.0, "equal wavevectors");
+                assert!(common::within((r-d).abs(), 0.0));
             }
         }
     }
@@ -77,8 +77,8 @@ fn f32_near_f64() {
             let a = [1.5, 0.0, 1.0, 0.0, 1.2, 550.0, 10.0];
             let y = call(name, p, &a).unwrap();
             let z = call(name, p, &a.map(f32::from_f64)).unwrap();
-            common::within(y.re, f64::from(z.re), 2e-6, name);
-            common::within(y.im, f64::from(z.im), 2e-6, name);
+            assert!(common::close(y.re, f64::from(z.re), 1e10));
+            assert!(common::within((y.im - f64::from(z.im)).abs(), 2e-6));
         }
     }
 }

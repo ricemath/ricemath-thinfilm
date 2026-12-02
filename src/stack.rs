@@ -538,13 +538,11 @@ fn profile<T: Float>(
     ambient: T,
     layers: &[Layer<T>],
     substrate: Complex<T>,
-    wavelength: T,
-    angle: T,
-    layer: usize,
-    depth: T,
+    position: (T, T, usize, T),
 ) -> Result<(T, T), Error> {
+    let (wavelength, angle, layer, depth) = position;
     let zero = Complex::real(T::ZERO);
-    // x, g, e1 of the layer and the forward amplitude at its top.
+    // Bottom reflection, propagation phase and layer-top forward amplitude.
     let (mut below, mut phase, mut top) = (zero, zero, zero);
     let wave = recursion(
         polarization,
@@ -621,17 +619,8 @@ pub fn stack_flux_at<T: Float>(
     layer: usize,
     depth: T,
 ) -> Result<T, Error> {
-    profile(
-        polarization,
-        ambient,
-        layers,
-        substrate,
-        wavelength,
-        angle,
-        layer,
-        depth,
-    )
-    .and_then(|result| value(result.0))
+    let position = (wavelength, angle, layer, depth);
+    profile(polarization, ambient, layers, substrate, position).and_then(|result| value(result.0))
 }
 
 /// Absorbed power density per caller length unit, divided by incident flux.
@@ -659,15 +648,6 @@ pub fn stack_absorption_density<T: Float>(
     layer: usize,
     depth: T,
 ) -> Result<T, Error> {
-    profile(
-        polarization,
-        ambient,
-        layers,
-        substrate,
-        wavelength,
-        angle,
-        layer,
-        depth,
-    )
-    .and_then(|result| value(result.1))
+    let position = (wavelength, angle, layer, depth);
+    profile(polarization, ambient, layers, substrate, position).and_then(|result| value(result.1))
 }

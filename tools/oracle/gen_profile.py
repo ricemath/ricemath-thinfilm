@@ -120,10 +120,8 @@ def write(d: type, date: str) -> None:
     ]
     name = "profile.tsv" if d is np.float64 else "profile_f32.tsv"
     path = G.HERE.parent.parent / "tests" / "data" / name
-    path.write_text(
-        "\n".join(header + ["\t".join([*r[:2], ";".join(map(repr, r[2])), *r[3:]]) for r in lines])
-        + "\n"
-    )
+    body = ["\t".join([*r[:2], ";".join(map(repr, r[2])), *r[3:]]) for r in lines]
+    path.write_text("\n".join(header + body) + "\n")
     print(path.name, len(rows), "values; k", k)
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

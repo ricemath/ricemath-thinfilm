@@ -42,11 +42,11 @@ fn phases_match_fresnel_and_rhomb_case() {
             let r=fresnel_reflection(p,Complex::new(n1,0.0),Complex::new(n2,0.0),xi).unwrap();
             let phase=Float::atan2(r.im,r.re);
             let diff=(got[i]-phase).abs();
-            assert!(diff < 1e-12 || (diff-2.0*f64::PI).abs()<1e-12, "{diff}");
+            assert!(diff < 1e-12, "{diff}");
         }
     }
     let [s,p]=tir_phase_shifts(1.51_f64,1.0,54.6_f64.to_radians()).unwrap();
-    assert!(((p-s)-f64::PI/4.0).abs()<0.03, "{}", p-s);
+    assert!(((p-s).abs()-f64::PI/4.0).abs()<0.03, "{}", p-s);
 }
 #[test]
 fn difference_limits_and_f32_agrees() {

@@ -158,10 +158,18 @@ pub fn refraction_angle<T: Float>(incident: T, transmitted: T, angle: T) -> Resu
 /// `[0, pi/2)`. The transmitted index must be less than the incident index and angle must exceed
 /// the critical angle.
 ///
+/// # Usage
+///
+/// Use when calculating Fresnel rhomb retardance or the phase of total reflection.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for invalid indices or angle, and `NoValue` if total internal
 /// reflection does not occur or a result is nonfinite.
+///
+/// # See also
+///
+/// [`tir_phase_difference`] returns p minus s; [`penetration_depth`] returns evanescent depth.
 ///
 /// # Examples
 ///
@@ -186,10 +194,7 @@ pub fn tir_phase_shifts<T: Float>(incident: T, transmitted: T, angle: T) -> Resu
     }
     let w = w2.sqrt();
     let s = -(w.atan2(cos) * T::TWO);
-    // Fresnel p convention contributes a negative real coefficient branch offset.
-    let p0 = w.atan2(n * n * cos) * T::TWO;
-    let pi = T::PI;
-    let p = if p0 < pi { p0 - pi } else { p0 - T::TWO * pi };
+    let p = -(w.atan2(n * n * cos) * T::TWO);
     value(s)?;
     value(p)?;
     Ok([s, p])
@@ -199,9 +204,17 @@ pub fn tir_phase_shifts<T: Float>(incident: T, transmitted: T, angle: T) -> Resu
 ///
 /// See [`tir_phase_shifts`] for phase convention and input domain.
 ///
+/// # Usage
+///
+/// Use for retardance between p and s reflected fields.
+///
 /// # Errors
 ///
 /// Returns the errors of [`tir_phase_shifts`].
+///
+/// # See also
+///
+/// [`tir_phase_shifts`] returns both phases.
 ///
 /// # Examples
 ///
@@ -220,10 +233,18 @@ pub fn tir_phase_difference<T: Float>(incident: T, transmitted: T, angle: T) -> 
 /// Indices are dimensionless, angle is radians, and wavelength and result use the same length
 /// unit. Requires total internal reflection and positive finite wavelength.
 ///
+/// # Usage
+///
+/// Use to estimate decay distance of the evanescent electric field.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for invalid inputs and `NoValue` when total internal reflection does
 /// not occur or result is nonfinite.
+///
+/// # See also
+///
+/// [`tir_phase_shifts`] gives phase of reflected fields.
 ///
 /// # Examples
 ///

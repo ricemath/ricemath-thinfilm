@@ -253,15 +253,24 @@ pub fn tir_phase_difference<T: Float>(incident: T, transmitted: T, angle: T) -> 
 /// let d = penetration_depth(1.5_f64, 1.0, 1.0, 550.0).unwrap();
 /// assert!(d > 0.0);
 /// ```
-pub fn penetration_depth<T: Float>(incident: T, transmitted: T, angle: T, wavelength: T) -> Result<T, Error> {
+pub fn penetration_depth<T: Float>(
+    incident: T,
+    transmitted: T,
+    angle: T,
+    wavelength: T,
+) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;
     check_angle(angle)?;
     check_positive("wavelength", wavelength)?;
-    if transmitted >= incident { return Err(no_value("no total internal reflection")); }
+    if transmitted >= incident {
+        return Err(no_value("no total internal reflection"));
+    }
     let s = angle.sin();
     let gap = s * s - (transmitted / incident) * (transmitted / incident);
-    if gap <= T::ZERO { return Err(no_value("angle is not beyond the critical angle")); }
+    if gap <= T::ZERO {
+        return Err(no_value("angle is not beyond the critical angle"));
+    }
     let denominator = T::TWO * T::PI * incident * gap.sqrt();
     value(wavelength / denominator)
 }

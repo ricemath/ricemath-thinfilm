@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_thinfilm.h`, every function in f64 and f32, not published).
+
 ## 0.1.0
 
 - Shared API: sealed `Float` for f32 and f64 through `libm`, checked `Error`, `Complex`,

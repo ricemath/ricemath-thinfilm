@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -198,8 +199,8 @@ func TestEllipsometricAnglesErrorNamesAndPrecedence(t *testing.T) {
 	}
 }
 
-func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := map[string]any{
+func rustFunctionPorts() map[string]any {
+	return map[string]any{
 		"brewster_angle":                 BrewsterAngle[float64],
 		"critical_angle":                 CriticalAngle[float64],
 		"refraction_angle":               RefractionAngle[float64],
@@ -259,11 +260,15 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"stack_flux_at":                  StackFluxAt[float64],
 		"stack_absorption_density":       StackAbsorptionDensity[float64],
 	}
+}
+
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	ports := rustFunctionPorts()
 	require(t, len(ports) == 58, "58 public Rust functions")
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"angles", "color", "ellipsometry", "film", "incoherent", "interface", "quarterwave", "stack"} {
-		source, e := os.ReadFile("../src/" + module + ".rs")
+		source, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
 		if e != nil {
 			t.Fatal(e)
 		}

@@ -158,3 +158,33 @@ func TestIncoherentF32AgreesWithF64(t *testing.T) {
 		require(t, math.Abs(float64(b[i])/a[i]-1) < 1e-5, "f32 incoherent agreement")
 	}
 }
+
+func TestInternalTransmittanceInvalidInputsAndPrecedence(t *testing.T) {
+	internalInvalidInputs[float64](t)
+	internalInvalidInputs[float32](t)
+}
+
+func internalInvalidInputs[T Float](t *testing.T) {
+	nan, inf := T(math.NaN()), T(math.Inf(1))
+	for _, c := range []struct {
+		n, k, d, xi, w T
+		name           string
+	}{
+		{-1, 0, 1, 0, 500, "layer"},
+		{nan, 0, 1, 0, 500, "layer"},
+		{1.5, -1, 1, 0, 500, "layer"},
+		{1.5, inf, 1, 0, 500, "layer"},
+		{1.5, 0, -1, 0, 500, "layer"},
+		{1.5, 0, nan, 0, 500, "layer"},
+		{1.5, 0, 1, -1, 500, "tangential_index"},
+		{1.5, 0, 1, inf, 500, "tangential_index"},
+		{1.5, 0, 1, 0, 0, "wavelength"},
+		{1.5, 0, 1, 0, nan, "wavelength"},
+		{-1, -1, -1, -1, 0, "layer"},
+		{1.5, 0, 1, -1, 0, "tangential_index"},
+	} {
+		_, e := InternalTransmittance(NewLayer(NewComplex(c.n, c.k), c.d), c.xi, c.w)
+		var invalid *InvalidInputError
+		require(t, errors.As(e, &invalid) && invalid.Name == c.name, "internal error type and input name")
+	}
+}

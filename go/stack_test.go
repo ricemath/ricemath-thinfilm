@@ -121,7 +121,7 @@ func TestStackReflectionErrorsNameTheInput(t *testing.T) {
 	}{
 		{"ambient", func() error { _, e := StackReflection(PolarizationS, 0, ok, sub, 600, 0); return e }},
 		{"layers", func() error { _, e := StackReflection(PolarizationS, 1, []Layer[float64]{NewLayer(NewComplex(1.5, 0), -1)}, sub, 600, 0); return e }},
-		{"substrate", func() error { _, e := StackReflection(PolarizationS, 1, ok, NewComplex(-1.0, 0), 600, 0); return e }},
+		{"substrate", func() error { _, e := StackReflection(PolarizationS, 1, ok, NewComplex[float64](-1, 0), 600, 0); return e }},
 		{"wavelength", func() error { _, e := StackReflection(PolarizationS, 1, ok, sub, 0, 0); return e }},
 		{"angle", func() error { _, e := StackReflection(PolarizationS, 1, ok, sub, 600, math.Pi/2); return e }},
 	}

@@ -13,7 +13,7 @@ import pytest
 import ricemath_thinfilm as thinfilm
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
 
 # Wire argument kinds: T scalar, I integer, C complex, L layer, V triple,
 # M counted layers, A counted spectrum (the fourth spectrum has no count).
@@ -189,7 +189,10 @@ def load_rows() -> tuple[list[Row], int]:
 
 def compare_call(row: Row) -> str | None:
     """Return a diagnostic on any status, result bit or detail-field difference."""
-    function: Callable[..., object] = TABLE[row.name][row.precision == "f32"]
+    function_f64, function_f32, _ = TABLE[row.name]
+    function: Callable[..., float | Iterable[float]] = (
+        function_f32 if row.precision == "f32" else function_f64
+    )
     status, field, encoded = 0, "-", "-"
     try:
         result = function(*row.arguments)

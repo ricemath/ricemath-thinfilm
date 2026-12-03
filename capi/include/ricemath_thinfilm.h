@@ -108,6 +108,38 @@ int32_t rm_thinfilm_stack_absorptance_f32(int32_t polarization, float ambient, c
 /* color: caller weights; XYZ normalized to Y=100, chromaticity and Lab dimensionless. */
 int32_t rm_thinfilm_tristimulus(const double *spectrum, const double *x_weights, const double *y_weights, const double *z_weights, size_t len, double *out, rm_thinfilm_error_detail *detail);
 int32_t rm_thinfilm_tristimulus_f32(const float *spectrum, const float *x_weights, const float *y_weights, const float *z_weights, size_t len, float *out, rm_thinfilm_error_detail *detail);
+/* quarterwave: thickness in wavelength unit; reflectance and bandwidth dimensionless. */
+int32_t rm_thinfilm_ideal_ar_index(double ambient, double substrate, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_ideal_ar_index_f32(float ambient, float substrate, float *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_quarter_wave_ar_reflectance(double ambient, double film, double substrate, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_quarter_wave_ar_reflectance_f32(float ambient, float film, float substrate, float *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_v_coat_thicknesses(double ambient, double outer, double inner, double substrate, double wavelength, double out[2], rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_v_coat_thicknesses_f32(float ambient, float outer, float inner, float substrate, float wavelength, float out[2], rm_thinfilm_error_detail *detail);
+/* ellipsometry: angles in radians, dielectric values dimensionless. */
+int32_t rm_thinfilm_rho_from_angles(double psi, double delta, rm_thinfilm_complex *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_rho_from_angles_f32(float psi, float delta, rm_thinfilm_complex_f32 *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_ellipsometric_nsc(double psi, double delta, double out[3], rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_ellipsometric_nsc_f32(float psi, float delta, float out[3], rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_pseudo_dielectric_from_angles(double psi, double delta, double ambient, double angle, rm_thinfilm_complex *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_pseudo_dielectric_from_angles_f32(float psi, float delta, float ambient, float angle, rm_thinfilm_complex_f32 *out, rm_thinfilm_error_detail *detail);
+/* incoherent: lengths share one unit, angles in radians. */
+int32_t rm_thinfilm_incoherent_stack_reflectance(int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, double exit, double wavelength, double angle, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_incoherent_stack_reflectance_f32(int32_t polarization, float ambient, const rm_thinfilm_layer_f32 *layers, size_t layers_len, float exit, float wavelength, float angle, float *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_incoherent_stack_transmittance(int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, double exit, double wavelength, double angle, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_incoherent_stack_transmittance_f32(int32_t polarization, float ambient, const rm_thinfilm_layer_f32 *layers, size_t layers_len, float exit, float wavelength, float angle, float *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_incoherent_stack_absorptance(int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, double exit, double wavelength, double angle, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_incoherent_stack_absorptance_f32(int32_t polarization, float ambient, const rm_thinfilm_layer_f32 *layers, size_t layers_len, float exit, float wavelength, float angle, float *out, rm_thinfilm_error_detail *detail);
+/* stack: lengths share one unit, angles in radians. */
+int32_t rm_thinfilm_stack_layer_absorptance(int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle, size_t layer, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_stack_layer_absorptance_f32(int32_t polarization, float ambient, const rm_thinfilm_layer_f32 *layers, size_t layers_len, const rm_thinfilm_complex_f32 *substrate, float wavelength, float angle, size_t layer, float *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_stack_flux_at(int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle, size_t layer, double depth, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_stack_flux_at_f32(int32_t polarization, float ambient, const rm_thinfilm_layer_f32 *layers, size_t layers_len, const rm_thinfilm_complex_f32 *substrate, float wavelength, float angle, size_t layer, float depth, float *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_stack_absorption_density(int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle, size_t layer, double depth, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_stack_absorption_density_f32(int32_t polarization, float ambient, const rm_thinfilm_layer_f32 *layers, size_t layers_len, const rm_thinfilm_complex_f32 *substrate, float wavelength, float angle, size_t layer, float depth, float *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_stack_layer_absorptances(int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_stack_layer_absorptances_f32(int32_t polarization, float ambient, const rm_thinfilm_layer_f32 *layers, size_t layers_len, const rm_thinfilm_complex_f32 *substrate, float wavelength, float angle, float *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_stack_ellipsometric_angles(double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_stack_ellipsometric_angles_f32(float ambient, const rm_thinfilm_layer_f32 *layers, size_t layers_len, const rm_thinfilm_complex_f32 *substrate, float wavelength, float angle, float *out, rm_thinfilm_error_detail *detail);
 /* angles: angles in radians, indices dimensionless. */
 int32_t rm_thinfilm_tir_phase_shifts(double incident, double transmitted, double angle, double out[2], rm_thinfilm_error_detail *detail);
 int32_t rm_thinfilm_tir_phase_shifts_f32(float incident, float transmitted, float angle, float out[2], rm_thinfilm_error_detail *detail);

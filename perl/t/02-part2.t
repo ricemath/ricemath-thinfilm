@@ -102,12 +102,13 @@ for my $module ( sort keys %MODULE ) {
         for my $single ( 0, 1 ) {
             my ( $public, $precision, $format )
                 = $single ? ( "${name}_f32", 'f32', 'f>' ) : ( $name, 'f64', 'd>' );
-            my $call   = Math::RiceMath::Thinfilm->can($public);
-            my @values = @{ $rows{$name}{$precision}{value} // [] };
+            my $call = Math::RiceMath::Thinfilm->can($public);
+            my %seen;
+            my @values = grep { !$seen{ $_->{args} }++ } @{ $rows{$name}{$precision}{value} // [] };
             subtest(
                 "$module $public bits of the Rust core" => sub {
-                    ok( $call,          "$public exists" ) or return;
-                    ok( scalar @values, 'the run has value rows' );
+                    ok( $call,        "$public exists" ) or return;
+                    ok( @values >= 2, 'the run has two distinct value inputs' );
                     for my $row ( @values[ 0 .. ( $#values > 0 ? 1 : $#values ) ] ) {
                         my @got  = flat( $call->( decode( $code{$name}, $row->{args} ) ) );
                         my @want = map { pack $format, from_bits($_) } split /;/xms, $row->{out};

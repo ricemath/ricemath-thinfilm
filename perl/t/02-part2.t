@@ -137,10 +137,33 @@ for my $module ( sort keys %MODULE ) {
             is( $error->field, $row->{field} eq q{-} ? q{} : $row->{field}, 'field' );
             is( $error->position, ( $row->{status} >> 8 ) ? ( $row->{status} >> 8 ) - 1 : undef,
                 'position' );
-            like( "$error", qr/\S/xms, 'stringifies to a message' );
+            is( $error->kind, $row->{status} & 255, 'kind' );
+            like( $error->kind_name, qr/\A\w+\z/xms, 'kind name' );
+            like( $error->reason,    qr/\S/xms,      'C reason' );
+            like( "$error",          qr/\S/xms,      'stringifies to a message' );
         }
     );
 }
+
+subtest(
+    'numeric detail presence bits' => sub {
+        my @fields = qw(expected found index expected_value found_value);
+        for my $mask ( 0 .. 31 ) {
+            my %detail = ( code => 257, set => $mask, field => 'input', reason => 'test' );
+            $detail{ $fields[$_] } = $_ + 1 for 0 .. $#fields;
+            my $error
+                = eval { Math::RiceMath::Thinfilm::Error->from_detail( \%detail ); 1 }
+                ? undef
+                : $EVAL_ERROR;
+            isa_ok( $error, ['Math::RiceMath::Thinfilm::Error::InvalidInput'] );
+            is( $error->set, $mask, 'presence mask' );
+            for my $bit ( 0 .. $#fields ) {
+                my $field = $fields[$bit];
+                is( $error->$field, ( $mask & ( 1 << $bit ) ) ? $detail{$field} : undef, $field );
+            }
+        }
+    }
+);
 
 subtest(
     'library not found' => sub {

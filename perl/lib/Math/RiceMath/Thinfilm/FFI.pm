@@ -17,55 +17,45 @@ our $VERSION = '0.1.0';
     package Math::RiceMath::Thinfilm::FFI::Complex;
     use FFI::Platypus::Record;
 
-    BEGIN {
-        record_layout_1( double => 're', double => 'im' );
-    }
+    record_layout_1( double => 're', double => 'im' );
 }
 {
 
     package Math::RiceMath::Thinfilm::FFI::Complex32;
     use FFI::Platypus::Record;
 
-    BEGIN {
-        record_layout_1( float => 're', float => 'im' );
-    }
+    record_layout_1( float => 're', float => 'im' );
 }
 {
 
     package Math::RiceMath::Thinfilm::FFI::Layer;
     use FFI::Platypus::Record;
 
-    BEGIN {
-        record_layout_1( double => 're', double => 'im', double => 'thickness' );
-    }
+    record_layout_1( double => 're', double => 'im', double => 'thickness' );
 }
 {
 
     package Math::RiceMath::Thinfilm::FFI::Layer32;
     use FFI::Platypus::Record;
 
-    BEGIN {
-        record_layout_1( float => 're', float => 'im', float => 'thickness' );
-    }
+    record_layout_1( float => 're', float => 'im', float => 'thickness' );
 }
 {
 
     package Math::RiceMath::Thinfilm::FFI::Detail;
     use FFI::Platypus::Record;
 
-    BEGIN {
-        record_layout_1(
-            sint32        => 'code',
-            uint32        => 'set',
-            uint64        => 'expected',
-            uint64        => 'found',
-            uint64        => 'index',
-            double        => 'expected_value',
-            double        => 'found_value',
-            'string(32)'  => 'field',
-            'string(128)' => 'reason',
-        );
-    }
+    record_layout_1(
+        sint32        => 'code',
+        uint32        => 'set',
+        uint64        => 'expected',
+        uint64        => 'found',
+        uint64        => 'index',
+        double        => 'expected_value',
+        double        => 'found_value',
+        'string(32)'  => 'field',
+        'string(128)' => 'reason',
+    );
 }
 ## use critic
 

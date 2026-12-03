@@ -8,3 +8,4 @@ All four Perl files pass: 162 tests in 4 wallclock seconds; both replay files pa
 Replay tests and helper total 330 lines, within the limit. Gate completed language lint checks and is compiling Rust tests; no gate failure so far.
 Default Rust workspace tests and doctests passed; validation report is current. Gate is compiling and testing no_std mode next.
 Gate passed no_std tests, rustdoc, microcontroller builds, C header verification, and 356 C smoke checks. It has reached Go validation with no failed step.
+Gate hit an environment-only failure: staticcheck tried to write its cache outside the writable checkout. Rerunning the unchanged gate with XDG_CACHE_HOME under target to keep all cache writes permitted.

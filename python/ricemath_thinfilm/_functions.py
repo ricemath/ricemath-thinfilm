@@ -24,6 +24,8 @@ class Polarization(enum.IntEnum):
 
 class _Fields:
     def __iter__(self) -> Iterator[float]:
+        assert dataclasses.is_dataclass(self)
+        assert not isinstance(self, type)
         return iter(dataclasses.astuple(self))
 
 
@@ -222,9 +224,12 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
         values = iter(signature.bind(*args, **kwargs).arguments.values())
         c_args: list[object] = []
         for kind in kinds.split():
-            c_args.append(
-                len(c_args[-1]) if kind == "N" else _pack(kind, next(values), single=single)
-            )  # type: ignore[arg-type]
+            if kind == "N":
+                array = c_args[-1]
+                assert isinstance(array, ctypes.Array)
+                c_args.append(len(array))
+            else:
+                c_args.append(_pack(kind, next(values), single=single))
         count = c_args[kinds.split().index("N")] if "N" in kinds else 0
         out, detail = (out_type or real * count)(), _native.Detail()  # type: ignore[operator]
         reference = out if out_kind in "23A" else ctypes.byref(out)

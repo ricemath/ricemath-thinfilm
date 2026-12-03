@@ -1,6 +1,0 @@
-THINFILM-PERL-3: Perl binding for incoherent, quarterwave, stack and ellipsometry functions
-
-Adds the 29 functions (and f32 twins) to the Perl sub table, with POD, MANIFEST
-entry and perl/t/03-part3.t replaying the Rust fixture results.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

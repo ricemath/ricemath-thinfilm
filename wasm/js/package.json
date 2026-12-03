@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/thinfilm",
+  "private": true,
+  "type": "module",
+  "main": "./thinfilm.js",
+  "types": "./thinfilm.d.ts",
+  "exports": {".": {"types": "./thinfilm.d.ts", "import": "./thinfilm.js"}},
+  "license": "MIT OR Apache-2.0"
+}

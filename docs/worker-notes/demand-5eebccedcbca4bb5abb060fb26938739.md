@@ -5,3 +5,4 @@ Keep generated distribution artifacts outside the checkout and leave git writes 
 
 Focused tests written first: distribution test fails on the missing example and manifest entries; documentation test currently cannot load the absent FFI::Platypus dependency. Next add the example and document, then inspect available local test tools.
 Located already installed Perl dependencies and lint tools in a local temporary dependency prefix; no network needed. Confirmed the documentation test fails because docs/perl.md is absent; distribution checks now pass after adding the example and manifest entries.
+Added the full 116-export API table and copied example output from an actual Perl run. New sources pass perlcritic; documentation checks pass. Fixing a Config import in the isolated distribution test before running the full gate.

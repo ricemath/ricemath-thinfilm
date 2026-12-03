@@ -3,6 +3,7 @@
 ## Unreleased
 
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_thinfilm.h`, every function in f64 and f32, not published).
+- WebAssembly module and JavaScript wrapper `wasm/js/` (every function in f64 and f32, documented in `docs/wasm.md`, not published).
 
 ## 0.1.0
 

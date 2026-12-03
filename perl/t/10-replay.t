@@ -46,7 +46,7 @@ is( \@public,
 
 # Given an unset variable, the runner must fail before reading any results.
 {
-    local $ENV{RICEMATH_THINFILM_RESULTS};
+    local $ENV{RICEMATH_THINFILM_RESULTS} = undef;
     delete $ENV{RICEMATH_THINFILM_RESULTS};
     my ( $stdout, $stderr ) = ( gensym(), gensym() );
     my $pid    = open3( undef, $stdout, $stderr, $EXECUTABLE_NAME, "$Bin/10-replay.t" );

@@ -115,7 +115,11 @@ def test_core_bits(case: tuple) -> None:
         )
     else:
         value = function(*arguments)
-        actual = dataclasses.astuple(value) if dataclasses.is_dataclass(value) else (value,)
+        actual = (
+            dataclasses.astuple(value)
+            if dataclasses.is_dataclass(value) and not isinstance(value, type)
+            else (value,)
+        )
         # Hex patterns come from one native Rust core run, never the Python binding.
         fmt = "<f" if single else "<d"
         assert [struct.pack(fmt, v) for v in actual] == [
@@ -151,7 +155,7 @@ def test_stubs_and_version() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given an explicit missing library, importing names both loader locations."""
     missing = tmp_path / "missing.so"
-    env = dict(os.environ, RICEMATH_THINFILM_LIB=str(missing))
+    env = os.environ | {"RICEMATH_THINFILM_LIB": str(missing)}
     result = subprocess.run(  # The executable and import are fixed test inputs.
         [sys.executable, "-c", "import ricemath_thinfilm"],
         env=env,

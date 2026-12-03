@@ -5,3 +5,4 @@ The replay implementation is retained; the gate adds the local Perl module path,
 FFI::Platypus and Test2::V0 load with the gate's existing PERL5LIB; no dependency or gate edit is needed. Added replay negative checks using generated rows, covering changed bits, status, and field in both precisions.
 Focused replay found 10,644 matching rows and coverage of all functions. New negative checks exposed a Perl list-context assertion issue; changed that assertion to scalar context and started the focused rerun followed by the full gate.
 All four Perl files pass: 162 tests in 4 wallclock seconds; both replay files pass perlcritic and diff whitespace checks. Full gate has passed fixture/spec/doc checks, Rust formatting and clippy, and is continuing through language validation.
+Replay tests and helper total 330 lines, within the limit. Gate completed language lint checks and is compiling Rust tests; no gate failure so far.

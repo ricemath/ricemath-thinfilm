@@ -150,7 +150,8 @@ sub _install {
     my ( $name, $names, $codes, $out, $single ) = @_;
     my $public = $single ? "${name}_f32" : $name;
     my @in     = split m{}xms, $codes;
-    my $count  = () = split q{ }, $names;
+    my @named  = split q{ }, $names;
+    my $count  = @named;
     my $function;
     my $sub = sub {
         croak "$public takes $count arguments ($names)" if @_ != $count;

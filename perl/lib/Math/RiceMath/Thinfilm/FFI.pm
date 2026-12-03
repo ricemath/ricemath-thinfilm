@@ -64,7 +64,7 @@ sub library_path {
         "libricemath_thinfilm_capi.$extension" );
     my $given = $ENV{RICEMATH_THINFILM_LIB};
     return $given if defined $given && -f $given;
-    return $built if -f $built;
+    return $built if !defined $given && -f $built;
     my $named = defined $given ? "RICEMATH_THINFILM_LIB=$given" : 'RICEMATH_THINFILM_LIB (unset)';
     Math::RiceMath::Thinfilm::Error::LibraryNotFound->throw(
         message => "C library not found: $named; $built",

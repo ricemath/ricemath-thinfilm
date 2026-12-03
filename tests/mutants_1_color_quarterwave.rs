@@ -83,14 +83,14 @@ fn de2000_ref(p: [f64; 3], q: [f64; 3]) -> f64 {
     } else {
         (h1 + h2 - 360.0) / 2.0
     };
-    let c = (c1 + c2) / 2.0;
+    let c = f64::midpoint(c1, c2);
     let r = |x: f64| x.to_radians();
     let t =
         1.0 - 0.17 * r(hm - 30.0).cos() + 0.24 * r(2.0 * hm).cos() + 0.32 * r(3.0 * hm + 6.0).cos()
             - 0.20 * r(4.0 * hm - 63.0).cos();
     let dtheta = 30.0 * (-((hm - 275.0) / 25.0).powi(2)).exp();
     let rc = 2.0 * (c.powi(7) / (c.powi(7) + p25)).sqrt();
-    let lm = (p[0] + q[0]) / 2.0 - 50.0;
+    let lm = f64::midpoint(p[0], q[0]) - 50.0;
     let sl = 1.0 + 0.015 * lm * lm / (20.0 + lm * lm).sqrt();
     let (x, y, w) = (
         (q[0] - p[0]) / sl,

@@ -1,0 +1,5 @@
+test(thinfilm): kill color, quarterwave and film mutants
+
+Add tests/mutants_1_color_quarterwave.rs and docs/mutants/1-color-quarterwave.md.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

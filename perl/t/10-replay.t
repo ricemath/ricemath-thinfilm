@@ -3,7 +3,7 @@ package main;
 use strict;
 use warnings;
 
-use Carp qw(croak);
+use Carp    qw(croak);
 use FindBin qw($Bin);
 use lib "$Bin/../lib", "$Bin/lib";
 
@@ -15,7 +15,7 @@ my $path = $ENV{RICEMATH_THINFILM_RESULTS}
 
 require Replay;
 
-my ( $rows, $end ) = Replay::load_rows($path);
+my ( $rows,  $end )         = Replay::load_rows($path);
 my ( $count, $differences ) = ( 0, 0 );
 my %seen;
 for my $row ( @{$rows} ) {
@@ -25,15 +25,20 @@ for my $row ( @{$rows} ) {
     ++$count;
 }
 note("Replayed $count R lines; END $end; $differences differences (first ten shown)");
-is( $differences, 0, "Given Rust rows, when Perl replays each R line, then bits and details agree" );
+is( $differences, 0,
+    "Given Rust rows, when Perl replays each R line, then bits and details agree" );
 is( $count, $end, "Given the stream, when counted, then R count equals END" );
 
 my @names = Replay::function_names();
 for my $precision (qw(f64 f32)) {
     my @missing = grep { !$seen{$precision}{$_} } @names;
-    is( \@missing, [], "Given the stream, when counted, then every $precision function has a line" );
+    is( \@missing, [],
+        "Given the stream, when counted, then every $precision function has a line" );
 }
 my @public = sort map { ( $_, "${_}_f32" ) } @names;
-is( \@public, [ sort @Math::RiceMath::Thinfilm::EXPORT_OK ], "Replay table covers every public sub" );
+is( \@public,
+    [ sort @Math::RiceMath::Thinfilm::EXPORT_OK ],
+    "Replay table covers every public sub"
+);
 
 done_testing();

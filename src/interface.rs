@@ -476,6 +476,19 @@ mod tests {
     }
 
     #[test]
+    fn branch_rule_sign_and_zero_bits() {
+        // A negative imaginary part (outside the public domain) is flipped to Im q > 0.
+        let q = q_of(Complex::new(1.0_f64, -0.5), 0.3);
+        let p = q_of(Complex::new(1.0_f64, 0.5), 0.3);
+        assert!(q.im > 0.0 && p.im > 0.0);
+        assert_eq!(q.im.to_bits(), p.im.to_bits());
+        // xi equal to n: q is +0 + 0i, with no sign flip of the zero parts.
+        let z = q_of(Complex::new(1.0_f64, 0.0), 1.0);
+        assert_eq!(z.re.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(z.im.to_bits(), 0.0_f64.to_bits());
+    }
+
+    #[test]
     fn normal_incidence_convention() {
         let (n1, n2) = (Complex::new(1.0_f64, 0.0), Complex::new(1.5_f64, 0.0));
         let (rs, ts) = coefficients(Polarization::S, n1, n2, 0.0);

@@ -193,9 +193,11 @@ def c_status(row: Row) -> int:
     layout = TABLE[row.name][2]
     # capi/src/lib.rs stack_more_export uses stack_call's shared input list:
     # layer and depth have no position there; their core detail names survive.
-    if row.name in {"stack_layer_absorptance", "stack_flux_at", "stack_absorption_density"}:
-        if position > 6:
-            return kind
+    if (
+        row.name in {"stack_layer_absorptance", "stack_flux_at", "stack_absorption_density"}
+        and position > 6
+    ):
+        return kind
     # docs/c-api.md: a layer slice is layers, layers_len; later inputs shift.
     added_lengths = layout[: max(position - 1, 0)].count("M")
     return kind + 256 * (position + added_lengths)

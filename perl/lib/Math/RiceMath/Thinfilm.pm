@@ -182,8 +182,7 @@ sub _install {
         return _call( $function, \@in, $out, $single ? '32' : q{}, @_ );
     };
     {
-        no strict qw(refs)
-            ;    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table install
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbols
         *{$public} = $sub;
     }
     push @EXPORT_OK, $public;

@@ -5,14 +5,23 @@ from __future__ import annotations
 import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
+from typing import TYPE_CHECKING
 
 import ricemath_thinfilm as thinfilm
 from test_replay import TABLE, Row, load_rows
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
 
-def outcome(row: Row) -> tuple[object, ...]:
+
+def outcome(
+    row: Row,
+) -> tuple[type, tuple[bytes, ...]] | tuple[type[thinfilm.ThinfilmError], int, str]:
     """Capture result types and bits, or the error class, status and name."""
-    function = TABLE[row.name][row.precision == "f32"]
+    function_f64, function_f32, _ = TABLE[row.name]
+    function: Callable[..., float | Iterable[float]] = (
+        function_f32 if row.precision == "f32" else function_f64
+    )
     try:
         result = function(*row.arguments)
     except thinfilm.ThinfilmError as error:

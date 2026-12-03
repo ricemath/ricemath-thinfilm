@@ -6,3 +6,4 @@ Made example.pl load module at runtime (require+import) so perl -c needs no Plat
 - 2026-12-03T19:44:58Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-e65a1b3f082044778c6daec5ec1eb7ba.md, perl/examples/example.pl.
 - 2026-12-03T19:45:58Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-e65a1b3f082044778c6daec5ec1eb7ba.md, perl/examples/example.pl.
 - 2026-12-03T19:46:58Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-e65a1b3f082044778c6daec5ec1eb7ba.md, perl/examples/example.pl.
+Gate ran GATE GREEN; done.

@@ -643,12 +643,36 @@ macro_rules! incoherent_export {
         }
     };
 }
-incoherent_export!(rm_thinfilm_incoherent_stack_reflectance, f64, incoherent_stack_reflectance);
-incoherent_export!(rm_thinfilm_incoherent_stack_reflectance_f32, f32, incoherent_stack_reflectance);
-incoherent_export!(rm_thinfilm_incoherent_stack_transmittance, f64, incoherent_stack_transmittance);
-incoherent_export!(rm_thinfilm_incoherent_stack_transmittance_f32, f32, incoherent_stack_transmittance);
-incoherent_export!(rm_thinfilm_incoherent_stack_absorptance, f64, incoherent_stack_absorptance);
-incoherent_export!(rm_thinfilm_incoherent_stack_absorptance_f32, f32, incoherent_stack_absorptance);
+incoherent_export!(
+    rm_thinfilm_incoherent_stack_reflectance,
+    f64,
+    incoherent_stack_reflectance
+);
+incoherent_export!(
+    rm_thinfilm_incoherent_stack_reflectance_f32,
+    f32,
+    incoherent_stack_reflectance
+);
+incoherent_export!(
+    rm_thinfilm_incoherent_stack_transmittance,
+    f64,
+    incoherent_stack_transmittance
+);
+incoherent_export!(
+    rm_thinfilm_incoherent_stack_transmittance_f32,
+    f32,
+    incoherent_stack_transmittance
+);
+incoherent_export!(
+    rm_thinfilm_incoherent_stack_absorptance,
+    f64,
+    incoherent_stack_absorptance
+);
+incoherent_export!(
+    rm_thinfilm_incoherent_stack_absorptance_f32,
+    f32,
+    incoherent_stack_absorptance
+);
 macro_rules! stack_more_export {
     ($name:ident, $t:ty, $core:ident, $out:ty, $($x:ident: $xt:ty),*) => {
         /// Coherent stack result, dimensionless; thickness and wavelength share a unit, angle in radians.

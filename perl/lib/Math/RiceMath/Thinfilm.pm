@@ -62,11 +62,10 @@ sub _parts {
 
 sub _convert {
     my ( $code, $value, $suffix ) = @_;
-    return "${NS}::Complex$suffix"->new( re => ( _parts($value) )[0], im => ( _parts($value) )[1] ) if $code eq 'c';
-    if ( $code eq 'l' ) {
-        my @index = _parts( $value->{index} );
-        return "${NS}::Layer$suffix"->new( re => $index[0], im => $index[1], thickness => $value->{thickness} );
-    }
+    my @index = _parts( $code eq 'l' ? $value->{index} : $value );
+    return "${NS}::Complex$suffix"->new( re => $index[0], im => $index[1] ) if $code eq 'c';
+    return "${NS}::Layer$suffix"->new( re => $index[0], im => $index[1], thickness => $value->{thickness} )
+        if $code eq 'l';
     return [ @{$value} ] if $code eq 'v' || $code eq 'a';
     return $value =~ m{\A[sS]\z}xms ? 0 : $value =~ m{\A[pP]\z}xms ? 1 : $value if $code eq 'p';
     return $value;
@@ -142,63 +141,65 @@ repository root; the first call needs it.
 
 =over 4
 
-=item B<brewster_angle>(incident, transmitted), B<brewster_angle_f32> - The Brewster angle.
+=item B<brewster_angle>, B<brewster_angle_f32>, B<critical_angle>, B<critical_angle_f32> (incident, transmitted)
 
-=item B<critical_angle>(incident, transmitted), B<critical_angle_f32> - The critical angle.
+The Brewster angle and the critical angle.
 
-=item B<refraction_angle>(incident, transmitted, angle), B<refraction_angle_f32> - The refraction angle.
+=item B<refraction_angle>, B<refraction_angle_f32>, B<tir_phase_shifts>, B<tir_phase_shifts_f32>, B<tir_phase_difference>, B<tir_phase_difference_f32> (incident, transmitted, angle)
 
-=item B<tir_phase_shifts>(incident, transmitted, angle), B<tir_phase_shifts_f32> - The two phase shifts of total internal reflection.
+The refraction angle, the two phase shifts of total internal reflection and their difference.
 
-=item B<tir_phase_difference>(incident, transmitted, angle), B<tir_phase_difference_f32> - Their difference.
+=item B<penetration_depth>, B<penetration_depth_f32> (incident, transmitted, angle, wavelength)
 
-=item B<penetration_depth>(incident, transmitted, angle, wavelength), B<penetration_depth_f32> - The evanescent penetration depth.
+The evanescent penetration depth.
 
-=item B<tristimulus>(spectrum, x_weights, y_weights, z_weights), B<tristimulus_f32> - The XYZ values of a spectrum.
+=item B<tristimulus>, B<tristimulus_f32> (spectrum, x_weights, y_weights, z_weights)
 
-=item B<chromaticity>(xyz), B<chromaticity_f32> - The chromaticity x and y.
+The XYZ values of a spectrum; the four lists have one length.
 
-=item B<cielab>(xyz, white), B<cielab_f32> - The CIELAB values.
+=item B<chromaticity>, B<chromaticity_f32> (xyz)
 
-=item B<xyz_from_cielab>(lab, white), B<xyz_from_cielab_f32> - The XYZ values of CIELAB values.
+The chromaticity x and y.
 
-=item B<cielch>(lab), B<cielch_f32> - The CIELCH values.
+=item B<cielab>, B<cielab_f32> (xyz, white), B<xyz_from_cielab>, B<xyz_from_cielab_f32> (lab, white)
 
-=item B<delta_e76>(lab1, lab2), B<delta_e76_f32> - The CIE 1976 colour difference.
+CIELAB from XYZ and back.
 
-=item B<delta_e2000>(lab1, lab2), B<delta_e2000_f32> - The CIEDE2000 colour difference.
+=item B<cielch>, B<cielch_f32> (lab)
 
-=item B<normal_index>(index, tangential_index), B<normal_index_f32> - The normal component of a complex index.
+The CIELCH values.
 
-=item B<fresnel_reflection>(polarization, incident, transmitted, tangential_index), B<fresnel_reflection_f32> - The complex Fresnel reflection.
+=item B<delta_e76>, B<delta_e76_f32>, B<delta_e2000>, B<delta_e2000_f32> (lab1, lab2)
 
-=item B<fresnel_transmission>(polarization, incident, transmitted, tangential_index), B<fresnel_transmission_f32> - The complex Fresnel transmission.
+The CIE 1976 and CIEDE2000 colour differences.
 
-=item B<interface_reflectance>(polarization, incident, transmitted, tangential_index), B<interface_reflectance_f32> - The reflectance of an interface.
+=item B<normal_index>, B<normal_index_f32> (index, tangential_index)
 
-=item B<interface_transmittance>(polarization, incident, transmitted, tangential_index), B<interface_transmittance_f32> - The transmittance of an interface.
+The normal component of a complex index.
 
-=item B<rough_reflection>(polarization, incident, transmitted, tangential_index, wavelength, roughness), B<rough_reflection_f32> - The complex reflection of a rough interface.
+=item B<fresnel_reflection>, B<fresnel_reflection_f32>, B<fresnel_transmission>, B<fresnel_transmission_f32>, B<interface_reflectance>, B<interface_reflectance_f32>, B<interface_transmittance>, B<interface_transmittance_f32> (polarization, incident, transmitted, tangential_index)
 
-=item B<debye_waller_reflection>(polarization, incident, transmitted, tangential_index, wavelength, roughness), B<debye_waller_reflection_f32> - The same with the Debye-Waller factor.
+The complex Fresnel coefficients and the reflectance and transmittance of an interface.
 
-=item B<rough_transmission>(polarization, incident, transmitted, tangential_index, wavelength, roughness), B<rough_transmission_f32> - The complex transmission of a rough interface.
+=item B<rough_reflection>, B<rough_reflection_f32>, B<debye_waller_reflection>, B<debye_waller_reflection_f32>, B<rough_transmission>, B<rough_transmission_f32>, B<rough_interface_reflectance>, B<rough_interface_reflectance_f32> (polarization, incident, transmitted, tangential_index, wavelength, roughness)
 
-=item B<rough_interface_reflectance>(polarization, incident, transmitted, tangential_index, wavelength, roughness), B<rough_interface_reflectance_f32> - The reflectance of a rough interface.
+The coefficients and the reflectance of a rough interface.
 
-=item B<film_reflection>(polarization, ambient, film, substrate, wavelength, angle), B<film_reflection_f32> - The complex reflection of a film.
+=item B<film_reflection>, B<film_reflection_f32>, B<film_transmission>, B<film_transmission_f32>, B<film_reflectance>, B<film_reflectance_f32>, B<film_transmittance>, B<film_transmittance_f32> (polarization, ambient, film, substrate, wavelength, angle)
 
-=item B<film_transmission>(polarization, ambient, film, substrate, wavelength, angle), B<film_transmission_f32> - The complex transmission of a film.
+The complex coefficients, the reflectance and the transmittance of a film.
 
-=item B<film_reflectance>(polarization, ambient, film, substrate, wavelength, angle), B<film_reflectance_f32> - The reflectance of a film.
+=item B<film_phase_thickness>, B<film_phase_thickness_f32> (ambient, film, wavelength, angle)
 
-=item B<film_transmittance>(polarization, ambient, film, substrate, wavelength, angle), B<film_transmittance_f32> - The transmittance of a film.
+The complex phase thickness.
 
-=item B<film_phase_thickness>(ambient, film, wavelength, angle), B<film_phase_thickness_f32> - The complex phase thickness.
+=item B<film_extremum_wavelength>, B<film_extremum_wavelength_f32> (ambient, film_index, thickness, angle, order)
 
-=item B<film_extremum_wavelength>(ambient, film_index, thickness, angle, order), B<film_extremum_wavelength_f32> - The wavelength of an extremum.
+The wavelength of an extremum.
 
-=item B<film_thickness_from_fringes>(ambient, film_index, angle, wavelength_1, wavelength_2), B<film_thickness_from_fringes_f32> - The thickness from two fringes.
+=item B<film_thickness_from_fringes>, B<film_thickness_from_fringes_f32> (ambient, film_index, angle, wavelength_1, wavelength_2)
+
+The thickness from two fringe wavelengths.
 
 =back
 

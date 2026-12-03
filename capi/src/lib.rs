@@ -544,7 +544,7 @@ export!("Total internal reflection phase shifts [s, p], two values in radians.",
 export!("Total internal reflection phase difference in radians.", rm_thinfilm_tir_phase_difference, rm_thinfilm_tir_phase_difference_f32, angles::tir_phase_difference, (incident: T, transmitted: T, angle: T) -> T);
 export!("Evanescent penetration depth in the wavelength unit.", rm_thinfilm_penetration_depth, rm_thinfilm_penetration_depth_f32, angles::penetration_depth, (incident: T, transmitted: T, angle: T, wavelength: T) -> T);
 export!("CIE XYZ from CIELAB, three values.", rm_thinfilm_xyz_from_cielab, rm_thinfilm_xyz_from_cielab_f32, color::xyz_from_cielab, (lab: In3, white: In3) -> Out3);
-export!("CIELCh from CIELAB, three values.", rm_thinfilm_cielch, rm_thinfilm_cielch_f32, color::cielch, (lab: In3) -> Out3);
+export!("`CIELCh` from CIELAB, three values.", rm_thinfilm_cielch, rm_thinfilm_cielch_f32, color::cielch, (lab: In3) -> Out3);
 export!("CIE 1976 colour difference, dimensionless.", rm_thinfilm_delta_e76, rm_thinfilm_delta_e76_f32, color::delta_e76, (lab1: In3, lab2: In3) -> T);
 export!("CIEDE2000 colour difference, dimensionless.", rm_thinfilm_delta_e2000, rm_thinfilm_delta_e2000_f32, color::delta_e2000, (lab1: In3, lab2: In3) -> T);
 export!("Rough interface reflection amplitude, dimensionless; lengths share a unit.", rm_thinfilm_rough_reflection, rm_thinfilm_rough_reflection_f32, interface::rough_reflection, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T, wavelength: T, roughness: T) -> Complex);

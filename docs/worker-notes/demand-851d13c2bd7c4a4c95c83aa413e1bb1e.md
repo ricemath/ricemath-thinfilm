@@ -17,3 +17,6 @@ Host no-default-features tests, rustdoc, microcontroller builds, and C smoke/exa
 The full gate stopped at Go staticcheck because its default cache directory is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to generated artifacts under target/.
 - 2026-12-03T10:17:31Z launcher: no commit for 62 s; 741 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-851d13c2bd7c4a4c95c83aa413e1bb1e.md, wasm/src/lib.rs.
 The cache-directed gate rerun passed all Rust and C checks again and is running Go static analysis. Added a blank line so the ABI layer-list explanation renders separately from its table.
+Go static analysis reports zero issues and race-detector tests pass. The remaining gate work is the benchmark run and cross-platform Go builds; the implementation, native WASM tests, and standalone module checks are complete.
+Benchmarks passed; the gate is compiling the configured Go cross-target matrix. Final whitespace checks pass, and no further implementation changes are pending.
+Completed: tools/gate.sh exited 0 with final line GATE GREEN using writable compiler/linter caches. All 29 added calls match direct core bits in both precisions; final wasm imports [] and size 373954 bytes. No publish or Git write was performed.

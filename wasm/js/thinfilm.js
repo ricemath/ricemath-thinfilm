@@ -93,14 +93,14 @@ function bad(reason) { throw new ThinfilmError(STATUS.BAD_CALL, "bad_call", "", 
 function encode(encoding, value) {
   switch (encoding) {
     case "c": return [value?.re, value?.im];
-    case "l": return [...encode("c", value?.index), value?.thickness];
+    case "l": return encode("c", value?.index).concat([value?.thickness]);
     case "ls":
       if (!Array.isArray(value)) return bad("expected a layer array");
-      return [value.length, ...value.flatMap(item => encode("l", item))];
+      return [value.length].concat(value.flatMap(item => encode("l", item)));
     case "v": case "s": case "z":
-      if (!Array.isArray(value) && !ArrayBuffer.isView(value)) return bad("expected a numeric array");
+      if ((!Array.isArray(value) && !ArrayBuffer.isView(value)) || typeof value.length !== "number") return bad("expected a numeric array");
       if (encoding === "v" && value.length !== 3) return bad("expected three values");
-      return encoding === "s" ? [value.length, ...value] : [...value];
+      return encoding === "s" ? [value.length].concat(Array.from(value)) : Array.from(value);
     default: return [value];
   }
 }

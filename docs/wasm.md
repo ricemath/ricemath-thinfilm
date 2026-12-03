@@ -225,7 +225,7 @@ as in the wrapper section above. `load` resolves to the module object; errors ar
 <!-- expected output of wasm/js/example.mjs -->
 ```text
 version 0.1.0
-brewsterAngle 0.982793723247328
+brewsterAngle 0.982793723247329
 normalIndex {"re":1.5,"im":0}
 interfaceReflectance 0.04000000000000001
 quarterWaveThickness 99.6376811594203

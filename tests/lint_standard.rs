@@ -70,3 +70,31 @@ fn repository_and_required_mutations_pass_self_test() -> Result<(), Box<dyn core
     assert!(String::from_utf8(output.stdout)?.contains("self-test ok"));
     Ok(())
 }
+
+#[test]
+fn javascript_lint_reports_optional_skips() -> Result<(), Box<dyn core::error::Error>> {
+    let gate = std::fs::read_to_string("tools/gate.sh")?;
+    let section = gate
+        .split("step \"JavaScript lint v1\"")
+        .nth(1)
+        .and_then(|tail| tail.split("step \"Python lint v1\"").next())
+        .ok_or("missing JavaScript lint step")?;
+    for (find, reason) in [
+        ("find() { return 1; }", "SKIPPED: no JavaScript files"),
+        (
+            "find() { if [ \"$1\" = wasm ]; then echo wasm/js/sample.js; fi; }",
+            "SKIPPED: node is not installed",
+        ),
+    ] {
+        let script = format!(
+            "{find}\nhave() {{ echo \"SKIPPED: $1 is not installed\"; return 1; }}\n{section}\n"
+        );
+        let output = Command::new("bash")
+            .args(["-euo", "pipefail", "-c", &script])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output()?;
+        assert!(output.status.success(), "{output:?}");
+        assert!(String::from_utf8(output.stdout)?.contains(reason));
+    }
+    Ok(())
+}

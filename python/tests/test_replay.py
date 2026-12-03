@@ -141,11 +141,9 @@ def decode_arguments(layout: str, values: list[float]) -> tuple[object, ...]:
             arguments.append(complex(*take(2)))
         elif kind == "L":
             arguments.append(layer())
-        elif kind == "V":
-            arguments.append(take(3))
         else:
-            assert kind == "T", kind
-            arguments.append(take(1)[0])
+            assert kind in {"T", "V"}, kind
+            arguments.append(take(3) if kind == "V" else take(1)[0])
     assert offset == len(values), "unused wire arguments"
     return tuple(arguments)
 

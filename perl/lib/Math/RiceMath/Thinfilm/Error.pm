@@ -3,49 +3,44 @@ package Math::RiceMath::Thinfilm::Error;
 use strict;
 use warnings;
 
-use overload
-    q{""}    => sub { my ($self) = @_; return $self->message },
-    fallback => 1;
+use overload q{""} => sub { return $_[0]->message }, fallback => 1;
 
 our $VERSION = '0.1.0';
 
-my %KIND_NAME = (
-    1 => 'invalid_input',
-    2 => 'no_value',
-    3 => 'null_pointer',
-    4 => 'panic',
-    5 => 'unknown_error',
-);
-my %KIND_CLASS = (
-    1 => 'InvalidInput',
-    2 => 'NoValue',
-    3 => 'NullPointer',
-    4 => 'Panic',
-    5 => 'UnknownError',
+# C kind number => [ kind name, class suffix ].
+my %KIND = (
+    1 => [ 'invalid_input', 'InvalidInput' ],
+    2 => [ 'no_value',      'NoValue' ],
+    3 => [ 'null_pointer',  'NullPointer' ],
+    4 => [ 'panic',         'Panic' ],
+    5 => [ 'unknown_error', 'UnknownError' ],
 );
 my @NUMBERS = qw(expected found index expected_value found_value);
 
-for my $suffix ( values %KIND_CLASS, 'LibraryNotFound' ) {
+for my $suffix ( ( map { $_->[1] } values %KIND ), 'LibraryNotFound' ) {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table install
     @{"Math::RiceMath::Thinfilm::Error::${suffix}::ISA"} = ('Math::RiceMath::Thinfilm::Error');
 }
 
-sub class_for_kind {
-    my ( $class, $kind ) = @_;
-    my $suffix = $KIND_CLASS{$kind} // 'UnknownError';
-    return "Math::RiceMath::Thinfilm::Error::$suffix";
+for my $name ( qw(status kind kind_name field reason position set), @NUMBERS ) {
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table install
+    *{$name} = sub { return $_[0]{$name} };
 }
 
-# Build the exception from a C status code and the fields of the C detail record.
+sub class_for_kind {
+    my ( $class, $kind ) = @_;
+    return 'Math::RiceMath::Thinfilm::Error::' . ( $KIND{$kind} // $KIND{5} )->[1];
+}
+
+# Throw the subclass of a C status code, with the fields of the C detail record.
 sub from_detail {
     my ( $class, $detail ) = @_;
-    my $status = $detail->{code};
-    my $kind   = $status & 255;
-    my $set    = $detail->{set};
-    my %self   = (
+    my ( $status, $set ) = @{$detail}{qw(code set)};
+    my $kind = $status & 255;
+    my %self = (
         status    => $status,
         kind      => $kind,
-        kind_name => $KIND_NAME{$kind} // 'unknown',
+        kind_name => ( $KIND{$kind} // [ 'unknown' ] )->[0],
         field     => $detail->{field},
         reason    => $detail->{reason},
         position  => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef,
@@ -59,21 +54,12 @@ sub from_detail {
 
 sub throw {
     my ( $class, %fields ) = @_;
-    $class = ref $class || $class;
-    die bless {%fields}, $class;
+    die bless {%fields}, ref $class || $class;
 }
 
 sub message {
     my ($self) = @_;
-    return $self->{message} if defined $self->{message};
-    my $field  = $self->{field} // q{};
-    my $reason = $self->{reason} // q{};
-    return "$self->{kind_name}: $field: $reason";
-}
-
-for my $name ( qw(status kind kind_name field reason position set), @NUMBERS ) {
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table install
-    *{$name} = sub { my ($self) = @_; return $self->{$name} };
+    return $self->{message} // join q{: }, $self->{kind_name}, $self->{field} // q{}, $self->{reason} // q{};
 }
 
 1;
@@ -83,14 +69,6 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Thinfilm::Error - Exceptions of Math::RiceMath::Thinfilm
-
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Thinfilm qw(brewster_angle);
-    my $angle = eval { brewster_angle( -1, 1.5 ) };
-    if ( my $error = $@ ) {
-        print $error->kind_name, q{ }, $error->field, "\n";
-    }
 
 =head1 DESCRIPTION
 
@@ -102,69 +80,15 @@ library is missing. The object stringifies to its message.
 
 =head1 METHODS
 
-=head2 throw
+=over 4
 
-Throws a new object of the class with the given fields.
+=item B<throw>, B<from_detail>, B<class_for_kind>, B<message> - Throw an object, throw the subclass of a C detail, name the class of a kind, give the text.
 
-=head2 from_detail
+=item B<status>, B<kind>, B<kind_name>, B<field>, B<reason>, B<position>, B<set> - The fields of the C detail.
 
-Throws the subclass that matches the code of a C detail record.
+=item B<expected>, B<found>, B<index>, B<expected_value>, B<found_value> - The number fields; undef when the bit in C<set> is not set.
 
-=head2 class_for_kind
-
-Returns the class name of a C kind number.
-
-=head2 message
-
-Returns the text that the object gives when used as a string.
-
-=head2 status
-
-The encoded C status code.
-
-=head2 kind
-
-The kind of the status code, its low byte.
-
-=head2 kind_name
-
-The name of the kind, such as C<invalid_input>.
-
-=head2 field
-
-The name of the core argument, or an empty string.
-
-=head2 reason
-
-The text of the reason.
-
-=head2 position
-
-The zero-based C argument position, or undef.
-
-=head2 set
-
-The bits of the C detail that mark the number fields.
-
-=head2 expected
-
-The expected integer, or undef when its bit is not set.
-
-=head2 found
-
-The found integer, or undef when its bit is not set.
-
-=head2 index
-
-The item index, or undef when its bit is not set.
-
-=head2 expected_value
-
-The expected floating-point value, or undef when its bit is not set.
-
-=head2 found_value
-
-The found floating-point value, or undef when its bit is not set.
+=back
 
 =head1 LICENSE
 

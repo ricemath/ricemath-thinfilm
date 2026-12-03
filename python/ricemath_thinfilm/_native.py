@@ -88,7 +88,7 @@ class Detail(ctypes.Structure):
     )
 
 
-def _structs(real: type[ctypes._SimpleCData[float]]) -> tuple[type, type]:  # noqa: SLF001
+def _structs(real: type) -> tuple[type, type]:
     class Complex(ctypes.Structure):
         _fields_ = (("re", real), ("im", real))
 

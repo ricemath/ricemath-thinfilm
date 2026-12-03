@@ -13,3 +13,5 @@ Replaced spread-based array packing to support large valid spectra without JavaS
 The gate passed lint and workspace tests, then failed in existing Rust doctest links with LLVM Bus error (58 passed, 10 link failures). Checking resource limits before retrying with two test threads.
 The shared /tmp filesystem is 99% full. A checkout-local temporary directory is ready for a retry if reduced test concurrency is insufficient; no unrelated files will be removed.
 The retry passes all 68 existing doctests with RUST_TEST_THREADS=2; the gate has reached the no_std checks. Documented Node acceptance commands also pass exactly as printed.
+The no_std host build and tests are passing so far. Shared temporary space has recovered to 3.7 GB free; no cleanup or protected-file changes were needed.
+The gate passes no_std host tests, documentation and the microcontroller build; C smoke reports 228 checks. Waiting for the remaining C and Go gate steps.

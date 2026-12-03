@@ -346,7 +346,7 @@ mod tests {
         assert_eq!(rm_thinfilm_wasm_args(16_777_217), 0);
         STATE.with_borrow(|s| {
             assert_eq!(s.detail.code, 100);
-            assert!(s.args.is_empty());
+            assert_eq!(s.args.len(), 0);
         });
     }
     #[test]
@@ -371,7 +371,7 @@ mod tests {
                     .take_while(|c| *c != 0)
                     .collect();
                 assert_eq!(bytes, field.as_bytes());
-                assert!(s.out.is_empty());
+                assert_eq!(s.out.len(), 0);
             });
         }
         STATE.with_borrow_mut(|s| {

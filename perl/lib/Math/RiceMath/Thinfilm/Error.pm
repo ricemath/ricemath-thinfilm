@@ -34,32 +34,34 @@ sub class_for_kind {
 
 # Throw the subclass of a C status code, with the fields of the C detail record.
 sub from_detail {
-    my ( $class, $detail ) = @_;
-    my ( $status, $set ) = @{$detail}{qw(code set)};
+    my ( $class, $detail )   = @_;
+    my ( $status, $present ) = @{$detail}{qw(code set)};
     my $kind = $status & 255;
     my %self = (
         status    => $status,
         kind      => $kind,
-        kind_name => ( $KIND{$kind} // [ 'unknown' ] )->[0],
+        kind_name => ( $KIND{$kind} // ['unknown'] )->[0],
         field     => $detail->{field},
         reason    => $detail->{reason},
         position  => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef,
-        set       => $set,
+        set       => $present,
     );
     for my $bit ( 0 .. $#NUMBERS ) {
-        $self{ $NUMBERS[$bit] } = ( $set & ( 1 << $bit ) ) ? $detail->{ $NUMBERS[$bit] } : undef;
+        $self{ $NUMBERS[$bit] }
+            = ( $present & ( 1 << $bit ) ) ? $detail->{ $NUMBERS[$bit] } : undef;
     }
     return $class->class_for_kind($kind)->throw(%self);
 }
 
 sub throw {
     my ( $class, %fields ) = @_;
-    die bless {%fields}, ref $class || $class;
+    die bless {%fields}, ref $class || $class;    ## no critic (ErrorHandling::RequireCarping) -- throw the typed exception object unchanged
 }
 
 sub message {
     my ($self) = @_;
-    return $self->{message} // join q{: }, $self->{kind_name}, $self->{field} // q{}, $self->{reason} // q{};
+    return $self->{message} // join q{: }, $self->{kind_name}, $self->{field} // q{},
+        $self->{reason} // q{};
 }
 
 1;

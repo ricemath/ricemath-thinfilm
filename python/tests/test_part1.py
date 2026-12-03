@@ -141,6 +141,13 @@ def test_stubs_and_version() -> None:
     """Given the package, exports match its stubs and version matches Cargo.toml."""
     stub = ast.parse((ROOT / "python/ricemath_thinfilm/__init__.pyi").read_text())
     declarations = {n.name: n for n in stub.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+    declarations.update(
+        (target.id, declarations[node.value.id])
+        for node in stub.body
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Name)
+        for target in node.targets
+        if isinstance(target, ast.Name) and node.value.id in declarations
+    )
     assert set(thinfilm.__all__) <= declarations.keys()
     for name, node in declarations.items():
         if isinstance(node, ast.FunctionDef):

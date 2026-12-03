@@ -63,24 +63,13 @@ def _native_error(
 ) -> tuple[int, _native.Detail]:
     packed = []
     values = iter(arguments)
-    cplx, layer = _native.STRUCTS[single]
     for kind in _native.PROTOTYPES[name][0].split():
         if kind == "N":
-            packed.append(len(packed[-1]))
-            continue
-        value = next(values)
-        if kind == "C":
-            assert isinstance(value, complex)
-            value = ctypes.byref(cplx(value.real, value.imag))
-        elif kind == "L":
-            assert isinstance(value, thinfilm.Layer)
-            value = ctypes.byref(layer(cplx(value.index.real, value.index.imag), value.thickness))
-        elif kind == "M":
-            assert isinstance(value, list)
-            value = (ctypes.ARRAY(layer, len(value)))(
-                *(layer(cplx(v.index.real, v.index.imag), v.thickness) for v in value)
-            )
-        packed.append(value)
+            array = packed[-1]
+            assert isinstance(array, ctypes.Array)
+            packed.append(len(array))
+        else:
+            packed.append(_functions._pack(kind, next(values), single=single))
     detail = _native.Detail()
     out = (_native.SCALAR[single] * 64)()
     native = getattr(_native.lib, "rm_thinfilm_" + name + ("_f32" if single else ""))

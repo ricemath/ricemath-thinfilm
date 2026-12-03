@@ -8,3 +8,5 @@ Built the Wasm release module successfully. The initial wrapper import fails as 
 Implemented all 58 named members, raw calls, error mapping, package metadata and handwritten declarations; running Node acceptance checks now.
 Node acceptance checks pass: version 0.1.0; Brewster 0.982793723247329; normal index {re: 1.5, im: 0}; invalid incident status 257 and unknown name status 100; declarations match all 59 members.
 The broad Node checker stopped on a Rust numeric separator in its input parser, not a wrapper mismatch; adjusting the checker and continuing gate validation.
+All 116 named/raw comparisons pass across f64 and f32. ArrayBuffer, offset typed views, compiled modules, memory growth, empty layers, malformed calls and a 150000-sample spectrum pass.
+Replaced spread-based array packing to support large valid spectra without JavaScript argument-stack limits; malformed DataView numeric inputs now produce ThinfilmError.

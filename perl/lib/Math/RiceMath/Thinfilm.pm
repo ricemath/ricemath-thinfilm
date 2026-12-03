@@ -14,13 +14,16 @@ our ( @EXPORT_OK, %CODES );
 
 my $NS = 'Math::RiceMath::Thinfilm::FFI';
 
-# Argument codes: d number, p polarization, c complex, l layer, v three numbers, a number list.
-# Result codes: D number, C complex, 2 and 3 lists of numbers. The C name is rm_thinfilm_<name>.
+# Argument codes: d number, p polarization, c complex, l layer, v three numbers, a number list,
+# L layer list (C pointer and length), u count (uint32), z index (size_t).
+# Result codes: D number, C complex, 2 and 3 lists of numbers, N one number for each layer.
+# The C name is rm_thinfilm_<name>.
 # Row: argument names, argument codes, result code, then the function names.
 my $IT    = 'incident transmitted';
 my $PI    = "polarization $IT tangential_index";
 my $PR    = "$PI wavelength roughness";
 my $PF    = 'polarization ambient film substrate wavelength angle';
+my $PL    = 'polarization ambient layers substrate wavelength angle';
 my @TABLE = (
     [ $IT,                    'dd',   'D', qw(brewster_angle critical_angle) ],
     [ "$IT angle",            'ddd',  'D', qw(refraction_angle tir_phase_difference) ],
@@ -44,7 +47,39 @@ my @TABLE = (
     [   'ambient film_index angle wavelength_1 wavelength_2',
         'ddddd', 'D', 'film_thickness_from_fringes'
     ],
+    [ 'layer tangential_index wavelength', 'ldd', 'D', 'internal_transmittance' ],
+    [   'front_reflectance front_transmittance front_reflectance_back '
+            . 'front_transmittance_back back_reflectance internal',
+        'dddddd', 'D', 'cascade_reflectance'
+    ],
+    [   'front_transmittance front_reflectance_back back_reflectance back_transmittance internal',
+        'ddddd', 'D', 'cascade_transmittance'
+    ],
+    [ 'polarization ambient slab exit wavelength angle', 'pdlddd', 'D', qw(slab_reflectance slab_transmittance) ],
+    [   'polarization ambient layers exit wavelength angle',
+        'pdLddd', 'D',
+        qw(incoherent_stack_reflectance incoherent_stack_transmittance incoherent_stack_absorptance)
+    ],
+    [ 'index wavelength tangential_index', 'ddd', 'D', 'quarter_wave_thickness' ],
+    [ 'high low pairs ambient substrate',  'ddudd', 'D', 'bragg_reflectance' ],
+    [ 'ambient substrate',                 'dd',    'D', 'ideal_ar_index' ],
+    [ 'ambient film substrate',            'ddd',   'D', 'quarter_wave_ar_reflectance' ],
+    [ 'ambient outer inner substrate wavelength', 'ddddd', '2', 'v_coat_thicknesses' ],
+    [ 'high low',                                 'dd',    'D', 'bragg_bandwidth' ],
+    [ $PL, 'pdLcdd', 'C', qw(stack_reflection stack_transmission) ],
+    [ $PL, 'pdLcdd', 'D', qw(stack_reflectance stack_transmittance stack_absorptance) ],
+    [ "$PL layer",       'pdLcddz',  'D', 'stack_layer_absorptance' ],
+    [ $PL,               'pdLcdd',   'N', 'stack_layer_absorptances' ],
+    [ "$PL layer depth", 'pdLcddzd', 'D', qw(stack_flux_at stack_absorption_density) ],
+    [ 'r_p r_s',         'cc',       '2', 'ellipsometric_angles' ],
+    [ 'r_p r_s ambient angle', 'ccdd', 'C', 'pseudo_dielectric' ],
+    [ 'ambient layers substrate wavelength angle', 'dLcdd', '2', 'stack_ellipsometric_angles' ],
+    [ 'psi delta',                                 'dd',    'C', 'rho_from_angles' ],
+    [ 'psi delta',                                 'dd',    '3', 'ellipsometric_nsc' ],
+    [ 'psi delta ambient angle',                   'dddd',  'C', 'pseudo_dielectric_from_angles' ],
 );
+
+my $KEEP;    # the packed layers stay alive while C reads them
 
 # The FFI::Platypus type of one code, for f64 or f32.
 sub _type {

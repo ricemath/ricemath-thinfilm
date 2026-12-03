@@ -3,7 +3,6 @@ from collections.abc import Iterator, Sequence
 from typing import Final, TypeAlias, overload
 
 __version__: Final[str]
-__all__: list[str] = ...
 
 _Z: TypeAlias = complex | Complex
 _V: TypeAlias = Sequence[float]

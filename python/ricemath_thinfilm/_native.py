@@ -114,7 +114,7 @@ def _argtypes(kinds: str, real: type) -> list[type]:
 
 
 def load() -> ctypes.CDLL:
-    """Open the library named by RICEMATH_THINFILM_LIB, else the release build under the repository."""
+    """Open RICEMATH_THINFILM_LIB, else the release build under the repository."""
     given = os.environ.get(ENV)
     path = Path(given) if given else DEFAULT
     if not path.is_file():

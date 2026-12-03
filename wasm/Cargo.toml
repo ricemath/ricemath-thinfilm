@@ -6,17 +6,13 @@ rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
 description = "WebAssembly interface for thin-film optics. Not published."
-
 [lib]
 crate-type = ["cdylib", "rlib"]
-
 [dependencies]
 ricemath-thinfilm = { path = "..", default-features = false }
 ricemath-thinfilm-capi = { path = "../capi" }
-
 [features]
 default = ["std"]
 std = ["ricemath-thinfilm/std", "ricemath-thinfilm-capi/std"]
-
 [lints]
 workspace = true

@@ -3,12 +3,15 @@ package main;
 use strict;
 use warnings;
 
-use Test2::V0;
 use Carp       qw(croak);
 use English    qw( -no_match_vars );
 use File::Find qw(find);
 use FindBin    qw($Bin);
 use lib "$Bin/../lib";
+
+# Load the test framework at runtime so perl -c works without optional test dependencies.
+require Test2::V0;
+Test2::V0->import;
 
 my $dist = "$Bin/..";
 
@@ -48,6 +51,6 @@ ok( defined $version, 'Cargo.toml declares a version' );
 is( $Math::RiceMath::Thinfilm::VERSION,    $version, 'Perl and Rust versions match' );
 is( \@Math::RiceMath::Thinfilm::EXPORT_OK, [],       'The scaffold exports no functions' );
 
-done_testing;
+done_testing();
 
 1;

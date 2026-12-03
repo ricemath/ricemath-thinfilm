@@ -116,9 +116,18 @@ TABLE = (
     ("interface_reflectance", "polarization incident transmitted tangential_index"),
     ("interface_transmittance", "polarization incident transmitted tangential_index"),
     ("rough_reflection", "polarization incident transmitted tangential_index wavelength roughness"),
-    ("debye_waller_reflection", "polarization incident transmitted tangential_index wavelength roughness"),
-    ("rough_transmission", "polarization incident transmitted tangential_index wavelength roughness"),
-    ("rough_interface_reflectance", "polarization incident transmitted tangential_index wavelength roughness"),
+    (
+        "debye_waller_reflection",
+        "polarization incident transmitted tangential_index wavelength roughness",
+    ),
+    (
+        "rough_transmission",
+        "polarization incident transmitted tangential_index wavelength roughness",
+    ),
+    (
+        "rough_interface_reflectance",
+        "polarization incident transmitted tangential_index wavelength roughness",
+    ),
     ("film_reflection", "polarization ambient film substrate wavelength angle"),
     ("film_transmission", "polarization ambient film substrate wavelength angle"),
     ("film_reflectance", "polarization ambient film substrate wavelength angle"),
@@ -160,7 +169,9 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
     suffix = "_f32" if single else ""
     function = getattr(_native.lib, f"rm_thinfilm_{name}{suffix}")
     kinds, out_kind = _native.PROTOTYPES[name]
-    signature = inspect.Signature([inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params])
+    signature = inspect.Signature(
+        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params]
+    )
     real = _native.SCALAR[single]
     cplx = _native.STRUCTS[single][0]
     out_type = {"T": real, "C": cplx, "2": real * 2, "3": real * 3}[out_kind]
@@ -169,7 +180,9 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
         values = iter(signature.bind(*args, **kwargs).arguments.values())
         c_args: list[object] = []
         for kind in kinds.split():
-            c_args.append(len(c_args[-1]) if kind == "N" else _pack(kind, next(values), single=single))  # type: ignore[arg-type]
+            c_args.append(
+                len(c_args[-1]) if kind == "N" else _pack(kind, next(values), single=single)
+            )  # type: ignore[arg-type]
         out, detail = out_type(), _native.Detail()
         reference = out if out_kind in "23" else ctypes.byref(out)
         check(function(*c_args, reference, ctypes.byref(detail)), detail)

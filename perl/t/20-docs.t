@@ -26,9 +26,8 @@ my $document = read_file("$Bin/../../docs/perl.md");
 my $script   = read_file("$Bin/../examples/example.pl");
 my ($source) = $document =~ m{^```perl\n(.*?)^```}xms;
 is( $source, $script, 'The documented Perl block equals the example script' );
-my ($expected)
-    = $document
-    =~ m{<!--\ expected\ output\ of\ perl/examples/example.pl\ -->\s*```text\n(.*?)^```}xms;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $document =~ m{\Q$marker\E\s*```text\n(.*?)^```}xms;
 ok( defined $expected, 'The marked expected output block exists' );
 open my $pipe, '-|', $EXECUTABLE_NAME, "-I$Bin/../lib", "$Bin/../examples/example.pl"
     or croak "Cannot run example: $OS_ERROR";

@@ -16,7 +16,8 @@ use Config     ();
 require Test2::V0;
 Test2::V0->import;
 
-my $make = $Config::Config{make} || 'make';
+my ($make) = config_sh() =~ m{^make='([^']+)'}xms;
+$make ||= 'make';
 my ($available) = grep { -x File::Spec->catfile( $_, $make ) } File::Spec->path;
 skip_all("make is missing: $make") if !$available;
 

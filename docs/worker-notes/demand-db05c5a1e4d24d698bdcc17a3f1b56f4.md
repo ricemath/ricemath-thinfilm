@@ -11,3 +11,4 @@ Gate passed no_std tests, rustdoc, microcontroller builds, C header verification
 Gate hit an environment-only failure: staticcheck tried to write its cache outside the writable checkout. Rerunning the unchanged gate with XDG_CACHE_HOME under target to keep all cache writes permitted.
 Second gate run hit full /tmp during C example compilation. The checkout filesystem has space; rerunning with TMPDIR as target/tmp and the writable cache override, with no source/configuration change.
 - 2026-12-03T17:22:09Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: docs/worker-notes/demand-db05c5a1e4d24d698bdcc17a3f1b56f4.md, perl/t/10-replay.t.
+Writable cache and TMPDIR overrides resolved the environment failures. Gate passed Go staticcheck/golangci-lint with zero issues and is running race tests/benchmarks.

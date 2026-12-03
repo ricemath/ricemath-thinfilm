@@ -10,3 +10,4 @@ Both focused tests pass (136 assertions, under one second). A temporary output-l
 Reviewed the final scope: README differs by exactly the one requested Perl line; all new Perl code totals 165 lines. No whitespace errors. Full gate has passed Rust tests and lint checks and is continuing through no_std and language binding checks.
 The full gate stopped at Go staticcheck because its default cache is read-only. Retrying the unchanged gate with XDG_CACHE_HOME, GOCACHE and GOLANGCI_LINT_CACHE under ignored target/; no protected project files changed.
 Verified the missing-make edge case emits a reasoned SKIP with success. The gate retry uses writable caches and has passed the repeated Rust, C and no_std checks; waiting on the existing Go and remaining binding checks.
+Writable-cache retry passed Go static analysis with zero issues and the Go race tests. No further implementation changes are needed; the remaining gate checks are still running.

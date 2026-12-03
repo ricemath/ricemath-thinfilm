@@ -12,6 +12,8 @@ from pathlib import Path
 import pytest
 import ricemath_thinfilm as thinfilm
 from ricemath_thinfilm import _functions, _native
+from ricemath_thinfilm._functions import _pack
+from test_part1 import _arguments as _scalar_arguments
 from test_part1 import _numbers
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,28 +22,23 @@ PUBLIC = dict(_functions.TABLE[29:])
 
 
 def _arguments(name: str, values: list[float]) -> list[object]:
-    args: list[object] = []
-    for kind in _native.PROTOTYPES[name][0].split():
-        if kind == "N":
-            continue
-        if kind == "M":
-            size = int(values.pop(0))
-            layers = []
-            for _ in range(size):
-                layers.append(thinfilm.Layer(complex(*values[:2]), values[2]))
-                del values[:3]
-            args.append(layers)
-            continue
-        count = {"C": 2, "L": 3}.get(kind, 1)
-        chunk, values = values[:count], values[count:]
-        if kind == "C":
-            args.append(complex(*chunk))
-        elif kind == "L":
-            args.append(thinfilm.Layer(complex(*chunk[:2]), chunk[2]))
-        else:
-            args.append(int(chunk[0]) if kind in {"P", "U", "I"} else chunk[0])
-    assert not values
-    return args
+    if "M" not in _native.PROTOTYPES[name][0].split():
+        return _scalar_arguments(name, values)
+    offset = 1 if name == "stack_ellipsometric_angles" else 2
+    size = int(values[offset])
+    layers = [
+        thinfilm.Layer(complex(*values[i : i + 2]), values[i + 2])
+        for i in range(offset + 1, offset + 1 + 3 * size, 3)
+    ]
+    tail = values[offset + 1 + 3 * size :]
+    if name.startswith("incoherent_"):
+        return [int(values[0]), values[1], layers, *tail]
+    substrate = complex(*tail[:2])
+    if offset == 1:
+        return [values[0], layers, substrate, *tail[2:]]
+    if len(tail) > 4:
+        tail[4] = int(tail[4])
+    return [int(values[0]), values[1], layers, substrate, *tail[2:]]
 
 
 def _cases() -> list[tuple]:
@@ -69,7 +66,7 @@ def _native_error(
             assert isinstance(array, ctypes.Array)
             packed.append(len(array))
         else:
-            packed.append(_functions._pack(kind, next(values), single=single))
+            packed.append(_pack(kind, next(values), single=single))
     detail = _native.Detail()
     out = (_native.SCALAR[single] * 64)()
     native = getattr(_native.lib, "rm_thinfilm_" + name + ("_f32" if single else ""))

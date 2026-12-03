@@ -224,4 +224,5 @@ as in the wrapper section above. `load` resolves to the module object; errors ar
 `node wasm/js/example.mjs target/wasm/thinfilm.wasm` prints the lines below. The gate runs it and compares.
 <!-- expected output of wasm/js/example.mjs -->
 ```text
+placeholder
 ```

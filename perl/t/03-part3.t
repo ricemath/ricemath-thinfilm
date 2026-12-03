@@ -157,7 +157,11 @@ for my $module ( sort keys %MODULE ) {
 subtest(
     'every name of this row has POD' => sub {
         my $pod = slurp("$Bin/../lib/Math/RiceMath/Thinfilm.pm");
-        my %new = map { $_ => 1 } map { my %c = @{$_}; keys %c } values %MODULE;
+        my %new;
+        for my $functions ( values %MODULE ) {
+            my %codes = @{$functions};
+            $new{$_} = 1 for keys %codes;
+        }
         is( scalar keys %new, 29, 'twenty-nine functions' );
         my %exported = map { $_ => 1 } @Math::RiceMath::Thinfilm::EXPORT_OK;
         for my $name ( sort keys %new ) {

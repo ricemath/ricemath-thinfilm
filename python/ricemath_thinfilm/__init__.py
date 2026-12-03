@@ -32,5 +32,5 @@ __all__ = [
     "Polarization",
     "ThinfilmError",
     "UnknownError",
-    *_functions.FUNCTIONS,
 ]
+__all__.extend(_functions.FUNCTIONS)

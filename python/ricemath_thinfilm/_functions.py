@@ -6,10 +6,13 @@ import ctypes
 import dataclasses
 import enum
 import inspect
-from collections.abc import Callable, Iterator
+from typing import TYPE_CHECKING
 
 from . import _native
 from ._errors import check
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
 
 
 class Polarization(enum.IntEnum):

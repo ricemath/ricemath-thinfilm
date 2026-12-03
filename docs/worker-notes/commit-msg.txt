@@ -1,0 +1,5 @@
+THINFILM-PERL-2: cut Perl files to the line budget
+
+Shorten POD and simplify the test decoder; non-blank lines 478 -> 394.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

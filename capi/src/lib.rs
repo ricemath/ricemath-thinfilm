@@ -540,6 +540,20 @@ macro_rules! tristimulus_export {
 }
 tristimulus_export!(rm_thinfilm_tristimulus, f64);
 tristimulus_export!(rm_thinfilm_tristimulus_f32, f32);
+export!("Total internal reflection phase shifts [s, p], two values in radians.", rm_thinfilm_tir_phase_shifts, rm_thinfilm_tir_phase_shifts_f32, angles::tir_phase_shifts, (incident: T, transmitted: T, angle: T) -> Out2);
+export!("Total internal reflection phase difference in radians.", rm_thinfilm_tir_phase_difference, rm_thinfilm_tir_phase_difference_f32, angles::tir_phase_difference, (incident: T, transmitted: T, angle: T) -> T);
+export!("Evanescent penetration depth in the wavelength unit.", rm_thinfilm_penetration_depth, rm_thinfilm_penetration_depth_f32, angles::penetration_depth, (incident: T, transmitted: T, angle: T, wavelength: T) -> T);
+export!("CIE XYZ from CIELAB, three values.", rm_thinfilm_xyz_from_cielab, rm_thinfilm_xyz_from_cielab_f32, color::xyz_from_cielab, (lab: In3, white: In3) -> Out3);
+export!("CIELCh from CIELAB, three values.", rm_thinfilm_cielch, rm_thinfilm_cielch_f32, color::cielch, (lab: In3) -> Out3);
+export!("CIE 1976 colour difference, dimensionless.", rm_thinfilm_delta_e76, rm_thinfilm_delta_e76_f32, color::delta_e76, (lab1: In3, lab2: In3) -> T);
+export!("CIEDE2000 colour difference, dimensionless.", rm_thinfilm_delta_e2000, rm_thinfilm_delta_e2000_f32, color::delta_e2000, (lab1: In3, lab2: In3) -> T);
+export!("Rough interface reflection amplitude, dimensionless; lengths share a unit.", rm_thinfilm_rough_reflection, rm_thinfilm_rough_reflection_f32, interface::rough_reflection, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T, wavelength: T, roughness: T) -> Complex);
+export!("Debye-Waller reflection amplitude, dimensionless; lengths share a unit.", rm_thinfilm_debye_waller_reflection, rm_thinfilm_debye_waller_reflection_f32, interface::debye_waller_reflection, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T, wavelength: T, roughness: T) -> Complex);
+export!("Rough interface transmission amplitude, dimensionless; lengths share a unit.", rm_thinfilm_rough_transmission, rm_thinfilm_rough_transmission_f32, interface::rough_transmission, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T, wavelength: T, roughness: T) -> Complex);
+export!("Rough interface reflectance, dimensionless; lengths share a unit.", rm_thinfilm_rough_interface_reflectance, rm_thinfilm_rough_interface_reflectance_f32, interface::rough_interface_reflectance, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T, wavelength: T, roughness: T) -> T);
+export!("Film phase thickness, dimensionless; lengths share a unit, angle in radians.", rm_thinfilm_film_phase_thickness, rm_thinfilm_film_phase_thickness_f32, film::film_phase_thickness, (ambient: T, film: Layer, wavelength: T, angle: T) -> Complex);
+export!("Film extremum wavelength in the film length unit; angle in radians.", rm_thinfilm_film_extremum_wavelength, rm_thinfilm_film_extremum_wavelength_f32, film::film_extremum_wavelength, (ambient: T, film_index: T, thickness: T, angle: T, order: T) -> T);
+export!("Film thickness from two fringe wavelengths, in the wavelength unit; angle in radians.", rm_thinfilm_film_thickness_from_fringes, rm_thinfilm_film_thickness_from_fringes_f32, film::film_thickness_from_fringes, (ambient: T, film_index: T, angle: T, wavelength_1: T, wavelength_2: T) -> T);
 
 /// Extract the low-byte error kind from a status code.
 #[unsafe(no_mangle)]

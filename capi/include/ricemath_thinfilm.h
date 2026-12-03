@@ -108,6 +108,38 @@ int32_t rm_thinfilm_stack_absorptance_f32(int32_t polarization, float ambient, c
 /* color: caller weights; XYZ normalized to Y=100, chromaticity and Lab dimensionless. */
 int32_t rm_thinfilm_tristimulus(const double *spectrum, const double *x_weights, const double *y_weights, const double *z_weights, size_t len, double *out, rm_thinfilm_error_detail *detail);
 int32_t rm_thinfilm_tristimulus_f32(const float *spectrum, const float *x_weights, const float *y_weights, const float *z_weights, size_t len, float *out, rm_thinfilm_error_detail *detail);
+/* angles: angles in radians, indices dimensionless. */
+int32_t rm_thinfilm_tir_phase_shifts(double incident, double transmitted, double angle, double out[2], rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_tir_phase_shifts_f32(float incident, float transmitted, float angle, float out[2], rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_tir_phase_difference(double incident, double transmitted, double angle, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_tir_phase_difference_f32(float incident, float transmitted, float angle, float *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_penetration_depth(double incident, double transmitted, double angle, double wavelength, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_penetration_depth_f32(float incident, float transmitted, float angle, float wavelength, float *out, rm_thinfilm_error_detail *detail);
+/* color: caller weights; XYZ normalized to Y=100, chromaticity and Lab dimensionless. */
+int32_t rm_thinfilm_xyz_from_cielab(const double lab[3], const double white[3], double out[3], rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_xyz_from_cielab_f32(const float lab[3], const float white[3], float out[3], rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_cielch(const double lab[3], double out[3], rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_cielch_f32(const float lab[3], float out[3], rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_delta_e76(const double lab1[3], const double lab2[3], double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_delta_e76_f32(const float lab1[3], const float lab2[3], float *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_delta_e2000(const double lab1[3], const double lab2[3], double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_delta_e2000_f32(const float lab1[3], const float lab2[3], float *out, rm_thinfilm_error_detail *detail);
+/* interface: indices and coefficients dimensionless. */
+int32_t rm_thinfilm_rough_reflection(int32_t polarization, const rm_thinfilm_complex *incident, const rm_thinfilm_complex *transmitted, double tangential_index, double wavelength, double roughness, rm_thinfilm_complex *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_rough_reflection_f32(int32_t polarization, const rm_thinfilm_complex_f32 *incident, const rm_thinfilm_complex_f32 *transmitted, float tangential_index, float wavelength, float roughness, rm_thinfilm_complex_f32 *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_debye_waller_reflection(int32_t polarization, const rm_thinfilm_complex *incident, const rm_thinfilm_complex *transmitted, double tangential_index, double wavelength, double roughness, rm_thinfilm_complex *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_debye_waller_reflection_f32(int32_t polarization, const rm_thinfilm_complex_f32 *incident, const rm_thinfilm_complex_f32 *transmitted, float tangential_index, float wavelength, float roughness, rm_thinfilm_complex_f32 *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_rough_transmission(int32_t polarization, const rm_thinfilm_complex *incident, const rm_thinfilm_complex *transmitted, double tangential_index, double wavelength, double roughness, rm_thinfilm_complex *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_rough_transmission_f32(int32_t polarization, const rm_thinfilm_complex_f32 *incident, const rm_thinfilm_complex_f32 *transmitted, float tangential_index, float wavelength, float roughness, rm_thinfilm_complex_f32 *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_rough_interface_reflectance(int32_t polarization, const rm_thinfilm_complex *incident, const rm_thinfilm_complex *transmitted, double tangential_index, double wavelength, double roughness, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_rough_interface_reflectance_f32(int32_t polarization, const rm_thinfilm_complex_f32 *incident, const rm_thinfilm_complex_f32 *transmitted, float tangential_index, float wavelength, float roughness, float *out, rm_thinfilm_error_detail *detail);
+/* film: lengths share one unit, angles in radians. */
+int32_t rm_thinfilm_film_phase_thickness(double ambient, const rm_thinfilm_layer *film, double wavelength, double angle, rm_thinfilm_complex *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_film_phase_thickness_f32(float ambient, const rm_thinfilm_layer_f32 *film, float wavelength, float angle, rm_thinfilm_complex_f32 *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_film_extremum_wavelength(double ambient, double film_index, double thickness, double angle, double order, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_film_extremum_wavelength_f32(float ambient, float film_index, float thickness, float angle, float order, float *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_film_thickness_from_fringes(double ambient, double film_index, double angle, double wavelength_1, double wavelength_2, double *out, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_film_thickness_from_fringes_f32(float ambient, float film_index, float angle, float wavelength_1, float wavelength_2, float *out, rm_thinfilm_error_detail *detail);
 int32_t rm_thinfilm_error_kind(int32_t code);
 const char *rm_thinfilm_error_kind_name(int32_t code);
 const char *rm_thinfilm_version(void);

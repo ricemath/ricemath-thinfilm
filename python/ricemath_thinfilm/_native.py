@@ -20,8 +20,9 @@ DEFAULT = (
 SCALAR = {False: ctypes.c_double, True: ctypes.c_float}
 
 # Argument kinds: T real, P polarization code, U unsigned 32-bit, N length of the array before it,
-# C complex, L layer, M layers, V three reals, A array of reals (pointers).
-# Output kinds: T real, C complex, 2 or 3 reals. Order of the exports of capi/src/lib.rs.
+# I layer index, C complex, L layer, M layers, V three reals, A array of reals (pointers).
+# Output kinds: T real, C complex, 2 or 3 reals, A one real per layer.
+# Order of the exports of capi/src/lib.rs.
 PROTOTYPES = {
     "normal_index": ("C T", "C"),
     "fresnel_reflection": ("P C C T", "C"),
@@ -67,6 +68,20 @@ PROTOTYPES = {
     "film_phase_thickness": ("T L T T", "C"),
     "film_extremum_wavelength": ("T T T T T", "T"),
     "film_thickness_from_fringes": ("T T T T T", "T"),
+    "incoherent_stack_reflectance": ("P T M N T T T", "T"),
+    "incoherent_stack_transmittance": ("P T M N T T T", "T"),
+    "incoherent_stack_absorptance": ("P T M N T T T", "T"),
+    "ideal_ar_index": ("T T", "T"),
+    "quarter_wave_ar_reflectance": ("T T T", "T"),
+    "v_coat_thicknesses": ("T T T T T", "2"),
+    "stack_layer_absorptance": ("P T M N C T T I", "T"),
+    "stack_layer_absorptances": ("P T M N C T T", "A"),
+    "stack_flux_at": ("P T M N C T T I T", "T"),
+    "stack_absorption_density": ("P T M N C T T I T", "T"),
+    "stack_ellipsometric_angles": ("T M N C T T", "2"),
+    "rho_from_angles": ("T T", "C"),
+    "ellipsometric_nsc": ("T T", "3"),
+    "pseudo_dielectric_from_angles": ("T T T T", "C"),
 }
 FIXED = {
     "rm_thinfilm_error_kind": ([ctypes.c_int32], ctypes.c_int32),
@@ -109,7 +124,7 @@ STRUCTS = {single: _structs(real) for single, real in SCALAR.items()}
 
 
 def _argtypes(kinds: str, real: type) -> list[type]:
-    codes = {"T": real, "P": ctypes.c_int32, "U": ctypes.c_uint32, "N": ctypes.c_size_t}
+    codes = {"T": real, "P": ctypes.c_int32, "U": ctypes.c_uint32, "N": ctypes.c_size_t, "I": ctypes.c_size_t}
     return [codes.get(kind, ctypes.c_void_p) for kind in kinds.split()]
 
 

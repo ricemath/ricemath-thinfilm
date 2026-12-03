@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import re
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -238,3 +238,25 @@ def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_THINFILM_RESULTS", raising=False)
     with pytest.raises(AssertionError, match="RICEMATH_THINFILM_RESULTS"):
         load_rows()
+
+
+def test_comparison_detects_differences() -> None:
+    """Given a matching scalar row, when one expected field changes, then report it."""
+    rows, _ = load_rows()
+    for precision in ("f64", "f32"):
+        row = next(
+            row
+            for row in rows
+            if row.name == "brewster_angle" and row.precision == precision and row.status == 0
+        )
+        assert compare_call(row) is None
+        changed_bits = f"{int(row.expected, 16) ^ 1:016x}"
+        for changed in (
+            replace(row, expected=changed_bits),
+            replace(row, status=1),
+            replace(row, field="unexpected_field"),
+        ):
+            difference = compare_call(changed)
+            assert difference is not None
+            assert row.name in difference
+            assert row.label in difference

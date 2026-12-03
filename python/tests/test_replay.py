@@ -191,6 +191,11 @@ def c_status(row: Row) -> int:
     """Insert C slice-length parameters into the logical Rust error position."""
     position, kind = divmod(row.status, 256)
     layout = TABLE[row.name][2]
+    # capi/src/lib.rs stack_more_export uses stack_call's shared input list:
+    # layer and depth have no position there; their core detail names survive.
+    if row.name in {"stack_layer_absorptance", "stack_flux_at", "stack_absorption_density"}:
+        if position > 6:
+            return kind
     # docs/c-api.md: a layer slice is layers, layers_len; later inputs shift.
     added_lengths = layout[: max(position - 1, 0)].count("M")
     return kind + 256 * (position + added_lengths)
@@ -276,26 +281,29 @@ def test_comparison_detects_differences() -> None:
 
 @pytest.mark.parametrize("precision", ["f64", "f32"])
 def test_slice_error_positions(precision: str) -> None:
-    """Given slice errors, when replayed, then only C length positions are inserted."""
+    """Given slice errors, when replayed, then C positions and named errors agree."""
     rows, _ = load_rows()
-    errors = [
-        row
-        for row in rows
-        if row.precision == precision and row.status & 255 == 1
-    ]
-    for name, layout in FUNCTIONS:
-        if "M" not in layout:
+    seen_before, seen_after, seen_unpositioned = set(), set(), set()
+    for row in rows:
+        layout = TABLE[row.name][2]
+        if row.precision != precision or row.status & 255 != 1 or "M" not in layout:
             continue
-        slice_position = layout.index("M") + 1
-        before = [row for row in errors if row.name == name and row.status >> 8 <= slice_position]
-        after = [row for row in errors if row.name == name and row.status >> 8 > slice_position]
-        assert before, f"{name}: no error before the added C length"
-        assert after, f"{name}: no error after the added C length"
-        for row in (before[0], after[0]):
-            assert compare_call(row) is None
-            for changed in (
-                replace(row, status=row.status ^ 1),
-                replace(row, field="unexpected_field"),
-                replace(row, status=row.status + 256),
-            ):
-                assert compare_call(changed) is not None
+        position = row.status >> 8
+        if c_status(row) == 1:
+            seen_unpositioned.add(row.field)
+        elif position > layout.index("M") + 1:
+            seen_after.add(row.name)
+        else:
+            seen_before.add(row.name)
+        assert compare_call(row) is None
+        for changed in (
+            replace(row, status=row.status ^ 1),
+            replace(row, field="unexpected_field"),
+        ):
+            assert compare_call(changed) is not None
+        if position <= layout.index("M") + 1:
+            assert compare_call(replace(row, status=row.status + 256)) is not None
+    sliced = {name for name, layout in FUNCTIONS if "M" in layout}
+    assert seen_before == sliced
+    assert seen_after == sliced - {"stack_ellipsometric_angles"}
+    assert seen_unpositioned == {"layer", "depth"}

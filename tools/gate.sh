@@ -205,4 +205,59 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in $PERL_FILES; do
+  perl -Iperl/lib -c "$f"
+done
+for f in $(find perl -type f -name '*.pm' | sort); do
+  if out=$(podchecker -warnings -warnings "$f" 2>&1); then
+    if printf '%s\n' "$out" | grep -E '\*\*\* (ERROR|WARNING)' >/dev/null; then
+      printf '%s\n' "$out"; exit 1
+    fi
+  else
+    printf '%s\n' "$out"; exit 1
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Enforce documented, policy-specific exceptions even without perlcritic.
+perl -ne '
+  if (/\#\# \s* no \s+ critic\b/x
+      && !/\#\# \s* no \s+ critic \s* \( \s* [A-Za-z]\w*(?:::\w+)+
+            (?: \s*,\s* [A-Za-z]\w*(?:::\w+)+)* \s* \) \s+ -- \s+ \S/x) {
+    print STDERR "$ARGV:$.: lint exception needs a named policy and -- reason\n";
+    $bad = 1;
+  }
+  END { exit($bad ? 1 : 0) }
+' $PERL_FILES
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc $PERL_FILES
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $PERL_FILES; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+perl_tests_ready=true
+for module in FFI::Platypus=2.00 Test2::V0; do
+  if ! perl -M"$module" -e1 >/dev/null 2>&1; then
+    echo "SKIPPED: $module is not installed; Perl tests under prove"
+    perl_tests_ready=false
+  fi
+done
+if "$perl_tests_ready"; then
+  cargo build --offline --locked $J --release -p ricemath-thinfilm-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" RICEMATH_THINFILM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'

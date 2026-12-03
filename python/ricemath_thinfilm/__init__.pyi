@@ -1,6 +1,6 @@
 import enum
 from collections.abc import Iterator, Sequence
-from typing import Final, TypeAlias
+from typing import Final, TypeAlias, overload
 
 __version__: Final[str]
 __all__ = [
@@ -77,8 +77,65 @@ __all__ = [
     "tristimulus_f32",
     "xyz_from_cielab",
     "xyz_from_cielab_f32",
+]    "internal_transmittance",
+    "cascade_reflectance",
+    "cascade_transmittance",
+    "slab_reflectance",
+    "slab_transmittance",
+    "incoherent_stack_reflectance",
+    "incoherent_stack_transmittance",
+    "incoherent_stack_absorptance",
+    "quarter_wave_thickness",
+    "bragg_reflectance",
+    "ideal_ar_index",
+    "quarter_wave_ar_reflectance",
+    "v_coat_thicknesses",
+    "bragg_bandwidth",
+    "stack_reflection",
+    "stack_transmission",
+    "stack_reflectance",
+    "stack_transmittance",
+    "stack_absorptance",
+    "stack_layer_absorptance",
+    "stack_layer_absorptances",
+    "stack_flux_at",
+    "stack_absorption_density",
+    "ellipsometric_angles",
+    "pseudo_dielectric",
+    "stack_ellipsometric_angles",
+    "rho_from_angles",
+    "ellipsometric_nsc",
+    "pseudo_dielectric_from_angles",
+    "internal_transmittance_f32",
+    "cascade_reflectance_f32",
+    "cascade_transmittance_f32",
+    "slab_reflectance_f32",
+    "slab_transmittance_f32",
+    "incoherent_stack_reflectance_f32",
+    "incoherent_stack_transmittance_f32",
+    "incoherent_stack_absorptance_f32",
+    "quarter_wave_thickness_f32",
+    "bragg_reflectance_f32",
+    "ideal_ar_index_f32",
+    "quarter_wave_ar_reflectance_f32",
+    "v_coat_thicknesses_f32",
+    "bragg_bandwidth_f32",
+    "stack_reflection_f32",
+    "stack_transmission_f32",
+    "stack_reflectance_f32",
+    "stack_transmittance_f32",
+    "stack_absorptance_f32",
+    "stack_layer_absorptance_f32",
+    "stack_layer_absorptances_f32",
+    "stack_flux_at_f32",
+    "stack_absorption_density_f32",
+    "ellipsometric_angles_f32",
+    "pseudo_dielectric_f32",
+    "stack_ellipsometric_angles_f32",
+    "rho_from_angles_f32",
+    "ellipsometric_nsc_f32",
+    "pseudo_dielectric_from_angles_f32",
 ]
-
 _Z: TypeAlias = complex | Complex
 _V: TypeAlias = Sequence[float]
 _Pol: TypeAlias = Polarization | int
@@ -327,12 +384,32 @@ def cascade_transmittance(
     back_transmittance: float,
     internal: float,
 ) -> float: ...
+@overload
 def slab_reflectance(
-    polarization: _Pol, ambient: float, slab: _L, exit: float, wavelength: float, angle: float
+    polarization: _Pol, ambient: float, slab: Layer, exit: float, wavelength: float, angle: float
 ) -> float: ...
+@overload
+def slab_reflectance(
+    polarization: _Pol, ambient: float, slab: tuple[complex, float], exit: float, wavelength: float, angle: float
+) -> float: ...
+@overload
 def slab_transmittance(
-    polarization: _Pol, ambient: float, slab: _L, exit: float, wavelength: float, angle: float
+    polarization: _Pol, ambient: float, slab: Layer, exit: float, wavelength: float, angle: float
 ) -> float: ...
+@overload
+def slab_transmittance(
+    polarization: _Pol, ambient: float, slab: tuple[complex, float], exit: float, wavelength: float, angle: float
+) -> float: ...
+@overload
+def incoherent_stack_reflectance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[Layer],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+@overload
 def incoherent_stack_reflectance(
     polarization: _Pol,
     ambient: float,
@@ -341,6 +418,16 @@ def incoherent_stack_reflectance(
     wavelength: float,
     angle: float,
 ) -> float: ...
+@overload
+def incoherent_stack_transmittance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[Layer],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+@overload
 def incoherent_stack_transmittance(
     polarization: _Pol,
     ambient: float,
@@ -349,6 +436,16 @@ def incoherent_stack_transmittance(
     wavelength: float,
     angle: float,
 ) -> float: ...
+@overload
+def incoherent_stack_absorptance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[Layer],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+@overload
 def incoherent_stack_absorptance(
     polarization: _Pol,
     ambient: float,
@@ -470,12 +567,32 @@ def cascade_transmittance_f32(
     back_transmittance: float,
     internal: float,
 ) -> float: ...
+@overload
 def slab_reflectance_f32(
-    polarization: _Pol, ambient: float, slab: _L, exit: float, wavelength: float, angle: float
+    polarization: _Pol, ambient: float, slab: Layer, exit: float, wavelength: float, angle: float
 ) -> float: ...
+@overload
+def slab_reflectance_f32(
+    polarization: _Pol, ambient: float, slab: tuple[complex, float], exit: float, wavelength: float, angle: float
+) -> float: ...
+@overload
 def slab_transmittance_f32(
-    polarization: _Pol, ambient: float, slab: _L, exit: float, wavelength: float, angle: float
+    polarization: _Pol, ambient: float, slab: Layer, exit: float, wavelength: float, angle: float
 ) -> float: ...
+@overload
+def slab_transmittance_f32(
+    polarization: _Pol, ambient: float, slab: tuple[complex, float], exit: float, wavelength: float, angle: float
+) -> float: ...
+@overload
+def incoherent_stack_reflectance_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[Layer],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+@overload
 def incoherent_stack_reflectance_f32(
     polarization: _Pol,
     ambient: float,
@@ -484,6 +601,16 @@ def incoherent_stack_reflectance_f32(
     wavelength: float,
     angle: float,
 ) -> float: ...
+@overload
+def incoherent_stack_transmittance_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[Layer],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+@overload
 def incoherent_stack_transmittance_f32(
     polarization: _Pol,
     ambient: float,
@@ -492,6 +619,16 @@ def incoherent_stack_transmittance_f32(
     wavelength: float,
     angle: float,
 ) -> float: ...
+@overload
+def incoherent_stack_absorptance_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[Layer],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+@overload
 def incoherent_stack_absorptance_f32(
     polarization: _Pol,
     ambient: float,

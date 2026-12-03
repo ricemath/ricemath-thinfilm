@@ -66,9 +66,10 @@ def _cases() -> list[tuple]:
 CASES = _cases()
 
 
-@pytest.mark.parametrize(("name", "precision", "label", "args", "result", "status", "field"), CASES)
-def test_core_bits(name, precision, label, args, result, status, field) -> None:
+@pytest.mark.parametrize("case", CASES)
+def test_core_bits(case: tuple) -> None:
     """Given Rust results, calling either precision preserves bits or error details."""
+    name, precision, label, args, result, status, field = case
     single = precision == "f32"
     function = getattr(thinfilm, name + ("_f32" if single else ""))
     arguments = _arguments(name, _numbers(args))
@@ -79,14 +80,26 @@ def test_core_bits(name, precision, label, args, result, status, field) -> None:
         assert error.status == status, label
         assert error.name == ("" if field == "-" else field), label
         assert error.position == ((status >> 8) - 1 if status >= 256 else None)
-        kinds, out_kind = _native.PROTOTYPES[name]
-        packed = [_functions._pack(k, v, single=single) for k, v in zip(kinds.split(), arguments)]
-        if name == "tristimulus":
-            packed.append(len(arguments[-1]))
-        real = _native.SCALAR[single]
-        output = (real * {"C": 2, "2": 2, "3": 3}.get(out_kind, 1))()
         detail = _native.Detail()
+        real = _native.SCALAR[single]
         native = getattr(_native.lib, "rm_thinfilm_" + function.__name__)
+        if name == "tristimulus":
+            packed = [(real * len(v))(*v) for v in arguments]
+            packed.append(len(arguments[-1]))
+        else:
+            packed = [real(v) if isinstance(v, float) else v for v in arguments]
+            if name in {"chromaticity", "cielab", "xyz_from_cielab", "cielch", "delta_e76", "delta_e2000"}:
+                packed = [(real * 3)(*v) for v in arguments]
+            elif name == "normal_index":
+                z = arguments[0]
+                packed[0] = ctypes.byref(_native.STRUCTS[single][0](z.real, z.imag))
+            elif name.startswith("film_") and isinstance(arguments[2], thinfilm.Layer):
+                layer = arguments[2]
+                cplx, native_layer = _native.STRUCTS[single]
+                packed[2] = ctypes.byref(native_layer(cplx(layer.index.real, layer.index.imag), layer.thickness))
+                z = arguments[3]
+                packed[3] = ctypes.byref(cplx(z.real, z.imag))
+        output = (real * 3)()
         assert native(*packed, output, ctypes.byref(detail)) == status
         assert error.reason == detail.reason.decode()
         assert isinstance(
@@ -127,7 +140,7 @@ def test_stubs_and_version() -> None:
     assert thinfilm.__version__ == version[1]
 
 
-def test_missing_library(tmp_path) -> None:
+def test_missing_library(tmp_path: Path) -> None:
     """Given an explicit missing library, importing names both loader locations."""
     missing = tmp_path / "missing.so"
     env = dict(os.environ, RICEMATH_THINFILM_LIB=str(missing))

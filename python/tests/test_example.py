@@ -46,8 +46,9 @@ def test_document_covers_public_api() -> None:
     required = {"Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"}
     assert required <= set(sections)
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
+    table = api.split("| Python name |", 1)[1].split("\n\n", 1)[0]
     names = set()
-    for line in api.splitlines():
+    for line in table.splitlines():
         if line.startswith("| `"):
             names.update(re.findall(r"`(\w+)`", line.split("|")[1]))
     assert names == set(thinfilm.__all__)

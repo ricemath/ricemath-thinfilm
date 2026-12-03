@@ -8,8 +8,15 @@ import sys
 from pathlib import Path
 
 ENV = "RICEMATH_THINFILM_LIB"
-_PREFIX, _SUFFIX = {"darwin": ("lib", ".dylib"), "win32": ("", ".dll")}.get(sys.platform, ("lib", ".so"))
-DEFAULT = Path(__file__).resolve().parents[2] / "target" / "release" / f"{_PREFIX}ricemath_thinfilm_capi{_SUFFIX}"
+_PREFIX, _SUFFIX = {"darwin": ("lib", ".dylib"), "win32": ("", ".dll")}.get(
+    sys.platform, ("lib", ".so")
+)
+DEFAULT = (
+    Path(__file__).resolve().parents[2]
+    / "target"
+    / "release"
+    / f"{_PREFIX}ricemath_thinfilm_capi{_SUFFIX}"
+)
 SCALAR = {False: ctypes.c_double, True: ctypes.c_float}
 
 # Argument kinds: T real, P polarization code, U unsigned 32-bit, N length of the array before it,
@@ -117,7 +124,11 @@ def load() -> ctypes.CDLL:
     for name, (kinds, _) in PROTOTYPES.items():
         for single, suffix in ((False, ""), (True, "_f32")):
             function = getattr(library, f"rm_thinfilm_{name}{suffix}")
-            function.argtypes = [*_argtypes(kinds, SCALAR[single]), ctypes.c_void_p, ctypes.c_void_p]
+            function.argtypes = [
+                *_argtypes(kinds, SCALAR[single]),
+                ctypes.c_void_p,
+                ctypes.c_void_p,
+            ]
             function.restype = ctypes.c_int32
     for name, (argtypes, restype) in FIXED.items():
         getattr(library, name).argtypes = argtypes

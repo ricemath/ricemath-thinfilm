@@ -1,6 +1,0 @@
-THINFILM-PYTHON-1: C exports for the 14 angle, color, interface and film functions that had none
-
-Added after the existing exports of capi/src/lib.rs (f64 and f32), header regenerated,
-docs/c-api.md rows, smoke checks; wasm test count assertion updated to the new export set.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

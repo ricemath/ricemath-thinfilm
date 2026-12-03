@@ -294,6 +294,7 @@ mod tests {
         case!( color::delta_e76, [52.1, 12.2, -3.3, 51.2, 14.1, 2.3], ([n(52.1), n(12.2), n(-3.3)], [n(51.2), n(14.1), n(2.3)]) ; scalar_result);
         case!( color::delta_e2000, [52.1, 12.2, -3.3, 51.2, 14.1, 2.3], ([n(52.1), n(12.2), n(-3.3)], [n(51.2), n(14.1), n(2.3)]) ; scalar_result);
         cases_more::<T>();
+        remaining_cases::<T>();
     }
     fn cases_more<T: Float>() {
         let n = T::from_f64;
@@ -313,6 +314,59 @@ mod tests {
         case!( film::film_phase_thickness, [1.01, 1.61, 0.02, 99.1, 551.1, 0.9], ( n(1.01), Layer::new(Complex::new(n(1.61), n(0.02)), n(99.1)), n(551.1), n(0.9) ) ; complex_result);
         case!( film::film_extremum_wavelength, [1.01, 1.61, 99.1, 0.9, 2.0], (n(1.01), n(1.61), n(99.1), n(0.9), n(2.0)) ; scalar_result);
         case!( film::film_thickness_from_fringes, [1.01, 1.61, 0.9, 551.1, 451.2], (n(1.01), n(1.61), n(0.9), n(551.1), n(451.2)) ; scalar_result);
+    }
+    fn remaining_cases<T: Float>() {
+        let n = T::from_f64;
+        let film = Layer::new(Complex::new(n(1.61), n(0.02)), n(99.1));
+        case!(incoherent::internal_transmittance, [1.61, 0.02, 99.1, 0.31, 551.1], (film, n(0.31), n(551.1)); scalar_result);
+        case!(incoherent::cascade_reflectance, [0.1, 0.8, 0.12, 0.7, 0.2, 0.9], (n(0.1), n(0.8), n(0.12), n(0.7), n(0.2), n(0.9)); scalar_result);
+        case!(incoherent::cascade_transmittance, [0.8, 0.12, 0.2, 0.7, 0.9], (n(0.8), n(0.12), n(0.2), n(0.7), n(0.9)); scalar_result);
+        case!(incoherent::slab_reflectance, [1.0, 1.01, 1.61, 0.02, 99.1, 1.52, 551.1, 0.3], (Polarization::P, n(1.01), film, n(1.52), n(551.1), n(0.3)); scalar_result);
+        case!(incoherent::slab_transmittance, [0.0, 1.01, 1.61, 0.02, 99.1, 1.52, 551.1, 0.3], (Polarization::S, n(1.01), film, n(1.52), n(551.1), n(0.3)); scalar_result);
+        case!(quarterwave::quarter_wave_thickness, [1.61, 551.1, 0.31], (n(1.61), n(551.1), n(0.31)); scalar_result);
+        case!(quarterwave::bragg_reflectance, [2.1, 1.4, 7.0, 1.01, 1.52], (n(2.1), n(1.4), 7, n(1.01), n(1.52)); scalar_result);
+        case!(quarterwave::bragg_bandwidth, [2.1, 1.4], (n(2.1), n(1.4)); scalar_result);
+        case!(quarterwave::ideal_ar_index, [1.01, 1.52], (n(1.01), n(1.52)); scalar_result);
+        case!(quarterwave::quarter_wave_ar_reflectance, [1.01, 1.3, 1.52], (n(1.01), n(1.3), n(1.52)); scalar_result);
+        case!(quarterwave::v_coat_thicknesses, [1.0, 2.2, 1.38, 4.0, 551.1], (n(1.0), n(2.2), n(1.38), n(4.0), n(551.1)); array_result);
+        let rp = Complex::new(n(0.2), n(0.1));
+        let rs = Complex::new(n(-0.3), n(0.05));
+        case!(ellipsometry::ellipsometric_angles, [0.2, 0.1, -0.3, 0.05], (rp, rs); array_result);
+        case!(ellipsometry::pseudo_dielectric, [0.2, 0.1, -0.3, 0.05, 1.01, 0.9], (rp, rs, n(1.01), n(0.9)); complex_result);
+        case!(ellipsometry::rho_from_angles, [0.6, -1.2], (n(0.6), n(-1.2)); complex_result);
+        case!(ellipsometry::ellipsometric_nsc, [0.6, -1.2], (n(0.6), n(-1.2)); array_result);
+        case!(ellipsometry::pseudo_dielectric_from_angles, [0.6, -1.2, 1.01, 0.9], (n(0.6), n(-1.2), n(1.01), n(0.9)); complex_result);
+        stack_cases::<T>();
+    }
+    fn stack_cases<T: Float>() {
+        let n = T::from_f64;
+        let layers = [Layer::new(Complex::new(n(1.61), n(0.02)), n(99.1)), Layer::new(Complex::new(n(2.1), n(0.03)), n(71.2))];
+        let substrate = Complex::new(n(1.52), n(0.01));
+        macro_rules! stack_case {
+            ($name:ident; $convert:ident) => {
+                case!(stack::$name, [1.0, 1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 0.01, 551.1, 0.9], (Polarization::P, n(1.01), &layers, substrate, n(551.1), n(0.9)); $convert);
+            };
+        }
+        stack_case!(stack_reflection; complex_result);
+        stack_case!(stack_transmission; complex_result);
+        stack_case!(stack_reflectance; scalar_result);
+        stack_case!(stack_transmittance; scalar_result);
+        stack_case!(stack_absorptance; scalar_result);
+        case!(stack::stack_layer_absorptance, [1.0, 1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 0.01, 551.1, 0.9, 1.0], (Polarization::P, n(1.01), &layers, substrate, n(551.1), n(0.9), 1); scalar_result);
+        case!(stack::stack_flux_at, [1.0, 1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 0.01, 551.1, 0.9, 1.0, 23.4], (Polarization::P, n(1.01), &layers, substrate, n(551.1), n(0.9), 1, n(23.4)); scalar_result);
+        case!(stack::stack_absorption_density, [1.0, 1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 0.01, 551.1, 0.9, 1.0, 23.4], (Polarization::P, n(1.01), &layers, substrate, n(551.1), n(0.9), 1, n(23.4)); scalar_result);
+        let mut expected = [T::ZERO; 2];
+        optics::stack::stack_layer_absorptances(Polarization::P, n(1.01), &layers, substrate, n(551.1), n(0.9), &mut expected).unwrap();
+        check_export::<T>(51, &[1.0, 1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 0.01, 551.1, 0.9], &expected.map(Float::to_f64));
+        case!(ellipsometry::stack_ellipsometric_angles, [1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 0.01, 551.1, 0.9], (n(1.01), &layers, substrate, n(551.1), n(0.9)); array_result);
+        macro_rules! incoherent_case {
+            ($name:ident) => {
+                case!(incoherent::$name, [0.0, 1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 551.1, 0.3], (Polarization::S, n(1.01), &layers, n(1.52), n(551.1), n(0.3)); scalar_result);
+            };
+        }
+        incoherent_case!(incoherent_stack_reflectance);
+        incoherent_case!(incoherent_stack_transmittance);
+        incoherent_case!(incoherent_stack_absorptance);
     }
     #[test]
     fn core_bits_f64() {

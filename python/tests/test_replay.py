@@ -187,6 +187,15 @@ def load_rows() -> tuple[list[Row], int]:
     return rows, end
 
 
+def c_status(row: Row) -> int:
+    """Insert C slice-length parameters into the logical Rust error position."""
+    position, kind = divmod(row.status, 256)
+    layout = TABLE[row.name][2]
+    # docs/c-api.md: a layer slice is layers, layers_len; later inputs shift.
+    added_lengths = layout[: max(position - 1, 0)].count("M")
+    return kind + 256 * (position + added_lengths)
+
+
 def compare_call(row: Row) -> str | None:
     """Return a diagnostic on any status, result bit or detail-field difference."""
     function_f64, function_f32, _ = TABLE[row.name]
@@ -202,7 +211,7 @@ def compare_call(row: Row) -> str | None:
         values = (result,) if isinstance(result, (int, float)) else tuple(result)
         encoded = ";".join(struct.pack(">d", value).hex() for value in values) or "-"
     actual = (status, encoded, field)
-    expected = (row.status, row.expected, row.field)
+    expected = (c_status(row), row.expected, row.field)
     if actual != expected:
         return f"{row.precision} {row.name} {row.label}: expected {expected}, got {actual}"
     return None
@@ -263,3 +272,30 @@ def test_comparison_detects_differences() -> None:
             assert difference is not None
             assert row.name in difference
             assert row.label in difference
+
+
+@pytest.mark.parametrize("precision", ["f64", "f32"])
+def test_slice_error_positions(precision: str) -> None:
+    """Given slice errors, when replayed, then only C length positions are inserted."""
+    rows, _ = load_rows()
+    errors = [
+        row
+        for row in rows
+        if row.precision == precision and row.status & 255 == 1
+    ]
+    for name, layout in FUNCTIONS:
+        if "M" not in layout:
+            continue
+        slice_position = layout.index("M") + 1
+        before = [row for row in errors if row.name == name and row.status >> 8 <= slice_position]
+        after = [row for row in errors if row.name == name and row.status >> 8 > slice_position]
+        assert before, f"{name}: no error before the added C length"
+        assert after, f"{name}: no error after the added C length"
+        for row in (before[0], after[0]):
+            assert compare_call(row) is None
+            for changed in (
+                replace(row, status=row.status ^ 1),
+                replace(row, field="unexpected_field"),
+                replace(row, status=row.status + 256),
+            ):
+                assert compare_call(changed) is not None

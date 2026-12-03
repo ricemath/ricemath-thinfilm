@@ -44,6 +44,27 @@ is( \@public,
     "Replay table covers every public sub"
 );
 
+# Given a matching row, changing each expected component must expose a difference.
+for my $precision (qw(f64 f32)) {
+    my ($row)
+        = grep { $_->{precision} eq $precision && $_->{name} eq 'brewster_angle' && !$_->{status} }
+        @{$rows};
+    ok( defined $row, "$precision has a successful scalar row for comparison checks" );
+    next if !defined $row;
+    is( scalar Replay::compare_call($row), undef, "$precision unchanged row agrees" );
+    my $bits = $row->{expected};
+    substr $bits, -1, 1, substr( $bits, -1, 1 ) eq '0' ? '1' : '0';
+    for my $change ( { expected => $bits }, { status => 1 }, { field => 'unexpected_field' } ) {
+        my %changed    = ( %{$row}, %{$change} );
+        my $difference = Replay::compare_call( \%changed );
+        like(
+            $difference,
+            qr/\Q$precision $row->{name} $row->{label}\E/xms,
+            "$precision altered expectation reports the function and fixture row"
+        );
+    }
+}
+
 # Given an unset variable, the runner must fail before reading any results.
 {
     local $ENV{RICEMATH_THINFILM_RESULTS} = undef;

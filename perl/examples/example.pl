@@ -3,11 +3,14 @@ package main;
 use strict;
 use warnings;
 
-use Carp                     qw(croak);
-use English                  qw( -no_match_vars );
-use Math::RiceMath::Thinfilm qw(
-    film_reflectance normal_index brewster_angle chromaticity quarter_wave_thickness
-    critical_angle
+use Carp    qw(croak);
+use English qw( -no_match_vars );
+
+# Load at run time, so that `perl -c` needs no FFI library.
+require Math::RiceMath::Thinfilm;
+Math::RiceMath::Thinfilm->import(
+    qw(film_reflectance normal_index brewster_angle chromaticity quarter_wave_thickness
+        critical_angle)
 );
 
 # Lengths are nanometres; angles are radians. Indices and power fractions have no unit.

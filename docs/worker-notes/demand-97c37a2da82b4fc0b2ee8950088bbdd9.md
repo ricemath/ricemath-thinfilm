@@ -6,3 +6,5 @@ Confirmed the 58-call ABI and C detail layout; the CodeGraph index contains no s
 - 2026-12-03T10:40:49Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-97c37a2da82b4fc0b2ee8950088bbdd9.md.
 Built the Wasm release module successfully. The initial wrapper import fails as expected because the wrapper does not exist yet.
 Implemented all 58 named members, raw calls, error mapping, package metadata and handwritten declarations; running Node acceptance checks now.
+Node acceptance checks pass: version 0.1.0; Brewster 0.982793723247329; normal index {re: 1.5, im: 0}; invalid incident status 257 and unknown name status 100; declarations match all 59 members.
+The broad Node checker stopped on a Rust numeric separator in its input parser, not a wrapper mismatch; adjusting the checker and continuing gate validation.

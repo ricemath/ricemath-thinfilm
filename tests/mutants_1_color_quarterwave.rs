@@ -10,19 +10,31 @@ use ricemath_thinfilm::{Complex, Error, Layer};
 const D3: f64 = 216.0 / 24_389.0;
 
 fn near(got: f64, want: f64, tol: f64) {
-    assert!((got - want).abs() <= tol * want.abs().max(1.0), "got {got}, want {want}");
+    assert!(
+        (got - want).abs() <= tol * want.abs().max(1.0),
+        "got {got}, want {want}"
+    );
 }
 
 /// The CIE linear segment `f(t) = t 841/108 + 4/29` and the cube root above `216/24389`.
 fn f_ref(t: f64) -> f64 {
-    if t > D3 { t.cbrt() } else { t * 841.0 / 108.0 + 4.0 / 29.0 }
+    if t > D3 {
+        t.cbrt()
+    } else {
+        t * 841.0 / 108.0 + 4.0 / 29.0
+    }
 }
 
 #[test]
 fn cielab_mixes_the_linear_segment_and_the_cube_root() {
     let w = [1.0_f64; 3];
     // One ratio on the linear segment and one above it, in both orders, then both below.
-    for xyz in [[0.001, 1.0, 0.001], [1.0, 0.001, 1.0], [0.001, 0.002, 0.003], [0.0, 1.0, 0.0]] {
+    for xyz in [
+        [0.001, 1.0, 0.001],
+        [1.0, 0.001, 1.0],
+        [0.001, 0.002, 0.003],
+        [0.0, 1.0, 0.0],
+    ] {
         let lab = cielab(xyz, w).unwrap();
         near(lab[1], 500.0 * (f_ref(xyz[0]) - f_ref(xyz[1])), 1e-12);
         near(lab[2], 200.0 * (f_ref(xyz[1]) - f_ref(xyz[2])), 1e-12);
@@ -48,7 +60,7 @@ fn xyz_from_cielab_at_the_segment_edge_uses_the_linear_branch() {
 /// CIEDE2000 in degrees, written from the published steps with `atan2` in degrees.
 fn de2000_ref(p: [f64; 3], q: [f64; 3]) -> f64 {
     let p25 = 25.0_f64.powi(7);
-    let cb = (p[1].hypot(p[2]) + q[1].hypot(q[2])) / 2.0;
+    let cb = f64::midpoint(p[1].hypot(p[2]), q[1].hypot(q[2]));
     let g = 0.5 * (1.0 - (cb.powi(7) / (cb.powi(7) + p25)).sqrt());
     let (a1, a2) = ((1.0 + g) * p[1], (1.0 + g) * q[1]);
     let (c1, c2) = (a1.hypot(p[2]), a2.hypot(q[2]));
@@ -65,7 +77,7 @@ fn de2000_ref(p: [f64; 3], q: [f64; 3]) -> f64 {
     }
     let big_dh = 2.0 * (c1 * c2).sqrt() * (dh.to_radians() / 2.0).sin();
     let hm = if (h1 - h2).abs() <= 180.0 {
-        (h1 + h2) / 2.0
+        f64::midpoint(h1, h2)
     } else if h1 + h2 < 360.0 {
         (h1 + h2 + 360.0) / 2.0
     } else {
@@ -73,9 +85,9 @@ fn de2000_ref(p: [f64; 3], q: [f64; 3]) -> f64 {
     };
     let c = (c1 + c2) / 2.0;
     let r = |x: f64| x.to_radians();
-    let t = 1.0 - 0.17 * r(hm - 30.0).cos() + 0.24 * r(2.0 * hm).cos()
-        + 0.32 * r(3.0 * hm + 6.0).cos()
-        - 0.20 * r(4.0 * hm - 63.0).cos();
+    let t =
+        1.0 - 0.17 * r(hm - 30.0).cos() + 0.24 * r(2.0 * hm).cos() + 0.32 * r(3.0 * hm + 6.0).cos()
+            - 0.20 * r(4.0 * hm - 63.0).cos();
     let dtheta = 30.0 * (-((hm - 275.0) / 25.0).powi(2)).exp();
     let rc = 2.0 * (c.powi(7) / (c.powi(7) + p25)).sqrt();
     let lm = (p[0] + q[0]) / 2.0 - 50.0;
@@ -106,11 +118,24 @@ fn delta_e2000_hue_wraps_in_both_directions() {
 #[test]
 fn check_angle_rejects_every_bad_angle() {
     let layer = Layer::new(Complex::real(2.0_f64), 100.0);
-    for angle in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.1, 2.0, core::f64::consts::FRAC_PI_2] {
+    for angle in [
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        -0.1,
+        2.0,
+        core::f64::consts::FRAC_PI_2,
+    ] {
         let r = film_phase_thickness(1.0, layer, 500.0, angle);
-        assert!(matches!(r, Err(Error::InvalidInput { name: "angle", .. })), "angle {angle}");
+        assert!(
+            matches!(r, Err(Error::InvalidInput { name: "angle", .. })),
+            "angle {angle}"
+        );
         let r = film_extremum_wavelength(1.0, 2.0, 100.0, angle, 1.0);
-        assert!(matches!(r, Err(Error::InvalidInput { name: "angle", .. })), "angle {angle}");
+        assert!(
+            matches!(r, Err(Error::InvalidInput { name: "angle", .. })),
+            "angle {angle}"
+        );
     }
     assert!(film_phase_thickness(1.0, layer, 500.0, 0.0).is_ok());
     assert!(film_phase_thickness(1.0, layer, 500.0, 1.5).is_ok());

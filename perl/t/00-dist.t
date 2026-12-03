@@ -1,4 +1,4 @@
-package Math::RiceMath::Thinfilm::Test::Dist;
+package main;
 
 use strict;
 use warnings;

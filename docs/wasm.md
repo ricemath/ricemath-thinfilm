@@ -5,7 +5,7 @@
 | 1 | Crate, ABI, angles, color, interface, film: 29 calls | Implemented |
 | 2 | Incoherent, quarterwave, stack, ellipsometry: 29 calls | Implemented |
 | 3 | JavaScript wrapper | done |
-| 4 | Gate, types check, fixture replay | Pending |
+| 4 | Gate, types check, fixture replay | done |
 | 5 | Documentation and example | Pending |
 ## Module ABI
 Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-thinfilm-wasm`. Imports: `[]`. Exported `memory` holds all buffers; addresses are unsigned wasm32 byte offsets. Exports below have prefix `rm_thinfilm_wasm_`.
@@ -158,6 +158,36 @@ The private package metadata has no dependencies or scripts; no installation is 
 | `debyeWallerReflection` | `debye_waller_reflection` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | complex |
 | `roughTransmission` | `rough_transmission` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | complex |
 | `roughInterfaceReflectance` | `rough_interface_reflectance` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | scalar |
+
+## Tests and proof of equal bits
+
+Run `nice -n 10 tools/gate.sh` from the checkout. With Node and the
+`wasm32-unknown-unknown` target installed, its WebAssembly step builds the release
+module, copies it to `target/wasm/thinfilm.wasm`, checks declarations, and replays
+the native results. Missing Node or target prints `SKIPPED:`; other gate checks
+still run. No package installation or additional dependency is needed.
+
+`wasm/examples/fixture_results.rs` includes all 20 generated fixture files:
+`tests/fixtures/values{,_f32}.tsv` and the nine pairs in `tests/data/`.
+Each of the 10,644 rows calls the native numbered ABI, checking success or the
+fixture's error kind and field before emitting results. A malformed ABI call
+fails the example. The gate writes its output to `target/wasm/fixture_results.tsv`.
+Each tab-separated record has eight columns: `R`, precision (`f64` or `f32`),
+function number, case (`file:row:variant`), arguments, results, status, and detail
+field. Arguments and results are semicolon-separated 16-digit hexadecimal f64
+bits (f32 results are widened by the ABI); `-` means an empty list or field.
+The final line is `END <count>`. Case row numbers are one-based data-row numbers.
+No oracle value is rewritten or used as a substitute for the native result.
+
+`node wasm/tests/check-types.mjs` checks source and runtime value exports against
+declarations, both precision objects against `Functions`, and private dependency-free
+package metadata. `node wasm/tests/replay.mjs` rejects module imports, compares
+every row's status, exact result bits (including NaNs), and detail field, checks
+the final count and coverage of all 58 function numbers in both precisions, then
+compares scalar, complex, and array named members with `call`.
+Both scripts accept a module path as their first argument; replay accepts the
+native TSV path as its second. They print `types check:` and `wasm replay:` on
+success. Replay prints at most 20 differences and exits 1 on any mismatch.
 
 ### Wrapper acceptance checks
 After the module build above, run these Node 22 commands from the repository root.

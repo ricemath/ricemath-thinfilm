@@ -136,6 +136,12 @@ def exports(text: str, templates: dict[str, str]) -> tuple[str, list[str]]:
         return match[3], result
     parts = matched(r"\s*(\w+),\s*(f64|f32),?\s*(.*?)\);", body)
     args = templates[macro]
+    if macro == "incoherent_export":
+        return "incoherent", [declaration(parts[1], args.replace("$t", parts[2]), "i32")]
+    if macro == "stack_more_export":
+        core = matched(r"(\w+),\s*(\w+),\s*(.+?)\s*", parts[3])
+        args = args.replace("$($x: $xt,)*", core[3] + ",").replace("$out", core[2])
+        return "stack", [declaration(parts[1], args.replace("$t", parts[2]), "i32")]
     if macro == "stack_export":
         tail = matched(r"(\w+),\s*(.+?)\s*", parts[3])
         args = args.replace("$out", tail[2])
@@ -162,7 +168,8 @@ def generate(source: str) -> str:
     """Read source items in order, rejecting unmapped items with their source line."""
     lines, group = [PREAMBLE], ""
     templates = {}
-    for name in ("export", "stack_export", "tristimulus_export"):
+    for name in ("export", "stack_export", "tristimulus_export", "incoherent_export",
+                 "stack_more_export"):
         template = re.search(
             rf'macro_rules! {name} \{{.*?pub unsafe extern "C" fn \$name\((.*?)\) -> i32',
             source, re.DOTALL)
@@ -171,7 +178,7 @@ def generate(source: str) -> str:
             raise ValueError(msg)
         templates[name] = template[1]
     pattern = (r"^pub const RM_THINFILM_.*?$|^#\[repr\(C\)\].*?^\}"
-               r'|^(?:export|stack_export|tristimulus_export)!\(.*?\);'
+               r'|^(?:export|stack_export|tristimulus_export|incoherent_export|stack_more_export)!\(.*?\);'
                r'|^pub (?:unsafe )?extern "C" fn \w+\(.*?\) -> [^{]+')
     for item in re.finditer(pattern, source, re.MULTILINE | re.DOTALL):
         try:

@@ -12,16 +12,11 @@ from pathlib import Path
 import pytest
 import ricemath_thinfilm as thinfilm
 from ricemath_thinfilm import _functions, _native
+from test_part1 import _numbers
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text())[:58]
 PUBLIC = dict(_functions.TABLE[29:])
-
-
-def _numbers(text: str) -> list[float]:
-    return (
-        [] if text == "-" else [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(";")]
-    )
 
 
 def _arguments(name: str, values: list[float]) -> list[object]:
@@ -75,11 +70,14 @@ def _native_error(
             continue
         value = next(values)
         if kind == "C":
+            assert isinstance(value, complex)
             value = ctypes.byref(cplx(value.real, value.imag))
         elif kind == "L":
+            assert isinstance(value, thinfilm.Layer)
             value = ctypes.byref(layer(cplx(value.index.real, value.index.imag), value.thickness))
         elif kind == "M":
-            value = (layer * len(value))(
+            assert isinstance(value, list)
+            value = (ctypes.ARRAY(layer, len(value)))(
                 *(layer(cplx(v.index.real, v.index.imag), v.thickness) for v in value)
             )
         packed.append(value)

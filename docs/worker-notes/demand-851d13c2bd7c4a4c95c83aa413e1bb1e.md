@@ -9,3 +9,4 @@ Both new precision tests failed with BadCall on the original dispatcher, as requ
 All 29 valid calls now match core bits in f64 and f32. Added malformed-count checks, integer limits, empty stacks, and C argument-position errors; documented the full ABI and starting the gate and wasm build.
 The release wasm build succeeded. The first gate found function-length and test-macro complexity lints; split structural validation and error-field mapping into helpers without lint exceptions, and corrected expected C status encoding to argument-position times 256 plus kind.
 Focused tests pass, including C detail fields and argument-position status codes. Simplified incoherent dispatch to reuse the shared core-call macro so the function meets the 80-line lint limit; rerunning the full gate.
+Clippy and the lint baseline checks pass without exceptions; the full gate has reached workspace tests. Rebuilt the final wasm module and inspecting its imports and actual runtime exports.

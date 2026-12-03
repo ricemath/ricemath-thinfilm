@@ -72,6 +72,23 @@ static void TEST(void) { \
     CHECK(isfinite(out[0]) && isfinite(out[1])); \
     CHECK(FN(cielab, S)(white, white, out, NULL) == 0); \
     CHECK(isfinite(out[0]) && isfinite(out[1]) && isfinite(out[2])); \
+    CHECK(FN(tir_phase_shifts, S)((T)1.5, (T)1, (T)0.8, out, NULL) == 0); \
+    CHECK(isfinite(out[0]) && isfinite(out[1])); \
+    SCALAR(S, tir_phase_difference, (T)1.5, (T)1, (T)0.8); \
+    SCALAR(S, penetration_depth, (T)1.5, (T)1, (T)0.8, (T)550); \
+    CHECK(FN(xyz_from_cielab, S)(samples, white, out, NULL) == 0); \
+    CHECK(isfinite(out[0]) && isfinite(out[1]) && isfinite(out[2])); \
+    CHECK(FN(cielch, S)(white, out, NULL) == 0); \
+    CHECK(isfinite(out[0]) && isfinite(out[1]) && isfinite(out[2])); \
+    SCALAR(S, delta_e76, white, samples); SCALAR(S, delta_e2000, white, samples); \
+    COMPLEX(S, rough_reflection, 0, &air, &glass, (T)0, (T)550, (T)2); \
+    COMPLEX(S, debye_waller_reflection, 0, &air, &glass, (T)0, (T)550, (T)2); \
+    COMPLEX(S, rough_transmission, 0, &air, &glass, (T)0, (T)550, (T)2); \
+    SCALAR(S, rough_interface_reflectance, 0, &air, &glass, (T)0, (T)550, (T)2); \
+    COMPLEX(S, film_phase_thickness, (T)1, &film, (T)550, (T)0.3); \
+    SCALAR(S, film_extremum_wavelength, (T)1, (T)1.38, (T)99.6, (T)0, (T)1); \
+    SCALAR(S, film_thickness_from_fringes, (T)1, (T)1.38, (T)0, (T)500, (T)600); \
+    CHECK(FN(delta_e76, S)(white, white, &v, NULL) == 0 && v == (T)0); \
     SCALAR(S, quarter_wave_thickness, (T)1.38, (T)550, (T)0); \
     CHECK(fabs((double)v - 550 / (4 * 1.38)) <= (TOL) * (550 / (4 * 1.38))); \
     SCALAR(S, bragg_reflectance, (T)2.4, (T)1.38, 5, (T)1, (T)1.5); \

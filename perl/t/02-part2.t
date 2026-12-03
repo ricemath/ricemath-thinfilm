@@ -73,15 +73,13 @@ sub decode {
     my ( $codes, $args ) = @_;
     my @wire = map { from_bits($_) } split /;/xms, $args;
     my %size = ( c => 2, v => 3 );
-    my ( @call, $count, $at );
+    my ( @call, $count );
     for my $code ( split //xms, $codes ) {
-        if    ( $code eq 'l' )  { push @call, { index => [ splice @wire, 0, 2 ], thickness => shift @wire } }
-        elsif ( $size{$code} ) { push @call, [ splice @wire, 0, $size{$code} ] }
-        elsif ( $code eq 'a' ) {
-            $count //= $at++ < 3 ? shift @wire : 0;
-            push @call, [ splice @wire, 0, $count ];
-        }
-        else { push @call, shift @wire }
+        $count = shift @wire if $code eq 'a' && !defined $count;
+        push @call, $code eq 'l' ? { index => [ splice @wire, 0, 2 ], thickness => shift @wire }
+            : $size{$code} ? [ splice @wire, 0, $size{$code} ]
+            : $code eq 'a' ? [ splice @wire, 0, $count ]
+            :                shift @wire;
     }
     return @call;
 }

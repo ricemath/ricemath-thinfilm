@@ -7,3 +7,4 @@ Added direct-core bit comparisons for all 29 calls in both precisions; running t
 Both new precision tests failed with BadCall on the original dispatcher, as required. Implemented scalar routes and bounded layer-list decoding; checking native results before adding edge-case coverage and ABI documentation.
 - 2026-12-03T10:09:30Z launcher: no commit for 60 s; 260 s elapsed. Files changed so far: docs/worker-notes/demand-851d13c2bd7c4a4c95c83aa413e1bb1e.md, wasm/src/lib.rs.
 All 29 valid calls now match core bits in f64 and f32. Added malformed-count checks, integer limits, empty stacks, and C argument-position errors; documented the full ABI and starting the gate and wasm build.
+The release wasm build succeeded. The first gate found function-length and test-macro complexity lints; split structural validation and error-field mapping into helpers without lint exceptions, and corrected expected C status encoding to argument-position times 256 plus kind.

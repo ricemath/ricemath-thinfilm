@@ -188,7 +188,7 @@ def _pack(kind: str, value: object, *, single: bool) -> object:
         return layer(cplx(z.real, z.imag), thickness)
 
     match kind:
-        case "T" | "P" | "U":
+        case "T" | "P" | "U" | "I":
             return value
         case "C":
             z = complex(value)  # type: ignore[arg-type]

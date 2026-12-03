@@ -367,4 +367,83 @@ mod tests {
     fn core_bits_f32() {
         cases::<f32>();
     }
+    #[test]
+    fn malformed_calls_clear_results() {
+        for (function, args) in [
+            (5, vec![1.0]),
+            (5, vec![1.0, 1.5, 2.0]),
+            (u32::MAX, vec![]),
+            (12, vec![]),
+            (29, vec![0.5]),
+            (29, vec![99.0]),
+        ] {
+            STATE.with_borrow_mut(|s| {
+                s.args = args;
+                s.out = vec![42.0];
+            });
+            assert_eq!(run::<f64>(function), 100);
+            assert_eq!(rm_thinfilm_wasm_result_len(), 0);
+        }
+        assert_eq!(rm_thinfilm_wasm_args(16_777_217), 0);
+        STATE.with_borrow(|s| {
+            assert_eq!(s.detail.code, 100);
+            assert!(s.args.is_empty());
+        });
+    }
+    #[test]
+    fn core_errors_and_detail_clearing() {
+        for (function, args, field, code) in [
+            (5, vec![-1.0, 1.5], "incident", 257),
+            (23, vec![-1.0, 2.0, 3.0, 1.0, 1.0, 1.0], "xyz", 257),
+            (0, vec![-1.0, 0.0, 0.0], "index", 257),
+            (41, vec![-1.0, 1.5, 0.0, 10.0, 550.0, 0.0], "ambient", 257),
+        ] {
+            STATE.with_borrow_mut(|s| {
+                s.args = args;
+            });
+            assert_eq!(run::<f64>(function), code);
+            assert_eq!(run::<f32>(function), code);
+            STATE.with_borrow(|s| {
+                let bytes: Vec<u8> = s
+                    .detail
+                    .field
+                    .iter()
+                    .map(|c| c.to_ne_bytes()[0])
+                    .take_while(|c| *c != 0)
+                    .collect();
+                assert_eq!(bytes, field.as_bytes());
+                assert!(s.out.is_empty());
+            });
+        }
+        STATE.with_borrow_mut(|s| {
+            s.args = vec![1.0, 1.5];
+        });
+        assert_eq!(rm_thinfilm_wasm_call(5), 0);
+        STATE.with_borrow(|s| {
+            assert_eq!(s.detail, zero_detail());
+        });
+        assert_eq!(rm_thinfilm_wasm_call_f32(5), 0);
+    }
+    #[test]
+    fn function_numbers_preserve_c_exports() {
+        let source = include_str!("../../capi/src/lib.rs")
+            .split("#[cfg(test)]")
+            .next()
+            .unwrap();
+        let exported: Vec<_> = source
+            .match_indices("rm_thinfilm_")
+            .filter_map(|(i, _)| {
+                let tail = &source[i + 12..];
+                let end = tail.find(|c: char| !c.is_ascii_alphanumeric() && c != '_')?;
+                let name = &tail[..end];
+                (tail.get(end..)?.starts_with(',') && !name.ends_with("_f32")).then_some(name)
+            })
+            .collect();
+        assert_eq!(exported.len() + 28, FUNCTION_NAMES.len());
+        for (name, expected) in FUNCTION_NAMES.iter().zip(exported) {
+            assert_eq!(name.to_bytes(), expected.as_bytes());
+        }
+        assert_eq!(rm_thinfilm_wasm_function_count(), 58);
+        assert_eq!(rm_thinfilm_wasm_function_name(58), 0);
+    }
 }

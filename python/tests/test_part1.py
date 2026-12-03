@@ -44,6 +44,8 @@ def _arguments(name: str, values: list[float]) -> list[object]:
             args.append(complex(*chunk))
         elif kind == "L":
             args.append(thinfilm.Layer(complex(*chunk[:2]), chunk[2]))
+        elif kind in {"P", "U"}:
+            args.append(int(chunk[0]))
         else:
             args.append(chunk if kind == "V" else chunk[0])
     assert not values
@@ -83,22 +85,23 @@ def test_core_bits(case: tuple) -> None:
         detail = _native.Detail()
         real = _native.SCALAR[single]
         native = getattr(_native.lib, "rm_thinfilm_" + function.__name__)
-        if name == "tristimulus":
-            packed = [(real * len(v))(*v) for v in arguments]
-            packed.append(len(arguments[-1]))
-        else:
-            packed = [real(v) if isinstance(v, float) else v for v in arguments]
-            if name in {"chromaticity", "cielab", "xyz_from_cielab", "cielch", "delta_e76", "delta_e2000"}:
-                packed = [(real * 3)(*v) for v in arguments]
-            elif name == "normal_index":
-                z = arguments[0]
-                packed[0] = ctypes.byref(_native.STRUCTS[single][0](z.real, z.imag))
-            elif name.startswith("film_") and isinstance(arguments[2], thinfilm.Layer):
-                layer = arguments[2]
-                cplx, native_layer = _native.STRUCTS[single]
-                packed[2] = ctypes.byref(native_layer(cplx(layer.index.real, layer.index.imag), layer.thickness))
-                z = arguments[3]
-                packed[3] = ctypes.byref(cplx(z.real, z.imag))
+        packed = []
+        values = iter(arguments)
+        for kind in _native.PROTOTYPES[name][0].split():
+            if kind == "N":
+                packed.append(len(arguments[-1]))
+                continue
+            value = next(values)
+            cplx, layer = _native.STRUCTS[single]
+            if kind == "C":
+                value = ctypes.byref(cplx(value.real, value.imag))
+            elif kind == "L":
+                value = ctypes.byref(
+                    layer(cplx(value.index.real, value.index.imag), value.thickness)
+                )
+            elif kind in {"V", "A"}:
+                value = (real * len(value))(*value)
+            packed.append(value)
         output = (real * 3)()
         assert native(*packed, output, ctypes.byref(detail)) == status
         assert error.reason == detail.reason.decode()

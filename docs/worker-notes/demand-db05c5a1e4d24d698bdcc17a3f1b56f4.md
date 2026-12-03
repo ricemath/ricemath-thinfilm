@@ -6,3 +6,4 @@ FFI::Platypus and Test2::V0 load with the gate's existing PERL5LIB; no dependenc
 Focused replay found 10,644 matching rows and coverage of all functions. New negative checks exposed a Perl list-context assertion issue; changed that assertion to scalar context and started the focused rerun followed by the full gate.
 All four Perl files pass: 162 tests in 4 wallclock seconds; both replay files pass perlcritic and diff whitespace checks. Full gate has passed fixture/spec/doc checks, Rust formatting and clippy, and is continuing through language validation.
 Replay tests and helper total 330 lines, within the limit. Gate completed language lint checks and is compiling Rust tests; no gate failure so far.
+Default Rust workspace tests and doctests passed; validation report is current. Gate is compiling and testing no_std mode next.

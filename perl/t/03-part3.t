@@ -28,8 +28,10 @@ my %MODULE = (
         cascade_transmittance  => 'ddddd',
         slab_reflectance       => 'pdlddd',
         slab_transmittance     => 'pdlddd',
-        ( map { ( $_ => 'pdLddd' ) } qw(incoherent_stack_reflectance incoherent_stack_transmittance
-                incoherent_stack_absorptance) ),
+        (   map { ( $_ => 'pdLddd' ) }
+                qw(incoherent_stack_reflectance incoherent_stack_transmittance
+                incoherent_stack_absorptance)
+        ),
     ],
     quarterwave => [
         quarter_wave_thickness      => 'ddd',
@@ -40,10 +42,12 @@ my %MODULE = (
         bragg_bandwidth             => 'dd',
     ],
     stack => [
-        ( map { ( $_ => 'pdLcdd' ) } qw(stack_reflection stack_transmission stack_reflectance
-                stack_transmittance stack_absorptance stack_layer_absorptances) ),
-        stack_layer_absorptance => 'pdLcddz',
-        stack_flux_at           => 'pdLcddzd',
+        (   map { ( $_ => 'pdLcdd' ) }
+                qw(stack_reflection stack_transmission stack_reflectance
+                stack_transmittance stack_absorptance stack_layer_absorptances)
+        ),
+        stack_layer_absorptance  => 'pdLcddz',
+        stack_flux_at            => 'pdLcddzd',
         stack_absorption_density => 'pdLcddzd',
     ],
     ellipsometry => [
@@ -88,8 +92,9 @@ sub decode {
     my @call;
     for my $code ( split //xms, $codes ) {
         push @call,
-              $code eq 'l' ? { index => [ splice @wire, 0, 2 ], thickness => shift @wire }
-            : $code eq 'L' ? [ map { +{ index => [ splice @wire, 0, 2 ], thickness => shift @wire } }
+            $code eq 'l' ? { index => [ splice @wire, 0, 2 ], thickness => shift @wire }
+            : $code eq 'L'
+            ? [ map { +{ index => [ splice @wire, 0, 2 ], thickness => shift @wire } }
                 1 .. shift @wire ]
             : $size{$code} ? [ splice @wire, 0, $size{$code} ]
             :                shift @wire;
@@ -156,7 +161,9 @@ subtest(
         is( scalar keys %new, 29, 'twenty-nine functions' );
         my %exported = map { $_ => 1 } @Math::RiceMath::Thinfilm::EXPORT_OK;
         for my $name ( sort keys %new ) {
-            ok( $exported{$name} && $exported{"${name}_f32"}, "$name and its f32 twin are exported" );
+            ok( $exported{$name} && $exported{"${name}_f32"},
+                "$name and its f32 twin are exported"
+            );
             like( $pod, qr{^=item \s [^\n]* (?<!\w) \Q$name\E (?!\w)}xms, "POD for $name" );
         }
     }

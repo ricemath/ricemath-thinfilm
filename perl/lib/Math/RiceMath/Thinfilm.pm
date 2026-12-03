@@ -3,8 +3,8 @@ package Math::RiceMath::Thinfilm;
 use strict;
 use warnings;
 
-use Carp     qw(croak);
-use Exporter qw(import);
+use Carp                  qw(croak);
+use Exporter              qw(import);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 
 use Math::RiceMath::Thinfilm::Error ();
@@ -51,29 +51,34 @@ my @TABLE = (
     [ 'layer tangential_index wavelength', 'ldd', 'D', 'internal_transmittance' ],
     [   'front_reflectance front_transmittance front_reflectance_back '
             . 'front_transmittance_back back_reflectance internal',
-        'dddddd', 'D', 'cascade_reflectance'
+        'dddddd',
+        'D',
+        'cascade_reflectance'
     ],
     [   'front_transmittance front_reflectance_back back_reflectance back_transmittance internal',
         'ddddd', 'D', 'cascade_transmittance'
     ],
-    [ 'polarization ambient slab exit wavelength angle', 'pdlddd', 'D', qw(slab_reflectance slab_transmittance) ],
+    [   'polarization ambient slab exit wavelength angle',
+        'pdlddd', 'D', qw(slab_reflectance slab_transmittance)
+    ],
     [   'polarization ambient layers exit wavelength angle',
-        'pdLddd', 'D',
+        'pdLddd',
+        'D',
         qw(incoherent_stack_reflectance incoherent_stack_transmittance incoherent_stack_absorptance)
     ],
-    [ 'index wavelength tangential_index', 'ddd', 'D', 'quarter_wave_thickness' ],
-    [ 'high low pairs ambient substrate',  'ddudd', 'D', 'bragg_reflectance' ],
-    [ 'ambient substrate',                 'dd',    'D', 'ideal_ar_index' ],
-    [ 'ambient film substrate',            'ddd',   'D', 'quarter_wave_ar_reflectance' ],
+    [ 'index wavelength tangential_index',        'ddd',   'D', 'quarter_wave_thickness' ],
+    [ 'high low pairs ambient substrate',         'ddudd', 'D', 'bragg_reflectance' ],
+    [ 'ambient substrate',                        'dd',    'D', 'ideal_ar_index' ],
+    [ 'ambient film substrate',                   'ddd',   'D', 'quarter_wave_ar_reflectance' ],
     [ 'ambient outer inner substrate wavelength', 'ddddd', '2', 'v_coat_thicknesses' ],
     [ 'high low',                                 'dd',    'D', 'bragg_bandwidth' ],
-    [ $PL, 'pdLcdd', 'C', qw(stack_reflection stack_transmission) ],
-    [ $PL, 'pdLcdd', 'D', qw(stack_reflectance stack_transmittance stack_absorptance) ],
-    [ "$PL layer",       'pdLcddz',  'D', 'stack_layer_absorptance' ],
-    [ $PL,               'pdLcdd',   'N', 'stack_layer_absorptances' ],
-    [ "$PL layer depth", 'pdLcddzd', 'D', qw(stack_flux_at stack_absorption_density) ],
-    [ 'r_p r_s',         'cc',       '2', 'ellipsometric_angles' ],
-    [ 'r_p r_s ambient angle', 'ccdd', 'C', 'pseudo_dielectric' ],
+    [ $PL,         'pdLcdd',  'C', qw(stack_reflection stack_transmission) ],
+    [ $PL,         'pdLcdd',  'D', qw(stack_reflectance stack_transmittance stack_absorptance) ],
+    [ "$PL layer", 'pdLcddz', 'D', 'stack_layer_absorptance' ],
+    [ $PL,         'pdLcdd',  'N', 'stack_layer_absorptances' ],
+    [ "$PL layer depth",       'pdLcddzd', 'D', qw(stack_flux_at stack_absorption_density) ],
+    [ 'r_p r_s',               'cc',       '2', 'ellipsometric_angles' ],
+    [ 'r_p r_s ambient angle', 'ccdd',     'C', 'pseudo_dielectric' ],
     [ 'ambient layers substrate wavelength angle', 'dLcdd', '2', 'stack_ellipsometric_angles' ],
     [ 'psi delta',                                 'dd',    'C', 'rho_from_angles' ],
     [ 'psi delta',                                 'dd',    '3', 'ellipsometric_nsc' ],
@@ -96,7 +101,7 @@ sub _type {
         l   => "record(${NS}::Layer$suffix)*",
         '2' => "${scalar}[2]",
         '3' => "${scalar}[3]",
-        N   => "${scalar}[64]",    # the C library takes at most 64 layers
+        N   => "${scalar}[64]",                    # the C library takes at most 64 layers
         u   => 'uint32',
         z   => 'size_t',
     );
@@ -177,7 +182,8 @@ sub _install {
         return _call( $function, \@in, $out, $single ? '32' : q{}, @_ );
     };
     {
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table install
+        no strict
+            'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table install
         *{$public} = $sub;
     }
     push @EXPORT_OK, $public;

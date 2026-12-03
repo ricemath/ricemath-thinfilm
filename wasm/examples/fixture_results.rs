@@ -125,6 +125,7 @@ fn replay<T: Float>(name: &str, text: &str, out: &mut impl Write) -> Result<usiz
         };
         let a = get("args")?
             .split(';')
+            .filter(|v| *v != "-")
             .map(str::parse)
             .collect::<core::result::Result<Vec<f64>, _>>()?;
         let a = arguments(id, variant, &a)?;
@@ -142,7 +143,11 @@ fn replay<T: Float>(name: &str, text: &str, out: &mut impl Write) -> Result<usiz
                     .collect();
                 let agrees = match expected.strip_prefix("InvalidInput:") {
                     Some(want) => detail.code & 255 == 1 && field == want,
-                    None => expected == "NoValue" && detail.code == 2,
+                    None => match expected {
+                        "InvalidInput" => detail.code & 255 == 1,
+                        "NoValue" => detail.code == 2,
+                        _ => false,
+                    },
                 };
                 if !agrees {
                     return Err(format!("{name}:{row}: expected {expected}, got {fault:?}").into());

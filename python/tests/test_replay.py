@@ -309,3 +309,32 @@ def test_slice_error_positions(precision: str) -> None:
     assert seen_before == sliced
     assert seen_after == sliced - {"stack_ellipsometric_angles"}
     assert seen_unpositioned == {"layer", "depth"}
+
+
+def test_documented_c_error_positions() -> None:
+    """Given core errors, when translated, then documented C positions are used."""
+    rows, _ = load_rows()
+    # docs/c-api.md inserts layers_len before substrate; stack_call leaves
+    # layer and depth unpositioned while preserving their detail names.
+    cases = (
+        ("stack_reflectance", "layers", 3, 3),
+        ("stack_reflectance", "substrate", 4, 5),
+        ("stack_reflectance", "wavelength", 5, 6),
+        ("stack_reflectance", "angle", 6, 7),
+        ("stack_layer_absorptance", "layer", 7, 0),
+        ("stack_flux_at", "depth", 8, 0),
+    )
+    for precision in ("f64", "f32"):
+        for name, field, logical_position, c_position in cases:
+            matching = [
+                row
+                for row in rows
+                if row.precision == precision
+                and row.name == name
+                and row.field == field
+                and row.status == 256 * logical_position + 1
+            ]
+            assert matching, f"missing {precision} {name} {field} error fixture"
+            for row in matching:
+                assert c_status(row) == 256 * c_position + 1
+                assert compare_call(row) is None

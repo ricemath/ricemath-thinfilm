@@ -16,40 +16,31 @@ my $NS = 'Math::RiceMath::Thinfilm::FFI';
 
 # Argument codes: d number, p polarization, c complex, l layer, v three numbers, a number list.
 # Result codes: D number, C complex, 2 and 3 lists of numbers. The C name is rm_thinfilm_<name>.
+# Row: argument names, argument codes, result code, then the function names.
 my $IT = 'incident transmitted';
 my $PI = "polarization $IT tangential_index";
 my $PR = "$PI wavelength roughness";
 my $PF = 'polarization ambient film substrate wavelength angle';
 my @TABLE = (
-    [ 'brewster_angle',              $IT,                  'dd',     'D' ],
-    [ 'critical_angle',              $IT,                  'dd',     'D' ],
-    [ 'refraction_angle',            "$IT angle",          'ddd',    'D' ],
-    [ 'tir_phase_shifts',            "$IT angle",          'ddd',    '2' ],
-    [ 'tir_phase_difference',        "$IT angle",          'ddd',    'D' ],
-    [ 'penetration_depth',           "$IT angle wavelength", 'dddd', 'D' ],
-    [ 'tristimulus',                 'spectrum x_weights y_weights z_weights', 'aaaa', '3' ],
-    [ 'chromaticity',                'xyz',                'v',      '2' ],
-    [ 'cielab',                      'xyz white',          'vv',     '3' ],
-    [ 'xyz_from_cielab',             'lab white',          'vv',     '3' ],
-    [ 'cielch',                      'lab',                'v',      '3' ],
-    [ 'delta_e76',                   'lab1 lab2',          'vv',     'D' ],
-    [ 'delta_e2000',                 'lab1 lab2',          'vv',     'D' ],
-    [ 'normal_index',                'index tangential_index', 'cd', 'C' ],
-    [ 'fresnel_reflection',          $PI,                  'pccd',   'C' ],
-    [ 'fresnel_transmission',        $PI,                  'pccd',   'C' ],
-    [ 'interface_reflectance',       $PI,                  'pccd',   'D' ],
-    [ 'interface_transmittance',     $PI,                  'pccd',   'D' ],
-    [ 'rough_reflection',            $PR,                  'pccddd', 'C' ],
-    [ 'debye_waller_reflection',     $PR,                  'pccddd', 'C' ],
-    [ 'rough_transmission',          $PR,                  'pccddd', 'C' ],
-    [ 'rough_interface_reflectance', $PR,                  'pccddd', 'D' ],
-    [ 'film_reflection',             $PF,                  'pdlcdd', 'C' ],
-    [ 'film_transmission',           $PF,                  'pdlcdd', 'C' ],
-    [ 'film_reflectance',            $PF,                  'pdlcdd', 'D' ],
-    [ 'film_transmittance',          $PF,                  'pdlcdd', 'D' ],
-    [ 'film_phase_thickness',        'ambient film wavelength angle', 'dldd', 'C' ],
-    [ 'film_extremum_wavelength',    'ambient film_index thickness angle order', 'ddddd', 'D' ],
-    [ 'film_thickness_from_fringes', 'ambient film_index angle wavelength_1 wavelength_2', 'ddddd', 'D' ],
+    [ $IT, 'dd', 'D', qw(brewster_angle critical_angle) ],
+    [ "$IT angle", 'ddd', 'D', qw(refraction_angle tir_phase_difference) ],
+    [ "$IT angle", 'ddd', '2', 'tir_phase_shifts' ],
+    [ "$IT angle wavelength", 'dddd', 'D', 'penetration_depth' ],
+    [ 'spectrum x_weights y_weights z_weights', 'aaaa', '3', 'tristimulus' ],
+    [ 'xyz', 'v', '2', 'chromaticity' ],
+    [ 'xyz_or_lab white', 'vv', '3', qw(cielab xyz_from_cielab) ],
+    [ 'lab', 'v', '3', 'cielch' ],
+    [ 'lab1 lab2', 'vv', 'D', qw(delta_e76 delta_e2000) ],
+    [ 'index tangential_index', 'cd', 'C', 'normal_index' ],
+    [ $PI, 'pccd', 'C', qw(fresnel_reflection fresnel_transmission) ],
+    [ $PI, 'pccd', 'D', qw(interface_reflectance interface_transmittance) ],
+    [ $PR, 'pccddd', 'C', qw(rough_reflection debye_waller_reflection rough_transmission) ],
+    [ $PR, 'pccddd', 'D', 'rough_interface_reflectance' ],
+    [ $PF, 'pdlcdd', 'C', qw(film_reflection film_transmission) ],
+    [ $PF, 'pdlcdd', 'D', qw(film_reflectance film_transmittance) ],
+    [ 'ambient film wavelength angle', 'dldd', 'C', 'film_phase_thickness' ],
+    [ 'ambient film_index thickness angle order', 'ddddd', 'D', 'film_extremum_wavelength' ],
+    [ 'ambient film_index angle wavelength_1 wavelength_2', 'ddddd', 'D', 'film_thickness_from_fringes' ],
 );
 
 # The FFI::Platypus type of one code, for f64 or f32.
@@ -57,33 +48,25 @@ sub _type {
     my ( $code, $single ) = @_;
     my ( $scalar, $suffix ) = $single ? ( 'float', '32' ) : ( 'double', q{} );
     my %type = (
-        d   => $scalar,
-        p   => 'sint32',
-        c   => "record(${NS}::Complex$suffix)",
-        l   => "record(${NS}::Layer$suffix)",
-        v   => "${scalar}[3]",
-        a   => "${scalar}[]",
-        D   => "$scalar*",
-        '2' => "${scalar}[2]",
-        '3' => "${scalar}[3]",
+        d => $scalar, p => 'sint32', D => "$scalar*", a => "${scalar}[]", v => "${scalar}[3]",
+        c => "record(${NS}::Complex$suffix)", l => "record(${NS}::Layer$suffix)",
+        '2' => "${scalar}[2]", '3' => "${scalar}[3]",
     );
-    $type{C} = $type{c};
-    return $type{$code};
+    return $code eq 'C' ? $type{c} : $type{$code};
 }
 
 sub _parts {
     my ($value) = @_;
-    return @{$value}{qw(re im)} if ref $value eq 'HASH';
-    return @{$value}[ 0, 1 ] if ref $value eq 'ARRAY';
-    return ( $value, 0 );
+    return ref $value eq 'HASH' ? @{$value}{qw(re im)} : ref $value ? @{$value}[ 0, 1 ] : ( $value, 0 );
 }
 
 sub _convert {
     my ( $code, $value, $suffix ) = @_;
-    my @parts = $code eq 'l' ? _parts( $value->{index} ) : $code eq 'c' ? _parts($value) : ();
-    return "${NS}::Complex$suffix"->new( re => $parts[0], im => $parts[1] ) if $code eq 'c';
-    return "${NS}::Layer$suffix"->new( re => $parts[0], im => $parts[1], thickness => $value->{thickness} )
-        if $code eq 'l';
+    return "${NS}::Complex$suffix"->new( re => ( _parts($value) )[0], im => ( _parts($value) )[1] ) if $code eq 'c';
+    if ( $code eq 'l' ) {
+        my @index = _parts( $value->{index} );
+        return "${NS}::Layer$suffix"->new( re => $index[0], im => $index[1], thickness => $value->{thickness} );
+    }
     return [ @{$value} ] if $code eq 'v' || $code eq 'a';
     return $value =~ m{\A[sS]\z}xms ? 0 : $value =~ m{\A[pP]\z}xms ? 1 : $value if $code eq 'p';
     return $value;
@@ -110,20 +93,18 @@ sub _call {
 }
 
 sub _install {
-    my ( $name, $names, $codes, $out, $single ) = @_;
+    my ( $names, $codes, $out, $name, $single ) = @_;
     my $public = $single ? "${name}_f32" : $name;
     my @in     = split m{}xms, $codes;
     my $count  = () = split q{ }, $names;
-    my ( $function, $suffix ) = ( undef, $single ? '32' : q{} );
+    my $function;
     my $sub = sub {
         croak "$public takes $count arguments ($names)" if @_ != $count;
         $function //= Math::RiceMath::Thinfilm::FFI->function(
             "rm_thinfilm_$public",
-            [   ( map { _type( $_, $single ) } @in ), ( $in[0] eq 'a' ? 'size_t' : () ),
-                _type( $out, $single ), "record(${NS}::Detail)",
-            ]
+            [ ( map { _type( $_, $single ) } @in ), ( $in[0] eq 'a' ? 'size_t' : () ), _type( $out, $single ), "record(${NS}::Detail)" ]
         );
-        return _call( $function, \@in, $out, $suffix, @_ );
+        return _call( $function, \@in, $out, $single ? '32' : q{}, @_ );
     };
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table install
     *{$public} = $sub;
@@ -132,7 +113,10 @@ sub _install {
 }
 
 for my $row (@TABLE) {
-    _install( @{$row}, $_ ) for 0, 1;
+    my ( $names, $codes, $out, @functions ) = @{$row};
+    for my $name (@functions) {
+        _install( $names, $codes, $out, $name, $_ ) for 0, 1;
+    }
 }
 
 1;
@@ -143,25 +127,16 @@ __END__
 
 Math::RiceMath::Thinfilm - Thin-film optics through the RiceMath C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Thinfilm qw(brewster_angle);
-    my $angle = brewster_angle( 1.0, 1.5 );
-
 =head1 DESCRIPTION
 
 Perl bindings to the RiceMath thin-film optics C library with FFI::Platypus 2.x.
-Each function has an f64 form and an f32 form with the suffix C<_f32>. Both
+Each function has an f64 form and an f32 form with the suffix C<_f32>; both
 return the same bits as the Rust core in the same precision. Arguments follow the Rust core.
-
-A complex number is a number, an array reference C<[re, im]> or a hash reference
-C<{re =E<gt> ..., im =E<gt> ...}>. A complex result is a hash reference with the keys C<re> and
-C<im>. A layer is C<{ index =E<gt> complex, thickness =E<gt> number }>. A polarization is
-C<s>, C<p>, 0 or 1. Three-number arguments (XYZ, Lab, white) are array references.
-Results of two or three numbers are array references.
-
+A complex number is a number, C<[re, im]> or C<{re =E<gt> ..., im =E<gt> ...}>; a complex result is
+a hash reference. A layer is C<{ index =E<gt> complex, thickness =E<gt> number }>. A polarization is
+C<s>, C<p>, 0 or 1. XYZ, Lab and white are array references, as are results of two or three numbers.
 The library path is C<RICEMATH_THINFILM_LIB>, else the release build under the
-repository root. The module loads without the library; the first call needs it.
+repository root; the first call needs it.
 
 =head1 FUNCTIONS
 
@@ -229,16 +204,13 @@ repository root. The module loads without the library; the first call needs it.
 
 =head1 ERRORS
 
-A call with a non-zero C status throws an object of
-L<Math::RiceMath::Thinfilm::Error> or of its subclass for the kind
-(C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic>, C<UnknownError>) with the
-fields of the C error detail. A missing library throws
-C<Math::RiceMath::Thinfilm::Error::LibraryNotFound>. A wrong number of arguments dies with a plain message.
+A non-zero C status throws L<Math::RiceMath::Thinfilm::Error> or its subclass for the kind
+(C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic>, C<UnknownError>) with the fields of the
+C error detail. A missing library throws C<Math::RiceMath::Thinfilm::Error::LibraryNotFound>.
+A wrong number of arguments dies with a plain message.
 
 =head1 LICENSE
 
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
+MIT OR Apache-2.0, Kevin J. Rice.
 
 =cut

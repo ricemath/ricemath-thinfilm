@@ -68,7 +68,6 @@ def _native_error(
 ) -> tuple[int, _native.Detail]:
     packed = []
     values = iter(arguments)
-    real = _native.SCALAR[single]
     cplx, layer = _native.STRUCTS[single]
     for kind in _native.PROTOTYPES[name][0].split():
         if kind == "N":

@@ -158,3 +158,14 @@ The private package metadata has no dependencies or scripts; no installation is 
 | `debyeWallerReflection` | `debye_waller_reflection` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | complex |
 | `roughTransmission` | `rough_transmission` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | complex |
 | `roughInterfaceReflectance` | `rough_interface_reflectance` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | scalar |
+
+### Wrapper acceptance checks
+After the module build above, run these Node 22 commands from the repository root.
+They prove core values, both error paths, and declaration/runtime member equality without a compiler.
+```sh
+node --input-type=module -e 'import{readFileSync as read}from"node:fs";import{load}from"./wasm/js/thinfilm.js";const m=await load(read("target/wasm32-unknown-unknown/release/ricemath_thinfilm_wasm.wasm"));console.log(m.version,m.f64.brewsterAngle(1,1.5),m.f64.normalIndex({re:1.5,im:0},0));'
+node --input-type=module -e 'import{readFileSync as read}from"node:fs";import assert from"node:assert/strict";import{load,ThinfilmError}from"./wasm/js/thinfilm.js";const m=await load(read("target/wasm32-unknown-unknown/release/ricemath_thinfilm_wasm.wasm"));for(const f of[m.f64,m.f32]){assert.throws(()=>f.brewsterAngle(-1,1.5),e=>e instanceof ThinfilmError&&e.status===257&&e.code==="invalid_input"&&e.input==="incident"&&e.reason.length>0);const p=m.exports.rm_thinfilm_wasm_result_ptr();assert.throws(()=>f.call("unknown",[]),e=>e instanceof ThinfilmError&&e.status===100);assert.equal(m.exports.rm_thinfilm_wasm_result_ptr(),p);}console.log("errors: PASS");'
+node --input-type=module -e 'import{readFileSync as read}from"node:fs";import assert from"node:assert/strict";import{load}from"./wasm/js/thinfilm.js";const m=await load(read("target/wasm32-unknown-unknown/release/ricemath_thinfilm_wasm.wasm"));const body=read("wasm/js/thinfilm.d.ts","utf8").split("export interface Functions {")[1].split("\n}")[0];assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(x=>x[1]).sort(),Object.keys(m.f64).sort());console.log("Functions: 59 members, PASS");'
+```
+The first command prints `0.1.0 0.982793723247329 { re: 1.5, im: 0 }`.
+The remaining commands print `errors: PASS` and `Functions: 59 members, PASS`.

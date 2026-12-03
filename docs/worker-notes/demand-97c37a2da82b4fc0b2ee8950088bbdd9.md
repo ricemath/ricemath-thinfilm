@@ -10,3 +10,5 @@ Node acceptance checks pass: version 0.1.0; Brewster 0.982793723247329; normal i
 The broad Node checker stopped on a Rust numeric separator in its input parser, not a wrapper mismatch; adjusting the checker and continuing gate validation.
 All 116 named/raw comparisons pass across f64 and f32. ArrayBuffer, offset typed views, compiled modules, memory growth, empty layers, malformed calls and a 150000-sample spectrum pass.
 Replaced spread-based array packing to support large valid spectra without JavaScript argument-stack limits; malformed DataView numeric inputs now produce ThinfilmError.
+The gate passed lint and workspace tests, then failed in existing Rust doctest links with LLVM Bus error (58 passed, 10 link failures). Checking resource limits before retrying with two test threads.
+The shared /tmp filesystem is 99% full. A checkout-local temporary directory is ready for a retry if reduced test concurrency is insufficient; no unrelated files will be removed.

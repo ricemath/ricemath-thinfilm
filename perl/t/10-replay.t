@@ -36,4 +36,4 @@ for my $precision (qw(f64 f32)) {
 my @public = sort map { ( $_, "${_}_f32" ) } @names;
 is( \@public, [ sort @Math::RiceMath::Thinfilm::EXPORT_OK ], "Replay table covers every public sub" );
 
-done_testing;
+done_testing();

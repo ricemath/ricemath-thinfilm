@@ -540,6 +540,375 @@ macro_rules! tristimulus_export {
 }
 tristimulus_export!(rm_thinfilm_tristimulus, f64);
 tristimulus_export!(rm_thinfilm_tristimulus_f32, f32);
+export!("Ideal single-layer antireflection index, dimensionless.", rm_thinfilm_ideal_ar_index, rm_thinfilm_ideal_ar_index_f32, quarterwave::ideal_ar_index, (ambient: T, substrate: T) -> T);
+export!("Quarter-wave antireflection reflectance, dimensionless.", rm_thinfilm_quarter_wave_ar_reflectance, rm_thinfilm_quarter_wave_ar_reflectance_f32, quarterwave::quarter_wave_ar_reflectance, (ambient: T, film: T, substrate: T) -> T);
+export!("V-coat thicknesses [outer, inner], two values in the wavelength unit.", rm_thinfilm_v_coat_thicknesses, rm_thinfilm_v_coat_thicknesses_f32, quarterwave::v_coat_thicknesses, (ambient: T, outer: T, inner: T, substrate: T, wavelength: T) -> Out2);
+export!("Ellipsometric ratio rho from psi and delta, dimensionless; angles in radians.", rm_thinfilm_rho_from_angles, rm_thinfilm_rho_from_angles_f32, ellipsometry::rho_from_angles, (psi: T, delta: T) -> Complex);
+export!("Ellipsometric N, S, C values, three dimensionless values; angles in radians.", rm_thinfilm_ellipsometric_nsc, rm_thinfilm_ellipsometric_nsc_f32, ellipsometry::ellipsometric_nsc, (psi: T, delta: T) -> Out3);
+export!("Pseudo dielectric function from psi and delta, dimensionless; angles in radians.", rm_thinfilm_pseudo_dielectric_from_angles, rm_thinfilm_pseudo_dielectric_from_angles_f32, ellipsometry::pseudo_dielectric_from_angles, (psi: T, delta: T, ambient: T, angle: T) -> Complex);
+fn with_layers<T: Float, R>(
+    layers: (*const RmThinfilmLayer<T>, usize),
+    inputs: &[&str],
+    call: impl FnOnce(&[Layer<T>]) -> Result<R, Error>,
+) -> Result<R, Fault> {
+    let (layers, len) = layers;
+    required(layers.is_null(), "layers", inputs)?;
+    if len > RM_THINFILM_MAX_LAYERS {
+        return Err(Fault {
+            code: 1025,
+            field: "layers_len",
+            reason: "must be at most 64",
+            expected: Some(64),
+            found: u64::try_from(len).ok(),
+        });
+    }
+    let mut buffer = [Layer {
+        index: Complex {
+            re: T::ONE,
+            im: T::ZERO,
+        },
+        thickness: T::ZERO,
+    }; RM_THINFILM_MAX_LAYERS];
+    let target = buffer
+        .get_mut(..len)
+        .ok_or_else(|| Fault::new(1025, "layers_len", "must be at most 64"))?;
+    // SAFETY: non-null caller storage holds len initialized aligned layers; len is at most 64.
+    let source = unsafe { core::slice::from_raw_parts(layers, len) };
+    for (dst, src) in target.iter_mut().zip(source) {
+        *dst = (*src).into();
+    }
+    call(target).map_err(|e| fault_of(&e, inputs))
+}
+fn incoherent_call<T: Float>(
+    pol: i32,
+    ambient: T,
+    layers: (*const RmThinfilmLayer<T>, usize),
+    tail: [T; 3],
+    out: *mut T,
+    call: impl FnOnce(Polarization, T, &[Layer<T>], T, T, T) -> Result<T, Error>,
+) -> Result<(), Fault> {
+    let inputs = &[
+        "polarization",
+        "ambient",
+        "layers",
+        "layers_len",
+        "exit",
+        "wavelength",
+        "angle",
+        "out",
+    ];
+    required(layers.0.is_null(), "layers", inputs)?;
+    required(out.is_null(), "out", inputs)?;
+    let pol = polarization(pol)
+        .ok_or_else(|| Fault::new(257, "polarization", "the code is not 0 or 1"))?;
+    let value = with_layers(layers, inputs, |l| {
+        call(pol, ambient, l, tail[0], tail[1], tail[2])
+    })?;
+    // SAFETY: null was rejected; the caller provides an aligned writable result.
+    unsafe {
+        out.write(value);
+    }
+    Ok(())
+}
+macro_rules! incoherent_export {
+    ($name:ident, $t:ty, $core:ident) => {
+        /// Incoherent stack power result, dimensionless; thickness and wavelength share a unit, angle in radians.
+        /// # Safety
+        /// Non-null layers hold `layers_len` aligned initialized layers (at most 64 are read).
+        /// Out holds one writable result. Inputs may alias out; memory must not be concurrently modified.
+        /// Detail is null or aligned writable storage disjoint from every other argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            polarization: i32,
+            ambient: $t,
+            layers: *const RmThinfilmLayer<$t>,
+            layers_len: usize,
+            exit: $t,
+            wavelength: $t,
+            angle: $t,
+            out: *mut $t,
+            detail: *mut RmThinfilmErrorDetail,
+        ) -> i32 {
+            let result = invoke(|| {
+                incoherent_call(
+                    polarization,
+                    ambient,
+                    (layers, layers_len),
+                    [exit, wavelength, angle],
+                    out,
+                    ricemath_thinfilm::incoherent::$core,
+                )
+            });
+            finish(result, detail)
+        }
+    };
+}
+incoherent_export!(
+    rm_thinfilm_incoherent_stack_reflectance,
+    f64,
+    incoherent_stack_reflectance
+);
+incoherent_export!(
+    rm_thinfilm_incoherent_stack_reflectance_f32,
+    f32,
+    incoherent_stack_reflectance
+);
+incoherent_export!(
+    rm_thinfilm_incoherent_stack_transmittance,
+    f64,
+    incoherent_stack_transmittance
+);
+incoherent_export!(
+    rm_thinfilm_incoherent_stack_transmittance_f32,
+    f32,
+    incoherent_stack_transmittance
+);
+incoherent_export!(
+    rm_thinfilm_incoherent_stack_absorptance,
+    f64,
+    incoherent_stack_absorptance
+);
+incoherent_export!(
+    rm_thinfilm_incoherent_stack_absorptance_f32,
+    f32,
+    incoherent_stack_absorptance
+);
+macro_rules! stack_more_export {
+    ($name:ident, $t:ty, $core:ident, $out:ty, $($x:ident: $xt:ty),*) => {
+        /// Coherent stack result, dimensionless; thickness and wavelength share a unit, angle in radians.
+        /// # Safety
+        /// Non-null layers hold `layers_len` aligned initialized layers (at most 64 are read).
+        /// Substrate holds one aligned initialized complex value; out holds one writable result.
+        /// Inputs may alias out; memory must not be concurrently modified.
+        /// Detail is null or aligned writable storage disjoint from every other argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            polarization: i32,
+            ambient: $t,
+            layers: *const RmThinfilmLayer<$t>,
+            layers_len: usize,
+            substrate: *const RmThinfilmComplex<$t>,
+            wavelength: $t,
+            angle: $t,
+            $($x: $xt,)*
+            out: *mut $out,
+            detail: *mut RmThinfilmErrorDetail,
+        ) -> i32 {
+            let result = invoke(|| {
+                stack_call(
+                    polarization,
+                    ambient,
+                    (layers, layers_len),
+                    substrate,
+                    (wavelength, angle),
+                    out,
+                    |p, a, l, s, w, g| ricemath_thinfilm::stack::$core(p, a, l, s, w, g, $($x),*),
+                )
+            });
+            finish(result, detail)
+        }
+    };
+}
+stack_more_export!(rm_thinfilm_stack_layer_absorptance, f64, stack_layer_absorptance, f64, layer: usize);
+stack_more_export!(rm_thinfilm_stack_layer_absorptance_f32, f32, stack_layer_absorptance, f32, layer: usize);
+stack_more_export!(rm_thinfilm_stack_flux_at, f64, stack_flux_at, f64, layer: usize, depth: f64);
+stack_more_export!(rm_thinfilm_stack_flux_at_f32, f32, stack_flux_at, f32, layer: usize, depth: f32);
+stack_more_export!(rm_thinfilm_stack_absorption_density, f64, stack_absorption_density, f64, layer: usize, depth: f64);
+stack_more_export!(rm_thinfilm_stack_absorption_density_f32, f32, stack_absorption_density, f32, layer: usize, depth: f32);
+fn layer_absorptances_call<T: Float>(
+    pol: i32,
+    ambient: T,
+    layers: (*const RmThinfilmLayer<T>, usize),
+    substrate: *const RmThinfilmComplex<T>,
+    wave_angle: (T, T),
+    out: *mut T,
+) -> Result<(), Fault> {
+    let inputs = &[
+        "polarization",
+        "ambient",
+        "layers",
+        "layers_len",
+        "substrate",
+        "wavelength",
+        "angle",
+        "out",
+    ];
+    required(out.is_null(), "out", inputs)?;
+    let mut unit = ();
+    stack_call(
+        pol,
+        ambient,
+        layers,
+        substrate,
+        wave_angle,
+        &raw mut unit,
+        |p, a, l, s, w, g| {
+            // SAFETY: null was rejected; the caller provides one writable value per layer.
+            let target = unsafe { core::slice::from_raw_parts_mut(out, l.len()) };
+            ricemath_thinfilm::stack::stack_layer_absorptances(p, a, l, s, w, g, target)
+        },
+    )
+}
+/// Absorptance of each layer, dimensionless; one value per layer is written to out.
+/// # Safety
+/// Non-null layers hold `layers_len` aligned initialized layers (at most 64 are read).
+/// Substrate holds one aligned initialized complex value; out holds `layers_len` writable values.
+/// Memory must not be concurrently modified. Detail is null or aligned writable storage
+/// disjoint from every other argument.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_thinfilm_stack_layer_absorptances(
+    polarization: i32,
+    ambient: f64,
+    layers: *const RmThinfilmLayer<f64>,
+    layers_len: usize,
+    substrate: *const RmThinfilmComplex<f64>,
+    wavelength: f64,
+    angle: f64,
+    out: *mut f64,
+    detail: *mut RmThinfilmErrorDetail,
+) -> i32 {
+    finish(
+        invoke(|| {
+            layer_absorptances_call(
+                polarization,
+                ambient,
+                (layers, layers_len),
+                substrate,
+                (wavelength, angle),
+                out,
+            )
+        }),
+        detail,
+    )
+}
+/// Absorptance of each layer, dimensionless; one value per layer is written to out.
+/// # Safety
+/// Non-null layers hold `layers_len` aligned initialized layers (at most 64 are read).
+/// Substrate holds one aligned initialized complex value; out holds `layers_len` writable values.
+/// Memory must not be concurrently modified. Detail is null or aligned writable storage
+/// disjoint from every other argument.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_thinfilm_stack_layer_absorptances_f32(
+    polarization: i32,
+    ambient: f32,
+    layers: *const RmThinfilmLayer<f32>,
+    layers_len: usize,
+    substrate: *const RmThinfilmComplex<f32>,
+    wavelength: f32,
+    angle: f32,
+    out: *mut f32,
+    detail: *mut RmThinfilmErrorDetail,
+) -> i32 {
+    finish(
+        invoke(|| {
+            layer_absorptances_call(
+                polarization,
+                ambient,
+                (layers, layers_len),
+                substrate,
+                (wavelength, angle),
+                out,
+            )
+        }),
+        detail,
+    )
+}
+fn ellipsometric_stack_call<T: Float>(
+    ambient: T,
+    layers: (*const RmThinfilmLayer<T>, usize),
+    substrate: *const RmThinfilmComplex<T>,
+    wave_angle: (T, T),
+    out: *mut T,
+) -> Result<(), Fault> {
+    let inputs = &[
+        "ambient",
+        "layers",
+        "layers_len",
+        "substrate",
+        "wavelength",
+        "angle",
+        "out",
+    ];
+    required(layers.0.is_null(), "layers", inputs)?;
+    required(substrate.is_null(), "substrate", inputs)?;
+    required(out.is_null(), "out", inputs)?;
+    // SAFETY: null was rejected; the caller provides an aligned initialized substrate.
+    let substrate = unsafe { substrate.read() }.into();
+    let value = with_layers(layers, inputs, |l| {
+        ricemath_thinfilm::ellipsometry::stack_ellipsometric_angles(
+            ambient,
+            l,
+            substrate,
+            wave_angle.0,
+            wave_angle.1,
+        )
+    })?;
+    // SAFETY: null was rejected; the caller provides two aligned writable values.
+    unsafe {
+        out.cast::<[T; 2]>().write(value);
+    }
+    Ok(())
+}
+/// Ellipsometric angles [psi, delta] of a stack, two values in radians.
+/// # Safety
+/// Non-null layers hold `layers_len` aligned initialized layers (at most 64 are read).
+/// Substrate holds one aligned initialized complex value; out holds two writable values.
+/// Memory must not be concurrently modified. Detail is null or aligned writable storage
+/// disjoint from every other argument.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_thinfilm_stack_ellipsometric_angles(
+    ambient: f64,
+    layers: *const RmThinfilmLayer<f64>,
+    layers_len: usize,
+    substrate: *const RmThinfilmComplex<f64>,
+    wavelength: f64,
+    angle: f64,
+    out: *mut f64,
+    detail: *mut RmThinfilmErrorDetail,
+) -> i32 {
+    finish(
+        invoke(|| {
+            ellipsometric_stack_call(
+                ambient,
+                (layers, layers_len),
+                substrate,
+                (wavelength, angle),
+                out,
+            )
+        }),
+        detail,
+    )
+}
+/// Ellipsometric angles [psi, delta] of a stack, two values in radians.
+/// # Safety
+/// Non-null layers hold `layers_len` aligned initialized layers (at most 64 are read).
+/// Substrate holds one aligned initialized complex value; out holds two writable values.
+/// Memory must not be concurrently modified. Detail is null or aligned writable storage
+/// disjoint from every other argument.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_thinfilm_stack_ellipsometric_angles_f32(
+    ambient: f32,
+    layers: *const RmThinfilmLayer<f32>,
+    layers_len: usize,
+    substrate: *const RmThinfilmComplex<f32>,
+    wavelength: f32,
+    angle: f32,
+    out: *mut f32,
+    detail: *mut RmThinfilmErrorDetail,
+) -> i32 {
+    finish(
+        invoke(|| {
+            ellipsometric_stack_call(
+                ambient,
+                (layers, layers_len),
+                substrate,
+                (wavelength, angle),
+                out,
+            )
+        }),
+        detail,
+    )
+}
 export!("Total internal reflection phase shifts [s, p], two values in radians.", rm_thinfilm_tir_phase_shifts, rm_thinfilm_tir_phase_shifts_f32, angles::tir_phase_shifts, (incident: T, transmitted: T, angle: T) -> Out2);
 export!("Total internal reflection phase difference in radians.", rm_thinfilm_tir_phase_difference, rm_thinfilm_tir_phase_difference_f32, angles::tir_phase_difference, (incident: T, transmitted: T, angle: T) -> T);
 export!("Evanescent penetration depth in the wavelength unit.", rm_thinfilm_penetration_depth, rm_thinfilm_penetration_depth_f32, angles::penetration_depth, (incident: T, transmitted: T, angle: T, wavelength: T) -> T);

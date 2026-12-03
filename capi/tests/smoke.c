@@ -102,6 +102,35 @@ static void TEST(void) { \
 }
 PRECISION(test_double, double, , rm_thinfilm_complex, rm_thinfilm_layer, DBL_EPSILON, 1e-12)
 PRECISION(test_float, float, _f32, rm_thinfilm_complex_f32, rm_thinfilm_layer_f32, FLT_EPSILON, 1e-5)
+/* Extra exports are checked separately to keep each smoke function small. */
+#define EXTRA_PRECISION(TEST, T, S, C, L) \
+static void TEST(void) { \
+    const C glass = {(T)1.5, (T)0}; \
+    const L layers[2] = {{{(T)2.4, (T)0}, (T)57.3}, {{(T)1.38, (T)0}, (T)99.6}}; \
+    const L slab = {{(T)1.5, (T)0}, (T)1000}; \
+    const T nan_value = (T)NAN; \
+    T v; T out[3]; C z; \
+    SCALAR(S, ideal_ar_index, (T)1, (T)2.25); CHECK(fabs((double)v - 1.5) <= 1e-5); \
+    SCALAR(S, quarter_wave_ar_reflectance, (T)1, (T)1.38, (T)1.5); \
+    CHECK(FN(v_coat_thicknesses, S)((T)1, (T)2.2, (T)1.38, (T)4, (T)550, out, NULL) == 0); \
+    CHECK(isfinite(out[0]) && isfinite(out[1])); \
+    COMPLEX(S, rho_from_angles, (T)0.5, (T)1); \
+    CHECK(FN(ellipsometric_nsc, S)((T)0.5, (T)1, out, NULL) == 0); \
+    CHECK(isfinite(out[0]) && isfinite(out[1]) && isfinite(out[2])); \
+    COMPLEX(S, pseudo_dielectric_from_angles, (T)0.5, (T)1, (T)1, (T)1); \
+    SCALAR(S, incoherent_stack_reflectance, 0, (T)1, &slab, 1, (T)1, (T)550, (T)0.3); \
+    SCALAR(S, incoherent_stack_transmittance, 0, (T)1, &slab, 1, (T)1, (T)550, (T)0.3); \
+    SCALAR(S, incoherent_stack_absorptance, 0, (T)1, &slab, 1, (T)1, (T)550, (T)0.3); \
+    SCALAR(S, stack_layer_absorptance, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3, 1); \
+    SCALAR(S, stack_flux_at, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3, 1, (T)10); \
+    SCALAR(S, stack_absorption_density, 0, (T)1, layers, 2, &glass, (T)550, (T)0.3, 1, (T)10); \
+    CHECK(FN(stack_layer_absorptances, S)(0, (T)1, layers, 2, &glass, (T)550, (T)0.3, out, NULL) == 0); \
+    CHECK(isfinite(out[0]) && isfinite(out[1])); \
+    CHECK(FN(stack_ellipsometric_angles, S)((T)1, layers, 2, &glass, (T)550, (T)0.3, out, NULL) == 0); \
+    CHECK(isfinite(out[0]) && isfinite(out[1])); \
+}
+EXTRA_PRECISION(test_extra_double, double, , rm_thinfilm_complex, rm_thinfilm_layer)
+EXTRA_PRECISION(test_extra_float, float, _f32, rm_thinfilm_complex_f32, rm_thinfilm_layer_f32)
 static int all_zero(const rm_thinfilm_error_detail *d) {
     const unsigned char *b = (const unsigned char *)d; size_t i;
     for (i = 0; i < sizeof(*d); ++i) { if (b[i] != 0) { return 0; } }
@@ -136,7 +165,7 @@ static void test_detail(void) {
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     int32_t i;
-    test_double(); test_float(); test_detail();
+    test_double(); test_float(); test_extra_double(); test_extra_float(); test_detail();
     CHECK(rm_thinfilm_error_kind(513) == 1);
     CHECK(strcmp(rm_thinfilm_error_kind_name(513), "invalid_input") == 0);
     for (i = 0; i < 6; ++i) { CHECK(strcmp(rm_thinfilm_error_kind_name(i), names[i]) == 0); }

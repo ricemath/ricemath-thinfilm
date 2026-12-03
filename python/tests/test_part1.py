@@ -148,7 +148,7 @@ def test_stubs_and_version() -> None:
         for target in node.targets
         if isinstance(target, ast.Name) and node.value.id in declarations
     )
-    assert set(thinfilm.__all__) <= declarations.keys()
+    assert set(vars(thinfilm)["__all__"]) <= declarations.keys()
     for name, node in declarations.items():
         if isinstance(node, ast.FunctionDef):
             assert list(inspect.signature(getattr(thinfilm, name)).parameters) == [

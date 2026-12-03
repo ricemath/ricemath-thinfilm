@@ -11,7 +11,7 @@ use File::Path qw(make_path);
 use File::Spec ();
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
-use Config     ();
+use Config     qw(config_sh);
 
 require Test2::V0;
 Test2::V0->import;

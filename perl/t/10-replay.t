@@ -42,3 +42,5 @@ is( \@public,
 );
 
 done_testing();
+
+1;

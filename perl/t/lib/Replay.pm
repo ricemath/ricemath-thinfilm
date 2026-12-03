@@ -70,13 +70,14 @@ my @FUNCTIONS = (
     [ 'rough_transmission',             'ICCTTT' ],
     [ 'rough_interface_reflectance',    'ICCTTT' ],
 );
-my %TABLE = map {
-    my ( $name, $layout ) = @{$_};
-    $name => [
+my %TABLE;
+for my $entry (@FUNCTIONS) {
+    my ( $name, $layout ) = @{$entry};
+    $TABLE{$name} = [
         Math::RiceMath::Thinfilm->can($name), Math::RiceMath::Thinfilm->can("${name}_f32"),
         $layout
-    ]
-} @FUNCTIONS;
+    ];
+}
 
 sub function_names {
     return map { $_->[0] } @FUNCTIONS;
@@ -88,9 +89,9 @@ sub from_bits {
     return unpack 'd<', pack 'Q<', unpack 'Q>', pack 'H16', $word;
 }
 
-sub bits { return sprintf '%016x', unpack 'Q<', pack 'd<', $_[0] }
+sub bits { my ($value) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $value }
 
-sub bits_f32 { return sprintf '%08x', unpack 'L<', pack 'f<', $_[0] }
+sub bits_f32 { my ($value) = @_; return sprintf '%08x', unpack 'L<', pack 'f<', $value }
 
 sub numbers {
     my ($text) = @_;
@@ -127,17 +128,20 @@ sub arguments {
             my $count = integer( \@wire );
             croak 'Short layer list' if $count > @wire / 3;
             push @args, [ map { layer( \@wire ) } 1 .. $count ];
+            next;
         }
-        elsif ( $kind eq 'A' ) {
+        if ( $kind eq 'A' ) {
             my $count = ++$spectra < 4 ? integer( \@wire ) : scalar @wire;
             push @args, [ take( \@wire, $count ) ];
+            next;
         }
-        elsif ( $kind eq 'I' ) { push @args, integer( \@wire ) }
-        elsif ( $kind eq 'L' ) { push @args, layer( \@wire ) }
-        elsif ( $kind eq 'C' || $kind eq 'V' ) {
+        if ( $kind eq 'I' ) { push @args, integer( \@wire ); next }
+        if ( $kind eq 'L' ) { push @args, layer( \@wire );   next }
+        if ( $kind eq 'C' || $kind eq 'V' ) {
             push @args, [ take( \@wire, $kind eq 'C' ? 2 : 3 ) ];
+            next;
         }
-        else { push @args, take( \@wire, 1 ) }
+        push @args, take( \@wire, 1 );
     }
     croak 'Unused wire arguments' if @wire;
     return \@args;
@@ -146,8 +150,10 @@ sub arguments {
 sub load_rows {
     my ($path) = @_;
     open my $handle, '<', $path or croak "Cannot open $path: $OS_ERROR";
+    my @lines = <$handle>;
+    close $handle or croak "Cannot close $path: $OS_ERROR";
     my ( @rows, $end );
-    while ( my $line = <$handle> ) {
+    for my $line (@lines) {
         chomp $line;
         croak 'Row after END or duplicate END' if defined $end;
         if ( $line =~ m{\AEND[ ]([0-9]+)\z}xms ) { $end = 0 + $1; next }
@@ -171,7 +177,6 @@ sub load_rows {
             field     => $field,
             };
     }
-    close $handle or croak "Cannot close $path: $OS_ERROR";
     croak 'Missing END' if !defined $end;
     return ( \@rows, $end );
 }
@@ -182,10 +187,9 @@ sub c_status {
     my $kind     = $row->{status} & 255;
 
     # These trailing layer/depth arguments have no position in the C shared input list.
-    return $kind
-        if $position > 6
-        && $row->{name}
-        =~ m{\A(?:stack_layer_absorptance|stack_flux_at|stack_absorption_density)\z}xms;
+    my %unpositioned
+        = map { $_ => 1 } qw(stack_layer_absorptance stack_flux_at stack_absorption_density);
+    return $kind if $position > 6 && $unpositioned{ $row->{name} };
 
     # The C ABI inserts layers_len after each layer slice.
     my $prefix  = substr $TABLE{ $row->{name} }[2], 0, $position ? $position - 1 : 0;

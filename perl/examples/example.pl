@@ -26,3 +26,5 @@ if ( !$ok ) {
     croak $error if !ref $error || !$error->isa('Math::RiceMath::Thinfilm::Error::NoValue');
     printf "critical: %s: %s\n", $error->kind_name, $error->reason;
 }
+
+1;

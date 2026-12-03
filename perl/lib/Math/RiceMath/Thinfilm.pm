@@ -10,7 +10,7 @@ use Math::RiceMath::Thinfilm::Error ();
 use Math::RiceMath::Thinfilm::FFI   ();
 
 our $VERSION = '0.1.0';
-our @EXPORT_OK;
+our ( @EXPORT_OK, %CODES );
 
 my $NS = 'Math::RiceMath::Thinfilm::FFI';
 
@@ -55,14 +55,10 @@ sub _type {
     return $code eq 'C' ? $type{c} : $type{$code};
 }
 
-sub _parts {
-    my ($value) = @_;
-    return ref $value eq 'HASH' ? @{$value}{qw(re im)} : ref $value ? @{$value}[ 0, 1 ] : ( $value, 0 );
-}
-
 sub _convert {
     my ( $code, $value, $suffix ) = @_;
-    my @index = _parts( $code eq 'l' ? $value->{index} : $value );
+    my $part  = $code eq 'l' ? $value->{index} : $value;
+    my @index = ref $part eq 'HASH' ? @{$part}{qw(re im)} : ref $part ? @{$part}[ 0, 1 ] : ( $part, 0 );
     return "${NS}::Complex$suffix"->new( re => $index[0], im => $index[1] ) if $code eq 'c';
     return "${NS}::Layer$suffix"->new( re => $index[0], im => $index[1], thickness => $value->{thickness} )
         if $code eq 'l';
@@ -99,15 +95,15 @@ sub _install {
     my $function;
     my $sub = sub {
         croak "$public takes $count arguments ($names)" if @_ != $count;
-        $function //= Math::RiceMath::Thinfilm::FFI->function(
-            "rm_thinfilm_$public",
-            [ ( map { _type( $_, $single ) } @in ), ( $in[0] eq 'a' ? 'size_t' : () ), _type( $out, $single ), "record(${NS}::Detail)" ]
-        );
+        my @types = ( ( map { _type( $_, $single ) } @in ), ( $in[0] eq 'a' ? 'size_t' : () ) );
+        $function //= Math::RiceMath::Thinfilm::FFI->function( "rm_thinfilm_$public",
+            [ @types, _type( $out, $single ), "record(${NS}::Detail)" ] );
         return _call( $function, \@in, $out, $single ? '32' : q{}, @_ );
     };
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table install
     *{$public} = $sub;
     push @EXPORT_OK, $public;
+    $CODES{$public} = $codes;    # read by the tests
     return;
 }
 
@@ -143,63 +139,33 @@ repository root; the first call needs it.
 
 =item B<brewster_angle>, B<brewster_angle_f32>, B<critical_angle>, B<critical_angle_f32> (incident, transmitted)
 
-The Brewster angle and the critical angle.
-
 =item B<refraction_angle>, B<refraction_angle_f32>, B<tir_phase_shifts>, B<tir_phase_shifts_f32>, B<tir_phase_difference>, B<tir_phase_difference_f32> (incident, transmitted, angle)
-
-The refraction angle, the two phase shifts of total internal reflection and their difference.
 
 =item B<penetration_depth>, B<penetration_depth_f32> (incident, transmitted, angle, wavelength)
 
-The evanescent penetration depth.
-
 =item B<tristimulus>, B<tristimulus_f32> (spectrum, x_weights, y_weights, z_weights)
-
-The XYZ values of a spectrum; the four lists have one length.
 
 =item B<chromaticity>, B<chromaticity_f32> (xyz)
 
-The chromaticity x and y.
-
 =item B<cielab>, B<cielab_f32> (xyz, white), B<xyz_from_cielab>, B<xyz_from_cielab_f32> (lab, white)
-
-CIELAB from XYZ and back.
 
 =item B<cielch>, B<cielch_f32> (lab)
 
-The CIELCH values.
-
 =item B<delta_e76>, B<delta_e76_f32>, B<delta_e2000>, B<delta_e2000_f32> (lab1, lab2)
-
-The CIE 1976 and CIEDE2000 colour differences.
 
 =item B<normal_index>, B<normal_index_f32> (index, tangential_index)
 
-The normal component of a complex index.
-
 =item B<fresnel_reflection>, B<fresnel_reflection_f32>, B<fresnel_transmission>, B<fresnel_transmission_f32>, B<interface_reflectance>, B<interface_reflectance_f32>, B<interface_transmittance>, B<interface_transmittance_f32> (polarization, incident, transmitted, tangential_index)
-
-The complex Fresnel coefficients and the reflectance and transmittance of an interface.
 
 =item B<rough_reflection>, B<rough_reflection_f32>, B<debye_waller_reflection>, B<debye_waller_reflection_f32>, B<rough_transmission>, B<rough_transmission_f32>, B<rough_interface_reflectance>, B<rough_interface_reflectance_f32> (polarization, incident, transmitted, tangential_index, wavelength, roughness)
 
-The coefficients and the reflectance of a rough interface.
-
 =item B<film_reflection>, B<film_reflection_f32>, B<film_transmission>, B<film_transmission_f32>, B<film_reflectance>, B<film_reflectance_f32>, B<film_transmittance>, B<film_transmittance_f32> (polarization, ambient, film, substrate, wavelength, angle)
-
-The complex coefficients, the reflectance and the transmittance of a film.
 
 =item B<film_phase_thickness>, B<film_phase_thickness_f32> (ambient, film, wavelength, angle)
 
-The complex phase thickness.
-
 =item B<film_extremum_wavelength>, B<film_extremum_wavelength_f32> (ambient, film_index, thickness, angle, order)
 
-The wavelength of an extremum.
-
 =item B<film_thickness_from_fringes>, B<film_thickness_from_fringes_f32> (ambient, film_index, angle, wavelength_1, wavelength_2)
-
-The thickness from two fringe wavelengths.
 
 =back
 

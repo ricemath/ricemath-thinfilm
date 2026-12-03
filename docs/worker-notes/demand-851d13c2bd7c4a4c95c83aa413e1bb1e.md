@@ -12,3 +12,4 @@ Focused tests pass, including C detail fields and argument-position status codes
 Clippy and the lint baseline checks pass without exceptions; the full gate has reached workspace tests. Rebuilt the final wasm module and inspecting its imports and actual runtime exports.
 Final release artifact: target/wasm32-unknown-unknown/release/ricemath_thinfilm_wasm.wasm, 373954 bytes; WebAssembly.Module.imports is []. Node instantiation verified 58 names, both precision exports, empty per-layer output, and unknown-call status 100.
 The gate passed formatting, Clippy, lint checks, and compilation of the workspace tests; tests are running successfully so far. Final changes remain limited to the WASM module, its ABI document, and these required notes.
+Workspace tests and documentation tests passed, and the validation report matches. Waiting for the gate's no-default-features compilation and the remaining cross-target/C checks; the WASM native tests finish in less than one second.

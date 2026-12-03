@@ -3,8 +3,11 @@ package main;
 use strict;
 use warnings;
 
-use Carp    qw(croak);
-use FindBin qw($Bin);
+use English    qw( -no_match_vars );
+use IPC::Open3 qw(open3);
+use Symbol     qw(gensym);
+use Carp       qw(croak);
+use FindBin    qw($Bin);
 use lib "$Bin/../lib", "$Bin/lib";
 
 require Test2::V0;
@@ -40,6 +43,25 @@ is( \@public,
     [ sort @Math::RiceMath::Thinfilm::EXPORT_OK ],
     "Replay table covers every public sub"
 );
+
+# Given an unset variable, the runner must fail before reading any results.
+{
+    local $ENV{RICEMATH_THINFILM_RESULTS};
+    delete $ENV{RICEMATH_THINFILM_RESULTS};
+    my ( $stdout, $stderr ) = ( gensym(), gensym() );
+    my $pid    = open3( undef, $stdout, $stderr, $EXECUTABLE_NAME, "$Bin/10-replay.t" );
+    my @output = <$stdout>;
+    my @error  = <$stderr>;
+    close $stdout or croak "Cannot close child stdout: $OS_ERROR";
+    close $stderr or croak "Cannot close child stderr: $OS_ERROR";
+    waitpid $pid, 0;
+    isnt( $CHILD_ERROR, 0, "Given no results variable, when the runner starts, then it fails" );
+    like(
+        join( q{}, @output, @error ),
+        qr/RICEMATH_THINFILM_RESULTS/xms,
+        "The failure names RICEMATH_THINFILM_RESULTS"
+    );
+}
 
 done_testing();
 

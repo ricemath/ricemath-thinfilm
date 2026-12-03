@@ -3,3 +3,4 @@ I will reduce duplication within the task files while retaining the requested ex
 I will run the focused Perl tests and tools/gate.sh, and leave only authorized changes on disk.
 Combined 58 duplicate precision rows; each exported name retains its arguments and result. The dist test passes; locating the installed Perl test dependencies next.
 Both focused tests pass (136 assertions) using the existing temporary Perl dependencies; perlcritic passes. The first gate run hit a read-only staticcheck cache; rerunning with writable temporary caches.
+The output mutation check correctly fails at Example output line 1. Shortened setup prose adds budget margin; the gate is running with writable caches and existing Perl dependencies.

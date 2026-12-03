@@ -1,0 +1,242 @@
+"""Replay the complete Rust fixture stream through both public Python precisions."""
+
+from __future__ import annotations
+
+import os
+import re
+import struct
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import pytest
+import ricemath_thinfilm as thinfilm
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+# Wire argument kinds: T scalar, I integer, C complex, L layer, V triple,
+# M counted layers, A counted spectrum (the fourth spectrum has no count).
+# Integer positions are the I slots; M and A consume their own integer counts.
+FUNCTIONS = (
+    ("normal_index", "CT"),
+    ("fresnel_reflection", "ICCT"),
+    ("fresnel_transmission", "ICCT"),
+    ("interface_reflectance", "ICCT"),
+    ("interface_transmittance", "ICCT"),
+    ("brewster_angle", "TT"),
+    ("critical_angle", "TT"),
+    ("refraction_angle", "TTT"),
+    ("film_reflection", "ITLCTT"),
+    ("film_transmission", "ITLCTT"),
+    ("film_reflectance", "ITLCTT"),
+    ("film_transmittance", "ITLCTT"),
+    ("internal_transmittance", "LTT"),
+    ("cascade_reflectance", "TTTTTT"),
+    ("cascade_transmittance", "TTTTT"),
+    ("slab_reflectance", "ITLTTT"),
+    ("slab_transmittance", "ITLTTT"),
+    ("pseudo_dielectric", "CCTT"),
+    ("quarter_wave_thickness", "TTT"),
+    ("bragg_reflectance", "TTITT"),
+    ("bragg_bandwidth", "TT"),
+    ("ellipsometric_angles", "CC"),
+    ("chromaticity", "V"),
+    ("cielab", "VV"),
+    ("stack_reflection", "ITMCTT"),
+    ("stack_transmission", "ITMCTT"),
+    ("stack_reflectance", "ITMCTT"),
+    ("stack_transmittance", "ITMCTT"),
+    ("stack_absorptance", "ITMCTT"),
+    ("tristimulus", "AAAA"),
+    ("tir_phase_shifts", "TTT"),
+    ("tir_phase_difference", "TTT"),
+    ("penetration_depth", "TTTT"),
+    ("xyz_from_cielab", "VV"),
+    ("cielch", "V"),
+    ("delta_e76", "VV"),
+    ("delta_e2000", "VV"),
+    ("stack_ellipsometric_angles", "TMCTT"),
+    ("rho_from_angles", "TT"),
+    ("ellipsometric_nsc", "TT"),
+    ("pseudo_dielectric_from_angles", "TTTT"),
+    ("film_phase_thickness", "TLTT"),
+    ("film_extremum_wavelength", "TTTTT"),
+    ("film_thickness_from_fringes", "TTTTT"),
+    ("incoherent_stack_reflectance", "ITMTTT"),
+    ("incoherent_stack_transmittance", "ITMTTT"),
+    ("incoherent_stack_absorptance", "ITMTTT"),
+    ("ideal_ar_index", "TT"),
+    ("quarter_wave_ar_reflectance", "TTT"),
+    ("v_coat_thicknesses", "TTTTT"),
+    ("stack_layer_absorptance", "ITMCTTI"),
+    ("stack_layer_absorptances", "ITMCTT"),
+    ("stack_flux_at", "ITMCTTIT"),
+    ("stack_absorption_density", "ITMCTTIT"),
+    ("rough_reflection", "ICCTTT"),
+    ("debye_waller_reflection", "ICCTTT"),
+    ("rough_transmission", "ICCTTT"),
+    ("rough_interface_reflectance", "ICCTTT"),
+)
+TABLE = {
+    name: (getattr(thinfilm, name), getattr(thinfilm, name + "_f32"), layout)
+    for name, layout in FUNCTIONS
+}
+
+
+@dataclass(frozen=True)
+class Row:
+    """One native call, with expected results kept as the original hex text."""
+
+    precision: str
+    name: str
+    label: str
+    arguments: tuple[object, ...]
+    expected: str
+    status: int
+    field: str
+
+
+def decode_numbers(text: str) -> list[float]:
+    """Decode the stream's f64 hex words, including widened f32 values."""
+    if text == "-":
+        return []
+    words = text.split(";")
+    assert all(re.fullmatch(r"[0-9a-f]{16}", word) for word in words), text
+    return [struct.unpack(">d", bytes.fromhex(word))[0] for word in words]
+
+
+def decode_arguments(layout: str, values: list[float]) -> tuple[object, ...]:
+    """Group wire scalars into public arguments without changing their precision."""
+    offset = 0
+    arguments: list[object] = []
+
+    def take(count: int) -> list[float]:
+        nonlocal offset
+        assert count >= 0, "negative argument count"
+        assert offset + count <= len(values), "short argument list"
+        chunk = values[offset : offset + count]
+        offset += count
+        return chunk
+
+    def integer() -> int:
+        value = take(1)[0]
+        result = int(value)
+        assert value == result, "noninteger wire argument"
+        return result
+
+    def layer() -> thinfilm.Layer:
+        re_part, im_part, thickness = take(3)
+        return thinfilm.Layer(complex(re_part, im_part), thickness)
+
+    for position, kind in enumerate(layout):
+        if kind == "M":
+            arguments.append([layer() for _ in range(integer())])
+        elif kind == "A":
+            size = integer() if position < 3 else len(values) - offset
+            arguments.append(take(size))
+        elif kind == "I":
+            arguments.append(integer())
+        elif kind == "C":
+            arguments.append(complex(*take(2)))
+        elif kind == "L":
+            arguments.append(layer())
+        elif kind == "V":
+            arguments.append(take(3))
+        else:
+            assert kind == "T", kind
+            arguments.append(take(1)[0])
+    assert offset == len(values), "unused wire arguments"
+    return tuple(arguments)
+
+
+def decode_line(line: str) -> Row:
+    """Decode one R line for replay here or in the thread test."""
+    columns = line.split("\t")
+    assert len(columns) == 8, "malformed R row"
+    tag, precision, number, label, args, expected, status, field = columns
+    assert tag == "R", "invalid row tag"
+    assert precision in {"f64", "f32"}, "invalid precision"
+    index = int(number)
+    assert 0 <= index < len(FUNCTIONS), f"unknown function ID {index}"
+    name, layout = FUNCTIONS[index]
+    decode_numbers(expected)
+    return Row(
+        precision,
+        name,
+        label,
+        decode_arguments(layout, decode_numbers(args)),
+        expected,
+        int(status),
+        field,
+    )
+
+
+def load_rows() -> tuple[list[Row], int]:
+    """Read the required fixture stream and reject missing or malformed framing."""
+    given = os.environ.get("RICEMATH_THINFILM_RESULTS")
+    assert given, "RICEMATH_THINFILM_RESULTS must name the Rust fixture results file"
+    rows = []
+    end = None
+    for line in Path(given).read_text().splitlines():
+        assert end is None, "row after END or duplicate END"
+        if line.startswith("END "):
+            assert re.fullmatch(r"END \d+", line), "malformed END"
+            end = int(line[4:])
+        else:
+            rows.append(decode_line(line))
+    assert end is not None, "missing END"
+    return rows, end
+
+
+def compare_call(row: Row) -> str | None:
+    """Return a diagnostic on any status, result bit or detail-field difference."""
+    function: Callable[..., object] = TABLE[row.name][row.precision == "f32"]
+    status, field, encoded = 0, "-", "-"
+    try:
+        result = function(*row.arguments)
+    except thinfilm.ThinfilmError as error:
+        status, field = error.status, error.name or "-"
+    else:
+        values = (result,) if isinstance(result, (int, float)) else tuple(result)
+        encoded = ";".join(struct.pack(">d", value).hex() for value in values) or "-"
+    actual = (status, encoded, field)
+    expected = (row.status, row.expected, row.field)
+    if actual != expected:
+        return f"{row.precision} {row.name} {row.label}: expected {expected}, got {actual}"
+    return None
+
+
+def test_fixture_rows_replay() -> None:
+    """Given Rust rows, when Python replays all calls, then bits and details agree."""
+    rows, _ = load_rows()
+    differences = []
+    count = 0
+    for row in rows:
+        difference = compare_call(row)
+        if difference:
+            count += 1
+            if len(differences) < 10:
+                differences.append(difference)
+    assert count == 0, f"{count} differing rows (first ten):\n" + "\n".join(differences)
+
+
+def test_every_function_covered() -> None:
+    """Given the stream, when counted, then all functions and END are covered."""
+    rows, end = load_rows()
+    source = Path(__file__).resolve().parents[2] / "wasm/src/lib.rs"
+    names_block = source.read_text().split("names! {", 1)[1].split("}", 1)[0]
+    names = re.findall(r'c"(\w+)"', names_block)
+    assert names == [name for name, _ in FUNCTIONS], "function ID table differs from Rust"
+    assert len(TABLE) == len(FUNCTIONS), "duplicate table entry"
+    assert len(rows) == end, f"END {end}, read {len(rows)} R rows"
+    for precision in ("f64", "f32"):
+        seen = {row.name for row in rows if row.precision == precision}
+        assert seen == set(TABLE), f"{precision}: missing functions {set(TABLE) - seen}"
+
+
+def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given an unset results variable, when loading, then fail and name it."""
+    monkeypatch.delenv("RICEMATH_THINFILM_RESULTS", raising=False)
+    with pytest.raises(AssertionError, match="RICEMATH_THINFILM_RESULTS"):
+        load_rows()

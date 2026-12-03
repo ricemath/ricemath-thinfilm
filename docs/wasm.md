@@ -3,7 +3,7 @@
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate, ABI, angles, color, interface, film: 29 calls | Implemented |
-| 2 | Remaining 29 calls | Pending |
+| 2 | Incoherent, quarterwave, stack, ellipsometry: 29 calls | Implemented |
 | 3 | JavaScript wrapper | Pending |
 | 4 | Gate, types check, fixture replay | Pending |
 | 5 | Documentation and example | Pending |
@@ -13,7 +13,7 @@ Call `args(count: u32) -> u32`, reacquire `memory.buffer`, fill its f64 slots, t
 `args` returns zero and sets status 100 on failure. Allocation and calls clear old results. Reacquire views after memory growth; do not retain result or detail views across calls. One thread-local state owns arguments, results, and details.
 `error_ptr() -> u32` addresses the 208-byte C detail record: i32 code at 0, u32 set at 4, u64 expected/found/index at 8/16/24, f64 expected_value/found_value at 32/40, nul-terminated UTF-8 field[32] at 48 and reason[128] at 80. Success clears the record; failure clears results. Core status is `kind + 256 * argument_position` (one based for invalid inputs, zero otherwise). Kinds are 0 (success), 1 (invalid input), 2 (no value), 3 (null pointer), 4 (panic), and 5 (unknown error); malformed calls use 100 (`bad_call`); captured panics use 4.
 `function_count() -> u32` returns 58. `function_name(function: u32) -> u32` returns a static nul-terminated name address, or zero for an unknown number. `status_name(status: i32) -> u32` returns a static kind-name address, and `version() -> u32` returns the core version string. C helper exports may also be present.
-Numbers 0–29 retain C export order; appended functions follow root re-export module order and source order within each module. Part-2 numbers return 100 until implemented. Their full ordered names are in `FUNCTION_NAMES`; reserved numbers are 12–21, 24–28, 37–40, and 44–53.
+Numbers 0–29 retain C export order; appended functions follow root re-export module order and source order within each module. All 58 numbers are executable; their full ordered names are in `FUNCTION_NAMES`.
 | Number | Function | Argument slots (in order) | Result slots | Part |
 |---|---|---|---|---|
 | 0 | `normal_index` | index(re, im), tangential_index | re, im | 1 |
@@ -37,3 +37,30 @@ Numbers 0–29 retain C export order; appended functions follow root re-export m
 | 43 | `film_thickness_from_fringes` | ambient, film_index, angle, wavelength_1, wavelength_2 | value | 1 |
 | 54, 55, 56 | `rough_reflection`, `debye_waller_reflection`, `rough_transmission` | polarization, incident(re, im), transmitted(re, im), tangential_index, wavelength, roughness | re, im | 1 |
 | 57 | `rough_interface_reflectance` | polarization, incident(re, im), transmitted(re, im), tangential_index, wavelength, roughness | value | 1 |
+
+Layer lists use a nonnegative integer count followed by that many `(re, im, thickness)` triples. `pairs` is a u32 integer; `layer` is a zero-based integer index. Counts and indices are decoded from the original f64 slots for both precisions; fractional, nonfinite, negative and out-of-range encodings return 100. `stack_layer_absorptances` allocates its output internally and returns one value per layer, with no `out` argument slot. An empty layer list returns an empty result for this function.
+
+| Number | Function | Argument slots (in order) | Result slots | Part |
+|---|---|---|---|---|
+| 12 | `internal_transmittance` | layer(re, im, thickness), tangential_index, wavelength | value | 2 |
+| 13 | `cascade_reflectance` | front_reflectance, front_transmittance, front_reflectance_back, front_transmittance_back, back_reflectance, internal | value | 2 |
+| 14 | `cascade_transmittance` | front_transmittance, front_reflectance_back, back_reflectance, back_transmittance, internal | value | 2 |
+| 15, 16 | `slab_reflectance`, `slab_transmittance` | polarization, ambient, slab(re, im, thickness), exit, wavelength, angle | value | 2 |
+| 17 | `pseudo_dielectric` | r_p(re, im), r_s(re, im), ambient, angle | re, im | 2 |
+| 18 | `quarter_wave_thickness` | index, wavelength, tangential_index | value | 2 |
+| 19 | `bragg_reflectance` | high, low, pairs, ambient, substrate | value | 2 |
+| 20 | `bragg_bandwidth` | high, low | value | 2 |
+| 21 | `ellipsometric_angles` | r_p(re, im), r_s(re, im) | psi, delta | 2 |
+| 24, 25 | `stack_reflection`, `stack_transmission` | polarization, ambient, layer_count, layers[], substrate(re, im), wavelength, angle | re, im | 2 |
+| 26, 27, 28 | `stack_reflectance`, `stack_transmittance`, `stack_absorptance` | polarization, ambient, layer_count, layers[], substrate(re, im), wavelength, angle | value | 2 |
+| 37 | `stack_ellipsometric_angles` | ambient, layer_count, layers[], substrate(re, im), wavelength, angle | psi, delta | 2 |
+| 38 | `rho_from_angles` | psi, delta | re, im | 2 |
+| 39 | `ellipsometric_nsc` | psi, delta | N, C, S | 2 |
+| 40 | `pseudo_dielectric_from_angles` | psi, delta, ambient, angle | re, im | 2 |
+| 44, 45, 46 | `incoherent_stack_reflectance`, `incoherent_stack_transmittance`, `incoherent_stack_absorptance` | polarization, ambient, layer_count, layers[], exit, wavelength, angle | value | 2 |
+| 47 | `ideal_ar_index` | ambient, substrate | value | 2 |
+| 48 | `quarter_wave_ar_reflectance` | ambient, film, substrate | value | 2 |
+| 49 | `v_coat_thicknesses` | ambient, outer, inner, substrate, wavelength | outer, inner thickness | 2 |
+| 50 | `stack_layer_absorptance` | polarization, ambient, layer_count, layers[], substrate(re, im), wavelength, angle, layer | value | 2 |
+| 51 | `stack_layer_absorptances` | polarization, ambient, layer_count, layers[], substrate(re, im), wavelength, angle | absorptances[layer_count] | 2 |
+| 52, 53 | `stack_flux_at`, `stack_absorption_density` | polarization, ambient, layer_count, layers[], substrate(re, im), wavelength, angle, layer, depth | value | 2 |

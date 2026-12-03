@@ -101,6 +101,7 @@ macro_rules! calls {
             match function {
                 $($number => { if args.len() != $count { return Err(bad()); } dispatch!(&mut args, out, $module::$name, ($($arg: $read),*); $convert); })*
                 29 => tristimulus::<T>(&mut args, out)?,
+                24..=28 | 37 | 44..=46 | 50..=53 => stack_call::<T>(function, &mut args, out)?,
                 _ => return Err(bad()),
             }
             Ok(())
@@ -120,6 +121,16 @@ calls! {
     9 / 9 => film::film_transmission (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result;
     10 / 9 => film::film_reflectance (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); scalar_result;
     11 / 9 => film::film_transmittance (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); scalar_result;
+    12 / 5 => incoherent::internal_transmittance (layer: layer::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>); scalar_result;
+    13 / 6 => incoherent::cascade_reflectance (front_reflectance: scalar::<T>, front_transmittance: scalar::<T>, front_reflectance_back: scalar::<T>, front_transmittance_back: scalar::<T>, back_reflectance: scalar::<T>, internal: scalar::<T>); scalar_result;
+    14 / 5 => incoherent::cascade_transmittance (front_transmittance: scalar::<T>, front_reflectance_back: scalar::<T>, back_reflectance: scalar::<T>, back_transmittance: scalar::<T>, internal: scalar::<T>); scalar_result;
+    15 / 8 => incoherent::slab_reflectance (polarization: pol, ambient: scalar::<T>, slab: layer::<T>, exit: scalar::<T>, wavelength: scalar::<T>, angle: scalar::<T>); scalar_result;
+    16 / 8 => incoherent::slab_transmittance (polarization: pol, ambient: scalar::<T>, slab: layer::<T>, exit: scalar::<T>, wavelength: scalar::<T>, angle: scalar::<T>); scalar_result;
+    17 / 6 => ellipsometry::pseudo_dielectric (r_p: complex::<T>, r_s: complex::<T>, ambient: scalar::<T>, angle: scalar::<T>); complex_result;
+    18 / 3 => quarterwave::quarter_wave_thickness (index: scalar::<T>, wavelength: scalar::<T>, tangential_index: scalar::<T>); scalar_result;
+    19 / 5 => quarterwave::bragg_reflectance (high: scalar::<T>, low: scalar::<T>, pairs: integer::<u32>, ambient: scalar::<T>, substrate: scalar::<T>); scalar_result;
+    20 / 2 => quarterwave::bragg_bandwidth (high: scalar::<T>, low: scalar::<T>); scalar_result;
+    21 / 4 => ellipsometry::ellipsometric_angles (r_p: complex::<T>, r_s: complex::<T>); array_result;
     22 / 3 => color::chromaticity (xyz: triple::<T>); array_result;
     23 / 6 => color::cielab (xyz: triple::<T>, white: triple::<T>); array_result;
     30 / 3 => angles::tir_phase_shifts (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); array_result;
@@ -129,13 +140,146 @@ calls! {
     34 / 3 => color::cielch (lab: triple::<T>); array_result;
     35 / 6 => color::delta_e76 (lab1: triple::<T>, lab2: triple::<T>); scalar_result;
     36 / 6 => color::delta_e2000 (lab1: triple::<T>, lab2: triple::<T>); scalar_result;
+    38 / 2 => ellipsometry::rho_from_angles (psi: scalar::<T>, delta: scalar::<T>); complex_result;
+    39 / 2 => ellipsometry::ellipsometric_nsc (psi: scalar::<T>, delta: scalar::<T>); array_result;
+    40 / 4 => ellipsometry::pseudo_dielectric_from_angles (psi: scalar::<T>, delta: scalar::<T>, ambient: scalar::<T>, angle: scalar::<T>); complex_result;
     41 / 6 => film::film_phase_thickness (ambient: scalar::<T>, film: layer::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result;
     42 / 5 => film::film_extremum_wavelength (ambient: scalar::<T>, film_index: scalar::<T>, thickness: scalar::<T>, angle: scalar::<T>, order: scalar::<T>); scalar_result;
     43 / 5 => film::film_thickness_from_fringes (ambient: scalar::<T>, film_index: scalar::<T>, angle: scalar::<T>, wavelength_1: scalar::<T>, wavelength_2: scalar::<T>); scalar_result;
+    47 / 2 => quarterwave::ideal_ar_index (ambient: scalar::<T>, substrate: scalar::<T>); scalar_result;
+    48 / 3 => quarterwave::quarter_wave_ar_reflectance (ambient: scalar::<T>, film: scalar::<T>, substrate: scalar::<T>); scalar_result;
+    49 / 5 => quarterwave::v_coat_thicknesses (ambient: scalar::<T>, outer: scalar::<T>, inner: scalar::<T>, substrate: scalar::<T>, wavelength: scalar::<T>); array_result;
     54 / 8 => interface::rough_reflection (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result;
     55 / 8 => interface::debye_waller_reflection (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result;
     56 / 8 => interface::rough_transmission (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result;
     57 / 8 => interface::rough_interface_reflectance (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); scalar_result;
+}
+fn integer<I: core::str::FromStr>(args: &mut &[f64]) -> Result<I, Fault> {
+    scalar::<f64>(args)?.to_string().parse().map_err(|_| bad())
+}
+fn layers<T: Float>(args: &mut &[f64]) -> Result<Vec<Layer<T>>, Fault> {
+    let count = integer::<usize>(args)?;
+    let mut values = take(args, count.checked_mul(3).ok_or_else(bad)?)?;
+    (0..count).map(|_| layer(&mut values)).collect()
+}
+fn check_stack_count(function: u32, args: &[f64]) -> Result<(), Fault> {
+    let prefix = if function == 37 { 1 } else { 2 };
+    let mut count_args = args.get(prefix..).ok_or_else(bad)?;
+    let count = integer::<usize>(&mut count_args)?;
+    let suffix = match function {
+        44..=46 => 3,
+        50 => 5,
+        52 | 53 => 6,
+        _ => 4,
+    };
+    let expected = count
+        .checked_mul(3)
+        .and_then(|n| n.checked_add(prefix + 1 + suffix))
+        .ok_or_else(bad)?;
+    if args.len() != expected {
+        return Err(bad());
+    }
+    Ok(())
+}
+fn stack_inputs(function: u32) -> &'static [&'static str] {
+    if (44..=46).contains(&function) {
+        &[
+            "polarization",
+            "ambient",
+            "layers",
+            "exit",
+            "wavelength",
+            "angle",
+        ][..]
+    } else if function == 37 {
+        &["ambient", "layers", "substrate", "wavelength", "angle"][..]
+    } else {
+        &[
+            "polarization",
+            "ambient",
+            "layers",
+            "substrate",
+            "wavelength",
+            "angle",
+            "layer",
+            "depth",
+        ][..]
+    }
+}
+fn stack_call<T: Float>(function: u32, args: &mut &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    check_stack_count(function, args)?;
+    let polarization = if function == 37 {
+        Polarization::S
+    } else {
+        pol(args)?
+    };
+    let ambient = scalar::<T>(args)?;
+    let layers = layers::<T>(args)?;
+    let incoherent = (44..=46).contains(&function);
+    let substrate = if incoherent {
+        Complex::real(scalar::<T>(args)?)
+    } else {
+        complex::<T>(args)?
+    };
+    let wavelength = scalar::<T>(args)?;
+    let angle = scalar::<T>(args)?;
+    let layer = if matches!(function, 50 | 52 | 53) {
+        integer::<usize>(args)?
+    } else {
+        0
+    };
+    let depth = if matches!(function, 52 | 53) {
+        scalar::<T>(args)?
+    } else {
+        T::ZERO
+    };
+    if !args.is_empty() {
+        return Err(bad());
+    }
+    let inputs = stack_inputs(function);
+    let fault = |e| Fault::Core(capi::fault_of(&e, inputs));
+    macro_rules! stack_value {
+        ($module:ident::$name:ident; $convert:ident, $substrate:expr $(, $extra:expr)*) => {{
+            let value = optics::$module::$name(polarization, ambient, &layers, $substrate, wavelength, angle $(, $extra)*).map_err(fault)?;
+            out.extend($convert(value).map(Float::to_f64));
+        }};
+    }
+    match function {
+        24 => stack_value!(stack::stack_reflection; complex_result, substrate),
+        25 => stack_value!(stack::stack_transmission; complex_result, substrate),
+        26 => stack_value!(stack::stack_reflectance; scalar_result, substrate),
+        27 => stack_value!(stack::stack_transmittance; scalar_result, substrate),
+        28 => stack_value!(stack::stack_absorptance; scalar_result, substrate),
+        37 => {
+            let value = optics::ellipsometry::stack_ellipsometric_angles(
+                ambient, &layers, substrate, wavelength, angle,
+            )
+            .map_err(fault)?;
+            out.extend(value.map(Float::to_f64));
+        }
+        44 => stack_value!(incoherent::incoherent_stack_reflectance; scalar_result, substrate.re),
+        45 => stack_value!(incoherent::incoherent_stack_transmittance; scalar_result, substrate.re),
+        46 => stack_value!(incoherent::incoherent_stack_absorptance; scalar_result, substrate.re),
+        50 => stack_value!(stack::stack_layer_absorptance; scalar_result, substrate, layer),
+        51 => {
+            let mut values = vec![T::ZERO; layers.len()];
+            optics::stack::stack_layer_absorptances(
+                polarization,
+                ambient,
+                &layers,
+                substrate,
+                wavelength,
+                angle,
+                &mut values,
+            )
+            .map_err(fault)?;
+            out.extend(values.into_iter().map(Float::to_f64));
+        }
+        52 => stack_value!(stack::stack_flux_at; scalar_result, substrate, layer, depth),
+        53 => stack_value!(stack::stack_absorption_density; scalar_result, substrate, layer, depth),
+        _ => return Err(bad()),
+    }
+    Ok(())
 }
 fn tristimulus<T: Float>(args: &mut &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let spectrum = slice::<T>(args)?;
@@ -254,7 +398,24 @@ mod tests {
             call::<T>(u32::try_from(number).unwrap(), &args, &mut out).unwrap();
             assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
             check_export::<T>(u32::try_from(number).unwrap(), &args, &expected);
+            check_counts::<T>(u32::try_from(number).unwrap(), &args);
         }};
+    }
+    fn check_counts<T: Float>(number: u32, args: &[f64]) {
+        if number != 29 {
+            check_bad::<T>(number, &args[..args.len() - 1]);
+            let mut extra = args.to_vec();
+            extra.push(0.0);
+            check_bad::<T>(number, &extra);
+        }
+    }
+    fn check_bad<T: Float>(number: u32, args: &[f64]) {
+        STATE.with_borrow_mut(|s| {
+            s.args = args.to_vec();
+            s.out = vec![42.0];
+        });
+        assert_eq!(run::<T>(number), RM_THINFILM_WASM_BAD_CALL);
+        STATE.with_borrow(|s| assert_eq!(s.out.len(), 0));
     }
     fn check_export<T: Float>(number: u32, args: &[f64], expected: &[f64]) {
         rm_thinfilm_wasm_args(u32::try_from(args.len()).unwrap());
@@ -294,6 +455,7 @@ mod tests {
         case!( color::delta_e76, [52.1, 12.2, -3.3, 51.2, 14.1, 2.3], ([n(52.1), n(12.2), n(-3.3)], [n(51.2), n(14.1), n(2.3)]) ; scalar_result);
         case!( color::delta_e2000, [52.1, 12.2, -3.3, 51.2, 14.1, 2.3], ([n(52.1), n(12.2), n(-3.3)], [n(51.2), n(14.1), n(2.3)]) ; scalar_result);
         cases_more::<T>();
+        remaining_cases::<T>();
     }
     fn cases_more<T: Float>() {
         let n = T::from_f64;
@@ -313,6 +475,92 @@ mod tests {
         case!( film::film_phase_thickness, [1.01, 1.61, 0.02, 99.1, 551.1, 0.9], ( n(1.01), Layer::new(Complex::new(n(1.61), n(0.02)), n(99.1)), n(551.1), n(0.9) ) ; complex_result);
         case!( film::film_extremum_wavelength, [1.01, 1.61, 99.1, 0.9, 2.0], (n(1.01), n(1.61), n(99.1), n(0.9), n(2.0)) ; scalar_result);
         case!( film::film_thickness_from_fringes, [1.01, 1.61, 0.9, 551.1, 451.2], (n(1.01), n(1.61), n(0.9), n(551.1), n(451.2)) ; scalar_result);
+    }
+    fn remaining_cases<T: Float>() {
+        let n = T::from_f64;
+        let film = Layer::new(Complex::new(n(1.61), n(0.02)), n(99.1));
+        case!(incoherent::internal_transmittance, [1.61, 0.02, 99.1, 0.31, 551.1], (film, n(0.31), n(551.1)); scalar_result);
+        case!(incoherent::cascade_reflectance, [0.1, 0.8, 0.12, 0.7, 0.2, 0.9], (n(0.1), n(0.8), n(0.12), n(0.7), n(0.2), n(0.9)); scalar_result);
+        case!(incoherent::cascade_transmittance, [0.8, 0.12, 0.2, 0.7, 0.9], (n(0.8), n(0.12), n(0.2), n(0.7), n(0.9)); scalar_result);
+        case!(incoherent::slab_reflectance, [1.0, 1.01, 1.61, 0.02, 99.1, 1.52, 551.1, 0.3], (Polarization::P, n(1.01), film, n(1.52), n(551.1), n(0.3)); scalar_result);
+        case!(incoherent::slab_transmittance, [0.0, 1.01, 1.61, 0.02, 99.1, 1.52, 551.1, 0.3], (Polarization::S, n(1.01), film, n(1.52), n(551.1), n(0.3)); scalar_result);
+        case!(quarterwave::quarter_wave_thickness, [1.61, 551.1, 0.31], (n(1.61), n(551.1), n(0.31)); scalar_result);
+        case!(quarterwave::bragg_reflectance, [2.1, 1.4, 7.0, 1.01, 1.52], (n(2.1), n(1.4), 7, n(1.01), n(1.52)); scalar_result);
+        case!(quarterwave::bragg_bandwidth, [2.1, 1.4], (n(2.1), n(1.4)); scalar_result);
+        case!(quarterwave::ideal_ar_index, [1.01, 1.52], (n(1.01), n(1.52)); scalar_result);
+        case!(quarterwave::quarter_wave_ar_reflectance, [1.01, 1.3, 1.52], (n(1.01), n(1.3), n(1.52)); scalar_result);
+        case!(quarterwave::v_coat_thicknesses, [1.0, 2.2, 1.38, 4.0, 551.1], (n(1.0), n(2.2), n(1.38), n(4.0), n(551.1)); array_result);
+        let rp = Complex::new(n(0.2), n(0.1));
+        let rs = Complex::new(n(-0.3), n(0.05));
+        case!(ellipsometry::ellipsometric_angles, [0.2, 0.1, -0.3, 0.05], (rp, rs); array_result);
+        case!(ellipsometry::pseudo_dielectric, [0.2, 0.1, -0.3, 0.05, 1.01, 0.9], (rp, rs, n(1.01), n(0.9)); complex_result);
+        case!(ellipsometry::rho_from_angles, [0.6, -1.2], (n(0.6), n(-1.2)); complex_result);
+        case!(ellipsometry::ellipsometric_nsc, [0.6, -1.2], (n(0.6), n(-1.2)); array_result);
+        case!(ellipsometry::pseudo_dielectric_from_angles, [0.6, -1.2, 1.01, 0.9], (n(0.6), n(-1.2), n(1.01), n(0.9)); complex_result);
+        stack_cases::<T>();
+        stack_edges::<T>();
+    }
+    fn stack_cases<T: Float>() {
+        let n = T::from_f64;
+        let layers = [
+            Layer::new(Complex::new(n(1.61), n(0.02)), n(99.1)),
+            Layer::new(Complex::new(n(2.1), n(0.03)), n(71.2)),
+        ];
+        let substrate = Complex::new(n(1.52), n(0.01));
+        macro_rules! stack_case {
+            ($name:ident; $convert:ident) => {
+                case!(stack::$name, [1.0, 1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 0.01, 551.1, 0.9], (Polarization::P, n(1.01), &layers, substrate, n(551.1), n(0.9)); $convert);
+            };
+        }
+        stack_case!(stack_reflection; complex_result);
+        stack_case!(stack_transmission; complex_result);
+        stack_case!(stack_reflectance; scalar_result);
+        stack_case!(stack_transmittance; scalar_result);
+        stack_case!(stack_absorptance; scalar_result);
+        case!(stack::stack_layer_absorptance, [1.0, 1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 0.01, 551.1, 0.9, 1.0], (Polarization::P, n(1.01), &layers, substrate, n(551.1), n(0.9), 1); scalar_result);
+        case!(stack::stack_flux_at, [1.0, 1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 0.01, 551.1, 0.9, 1.0, 23.4], (Polarization::P, n(1.01), &layers, substrate, n(551.1), n(0.9), 1, n(23.4)); scalar_result);
+        case!(stack::stack_absorption_density, [1.0, 1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 0.01, 551.1, 0.9, 1.0, 23.4], (Polarization::P, n(1.01), &layers, substrate, n(551.1), n(0.9), 1, n(23.4)); scalar_result);
+        let mut expected = [T::ZERO; 2];
+        optics::stack::stack_layer_absorptances(
+            Polarization::P,
+            n(1.01),
+            &layers,
+            substrate,
+            n(551.1),
+            n(0.9),
+            &mut expected,
+        )
+        .unwrap();
+        check_export::<T>(
+            51,
+            &[
+                1.0, 1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 0.01, 551.1, 0.9,
+            ],
+            &expected.map(Float::to_f64),
+        );
+        case!(ellipsometry::stack_ellipsometric_angles, [1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 0.01, 551.1, 0.9], (n(1.01), &layers, substrate, n(551.1), n(0.9)); array_result);
+        macro_rules! incoherent_case {
+            ($name:ident) => {
+                case!(incoherent::$name, [0.0, 1.01, 2.0, 1.61, 0.02, 99.1, 2.1, 0.03, 71.2, 1.52, 551.1, 0.3], (Polarization::S, n(1.01), &layers, n(1.52), n(551.1), n(0.3)); scalar_result);
+            };
+        }
+        incoherent_case!(incoherent_stack_reflectance);
+        incoherent_case!(incoherent_stack_transmittance);
+        incoherent_case!(incoherent_stack_absorptance);
+    }
+    fn stack_edges<T: Float>() {
+        let n = T::from_f64;
+        case!(stack::stack_reflectance, [0.0, 1.0, 0.0, 1.5, 0.0, 550.0, 0.3], (Polarization::S, n(1.0), &[], Complex::real(n(1.5)), n(550.0), n(0.3)); scalar_result);
+        check_export::<T>(51, &[0.0, 1.0, 0.0, 1.5, 0.0, 550.0, 0.3], &[]);
+        case!(quarterwave::bragg_reflectance, [2.1, 1.4, 4_294_967_295.0, 1.0, 1.5], (n(2.1), n(1.4), u32::MAX, n(1.0), n(1.5)); scalar_result);
+        for value in [-1.0, 0.5, f64::NAN, f64::INFINITY, 1e100] {
+            check_bad::<T>(19, &[2.1, 1.4, value, 1.0, 1.5]);
+            check_bad::<T>(26, &[0.0, 1.0, value, 1.5, 0.0, 550.0, 0.3]);
+            check_bad::<T>(50, &[0.0, 1.0, 0.0, 1.5, 0.0, 550.0, 0.3, value]);
+        }
+        check_bad::<T>(19, &[2.1, 1.4, 4_294_967_296.0, 1.0, 1.5]);
+        check_bad::<T>(26, &[2.0, 1.0, 1.0]);
+        check_bad::<T>(u32::MAX, &[]);
     }
     #[test]
     fn core_bits_f64() {
@@ -334,7 +582,7 @@ mod tests {
             assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.map(f64::to_bits));
         }
         malformed_calls_clear_results => { for (function, args) in [ (5, vec![1.0]), (5, vec![1.0, 1.5, 2.0]), (u32::MAX, vec![]), (12, vec![]), (29, vec![0.5]), (29, vec![99.0]), ] { STATE.with_borrow_mut(|s| { s.args = args; s.out = vec![42.0]; }); assert_eq!(rm_thinfilm_wasm_call(function), 100); assert_eq!(rm_thinfilm_wasm_result_len(), 0); assert_eq!(rm_thinfilm_wasm_call_f32(function), 100); assert_eq!(rm_thinfilm_wasm_result_len(), 0); } assert_eq!(rm_thinfilm_wasm_args(16_777_217), 0); STATE.with_borrow(|s| { assert_eq!(s.detail.code, 100); assert_eq!(s.args.len(), 0); }); }
-        core_errors_and_detail_clearing => { for (function, args, field, code) in [ (5, vec![-1.0, 1.5], "incident", 257), (23, vec![-1.0, 2.0, 3.0, 1.0, 1.0, 1.0], "xyz", 257), (0, vec![-1.0, 0.0, 0.0], "index", 257), (41, vec![-1.0, 1.5, 0.0, 10.0, 550.0, 0.0], "ambient", 257), ] { STATE.with_borrow_mut(|s| { s.args = args; }); assert_eq!(run::<f64>(function), code); assert_eq!(run::<f32>(function), code); STATE.with_borrow(|s| { let bytes: Vec<u8> = s .detail .field .iter() .map(|c| c.to_ne_bytes()[0]) .take_while(|c| *c != 0) .collect(); assert_eq!(bytes, field.as_bytes()); assert_eq!(s.out.len(), 0); }); } STATE.with_borrow_mut(|s| { s.args = vec![1.0, 1.5]; }); assert_eq!(rm_thinfilm_wasm_call(5), 0); STATE.with_borrow(|s| { assert_eq!(s.detail, zero_detail()); }); assert_eq!(rm_thinfilm_wasm_call_f32(5), 0); }
+        core_errors_and_detail_clearing => { for (function, args, field, code) in [ (5, vec![-1.0, 1.5], "incident", 257), (23, vec![-1.0, 2.0, 3.0, 1.0, 1.0, 1.0], "xyz", 257), (0, vec![-1.0, 0.0, 0.0], "index", 257), (41, vec![-1.0, 1.5, 0.0, 10.0, 550.0, 0.0], "ambient", 257), (12, vec![1.5, 0.01, 10.0, 0.3, -1.0], "wavelength", 769), (19, vec![2.1, 1.4, 7.0, 1.0, -1.0], "substrate", 1281), (50, vec![1.0, 1.0, 0.0, 1.5, 0.0, 550.0, 0.3, 0.0], "layer", 1793), (17, vec![0.2, 0.1, -0.3, 0.05, -1.0, 0.9], "ambient", 769), (37, vec![-1.0, 0.0, 1.5, 0.0, 550.0, 0.3], "ambient", 257), (44, vec![1.0, 1.0, 0.0, -1.0, 550.0, 0.3], "exit", 1025), ] { STATE.with_borrow_mut(|s| { s.args = args; }); assert_eq!(run::<f64>(function), code); assert_eq!(run::<f32>(function), code); STATE.with_borrow(|s| { let bytes: Vec<u8> = s .detail .field .iter() .map(|c| c.to_ne_bytes()[0]) .take_while(|c| *c != 0) .collect(); assert_eq!(bytes, field.as_bytes()); assert_eq!(s.out.len(), 0); }); } STATE.with_borrow_mut(|s| { s.args = vec![1.0, 1.5]; }); assert_eq!(rm_thinfilm_wasm_call(5), 0); STATE.with_borrow(|s| { assert_eq!(s.detail, zero_detail()); }); assert_eq!(rm_thinfilm_wasm_call_f32(5), 0); }
         function_numbers_preserve_c_exports => { let source = include_str!("../../capi/src/lib.rs") .split("#[cfg(test)]") .next() .unwrap(); let exported: Vec<_> = source .match_indices("rm_thinfilm_") .filter_map(|(i, _)| { let tail = &source[i + 12..]; let end = tail.find(|c: char| !c.is_ascii_alphanumeric() && c != '_')?; let name = &tail[..end]; (tail.get(end..)?.starts_with(',') && !name.ends_with("_f32")).then_some(name) }) .collect(); assert_eq!(exported.len() + 28, FUNCTION_NAMES.len()); for (name, expected) in FUNCTION_NAMES.iter().zip(exported) { assert_eq!(name.to_bytes(), expected.as_bytes()); } assert_eq!(rm_thinfilm_wasm_function_count(), 58); assert_eq!(rm_thinfilm_wasm_function_name(58), 0); }
     }
 }

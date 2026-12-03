@@ -64,127 +64,69 @@ Perl numbers for real components. See the [C guide](c-api.md) and
   are array references even in list context. Empty coherent stacks reduce to an
   interface; `stack_layer_absorptances` returns one value per layer.
 
-Each precision has a row below. `number`, `complex`, and bracketed results mean
+Each row lists both precisions with their shared arguments and result shape. `number`, `complex`, and bracketed results mean
 respectively a Perl number, a complex hash reference, and an array reference.
 
 | Function | Arguments | Result |
 |---|---|---|
-| `brewster_angle` | `incident, transmitted` | number: angle |
-| `brewster_angle_f32` | `incident, transmitted` | number: angle |
-| `critical_angle` | `incident, transmitted` | number: angle |
-| `critical_angle_f32` | `incident, transmitted` | number: angle |
-| `refraction_angle` | `incident, transmitted, angle` | number: refracted angle |
-| `refraction_angle_f32` | `incident, transmitted, angle` | number: refracted angle |
-| `tir_phase_shifts` | `incident, transmitted, angle` | [s phase, p phase] |
-| `tir_phase_shifts_f32` | `incident, transmitted, angle` | [s phase, p phase] |
-| `tir_phase_difference` | `incident, transmitted, angle` | number: p minus s phase |
-| `tir_phase_difference_f32` | `incident, transmitted, angle` | number: p minus s phase |
-| `penetration_depth` | `incident, transmitted, angle, wavelength` | number: evanescent amplitude depth |
-| `penetration_depth_f32` | `incident, transmitted, angle, wavelength` | number: evanescent amplitude depth |
-| `tristimulus` | `spectrum, x_weights, y_weights, z_weights` | [X, Y, Z], perfect reflector Y = 100 |
-| `tristimulus_f32` | `spectrum, x_weights, y_weights, z_weights` | [X, Y, Z], perfect reflector Y = 100 |
-| `chromaticity` | `xyz` | [x, y] |
-| `chromaticity_f32` | `xyz` | [x, y] |
-| `cielab` | `xyz, white` | [L*, a*, b*] |
-| `cielab_f32` | `xyz, white` | [L*, a*, b*] |
-| `xyz_from_cielab` | `lab, white` | [X, Y, Z] |
-| `xyz_from_cielab_f32` | `lab, white` | [X, Y, Z] |
-| `cielch` | `lab` | [L*, C*, h], hue in radians |
-| `cielch_f32` | `lab` | [L*, C*, h], hue in radians |
-| `delta_e76` | `lab1, lab2` | number: colour difference |
-| `delta_e76_f32` | `lab1, lab2` | number: colour difference |
-| `delta_e2000` | `lab1, lab2` | number: colour difference |
-| `delta_e2000_f32` | `lab1, lab2` | number: colour difference |
-| `normal_index` | `index, tangential_index` | complex: forward normal index |
-| `normal_index_f32` | `index, tangential_index` | complex: forward normal index |
-| `fresnel_reflection` | `polarization, incident, transmitted, tangential_index` | complex: reflection amplitude |
-| `fresnel_reflection_f32` | `polarization, incident, transmitted, tangential_index` | complex: reflection amplitude |
-| `fresnel_transmission` | `polarization, incident, transmitted, tangential_index` | complex: transmission amplitude |
-| `fresnel_transmission_f32` | `polarization, incident, transmitted, tangential_index` | complex: transmission amplitude |
-| `interface_reflectance` | `polarization, incident, transmitted, tangential_index` | number: power reflectance |
-| `interface_reflectance_f32` | `polarization, incident, transmitted, tangential_index` | number: power reflectance |
-| `interface_transmittance` | `polarization, incident, transmitted, tangential_index` | number: power transmittance |
-| `interface_transmittance_f32` | `polarization, incident, transmitted, tangential_index` | number: power transmittance |
-| `rough_reflection` | `polarization, incident, transmitted, tangential_index, wavelength, roughness` | complex: rough reflection amplitude |
-| `rough_reflection_f32` | `polarization, incident, transmitted, tangential_index, wavelength, roughness` | complex: rough reflection amplitude |
-| `debye_waller_reflection` | `polarization, incident, transmitted, tangential_index, wavelength, roughness` | complex: rough reflection amplitude |
-| `debye_waller_reflection_f32` | `polarization, incident, transmitted, tangential_index, wavelength, roughness` | complex: rough reflection amplitude |
-| `rough_transmission` | `polarization, incident, transmitted, tangential_index, wavelength, roughness` | complex: rough transmission amplitude |
-| `rough_transmission_f32` | `polarization, incident, transmitted, tangential_index, wavelength, roughness` | complex: rough transmission amplitude |
-| `rough_interface_reflectance` | `polarization, incident, transmitted, tangential_index, wavelength, roughness` | number: rough power reflectance |
-| `rough_interface_reflectance_f32` | `polarization, incident, transmitted, tangential_index, wavelength, roughness` | number: rough power reflectance |
-| `film_reflection` | `polarization, ambient, film, substrate, wavelength, angle` | complex: reflection amplitude |
-| `film_reflection_f32` | `polarization, ambient, film, substrate, wavelength, angle` | complex: reflection amplitude |
-| `film_transmission` | `polarization, ambient, film, substrate, wavelength, angle` | complex: transmission amplitude |
-| `film_transmission_f32` | `polarization, ambient, film, substrate, wavelength, angle` | complex: transmission amplitude |
-| `film_reflectance` | `polarization, ambient, film, substrate, wavelength, angle` | number: power reflectance |
-| `film_reflectance_f32` | `polarization, ambient, film, substrate, wavelength, angle` | number: power reflectance |
-| `film_transmittance` | `polarization, ambient, film, substrate, wavelength, angle` | number: power transmittance |
-| `film_transmittance_f32` | `polarization, ambient, film, substrate, wavelength, angle` | number: power transmittance |
-| `film_phase_thickness` | `ambient, film, wavelength, angle` | complex: phase thickness |
-| `film_phase_thickness_f32` | `ambient, film, wavelength, angle` | complex: phase thickness |
-| `film_extremum_wavelength` | `ambient, film_index, thickness, angle, order` | number: wavelength |
-| `film_extremum_wavelength_f32` | `ambient, film_index, thickness, angle, order` | number: wavelength |
-| `film_thickness_from_fringes` | `ambient, film_index, angle, wavelength_1, wavelength_2` | number: thickness |
-| `film_thickness_from_fringes_f32` | `ambient, film_index, angle, wavelength_1, wavelength_2` | number: thickness |
-| `internal_transmittance` | `layer, tangential_index, wavelength` | number: single-pass intensity attenuation |
-| `internal_transmittance_f32` | `layer, tangential_index, wavelength` | number: single-pass intensity attenuation |
-| `cascade_reflectance` | `front_reflectance, front_transmittance, front_reflectance_back, front_transmittance_back, back_reflectance, internal` | number: incoherent power reflectance |
-| `cascade_reflectance_f32` | `front_reflectance, front_transmittance, front_reflectance_back, front_transmittance_back, back_reflectance, internal` | number: incoherent power reflectance |
-| `cascade_transmittance` | `front_transmittance, front_reflectance_back, back_reflectance, back_transmittance, internal` | number: incoherent power transmittance |
-| `cascade_transmittance_f32` | `front_transmittance, front_reflectance_back, back_reflectance, back_transmittance, internal` | number: incoherent power transmittance |
-| `slab_reflectance` | `polarization, ambient, slab, exit, wavelength, angle` | number: incoherent power reflectance |
-| `slab_reflectance_f32` | `polarization, ambient, slab, exit, wavelength, angle` | number: incoherent power reflectance |
-| `slab_transmittance` | `polarization, ambient, slab, exit, wavelength, angle` | number: incoherent power transmittance |
-| `slab_transmittance_f32` | `polarization, ambient, slab, exit, wavelength, angle` | number: incoherent power transmittance |
-| `incoherent_stack_reflectance` | `polarization, ambient, layers, exit, wavelength, angle` | number: incoherent power reflectance |
-| `incoherent_stack_reflectance_f32` | `polarization, ambient, layers, exit, wavelength, angle` | number: incoherent power reflectance |
-| `incoherent_stack_transmittance` | `polarization, ambient, layers, exit, wavelength, angle` | number: incoherent power transmittance |
-| `incoherent_stack_transmittance_f32` | `polarization, ambient, layers, exit, wavelength, angle` | number: incoherent power transmittance |
-| `incoherent_stack_absorptance` | `polarization, ambient, layers, exit, wavelength, angle` | number: incoherent total absorptance |
-| `incoherent_stack_absorptance_f32` | `polarization, ambient, layers, exit, wavelength, angle` | number: incoherent total absorptance |
-| `quarter_wave_thickness` | `index, wavelength, tangential_index` | number: thickness |
-| `quarter_wave_thickness_f32` | `index, wavelength, tangential_index` | number: thickness |
-| `bragg_reflectance` | `high, low, pairs, ambient, substrate` | number: design-wavelength power reflectance, high index first |
-| `bragg_reflectance_f32` | `high, low, pairs, ambient, substrate` | number: design-wavelength power reflectance, high index first |
-| `ideal_ar_index` | `ambient, substrate` | number: ideal antireflection index |
-| `ideal_ar_index_f32` | `ambient, substrate` | number: ideal antireflection index |
-| `quarter_wave_ar_reflectance` | `ambient, film, substrate` | number: quarter-wave power reflectance |
-| `quarter_wave_ar_reflectance_f32` | `ambient, film, substrate` | number: quarter-wave power reflectance |
-| `v_coat_thicknesses` | `ambient, outer, inner, substrate, wavelength` | [outer thickness, inner thickness] |
-| `v_coat_thicknesses_f32` | `ambient, outer, inner, substrate, wavelength` | [outer thickness, inner thickness] |
-| `bragg_bandwidth` | `high, low` | number: fractional bandwidth in design wavelength / wavelength |
-| `bragg_bandwidth_f32` | `high, low` | number: fractional bandwidth in design wavelength / wavelength |
-| `stack_reflection` | `polarization, ambient, layers, substrate, wavelength, angle` | complex: reflection amplitude |
-| `stack_reflection_f32` | `polarization, ambient, layers, substrate, wavelength, angle` | complex: reflection amplitude |
-| `stack_transmission` | `polarization, ambient, layers, substrate, wavelength, angle` | complex: transmission amplitude |
-| `stack_transmission_f32` | `polarization, ambient, layers, substrate, wavelength, angle` | complex: transmission amplitude |
-| `stack_reflectance` | `polarization, ambient, layers, substrate, wavelength, angle` | number: power reflectance |
-| `stack_reflectance_f32` | `polarization, ambient, layers, substrate, wavelength, angle` | number: power reflectance |
-| `stack_transmittance` | `polarization, ambient, layers, substrate, wavelength, angle` | number: power transmittance |
-| `stack_transmittance_f32` | `polarization, ambient, layers, substrate, wavelength, angle` | number: power transmittance |
-| `stack_absorptance` | `polarization, ambient, layers, substrate, wavelength, angle` | number: total absorptance |
-| `stack_absorptance_f32` | `polarization, ambient, layers, substrate, wavelength, angle` | number: total absorptance |
-| `stack_layer_absorptance` | `polarization, ambient, layers, substrate, wavelength, angle, layer` | number: selected layer absorptance |
-| `stack_layer_absorptance_f32` | `polarization, ambient, layers, substrate, wavelength, angle, layer` | number: selected layer absorptance |
-| `stack_layer_absorptances` | `polarization, ambient, layers, substrate, wavelength, angle` | [absorptance per layer] |
-| `stack_layer_absorptances_f32` | `polarization, ambient, layers, substrate, wavelength, angle` | [absorptance per layer] |
-| `stack_flux_at` | `polarization, ambient, layers, substrate, wavelength, angle, layer, depth` | number: net flux normalized to incident power |
-| `stack_flux_at_f32` | `polarization, ambient, layers, substrate, wavelength, angle, layer, depth` | number: net flux normalized to incident power |
-| `stack_absorption_density` | `polarization, ambient, layers, substrate, wavelength, angle, layer, depth` | number: absorptance per unit length |
-| `stack_absorption_density_f32` | `polarization, ambient, layers, substrate, wavelength, angle, layer, depth` | number: absorptance per unit length |
-| `ellipsometric_angles` | `r_p, r_s` | [psi, delta] |
-| `ellipsometric_angles_f32` | `r_p, r_s` | [psi, delta] |
-| `pseudo_dielectric` | `r_p, r_s, ambient, angle` | complex: pseudo dielectric function |
-| `pseudo_dielectric_f32` | `r_p, r_s, ambient, angle` | complex: pseudo dielectric function |
-| `stack_ellipsometric_angles` | `ambient, layers, substrate, wavelength, angle` | [psi, delta] |
-| `stack_ellipsometric_angles_f32` | `ambient, layers, substrate, wavelength, angle` | [psi, delta] |
-| `rho_from_angles` | `psi, delta` | complex: ratio r_p / r_s |
-| `rho_from_angles_f32` | `psi, delta` | complex: ratio r_p / r_s |
-| `ellipsometric_nsc` | `psi, delta` | [N, S, C] |
-| `ellipsometric_nsc_f32` | `psi, delta` | [N, S, C] |
-| `pseudo_dielectric_from_angles` | `psi, delta, ambient, angle` | complex: pseudo dielectric function |
-| `pseudo_dielectric_from_angles_f32` | `psi, delta, ambient, angle` | complex: pseudo dielectric function |
+| `brewster_angle`, `brewster_angle_f32` | `incident, transmitted` | number: angle |
+| `critical_angle`, `critical_angle_f32` | `incident, transmitted` | number: angle |
+| `refraction_angle`, `refraction_angle_f32` | `incident, transmitted, angle` | number: refracted angle |
+| `tir_phase_shifts`, `tir_phase_shifts_f32` | `incident, transmitted, angle` | [s phase, p phase] |
+| `tir_phase_difference`, `tir_phase_difference_f32` | `incident, transmitted, angle` | number: p minus s phase |
+| `penetration_depth`, `penetration_depth_f32` | `incident, transmitted, angle, wavelength` | number: evanescent amplitude depth |
+| `tristimulus`, `tristimulus_f32` | `spectrum, x_weights, y_weights, z_weights` | [X, Y, Z], perfect reflector Y = 100 |
+| `chromaticity`, `chromaticity_f32` | `xyz` | [x, y] |
+| `cielab`, `cielab_f32` | `xyz, white` | [L*, a*, b*] |
+| `xyz_from_cielab`, `xyz_from_cielab_f32` | `lab, white` | [X, Y, Z] |
+| `cielch`, `cielch_f32` | `lab` | [L*, C*, h], hue in radians |
+| `delta_e76`, `delta_e76_f32` | `lab1, lab2` | number: colour difference |
+| `delta_e2000`, `delta_e2000_f32` | `lab1, lab2` | number: colour difference |
+| `normal_index`, `normal_index_f32` | `index, tangential_index` | complex: forward normal index |
+| `fresnel_reflection`, `fresnel_reflection_f32` | `polarization, incident, transmitted, tangential_index` | complex: reflection amplitude |
+| `fresnel_transmission`, `fresnel_transmission_f32` | `polarization, incident, transmitted, tangential_index` | complex: transmission amplitude |
+| `interface_reflectance`, `interface_reflectance_f32` | `polarization, incident, transmitted, tangential_index` | number: power reflectance |
+| `interface_transmittance`, `interface_transmittance_f32` | `polarization, incident, transmitted, tangential_index` | number: power transmittance |
+| `rough_reflection`, `rough_reflection_f32` | `polarization, incident, transmitted, tangential_index, wavelength, roughness` | complex: rough reflection amplitude |
+| `debye_waller_reflection`, `debye_waller_reflection_f32` | `polarization, incident, transmitted, tangential_index, wavelength, roughness` | complex: rough reflection amplitude |
+| `rough_transmission`, `rough_transmission_f32` | `polarization, incident, transmitted, tangential_index, wavelength, roughness` | complex: rough transmission amplitude |
+| `rough_interface_reflectance`, `rough_interface_reflectance_f32` | `polarization, incident, transmitted, tangential_index, wavelength, roughness` | number: rough power reflectance |
+| `film_reflection`, `film_reflection_f32` | `polarization, ambient, film, substrate, wavelength, angle` | complex: reflection amplitude |
+| `film_transmission`, `film_transmission_f32` | `polarization, ambient, film, substrate, wavelength, angle` | complex: transmission amplitude |
+| `film_reflectance`, `film_reflectance_f32` | `polarization, ambient, film, substrate, wavelength, angle` | number: power reflectance |
+| `film_transmittance`, `film_transmittance_f32` | `polarization, ambient, film, substrate, wavelength, angle` | number: power transmittance |
+| `film_phase_thickness`, `film_phase_thickness_f32` | `ambient, film, wavelength, angle` | complex: phase thickness |
+| `film_extremum_wavelength`, `film_extremum_wavelength_f32` | `ambient, film_index, thickness, angle, order` | number: wavelength |
+| `film_thickness_from_fringes`, `film_thickness_from_fringes_f32` | `ambient, film_index, angle, wavelength_1, wavelength_2` | number: thickness |
+| `internal_transmittance`, `internal_transmittance_f32` | `layer, tangential_index, wavelength` | number: single-pass intensity attenuation |
+| `cascade_reflectance`, `cascade_reflectance_f32` | `front_reflectance, front_transmittance, front_reflectance_back, front_transmittance_back, back_reflectance, internal` | number: incoherent power reflectance |
+| `cascade_transmittance`, `cascade_transmittance_f32` | `front_transmittance, front_reflectance_back, back_reflectance, back_transmittance, internal` | number: incoherent power transmittance |
+| `slab_reflectance`, `slab_reflectance_f32` | `polarization, ambient, slab, exit, wavelength, angle` | number: incoherent power reflectance |
+| `slab_transmittance`, `slab_transmittance_f32` | `polarization, ambient, slab, exit, wavelength, angle` | number: incoherent power transmittance |
+| `incoherent_stack_reflectance`, `incoherent_stack_reflectance_f32` | `polarization, ambient, layers, exit, wavelength, angle` | number: incoherent power reflectance |
+| `incoherent_stack_transmittance`, `incoherent_stack_transmittance_f32` | `polarization, ambient, layers, exit, wavelength, angle` | number: incoherent power transmittance |
+| `incoherent_stack_absorptance`, `incoherent_stack_absorptance_f32` | `polarization, ambient, layers, exit, wavelength, angle` | number: incoherent total absorptance |
+| `quarter_wave_thickness`, `quarter_wave_thickness_f32` | `index, wavelength, tangential_index` | number: thickness |
+| `bragg_reflectance`, `bragg_reflectance_f32` | `high, low, pairs, ambient, substrate` | number: design-wavelength power reflectance, high index first |
+| `ideal_ar_index`, `ideal_ar_index_f32` | `ambient, substrate` | number: ideal antireflection index |
+| `quarter_wave_ar_reflectance`, `quarter_wave_ar_reflectance_f32` | `ambient, film, substrate` | number: quarter-wave power reflectance |
+| `v_coat_thicknesses`, `v_coat_thicknesses_f32` | `ambient, outer, inner, substrate, wavelength` | [outer thickness, inner thickness] |
+| `bragg_bandwidth`, `bragg_bandwidth_f32` | `high, low` | number: fractional bandwidth in design wavelength / wavelength |
+| `stack_reflection`, `stack_reflection_f32` | `polarization, ambient, layers, substrate, wavelength, angle` | complex: reflection amplitude |
+| `stack_transmission`, `stack_transmission_f32` | `polarization, ambient, layers, substrate, wavelength, angle` | complex: transmission amplitude |
+| `stack_reflectance`, `stack_reflectance_f32` | `polarization, ambient, layers, substrate, wavelength, angle` | number: power reflectance |
+| `stack_transmittance`, `stack_transmittance_f32` | `polarization, ambient, layers, substrate, wavelength, angle` | number: power transmittance |
+| `stack_absorptance`, `stack_absorptance_f32` | `polarization, ambient, layers, substrate, wavelength, angle` | number: total absorptance |
+| `stack_layer_absorptance`, `stack_layer_absorptance_f32` | `polarization, ambient, layers, substrate, wavelength, angle, layer` | number: selected layer absorptance |
+| `stack_layer_absorptances`, `stack_layer_absorptances_f32` | `polarization, ambient, layers, substrate, wavelength, angle` | [absorptance per layer] |
+| `stack_flux_at`, `stack_flux_at_f32` | `polarization, ambient, layers, substrate, wavelength, angle, layer, depth` | number: net flux normalized to incident power |
+| `stack_absorption_density`, `stack_absorption_density_f32` | `polarization, ambient, layers, substrate, wavelength, angle, layer, depth` | number: absorptance per unit length |
+| `ellipsometric_angles`, `ellipsometric_angles_f32` | `r_p, r_s` | [psi, delta] |
+| `pseudo_dielectric`, `pseudo_dielectric_f32` | `r_p, r_s, ambient, angle` | complex: pseudo dielectric function |
+| `stack_ellipsometric_angles`, `stack_ellipsometric_angles_f32` | `ambient, layers, substrate, wavelength, angle` | [psi, delta] |
+| `rho_from_angles`, `rho_from_angles_f32` | `psi, delta` | complex: ratio r_p / r_s |
+| `ellipsometric_nsc`, `ellipsometric_nsc_f32` | `psi, delta` | [N, S, C] |
+| `pseudo_dielectric_from_angles`, `pseudo_dielectric_from_angles_f32` | `psi, delta, ambient, angle` | complex: pseudo dielectric function |
 
 ## Errors
 

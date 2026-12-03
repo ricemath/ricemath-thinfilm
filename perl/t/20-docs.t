@@ -41,9 +41,9 @@ for my $line ( 0 .. $#expected ) {
     is( $actual[$line], "$expected[$line]\n", 'Example output line ' . ( $line + 1 ) );
 }
 
-# Given the public exports, when documented, then each has its own API table row.
+# Given the public exports, when documented, then each appears in an API table row.
 for my $name (@Math::RiceMath::Thinfilm::EXPORT_OK) {
-    like( $document, qr{^\|\s*`\Q$name\E`\s*\|}xms, "API documents $name" );
+    like( $document, qr{^\|[^|\n]*`\Q$name\E`[^|\n]*\|}xms, "API documents $name" );
 }
 
 done_testing();

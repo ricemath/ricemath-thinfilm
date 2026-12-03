@@ -2,3 +2,4 @@ Plan: 14 functions of this row have no C export yet (incoherent_stack_*, ideal_a
 Owner rule (1) allows adding them in capi/ (appended), with header (tools/gen_capi.py), docs/c-api.md and smoke.c checks.
 Then bind all 29 in python/ricemath_thinfilm and write python/tests/test_part2.py.
 - 00:05 read python package, capi lib.rs macros, gen_capi.py. Next: add exports.
+- 2026-12-03T14:05:49Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-206d1698bda647f98bc809c1edaa3dea.md.

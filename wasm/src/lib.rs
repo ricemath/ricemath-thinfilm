@@ -239,17 +239,17 @@ fn stack_call<T: Float>(function: u32, args: &mut &[f64], out: &mut Vec<f64>) ->
     let inputs = stack_inputs(function);
     let fault = |e| Fault::Core(capi::fault_of(&e, inputs));
     macro_rules! stack_value {
-        ($module:ident::$name:ident; $convert:ident $(, $extra:expr)*) => {{
-            let value = optics::$module::$name(polarization, ambient, &layers, substrate, wavelength, angle $(, $extra)*).map_err(fault)?;
+        ($module:ident::$name:ident; $convert:ident, $substrate:expr $(, $extra:expr)*) => {{
+            let value = optics::$module::$name(polarization, ambient, &layers, $substrate, wavelength, angle $(, $extra)*).map_err(fault)?;
             out.extend($convert(value).map(Float::to_f64));
         }};
     }
     match function {
-        24 => stack_value!(stack::stack_reflection; complex_result),
-        25 => stack_value!(stack::stack_transmission; complex_result),
-        26 => stack_value!(stack::stack_reflectance; scalar_result),
-        27 => stack_value!(stack::stack_transmittance; scalar_result),
-        28 => stack_value!(stack::stack_absorptance; scalar_result),
+        24 => stack_value!(stack::stack_reflection; complex_result, substrate),
+        25 => stack_value!(stack::stack_transmission; complex_result, substrate),
+        26 => stack_value!(stack::stack_reflectance; scalar_result, substrate),
+        27 => stack_value!(stack::stack_transmittance; scalar_result, substrate),
+        28 => stack_value!(stack::stack_absorptance; scalar_result, substrate),
         37 => {
             let value = optics::ellipsometry::stack_ellipsometric_angles(
                 ambient, &layers, substrate, wavelength, angle,
@@ -257,26 +257,10 @@ fn stack_call<T: Float>(function: u32, args: &mut &[f64], out: &mut Vec<f64>) ->
             .map_err(fault)?;
             out.extend(value.map(Float::to_f64));
         }
-        44..=46 => {
-            let core = match function {
-                44 => optics::incoherent::incoherent_stack_reflectance,
-                45 => optics::incoherent::incoherent_stack_transmittance,
-                _ => optics::incoherent::incoherent_stack_absorptance,
-            };
-            out.push(
-                core(
-                    polarization,
-                    ambient,
-                    &layers,
-                    substrate.re,
-                    wavelength,
-                    angle,
-                )
-                .map_err(fault)?
-                .to_f64(),
-            );
-        }
-        50 => stack_value!(stack::stack_layer_absorptance; scalar_result, layer),
+        44 => stack_value!(incoherent::incoherent_stack_reflectance; scalar_result, substrate.re),
+        45 => stack_value!(incoherent::incoherent_stack_transmittance; scalar_result, substrate.re),
+        46 => stack_value!(incoherent::incoherent_stack_absorptance; scalar_result, substrate.re),
+        50 => stack_value!(stack::stack_layer_absorptance; scalar_result, substrate, layer),
         51 => {
             let mut values = vec![T::ZERO; layers.len()];
             optics::stack::stack_layer_absorptances(
@@ -291,8 +275,8 @@ fn stack_call<T: Float>(function: u32, args: &mut &[f64], out: &mut Vec<f64>) ->
             .map_err(fault)?;
             out.extend(values.into_iter().map(Float::to_f64));
         }
-        52 => stack_value!(stack::stack_flux_at; scalar_result, layer, depth),
-        53 => stack_value!(stack::stack_absorption_density; scalar_result, layer, depth),
+        52 => stack_value!(stack::stack_flux_at; scalar_result, substrate, layer, depth),
+        53 => stack_value!(stack::stack_absorption_density; scalar_result, substrate, layer, depth),
         _ => return Err(bad()),
     }
     Ok(())

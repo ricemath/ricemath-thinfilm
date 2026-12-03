@@ -19,7 +19,7 @@ from ricemath_thinfilm import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text())[:58]
-PUBLIC = dict(_functions.TABLE)
+PUBLIC = dict(_functions.TABLE[:29])
 
 
 def _numbers(text: str) -> list[float]:

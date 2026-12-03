@@ -81,7 +81,7 @@ sub decode {
     my %size = ( c => 2, v => 3 );
     my ( @call, $count );
     for my $code ( split //xms, $codes ) {
-        $count = shift @wire if $code eq 'a' && !defined $count;
+        $count = @call < 3 ? shift @wire : scalar @wire if $code eq 'a';
         push @call,
               $code eq 'l' ? { index => [ splice @wire, 0, 2 ], thickness => shift @wire }
             : $size{$code} ? [ splice @wire, 0, $size{$code} ]

@@ -55,8 +55,8 @@ sub _type {
         D   => "$scalar*",
         a   => "${scalar}[]",
         v   => "${scalar}[3]",
-        c   => "record(${NS}::Complex$suffix)",
-        l   => "record(${NS}::Layer$suffix)",
+        c   => "record(${NS}::Complex$suffix)*",
+        l   => "record(${NS}::Layer$suffix)*",
         '2' => "${scalar}[2]",
         '3' => "${scalar}[3]",
     );
@@ -113,7 +113,7 @@ sub _install {
         croak "$public takes $count arguments ($names)" if @_ != $count;
         my @types = ( ( map { _type( $_, $single ) } @in ), ( $in[0] eq 'a' ? 'size_t' : () ) );
         $function //= Math::RiceMath::Thinfilm::FFI->function( "rm_thinfilm_$public",
-            [ @types, _type( $out, $single ), "record(${NS}::Detail)" ] );
+            [ @types, _type( $out, $single ), "record(${NS}::Detail)*" ] );
         return _call( $function, \@in, $out, $single ? '32' : q{}, @_ );
     };
     {

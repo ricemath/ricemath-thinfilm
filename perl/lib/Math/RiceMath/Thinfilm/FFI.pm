@@ -78,7 +78,7 @@ sub function {
     my ( $class, $cname, $types ) = @_;
     if ( !$FFI ) {
         $FFI = FFI::Platypus->new( api => 2, lib => [ library_path() ] );
-        $FFI->type("record(Math::RiceMath::Thinfilm::FFI::$_)")
+        $FFI->type("record(Math::RiceMath::Thinfilm::FFI::$_)*")
             for qw(Complex Complex32 Layer Layer32 Detail);
     }
     return $FFI->function( $cname => $types => 'sint32' );

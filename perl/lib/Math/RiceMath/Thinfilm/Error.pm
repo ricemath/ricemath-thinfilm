@@ -72,21 +72,14 @@ Math::RiceMath::Thinfilm::Error - Exceptions of Math::RiceMath::Thinfilm
 
 =head1 DESCRIPTION
 
-Every failed call throws an object of this class or of one subclass. The
-subclass follows the kind of the C status code: C<InvalidInput>, C<NoValue>,
-C<NullPointer>, C<Panic> and C<UnknownError>, each in the namespace
-C<Math::RiceMath::Thinfilm::Error::>. C<LibraryNotFound> is thrown when the C
-library is missing. The object stringifies to its message.
+A failed call throws this class or a subclass of the C kind in C<Math::RiceMath::Thinfilm::Error::>:
+C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic>, C<UnknownError>, and C<LibraryNotFound>
+for a missing library. The object stringifies to its message.
 
 =head1 METHODS
 
-C<throw>, C<from_detail> (throws the subclass of a C detail), C<class_for_kind>, C<message>;
-the fields C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position>, C<set>; the
-number fields C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>, which are
-undef when their bit in C<set> is not set.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0, Kevin J. Rice.
+C<throw>, C<from_detail>, C<class_for_kind>, C<message>; the fields C<status>, C<kind>,
+C<kind_name>, C<field>, C<reason>, C<position>, C<set>, and the number fields C<expected>,
+C<found>, C<index>, C<expected_value>, C<found_value> (undef when not set in C<set>).
 
 =cut

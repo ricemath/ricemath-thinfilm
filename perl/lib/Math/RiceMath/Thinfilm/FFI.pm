@@ -92,14 +92,8 @@ Math::RiceMath::Thinfilm::FFI - Internal FFI::Platypus plumbing for Math::RiceMa
 
 =head1 DESCRIPTION
 
-Internal. Do not use it directly. C<library_path> returns C<RICEMATH_THINFILM_LIB>,
-else C<target/release/libricemath_thinfilm_capi.so> (C<.dylib> on macOS) under the
-repository root, or throws C<Math::RiceMath::Thinfilm::Error::LibraryNotFound>
-naming both places. C<function> gives a callable for a C function of a name and
-type list. C<detail_hash> gives the fields of a detail record as a hash reference.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0, Kevin J. Rice.
+Internal. C<library_path> returns C<RICEMATH_THINFILM_LIB>, else the release build
+under the repository root, or throws C<LibraryNotFound> naming both places.
+C<function> gives a callable for a C name and type list; C<detail_hash> gives a detail record as a hash.
 
 =cut

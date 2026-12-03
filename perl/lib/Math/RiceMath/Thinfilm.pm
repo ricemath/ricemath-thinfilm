@@ -124,60 +124,32 @@ Math::RiceMath::Thinfilm - Thin-film optics through the RiceMath C library
 
 =head1 DESCRIPTION
 
-Perl bindings to the RiceMath thin-film optics C library with FFI::Platypus 2.x.
-Each function has an f64 form and an f32 form with the suffix C<_f32>; both
-return the same bits as the Rust core in the same precision. Arguments follow the Rust core.
+Perl bindings to the RiceMath thin-film optics C library with FFI::Platypus.
+Each function has an f64 form and an f32 form with the suffix C<_f32>. Arguments follow the Rust core.
 A complex number is a number, C<[re, im]> or C<{re =E<gt> ..., im =E<gt> ...}>; a complex result is
 a hash reference. A layer is C<{ index =E<gt> complex, thickness =E<gt> number }>. A polarization is
-C<s>, C<p>, 0 or 1. XYZ, Lab and white are array references, as are results of two or three numbers.
-The library path is C<RICEMATH_THINFILM_LIB>, else the release build under the
-repository root; the first call needs it.
+C<s>, C<p>, 0 or 1. Triples and lists are array references.
+The library is C<RICEMATH_THINFILM_LIB>, else the release build under the repository root.
 
 =head1 FUNCTIONS
 
 =over 4
 
-=item B<brewster_angle>, B<brewster_angle_f32>, B<critical_angle>, B<critical_angle_f32> (incident, transmitted)
+=item angles: B<brewster_angle> B<critical_angle> (incident, transmitted); B<refraction_angle> B<tir_phase_shifts> B<tir_phase_difference> (incident, transmitted, angle); B<penetration_depth> (incident, transmitted, angle, wavelength)
 
-=item B<refraction_angle>, B<refraction_angle_f32>, B<tir_phase_shifts>, B<tir_phase_shifts_f32>, B<tir_phase_difference>, B<tir_phase_difference_f32> (incident, transmitted, angle)
+=item color: B<tristimulus> (spectrum, x_weights, y_weights, z_weights); B<chromaticity> B<cielch> (one triple); B<cielab> B<xyz_from_cielab> (triple, white); B<delta_e76> B<delta_e2000> (lab1, lab2)
 
-=item B<penetration_depth>, B<penetration_depth_f32> (incident, transmitted, angle, wavelength)
+=item interface: B<normal_index> (index, tangential_index); B<fresnel_reflection> B<fresnel_transmission> B<interface_reflectance> B<interface_transmittance> (polarization, incident, transmitted, tangential_index); B<rough_reflection> B<debye_waller_reflection> B<rough_transmission> B<rough_interface_reflectance> (the same, wavelength, roughness)
 
-=item B<tristimulus>, B<tristimulus_f32> (spectrum, x_weights, y_weights, z_weights)
-
-=item B<chromaticity>, B<chromaticity_f32> (xyz)
-
-=item B<cielab>, B<cielab_f32> (xyz, white), B<xyz_from_cielab>, B<xyz_from_cielab_f32> (lab, white)
-
-=item B<cielch>, B<cielch_f32> (lab)
-
-=item B<delta_e76>, B<delta_e76_f32>, B<delta_e2000>, B<delta_e2000_f32> (lab1, lab2)
-
-=item B<normal_index>, B<normal_index_f32> (index, tangential_index)
-
-=item B<fresnel_reflection>, B<fresnel_reflection_f32>, B<fresnel_transmission>, B<fresnel_transmission_f32>, B<interface_reflectance>, B<interface_reflectance_f32>, B<interface_transmittance>, B<interface_transmittance_f32> (polarization, incident, transmitted, tangential_index)
-
-=item B<rough_reflection>, B<rough_reflection_f32>, B<debye_waller_reflection>, B<debye_waller_reflection_f32>, B<rough_transmission>, B<rough_transmission_f32>, B<rough_interface_reflectance>, B<rough_interface_reflectance_f32> (polarization, incident, transmitted, tangential_index, wavelength, roughness)
-
-=item B<film_reflection>, B<film_reflection_f32>, B<film_transmission>, B<film_transmission_f32>, B<film_reflectance>, B<film_reflectance_f32>, B<film_transmittance>, B<film_transmittance_f32> (polarization, ambient, film, substrate, wavelength, angle)
-
-=item B<film_phase_thickness>, B<film_phase_thickness_f32> (ambient, film, wavelength, angle)
-
-=item B<film_extremum_wavelength>, B<film_extremum_wavelength_f32> (ambient, film_index, thickness, angle, order)
-
-=item B<film_thickness_from_fringes>, B<film_thickness_from_fringes_f32> (ambient, film_index, angle, wavelength_1, wavelength_2)
+=item film: B<film_reflection> B<film_transmission> B<film_reflectance> B<film_transmittance> (polarization, ambient, film, substrate, wavelength, angle); B<film_phase_thickness> (ambient, film, wavelength, angle); B<film_extremum_wavelength> (ambient, film_index, thickness, angle, order); B<film_thickness_from_fringes> (ambient, film_index, angle, wavelength_1, wavelength_2)
 
 =back
 
+Each name also exists with the suffix C<_f32>.
+
 =head1 ERRORS
 
-A non-zero C status throws L<Math::RiceMath::Thinfilm::Error> or its subclass for the kind
-(C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic>, C<UnknownError>) with the fields of the
-C error detail. A missing library throws C<Math::RiceMath::Thinfilm::Error::LibraryNotFound>.
-A wrong number of arguments dies with a plain message.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0, Kevin J. Rice.
+A non-zero C status throws L<Math::RiceMath::Thinfilm::Error> or the subclass of its kind,
+with the fields of the C error detail. A missing library throws C<LibraryNotFound>.
 
 =cut

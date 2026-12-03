@@ -1,0 +1,7 @@
+THINFILM-PERL-2: FFI loader, error classes and 29 table-driven functions
+
+Add Error.pm, FFI.pm, the function table in Thinfilm.pm, perl/t/02-part2.t
+and the MANIFEST lines. Tests take expected bits from the gate's Rust run.
+Not run on this machine: no cargo and no approved perl call.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

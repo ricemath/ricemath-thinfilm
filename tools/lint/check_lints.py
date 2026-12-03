@@ -103,7 +103,10 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
-ATTR = re.compile(r'#!?\[((?:[^\]" ]| |"(?:\\.|[^"\\])*")*)\]', re.DOTALL)
+ATTR = re.compile(
+    r'#!?\[\s*((?:cfg_attr|allow|expect)\s*\((?:[^\]"]|"(?:\\.|[^"\\])*")*)\]',
+    re.DOTALL,
+)
 LINT_ATTR = re.compile(r'"(?:\\.|[^"\\])*"|\b(allow|expect)\s*\(')
 
 

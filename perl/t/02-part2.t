@@ -8,29 +8,40 @@ use English qw( -no_match_vars );
 use FindBin qw($Bin);
 use lib "$Bin/../lib";
 
-# Load the test framework at runtime so perl -c works without optional test dependencies.
 require Test2::V0;
 Test2::V0->import;
 
-# Expected bits are not typed here. The gate writes the results of the Rust core (one run of
-# every fixture row) to RICEMATH_THINFILM_RESULTS; each test replays the first two value rows
-# and the first error row of that run for its function.
+# Expected bits are not typed here: the gate writes one run of the Rust core over every fixture
+# row to RICEMATH_THINFILM_RESULTS; each test replays the first two value rows and the first
+# error row of that run for its function.
 my $results = $ENV{RICEMATH_THINFILM_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
 skip_all('no fixture results: set RICEMATH_THINFILM_RESULTS') if !-f $results;
 
 require Math::RiceMath::Thinfilm;
 
-# Module => function name and argument codes (d number, p polarization, c complex, l layer,
-# v three numbers, a number list), in the order of the wasm crate names.
-my $PI = [ map { ( $_ => 'pccd' ) } qw(fresnel_reflection fresnel_transmission interface_reflectance interface_transmittance) ];
-my $PR = [ map { ( $_ => 'pccddd' ) } qw(rough_reflection debye_waller_reflection rough_transmission rough_interface_reflectance) ];
-my $PF = [ map { ( $_ => 'pdlcdd' ) } qw(film_reflection film_transmission film_reflectance film_transmittance) ];
+# Module => function and argument codes (d number, p polarization, c complex, l layer, v three
+# numbers, a number list) pairs.
 my %MODULE = (
-    angles => [ qw(brewster_angle dd critical_angle dd refraction_angle ddd tir_phase_shifts ddd
-            tir_phase_difference ddd penetration_depth dddd) ],
-    color => [ qw(tristimulus aaaa chromaticity v cielab vv xyz_from_cielab vv cielch v delta_e76 vv delta_e2000 vv) ],
-    interface => [ normal_index => 'cd', @{$PI}, @{$PR} ],
-    film      => [ @{$PF}, qw(film_phase_thickness dldd film_extremum_wavelength ddddd film_thickness_from_fringes ddddd) ],
+    angles => [
+        qw(brewster_angle dd critical_angle dd refraction_angle ddd tir_phase_shifts ddd
+            tir_phase_difference ddd penetration_depth dddd)
+    ],
+    color => [
+        qw(tristimulus aaaa chromaticity v cielab vv xyz_from_cielab vv cielch v delta_e76 vv
+            delta_e2000 vv)
+    ],
+    interface => [
+        normal_index => 'cd',
+        map { ( $_ => 'pccd' ) } qw(fresnel_reflection fresnel_transmission interface_reflectance
+            interface_transmittance),
+        map { ( $_ => 'pccddd' ) } qw(rough_reflection debye_waller_reflection rough_transmission
+            rough_interface_reflectance),
+    ],
+    film => [
+        map { ( $_ => 'pdlcdd' ) } qw(film_reflection film_transmission film_reflectance
+            film_transmittance),
+        qw(film_phase_thickness dldd film_extremum_wavelength ddddd film_thickness_from_fringes ddddd),
+    ],
 );
 
 sub slurp {
@@ -60,12 +71,12 @@ for my $line ( split /\n/xms, slurp($results) ) {
 # Turn the flat numbers of a row into the Perl arguments of the codes.
 sub decode {
     my ( $codes, $args ) = @_;
-    my @wire  = map { from_bits($_) } split /;/xms, $args;
-    my $size  = { c => 2, v => 3 };
+    my @wire = map { from_bits($_) } split /;/xms, $args;
+    my %size = ( c => 2, v => 3 );
     my ( @call, $count, $at );
     for my $code ( split //xms, $codes ) {
-        if ( $code eq 'l' ) { push @call, { index => [ splice @wire, 0, 2 ], thickness => shift @wire } }
-        elsif ( $size->{$code} ) { push @call, [ splice @wire, 0, $size->{$code} ] }
+        if    ( $code eq 'l' )  { push @call, { index => [ splice @wire, 0, 2 ], thickness => shift @wire } }
+        elsif ( $size{$code} ) { push @call, [ splice @wire, 0, $size{$code} ] }
         elsif ( $code eq 'a' ) {
             $count //= $at++ < 3 ? shift @wire : 0;
             push @call, [ splice @wire, 0, $count ];
@@ -75,20 +86,17 @@ sub decode {
     return @call;
 }
 
-sub flat {
-    my ($value) = @_;
-    return ref $value eq 'HASH' ? ( $value->{re}, $value->{im} ) : ref $value ? @{$value} : $value;
-}
+sub flat { return ref $_[0] eq 'HASH' ? @{ $_[0] }{qw(re im)} : ref $_[0] ? @{ $_[0] } : $_[0] }
 
 for my $module ( sort keys %MODULE ) {
     my %code = @{ $MODULE{$module} };
-    for my $name ( grep { exists $code{$_} } @{ $MODULE{$module} } ) {
+    for my $name ( sort keys %code ) {
         for my $single ( 0, 1 ) {
             my ( $public, $precision, $format ) = $single ? ( "${name}_f32", 'f32', 'f>' ) : ( $name, 'f64', 'd>' );
             my $call   = Math::RiceMath::Thinfilm->can($public);
             my @values = @{ $rows{$name}{$precision}{value} // [] };
             subtest "$module $public bits of the Rust core" => sub {
-                ok( $call, "$public exists" );
+                ok( $call, "$public exists" ) or return;
                 ok( scalar @values, 'the run has value rows' );
                 for my $row ( @values[ 0 .. ( $#values > 0 ? 1 : $#values ) ] ) {
                     my @got  = flat( $call->( decode( $code{$name}, $row->{args} ) ) );
@@ -98,13 +106,15 @@ for my $module ( sort keys %MODULE ) {
             };
         }
     }
-    my ($failing) = grep { exists $code{$_} && $rows{$_}{f64}{error} } @{ $MODULE{$module} };
+    my ($failing) = grep { $rows{$_}{f64}{error} } sort keys %code;
     subtest "$module error case" => sub {
         ok( $failing, 'the run has an error row' ) or return;
-        my $row = $rows{$failing}{f64}{error}[0];
+        my $row   = $rows{$failing}{f64}{error}[0];
         my $error = eval { Math::RiceMath::Thinfilm->can($failing)->( decode( $code{$failing}, $row->{args} ) ); 1 }
-            ? undef : $EVAL_ERROR;
-        isa_ok( $error, [ 'Math::RiceMath::Thinfilm::Error', Math::RiceMath::Thinfilm::Error->class_for_kind( $row->{status} & 255 ) ] );
+            ? undef
+            : $EVAL_ERROR;
+        my $kind = Math::RiceMath::Thinfilm::Error->class_for_kind( $row->{status} & 255 );
+        isa_ok( $error, [ 'Math::RiceMath::Thinfilm::Error', $kind ] );
         is( $error->status, $row->{status}, 'status' );
         is( $error->field, $row->{field} eq q{-} ? q{} : $row->{field}, 'field' );
         is( $error->position, ( $row->{status} >> 8 ) ? ( $row->{status} >> 8 ) - 1 : undef, 'position' );
@@ -124,7 +134,7 @@ subtest 'every exported name has POD' => sub {
     my $pod      = slurp("$Bin/../lib/Math/RiceMath/Thinfilm.pm");
     my @exported = @Math::RiceMath::Thinfilm::EXPORT_OK;
     is( scalar @exported, 58, 'twenty-nine functions with an f32 twin each' );
-    like( $pod, qr{^=item \s .*? (?<!\w) \Q$_\E (?!\w)}xms, "POD for $_" ) for @exported;
+    like( $pod, qr{^=item \s [^\n]* (?<!\w) \Q$_\E (?!\w)}xms, "POD for $_" ) for @exported;
     like( $pod, qr{^=head1 \s ERRORS}xms, 'ERRORS section' );
 };
 

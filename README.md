@@ -140,6 +140,7 @@ also without `std` for microcontrollers. It uses `unsafe` only at the C boundary
 has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
 
 A pure Go port of every function is in `go/` (package `thinfilm`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+Perl binds the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
 
 ## JavaScript and WebAssembly
 

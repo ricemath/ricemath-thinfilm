@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-thinfilm",
 ]
+
+[[package]]
+name = "ricemath-thinfilm-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-thinfilm",
+ "ricemath-thinfilm-capi",
+]

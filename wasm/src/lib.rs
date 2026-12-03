@@ -1,9 +1,9 @@
 //! Numbered WebAssembly calls over the Rust core; no mathematical formulas live here.
 use core::ffi::CStr;
-use std::cell::RefCell;
-use ricemath_thinfilm as optics;
 use optics::{Complex, Error, Float, Layer, Polarization};
+use ricemath_thinfilm as optics;
 use ricemath_thinfilm_capi as capi;
+use std::cell::RefCell;
 /// Malformed call status.
 pub const RM_THINFILM_WASM_BAD_CALL: i32 = 100;
 /// Stable numerical function names, without the C prefix or precision suffix.
@@ -75,7 +75,9 @@ pub enum Fault {
     /// Core failure encoded by the C library.
     Core(capi::Fault),
 }
-fn bad() -> Fault { Fault::BadCall("invalid function number or argument list") }
+fn bad() -> Fault {
+    Fault::BadCall("invalid function number or argument list")
+}
 fn take<'a>(args: &mut &'a [f64], count: usize) -> Result<&'a [f64], Fault> {
     let values = args.get(..count).ok_or_else(bad)?;
     *args = args.get(count..).ok_or_else(bad)?;
@@ -99,32 +101,41 @@ fn pol(args: &mut &[f64]) -> Result<Polarization, Fault> {
     match scalar::<f64>(args)?.to_bits() {
         0 => Ok(Polarization::S),
         bits if bits == 1.0_f64.to_bits() => Ok(Polarization::P),
-        _ => Err(Fault::Core(capi::fault_of(&Error::InvalidInput {
-            name: "polarization", reason: "the code is not 0 or 1",
-        }, &["polarization"]))),
+        _ => Err(Fault::Core(capi::fault_of(
+            &Error::InvalidInput {
+                name: "polarization",
+                reason: "the code is not 0 or 1",
+            },
+            &["polarization"],
+        ))),
     }
 }
 fn slice<T: Float>(args: &mut &[f64]) -> Result<Vec<T>, Fault> {
-    let count = scalar::<f64>(args)?.to_string().parse::<usize>().map_err(|_| bad())?;
-    Ok(take(args, count)?.iter().copied().map(T::from_f64).collect())
+    let count = scalar::<f64>(args)?
+        .to_string()
+        .parse::<usize>()
+        .map_err(|_| bad())?;
+    Ok(take(args, count)?
+        .iter()
+        .copied()
+        .map(T::from_f64)
+        .collect())
 }
-trait Write { fn write(self, out: &mut Vec<f64>); }
-macro_rules! scalar_write {
-    ($t:ty) => { impl Write for $t { fn write(self, out: &mut Vec<f64>) { out.push(self.to_f64()); } } };
+fn scalar_result<T: Float>(value: T) -> [T; 1] {
+    [value]
 }
-scalar_write!(f32);
-scalar_write!(f64);
-impl<T: Float> Write for Complex<T> {
-    fn write(self, out: &mut Vec<f64>) { out.extend([self.re.to_f64(), self.im.to_f64()]); }
+fn complex_result<T: Float>(value: Complex<T>) -> [T; 2] {
+    [value.re, value.im]
 }
-impl<T: Float, const N: usize> Write for [T; N] {
-    fn write(self, out: &mut Vec<f64>) { out.extend(self.map(Float::to_f64)); }
+fn array_result<T: Float, const N: usize>(value: [T; N]) -> [T; N] {
+    value
 }
 macro_rules! dispatch {
-    ($args:expr, $out:ident, $module:ident::$name:ident, ($($arg:ident: $read:path),*)) => {{
+    ($args:expr, $out:ident, $module:ident::$name:ident, ($($arg:ident: $read:path),*), $convert:ident) => {{
         $(let $arg = $read($args)?;)*
         if !$args.is_empty() { return Err(bad()); }
-        optics::$module::$name($($arg),*).map_err(|e| Fault::Core(capi::fault_of(&e, &[$(stringify!($arg)),*])))?.write($out);
+        let value = optics::$module::$name($($arg),*).map_err(|e| Fault::Core(capi::fault_of(&e, &[$(stringify!($arg)),*])))?;
+        $out.extend($convert(value).map(Float::to_f64));
     }};
 }
 /// Execute one numbered call, replacing the result list.
@@ -132,51 +143,120 @@ macro_rules! dispatch {
 /// Returns `BadCall` for malformed lists and unimplemented numbers, or the core error.
 pub fn call<T: Float>(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    if args.len() > 16_777_216 { return Err(bad()); }
+    if args.len() > 16_777_216 {
+        return Err(bad());
+    }
     match function {
-        0 => dispatch!(&mut args, out, interface::normal_index, (index: complex::<T>, tangential_index: scalar::<T>)),
-        1 => dispatch!(&mut args, out, interface::fresnel_reflection, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>)),
-        2 => dispatch!(&mut args, out, interface::fresnel_transmission, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>)),
-        3 => dispatch!(&mut args, out, interface::interface_reflectance, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>)),
-        4 => dispatch!(&mut args, out, interface::interface_transmittance, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>)),
-        5 => dispatch!(&mut args, out, angles::brewster_angle, (incident: scalar::<T>, transmitted: scalar::<T>)),
-        6 => dispatch!(&mut args, out, angles::critical_angle, (incident: scalar::<T>, transmitted: scalar::<T>)),
-        7 => dispatch!(&mut args, out, angles::refraction_angle, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>)),
-        8 => dispatch!(&mut args, out, film::film_reflection, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>)),
-        9 => dispatch!(&mut args, out, film::film_transmission, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>)),
-        10 => dispatch!(&mut args, out, film::film_reflectance, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>)),
-        11 => dispatch!(&mut args, out, film::film_transmittance, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>)),
-        22 => dispatch!(&mut args, out, color::chromaticity, (xyz: triple::<T>)),
-        23 => dispatch!(&mut args, out, color::cielab, (xyz: triple::<T>, white: triple::<T>)),
-        30 => dispatch!(&mut args, out, angles::tir_phase_shifts, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>)),
-        31 => dispatch!(&mut args, out, angles::tir_phase_difference, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>)),
-        32 => dispatch!(&mut args, out, angles::penetration_depth, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>, wavelength: scalar::<T>)),
-        33 => dispatch!(&mut args, out, color::xyz_from_cielab, (lab: triple::<T>, white: triple::<T>)),
-        34 => dispatch!(&mut args, out, color::cielch, (lab: triple::<T>)),
-        35 => dispatch!(&mut args, out, color::delta_e76, (lab1: triple::<T>, lab2: triple::<T>)),
-        36 => dispatch!(&mut args, out, color::delta_e2000, (lab1: triple::<T>, lab2: triple::<T>)),
-        41 => dispatch!(&mut args, out, film::film_phase_thickness, (ambient: scalar::<T>, film: layer::<T>, wavelength: scalar::<T>, angle: scalar::<T>)),
-        42 => dispatch!(&mut args, out, film::film_extremum_wavelength, (ambient: scalar::<T>, film_index: scalar::<T>, thickness: scalar::<T>, angle: scalar::<T>, order: scalar::<T>)),
-        43 => dispatch!(&mut args, out, film::film_thickness_from_fringes, (ambient: scalar::<T>, film_index: scalar::<T>, angle: scalar::<T>, wavelength_1: scalar::<T>, wavelength_2: scalar::<T>)),
-        54 => dispatch!(&mut args, out, interface::rough_reflection, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>)),
-        55 => dispatch!(&mut args, out, interface::debye_waller_reflection, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>)),
-        56 => dispatch!(&mut args, out, interface::rough_transmission, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>)),
-        57 => dispatch!(&mut args, out, interface::rough_interface_reflectance, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>)),
+        0 => {
+            dispatch!(&mut args, out, interface::normal_index, (index: complex::<T>, tangential_index: scalar::<T>))
+        }
+        1 => {
+            dispatch!(&mut args, out, interface::fresnel_reflection, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>))
+        }
+        2 => {
+            dispatch!(&mut args, out, interface::fresnel_transmission, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>))
+        }
+        3 => {
+            dispatch!(&mut args, out, interface::interface_reflectance, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>))
+        }
+        4 => {
+            dispatch!(&mut args, out, interface::interface_transmittance, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>))
+        }
+        5 => {
+            dispatch!(&mut args, out, angles::brewster_angle, (incident: scalar::<T>, transmitted: scalar::<T>))
+        }
+        6 => {
+            dispatch!(&mut args, out, angles::critical_angle, (incident: scalar::<T>, transmitted: scalar::<T>))
+        }
+        7 => {
+            dispatch!(&mut args, out, angles::refraction_angle, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>))
+        }
+        8 => {
+            dispatch!(&mut args, out, film::film_reflection, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>))
+        }
+        9 => {
+            dispatch!(&mut args, out, film::film_transmission, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>))
+        }
+        10 => {
+            dispatch!(&mut args, out, film::film_reflectance, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>))
+        }
+        11 => {
+            dispatch!(&mut args, out, film::film_transmittance, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>))
+        }
+        22 => dispatch!(&mut args, out, color::chromaticity, (xyz: triple::<T>), array_result),
+        23 => {
+            dispatch!(&mut args, out, color::cielab, (xyz: triple::<T>, white: triple::<T>), array_result)
+        }
+        30 => {
+            dispatch!(&mut args, out, angles::tir_phase_shifts, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>))
+        }
+        31 => {
+            dispatch!(&mut args, out, angles::tir_phase_difference, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>))
+        }
+        32 => {
+            dispatch!(&mut args, out, angles::penetration_depth, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>, wavelength: scalar::<T>))
+        }
+        33 => {
+            dispatch!(&mut args, out, color::xyz_from_cielab, (lab: triple::<T>, white: triple::<T>))
+        }
+        34 => dispatch!(&mut args, out, color::cielch, (lab: triple::<T>), array_result),
+        35 => {
+            dispatch!(&mut args, out, color::delta_e76, (lab1: triple::<T>, lab2: triple::<T>), scalar_result)
+        }
+        36 => {
+            dispatch!(&mut args, out, color::delta_e2000, (lab1: triple::<T>, lab2: triple::<T>), scalar_result)
+        }
+        41 => {
+            dispatch!(&mut args, out, film::film_phase_thickness, (ambient: scalar::<T>, film: layer::<T>, wavelength: scalar::<T>, angle: scalar::<T>))
+        }
+        42 => {
+            dispatch!(&mut args, out, film::film_extremum_wavelength, (ambient: scalar::<T>, film_index: scalar::<T>, thickness: scalar::<T>, angle: scalar::<T>, order: scalar::<T>))
+        }
+        43 => {
+            dispatch!(&mut args, out, film::film_thickness_from_fringes, (ambient: scalar::<T>, film_index: scalar::<T>, angle: scalar::<T>, wavelength_1: scalar::<T>, wavelength_2: scalar::<T>))
+        }
+        54 => {
+            dispatch!(&mut args, out, interface::rough_reflection, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>))
+        }
+        55 => {
+            dispatch!(&mut args, out, interface::debye_waller_reflection, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>))
+        }
+        56 => {
+            dispatch!(&mut args, out, interface::rough_transmission, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>))
+        }
+        57 => {
+            dispatch!(&mut args, out, interface::rough_interface_reflectance, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>))
+        }
         29 => {
             let spectrum = slice::<T>(&mut args)?;
             let x_weights = slice::<T>(&mut args)?;
             let y_weights = slice::<T>(&mut args)?;
             let z_weights: Vec<T> = args.iter().copied().map(T::from_f64).collect();
-            optics::color::tristimulus(&spectrum, &x_weights, &y_weights, &z_weights)
-                .map_err(|e| Fault::Core(capi::fault_of(&e, &["spectrum", "x_weights", "y_weights", "z_weights"])))?.write(out);
+            let value = optics::color::tristimulus(&spectrum, &x_weights, &y_weights, &z_weights)
+                .map_err(|e| {
+                    Fault::Core(capi::fault_of(
+                        &e,
+                        &["spectrum", "x_weights", "y_weights", "z_weights"],
+                    ))
+                })?
+                .write(out);
         }
         _ => return Err(bad()),
     }
     Ok(())
 }
 fn zero_detail() -> capi::RmThinfilmErrorDetail {
-    capi::RmThinfilmErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
-        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+    capi::RmThinfilmErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
 }
 fn detail(fault: Fault) -> capi::RmThinfilmErrorDetail {
     match fault {
@@ -191,20 +271,34 @@ fn detail(fault: Fault) -> capi::RmThinfilmErrorDetail {
         }
     }
 }
-struct State { args: Vec<f64>, out: Vec<f64>, detail: capi::RmThinfilmErrorDetail }
+struct State {
+    args: Vec<f64>,
+    out: Vec<f64>,
+    detail: capi::RmThinfilmErrorDetail,
+}
 std::thread_local! {
     static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: zero_detail() });
 }
-fn address<T>(ptr: *const T) -> u32 { u32::try_from(ptr as usize).unwrap_or(0) }
+fn address<T>(ptr: *const T) -> u32 {
+    u32::try_from(ptr as usize).unwrap_or(0)
+}
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| call::<T>(function, &s.args, &mut s.out)));
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            call::<T>(function, &s.args, &mut s.out)
+        }));
         s.detail = match result {
             Ok(Ok(())) => zero_detail(),
             Ok(Err(f)) => detail(f),
-            Err(_) => { let mut d = zero_detail(); d.code = capi::RM_THINFILM_PANIC; d }
+            Err(_) => {
+                let mut d = zero_detail();
+                d.code = capi::RM_THINFILM_PANIC;
+                d
+            }
         };
-        if s.detail.code != 0 { s.out.clear(); }
+        if s.detail.code != 0 {
+            s.out.clear();
+        }
         s.detail.code
     })
 }
@@ -231,24 +325,41 @@ macro_rules! export {
         pub extern "C" fn $name($($arg: $ty),*) -> $out { $body }
     };
 }
-export!(rm_thinfilm_wasm_call(function: u32) -> i32, run::<f64>(function));
-export!(rm_thinfilm_wasm_call_f32(function: u32) -> i32, run::<f32>(function));
+export!(
+    rm_thinfilm_wasm_call(function: u32) -> i32,
+    run::<f64>(function)
+);
+export!(
+    rm_thinfilm_wasm_call_f32(function: u32) -> i32,
+    run::<f32>(function)
+);
 export!(rm_thinfilm_wasm_result_ptr() -> u32, STATE.with_borrow(|s| address(s.out.as_ptr())));
 export!(rm_thinfilm_wasm_result_len() -> u32, STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)));
 export!(rm_thinfilm_wasm_error_ptr() -> u32, STATE.with_borrow(|s| address(&raw const s.detail)));
 export!(rm_thinfilm_wasm_function_count() -> u32, u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0));
-export!(rm_thinfilm_wasm_function_name(function: u32) -> u32, FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |s| address(s.as_ptr())));
-export!(rm_thinfilm_wasm_status_name(status: i32) -> u32, if status == RM_THINFILM_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_thinfilm_error_kind_name(status)) });
+export!(
+    rm_thinfilm_wasm_function_name(function: u32) -> u32,
+    FUNCTION_NAMES
+        .get(usize::try_from(function).unwrap_or(usize::MAX))
+        .map_or(0, |s| address(s.as_ptr()))
+);
+export!(
+    rm_thinfilm_wasm_status_name(status: i32) -> u32,
+    if status == RM_THINFILM_WASM_BAD_CALL {
+        address(c"bad_call".as_ptr())
+    } else {
+        address(capi::rm_thinfilm_error_kind_name(status))
+    }
+);
 export!(rm_thinfilm_wasm_version() -> u32, address(capi::rm_thinfilm_version()));
 #[cfg(test)]
 mod tests {
     use super::*;
     macro_rules! case {
-        ($module:ident::$name:ident, [$($flat:expr),*], ($($arg:expr),*)) => {{
+        ($module:ident::$name:ident, [$($flat:expr),*], ($($arg:expr),*), $convert:ident) => {{
             let number = FUNCTION_NAMES.iter().position(|s| s.to_bytes() == stringify!($name).as_bytes()).unwrap();
             let direct = optics::$module::$name($($arg),*).unwrap();
-            let mut expected = Vec::new();
-            direct.write(&mut expected);
+            let expected = $convert(direct).map(Float::to_f64);
             let mut out = vec![99.0];
             call::<T>(u32::try_from(number).unwrap(), &[$($flat),*], &mut out).unwrap();
             assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
@@ -256,36 +367,246 @@ mod tests {
     }
     fn cases<T: Float>() {
         let n = T::from_f64;
-        case!(angles::brewster_angle, [1.51, 1.0], (n(1.51), n(1.0)));
-        case!(angles::critical_angle, [1.51, 1.0], (n(1.51), n(1.0)));
-        case!(angles::refraction_angle, [1.51, 1.0, 0.9], (n(1.51), n(1.0), n(0.9)));
-        case!(angles::tir_phase_shifts, [1.51, 1.0, 0.9], (n(1.51), n(1.0), n(0.9)));
-        case!(angles::tir_phase_difference, [1.51, 1.0, 0.9], (n(1.51), n(1.0), n(0.9)));
-        case!(angles::penetration_depth, [1.51, 1.0, 0.9, 551.1], (n(1.51), n(1.0), n(0.9), n(551.1)));
-        case!(color::tristimulus, [2.0, 0.4, 0.7, 2.0, 0.3, 0.6, 2.0, 0.4, 0.8, 0.2, 0.5], (&[n(0.4),n(0.7)], &[n(0.3),n(0.6)], &[n(0.4),n(0.8)], &[n(0.2),n(0.5)]));
-        case!(color::chromaticity, [20.1, 30.2, 40.3], ([n(20.1),n(30.2),n(40.3)]));
-        case!(color::cielab, [20.1, 30.2, 40.3, 95.1, 100.0, 108.9], ([n(20.1),n(30.2),n(40.3)], [n(95.1),n(100.0),n(108.9)]));
-        case!(color::xyz_from_cielab, [52.1, 12.2, -3.3, 95.1, 100.0, 108.9], ([n(52.1),n(12.2),n(-3.3)], [n(95.1),n(100.0),n(108.9)]));
-        case!(color::cielch, [52.1, 12.2, -3.3], ([n(52.1),n(12.2),n(-3.3)]));
-        case!(color::delta_e76, [52.1, 12.2, -3.3, 51.2, 14.1, 2.3], ([n(52.1),n(12.2),n(-3.3)], [n(51.2),n(14.1),n(2.3)]));
-        case!(color::delta_e2000, [52.1, 12.2, -3.3, 51.2, 14.1, 2.3], ([n(52.1),n(12.2),n(-3.3)], [n(51.2),n(14.1),n(2.3)]));
-        case!(interface::normal_index, [1.51, 0.02, 0.31], (Complex::new(n(1.51),n(0.02)), n(0.31)));
-        case!(interface::fresnel_reflection, [1.0, 1.51, 0.01, 1.0, 0.01, 0.31], (Polarization::P, Complex::new(n(1.51),n(0.01)), Complex::new(n(1.0),n(0.01)), n(0.31)));
-        case!(interface::fresnel_transmission, [1.0, 1.51, 0.01, 1.0, 0.01, 0.31], (Polarization::P, Complex::new(n(1.51),n(0.01)), Complex::new(n(1.0),n(0.01)), n(0.31)));
-        case!(interface::interface_reflectance, [1.0, 1.51, 0.01, 1.0, 0.01, 0.31], (Polarization::P, Complex::new(n(1.51),n(0.01)), Complex::new(n(1.0),n(0.01)), n(0.31)));
-        case!(interface::interface_transmittance, [1.0, 1.51, 0.01, 1.0, 0.01, 0.31], (Polarization::P, Complex::new(n(1.51),n(0.01)), Complex::new(n(1.0),n(0.01)), n(0.31)));
-        case!(interface::rough_reflection, [1.0, 1.51, 0.01, 1.0, 0.01, 0.31, 551.1, 2.1], (Polarization::P, Complex::new(n(1.51),n(0.01)), Complex::new(n(1.0),n(0.01)), n(0.31), n(551.1), n(2.1)));
-        case!(interface::debye_waller_reflection, [1.0, 1.51, 0.01, 1.0, 0.01, 0.31, 551.1, 2.1], (Polarization::P, Complex::new(n(1.51),n(0.01)), Complex::new(n(1.0),n(0.01)), n(0.31), n(551.1), n(2.1)));
-        case!(interface::rough_transmission, [1.0, 1.51, 0.01, 1.0, 0.01, 0.31, 551.1, 2.1], (Polarization::P, Complex::new(n(1.51),n(0.01)), Complex::new(n(1.0),n(0.01)), n(0.31), n(551.1), n(2.1)));
-        case!(interface::rough_interface_reflectance, [1.0, 1.51, 0.01, 1.0, 0.01, 0.31, 551.1, 2.1], (Polarization::P, Complex::new(n(1.51),n(0.01)), Complex::new(n(1.0),n(0.01)), n(0.31), n(551.1), n(2.1)));
-        case!(film::film_reflection, [1.0, 1.01, 1.61, 0.02, 99.1, 1.52, 0.01, 551.1, 0.9], (Polarization::P, n(1.01), Layer::new(Complex::new(n(1.61),n(0.02)),n(99.1)), Complex::new(n(1.52),n(0.01)), n(551.1), n(0.9)));
-        case!(film::film_transmission, [1.0, 1.01, 1.61, 0.02, 99.1, 1.52, 0.01, 551.1, 0.9], (Polarization::P, n(1.01), Layer::new(Complex::new(n(1.61),n(0.02)),n(99.1)), Complex::new(n(1.52),n(0.01)), n(551.1), n(0.9)));
-        case!(film::film_reflectance, [1.0, 1.01, 1.61, 0.02, 99.1, 1.52, 0.01, 551.1, 0.9], (Polarization::P, n(1.01), Layer::new(Complex::new(n(1.61),n(0.02)),n(99.1)), Complex::new(n(1.52),n(0.01)), n(551.1), n(0.9)));
-        case!(film::film_transmittance, [1.0, 1.01, 1.61, 0.02, 99.1, 1.52, 0.01, 551.1, 0.9], (Polarization::P, n(1.01), Layer::new(Complex::new(n(1.61),n(0.02)),n(99.1)), Complex::new(n(1.52),n(0.01)), n(551.1), n(0.9)));
-        case!(film::film_phase_thickness, [1.01, 1.61, 0.02, 99.1, 551.1, 0.9], (n(1.01), Layer::new(Complex::new(n(1.61),n(0.02)),n(99.1)), n(551.1), n(0.9)));
-        case!(film::film_extremum_wavelength, [1.01, 1.61, 99.1, 0.9, 2.0], (n(1.01), n(1.61), n(99.1), n(0.9), n(2.0)));
-        case!(film::film_thickness_from_fringes, [1.01, 1.61, 0.9, 551.1, 451.2], (n(1.01), n(1.61), n(0.9), n(551.1), n(451.2)));
+        case!(
+            angles::brewster_angle,
+            [1.51, 1.0],
+            (n(1.51), n(1.0)),
+            scalar_result
+        );
+        case!(
+            angles::critical_angle,
+            [1.51, 1.0],
+            (n(1.51), n(1.0)),
+            scalar_result
+        );
+        case!(
+            angles::refraction_angle,
+            [1.51, 1.0, 0.9],
+            (n(1.51), n(1.0), n(0.9))
+        );
+        case!(
+            angles::tir_phase_shifts,
+            [1.51, 1.0, 0.9],
+            (n(1.51), n(1.0), n(0.9))
+        );
+        case!(
+            angles::tir_phase_difference,
+            [1.51, 1.0, 0.9],
+            (n(1.51), n(1.0), n(0.9))
+        );
+        case!(
+            angles::penetration_depth,
+            [1.51, 1.0, 0.9, 551.1],
+            (n(1.51), n(1.0), n(0.9), n(551.1))
+        );
+        case!(
+            color::tristimulus,
+            [2.0, 0.4, 0.7, 2.0, 0.3, 0.6, 2.0, 0.4, 0.8, 0.2, 0.5],
+            (
+                &[n(0.4), n(0.7)],
+                &[n(0.3), n(0.6)],
+                &[n(0.4), n(0.8)],
+                &[n(0.2), n(0.5)]
+            )
+        );
+        case!(
+            color::chromaticity,
+            [20.1, 30.2, 40.3],
+            ([n(20.1), n(30.2), n(40.3)])
+        );
+        case!(
+            color::cielab,
+            [20.1, 30.2, 40.3, 95.1, 100.0, 108.9],
+            ([n(20.1), n(30.2), n(40.3)], [n(95.1), n(100.0), n(108.9)])
+        );
+        case!(
+            color::xyz_from_cielab,
+            [52.1, 12.2, -3.3, 95.1, 100.0, 108.9],
+            ([n(52.1), n(12.2), n(-3.3)], [n(95.1), n(100.0), n(108.9)])
+        );
+        case!(
+            color::cielch,
+            [52.1, 12.2, -3.3],
+            ([n(52.1), n(12.2), n(-3.3)])
+        );
+        case!(
+            color::delta_e76,
+            [52.1, 12.2, -3.3, 51.2, 14.1, 2.3],
+            ([n(52.1), n(12.2), n(-3.3)], [n(51.2), n(14.1), n(2.3)])
+        );
+        case!(
+            color::delta_e2000,
+            [52.1, 12.2, -3.3, 51.2, 14.1, 2.3],
+            ([n(52.1), n(12.2), n(-3.3)], [n(51.2), n(14.1), n(2.3)])
+        );
+        case!(
+            interface::normal_index,
+            [1.51, 0.02, 0.31],
+            (Complex::new(n(1.51), n(0.02)), n(0.31))
+        );
+        case!(
+            interface::fresnel_reflection,
+            [1.0, 1.51, 0.01, 1.0, 0.01, 0.31],
+            (
+                Polarization::P,
+                Complex::new(n(1.51), n(0.01)),
+                Complex::new(n(1.0), n(0.01)),
+                n(0.31)
+            )
+        );
+        case!(
+            interface::fresnel_transmission,
+            [1.0, 1.51, 0.01, 1.0, 0.01, 0.31],
+            (
+                Polarization::P,
+                Complex::new(n(1.51), n(0.01)),
+                Complex::new(n(1.0), n(0.01)),
+                n(0.31)
+            )
+        );
+        case!(
+            interface::interface_reflectance,
+            [1.0, 1.51, 0.01, 1.0, 0.01, 0.31],
+            (
+                Polarization::P,
+                Complex::new(n(1.51), n(0.01)),
+                Complex::new(n(1.0), n(0.01)),
+                n(0.31)
+            )
+        );
+        case!(
+            interface::interface_transmittance,
+            [1.0, 1.51, 0.01, 1.0, 0.01, 0.31],
+            (
+                Polarization::P,
+                Complex::new(n(1.51), n(0.01)),
+                Complex::new(n(1.0), n(0.01)),
+                n(0.31)
+            )
+        );
+        case!(
+            interface::rough_reflection,
+            [1.0, 1.51, 0.01, 1.0, 0.01, 0.31, 551.1, 2.1],
+            (
+                Polarization::P,
+                Complex::new(n(1.51), n(0.01)),
+                Complex::new(n(1.0), n(0.01)),
+                n(0.31),
+                n(551.1),
+                n(2.1)
+            )
+        );
+        case!(
+            interface::debye_waller_reflection,
+            [1.0, 1.51, 0.01, 1.0, 0.01, 0.31, 551.1, 2.1],
+            (
+                Polarization::P,
+                Complex::new(n(1.51), n(0.01)),
+                Complex::new(n(1.0), n(0.01)),
+                n(0.31),
+                n(551.1),
+                n(2.1)
+            )
+        );
+        case!(
+            interface::rough_transmission,
+            [1.0, 1.51, 0.01, 1.0, 0.01, 0.31, 551.1, 2.1],
+            (
+                Polarization::P,
+                Complex::new(n(1.51), n(0.01)),
+                Complex::new(n(1.0), n(0.01)),
+                n(0.31),
+                n(551.1),
+                n(2.1)
+            )
+        );
+        case!(
+            interface::rough_interface_reflectance,
+            [1.0, 1.51, 0.01, 1.0, 0.01, 0.31, 551.1, 2.1],
+            (
+                Polarization::P,
+                Complex::new(n(1.51), n(0.01)),
+                Complex::new(n(1.0), n(0.01)),
+                n(0.31),
+                n(551.1),
+                n(2.1)
+            )
+        );
+        case!(
+            film::film_reflection,
+            [1.0, 1.01, 1.61, 0.02, 99.1, 1.52, 0.01, 551.1, 0.9],
+            (
+                Polarization::P,
+                n(1.01),
+                Layer::new(Complex::new(n(1.61), n(0.02)), n(99.1)),
+                Complex::new(n(1.52), n(0.01)),
+                n(551.1),
+                n(0.9)
+            )
+        );
+        case!(
+            film::film_transmission,
+            [1.0, 1.01, 1.61, 0.02, 99.1, 1.52, 0.01, 551.1, 0.9],
+            (
+                Polarization::P,
+                n(1.01),
+                Layer::new(Complex::new(n(1.61), n(0.02)), n(99.1)),
+                Complex::new(n(1.52), n(0.01)),
+                n(551.1),
+                n(0.9)
+            )
+        );
+        case!(
+            film::film_reflectance,
+            [1.0, 1.01, 1.61, 0.02, 99.1, 1.52, 0.01, 551.1, 0.9],
+            (
+                Polarization::P,
+                n(1.01),
+                Layer::new(Complex::new(n(1.61), n(0.02)), n(99.1)),
+                Complex::new(n(1.52), n(0.01)),
+                n(551.1),
+                n(0.9)
+            )
+        );
+        case!(
+            film::film_transmittance,
+            [1.0, 1.01, 1.61, 0.02, 99.1, 1.52, 0.01, 551.1, 0.9],
+            (
+                Polarization::P,
+                n(1.01),
+                Layer::new(Complex::new(n(1.61), n(0.02)), n(99.1)),
+                Complex::new(n(1.52), n(0.01)),
+                n(551.1),
+                n(0.9)
+            )
+        );
+        case!(
+            film::film_phase_thickness,
+            [1.01, 1.61, 0.02, 99.1, 551.1, 0.9],
+            (
+                n(1.01),
+                Layer::new(Complex::new(n(1.61), n(0.02)), n(99.1)),
+                n(551.1),
+                n(0.9)
+            )
+        );
+        case!(
+            film::film_extremum_wavelength,
+            [1.01, 1.61, 99.1, 0.9, 2.0],
+            (n(1.01), n(1.61), n(99.1), n(0.9), n(2.0))
+        );
+        case!(
+            film::film_thickness_from_fringes,
+            [1.01, 1.61, 0.9, 551.1, 451.2],
+            (n(1.01), n(1.61), n(0.9), n(551.1), n(451.2))
+        );
     }
-    #[test] fn core_bits_f64() { cases::<f64>(); }
-    #[test] fn core_bits_f32() { cases::<f32>(); }
+    #[test]
+    fn core_bits_f64() {
+        cases::<f64>();
+    }
+    #[test]
+    fn core_bits_f32() {
+        cases::<f32>();
+    }
 }

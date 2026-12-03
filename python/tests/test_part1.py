@@ -89,17 +89,22 @@ def test_core_bits(case: tuple) -> None:
         values = iter(arguments)
         for kind in _native.PROTOTYPES[name][0].split():
             if kind == "N":
-                packed.append(len(arguments[-1]))
+                array = arguments[-1]
+                assert isinstance(array, list)
+                packed.append(len(array))
                 continue
             value = next(values)
             cplx, layer = _native.STRUCTS[single]
             if kind == "C":
+                assert isinstance(value, complex)
                 value = ctypes.byref(cplx(value.real, value.imag))
             elif kind == "L":
+                assert isinstance(value, thinfilm.Layer)
                 value = ctypes.byref(
                     layer(cplx(value.index.real, value.index.imag), value.thickness)
                 )
             elif kind in {"V", "A"}:
+                assert isinstance(value, list)
                 value = (real * len(value))(*value)
             packed.append(value)
         output = (real * 3)()
@@ -110,7 +115,7 @@ def test_core_bits(case: tuple) -> None:
         )
     else:
         value = function(*arguments)
-        actual = list(value) if dataclasses.is_dataclass(value) else [value]
+        actual = dataclasses.astuple(value) if dataclasses.is_dataclass(value) else (value,)
         # Hex patterns come from one native Rust core run, never the Python binding.
         fmt = "<f" if single else "<d"
         assert [struct.pack(fmt, v) for v in actual] == [

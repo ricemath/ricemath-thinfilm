@@ -124,7 +124,13 @@ STRUCTS = {single: _structs(real) for single, real in SCALAR.items()}
 
 
 def _argtypes(kinds: str, real: type) -> list[type]:
-    codes = {"T": real, "P": ctypes.c_int32, "U": ctypes.c_uint32, "N": ctypes.c_size_t, "I": ctypes.c_size_t}
+    codes = {
+        "T": real,
+        "P": ctypes.c_int32,
+        "U": ctypes.c_uint32,
+        "N": ctypes.c_size_t,
+        "I": ctypes.c_size_t,
+    }
     return [codes.get(kind, ctypes.c_void_p) for kind in kinds.split()]
 
 

@@ -1,0 +1,56 @@
+package main;
+
+use strict;
+use warnings;
+
+use Carp       qw(croak);
+use English    qw( -no_match_vars );
+use File::Find qw(find);
+use FindBin    qw($Bin);
+use lib "$Bin/../lib";
+
+# Load the test framework at runtime so perl -c works without optional test dependencies.
+require Test2::V0;
+Test2::V0->import;
+
+my $dist = "$Bin/..";
+
+sub read_file {
+    my ($path) = @_;
+    open my $handle, '<', $path or croak "Cannot open $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
+    my $text = <$handle>;
+    close $handle or croak "Cannot close $path: $OS_ERROR";
+    return $text;
+}
+
+# Given the dist, when enumerated, then MANIFEST lists exactly its files.
+my @files;
+find(
+    {   no_chdir => 1,
+        wanted   => sub {
+            return if !-f $File::Find::name;
+            my $name = $File::Find::name;
+            $name =~ s{\A\Q$dist\E/}{}xms;
+            push @files, $name;
+        },
+    },
+    $dist
+);
+my @manifest = split /\n/xms, read_file("$dist/MANIFEST");
+is( [ sort @manifest ], [ sort @files ], 'MANIFEST lists every dist file exactly once' );
+for my $name (@manifest) {
+    ok( -f "$dist/$name", "Manifest entry exists: $name" );
+}
+
+# Given the module, when loaded, then its version matches the Rust package.
+require Math::RiceMath::Thinfilm;
+pass('The module loads');
+my ($version) = read_file("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
+ok( defined $version, 'Cargo.toml declares a version' );
+is( $Math::RiceMath::Thinfilm::VERSION,    $version, 'Perl and Rust versions match' );
+is( \@Math::RiceMath::Thinfilm::EXPORT_OK, [],       'The scaffold exports no functions' );
+
+done_testing();
+
+1;

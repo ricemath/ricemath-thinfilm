@@ -7,10 +7,9 @@ The distribution does not bundle the C shared library. Perl 5.20 or later is req
 
 ## Why this route
 
-FFI::Platypus calls the existing C library, which wraps the Rust core. The Perl
-binding adds no optical formulas and needs no Perl extension of its own. Its only
-runtime dependency is FFI::Platypus 2.00 or later. Both precisions use the same
-core implementation and retain its result bits after conversion to Perl numbers.
+FFI::Platypus 2.00 or later is the only runtime dependency. It calls the C library
+that wraps the Rust core, adding no optical formulas or Perl extension. Both
+precisions retain the core result bits after conversion to Perl numbers.
 
 ## Setup
 
@@ -21,24 +20,15 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-thinfilm-ca
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-The binding looks for `target/release/libricemath_thinfilm_capi.so` on Linux or
+The default library is `target/release/libricemath_thinfilm_capi.so` on Linux or
 `target/release/libricemath_thinfilm_capi.dylib` on macOS, relative to the source
-distribution. To use another build, set `RICEMATH_THINFILM_LIB` to its absolute
-path. An explicit path takes precedence; a missing file throws `LibraryNotFound`
-on the first numerical call. Loading the module alone does not load the library.
+distribution. Set `RICEMATH_THINFILM_LIB` to an absolute path to override it.
+A missing file throws `LibraryNotFound` on the first numerical call; loading the
+module alone does not load the library.
 
-For a local installation of the Perl distribution:
-
-```sh
-cd perl
-perl Makefile.PL
-make
-make install
-```
-
-After installation, set `RICEMATH_THINFILM_LIB` to the separately built library.
-Tests use Test2::V0; install it to run the test suite. Neither the distribution
-commands nor the gate upload anything to CPAN.
+For local installation, run `perl Makefile.PL`, `make`, then `make install` from
+`perl/`. After installation, set `RICEMATH_THINFILM_LIB` to the separately built
+library. Tests need Test2::V0. These commands and the gate upload nothing to CPAN.
 
 ## API
 

@@ -1,0 +1,128 @@
+"""Load the C library and describe its functions for ctypes."""
+
+from __future__ import annotations
+
+import ctypes
+import os
+import sys
+from pathlib import Path
+
+ENV = "RICEMATH_THINFILM_LIB"
+_PREFIX, _SUFFIX = {"darwin": ("lib", ".dylib"), "win32": ("", ".dll")}.get(sys.platform, ("lib", ".so"))
+DEFAULT = Path(__file__).resolve().parents[2] / "target" / "release" / f"{_PREFIX}ricemath_thinfilm_capi{_SUFFIX}"
+SCALAR = {False: ctypes.c_double, True: ctypes.c_float}
+
+# Argument kinds: T real, P polarization code, U unsigned 32-bit, N length of the array before it,
+# C complex, L layer, M layers, V three reals, A array of reals (pointers).
+# Output kinds: T real, C complex, 2 or 3 reals. Order of the exports of capi/src/lib.rs.
+PROTOTYPES = {
+    "normal_index": ("C T", "C"),
+    "fresnel_reflection": ("P C C T", "C"),
+    "fresnel_transmission": ("P C C T", "C"),
+    "interface_reflectance": ("P C C T", "T"),
+    "interface_transmittance": ("P C C T", "T"),
+    "brewster_angle": ("T T", "T"),
+    "critical_angle": ("T T", "T"),
+    "refraction_angle": ("T T T", "T"),
+    "film_reflection": ("P T L C T T", "C"),
+    "film_transmission": ("P T L C T T", "C"),
+    "film_reflectance": ("P T L C T T", "T"),
+    "film_transmittance": ("P T L C T T", "T"),
+    "internal_transmittance": ("L T T", "T"),
+    "cascade_reflectance": ("T T T T T T", "T"),
+    "cascade_transmittance": ("T T T T T", "T"),
+    "slab_reflectance": ("P T L T T T", "T"),
+    "slab_transmittance": ("P T L T T T", "T"),
+    "pseudo_dielectric": ("C C T T", "C"),
+    "quarter_wave_thickness": ("T T T", "T"),
+    "bragg_reflectance": ("T T U T T", "T"),
+    "bragg_bandwidth": ("T T", "T"),
+    "ellipsometric_angles": ("C C", "2"),
+    "chromaticity": ("V", "2"),
+    "cielab": ("V V", "3"),
+    "stack_reflection": ("P T M N C T T", "C"),
+    "stack_transmission": ("P T M N C T T", "C"),
+    "stack_reflectance": ("P T M N C T T", "T"),
+    "stack_transmittance": ("P T M N C T T", "T"),
+    "stack_absorptance": ("P T M N C T T", "T"),
+    "tristimulus": ("A A A A N", "3"),
+    "tir_phase_shifts": ("T T T", "2"),
+    "tir_phase_difference": ("T T T", "T"),
+    "penetration_depth": ("T T T T", "T"),
+    "xyz_from_cielab": ("V V", "3"),
+    "cielch": ("V", "3"),
+    "delta_e76": ("V V", "T"),
+    "delta_e2000": ("V V", "T"),
+    "rough_reflection": ("P C C T T T", "C"),
+    "debye_waller_reflection": ("P C C T T T", "C"),
+    "rough_transmission": ("P C C T T T", "C"),
+    "rough_interface_reflectance": ("P C C T T T", "T"),
+    "film_phase_thickness": ("T L T T", "C"),
+    "film_extremum_wavelength": ("T T T T T", "T"),
+    "film_thickness_from_fringes": ("T T T T T", "T"),
+}
+FIXED = {
+    "rm_thinfilm_error_kind": ([ctypes.c_int32], ctypes.c_int32),
+    "rm_thinfilm_error_kind_name": ([ctypes.c_int32], ctypes.c_char_p),
+    "rm_thinfilm_version": ([], ctypes.c_char_p),
+}
+
+
+class LibraryNotFoundError(OSError):
+    """The C library file is in neither of the two places."""
+
+
+class Detail(ctypes.Structure):
+    """Mirror of rm_thinfilm_error_detail."""
+
+    _fields_ = (
+        ("code", ctypes.c_int32),
+        ("set", ctypes.c_uint32),
+        ("expected", ctypes.c_uint64),
+        ("found", ctypes.c_uint64),
+        ("index", ctypes.c_uint64),
+        ("expected_value", ctypes.c_double),
+        ("found_value", ctypes.c_double),
+        ("field", ctypes.c_char * 32),
+        ("reason", ctypes.c_char * 128),
+    )
+
+
+def _structs(real: type[ctypes._SimpleCData[float]]) -> tuple[type, type]:  # noqa: SLF001
+    class Complex(ctypes.Structure):
+        _fields_ = (("re", real), ("im", real))
+
+    class Layer(ctypes.Structure):
+        _fields_ = (("index", Complex), ("thickness", real))
+
+    return Complex, Layer
+
+
+STRUCTS = {single: _structs(real) for single, real in SCALAR.items()}
+
+
+def _argtypes(kinds: str, real: type) -> list[type]:
+    codes = {"T": real, "P": ctypes.c_int32, "U": ctypes.c_uint32, "N": ctypes.c_size_t}
+    return [codes.get(kind, ctypes.c_void_p) for kind in kinds.split()]
+
+
+def load() -> ctypes.CDLL:
+    """Open the library named by RICEMATH_THINFILM_LIB, else the release build under the repository."""
+    given = os.environ.get(ENV)
+    path = Path(given) if given else DEFAULT
+    if not path.is_file():
+        msg = f"C library not found: {ENV} is {given!r}; default location is {DEFAULT}"
+        raise LibraryNotFoundError(msg)
+    library = ctypes.CDLL(str(path))
+    for name, (kinds, _) in PROTOTYPES.items():
+        for single, suffix in ((False, ""), (True, "_f32")):
+            function = getattr(library, f"rm_thinfilm_{name}{suffix}")
+            function.argtypes = [*_argtypes(kinds, SCALAR[single]), ctypes.c_void_p, ctypes.c_void_p]
+            function.restype = ctypes.c_int32
+    for name, (argtypes, restype) in FIXED.items():
+        getattr(library, name).argtypes = argtypes
+        getattr(library, name).restype = restype
+    return library
+
+
+lib = load()

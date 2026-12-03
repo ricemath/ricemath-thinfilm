@@ -253,18 +253,30 @@ mod tests {
             let mut out = vec![99.0];
             call::<T>(u32::try_from(number).unwrap(), &args, &mut out).unwrap();
             assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
-            rm_thinfilm_wasm_args(u32::try_from(args.len()).unwrap());
-            STATE.with_borrow_mut(|s| s.args.copy_from_slice(&args));
-            let number = u32::try_from(number).unwrap();
-            let status = if T::MANTISSA_DIGITS == 24 { rm_thinfilm_wasm_call_f32(number) } else { rm_thinfilm_wasm_call(number) };
-            assert_eq!(status, 0);
-            STATE.with_borrow(|s| {
-                assert_eq!(s.out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
-                assert_eq!(s.detail, zero_detail());
-                assert_eq!(rm_thinfilm_wasm_result_ptr(), address(s.out.as_ptr()));
-            });
-            assert_eq!(rm_thinfilm_wasm_result_len(), u32::try_from(expected.len()).unwrap());
+            check_export::<T>(u32::try_from(number).unwrap(), &args, &expected);
         }};
+    }
+    fn check_export<T: Float>(number: u32, args: &[f64], expected: &[f64]) {
+        rm_thinfilm_wasm_args(u32::try_from(args.len()).unwrap());
+        STATE.with_borrow_mut(|s| s.args.copy_from_slice(args));
+        let status = if T::MANTISSA_DIGITS == 24 {
+            rm_thinfilm_wasm_call_f32(number)
+        } else {
+            rm_thinfilm_wasm_call(number)
+        };
+        assert_eq!(status, 0);
+        STATE.with_borrow(|s| {
+            assert_eq!(
+                s.out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+            );
+            assert_eq!(s.detail, zero_detail());
+            assert_eq!(rm_thinfilm_wasm_result_ptr(), address(s.out.as_ptr()));
+        });
+        assert_eq!(
+            rm_thinfilm_wasm_result_len(),
+            u32::try_from(expected.len()).unwrap()
+        );
     }
     fn cases<T: Float>() {
         let n = T::from_f64;

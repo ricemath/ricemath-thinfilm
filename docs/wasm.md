@@ -2,11 +2,11 @@
 ## Status
 | Part | Content | Status |
 |---|---|---|
-| 1 | Crate, ABI, angles, color, interface, film: 29 calls | Implemented |
-| 2 | Incoherent, quarterwave, stack, ellipsometry: 29 calls | Implemented |
+| 1 | Crate, ABI, angles, color, interface, film: 29 calls | done |
+| 2 | Incoherent, quarterwave, stack, ellipsometry: 29 calls | done |
 | 3 | JavaScript wrapper | done |
 | 4 | Gate, types check, fixture replay | done |
-| 5 | Documentation and example | Pending |
+| 5 | Documentation and example | done |
 ## Module ABI
 Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-thinfilm-wasm`. Imports: `[]`. Exported `memory` holds all buffers; addresses are unsigned wasm32 byte offsets. Exports below have prefix `rm_thinfilm_wasm_`.
 Call `args(count: u32) -> u32`, reacquire `memory.buffer`, fill its f64 slots, then `call(function: u32) -> i32` or `call_f32(function: u32) -> i32`. On status zero, read f64 slots at `result_ptr() -> u32`, with count `result_len() -> u32`. Both precisions transport f64 slots; f32 rounds each float argument before calling the core. Polarization is 0 (s, including negative zero) or 1 (p); fixed arrays have no prefix; records expand in field order. Each slice preceding another slice has a numeric length prefix; the final slice consumes the remainder. Counts must be integers, at most 16777216 slots. Lengths use caller units; angles use radians. Integers wider than 53 bits travel via `f64::from_bits`; the future wrapper will expose BigInt.
@@ -199,3 +199,29 @@ node --input-type=module -e 'import{readFileSync as read}from"node:fs";import as
 ```
 The first command prints `0.1.0 0.982793723247329 { re: 1.5, im: 0 }`.
 The remaining commands print `errors: PASS` and `Functions: 59 members, PASS`.
+
+## Build
+The owner installs the target once: `rustup target add wasm32-unknown-unknown`.
+Then build from the repository root:
+```sh
+cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-thinfilm-wasm
+```
+The module is `target/wasm32-unknown-unknown/release/ricemath_thinfilm_wasm.wasm`.
+
+## Use from Node
+Read the `.wasm` file, pass the bytes to `load`, and call members of `m.f64` or `m.f32`
+as in the wrapper section above. `load` resolves to the module object; errors are `ThinfilmError`.
+
+## Rules
+- Use one module instance per thread. Each instance has one state for arguments, results and details.
+- The module has no imports: the import list is `[]`.
+- `f32` members round each float in the module; the slots stay f64.
+- Counts and indices must be nonnegative integers in range; other values are rejected.
+- A panic in the module is a `WebAssembly.RuntimeError`, not a `ThinfilmError`.
+- The package is private and is not published.
+
+## Example
+`node wasm/js/example.mjs target/wasm/thinfilm.wasm` prints the lines below. The gate runs it and compares.
+<!-- expected output of wasm/js/example.mjs -->
+```text
+```

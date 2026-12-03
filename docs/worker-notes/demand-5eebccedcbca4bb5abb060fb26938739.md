@@ -11,3 +11,4 @@ Reviewed the final scope: README differs by exactly the one requested Perl line;
 The full gate stopped at Go staticcheck because its default cache is read-only. Retrying the unchanged gate with XDG_CACHE_HOME, GOCACHE and GOLANGCI_LINT_CACHE under ignored target/; no protected project files changed.
 Verified the missing-make edge case emits a reasoned SKIP with success. The gate retry uses writable caches and has passed the repeated Rust, C and no_std checks; waiting on the existing Go and remaining binding checks.
 Writable-cache retry passed Go static analysis with zero issues and the Go race tests. No further implementation changes are needed; the remaining gate checks are still running.
+Gate retry passed Go cross builds, WebAssembly equal-bit replay and the existing Python suite. All Perl sources pass syntax and perlcritic; the gate has reached perltidy and the complete Perl prove step.

@@ -84,7 +84,7 @@ index has nonnegative real and imaginary parts. The p reflection convention give
 
 ## Functions
 
-The table lists all 30 functions by Rust module. Names omit `rm_thinfilm_` and
+The table lists all 44 functions by Rust module. Names omit `rm_thinfilm_` and
 the optional `_f32` suffix. Arguments below are the f64 inputs in C order;
 append the output pointer described in the last column, then
 `rm_thinfilm_error_detail *detail`. For f32 replace `double` with `float` and
@@ -100,6 +100,10 @@ complex/layer types with their `_f32` variants. The specifications in
 | `fresnel_transmission` | `int32_t polarization, const rm_thinfilm_complex *incident, const rm_thinfilm_complex *transmitted, double tangential_index` | `rm_thinfilm_complex *out`: amplitude t |
 | `interface_reflectance` | `int32_t polarization, const rm_thinfilm_complex *incident, const rm_thinfilm_complex *transmitted, double tangential_index` | `double *out`: power R |
 | `interface_transmittance` | `int32_t polarization, const rm_thinfilm_complex *incident, const rm_thinfilm_complex *transmitted, double tangential_index` | `double *out`: power T |
+| `rough_reflection` | `int32_t polarization, const rm_thinfilm_complex *incident, const rm_thinfilm_complex *transmitted, double tangential_index, double wavelength, double roughness` | `rm_thinfilm_complex *out`: rough amplitude r |
+| `debye_waller_reflection` | `int32_t polarization, const rm_thinfilm_complex *incident, const rm_thinfilm_complex *transmitted, double tangential_index, double wavelength, double roughness` | `rm_thinfilm_complex *out`: Debye-Waller amplitude r |
+| `rough_transmission` | `int32_t polarization, const rm_thinfilm_complex *incident, const rm_thinfilm_complex *transmitted, double tangential_index, double wavelength, double roughness` | `rm_thinfilm_complex *out`: rough amplitude t |
+| `rough_interface_reflectance` | `int32_t polarization, const rm_thinfilm_complex *incident, const rm_thinfilm_complex *transmitted, double tangential_index, double wavelength, double roughness` | `double *out`: rough power R |
 
 ### `film`
 
@@ -109,6 +113,9 @@ complex/layer types with their `_f32` variants. The specifications in
 | `film_transmission` | `int32_t polarization, double ambient, const rm_thinfilm_layer *film, const rm_thinfilm_complex *substrate, double wavelength, double angle` | `rm_thinfilm_complex *out`: amplitude t |
 | `film_reflectance` | `int32_t polarization, double ambient, const rm_thinfilm_layer *film, const rm_thinfilm_complex *substrate, double wavelength, double angle` | `double *out`: power R |
 | `film_transmittance` | `int32_t polarization, double ambient, const rm_thinfilm_layer *film, const rm_thinfilm_complex *substrate, double wavelength, double angle` | `double *out`: power T |
+| `film_phase_thickness` | `double ambient, const rm_thinfilm_layer *film, double wavelength, double angle` | `rm_thinfilm_complex *out`: complex phase thickness |
+| `film_extremum_wavelength` | `double ambient, double film_index, double thickness, double angle, double order` | `double *out`: extremum wavelength (film length unit) |
+| `film_thickness_from_fringes` | `double ambient, double film_index, double angle, double wavelength_1, double wavelength_2` | `double *out`: thickness (wavelength unit) |
 
 ### `stack`
 
@@ -144,6 +151,9 @@ complex/layer types with their `_f32` variants. The specifications in
 | `brewster_angle` | `double incident, double transmitted` | `double *out`: Brewster angle (rad) |
 | `critical_angle` | `double incident, double transmitted` | `double *out`: critical angle (rad) |
 | `refraction_angle` | `double incident, double transmitted, double angle` | `double *out`: refraction angle (rad) |
+| `tir_phase_shifts` | `double incident, double transmitted, double angle` | `double out[2]`: [s, p] phase shifts (rad) |
+| `tir_phase_difference` | `double incident, double transmitted, double angle` | `double *out`: p minus s phase shift (rad) |
+| `penetration_depth` | `double incident, double transmitted, double angle, double wavelength` | `double *out`: evanescent depth (wavelength unit) |
 
 ### `color`
 
@@ -152,6 +162,10 @@ complex/layer types with their `_f32` variants. The specifications in
 | `tristimulus` | `const double *spectrum, const double *x_weights, const double *y_weights, const double *z_weights, size_t len` | `double out[3]`: [X, Y, Z], perfect reflector Y = 100 |
 | `chromaticity` | `const double xyz[3]` | `double out[2]`: [x, y] |
 | `cielab` | `const double xyz[3], const double white[3]` | `double out[3]`: [L*, a*, b*] |
+| `xyz_from_cielab` | `const double lab[3], const double white[3]` | `double out[3]`: [X, Y, Z] |
+| `cielch` | `const double lab[3]` | `double out[3]`: [L*, C*, h] |
+| `delta_e76` | `const double lab1[3], const double lab2[3]` | `double *out`: CIE 1976 colour difference |
+| `delta_e2000` | `const double lab1[3], const double lab2[3]` | `double *out`: CIEDE2000 colour difference |
 
 ### `quarterwave`
 

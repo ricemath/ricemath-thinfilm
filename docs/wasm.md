@@ -37,6 +37,7 @@ Numbers 0–29 retain C export order; appended functions follow root re-export m
 | 43 | `film_thickness_from_fringes` | ambient, film_index, angle, wavelength_1, wavelength_2 | value | 1 |
 | 54, 55, 56 | `rough_reflection`, `debye_waller_reflection`, `rough_transmission` | polarization, incident(re, im), transmitted(re, im), tangential_index, wavelength, roughness | re, im | 1 |
 | 57 | `rough_interface_reflectance` | polarization, incident(re, im), transmitted(re, im), tangential_index, wavelength, roughness | value | 1 |
+
 Layer lists use a nonnegative integer count followed by that many `(re, im, thickness)` triples. `pairs` is a u32 integer; `layer` is a zero-based integer index. Counts and indices are decoded from the original f64 slots for both precisions; fractional, nonfinite, negative and out-of-range encodings return 100. `stack_layer_absorptances` allocates its output internally and returns one value per layer, with no `out` argument slot. An empty layer list returns an empty result for this function.
 
 | Number | Function | Argument slots (in order) | Result slots | Part |

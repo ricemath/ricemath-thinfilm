@@ -338,3 +338,23 @@ def test_documented_c_error_positions() -> None:
             for row in matching:
                 assert c_status(row) == 256 * c_position + 1
                 assert compare_call(row) is None
+
+
+@pytest.mark.parametrize(
+    ("contents", "message"),
+    [
+        ("", "missing END"),
+        ("END invalid\n", "malformed END"),
+        ("END 0\nEND 0\n", "row after END or duplicate END"),
+        ("END 0\nR\n", "row after END or duplicate END"),
+    ],
+)
+def test_invalid_stream_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, contents: str, message: str
+) -> None:
+    """Given broken framing, when loading rows, then reject the stream explicitly."""
+    stream = tmp_path / "results.tsv"
+    stream.write_text(contents)
+    monkeypatch.setenv("RICEMATH_THINFILM_RESULTS", str(stream))
+    with pytest.raises(AssertionError, match=message):
+        load_rows()

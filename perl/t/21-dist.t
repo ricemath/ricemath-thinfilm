@@ -11,7 +11,7 @@ use File::Path qw(make_path);
 use File::Spec ();
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
-use Config    ();
+use Config     ();
 
 require Test2::V0;
 Test2::V0->import;
@@ -67,8 +67,11 @@ for my $name (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
 }
 run_in( $temp, $EXECUTABLE_NAME, 'Makefile.PL' );
 my $check = run_in( $temp, $make, 'distcheck' );
-unlike( $check, qr{(?:Not\ in\ MANIFEST|No\ such\ file|not\ found)}xms,
-    'distcheck finds no unlisted or missing files' );
+unlike(
+    $check,
+    qr{(?:Not\ in\ MANIFEST|No\ such\ file|not\ found)}xms,
+    'distcheck finds no unlisted or missing files'
+);
 run_in( $temp, $make, 'dist' );
 my @archives = glob "$temp/Math-RiceMath-Thinfilm-*.tar.gz";
 is( scalar @archives, 1, 'make dist produces one tarball' );

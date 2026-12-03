@@ -11,3 +11,4 @@ Final focused replay check: 3 passed and the exact-status replay failed in 2.68 
 Gate progressed through no_std tests, C checks, documentation and Go checks. The unchanged exact-status requirement is blocked by the existing C/native position mismatch, documented with alternatives in NEEDS_OWNER.json.
 First gate stopped at staticcheck because /home/kevin/.cache/staticcheck is read-only. Retrying with XDG_CACHE_HOME under target/ so validation can reach the known Python replay failure without changing repository configuration.
 Awaiting gate retry with writable analysis cache; Python replay implementation and all authorized checks remain unchanged. Owner decision is required for the status-position convention before the replay can pass.
+Writable-cache gate retry passed Go static analysis with zero issues and continued through race testing. No source changes were needed for the sandbox cache issue.

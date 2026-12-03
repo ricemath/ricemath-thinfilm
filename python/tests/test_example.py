@@ -28,7 +28,7 @@ def test_example_matches_documents() -> None:
     expected = output_block(document, "python/examples/example.py")
     c_expected = output_block((ROOT / "docs/c-api.md").read_text(), "capi/examples/example.c")
     result = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         check=True,
         capture_output=True,
         text=True,

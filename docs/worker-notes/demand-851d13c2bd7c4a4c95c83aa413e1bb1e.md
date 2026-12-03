@@ -3,3 +3,4 @@ Read the repository plan and shared dispatch conventions before writing native t
 Verify both precisions against core calls, argument failures, and module error details.
 Build the standalone module, inspect its imports and size, and finish with the project gate.
 - 2026-12-03T10:06:44Z launcher: no commit for 60 s; 93 s elapsed. Files changed so far: docs/worker-notes/demand-851d13c2bd7c4a4c95c83aa413e1bb1e.md.
+Added direct-core bit comparisons for all 29 calls in both precisions; running them against the original dispatcher before implementing the missing routes.

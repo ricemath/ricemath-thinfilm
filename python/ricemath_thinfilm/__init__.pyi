@@ -3,6 +3,7 @@ from collections.abc import Iterator, Sequence
 from typing import Final, TypeAlias, overload
 
 __version__: Final[str]
+__all__: list[str] = ...
 
 _Z: TypeAlias = complex | Complex
 _V: TypeAlias = Sequence[float]
@@ -265,19 +266,9 @@ def slab_reflectance(
     wavelength: float,
     angle: float,
 ) -> float: ...
-@overload
-def slab_transmittance(
-    polarization: _Pol, ambient: float, slab: Layer, exit: float, wavelength: float, angle: float
-) -> float: ...
-@overload
-def slab_transmittance(
-    polarization: _Pol,
-    ambient: float,
-    slab: tuple[complex, float],
-    exit: float,
-    wavelength: float,
-    angle: float,
-) -> float: ...
+
+slab_transmittance = slab_reflectance
+
 @overload
 def incoherent_stack_reflectance(
     polarization: _Pol,
@@ -296,42 +287,10 @@ def incoherent_stack_reflectance(
     wavelength: float,
     angle: float,
 ) -> float: ...
-@overload
-def incoherent_stack_transmittance(
-    polarization: _Pol,
-    ambient: float,
-    layers: Sequence[Layer],
-    exit: float,
-    wavelength: float,
-    angle: float,
-) -> float: ...
-@overload
-def incoherent_stack_transmittance(
-    polarization: _Pol,
-    ambient: float,
-    layers: Sequence[_L],
-    exit: float,
-    wavelength: float,
-    angle: float,
-) -> float: ...
-@overload
-def incoherent_stack_absorptance(
-    polarization: _Pol,
-    ambient: float,
-    layers: Sequence[Layer],
-    exit: float,
-    wavelength: float,
-    angle: float,
-) -> float: ...
-@overload
-def incoherent_stack_absorptance(
-    polarization: _Pol,
-    ambient: float,
-    layers: Sequence[_L],
-    exit: float,
-    wavelength: float,
-    angle: float,
-) -> float: ...
+
+incoherent_stack_transmittance = incoherent_stack_reflectance
+incoherent_stack_absorptance = incoherent_stack_reflectance
+
 def quarter_wave_thickness(index: float, wavelength: float, tangential_index: float) -> float: ...
 def bragg_reflectance(
     high: float, low: float, pairs: int, ambient: float, substrate: float
@@ -350,14 +309,9 @@ def stack_reflection(
     wavelength: float,
     angle: float,
 ) -> Complex: ...
-def stack_transmission(
-    polarization: _Pol,
-    ambient: float,
-    layers: Sequence[_L],
-    substrate: _Z,
-    wavelength: float,
-    angle: float,
-) -> Complex: ...
+
+stack_transmission = stack_reflection
+
 def stack_reflectance(
     polarization: _Pol,
     ambient: float,
@@ -366,22 +320,10 @@ def stack_reflectance(
     wavelength: float,
     angle: float,
 ) -> float: ...
-def stack_transmittance(
-    polarization: _Pol,
-    ambient: float,
-    layers: Sequence[_L],
-    substrate: _Z,
-    wavelength: float,
-    angle: float,
-) -> float: ...
-def stack_absorptance(
-    polarization: _Pol,
-    ambient: float,
-    layers: Sequence[_L],
-    substrate: _Z,
-    wavelength: float,
-    angle: float,
-) -> float: ...
+
+stack_transmittance = stack_reflectance
+stack_absorptance = stack_reflectance
+
 def stack_layer_absorptance(
     polarization: _Pol,
     ambient: float,
@@ -409,16 +351,9 @@ def stack_flux_at(
     layer: int,
     depth: float,
 ) -> float: ...
-def stack_absorption_density(
-    polarization: _Pol,
-    ambient: float,
-    layers: Sequence[_L],
-    substrate: _Z,
-    wavelength: float,
-    angle: float,
-    layer: int,
-    depth: float,
-) -> float: ...
+
+stack_absorption_density = stack_flux_at
+
 def ellipsometric_angles(r_p: _Z, r_s: _Z) -> tuple[float, float]: ...
 def pseudo_dielectric(r_p: _Z, r_s: _Z, ambient: float, angle: float) -> Complex: ...
 def stack_ellipsometric_angles(

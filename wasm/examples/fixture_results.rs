@@ -88,6 +88,37 @@ fn bits(values: &[f64]) -> String {
         .join(";")
 }
 
+fn outcome(result: core::result::Result<(), Fault>, expected: &str) -> Result<(i32, String)> {
+    match result {
+        Ok(()) if expected == "-" => Ok((0, String::from("-"))),
+        Err(Fault::Core(fault)) => {
+            let detail = fault.detail();
+            let field: String = detail
+                .field
+                .iter()
+                .take_while(|&&c| c != 0)
+                .map(|&c| char::from(c.to_ne_bytes()[0]))
+                .collect();
+            let agrees = match expected.strip_prefix("InvalidInput:") {
+                Some(want) => detail.code & 255 == 1 && field == want,
+                None => match expected {
+                    "InvalidInput" => detail.code & 255 == 1,
+                    "NoValue" => detail.code == 2,
+                    _ => false,
+                },
+            };
+            if !agrees {
+                return Err(format!("expected {expected}, got {fault:?}").into());
+            }
+            Ok((
+                detail.code,
+                if field.is_empty() { "-".into() } else { field },
+            ))
+        }
+        other => Err(format!("expected {expected}, got {other:?}").into()),
+    }
+}
+
 fn replay<T: Float>(name: &str, text: &str, out: &mut impl Write) -> Result<usize> {
     let mut lines = text
         .lines()
@@ -131,34 +162,8 @@ fn replay<T: Float>(name: &str, text: &str, out: &mut impl Write) -> Result<usiz
         let a = arguments(id, variant, &a)?;
         let mut results = Vec::new();
         let expected = get("error")?;
-        let (status, field) = match call::<T>(id, &a, &mut results) {
-            Ok(()) if expected == "-" => (0, String::from("-")),
-            Err(Fault::Core(fault)) => {
-                let detail = fault.detail();
-                let field: String = detail
-                    .field
-                    .iter()
-                    .take_while(|&&c| c != 0)
-                    .map(|&c| char::from(c.to_ne_bytes()[0]))
-                    .collect();
-                let agrees = match expected.strip_prefix("InvalidInput:") {
-                    Some(want) => detail.code & 255 == 1 && field == want,
-                    None => match expected {
-                        "InvalidInput" => detail.code & 255 == 1,
-                        "NoValue" => detail.code == 2,
-                        _ => false,
-                    },
-                };
-                if !agrees {
-                    return Err(format!("{name}:{row}: expected {expected}, got {fault:?}").into());
-                }
-                (
-                    detail.code,
-                    if field.is_empty() { "-".into() } else { field },
-                )
-            }
-            other => return Err(format!("{name}:{row}: expected {expected}, got {other:?}").into()),
-        };
+        let (status, field) = outcome(call::<T>(id, &a, &mut results), expected)
+            .map_err(|e| format!("{name}:{row}: {e}"))?;
         let precision = if T::MANTISSA_DIGITS == 53 {
             "f64"
         } else {

@@ -4,7 +4,7 @@
 |---|---|---|
 | 1 | Crate, ABI, angles, color, interface, film: 29 calls | Implemented |
 | 2 | Incoherent, quarterwave, stack, ellipsometry: 29 calls | Implemented |
-| 3 | JavaScript wrapper | Pending |
+| 3 | JavaScript wrapper | done |
 | 4 | Gate, types check, fixture replay | Pending |
 | 5 | Documentation and example | Pending |
 ## Module ABI
@@ -64,3 +64,97 @@ Layer lists use a nonnegative integer count followed by that many `(re, im, thic
 | 50 | `stack_layer_absorptance` | polarization, ambient, layer_count, layers[], substrate(re, im), wavelength, angle, layer | value | 2 |
 | 51 | `stack_layer_absorptances` | polarization, ambient, layer_count, layers[], substrate(re, im), wavelength, angle | absorptances[layer_count] | 2 |
 | 52, 53 | `stack_flux_at`, `stack_absorption_density` | polarization, ambient, layer_count, layers[], substrate(re, im), wavelength, angle, layer, depth | value | 2 |
+
+## JavaScript wrapper
+`wasm/js/thinfilm.js` is an ES module for Node 22 and browsers. It exports `STATUS`,
+`ThinfilmError`, and `load(source)`. It performs no imports, file access, or network access.
+`load` accepts an `ArrayBuffer`, a typed-array view (including its byte offset), or a
+compiled `WebAssembly.Module`. It resolves to exactly `version`, `exports` (raw module
+exports), `functionNames` (frozen names in module order), `f64`, and `f32`.
+Both precision objects have the members below plus `call(name, args)`. The raw call takes
+flat ABI slots from the tables above and returns a frozen array of result slots. Function
+numbers are discovered from `functionNames`; the wrapper contains no numerical dispatch table.
+Named members take positional arguments in the order below. A complex input is `{re, im}`;
+a layer is `{index: {re, im}, thickness}`; `layers` is an array of layers. Triples are
+three-element arrays; spectrum and weight inputs accept numeric arrays or float typed arrays.
+Polarization is `0` (s) or `1` (p). All other scalar inputs are numbers in the core's units.
+Scalar results are numbers. Complex results are frozen `{re, im}` objects with the Rust
+struct's field names. Array results are frozen arrays in the ABI order above. Neither
+results nor error strings retain Wasm views. Views are recreated after export calls so
+memory growth is safe; f32 also passes f64 slots and lets the module round the values.
+`ThinfilmError` extends `Error`: `status` is the full C status (kind plus argument position),
+`code` is the module's kind name, `input` is the detail field, and `reason` is its reason.
+For example, a negative incident index produces status `257`, code `invalid_input`, and
+input `incident`. Unknown raw function names throw status `STATUS.BAD_CALL` (`100`),
+code `bad_call`, and empty input before calling any module export. Malformed wrapper
+arguments also throw status 100. `STATUS` is frozen and lists the C kinds plus `BAD_CALL`.
+```js
+import {load} from './wasm/js/thinfilm.js';
+// Supply bytes from the caller's own file or fetch operation.
+const m = await load(bytes);
+console.log(m.f64.brewsterAngle(1, 1.5));
+console.log(m.f32.normalIndex({re: 1.5, im: 0}, 0));
+```
+The handwritten `thinfilm.d.ts` declares all members and type-only result exports.
+The private package metadata has no dependencies or scripts; no installation is required.
+
+| Member | Module name | Positional arguments | Result |
+|---|---|---|---|
+| `normalIndex` | `normal_index` | index, tangentialIndex | complex |
+| `fresnelReflection` | `fresnel_reflection` | polarization, incident, transmitted, tangentialIndex | complex |
+| `fresnelTransmission` | `fresnel_transmission` | polarization, incident, transmitted, tangentialIndex | complex |
+| `interfaceReflectance` | `interface_reflectance` | polarization, incident, transmitted, tangentialIndex | scalar |
+| `interfaceTransmittance` | `interface_transmittance` | polarization, incident, transmitted, tangentialIndex | scalar |
+| `brewsterAngle` | `brewster_angle` | incident, transmitted | scalar |
+| `criticalAngle` | `critical_angle` | incident, transmitted | scalar |
+| `refractionAngle` | `refraction_angle` | incident, transmitted, angle | scalar |
+| `filmReflection` | `film_reflection` | polarization, ambient, film, substrate, wavelength, angle | complex |
+| `filmTransmission` | `film_transmission` | polarization, ambient, film, substrate, wavelength, angle | complex |
+| `filmReflectance` | `film_reflectance` | polarization, ambient, film, substrate, wavelength, angle | scalar |
+| `filmTransmittance` | `film_transmittance` | polarization, ambient, film, substrate, wavelength, angle | scalar |
+| `internalTransmittance` | `internal_transmittance` | layer, tangentialIndex, wavelength | scalar |
+| `cascadeReflectance` | `cascade_reflectance` | frontReflectance, frontTransmittance, frontReflectanceBack, frontTransmittanceBack, backReflectance, internal | scalar |
+| `cascadeTransmittance` | `cascade_transmittance` | frontTransmittance, frontReflectanceBack, backReflectance, backTransmittance, internal | scalar |
+| `slabReflectance` | `slab_reflectance` | polarization, ambient, slab, exit, wavelength, angle | scalar |
+| `slabTransmittance` | `slab_transmittance` | polarization, ambient, slab, exit, wavelength, angle | scalar |
+| `pseudoDielectric` | `pseudo_dielectric` | rP, rS, ambient, angle | complex |
+| `quarterWaveThickness` | `quarter_wave_thickness` | index, wavelength, tangentialIndex | scalar |
+| `braggReflectance` | `bragg_reflectance` | high, low, pairs, ambient, substrate | scalar |
+| `braggBandwidth` | `bragg_bandwidth` | high, low | scalar |
+| `ellipsometricAngles` | `ellipsometric_angles` | rP, rS | array |
+| `chromaticity` | `chromaticity` | xyz | array |
+| `cielab` | `cielab` | xyz, white | array |
+| `stackReflection` | `stack_reflection` | polarization, ambient, layers, substrate, wavelength, angle | complex |
+| `stackTransmission` | `stack_transmission` | polarization, ambient, layers, substrate, wavelength, angle | complex |
+| `stackReflectance` | `stack_reflectance` | polarization, ambient, layers, substrate, wavelength, angle | scalar |
+| `stackTransmittance` | `stack_transmittance` | polarization, ambient, layers, substrate, wavelength, angle | scalar |
+| `stackAbsorptance` | `stack_absorptance` | polarization, ambient, layers, substrate, wavelength, angle | scalar |
+| `tristimulus` | `tristimulus` | spectrum, xWeights, yWeights, zWeights | array |
+| `tirPhaseShifts` | `tir_phase_shifts` | incident, transmitted, angle | array |
+| `tirPhaseDifference` | `tir_phase_difference` | incident, transmitted, angle | scalar |
+| `penetrationDepth` | `penetration_depth` | incident, transmitted, angle, wavelength | scalar |
+| `xyzFromCielab` | `xyz_from_cielab` | lab, white | array |
+| `cielch` | `cielch` | lab | array |
+| `deltaE76` | `delta_e76` | lab1, lab2 | scalar |
+| `deltaE2000` | `delta_e2000` | lab1, lab2 | scalar |
+| `stackEllipsometricAngles` | `stack_ellipsometric_angles` | ambient, layers, substrate, wavelength, angle | array |
+| `rhoFromAngles` | `rho_from_angles` | psi, delta | complex |
+| `ellipsometricNsc` | `ellipsometric_nsc` | psi, delta | array |
+| `pseudoDielectricFromAngles` | `pseudo_dielectric_from_angles` | psi, delta, ambient, angle | complex |
+| `filmPhaseThickness` | `film_phase_thickness` | ambient, film, wavelength, angle | complex |
+| `filmExtremumWavelength` | `film_extremum_wavelength` | ambient, filmIndex, thickness, angle, order | scalar |
+| `filmThicknessFromFringes` | `film_thickness_from_fringes` | ambient, filmIndex, angle, wavelength1, wavelength2 | scalar |
+| `incoherentStackReflectance` | `incoherent_stack_reflectance` | polarization, ambient, layers, exit, wavelength, angle | scalar |
+| `incoherentStackTransmittance` | `incoherent_stack_transmittance` | polarization, ambient, layers, exit, wavelength, angle | scalar |
+| `incoherentStackAbsorptance` | `incoherent_stack_absorptance` | polarization, ambient, layers, exit, wavelength, angle | scalar |
+| `idealArIndex` | `ideal_ar_index` | ambient, substrate | scalar |
+| `quarterWaveArReflectance` | `quarter_wave_ar_reflectance` | ambient, film, substrate | scalar |
+| `vCoatThicknesses` | `v_coat_thicknesses` | ambient, outer, inner, substrate, wavelength | array |
+| `stackLayerAbsorptance` | `stack_layer_absorptance` | polarization, ambient, layers, substrate, wavelength, angle, layer | scalar |
+| `stackLayerAbsorptances` | `stack_layer_absorptances` | polarization, ambient, layers, substrate, wavelength, angle | array |
+| `stackFluxAt` | `stack_flux_at` | polarization, ambient, layers, substrate, wavelength, angle, layer, depth | scalar |
+| `stackAbsorptionDensity` | `stack_absorption_density` | polarization, ambient, layers, substrate, wavelength, angle, layer, depth | scalar |
+| `roughReflection` | `rough_reflection` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | complex |
+| `debyeWallerReflection` | `debye_waller_reflection` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | complex |
+| `roughTransmission` | `rough_transmission` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | complex |
+| `roughInterfaceReflectance` | `rough_interface_reflectance` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | scalar |

@@ -100,8 +100,6 @@ type list. C<detail_hash> gives the fields of a detail record as a hash referenc
 
 =head1 LICENSE
 
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
+MIT OR Apache-2.0, Kevin J. Rice.
 
 =cut

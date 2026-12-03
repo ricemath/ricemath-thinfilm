@@ -80,20 +80,13 @@ library is missing. The object stringifies to its message.
 
 =head1 METHODS
 
-=over 4
-
-=item B<throw>, B<from_detail>, B<class_for_kind>, B<message> - Throw an object, throw the subclass of a C detail, name the class of a kind, give the text.
-
-=item B<status>, B<kind>, B<kind_name>, B<field>, B<reason>, B<position>, B<set> - The fields of the C detail.
-
-=item B<expected>, B<found>, B<index>, B<expected_value>, B<found_value> - The number fields; undef when the bit in C<set> is not set.
-
-=back
+C<throw>, C<from_detail> (throws the subclass of a C detail), C<class_for_kind>, C<message>;
+the fields C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position>, C<set>; the
+number fields C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>, which are
+undef when their bit in C<set> is not set.
 
 =head1 LICENSE
 
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
+MIT OR Apache-2.0, Kevin J. Rice.
 
 =cut

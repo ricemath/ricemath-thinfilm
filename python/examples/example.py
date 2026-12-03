@@ -17,7 +17,8 @@ sys.stdout.write(f"film P: {thinfilm.film_reflectance(p, 1.0, film, glass, 550.0
 z = thinfilm.stack_reflection(s, 1.0, layers, glass, 550.0, 0.0)
 sys.stdout.write(f"stack S: {z.re:.17g} {z.im:.17g}\n")
 sys.stdout.write(f"Brewster: {thinfilm.brewster_angle(1.0, 1.5):.17g}\n")
-sys.stdout.write(f"film S f32: {thinfilm.film_reflectance_f32(s, 1.0, film, glass, 550.0, 0.3):.9g}\n")
+out32 = thinfilm.film_reflectance_f32(s, 1.0, film, glass, 550.0, 0.3)
+sys.stdout.write(f"film S f32: {out32:.9g}\n")
 try:
     thinfilm.critical_angle(1.0, 1.5)
 except thinfilm.NoValueError as error:

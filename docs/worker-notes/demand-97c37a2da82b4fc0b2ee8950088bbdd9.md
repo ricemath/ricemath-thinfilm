@@ -3,3 +3,4 @@ Inspect repository rules, exported function metadata, result layouts and error d
 Keep changes within the four task files plus this required work record.
 Validate with focused Node checks and the declared project gate; no git writes.
 Confirmed the 58-call ABI and C detail layout; the CodeGraph index contains no symbols, so source reads are necessary.
+- 2026-12-03T10:40:49Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-97c37a2da82b4fc0b2ee8950088bbdd9.md.

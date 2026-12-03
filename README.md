@@ -146,6 +146,11 @@ A pure Go port of every function is in `go/` (package `thinfilm`, standard libra
 The crate also builds as a WebAssembly module with a small JavaScript wrapper in `wasm/js/`
 for Node and browsers, in f64 and f32. It is not published; see [docs/wasm.md](docs/wasm.md).
 
+## Python
+
+The `ricemath_thinfilm` package in `python/` uses ctypes over the C library for every
+function in f64 and f32. It is not published; see [docs/python.md](docs/python.md).
+
 ## Citations and licence
 
 The specifications record these optics citations with `read: none` and `locator: missing`:

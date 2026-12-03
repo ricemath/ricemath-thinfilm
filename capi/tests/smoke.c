@@ -95,7 +95,7 @@ static void TEST(void) { \
     SCALAR(S, bragg_bandwidth, (T)2.4, (T)1.38); \
     SCALAR(S, ideal_ar_index, (T)1, (T)2.25); CHECK(fabs((double)v - 1.5) <= (TOL)); \
     SCALAR(S, quarter_wave_ar_reflectance, (T)1, (T)1.38, (T)1.5); \
-    CHECK(FN(v_coat_thicknesses, S)((T)1, (T)1.38, (T)2.1, (T)1.52, (T)550, out, NULL) == 0); \
+    CHECK(FN(v_coat_thicknesses, S)((T)1, (T)2.2, (T)1.38, (T)4, (T)550, out, NULL) == 0); \
     CHECK(isfinite(out[0]) && isfinite(out[1])); \
     COMPLEX(S, rho_from_angles, (T)0.5, (T)1); \
     CHECK(FN(ellipsometric_nsc, S)((T)0.5, (T)1, out, NULL) == 0); \

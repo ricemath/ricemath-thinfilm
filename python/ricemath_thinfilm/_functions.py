@@ -142,8 +142,10 @@ TABLE = (
     ("internal_transmittance", "layer tangential_index wavelength"),
     (
         "cascade_reflectance",
-        "front_reflectance front_transmittance front_reflectance_back "
-        "front_transmittance_back back_reflectance internal",
+        (
+            "front_reflectance front_transmittance front_reflectance_back "
+            "front_transmittance_back back_reflectance internal"
+        ),
     ),
     (
         "cascade_transmittance",

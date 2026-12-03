@@ -32,17 +32,20 @@ my %MODULE = (
     ],
     interface => [
         normal_index => 'cd',
-        map { ( $_ => 'pccd' ) }
-            qw(fresnel_reflection fresnel_transmission interface_reflectance
-            interface_transmittance),
-        map { ( $_ => 'pccddd' ) }
-            qw(rough_reflection debye_waller_reflection rough_transmission
-            rough_interface_reflectance),
+        (   map { ( $_ => 'pccd' ) }
+                qw(fresnel_reflection fresnel_transmission interface_reflectance
+                interface_transmittance)
+        ),
+        (   map { ( $_ => 'pccddd' ) }
+                qw(rough_reflection debye_waller_reflection rough_transmission
+                rough_interface_reflectance)
+        ),
     ],
     film => [
-        map { ( $_ => 'pdlcdd' ) }
-            qw(film_reflection film_transmission film_reflectance
-            film_transmittance),
+        (   map { ( $_ => 'pdlcdd' ) }
+                qw(film_reflection film_transmission film_reflectance
+                film_transmittance)
+        ),
         qw(film_phase_thickness dldd film_extremum_wavelength ddddd film_thickness_from_fringes ddddd),
     ],
 );
@@ -56,7 +59,7 @@ sub slurp {
     return $text;
 }
 
-sub from_bits { return unpack 'd>', pack 'H16', $_[0] }
+sub from_bits { my ($bits) = @_; return unpack 'd>', pack 'H16', $bits }
 
 # The names of the Rust function numbers, in the order of the wasm crate.
 my ($list) = slurp("$Bin/../../wasm/src/lib.rs") =~ m{ names!\s*\{ (.*?) \n\s*\} }xms;
@@ -88,7 +91,10 @@ sub decode {
     return @call;
 }
 
-sub flat { return ref $_[0] eq 'HASH' ? @{ $_[0] }{qw(re im)} : ref $_[0] ? @{ $_[0] } : $_[0] }
+sub flat {
+    my ($value) = @_;
+    return ref $value eq 'HASH' ? @{$value}{qw(re im)} : ref $value ? @{$value} : $value;
+}
 
 for my $module ( sort keys %MODULE ) {
     my %code = @{ $MODULE{$module} };
@@ -157,3 +163,5 @@ subtest(
 );
 
 done_testing();
+
+1;

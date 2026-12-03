@@ -41,9 +41,15 @@ our $VERSION = '0.1.0';
     package Math::RiceMath::Thinfilm::FFI::Detail;
     use FFI::Platypus::Record;
     record_layout_1(
-        sint32 => 'code', uint32 => 'set', uint64 => 'expected', uint64 => 'found', uint64 => 'index',
-        double => 'expected_value', double => 'found_value',
-        'string(32)' => 'field', 'string(128)' => 'reason',
+        sint32        => 'code',
+        uint32        => 'set',
+        uint64        => 'expected',
+        uint64        => 'found',
+        uint64        => 'index',
+        double        => 'expected_value',
+        double        => 'found_value',
+        'string(32)'  => 'field',
+        'string(128)' => 'reason',
     );
 }
 ## use critic
@@ -53,15 +59,17 @@ my $FFI;
 # The library path: RICEMATH_THINFILM_LIB, else the release build under the repository root.
 sub library_path {
     my $extension = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $built = File::Spec->catfile( dirname(__FILE__), ('..') x 5, 'target', 'release',
-        "libricemath_thinfilm_capi.$extension" );
+    my $built     = File::Spec->catfile( dirname(__FILE__), ('..') x 5,
+        'target', 'release', "libricemath_thinfilm_capi.$extension" );
     my $given = $ENV{RICEMATH_THINFILM_LIB};
-    return $given if defined $given && -f $given;
+    return $given if defined $given  && -f $given;
     return $built if !defined $given && -f $built;
-    Math::RiceMath::Thinfilm::Error::LibraryNotFound->throw(
-        message => 'C library not found: RICEMATH_THINFILM_LIB=' . ( $given // q{(unset)} ) . "; $built",
-        reason  => 'library not found',
-        field   => q{},
+    return Math::RiceMath::Thinfilm::Error::LibraryNotFound->throw(
+        message => 'C library not found: RICEMATH_THINFILM_LIB='
+            . ( $given // q{(unset)} )
+            . "; $built",
+        reason => 'library not found',
+        field  => q{},
     );
 }
 
@@ -70,15 +78,17 @@ sub function {
     my ( $class, $cname, $types ) = @_;
     if ( !$FFI ) {
         $FFI = FFI::Platypus->new( api => 2, lib => [ library_path() ] );
-        $FFI->type("record(Math::RiceMath::Thinfilm::FFI::$_)") for qw(Complex Complex32 Layer Layer32 Detail);
+        $FFI->type("record(Math::RiceMath::Thinfilm::FFI::$_)")
+            for qw(Complex Complex32 Layer Layer32 Detail);
     }
     return $FFI->function( $cname => $types => 'sint32' );
 }
 
 sub detail_hash {
-    my ( $class, $record ) = @_;
-    my %detail = map { $_ => $record->$_ } qw(code set expected found index expected_value found_value);
-    ( $detail{$_} = $record->$_ // q{} ) =~ s/\0.*\z//xms for qw(field reason);
+    my ( $class, $detail_record ) = @_;
+    my %detail = map { $_ => $detail_record->$_ }
+        qw(code set expected found index expected_value found_value);
+    ( $detail{$_} = $detail_record->$_ // q{} ) =~ s/\0.*\z//xms for qw(field reason);
     return \%detail;
 }
 

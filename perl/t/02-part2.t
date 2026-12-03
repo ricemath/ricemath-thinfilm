@@ -32,13 +32,16 @@ my %MODULE = (
     ],
     interface => [
         normal_index => 'cd',
-        map { ( $_ => 'pccd' ) } qw(fresnel_reflection fresnel_transmission interface_reflectance
+        map { ( $_ => 'pccd' ) }
+            qw(fresnel_reflection fresnel_transmission interface_reflectance
             interface_transmittance),
-        map { ( $_ => 'pccddd' ) } qw(rough_reflection debye_waller_reflection rough_transmission
+        map { ( $_ => 'pccddd' ) }
+            qw(rough_reflection debye_waller_reflection rough_transmission
             rough_interface_reflectance),
     ],
     film => [
-        map { ( $_ => 'pdlcdd' ) } qw(film_reflection film_transmission film_reflectance
+        map { ( $_ => 'pdlcdd' ) }
+            qw(film_reflection film_transmission film_reflectance
             film_transmittance),
         qw(film_phase_thickness dldd film_extremum_wavelength ddddd film_thickness_from_fringes ddddd),
     ],
@@ -76,7 +79,8 @@ sub decode {
     my ( @call, $count );
     for my $code ( split //xms, $codes ) {
         $count = shift @wire if $code eq 'a' && !defined $count;
-        push @call, $code eq 'l' ? { index => [ splice @wire, 0, 2 ], thickness => shift @wire }
+        push @call,
+              $code eq 'l' ? { index => [ splice @wire, 0, 2 ], thickness => shift @wire }
             : $size{$code} ? [ splice @wire, 0, $size{$code} ]
             : $code eq 'a' ? [ splice @wire, 0, $count ]
             :                shift @wire;
@@ -90,50 +94,66 @@ for my $module ( sort keys %MODULE ) {
     my %code = @{ $MODULE{$module} };
     for my $name ( sort keys %code ) {
         for my $single ( 0, 1 ) {
-            my ( $public, $precision, $format ) = $single ? ( "${name}_f32", 'f32', 'f>' ) : ( $name, 'f64', 'd>' );
+            my ( $public, $precision, $format )
+                = $single ? ( "${name}_f32", 'f32', 'f>' ) : ( $name, 'f64', 'd>' );
             my $call   = Math::RiceMath::Thinfilm->can($public);
             my @values = @{ $rows{$name}{$precision}{value} // [] };
-            subtest "$module $public bits of the Rust core" => sub {
-                ok( $call, "$public exists" ) or return;
-                ok( scalar @values, 'the run has value rows' );
-                for my $row ( @values[ 0 .. ( $#values > 0 ? 1 : $#values ) ] ) {
-                    my @got  = flat( $call->( decode( $code{$name}, $row->{args} ) ) );
-                    my @want = map { pack $format, from_bits($_) } split /;/xms, $row->{out};
-                    is( [ map { pack $format, $_ } @got ], \@want, 'same bits as the Rust result' );
+            subtest(
+                "$module $public bits of the Rust core" => sub {
+                    ok( $call,          "$public exists" ) or return;
+                    ok( scalar @values, 'the run has value rows' );
+                    for my $row ( @values[ 0 .. ( $#values > 0 ? 1 : $#values ) ] ) {
+                        my @got  = flat( $call->( decode( $code{$name}, $row->{args} ) ) );
+                        my @want = map { pack $format, from_bits($_) } split /;/xms, $row->{out};
+                        is( [ map { pack $format, $_ } @got ],
+                            \@want, 'same bits as the Rust result' );
+                    }
                 }
-            };
+            );
         }
     }
     my ($failing) = grep { $rows{$_}{f64}{error} } sort keys %code;
-    subtest "$module error case" => sub {
-        ok( $failing, 'the run has an error row' ) or return;
-        my $row   = $rows{$failing}{f64}{error}[0];
-        my $error = eval { Math::RiceMath::Thinfilm->can($failing)->( decode( $code{$failing}, $row->{args} ) ); 1 }
-            ? undef
-            : $EVAL_ERROR;
-        my $kind = Math::RiceMath::Thinfilm::Error->class_for_kind( $row->{status} & 255 );
-        isa_ok( $error, [ 'Math::RiceMath::Thinfilm::Error', $kind ] );
-        is( $error->status, $row->{status}, 'status' );
-        is( $error->field, $row->{field} eq q{-} ? q{} : $row->{field}, 'field' );
-        is( $error->position, ( $row->{status} >> 8 ) ? ( $row->{status} >> 8 ) - 1 : undef, 'position' );
-        like( "$error", qr/\S/xms, 'stringifies to a message' );
-    };
+    subtest(
+        "$module error case" => sub {
+            ok( $failing, 'the run has an error row' ) or return;
+            my $row   = $rows{$failing}{f64}{error}[0];
+            my $error = eval {
+                Math::RiceMath::Thinfilm->can($failing)
+                    ->( decode( $code{$failing}, $row->{args} ) );
+                1;
+            }
+                ? undef
+                : $EVAL_ERROR;
+            my $kind = Math::RiceMath::Thinfilm::Error->class_for_kind( $row->{status} & 255 );
+            isa_ok( $error, [ 'Math::RiceMath::Thinfilm::Error', $kind ] );
+            is( $error->status, $row->{status}, 'status' );
+            is( $error->field, $row->{field} eq q{-} ? q{} : $row->{field}, 'field' );
+            is( $error->position, ( $row->{status} >> 8 ) ? ( $row->{status} >> 8 ) - 1 : undef,
+                'position' );
+            like( "$error", qr/\S/xms, 'stringifies to a message' );
+        }
+    );
 }
 
-subtest 'library not found' => sub {
-    require Math::RiceMath::Thinfilm::FFI;
-    local $ENV{RICEMATH_THINFILM_LIB} = '/nonexistent/libricemath_thinfilm_capi.so';
-    my $error = eval { Math::RiceMath::Thinfilm::FFI->library_path; 1 } ? undef : $EVAL_ERROR;
-    isa_ok( $error, ['Math::RiceMath::Thinfilm::Error::LibraryNotFound'] );
-    like( "$error", qr{ /nonexistent/ .* target/release }xms, 'names both places' );
-};
+subtest(
+    'library not found' => sub {
+        require Math::RiceMath::Thinfilm::FFI;
+        local $ENV{RICEMATH_THINFILM_LIB} = '/nonexistent/libricemath_thinfilm_capi.so';
+        my $error = eval { Math::RiceMath::Thinfilm::FFI->library_path; 1 } ? undef : $EVAL_ERROR;
+        isa_ok( $error, ['Math::RiceMath::Thinfilm::Error::LibraryNotFound'] );
+        like( "$error", qr{ /nonexistent/ .* target/release }xms, 'names both places' );
+    }
+);
 
-subtest 'every exported name has POD' => sub {
-    my $pod      = slurp("$Bin/../lib/Math/RiceMath/Thinfilm.pm");
-    my @exported = @Math::RiceMath::Thinfilm::EXPORT_OK;
-    is( scalar @exported, 58, 'twenty-nine functions with an f32 twin each' );
-    like( $pod, qr{^=item \s [^\n]* (?<!\w) \Q$_\E (?!\w)}xms, "POD for $_" ) for grep { !m{_f32\z}xms } @exported;
-    like( $pod, qr{^=head1 \s ERRORS}xms, 'ERRORS section' );
-};
+subtest(
+    'every exported name has POD' => sub {
+        my $pod      = slurp("$Bin/../lib/Math/RiceMath/Thinfilm.pm");
+        my @exported = @Math::RiceMath::Thinfilm::EXPORT_OK;
+        is( scalar @exported, 58, 'twenty-nine functions with an f32 twin each' );
+        like( $pod, qr{^=item \s [^\n]* (?<!\w) \Q$_\E (?!\w)}xms, "POD for $_" )
+            for grep { !m{_f32\z}xms } @exported;
+        like( $pod, qr{^=head1 \s ERRORS}xms, 'ERRORS section' );
+    }
+);
 
 done_testing();

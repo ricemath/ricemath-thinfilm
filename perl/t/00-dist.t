@@ -48,8 +48,9 @@ require Math::RiceMath::Thinfilm;
 pass('The module loads');
 my ($version) = read_file("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
 ok( defined $version, 'Cargo.toml declares a version' );
-is( $Math::RiceMath::Thinfilm::VERSION,    $version, 'Perl and Rust versions match' );
-is( \@Math::RiceMath::Thinfilm::EXPORT_OK, [],       'The scaffold exports no functions' );
+is( $Math::RiceMath::Thinfilm::VERSION, $version, 'Perl and Rust versions match' );
+is( scalar @Math::RiceMath::Thinfilm::EXPORT_OK,
+    58, 'The binding exports 29 functions and their f32 twins' );
 
 done_testing();
 

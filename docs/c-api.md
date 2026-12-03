@@ -126,6 +126,10 @@ complex/layer types with their `_f32` variants. The specifications in
 | `stack_reflectance` | `int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle` | `double *out`: power R |
 | `stack_transmittance` | `int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle` | `double *out`: power T |
 | `stack_absorptance` | `int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle` | `double *out`: total A = 1 - R - T |
+| `stack_layer_absorptance` | `int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle, size_t layer` | `double *out`: absorptance of one layer |
+| `stack_layer_absorptances` | `int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle` | `double *out`: `layers_len` values, absorptance of each layer |
+| `stack_flux_at` | `int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle, size_t layer, double depth` | `double *out`: net power flux at a depth in a layer |
+| `stack_absorption_density` | `int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle, size_t layer, double depth` | `double *out`: absorbed power per length at a depth in a layer |
 
 ### `incoherent`
 
@@ -136,6 +140,9 @@ complex/layer types with their `_f32` variants. The specifications in
 | `cascade_transmittance` | `double front_transmittance, double front_reflectance_back, double back_reflectance, double back_transmittance, double internal` | `double *out`: incoherent power T |
 | `slab_reflectance` | `int32_t polarization, double ambient, const rm_thinfilm_layer *slab, double exit, double wavelength, double angle` | `double *out`: incoherent power R |
 | `slab_transmittance` | `int32_t polarization, double ambient, const rm_thinfilm_layer *slab, double exit, double wavelength, double angle` | `double *out`: incoherent power T |
+| `incoherent_stack_reflectance` | `int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, double exit, double wavelength, double angle` | `double *out`: incoherent power R |
+| `incoherent_stack_transmittance` | `int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, double exit, double wavelength, double angle` | `double *out`: incoherent power T |
+| `incoherent_stack_absorptance` | `int32_t polarization, double ambient, const rm_thinfilm_layer *layers, size_t layers_len, double exit, double wavelength, double angle` | `double *out`: incoherent absorptance 1 - R - T |
 
 ### `ellipsometry`
 
@@ -143,6 +150,10 @@ complex/layer types with their `_f32` variants. The specifications in
 |---|---|---|
 | `ellipsometric_angles` | `const rm_thinfilm_complex *r_p, const rm_thinfilm_complex *r_s` | `double out[2]`: [psi, delta] (rad) |
 | `pseudo_dielectric` | `const rm_thinfilm_complex *r_p, const rm_thinfilm_complex *r_s, double ambient, double angle` | `rm_thinfilm_complex *out`: pseudo dielectric function |
+| `stack_ellipsometric_angles` | `double ambient, const rm_thinfilm_layer *layers, size_t layers_len, const rm_thinfilm_complex *substrate, double wavelength, double angle` | `double out[2]`: [psi, delta] (rad) of a stack |
+| `rho_from_angles` | `double psi, double delta` | `rm_thinfilm_complex *out`: ratio rho = tan(psi) exp(i delta) |
+| `ellipsometric_nsc` | `double psi, double delta` | `double out[3]`: [N, S, C] = [cos 2psi, sin 2psi cos delta, sin 2psi sin delta] |
+| `pseudo_dielectric_from_angles` | `double psi, double delta, double ambient, double angle` | `rm_thinfilm_complex *out`: pseudo dielectric function from psi and delta |
 
 ### `angles`
 
@@ -174,6 +185,9 @@ complex/layer types with their `_f32` variants. The specifications in
 | `quarter_wave_thickness` | `double index, double wavelength, double tangential_index` | `double *out`: thickness (wavelength unit) |
 | `bragg_reflectance` | `double high, double low, uint32_t pairs, double ambient, double substrate` | `double *out`: design-wavelength power R |
 | `bragg_bandwidth` | `double high, double low` | `double *out`: fractional band width in lambda0/lambda |
+| `ideal_ar_index` | `double ambient, double substrate` | `double *out`: ideal single-layer index sqrt(ambient substrate) |
+| `quarter_wave_ar_reflectance` | `double ambient, double film, double substrate` | `double *out`: reflectance of a quarter-wave film |
+| `v_coat_thicknesses` | `double ambient, double outer, double inner, double substrate, double wavelength` | `double out[2]`: [outer, inner] thickness (wavelength unit) |
 
 ## Status codes and error details
 

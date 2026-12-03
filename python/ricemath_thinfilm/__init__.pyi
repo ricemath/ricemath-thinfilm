@@ -311,3 +311,291 @@ def film_extremum_wavelength_f32(
 def film_thickness_from_fringes_f32(
     ambient: float, film_index: float, angle: float, wavelength_1: float, wavelength_2: float
 ) -> float: ...
+def internal_transmittance(layer: _L, tangential_index: float, wavelength: float) -> float: ...
+def cascade_reflectance(
+    front_reflectance: float,
+    front_transmittance: float,
+    front_reflectance_back: float,
+    front_transmittance_back: float,
+    back_reflectance: float,
+    internal: float,
+) -> float: ...
+def cascade_transmittance(
+    front_transmittance: float,
+    front_reflectance_back: float,
+    back_reflectance: float,
+    back_transmittance: float,
+    internal: float,
+) -> float: ...
+def slab_reflectance(
+    polarization: _Pol, ambient: float, slab: _L, exit: float, wavelength: float, angle: float
+) -> float: ...
+def slab_transmittance(
+    polarization: _Pol, ambient: float, slab: _L, exit: float, wavelength: float, angle: float
+) -> float: ...
+def incoherent_stack_reflectance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+def incoherent_stack_transmittance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+def incoherent_stack_absorptance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+def quarter_wave_thickness(index: float, wavelength: float, tangential_index: float) -> float: ...
+def bragg_reflectance(
+    high: float, low: float, pairs: int, ambient: float, substrate: float
+) -> float: ...
+def ideal_ar_index(ambient: float, substrate: float) -> float: ...
+def quarter_wave_ar_reflectance(ambient: float, film: float, substrate: float) -> float: ...
+def v_coat_thicknesses(
+    ambient: float, outer: float, inner: float, substrate: float, wavelength: float
+) -> tuple[float, float]: ...
+def bragg_bandwidth(high: float, low: float) -> float: ...
+def stack_reflection(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> Complex: ...
+def stack_transmission(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> Complex: ...
+def stack_reflectance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+def stack_transmittance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+def stack_absorptance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+def stack_layer_absorptance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+    layer: int,
+) -> float: ...
+def stack_layer_absorptances(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> tuple[float, ...]: ...
+def stack_flux_at(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+    layer: int,
+    depth: float,
+) -> float: ...
+def stack_absorption_density(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+    layer: int,
+    depth: float,
+) -> float: ...
+def ellipsometric_angles(r_p: _Z, r_s: _Z) -> tuple[float, float]: ...
+def pseudo_dielectric(r_p: _Z, r_s: _Z, ambient: float, angle: float) -> Complex: ...
+def stack_ellipsometric_angles(
+    ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float
+) -> tuple[float, float]: ...
+def rho_from_angles(psi: float, delta: float) -> Complex: ...
+def ellipsometric_nsc(psi: float, delta: float) -> tuple[float, float, float]: ...
+def pseudo_dielectric_from_angles(
+    psi: float, delta: float, ambient: float, angle: float
+) -> Complex: ...
+def internal_transmittance_f32(layer: _L, tangential_index: float, wavelength: float) -> float: ...
+def cascade_reflectance_f32(
+    front_reflectance: float,
+    front_transmittance: float,
+    front_reflectance_back: float,
+    front_transmittance_back: float,
+    back_reflectance: float,
+    internal: float,
+) -> float: ...
+def cascade_transmittance_f32(
+    front_transmittance: float,
+    front_reflectance_back: float,
+    back_reflectance: float,
+    back_transmittance: float,
+    internal: float,
+) -> float: ...
+def slab_reflectance_f32(
+    polarization: _Pol, ambient: float, slab: _L, exit: float, wavelength: float, angle: float
+) -> float: ...
+def slab_transmittance_f32(
+    polarization: _Pol, ambient: float, slab: _L, exit: float, wavelength: float, angle: float
+) -> float: ...
+def incoherent_stack_reflectance_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+def incoherent_stack_transmittance_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+def incoherent_stack_absorptance_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+def quarter_wave_thickness_f32(
+    index: float, wavelength: float, tangential_index: float
+) -> float: ...
+def bragg_reflectance_f32(
+    high: float, low: float, pairs: int, ambient: float, substrate: float
+) -> float: ...
+def ideal_ar_index_f32(ambient: float, substrate: float) -> float: ...
+def quarter_wave_ar_reflectance_f32(ambient: float, film: float, substrate: float) -> float: ...
+def v_coat_thicknesses_f32(
+    ambient: float, outer: float, inner: float, substrate: float, wavelength: float
+) -> tuple[float, float]: ...
+def bragg_bandwidth_f32(high: float, low: float) -> float: ...
+def stack_reflection_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> Complex: ...
+def stack_transmission_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> Complex: ...
+def stack_reflectance_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+def stack_transmittance_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+def stack_absorptance_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+def stack_layer_absorptance_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+    layer: int,
+) -> float: ...
+def stack_layer_absorptances_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> tuple[float, ...]: ...
+def stack_flux_at_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+    layer: int,
+    depth: float,
+) -> float: ...
+def stack_absorption_density_f32(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+    layer: int,
+    depth: float,
+) -> float: ...
+def ellipsometric_angles_f32(r_p: _Z, r_s: _Z) -> tuple[float, float]: ...
+def pseudo_dielectric_f32(r_p: _Z, r_s: _Z, ambient: float, angle: float) -> Complex: ...
+def stack_ellipsometric_angles_f32(
+    ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float
+) -> tuple[float, float]: ...
+def rho_from_angles_f32(psi: float, delta: float) -> Complex: ...
+def ellipsometric_nsc_f32(psi: float, delta: float) -> tuple[float, float, float]: ...
+def pseudo_dielectric_from_angles_f32(
+    psi: float, delta: float, ambient: float, angle: float
+) -> Complex: ...

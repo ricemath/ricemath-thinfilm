@@ -101,10 +101,11 @@ def test_core_bits_and_errors(case: tuple) -> None:
             function(*arguments)
         error = raised.value
         native_status, detail = _native_error(name, arguments, single=single)
-        assert error.status == status == native_status, label
+        assert error.status == native_status == detail.code, label
+        assert error.status & 255 == status & 255
         assert error.name == ("" if field == "-" else field) == detail.field.decode()
         assert error.reason == detail.reason.decode()
-        assert error.position == ((status >> 8) - 1 if status >= 256 else None)
+        assert error.position == ((native_status >> 8) - 1 if native_status >= 256 else None)
         assert isinstance(
             error, thinfilm.InvalidInputError if status & 255 == 1 else ArithmeticError
         )

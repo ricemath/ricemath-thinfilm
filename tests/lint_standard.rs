@@ -44,14 +44,14 @@ fn ruff_process_errors_fail_the_check() -> Result<(), Box<dyn core::error::Error
         r"
 import pathlib
 import runpy
-import subprocess
 from unittest.mock import patch
 m = runpy.run_path('tools/lint/check_lints.py')
 root = pathlib.Path.cwd()
 for code, stdout in [(2, ''), (2, '[]'), (0, 'not json')]:
-    done = subprocess.CompletedProcess([], code, stdout, 'invalid configuration')
+    async def fake(cmd, cwd, code=code, stdout=stdout):
+        return code, stdout, 'invalid configuration'
     faults = []
-    with patch('shutil.which', return_value='/mock/ruff'), patch('subprocess.run', return_value=done):
+    with patch('shutil.which', return_value='/mock/ruff'), patch.dict(m['ruff_pairs'].__globals__, {'run_argv': fake}):
         m['ruff_pairs'](root, faults)
     assert faults, (code, stdout)
 ",

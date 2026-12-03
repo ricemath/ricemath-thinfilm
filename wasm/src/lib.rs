@@ -1,8 +1,6 @@
 //! Numbered WebAssembly calls over the Rust core; no mathematical formulas live here.
-use core::cell::RefCell;
-use core::ffi::CStr;
-use optics::{Complex, Error, Float, Layer, Polarization};
-use ricemath_thinfilm as optics;
+use core::{cell::RefCell, ffi::CStr};
+use ricemath_thinfilm::{self as optics, Complex, Error, Float, Layer, Polarization};
 use ricemath_thinfilm_capi as capi;
 /// Malformed call status.
 pub const RM_THINFILM_WASM_BAD_CALL: i32 = 100;
@@ -13,16 +11,12 @@ macro_rules! names {
     };
 }
 names! {
-    c"normal_index" c"fresnel_reflection" c"fresnel_transmission" c"interface_reflectance" c"interface_transmittance" c"brewster_angle"
-    c"critical_angle" c"refraction_angle" c"film_reflection" c"film_transmission" c"film_reflectance" c"film_transmittance"
-    c"internal_transmittance" c"cascade_reflectance" c"cascade_transmittance" c"slab_reflectance" c"slab_transmittance" c"pseudo_dielectric"
-    c"quarter_wave_thickness" c"bragg_reflectance" c"bragg_bandwidth" c"ellipsometric_angles" c"chromaticity" c"cielab"
-    c"stack_reflection" c"stack_transmission" c"stack_reflectance" c"stack_transmittance" c"stack_absorptance" c"tristimulus"
-    c"tir_phase_shifts" c"tir_phase_difference" c"penetration_depth" c"xyz_from_cielab" c"cielch" c"delta_e76"
-    c"delta_e2000" c"stack_ellipsometric_angles" c"rho_from_angles" c"ellipsometric_nsc" c"pseudo_dielectric_from_angles" c"film_phase_thickness"
-    c"film_extremum_wavelength" c"film_thickness_from_fringes" c"incoherent_stack_reflectance" c"incoherent_stack_transmittance" c"incoherent_stack_absorptance" c"ideal_ar_index"
-    c"quarter_wave_ar_reflectance" c"v_coat_thicknesses" c"stack_layer_absorptance" c"stack_layer_absorptances" c"stack_flux_at" c"stack_absorption_density"
-    c"rough_reflection" c"debye_waller_reflection" c"rough_transmission" c"rough_interface_reflectance"
+    c"normal_index" c"fresnel_reflection" c"fresnel_transmission" c"interface_reflectance" c"interface_transmittance" c"brewster_angle" c"critical_angle" c"refraction_angle" c"film_reflection" c"film_transmission"
+    c"film_reflectance" c"film_transmittance" c"internal_transmittance" c"cascade_reflectance" c"cascade_transmittance" c"slab_reflectance" c"slab_transmittance" c"pseudo_dielectric" c"quarter_wave_thickness" c"bragg_reflectance"
+    c"bragg_bandwidth" c"ellipsometric_angles" c"chromaticity" c"cielab" c"stack_reflection" c"stack_transmission" c"stack_reflectance" c"stack_transmittance" c"stack_absorptance" c"tristimulus"
+    c"tir_phase_shifts" c"tir_phase_difference" c"penetration_depth" c"xyz_from_cielab" c"cielch" c"delta_e76" c"delta_e2000" c"stack_ellipsometric_angles" c"rho_from_angles" c"ellipsometric_nsc"
+    c"pseudo_dielectric_from_angles" c"film_phase_thickness" c"film_extremum_wavelength" c"film_thickness_from_fringes" c"incoherent_stack_reflectance" c"incoherent_stack_transmittance" c"incoherent_stack_absorptance" c"ideal_ar_index" c"quarter_wave_ar_reflectance" c"v_coat_thicknesses"
+    c"stack_layer_absorptance" c"stack_layer_absorptances" c"stack_flux_at" c"stack_absorption_density" c"rough_reflection" c"debye_waller_reflection" c"rough_transmission" c"rough_interface_reflectance"
 
 }
 /// A malformed call or a core failure with C error details.

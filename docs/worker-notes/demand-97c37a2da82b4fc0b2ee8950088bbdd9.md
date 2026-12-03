@@ -16,3 +16,4 @@ The retry passes all 68 existing doctests with RUST_TEST_THREADS=2; the gate has
 The no_std host build and tests are passing so far. Shared temporary space has recovered to 3.7 GB free; no cleanup or protected-file changes were needed.
 The gate passes no_std host tests, documentation and the microcontroller build; C smoke reports 228 checks. Waiting for the remaining C and Go gate steps.
 The second gate run passed Rust, C and Go build/vet, then staticcheck failed because its default cache is read-only. Retrying with checkout-local caches and temporary storage, preserving all repository configuration.
+The final gate retry uses writable cache paths and has passed lint, workspace tests and no_std tests again; implementation and all documented Node checks are complete.

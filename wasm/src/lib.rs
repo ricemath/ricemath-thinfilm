@@ -163,6 +163,12 @@ fn layers<T: Float>(args: &mut &[f64]) -> Result<Vec<Layer<T>>, Fault> {
     (0..count).map(|_| layer(&mut values)).collect()
 }
 fn stack_call<T: Float>(function: u32, args: &mut &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let prefix = if function == 37 { 1 } else { 2 };
+    let mut count_args = args.get(prefix..).ok_or_else(bad)?;
+    let count = integer::<usize>(&mut count_args)?;
+    let suffix = match function { 44..=46 => 3, 50 => 5, 52 | 53 => 6, _ => 4 };
+    let expected = count.checked_mul(3).and_then(|n| n.checked_add(prefix + 1 + suffix)).ok_or_else(bad)?;
+    if args.len() != expected { return Err(bad()); }
     let polarization = if function == 37 {
         Polarization::S
     } else {
@@ -391,7 +397,18 @@ mod tests {
             call::<T>(u32::try_from(number).unwrap(), &args, &mut out).unwrap();
             assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
             check_export::<T>(u32::try_from(number).unwrap(), &args, &expected);
+            if number != 29 {
+                check_bad::<T>(u32::try_from(number).unwrap(), &args[..args.len() - 1]);
+                let mut extra = args.to_vec();
+                extra.push(0.0);
+                check_bad::<T>(u32::try_from(number).unwrap(), &extra);
+            }
         }};
+    }
+    fn check_bad<T: Float>(number: u32, args: &[f64]) {
+        STATE.with_borrow_mut(|s| { s.args = args.to_vec(); s.out = vec![42.0]; });
+        assert_eq!(run::<T>(number), RM_THINFILM_WASM_BAD_CALL);
+        STATE.with_borrow(|s| assert!(s.out.is_empty()));
     }
     fn check_export<T: Float>(number: u32, args: &[f64], expected: &[f64]) {
         rm_thinfilm_wasm_args(u32::try_from(args.len()).unwrap());
@@ -474,6 +491,7 @@ mod tests {
         case!(ellipsometry::ellipsometric_nsc, [0.6, -1.2], (n(0.6), n(-1.2)); array_result);
         case!(ellipsometry::pseudo_dielectric_from_angles, [0.6, -1.2, 1.01, 0.9], (n(0.6), n(-1.2), n(1.01), n(0.9)); complex_result);
         stack_cases::<T>();
+        stack_edges::<T>();
     }
     fn stack_cases<T: Float>() {
         let n = T::from_f64;
@@ -523,6 +541,20 @@ mod tests {
         incoherent_case!(incoherent_stack_transmittance);
         incoherent_case!(incoherent_stack_absorptance);
     }
+    fn stack_edges<T: Float>() {
+        let n = T::from_f64;
+        case!(stack::stack_reflectance, [0.0, 1.0, 0.0, 1.5, 0.0, 550.0, 0.3], (Polarization::S, n(1.0), &[], Complex::real(n(1.5)), n(550.0), n(0.3)); scalar_result);
+        check_export::<T>(51, &[0.0, 1.0, 0.0, 1.5, 0.0, 550.0, 0.3], &[]);
+        case!(quarterwave::bragg_reflectance, [2.1, 1.4, 4294967295.0, 1.0, 1.5], (n(2.1), n(1.4), u32::MAX, n(1.0), n(1.5)); scalar_result);
+        for value in [-1.0, 0.5, f64::NAN, f64::INFINITY, 1e100] {
+            check_bad::<T>(19, &[2.1, 1.4, value, 1.0, 1.5]);
+            check_bad::<T>(26, &[0.0, 1.0, value, 1.5, 0.0, 550.0, 0.3]);
+            check_bad::<T>(50, &[0.0, 1.0, 0.0, 1.5, 0.0, 550.0, 0.3, value]);
+        }
+        check_bad::<T>(19, &[2.1, 1.4, 4294967296.0, 1.0, 1.5]);
+        check_bad::<T>(26, &[2.0, 1.0, 1.0]);
+        check_bad::<T>(u32::MAX, &[]);
+    }
     #[test]
     fn core_bits_f64() {
         cases::<f64>();
@@ -543,7 +575,7 @@ mod tests {
             assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.map(f64::to_bits));
         }
         malformed_calls_clear_results => { for (function, args) in [ (5, vec![1.0]), (5, vec![1.0, 1.5, 2.0]), (u32::MAX, vec![]), (12, vec![]), (29, vec![0.5]), (29, vec![99.0]), ] { STATE.with_borrow_mut(|s| { s.args = args; s.out = vec![42.0]; }); assert_eq!(rm_thinfilm_wasm_call(function), 100); assert_eq!(rm_thinfilm_wasm_result_len(), 0); assert_eq!(rm_thinfilm_wasm_call_f32(function), 100); assert_eq!(rm_thinfilm_wasm_result_len(), 0); } assert_eq!(rm_thinfilm_wasm_args(16_777_217), 0); STATE.with_borrow(|s| { assert_eq!(s.detail.code, 100); assert_eq!(s.args.len(), 0); }); }
-        core_errors_and_detail_clearing => { for (function, args, field, code) in [ (5, vec![-1.0, 1.5], "incident", 257), (23, vec![-1.0, 2.0, 3.0, 1.0, 1.0, 1.0], "xyz", 257), (0, vec![-1.0, 0.0, 0.0], "index", 257), (41, vec![-1.0, 1.5, 0.0, 10.0, 550.0, 0.0], "ambient", 257), ] { STATE.with_borrow_mut(|s| { s.args = args; }); assert_eq!(run::<f64>(function), code); assert_eq!(run::<f32>(function), code); STATE.with_borrow(|s| { let bytes: Vec<u8> = s .detail .field .iter() .map(|c| c.to_ne_bytes()[0]) .take_while(|c| *c != 0) .collect(); assert_eq!(bytes, field.as_bytes()); assert_eq!(s.out.len(), 0); }); } STATE.with_borrow_mut(|s| { s.args = vec![1.0, 1.5]; }); assert_eq!(rm_thinfilm_wasm_call(5), 0); STATE.with_borrow(|s| { assert_eq!(s.detail, zero_detail()); }); assert_eq!(rm_thinfilm_wasm_call_f32(5), 0); }
+        core_errors_and_detail_clearing => { for (function, args, field, code) in [ (5, vec![-1.0, 1.5], "incident", 257), (23, vec![-1.0, 2.0, 3.0, 1.0, 1.0, 1.0], "xyz", 257), (0, vec![-1.0, 0.0, 0.0], "index", 257), (41, vec![-1.0, 1.5, 0.0, 10.0, 550.0, 0.0], "ambient", 257), (12, vec![1.5, 0.01, 10.0, 0.3, -1.0], "wavelength", 259), (19, vec![2.1, 1.4, 7.0, 1.0, -1.0], "substrate", 261), (50, vec![1.0, 1.0, 0.0, 1.5, 0.0, 550.0, 0.3, 0.0], "layer", 263), (17, vec![0.2, 0.1, -0.3, 0.05, -1.0, 0.9], "ambient", 259), (37, vec![-1.0, 0.0, 1.5, 0.0, 550.0, 0.3], "ambient", 257), (44, vec![1.0, 1.0, 0.0, -1.0, 550.0, 0.3], "exit", 260), ] { STATE.with_borrow_mut(|s| { s.args = args; }); assert_eq!(run::<f64>(function), code); assert_eq!(run::<f32>(function), code); STATE.with_borrow(|s| { let bytes: Vec<u8> = s .detail .field .iter() .map(|c| c.to_ne_bytes()[0]) .take_while(|c| *c != 0) .collect(); assert_eq!(bytes, field.as_bytes()); assert_eq!(s.out.len(), 0); }); } STATE.with_borrow_mut(|s| { s.args = vec![1.0, 1.5]; }); assert_eq!(rm_thinfilm_wasm_call(5), 0); STATE.with_borrow(|s| { assert_eq!(s.detail, zero_detail()); }); assert_eq!(rm_thinfilm_wasm_call_f32(5), 0); }
         function_numbers_preserve_c_exports => { let source = include_str!("../../capi/src/lib.rs") .split("#[cfg(test)]") .next() .unwrap(); let exported: Vec<_> = source .match_indices("rm_thinfilm_") .filter_map(|(i, _)| { let tail = &source[i + 12..]; let end = tail.find(|c: char| !c.is_ascii_alphanumeric() && c != '_')?; let name = &tail[..end]; (tail.get(end..)?.starts_with(',') && !name.ends_with("_f32")).then_some(name) }) .collect(); assert_eq!(exported.len() + 28, FUNCTION_NAMES.len()); for (name, expected) in FUNCTION_NAMES.iter().zip(exported) { assert_eq!(name.to_bytes(), expected.as_bytes()); } assert_eq!(rm_thinfilm_wasm_function_count(), 58); assert_eq!(rm_thinfilm_wasm_function_name(58), 0); }
     }
 }

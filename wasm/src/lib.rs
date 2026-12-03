@@ -1,4 +1,245 @@
-//! Numbered WebAssembly calls over the Rust core.
+//! Numbered WebAssembly calls over the Rust core; no mathematical formulas live here.
+use core::ffi::CStr;
+use std::cell::RefCell;
+use ricemath_thinfilm as optics;
+use optics::{Complex, Error, Float, Layer, Polarization};
+use ricemath_thinfilm_capi as capi;
+/// Malformed call status.
+pub const RM_THINFILM_WASM_BAD_CALL: i32 = 100;
+/// Stable numerical function names, without the C prefix or precision suffix.
+pub const FUNCTION_NAMES: [&CStr; 58] = [
+    c"normal_index",
+    c"fresnel_reflection",
+    c"fresnel_transmission",
+    c"interface_reflectance",
+    c"interface_transmittance",
+    c"brewster_angle",
+    c"critical_angle",
+    c"refraction_angle",
+    c"film_reflection",
+    c"film_transmission",
+    c"film_reflectance",
+    c"film_transmittance",
+    c"internal_transmittance",
+    c"cascade_reflectance",
+    c"cascade_transmittance",
+    c"slab_reflectance",
+    c"slab_transmittance",
+    c"pseudo_dielectric",
+    c"quarter_wave_thickness",
+    c"bragg_reflectance",
+    c"bragg_bandwidth",
+    c"ellipsometric_angles",
+    c"chromaticity",
+    c"cielab",
+    c"stack_reflection",
+    c"stack_transmission",
+    c"stack_reflectance",
+    c"stack_transmittance",
+    c"stack_absorptance",
+    c"tristimulus",
+    c"tir_phase_shifts",
+    c"tir_phase_difference",
+    c"penetration_depth",
+    c"xyz_from_cielab",
+    c"cielch",
+    c"delta_e76",
+    c"delta_e2000",
+    c"stack_ellipsometric_angles",
+    c"rho_from_angles",
+    c"ellipsometric_nsc",
+    c"pseudo_dielectric_from_angles",
+    c"film_phase_thickness",
+    c"film_extremum_wavelength",
+    c"film_thickness_from_fringes",
+    c"incoherent_stack_reflectance",
+    c"incoherent_stack_transmittance",
+    c"incoherent_stack_absorptance",
+    c"ideal_ar_index",
+    c"quarter_wave_ar_reflectance",
+    c"v_coat_thicknesses",
+    c"stack_layer_absorptance",
+    c"stack_layer_absorptances",
+    c"stack_flux_at",
+    c"stack_absorption_density",
+    c"rough_reflection",
+    c"debye_waller_reflection",
+    c"rough_transmission",
+    c"rough_interface_reflectance",
+];
+/// A malformed call or a core failure with C error details.
+#[derive(Debug)]
+pub enum Fault {
+    /// Invalid number, count, or argument encoding.
+    BadCall(&'static str),
+    /// Core failure encoded by the C library.
+    Core(capi::Fault),
+}
+fn bad() -> Fault { Fault::BadCall("invalid function number or argument list") }
+fn take<'a>(args: &mut &'a [f64], count: usize) -> Result<&'a [f64], Fault> {
+    let values = args.get(..count).ok_or_else(bad)?;
+    *args = args.get(count..).ok_or_else(bad)?;
+    Ok(values)
+}
+fn scalar<T: Float>(args: &mut &[f64]) -> Result<T, Fault> {
+    let (&value, rest) = args.split_first().ok_or_else(bad)?;
+    *args = rest;
+    Ok(T::from_f64(value))
+}
+fn complex<T: Float>(args: &mut &[f64]) -> Result<Complex<T>, Fault> {
+    Ok(Complex::new(scalar(args)?, scalar(args)?))
+}
+fn triple<T: Float>(args: &mut &[f64]) -> Result<[T; 3], Fault> {
+    Ok([scalar(args)?, scalar(args)?, scalar(args)?])
+}
+fn layer<T: Float>(args: &mut &[f64]) -> Result<Layer<T>, Fault> {
+    Ok(Layer::new(complex(args)?, scalar(args)?))
+}
+fn pol(args: &mut &[f64]) -> Result<Polarization, Fault> {
+    match scalar::<f64>(args)?.to_bits() {
+        0 => Ok(Polarization::S),
+        bits if bits == 1.0_f64.to_bits() => Ok(Polarization::P),
+        _ => Err(Fault::Core(capi::fault_of(&Error::InvalidInput {
+            name: "polarization", reason: "the code is not 0 or 1",
+        }, &["polarization"]))),
+    }
+}
+fn slice<T: Float>(args: &mut &[f64]) -> Result<Vec<T>, Fault> {
+    let count = scalar::<f64>(args)?.to_string().parse::<usize>().map_err(|_| bad())?;
+    Ok(take(args, count)?.iter().copied().map(T::from_f64).collect())
+}
+trait Write { fn write(self, out: &mut Vec<f64>); }
+macro_rules! scalar_write {
+    ($t:ty) => { impl Write for $t { fn write(self, out: &mut Vec<f64>) { out.push(self.to_f64()); } } };
+}
+scalar_write!(f32);
+scalar_write!(f64);
+impl<T: Float> Write for Complex<T> {
+    fn write(self, out: &mut Vec<f64>) { out.extend([self.re.to_f64(), self.im.to_f64()]); }
+}
+impl<T: Float, const N: usize> Write for [T; N] {
+    fn write(self, out: &mut Vec<f64>) { out.extend(self.map(Float::to_f64)); }
+}
+macro_rules! dispatch {
+    ($args:expr, $out:ident, $module:ident::$name:ident, ($($arg:ident: $read:path),*)) => {{
+        $(let $arg = $read($args)?;)*
+        if !$args.is_empty() { return Err(bad()); }
+        optics::$module::$name($($arg),*).map_err(|e| Fault::Core(capi::fault_of(&e, &[$(stringify!($arg)),*])))?.write($out);
+    }};
+}
+/// Execute one numbered call, replacing the result list.
+/// # Errors
+/// Returns `BadCall` for malformed lists and unimplemented numbers, or the core error.
+pub fn call<T: Float>(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > 16_777_216 { return Err(bad()); }
+    match function {
+        0 => dispatch!(&mut args, out, interface::normal_index, (index: complex::<T>, tangential_index: scalar::<T>)),
+        1 => dispatch!(&mut args, out, interface::fresnel_reflection, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>)),
+        2 => dispatch!(&mut args, out, interface::fresnel_transmission, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>)),
+        3 => dispatch!(&mut args, out, interface::interface_reflectance, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>)),
+        4 => dispatch!(&mut args, out, interface::interface_transmittance, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>)),
+        5 => dispatch!(&mut args, out, angles::brewster_angle, (incident: scalar::<T>, transmitted: scalar::<T>)),
+        6 => dispatch!(&mut args, out, angles::critical_angle, (incident: scalar::<T>, transmitted: scalar::<T>)),
+        7 => dispatch!(&mut args, out, angles::refraction_angle, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>)),
+        8 => dispatch!(&mut args, out, film::film_reflection, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>)),
+        9 => dispatch!(&mut args, out, film::film_transmission, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>)),
+        10 => dispatch!(&mut args, out, film::film_reflectance, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>)),
+        11 => dispatch!(&mut args, out, film::film_transmittance, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>)),
+        22 => dispatch!(&mut args, out, color::chromaticity, (xyz: triple::<T>)),
+        23 => dispatch!(&mut args, out, color::cielab, (xyz: triple::<T>, white: triple::<T>)),
+        30 => dispatch!(&mut args, out, angles::tir_phase_shifts, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>)),
+        31 => dispatch!(&mut args, out, angles::tir_phase_difference, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>)),
+        32 => dispatch!(&mut args, out, angles::penetration_depth, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>, wavelength: scalar::<T>)),
+        33 => dispatch!(&mut args, out, color::xyz_from_cielab, (lab: triple::<T>, white: triple::<T>)),
+        34 => dispatch!(&mut args, out, color::cielch, (lab: triple::<T>)),
+        35 => dispatch!(&mut args, out, color::delta_e76, (lab1: triple::<T>, lab2: triple::<T>)),
+        36 => dispatch!(&mut args, out, color::delta_e2000, (lab1: triple::<T>, lab2: triple::<T>)),
+        41 => dispatch!(&mut args, out, film::film_phase_thickness, (ambient: scalar::<T>, film: layer::<T>, wavelength: scalar::<T>, angle: scalar::<T>)),
+        42 => dispatch!(&mut args, out, film::film_extremum_wavelength, (ambient: scalar::<T>, film_index: scalar::<T>, thickness: scalar::<T>, angle: scalar::<T>, order: scalar::<T>)),
+        43 => dispatch!(&mut args, out, film::film_thickness_from_fringes, (ambient: scalar::<T>, film_index: scalar::<T>, angle: scalar::<T>, wavelength_1: scalar::<T>, wavelength_2: scalar::<T>)),
+        54 => dispatch!(&mut args, out, interface::rough_reflection, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>)),
+        55 => dispatch!(&mut args, out, interface::debye_waller_reflection, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>)),
+        56 => dispatch!(&mut args, out, interface::rough_transmission, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>)),
+        57 => dispatch!(&mut args, out, interface::rough_interface_reflectance, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>)),
+        29 => {
+            let spectrum = slice::<T>(&mut args)?;
+            let x_weights = slice::<T>(&mut args)?;
+            let y_weights = slice::<T>(&mut args)?;
+            let z_weights: Vec<T> = args.iter().copied().map(T::from_f64).collect();
+            optics::color::tristimulus(&spectrum, &x_weights, &y_weights, &z_weights)
+                .map_err(|e| Fault::Core(capi::fault_of(&e, &["spectrum", "x_weights", "y_weights", "z_weights"])))?.write(out);
+        }
+        _ => return Err(bad()),
+    }
+    Ok(())
+}
+fn zero_detail() -> capi::RmThinfilmErrorDetail {
+    capi::RmThinfilmErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
+        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+}
+fn detail(fault: Fault) -> capi::RmThinfilmErrorDetail {
+    match fault {
+        Fault::Core(f) => f.detail(),
+        Fault::BadCall(reason) => {
+            let mut d = zero_detail();
+            d.code = RM_THINFILM_WASM_BAD_CALL;
+            for (dst, src) in d.reason.iter_mut().zip(reason.bytes()) {
+                *dst = core::ffi::c_char::from_ne_bytes([src]);
+            }
+            d
+        }
+    }
+}
+struct State { args: Vec<f64>, out: Vec<f64>, detail: capi::RmThinfilmErrorDetail }
+std::thread_local! {
+    static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: zero_detail() });
+}
+fn address<T>(ptr: *const T) -> u32 { u32::try_from(ptr as usize).unwrap_or(0) }
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| call::<T>(function, &s.args, &mut s.out)));
+        s.detail = match result {
+            Ok(Ok(())) => zero_detail(),
+            Ok(Err(f)) => detail(f),
+            Err(_) => { let mut d = zero_detail(); d.code = capi::RM_THINFILM_PANIC; d }
+        };
+        if s.detail.code != 0 { s.out.clear(); }
+        s.detail.code
+    })
+}
+/// Allocate `count` f64 argument slots; zero on failure. Views must be reacquired after allocation.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_thinfilm_wasm_args(count: u32) -> u32 {
+    STATE.with_borrow_mut(|s| {
+        s.out.clear();
+        s.args.clear();
+        s.detail = zero_detail();
+        let count = usize::try_from(count).unwrap_or(usize::MAX);
+        if count > 16_777_216 || s.args.try_reserve(count).is_err() {
+            s.detail = detail(bad());
+            return 0;
+        }
+        s.args.resize(count, 0.0);
+        address(s.args.as_ptr())
+    })
+}
+macro_rules! export {
+    ($name:ident($($arg:ident: $ty:ty),*) -> $out:ty, $body:expr) => {
+        #[doc = concat!("Module ABI: `", stringify!($name), "`; see docs/wasm.md.")]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $out { $body }
+    };
+}
+export!(rm_thinfilm_wasm_call(function: u32) -> i32, run::<f64>(function));
+export!(rm_thinfilm_wasm_call_f32(function: u32) -> i32, run::<f32>(function));
+export!(rm_thinfilm_wasm_result_ptr() -> u32, STATE.with_borrow(|s| address(s.out.as_ptr())));
+export!(rm_thinfilm_wasm_result_len() -> u32, STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)));
+export!(rm_thinfilm_wasm_error_ptr() -> u32, STATE.with_borrow(|s| address(&raw const s.detail)));
+export!(rm_thinfilm_wasm_function_count() -> u32, u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0));
+export!(rm_thinfilm_wasm_function_name(function: u32) -> u32, FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |s| address(s.as_ptr())));
+export!(rm_thinfilm_wasm_status_name(status: i32) -> u32, if status == RM_THINFILM_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_thinfilm_error_kind_name(status)) });
+export!(rm_thinfilm_wasm_version() -> u32, address(capi::rm_thinfilm_version()));
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -224,5 +224,11 @@ as in the wrapper section above. `load` resolves to the module object; errors ar
 `node wasm/js/example.mjs target/wasm/thinfilm.wasm` prints the lines below. The gate runs it and compares.
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-placeholder
+version 0.1.0
+brewsterAngle 0.982793723247329
+normalIndex {"re":1.5,"im":0}
+interfaceReflectance 0.04000000000000001
+quarterWaveThickness 99.6376811594203
+cielch [50,36.055511474609375,5.300391674041748]
+error 257 invalid_input incident must be greater than 0
 ```

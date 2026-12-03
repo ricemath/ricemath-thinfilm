@@ -12,3 +12,4 @@ All 116 named/raw comparisons pass across f64 and f32. ArrayBuffer, offset typed
 Replaced spread-based array packing to support large valid spectra without JavaScript argument-stack limits; malformed DataView numeric inputs now produce ThinfilmError.
 The gate passed lint and workspace tests, then failed in existing Rust doctest links with LLVM Bus error (58 passed, 10 link failures). Checking resource limits before retrying with two test threads.
 The shared /tmp filesystem is 99% full. A checkout-local temporary directory is ready for a retry if reduced test concurrency is insufficient; no unrelated files will be removed.
+The retry passes all 68 existing doctests with RUST_TEST_THREADS=2; the gate has reached the no_std checks. Documented Node acceptance commands also pass exactly as printed.

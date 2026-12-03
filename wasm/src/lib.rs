@@ -166,9 +166,19 @@ fn stack_call<T: Float>(function: u32, args: &mut &[f64], out: &mut Vec<f64>) ->
     let prefix = if function == 37 { 1 } else { 2 };
     let mut count_args = args.get(prefix..).ok_or_else(bad)?;
     let count = integer::<usize>(&mut count_args)?;
-    let suffix = match function { 44..=46 => 3, 50 => 5, 52 | 53 => 6, _ => 4 };
-    let expected = count.checked_mul(3).and_then(|n| n.checked_add(prefix + 1 + suffix)).ok_or_else(bad)?;
-    if args.len() != expected { return Err(bad()); }
+    let suffix = match function {
+        44..=46 => 3,
+        50 => 5,
+        52 | 53 => 6,
+        _ => 4,
+    };
+    let expected = count
+        .checked_mul(3)
+        .and_then(|n| n.checked_add(prefix + 1 + suffix))
+        .ok_or_else(bad)?;
+    if args.len() != expected {
+        return Err(bad());
+    }
     let polarization = if function == 37 {
         Polarization::S
     } else {
@@ -406,7 +416,10 @@ mod tests {
         }};
     }
     fn check_bad<T: Float>(number: u32, args: &[f64]) {
-        STATE.with_borrow_mut(|s| { s.args = args.to_vec(); s.out = vec![42.0]; });
+        STATE.with_borrow_mut(|s| {
+            s.args = args.to_vec();
+            s.out = vec![42.0];
+        });
         assert_eq!(run::<T>(number), RM_THINFILM_WASM_BAD_CALL);
         STATE.with_borrow(|s| assert!(s.out.is_empty()));
     }

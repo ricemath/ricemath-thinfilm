@@ -41,7 +41,7 @@ assert [kind for kind, _ in m['attributes'](source)] == ['expect', 'expect']
 #[test]
 fn ruff_process_errors_fail_the_check() -> Result<(), Box<dyn core::error::Error>> {
     let output = python(
-        r#"
+        r"
 import pathlib
 import runpy
 import subprocess
@@ -54,7 +54,7 @@ for code, stdout in [(2, ''), (2, '[]'), (0, 'not json')]:
     with patch('shutil.which', return_value='/mock/ruff'), patch('subprocess.run', return_value=done):
         m['ruff_pairs'](root, faults)
     assert faults, (code, stdout)
-"#,
+",
     )?;
     assert!(output.status.success(), "{output:?}");
     Ok(())

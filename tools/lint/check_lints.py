@@ -103,7 +103,11 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
-ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)
+ATTR = re.compile(
+    r'#!?\[\s*((?:cfg_attr|allow|expect)\s*\((?:[^\]"]|"(?:\\.|[^"\\])*")*)\]',
+    re.DOTALL,
+)
+LINT_ATTR = re.compile(r'"(?:\\.|[^"\\])*"|\b(allow|expect)\s*\(')
 
 
 def files(root: pathlib.Path, suffixes: set[str]) -> list[pathlib.Path]:
@@ -174,14 +178,18 @@ def rule_2(root: pathlib.Path, faults: list[str]) -> None:
 def attributes(text: str) -> list[tuple[str, str]]:
     """Return (kind, attribute text) of each allow or expect lint attribute."""
     out = []
-    for m in ATTR.finditer(text):
-        depth, i = 0, m.end() - 1
-        while i < len(text):
-            depth += {"(": 1, ")": -1}.get(text[i], 0)
-            if depth == 0:
-                break
-            i += 1
-        out.append((m.group(1), text[m.end() : i]))
+    for attribute in ATTR.finditer(text):
+        body = attribute.group(1)
+        for m in LINT_ATTR.finditer(body):
+            if m.group(1) is None:
+                continue
+            depth, end = 1, m.end()
+            for token in re.finditer(r'"(?:\\.|[^"\\])*"|[()]', body[m.end():]):
+                depth += {"(": 1, ")": -1}.get(token.group(), 0)
+                if depth == 0:
+                    end = m.end() + token.start()
+                    break
+            out.append((m.group(1), body[m.end() : end]))
     return out
 
 
@@ -242,8 +250,11 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
     cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
            *targets]
     done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+    if done.returncode not in {0, 1}:
+        faults.append(f"ruff: exited {done.returncode}: {done.stderr.strip()[:200]}")
+        return set()
     try:
-        found = json.loads(done.stdout or "[]")
+        found = json.loads(done.stdout)
     except ValueError:
         faults.append(f"ruff: no JSON output: {done.stderr.strip()[:200]}")
         return set()

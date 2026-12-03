@@ -1,9 +1,9 @@
 //! Numbered WebAssembly calls over the Rust core; no mathematical formulas live here.
+use core::cell::RefCell;
 use core::ffi::CStr;
 use optics::{Complex, Error, Float, Layer, Polarization};
 use ricemath_thinfilm as optics;
 use ricemath_thinfilm_capi as capi;
-use std::cell::RefCell;
 /// Malformed call status.
 pub const RM_THINFILM_WASM_BAD_CALL: i32 = 100;
 macro_rules! names {
@@ -30,7 +30,7 @@ names! {
     c"rough_transmission" c"rough_interface_reflectance"
 }
 /// A malformed call or a core failure with C error details.
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 pub enum Fault {
     /// Invalid number, count, or argument encoding.
     BadCall(&'static str),
@@ -100,111 +100,66 @@ macro_rules! dispatch {
         $out.extend($convert(value).map(Float::to_f64));
     }};
 }
-/// Execute one numbered call, replacing the result list.
-/// # Errors
-/// Returns `BadCall` for malformed lists and unimplemented numbers, or the core error.
-pub fn call<T: Float>(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    out.clear();
-    if args.len() > 16_777_216 {
-        return Err(bad());
-    }
-    match function {
-        0 => {
-            dispatch!(&mut args, out, interface::normal_index, (index: complex::<T>, tangential_index: scalar::<T>); complex_result)
+macro_rules! calls {
+    ($($number:literal => $module:ident::$name:ident ($($arg:ident: $read:path),*); $convert:ident;)*) => {
+        /// Execute one numbered call, replacing the result list.
+        /// # Errors
+        /// Returns `BadCall` for malformed lists or unavailable numbers, or a core failure.
+        pub fn call<T: Float>(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+            out.clear();
+            if args.len() > 16_777_216 { return Err(bad()); }
+            match function {
+                $($number => { dispatch!(&mut args, out, $module::$name, ($($arg: $read),*); $convert); })*
+                29 => tristimulus::<T>(&mut args, out)?,
+                _ => return Err(bad()),
+            }
+            Ok(())
         }
-        1 => {
-            dispatch!(&mut args, out, interface::fresnel_reflection, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); complex_result)
-        }
-        2 => {
-            dispatch!(&mut args, out, interface::fresnel_transmission, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); complex_result)
-        }
-        3 => {
-            dispatch!(&mut args, out, interface::interface_reflectance, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); scalar_result)
-        }
-        4 => {
-            dispatch!(&mut args, out, interface::interface_transmittance, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); scalar_result)
-        }
-        5 => {
-            dispatch!(&mut args, out, angles::brewster_angle, (incident: scalar::<T>, transmitted: scalar::<T>); scalar_result)
-        }
-        6 => {
-            dispatch!(&mut args, out, angles::critical_angle, (incident: scalar::<T>, transmitted: scalar::<T>); scalar_result)
-        }
-        7 => {
-            dispatch!(&mut args, out, angles::refraction_angle, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); scalar_result)
-        }
-        8 => {
-            dispatch!(&mut args, out, film::film_reflection, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result)
-        }
-        9 => {
-            dispatch!(&mut args, out, film::film_transmission, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result)
-        }
-        10 => {
-            dispatch!(&mut args, out, film::film_reflectance, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); scalar_result)
-        }
-        11 => {
-            dispatch!(&mut args, out, film::film_transmittance, (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); scalar_result)
-        }
-        22 => dispatch!(&mut args, out, color::chromaticity, (xyz: triple::<T>); array_result),
-        23 => {
-            dispatch!(&mut args, out, color::cielab, (xyz: triple::<T>, white: triple::<T>); array_result)
-        }
-        30 => {
-            dispatch!(&mut args, out, angles::tir_phase_shifts, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); array_result)
-        }
-        31 => {
-            dispatch!(&mut args, out, angles::tir_phase_difference, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); scalar_result)
-        }
-        32 => {
-            dispatch!(&mut args, out, angles::penetration_depth, (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>, wavelength: scalar::<T>); scalar_result)
-        }
-        33 => {
-            dispatch!(&mut args, out, color::xyz_from_cielab, (lab: triple::<T>, white: triple::<T>); array_result)
-        }
-        34 => dispatch!(&mut args, out, color::cielch, (lab: triple::<T>); array_result),
-        35 => {
-            dispatch!(&mut args, out, color::delta_e76, (lab1: triple::<T>, lab2: triple::<T>); scalar_result)
-        }
-        36 => {
-            dispatch!(&mut args, out, color::delta_e2000, (lab1: triple::<T>, lab2: triple::<T>); scalar_result)
-        }
-        41 => {
-            dispatch!(&mut args, out, film::film_phase_thickness, (ambient: scalar::<T>, film: layer::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result)
-        }
-        42 => {
-            dispatch!(&mut args, out, film::film_extremum_wavelength, (ambient: scalar::<T>, film_index: scalar::<T>, thickness: scalar::<T>, angle: scalar::<T>, order: scalar::<T>); scalar_result)
-        }
-        43 => {
-            dispatch!(&mut args, out, film::film_thickness_from_fringes, (ambient: scalar::<T>, film_index: scalar::<T>, angle: scalar::<T>, wavelength_1: scalar::<T>, wavelength_2: scalar::<T>); scalar_result)
-        }
-        54 => {
-            dispatch!(&mut args, out, interface::rough_reflection, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result)
-        }
-        55 => {
-            dispatch!(&mut args, out, interface::debye_waller_reflection, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result)
-        }
-        56 => {
-            dispatch!(&mut args, out, interface::rough_transmission, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result)
-        }
-        57 => {
-            dispatch!(&mut args, out, interface::rough_interface_reflectance, (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); scalar_result)
-        }
-        29 => {
-            let spectrum = slice::<T>(&mut args)?;
-            let x_weights = slice::<T>(&mut args)?;
-            let y_weights = slice::<T>(&mut args)?;
-            let z_weights: Vec<T> = args.iter().copied().map(T::from_f64).collect();
-            let value = optics::color::tristimulus(&spectrum, &x_weights, &y_weights, &z_weights)
-                .map_err(|e| {
-                Fault::Core(capi::fault_of(
-                    &e,
-                    &["spectrum", "x_weights", "y_weights", "z_weights"],
-                ))
-            })?;
-            out.extend(value.map(Float::to_f64));
-        }
-        _ => return Err(bad()),
-    }
+    };
+}
+calls! {
+    0 => interface::normal_index (index: complex::<T>, tangential_index: scalar::<T>); complex_result;
+    1 => interface::fresnel_reflection (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); complex_result;
+    2 => interface::fresnel_transmission (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); complex_result;
+    3 => interface::interface_reflectance (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); scalar_result;
+    4 => interface::interface_transmittance (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); scalar_result;
+    5 => angles::brewster_angle (incident: scalar::<T>, transmitted: scalar::<T>); scalar_result;
+    6 => angles::critical_angle (incident: scalar::<T>, transmitted: scalar::<T>); scalar_result;
+    7 => angles::refraction_angle (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); scalar_result;
+    8 => film::film_reflection (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result;
+    9 => film::film_transmission (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result;
+    10 => film::film_reflectance (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); scalar_result;
+    11 => film::film_transmittance (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); scalar_result;
+    22 => color::chromaticity (xyz: triple::<T>); array_result;
+    23 => color::cielab (xyz: triple::<T>, white: triple::<T>); array_result;
+    30 => angles::tir_phase_shifts (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); array_result;
+    31 => angles::tir_phase_difference (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); scalar_result;
+    32 => angles::penetration_depth (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>, wavelength: scalar::<T>); scalar_result;
+    33 => color::xyz_from_cielab (lab: triple::<T>, white: triple::<T>); array_result;
+    34 => color::cielch (lab: triple::<T>); array_result;
+    35 => color::delta_e76 (lab1: triple::<T>, lab2: triple::<T>); scalar_result;
+    36 => color::delta_e2000 (lab1: triple::<T>, lab2: triple::<T>); scalar_result;
+    41 => film::film_phase_thickness (ambient: scalar::<T>, film: layer::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result;
+    42 => film::film_extremum_wavelength (ambient: scalar::<T>, film_index: scalar::<T>, thickness: scalar::<T>, angle: scalar::<T>, order: scalar::<T>); scalar_result;
+    43 => film::film_thickness_from_fringes (ambient: scalar::<T>, film_index: scalar::<T>, angle: scalar::<T>, wavelength_1: scalar::<T>, wavelength_2: scalar::<T>); scalar_result;
+    54 => interface::rough_reflection (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result;
+    55 => interface::debye_waller_reflection (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result;
+    56 => interface::rough_transmission (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result;
+    57 => interface::rough_interface_reflectance (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); scalar_result;
+}
+fn tristimulus<T: Float>(args: &mut &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let spectrum = slice::<T>(args)?;
+    let x_weights = slice::<T>(args)?;
+    let y_weights = slice::<T>(args)?;
+    let z_weights: Vec<T> = args.iter().copied().map(T::from_f64).collect();
+    let value =
+        optics::color::tristimulus(&spectrum, &x_weights, &y_weights, &z_weights).map_err(|e| {
+            Fault::Core(capi::fault_of(
+                &e,
+                &["spectrum", "x_weights", "y_weights", "z_weights"],
+            ))
+        })?;
+    out.extend(value.map(Float::to_f64));
     Ok(())
 }
 fn zero_detail() -> capi::RmThinfilmErrorDetail {
@@ -246,7 +201,7 @@ fn address<T>(ptr: *const T) -> u32 {
 }
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
             call::<T>(function, &s.args, &mut s.out)
         }));
         s.detail = match result {
@@ -331,7 +286,7 @@ mod tests {
         let n = T::from_f64;
         case!( angles::brewster_angle, [1.51, 1.0], (n(1.51), n(1.0)); scalar_result);
         case!( angles::critical_angle, [1.51, 1.0], (n(1.51), n(1.0)); scalar_result);
-        case!( angles::refraction_angle, [1.51, 1.0, 0.9], (n(1.51), n(1.0), n(0.9)) ; scalar_result);
+        case!( angles::refraction_angle, [1.51, 1.0, 0.3], (n(1.51), n(1.0), n(0.3)) ; scalar_result);
         case!( angles::tir_phase_shifts, [1.51, 1.0, 0.9], (n(1.51), n(1.0), n(0.9)) ; array_result);
         case!( angles::tir_phase_difference, [1.51, 1.0, 0.9], (n(1.51), n(1.0), n(0.9)) ; scalar_result);
         case!( angles::penetration_depth, [1.51, 1.0, 0.9, 551.1], (n(1.51), n(1.0), n(0.9), n(551.1)) ; scalar_result);
@@ -342,6 +297,10 @@ mod tests {
         case!( color::cielch, [52.1, 12.2, -3.3], ([n(52.1), n(12.2), n(-3.3)]) ; array_result);
         case!( color::delta_e76, [52.1, 12.2, -3.3, 51.2, 14.1, 2.3], ([n(52.1), n(12.2), n(-3.3)], [n(51.2), n(14.1), n(2.3)]) ; scalar_result);
         case!( color::delta_e2000, [52.1, 12.2, -3.3, 51.2, 14.1, 2.3], ([n(52.1), n(12.2), n(-3.3)], [n(51.2), n(14.1), n(2.3)]) ; scalar_result);
+        cases_more::<T>();
+    }
+    fn cases_more<T: Float>() {
+        let n = T::from_f64;
         case!( interface::normal_index, [1.51, 0.02, 0.31], (Complex::new(n(1.51), n(0.02)), n(0.31)) ; complex_result);
         case!( interface::fresnel_reflection, [1.0, 1.51, 0.01, 1.0, 0.01, 0.31], ( Polarization::P, Complex::new(n(1.51), n(0.01)), Complex::new(n(1.0), n(0.01)), n(0.31) ) ; complex_result);
         case!( interface::fresnel_transmission, [1.0, 1.51, 0.01, 1.0, 0.01, 0.31], ( Polarization::P, Complex::new(n(1.51), n(0.01)), Complex::new(n(1.0), n(0.01)), n(0.31) ) ; complex_result);

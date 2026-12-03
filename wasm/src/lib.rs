@@ -101,7 +101,7 @@ macro_rules! dispatch {
     }};
 }
 macro_rules! calls {
-    ($($number:literal => $module:ident::$name:ident ($($arg:ident: $read:path),*); $convert:ident;)*) => {
+    ($($number:literal / $count:literal => $module:ident::$name:ident ($($arg:ident: $read:path),*); $convert:ident;)*) => {
         /// Execute one numbered call, replacing the result list.
         /// # Errors
         /// Returns `BadCall` for malformed lists or unavailable numbers, or a core failure.
@@ -109,7 +109,7 @@ macro_rules! calls {
             out.clear();
             if args.len() > 16_777_216 { return Err(bad()); }
             match function {
-                $($number => { dispatch!(&mut args, out, $module::$name, ($($arg: $read),*); $convert); })*
+                $($number => { if args.len() != $count { return Err(bad()); } dispatch!(&mut args, out, $module::$name, ($($arg: $read),*); $convert); })*
                 29 => tristimulus::<T>(&mut args, out)?,
                 _ => return Err(bad()),
             }
@@ -118,34 +118,34 @@ macro_rules! calls {
     };
 }
 calls! {
-    0 => interface::normal_index (index: complex::<T>, tangential_index: scalar::<T>); complex_result;
-    1 => interface::fresnel_reflection (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); complex_result;
-    2 => interface::fresnel_transmission (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); complex_result;
-    3 => interface::interface_reflectance (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); scalar_result;
-    4 => interface::interface_transmittance (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); scalar_result;
-    5 => angles::brewster_angle (incident: scalar::<T>, transmitted: scalar::<T>); scalar_result;
-    6 => angles::critical_angle (incident: scalar::<T>, transmitted: scalar::<T>); scalar_result;
-    7 => angles::refraction_angle (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); scalar_result;
-    8 => film::film_reflection (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result;
-    9 => film::film_transmission (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result;
-    10 => film::film_reflectance (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); scalar_result;
-    11 => film::film_transmittance (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); scalar_result;
-    22 => color::chromaticity (xyz: triple::<T>); array_result;
-    23 => color::cielab (xyz: triple::<T>, white: triple::<T>); array_result;
-    30 => angles::tir_phase_shifts (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); array_result;
-    31 => angles::tir_phase_difference (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); scalar_result;
-    32 => angles::penetration_depth (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>, wavelength: scalar::<T>); scalar_result;
-    33 => color::xyz_from_cielab (lab: triple::<T>, white: triple::<T>); array_result;
-    34 => color::cielch (lab: triple::<T>); array_result;
-    35 => color::delta_e76 (lab1: triple::<T>, lab2: triple::<T>); scalar_result;
-    36 => color::delta_e2000 (lab1: triple::<T>, lab2: triple::<T>); scalar_result;
-    41 => film::film_phase_thickness (ambient: scalar::<T>, film: layer::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result;
-    42 => film::film_extremum_wavelength (ambient: scalar::<T>, film_index: scalar::<T>, thickness: scalar::<T>, angle: scalar::<T>, order: scalar::<T>); scalar_result;
-    43 => film::film_thickness_from_fringes (ambient: scalar::<T>, film_index: scalar::<T>, angle: scalar::<T>, wavelength_1: scalar::<T>, wavelength_2: scalar::<T>); scalar_result;
-    54 => interface::rough_reflection (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result;
-    55 => interface::debye_waller_reflection (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result;
-    56 => interface::rough_transmission (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result;
-    57 => interface::rough_interface_reflectance (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); scalar_result;
+    0 / 3 => interface::normal_index (index: complex::<T>, tangential_index: scalar::<T>); complex_result;
+    1 / 6 => interface::fresnel_reflection (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); complex_result;
+    2 / 6 => interface::fresnel_transmission (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); complex_result;
+    3 / 6 => interface::interface_reflectance (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); scalar_result;
+    4 / 6 => interface::interface_transmittance (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>); scalar_result;
+    5 / 2 => angles::brewster_angle (incident: scalar::<T>, transmitted: scalar::<T>); scalar_result;
+    6 / 2 => angles::critical_angle (incident: scalar::<T>, transmitted: scalar::<T>); scalar_result;
+    7 / 3 => angles::refraction_angle (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); scalar_result;
+    8 / 9 => film::film_reflection (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result;
+    9 / 9 => film::film_transmission (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result;
+    10 / 9 => film::film_reflectance (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); scalar_result;
+    11 / 9 => film::film_transmittance (polarization: pol, ambient: scalar::<T>, film: layer::<T>, substrate: complex::<T>, wavelength: scalar::<T>, angle: scalar::<T>); scalar_result;
+    22 / 3 => color::chromaticity (xyz: triple::<T>); array_result;
+    23 / 6 => color::cielab (xyz: triple::<T>, white: triple::<T>); array_result;
+    30 / 3 => angles::tir_phase_shifts (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); array_result;
+    31 / 3 => angles::tir_phase_difference (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>); scalar_result;
+    32 / 4 => angles::penetration_depth (incident: scalar::<T>, transmitted: scalar::<T>, angle: scalar::<T>, wavelength: scalar::<T>); scalar_result;
+    33 / 6 => color::xyz_from_cielab (lab: triple::<T>, white: triple::<T>); array_result;
+    34 / 3 => color::cielch (lab: triple::<T>); array_result;
+    35 / 6 => color::delta_e76 (lab1: triple::<T>, lab2: triple::<T>); scalar_result;
+    36 / 6 => color::delta_e2000 (lab1: triple::<T>, lab2: triple::<T>); scalar_result;
+    41 / 6 => film::film_phase_thickness (ambient: scalar::<T>, film: layer::<T>, wavelength: scalar::<T>, angle: scalar::<T>); complex_result;
+    42 / 5 => film::film_extremum_wavelength (ambient: scalar::<T>, film_index: scalar::<T>, thickness: scalar::<T>, angle: scalar::<T>, order: scalar::<T>); scalar_result;
+    43 / 5 => film::film_thickness_from_fringes (ambient: scalar::<T>, film_index: scalar::<T>, angle: scalar::<T>, wavelength_1: scalar::<T>, wavelength_2: scalar::<T>); scalar_result;
+    54 / 8 => interface::rough_reflection (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result;
+    55 / 8 => interface::debye_waller_reflection (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result;
+    56 / 8 => interface::rough_transmission (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); complex_result;
+    57 / 8 => interface::rough_interface_reflectance (polarization: pol, incident: complex::<T>, transmitted: complex::<T>, tangential_index: scalar::<T>, wavelength: scalar::<T>, roughness: scalar::<T>); scalar_result;
 }
 fn tristimulus<T: Float>(args: &mut &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let spectrum = slice::<T>(args)?;
@@ -236,39 +236,21 @@ pub extern "C" fn rm_thinfilm_wasm_args(count: u32) -> u32 {
     })
 }
 macro_rules! export {
-    ($name:ident($($arg:ident: $ty:ty),*) -> $out:ty, $body:expr) => {
+    ($name:ident($($arg:ident: $ty:ty),*) -> $out:ty => $body:expr) => {
         #[doc = concat!("Module ABI: `", stringify!($name), "`; see docs/wasm.md.")]
         #[unsafe(no_mangle)]
         pub extern "C" fn $name($($arg: $ty),*) -> $out { $body }
     };
 }
-export!(
-    rm_thinfilm_wasm_call(function: u32) -> i32,
-    run::<f64>(function)
-);
-export!(
-    rm_thinfilm_wasm_call_f32(function: u32) -> i32,
-    run::<f32>(function)
-);
-export!(rm_thinfilm_wasm_result_ptr() -> u32, STATE.with_borrow(|s| address(s.out.as_ptr())));
-export!(rm_thinfilm_wasm_result_len() -> u32, STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)));
-export!(rm_thinfilm_wasm_error_ptr() -> u32, STATE.with_borrow(|s| address(&raw const s.detail)));
-export!(rm_thinfilm_wasm_function_count() -> u32, u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0));
-export!(
-    rm_thinfilm_wasm_function_name(function: u32) -> u32,
-    FUNCTION_NAMES
-        .get(usize::try_from(function).unwrap_or(usize::MAX))
-        .map_or(0, |s| address(s.as_ptr()))
-);
-export!(
-    rm_thinfilm_wasm_status_name(status: i32) -> u32,
-    if status == RM_THINFILM_WASM_BAD_CALL {
-        address(c"bad_call".as_ptr())
-    } else {
-        address(capi::rm_thinfilm_error_kind_name(status))
-    }
-);
-export!(rm_thinfilm_wasm_version() -> u32, address(capi::rm_thinfilm_version()));
+export!( rm_thinfilm_wasm_call(function: u32) -> i32 => run::<f64>(function) );
+export!( rm_thinfilm_wasm_call_f32(function: u32) -> i32 => run::<f32>(function) );
+export!(rm_thinfilm_wasm_result_ptr() -> u32 => STATE.with_borrow(|s| address(s.out.as_ptr())));
+export!(rm_thinfilm_wasm_result_len() -> u32 => STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)));
+export!(rm_thinfilm_wasm_error_ptr() -> u32 => STATE.with_borrow(|s| address(&raw const s.detail)));
+export!(rm_thinfilm_wasm_function_count() -> u32 => u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0));
+export!( rm_thinfilm_wasm_function_name(function: u32) -> u32 => FUNCTION_NAMES .get(usize::try_from(function).unwrap_or(usize::MAX)) .map_or(0, |s| address(s.as_ptr())) );
+export!( rm_thinfilm_wasm_status_name(status: i32) -> u32 => if status == RM_THINFILM_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_thinfilm_error_kind_name(status)) } );
+export!(rm_thinfilm_wasm_version() -> u32 => address(capi::rm_thinfilm_version()));
 #[cfg(test)]
 mod tests {
     use super::*;

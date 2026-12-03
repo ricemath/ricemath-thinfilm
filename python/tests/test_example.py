@@ -51,7 +51,8 @@ def test_document_covers_public_api() -> None:
     for line in table.splitlines():
         if line.startswith("| `"):
             names.update(re.findall(r"`(\w+)`", line.split("|")[1]))
-    assert names == set(thinfilm.__all__)
-    for name in thinfilm.__all__:
+    public_names: list[str] = vars(thinfilm)["__all__"]
+    assert names == set(public_names)
+    for name in public_names:
         if name.endswith("_f32") or name[0].islower():
             assert f"`rm_thinfilm_{name}`" in api

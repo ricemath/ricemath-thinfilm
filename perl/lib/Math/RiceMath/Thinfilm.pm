@@ -3,8 +3,9 @@ package Math::RiceMath::Thinfilm;
 use strict;
 use warnings;
 
-use Carp     qw(croak);
-use Exporter qw(import);
+use Carp                  qw(croak);
+use Exporter              qw(import);
+use FFI::Platypus::Buffer qw(scalar_to_buffer);
 
 use Math::RiceMath::Thinfilm::Error ();
 use Math::RiceMath::Thinfilm::FFI   ();
@@ -14,13 +15,16 @@ our ( @EXPORT_OK, %CODES );
 
 my $NS = 'Math::RiceMath::Thinfilm::FFI';
 
-# Argument codes: d number, p polarization, c complex, l layer, v three numbers, a number list.
-# Result codes: D number, C complex, 2 and 3 lists of numbers. The C name is rm_thinfilm_<name>.
+# Argument codes: d number, p polarization, c complex, l layer, v three numbers, a number list,
+# L layer list (C pointer and length), u count (uint32), z index (size_t).
+# Result codes: D number, C complex, 2 and 3 lists of numbers, N one number for each layer.
+# The C name is rm_thinfilm_<name>.
 # Row: argument names, argument codes, result code, then the function names.
 my $IT    = 'incident transmitted';
 my $PI    = "polarization $IT tangential_index";
 my $PR    = "$PI wavelength roughness";
 my $PF    = 'polarization ambient film substrate wavelength angle';
+my $PL    = 'polarization ambient layers substrate wavelength angle';
 my @TABLE = (
     [ $IT,                    'dd',   'D', qw(brewster_angle critical_angle) ],
     [ "$IT angle",            'ddd',  'D', qw(refraction_angle tir_phase_difference) ],
@@ -44,7 +48,44 @@ my @TABLE = (
     [   'ambient film_index angle wavelength_1 wavelength_2',
         'ddddd', 'D', 'film_thickness_from_fringes'
     ],
+    [ 'layer tangential_index wavelength', 'ldd', 'D', 'internal_transmittance' ],
+    [   'front_reflectance front_transmittance front_reflectance_back '
+            . 'front_transmittance_back back_reflectance internal',
+        'dddddd',
+        'D',
+        'cascade_reflectance'
+    ],
+    [   'front_transmittance front_reflectance_back back_reflectance back_transmittance internal',
+        'ddddd', 'D', 'cascade_transmittance'
+    ],
+    [   'polarization ambient slab exit wavelength angle',
+        'pdlddd', 'D', qw(slab_reflectance slab_transmittance)
+    ],
+    [   'polarization ambient layers exit wavelength angle',
+        'pdLddd',
+        'D',
+        qw(incoherent_stack_reflectance incoherent_stack_transmittance incoherent_stack_absorptance)
+    ],
+    [ 'index wavelength tangential_index',        'ddd',   'D', 'quarter_wave_thickness' ],
+    [ 'high low pairs ambient substrate',         'ddudd', 'D', 'bragg_reflectance' ],
+    [ 'ambient substrate',                        'dd',    'D', 'ideal_ar_index' ],
+    [ 'ambient film substrate',                   'ddd',   'D', 'quarter_wave_ar_reflectance' ],
+    [ 'ambient outer inner substrate wavelength', 'ddddd', '2', 'v_coat_thicknesses' ],
+    [ 'high low',                                 'dd',    'D', 'bragg_bandwidth' ],
+    [ $PL,         'pdLcdd',  'C', qw(stack_reflection stack_transmission) ],
+    [ $PL,         'pdLcdd',  'D', qw(stack_reflectance stack_transmittance stack_absorptance) ],
+    [ "$PL layer", 'pdLcddz', 'D', 'stack_layer_absorptance' ],
+    [ $PL,         'pdLcdd',  'N', 'stack_layer_absorptances' ],
+    [ "$PL layer depth",       'pdLcddzd', 'D', qw(stack_flux_at stack_absorption_density) ],
+    [ 'r_p r_s',               'cc',       '2', 'ellipsometric_angles' ],
+    [ 'r_p r_s ambient angle', 'ccdd',     'C', 'pseudo_dielectric' ],
+    [ 'ambient layers substrate wavelength angle', 'dLcdd', '2', 'stack_ellipsometric_angles' ],
+    [ 'psi delta',                                 'dd',    'C', 'rho_from_angles' ],
+    [ 'psi delta',                                 'dd',    '3', 'ellipsometric_nsc' ],
+    [ 'psi delta ambient angle',                   'dddd',  'C', 'pseudo_dielectric_from_angles' ],
 );
+
+my $KEEP;    # the packed layers stay alive while C reads them
 
 # The FFI::Platypus type of one code, for f64 or f32.
 sub _type {
@@ -60,15 +101,33 @@ sub _type {
         l   => "record(${NS}::Layer$suffix)*",
         '2' => "${scalar}[2]",
         '3' => "${scalar}[3]",
+        N   => "${scalar}[64]",                    # the C library takes at most 64 layers
+        u   => 'uint32',
+        z   => 'size_t',
     );
+    return ( 'opaque', 'size_t' ) if $code eq 'L';
     return $code eq 'C' ? $type{c} : $type{$code};
+}
+
+# The real and imaginary part of a number, pair or hash.
+sub _parts {
+    my ($part) = @_;
+    return ref $part eq 'HASH' ? @{$part}{qw(re im)} : ref $part ? @{$part}[ 0, 1 ] : ( $part, 0 );
+}
+
+# The pointer and length of a packed layer list; $KEEP holds the bytes until the call ends.
+sub _layers {
+    my ( $list, $suffix ) = @_;
+    my $format = $suffix ? 'f3' : 'd3';
+    $KEEP = join q{}, map { pack $format, _parts( $_->{index} ), $_->{thickness} } @{$list};
+    my ($pointer) = scalar_to_buffer($KEEP);
+    return ( $pointer, scalar @{$list} );
 }
 
 sub _convert {
     my ( $code, $value, $suffix ) = @_;
-    my $part = $code eq 'l' ? $value->{index} : $value;
-    my @index
-        = ref $part eq 'HASH' ? @{$part}{qw(re im)} : ref $part ? @{$part}[ 0, 1 ] : ( $part, 0 );
+    return _layers( $value, $suffix ) if $code eq 'L';
+    my @index = _parts( $code eq 'l' ? $value->{index} : $value );
     return "${NS}::Complex$suffix"->new( re => $index[0], im => $index[1] ) if $code eq 'c';
     return "${NS}::Layer$suffix"->new(
         re        => $index[0],
@@ -92,6 +151,7 @@ sub _call {
     my $out
         = $out_code eq 'D' ? \$slot
         : $out_code eq 'C' ? "${NS}::Complex$suffix"->new
+        : $out_code eq 'N' ? [ (0) x 64 ]
         :                    [ (0) x $out_code ];
     my $detail = "${NS}::Detail"->new;
     my $status = $function->( @args, $out, $detail );
@@ -100,6 +160,10 @@ sub _call {
         Math::RiceMath::Thinfilm::Error->from_detail( { %{$fields}, code => $status } );
     }
     return { re => $out->re, im => $out->im } if $out_code eq 'C';
+    if ( $out_code eq 'N' ) {
+        my ($position) = grep { $in->[$_] eq 'L' } 0 .. $#{$in};
+        return [ @{$out}[ 0 .. @{ $values[$position] } - 1 ] ];
+    }
     return $out_code eq 'D' ? $slot : $out;
 }
 
@@ -118,7 +182,7 @@ sub _install {
         return _call( $function, \@in, $out, $single ? '32' : q{}, @_ );
     };
     {
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table install
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbols
         *{$public} = $sub;
     }
     push @EXPORT_OK, $public;
@@ -161,6 +225,14 @@ The library is C<RICEMATH_THINFILM_LIB>, else the release build under the reposi
 =item interface: B<normal_index> (index, tangential_index); B<fresnel_reflection> B<fresnel_transmission> B<interface_reflectance> B<interface_transmittance> (polarization, incident, transmitted, tangential_index); B<rough_reflection> B<debye_waller_reflection> B<rough_transmission> B<rough_interface_reflectance> (the same, wavelength, roughness)
 
 =item film: B<film_reflection> B<film_transmission> B<film_reflectance> B<film_transmittance> (polarization, ambient, film, substrate, wavelength, angle); B<film_phase_thickness> (ambient, film, wavelength, angle); B<film_extremum_wavelength> (ambient, film_index, thickness, angle, order); B<film_thickness_from_fringes> (ambient, film_index, angle, wavelength_1, wavelength_2)
+
+=item incoherent: B<internal_transmittance> (layer, tangential_index, wavelength); B<cascade_reflectance> (front_reflectance, front_transmittance, front_reflectance_back, front_transmittance_back, back_reflectance, internal); B<cascade_transmittance> (front_transmittance, front_reflectance_back, back_reflectance, back_transmittance, internal); B<slab_reflectance> B<slab_transmittance> (polarization, ambient, slab, exit, wavelength, angle); B<incoherent_stack_reflectance> B<incoherent_stack_transmittance> B<incoherent_stack_absorptance> (polarization, ambient, layers, exit, wavelength, angle)
+
+=item quarterwave: B<quarter_wave_thickness> (index, wavelength, tangential_index); B<bragg_reflectance> (high, low, pairs, ambient, substrate); B<ideal_ar_index> (ambient, substrate); B<quarter_wave_ar_reflectance> (ambient, film, substrate); B<v_coat_thicknesses> (ambient, outer, inner, substrate, wavelength; a pair); B<bragg_bandwidth> (high, low)
+
+=item stack: B<stack_reflection> B<stack_transmission> B<stack_reflectance> B<stack_transmittance> B<stack_absorptance> B<stack_layer_absorptances> (polarization, ambient, layers, substrate, wavelength, angle); B<stack_layer_absorptance> (the same, layer); B<stack_flux_at> B<stack_absorption_density> (the same, layer, depth). C<layers> is an array reference of layers. C<stack_layer_absorptances> has no C<out> argument: it returns an array reference with one number for each layer
+
+=item ellipsometry: B<ellipsometric_angles> (r_p, r_s; psi and delta); B<pseudo_dielectric> (r_p, r_s, ambient, angle); B<stack_ellipsometric_angles> (ambient, layers, substrate, wavelength, angle); B<rho_from_angles> (psi, delta); B<ellipsometric_nsc> (psi, delta); B<pseudo_dielectric_from_angles> (psi, delta, ambient, angle)
 
 =back
 

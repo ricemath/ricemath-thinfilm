@@ -180,7 +180,7 @@ subtest(
     'every exported name has POD' => sub {
         my $pod      = slurp("$Bin/../lib/Math/RiceMath/Thinfilm.pm");
         my @exported = @Math::RiceMath::Thinfilm::EXPORT_OK;
-        is( scalar @exported, 58, 'twenty-nine functions with an f32 twin each' );
+        is( scalar @exported, 116, 'fifty-eight functions with an f32 twin each' );
         like( $pod, qr{^=item \s [^\n]* (?<!\w) \Q$_\E (?!\w)}xms, "POD for $_" )
             for grep { !m{_f32\z}xms } @exported;
         like( $pod, qr{^=head1 \s ERRORS}xms, 'ERRORS section' );

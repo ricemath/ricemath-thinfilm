@@ -98,6 +98,7 @@ _RESULTS = {
     "cielab": Lab,
     "cielch": LCh,
 }
+_STACK = "polarization ambient layers substrate wavelength angle"
 # Name and parameter names in C order. The twin with the suffix _f32 is made for each row.
 TABLE = (
     ("brewster_angle", "incident transmitted"),
@@ -138,6 +139,42 @@ TABLE = (
     ("film_phase_thickness", "ambient film wavelength angle"),
     ("film_extremum_wavelength", "ambient film_index thickness angle order"),
     ("film_thickness_from_fringes", "ambient film_index angle wavelength_1 wavelength_2"),
+    ("internal_transmittance", "layer tangential_index wavelength"),
+    (
+        "cascade_reflectance",
+        "front_reflectance front_transmittance front_reflectance_back "
+        "front_transmittance_back back_reflectance internal",
+    ),
+    (
+        "cascade_transmittance",
+        "front_transmittance front_reflectance_back back_reflectance back_transmittance internal",
+    ),
+    ("slab_reflectance", "polarization ambient slab exit wavelength angle"),
+    ("slab_transmittance", "polarization ambient slab exit wavelength angle"),
+    ("incoherent_stack_reflectance", "polarization ambient layers exit wavelength angle"),
+    ("incoherent_stack_transmittance", "polarization ambient layers exit wavelength angle"),
+    ("incoherent_stack_absorptance", "polarization ambient layers exit wavelength angle"),
+    ("quarter_wave_thickness", "index wavelength tangential_index"),
+    ("bragg_reflectance", "high low pairs ambient substrate"),
+    ("ideal_ar_index", "ambient substrate"),
+    ("quarter_wave_ar_reflectance", "ambient film substrate"),
+    ("v_coat_thicknesses", "ambient outer inner substrate wavelength"),
+    ("bragg_bandwidth", "high low"),
+    ("stack_reflection", _STACK),
+    ("stack_transmission", _STACK),
+    ("stack_reflectance", _STACK),
+    ("stack_transmittance", _STACK),
+    ("stack_absorptance", _STACK),
+    ("stack_layer_absorptance", _STACK + " layer"),
+    ("stack_layer_absorptances", _STACK),
+    ("stack_flux_at", _STACK + " layer depth"),
+    ("stack_absorption_density", _STACK + " layer depth"),
+    ("ellipsometric_angles", "r_p r_s"),
+    ("pseudo_dielectric", "r_p r_s ambient angle"),
+    ("stack_ellipsometric_angles", "ambient layers substrate wavelength angle"),
+    ("rho_from_angles", "psi delta"),
+    ("ellipsometric_nsc", "psi delta"),
+    ("pseudo_dielectric_from_angles", "psi delta ambient angle"),
 )
 
 
@@ -177,7 +214,7 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
     )
     real = _native.SCALAR[single]
     cplx = _native.STRUCTS[single][0]
-    out_type = {"T": real, "C": cplx, "2": real * 2, "3": real * 3}[out_kind]
+    out_type = {"T": real, "C": cplx, "2": real * 2, "3": real * 3}.get(out_kind)
 
     def call(*args: object, **kwargs: object) -> object:
         values = iter(signature.bind(*args, **kwargs).arguments.values())
@@ -186,12 +223,15 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
             c_args.append(
                 len(c_args[-1]) if kind == "N" else _pack(kind, next(values), single=single)
             )  # type: ignore[arg-type]
-        out, detail = out_type(), _native.Detail()
-        reference = out if out_kind in "23" else ctypes.byref(out)
+        count = c_args[kinds.split().index("N")] if "N" in kinds else 0
+        out, detail = (out_type or real * count)(), _native.Detail()  # type: ignore[operator]
+        reference = out if out_kind in "23A" else ctypes.byref(out)
         check(function(*c_args, reference, ctypes.byref(detail)), detail)
         if out_kind == "T":
             return out.value
-        return Complex(out.re, out.im) if out_kind == "C" else _RESULTS[name](*out)
+        if out_kind == "C":
+            return Complex(out.re, out.im)
+        return _RESULTS[name](*out) if name in _RESULTS else tuple(out)
 
     call.__name__ = call.__qualname__ = name + suffix
     call.__module__ = "ricemath_thinfilm"

@@ -1,16 +1,14 @@
 //! Boundary tests for the angle checks, the zero-flux and zero-denominator branches and the
 //! zero-coefficient branch of the interface, incoherent, stack, ellipsometry and angle modules.
 use core::f64::consts::FRAC_PI_2;
-use ricemath_thinfilm::incoherent::{
-    cascade_reflectance, cascade_transmittance, slab_reflectance,
-};
+use ricemath_thinfilm::incoherent::{cascade_reflectance, cascade_transmittance, slab_reflectance};
 use ricemath_thinfilm::{
     Complex, Error, Layer, Polarization, ellipsometric_angles, interface::interface_transmittance,
     pseudo_dielectric, refraction_angle, stack::stack_reflectance,
 };
 
-fn is_angle_error<T: core::fmt::Debug>(r: Result<T, Error>) -> bool {
-    matches!(r, Err(Error::InvalidInput { name: "angle", .. }))
+fn is_angle_error<T>(r: Result<T, Error>) -> bool {
+    matches!(r.err(), Some(Error::InvalidInput { name: "angle", .. }))
 }
 
 #[test]

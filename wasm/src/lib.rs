@@ -197,7 +197,7 @@ std::thread_local! {
     static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: zero_detail() });
 }
 fn address<T>(ptr: *const T) -> u32 {
-    u32::try_from(ptr as usize).unwrap_or(0)
+    u32::try_from((ptr as usize) & 0xffff_ffff).unwrap_or(0)
 }
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {

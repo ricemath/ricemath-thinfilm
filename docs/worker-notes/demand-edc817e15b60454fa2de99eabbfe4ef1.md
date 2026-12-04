@@ -5,3 +5,4 @@ The five focused documentation tests passed, including output mutation diagnosti
 The document is now 240 lines; TypeScript remains 144 lines with behavior unchanged. The full gate has passed initial lint checks and is running language tests.
 The gate stopped at Go staticcheck because its default cache is read-only; rerunning with caches under /tmp avoids changing repository configuration.
 With the temporary cache, Go static analysis passed with zero issues; waiting for the rest of the unchanged gate to finish.
+Rust, Go, Python and Perl checks passed; wasm target rebuild was explicitly skipped because the target is absent, while the existing wasm supports the focused tests.

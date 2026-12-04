@@ -66,7 +66,7 @@ static int decode(char *text, double *out, size_t *length) {
     *length = 0;
     if (strcmp(text, "-") == 0) { return 1; }
     char *context = NULL;
-    for (char *part = strtok_s(text, ";", &context); part != NULL; part = strtok_s(NULL, ";", &context)) {
+    for (const char *part = strtok_s(text, ";", &context); part != NULL; part = strtok_s(NULL, ";", &context)) {
         if (*length >= 1024 || strlen(part) != 16) { return 0; }
         char *end = NULL;
         errno = 0;
@@ -114,7 +114,7 @@ static void replay_line(HMODULE module, struct Replay *state, char *line) {
     if (strncmp(line, "END ", 4) == 0) {
         line[strcspn(line, "\r\n")] = '\0';
         unsigned long count = 0;
-        if (state->ended != 0 || !unsigned_number(line + 4, &count) || count > UINT_MAX) { ++state->differences; }
+        if (state->ended != 0 || !unsigned_number(line + 4, &count)) { ++state->differences; }
         state->ended = 1; state->end_count = (unsigned int)count; return;
     }
     ++state->rows;

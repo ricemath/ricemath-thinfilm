@@ -1,0 +1,11 @@
+THINFILM-EXCEL-1: excel/ TypeScript package, engine, 4 angle functions, lint configs, Excel gate steps
+
+Adds excel/ (package.json, tsconfig.json, eslint.config.mjs, src/engine.ts,
+src/functions.ts, tests/dispatch.test.ts), the Excel steps of tools/gate.sh and
+AGENTS.md section 6 item 10. No named function changed or went missing against
+the wrapper's f64 side.
+
+Not run here: the wasm target was not built and rustup was refused, so the Node
+tests and the gate were not run; tsc, eslint and prettier are not installed.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

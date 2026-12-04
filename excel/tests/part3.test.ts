@@ -102,3 +102,19 @@ await test("one invalid input per module maps to #NUM!", (): void => {
     );
   }
 });
+
+await test("integer bounds, malformed layers, and empty stack output", (): void => {
+  const invalid = (error: unknown): boolean => error instanceof Error && error.name === "#NUM!";
+  for (const value of [-1, 0.5, Number.NaN, Number.POSITIVE_INFINITY, 4294967296]) {
+    assert.throws(() => functions.braggReflectance(2, 1.5, value, 1, 1.5), invalid);
+    assert.throws(
+      () => functions.stackLayerAbsorptance(0, 1, [[1.5, 0, 100]], [[1.5, 0]], 550, 0, value),
+      invalid,
+    );
+  }
+  assert.throws(
+    () => functions.stackReflectance(0, 1, [[1.5, 0]], [[1.5, 0]], 550, 0),
+    (error: unknown): boolean => error instanceof Error && error.name === "#VALUE!",
+  );
+  assert.deepEqual(functions.stackLayerAbsorptances(0, 1, [], [[1.5, 0]], 550, 0), []);
+});

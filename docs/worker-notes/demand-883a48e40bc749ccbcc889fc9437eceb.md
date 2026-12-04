@@ -9,3 +9,4 @@ Focused native-bit replay passes in both precisions. Removed redundant C casts f
 Broadcast regression passes after repmat correction; native replay and full tests complete within 1 minute. Continuing full gate and MATLAB step timing checks.
 Changed broadcast expansion to repmat so signed zero is preserved and component arrays retain the full broadcast shape. Generator tamper/stale checks passed; regression rerun in progress.
 Native comparisons all passed; replaced an incorrect fixture-count threshold with coverage assertions for all 3 functions in both precisions. Full gate rerun uses a writable XDG cache because staticcheck default cache is read-only.
+MATLAB steps measured: generation 0 s, MISS_HIT 5 s, C lint 15 s; missing-tool simulation ends GATE GREEN. Final native replay coverage assertions now check each function and precision.

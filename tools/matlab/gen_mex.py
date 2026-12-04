@@ -1,10 +1,8 @@
 """Generate scalar/fixed-size MEX bindings directly from the public C header."""
-
 import argparse
 import difflib
 import re
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"

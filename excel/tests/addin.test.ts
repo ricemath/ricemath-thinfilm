@@ -41,8 +41,11 @@ await test("Given JSDoc, when generated and checked, then all 58 ids match regis
   const ids = [...register.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), metadata.functions.map((f) => f.id).sort());
   assert.ok(metadata.functions.every((f) => f.result.type === "number"));
-  assert.ok(
-    metadata.functions.some((f) => f.parameters.some((p) => p.dimensionality === "matrix")),
+  assert.deepEqual(
+    metadata.functions
+      .find((f) => f.id === "STACK_LAYER_ABSORPTANCE")
+      ?.parameters.map((p) => p.dimensionality),
+    ["scalar", "scalar", "matrix", "matrix", "scalar", "scalar", "scalar"],
   );
 });
 await test("Given changed or missing param text, when checked, then the function is named", (): void => {

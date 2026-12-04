@@ -1,4 +1,6 @@
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_thinfilm.h"
 #include <string.h>

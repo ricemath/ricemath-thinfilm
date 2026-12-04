@@ -1,4 +1,9 @@
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <winnt.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <libloaderapi.h>
 /* Given the XLL, verify registration and bitwise C API parity under wine. */
 #include "xll_abi.h"
 #include "ricemath_thinfilm.h"

@@ -29,7 +29,8 @@ def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
         if kind.startswith("rm_"):
             kind += suffix
         width = 3 if "layer" in kind else 2 if "complex" in kind else extent
-        values = [f"({scalar})read_value(in[{offset + j}], at)" for j in range(width)]
+        cast = "(float)" if suffix else ""
+        values = [f"{cast}read_value(in[{offset + j}], at)" for j in range(width)]
         if kind in {"int32_t", "uint32_t"}:
             values = [
                 f"({kind})read_integer(in[{offset}], at, {'1' if kind == 'int32_t' else '0'})"
@@ -56,7 +57,7 @@ def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
             if extent > 1
             else "result"
         )
-        lines.append(f"    out[{j}] = (double){value};")
+        lines.append(f"    out[{j}] = {'(double)' if suffix else ''}{value};")
     code = (
         f"static int32_t call_{name}{suffix}(const mxArray *const *in, "
         "size_t at, double *out, rm_thinfilm_error_detail *detail)\n{\n"

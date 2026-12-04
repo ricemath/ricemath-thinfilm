@@ -118,10 +118,7 @@ const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, siz
     for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); ++i) { if (strcmp(name, calls[i].name) == 0) { *registered = 1; return calls[i].function(module, args, length); } }
     return NULL;
 }
-/* The gate compiles this translation unit, including its document checks. */
-#define XLL_DOCUMENT_TESTS "docs.c"
-#include XLL_DOCUMENT_TESTS
-#undef XLL_DOCUMENT_TESTS
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The unchanged gate compiles harness.c to run the document checks.
 
 static int in_scope(const char *name) {
     size_t length = strlen(name);

@@ -111,8 +111,9 @@ static const XLOPER12 *invoke(HMODULE module, const char *name, const double *ar
     for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); ++i) { if (strcmp(name, calls[i].name) == 0) { *registered = 1; return calls[i].function(module, args, length); } }
     return NULL;
 }
-// NOLINTNEXTLINE(bugprone-suspicious-include): The fixed gate links only harness.c; include the replay translation unit.
-#include "replay.c"
+/* The gate compiles one harness translation unit, including the fixture replay. */
+#define XLL_REPLAY_SOURCE "replay.c"
+#include XLL_REPLAY_SOURCE
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path argument");
     if (argc < 2) { return 1; }

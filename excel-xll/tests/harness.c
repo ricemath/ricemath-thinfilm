@@ -14,14 +14,13 @@
 
 static int failures;
 static unsigned int frees;
-#define TYPE_TWO "QBB$"
-#define TYPE_THREE "QBBB$"
-#define TYPE_PAIR "QBBB$"
+#define SHAPE(name, id, help, type, args, params, body, wire) {"xll_" #name, "THINFILM." #id, type, help, 0},
 static struct Expected { const char *procedure; const char *name; const char *type; const char *help; unsigned int seen; } expected[] = {
-#define UDF(name, id, shape, help) {"xll_" #name, "THINFILM." #id, TYPE_##shape, help, 0},
+#define UDF(name, id, shape, help) shape(name, id, help)
 #include "udf_list.h"
 #undef UDF
 };
+#undef SHAPE
 static void check(int condition, const char *message) {
     if (condition == 0) { fprintf(stderr, "FAIL: %s\n", message); ++failures; }
 }
@@ -41,12 +40,12 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
         out->xltype = xltypeStr; out->val.str = module; return xlretSuccess;
     }
     if (function == xlFree && count == 1 && args != NULL) {
-        check(same_string(args[0], "test.xll"), "free module name"); ++frees; return xlretSuccess;
+        if (args[0]->xltype == xltypeStr) { check(same_string(args[0], "test.xll"), "free module name"); ++frees; } return xlretSuccess;
     }
     if (function == xlCoerce && count >= 1 && args != NULL && out != NULL && args[0] != NULL) {
         *out = *args[0]; return xlretSuccess;
     }
-    if (function != xlfRegister || count < 12 || count > 13 || args == NULL || out == NULL) {
+    if (function != xlfRegister || count < 12 || count > 18 || args == NULL || out == NULL) {
         check(0, "unexpected callback or arity"); return 1;
     }
     check(same_string(args[0], "test.xll"), "registration module");
@@ -59,7 +58,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
         check(same_string(args[6], "ricemath thinfilm"), "category");
         check(same_string(args[9], row->help), "function help");
         check(args[5] != NULL && args[5]->xltype == xltypeNum && args[5]->val.num == 1.0, "worksheet registration");
-        check(count == (strlen(row->type) == 4 ? 12 : 13), "argument help count");
+        check(count == (int)strlen(row->type) + 8, "argument help count");
         for (int j = 10; j < count; ++j) { check(args[j] != NULL && args[j]->xltype == xltypeStr && args[j]->val.str[0] != 0, "argument help"); }
         out->xltype = xltypeNum; out->val.num = (double)(i + 1); return xlretSuccess;
     }
@@ -70,44 +69,44 @@ static int same_bits(double left, double right) {
     uint64_t b = 0;
     memcpy(&a, &left, sizeof(a)); memcpy(&b, &right, sizeof(b)); return a == b;
 }
-static void verify(const XLOPER12 *value, int32_t code, const double *reference, int count) {
-    check(value != NULL, "non-null result");
-    if (value == NULL) { return; }
-    if (code != RM_THINFILM_OK) {
-        check(value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid input / no value maps to NUM"); return;
-    }
-    if (count == 1) {
-        check(value->xltype == xltypeNum && same_bits(value->val.num, reference[0]), "scalar C bits"); return;
-    }
-    check(value->xltype == xltypeMulti && value->val.array.rows == 1 && value->val.array.columns == count && value->val.array.lparray != NULL, "one-row pair without free flag");
-    if (value->xltype != xltypeMulti || value->val.array.lparray == NULL || value->val.array.rows != 1 || value->val.array.columns != count) { return; }
-    for (int i = 0; i < count; ++i) {
-        check(value->val.array.lparray[i].xltype == xltypeNum && same_bits(value->val.array.lparray[i].val.num, reference[i]), "pair C bits");
-    }
+static int result_matches(const XLOPER12 *value, int32_t code, const double *reference, size_t count) {
+    if (value == NULL) { return 0; }
+    if (code != 0) { int32_t kind = rm_thinfilm_error_kind(code); return value->xltype == xltypeErr && value->val.err == ((kind == 1 || kind == 2) ? xlerrNum : xlerrValue); }
+    if (count == 1) { return value->xltype == xltypeNum && same_bits(value->val.num, reference[0]); }
+    if (value->xltype != xltypeMulti || value->val.array.rows != 1 || value->val.array.columns != (int32_t)count || value->val.array.lparray == NULL) { return 0; }
+    for (size_t i = 0; i < count; ++i) { if (value->val.array.lparray[i].xltype != xltypeNum || !same_bits(value->val.array.lparray[i].val.num, reference[i])) { return 0; } }
+    return 1;
 }
-#define TWO(name) static void test_##name(HMODULE module) { \
-    typedef XLOPER12 *(WINAPI *Function)(double, double); Function function = NULL; \
-    FARPROC udf_address = GetProcAddress(module, "xll_" #name); memcpy((void *)&function, (const void *)&udf_address, sizeof(function)); \
-    check(function != NULL, "export " #name); if (function == NULL) { return; } \
-    const double inputs[][2] = {{1.5, 1.0}, {-1.0, 1.0}, {1.0, 1.5}, {1.0, 0.0}}; \
-    for (size_t n = 0; n < sizeof(inputs) / sizeof(inputs[0]); ++n) { double reference = 0; \
-        int32_t code = rm_thinfilm_##name(inputs[n][0], inputs[n][1], &reference, NULL); \
-        verify(function(inputs[n][0], inputs[n][1]), code, &reference, 1); } \
+struct Wire { const double *args; size_t length; size_t cursor; size_t used; size_t last; XLOPER12 operands[8]; XLOPER12 cells[1024]; size_t cells_used; int bad; };
+static double take_scalar(struct Wire *wire) {
+    if (wire->cursor >= wire->length) { wire->bad = 1; return 0; }
+    return wire->args[wire->cursor++];
 }
-#define THREE_TEST(name, size) static void test_##name(HMODULE module) { \
-    typedef XLOPER12 *(WINAPI *Function)(double, double, double); Function function = NULL; \
-    FARPROC udf_address = GetProcAddress(module, "xll_" #name); memcpy((void *)&function, (const void *)&udf_address, sizeof(function)); \
-    check(function != NULL, "export " #name); if (function == NULL) { return; } \
-    const double inputs[][3] = {{1.5, 1.0, 0.3}, {1.5, 1.0, 1.0}, {-1.0, 1.0, 1.0}, {1.5, 1.0, -1.0}}; \
-    for (size_t n = 0; n < sizeof(inputs) / sizeof(inputs[0]); ++n) { double reference[size] = {0}; \
-        int32_t code = rm_thinfilm_##name(inputs[n][0], inputs[n][1], inputs[n][2], reference, NULL); \
-        verify(function(inputs[n][0], inputs[n][1], inputs[n][2]), code, reference, size); } \
+static XLOPER12 *take_vector(struct Wire *wire, size_t count, int layers) {
+    if (count == 0 || layers != 0) { double n = take_scalar(wire); if (!(n >= 0 && n <= 1024 && (double)(size_t)n == n)) { wire->bad = 1; return NULL; } count = (size_t)n * (layers != 0 ? 3U : 1U); }
+    wire->last = count;
+    if (wire->used >= 8 || count > 1024 - wire->cells_used || count > wire->length - wire->cursor) { wire->bad = 1; return NULL; }
+    XLOPER12 *operand = &wire->operands[wire->used++];
+    operand->xltype = xltypeMulti; operand->val.array.rows = 1; operand->val.array.columns = (int32_t)count; operand->val.array.lparray = &wire->cells[wire->cells_used];
+    for (size_t i = 0; i < count; ++i) { wire->cells[wire->cells_used].xltype = xltypeNum; wire->cells[wire->cells_used++].val.num = take_scalar(wire); }
+    return operand;
 }
-#define THREE(name) THREE_TEST(name, 1)
-#define PAIR(name) THREE_TEST(name, 2)
-#define UDF(name, id, shape, help) shape(name)
+#define EXPAND(...) __VA_ARGS__
+static const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, size_t length, int *registered) {
+#define SHAPE(function_name, id, help, type, argnames, params, body, inputs) if (strcmp(name, #function_name) == 0) { \
+    *registered = 1; typedef XLOPER12 *(WINAPI *Function) params; Function function = NULL; \
+    FARPROC address = GetProcAddress(module, "xll_" #function_name); memcpy((void *)&function, (const void *)&address, sizeof(function)); \
+    check(function != NULL, "missing rm_thinfilm_" #function_name); if (function == NULL) { return NULL; } \
+    struct Wire wire = {.args = args, .length = length}; \
+    /* Evaluate conversions in argument order, before the call. */ \
+    return function inputs; }
+#define UDF(name, id, shape, help) shape(name, id, help)
 #include "udf_list.h"
 #undef UDF
+#undef SHAPE
+    return NULL;
+}
+#include "replay.c"
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path argument");
     if (argc < 2) { return 1; }
@@ -124,9 +123,8 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i) { check(expected[i].seen == 1, "registered exactly once"); }
     check(frees == 1, "module name freed once");
-#define UDF(name, id, shape, help) test_##name(module);
-#include "udf_list.h"
-#undef UDF
+    check(argc >= 3, "results path argument");
+    if (argc >= 3) { failures += replay(module, argv[2]); }
     typedef XLOPER12 *(WINAPI *Manager)(const XLOPER12 *);
     Manager manager = NULL;
     address = GetProcAddress(module, "xlAddInManagerInfo12"); memcpy((void *)&manager, (const void *)&address, sizeof(manager));

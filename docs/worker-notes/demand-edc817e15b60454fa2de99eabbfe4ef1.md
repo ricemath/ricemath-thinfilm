@@ -17,3 +17,4 @@ Writable cache directories resolved the gate failure; staticcheck and golangci-l
 Go race tests and benchmarks passed; gate continues through cross-platform Go builds before checking wasm and all Excel tests.
 Go cross builds passed; wasm replay passed 10,644 fixture rows with matching bits and its documented example. The gate is finishing binding checks before Excel.
 Python checks passed 10,662 tests, Perl passed 301 tests, and MATLAB lint passed; gate is building/testing the MEX gateway before the final Excel checks.
+COMPLETE: full tools/gate.sh exited 0 and ended GATE GREEN using installed Rust 1.100.1 and writable caches; all 76 Excel tests passed, including all five documentation tests, and add-in build passed. Only the four named task files and this required note were authored; launcher owns commits.

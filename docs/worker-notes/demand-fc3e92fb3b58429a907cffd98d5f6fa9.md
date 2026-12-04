@@ -16,3 +16,4 @@ The gate rerun is still active with writable tool caches; I am checking its live
 The gate reached Excel and caught my literal lint-exception example inside a test assertion as an actual suppression. I split that expected string so the assertion still checks the documented syntax without triggering the suppression scanner, and will rerun the gate.
 The gate is rerunning after the lint-scanner fix; writable caches and the installed wasm-capable toolchain remain selected through environment variables only.
 The gate is rerunning after the lint-scanner fix; writable caches and the installed wasm-capable toolchain remain selected through environment variables only.
+Final gate passed with exit 0 and GATE GREEN after the lint-scanner fix. The existing documentation and example are complete; only documentation coverage tests and this required record changed during this continuation.

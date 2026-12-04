@@ -6,3 +6,5 @@ Read the plan, wrapper, registration, metadata/build tools, existing Node tests 
 Added the five-formula/two-error example and drafted all seven documentation sections with the 58-function table from existing metadata; building wasm before generating the displayed output.
 The default stable toolchain lacks wasm, but installed Rust 1.100.1 has it; using RUSTUP_TOOLCHAIN=1.100.1 without changing repository configuration or installing anything.
 Built real wasm with installed Rust 1.100.1 and generated the document output from the running example; fixed one strict ESLint callback issue and started focused documentation verification.
+All five documentation tests pass in under one second total; TypeScript checks include the example. README comparison against the dependency head proves exactly one requested bullet was added. Full gate is running with wasm-enabled Rust.
+The example independently passes strict typed ESLint. The README line diff is correct, but an exact-byte comparison found a newline difference; checking and correcting that before handoff.

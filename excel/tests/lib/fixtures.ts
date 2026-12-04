@@ -39,7 +39,7 @@ export function fixture(name: string): Record<string, string>[] {
 export function results(path: string): string[][] {
   const lines = readFileSync(path, "utf8").trimEnd().split("\n");
   const end = lines.pop();
-  assert.equal(end, `END ${lines.length}`);
+  assert.equal(end, `END ${String(lines.length)}`);
   return lines
     .map((line): string[] => {
       const fields = line.split("\t");

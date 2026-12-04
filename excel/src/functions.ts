@@ -58,7 +58,7 @@ type Range = number[][];
 function fields(range: Range, count: number): number[] {
   const values = range.flat();
   if (values.length !== count)
-    throw new ThinfilmError(100, "bad_call", "", `expected ${count} values`);
+    throw new ThinfilmError(100, "bad_call", "", `expected ${String(count)} values`);
   return values;
 }
 function complex(range: Range): Complex {
@@ -80,8 +80,11 @@ function asPolarization(value: number): Polarization {
     throw new ThinfilmError(100, "bad_call", "", "polarization must be 0 (S) or 1 (P)");
   return value as Polarization;
 }
-function row(value: Complex): Range {
-  return [[value.re, value.im]];
+function range(fn: () => Complex | readonly number[]): Range {
+  return call(() => {
+    const value = fn();
+    return ["re" in value ? [value.re, value.im] : [...value]];
+  });
 }
 
 function interfaceArgs(
@@ -122,36 +125,29 @@ export function tristimulus(
   y_weights: Range,
   z_weights: Range,
 ): Range {
-  return call(() => [
-    [
-      ...engine().f64.tristimulus(
-        spectrum.flat(),
-        x_weights.flat(),
-        y_weights.flat(),
-        z_weights.flat(),
-      ),
-    ],
-  ]);
+  return range(() =>
+    engine().f64.tristimulus(spectrum.flat(), x_weights.flat(), y_weights.flat(), z_weights.flat()),
+  );
 }
 
 /** Normalize tristimulus values. @customfunction CHROMATICITY @param xyz Finite X, Y, Z range with nonzero sum; common scale. @returns One row x, y, dimensionless. */
 export function chromaticity(xyz: Range): Range {
-  return call(() => [[...engine().f64.chromaticity(triple(xyz))]]);
+  return range(() => engine().f64.chromaticity(triple(xyz)));
 }
 
 /** Convert XYZ relative to a reference white. @customfunction CIELAB @param xyz Finite nonnegative X, Y, Z range on the white scale. @param white Finite positive Xn, Yn, Zn range on the XYZ scale. @returns One row L*, a*, b*, dimensionless. */
 export function cielab(xyz: Range, white: Range): Range {
-  return call(() => [[...engine().f64.cielab(triple(xyz), triple(white))]]);
+  return range(() => engine().f64.cielab(triple(xyz), triple(white)));
 }
 
 /** Convert CIELAB back to XYZ. @customfunction XYZ_FROM_CIELAB @param lab Finite dimensionless L*, a*, b* range. @param white Finite positive Xn, Yn, Zn range on the XYZ scale. @returns One row X, Y, Z on the white scale. */
 export function xyzFromCielab(lab: Range, white: Range): Range {
-  return call(() => [[...engine().f64.xyzFromCielab(triple(lab), triple(white))]]);
+  return range(() => engine().f64.xyzFromCielab(triple(lab), triple(white)));
 }
 
 /** Convert CIELAB to cylindrical coordinates. @customfunction CIELCH @param lab Finite dimensionless L*, a*, b* range. @returns One row L*, C* (dimensionless), h (radians in [0, 2 pi)). */
 export function cielch(lab: Range): Range {
-  return call(() => [[...engine().f64.cielch(triple(lab))]]);
+  return range(() => engine().f64.cielch(triple(lab)));
 }
 
 /** Colour difference with a common reference white. @customfunction DELTA_E76 @param lab1 Finite dimensionless L*, a*, b* range. @param lab2 Finite dimensionless L*, a*, b* range. @returns Dimensionless colour difference. */
@@ -166,7 +162,7 @@ export function deltaE2000(lab1: Range, lab2: Range): number {
 
 /** Forward-wave normal index. @customfunction NORMAL_INDEX @param index Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @returns One row re, im, dimensionless. */
 export function normalIndex(index: Range, tangential_index: number): Range {
-  return call(() => row(engine().f64.normalIndex(complex(index), tangential_index)));
+  return range(() => engine().f64.normalIndex(complex(index), tangential_index));
 }
 
 /** Fresnel reflection. @customfunction FRESNEL_REFLECTION @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param incident Dimensionless n, k range, finite n > 0 and k >= 0. @param transmitted Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @returns One row re, im, dimensionless amplitude. */
@@ -176,11 +172,9 @@ export function fresnelReflection(
   transmitted: Range,
   tangential_index: number,
 ): Range {
-  return call(() =>
-    row(
-      engine().f64.fresnelReflection(
-        ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-      ),
+  return range(() =>
+    engine().f64.fresnelReflection(
+      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
     ),
   );
 }
@@ -192,11 +186,9 @@ export function fresnelTransmission(
   transmitted: Range,
   tangential_index: number,
 ): Range {
-  return call(() =>
-    row(
-      engine().f64.fresnelTransmission(
-        ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-      ),
+  return range(() =>
+    engine().f64.fresnelTransmission(
+      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
     ),
   );
 }
@@ -238,13 +230,11 @@ export function roughReflection(
   wavelength: number,
   roughness: number,
 ): Range {
-  return call(() =>
-    row(
-      engine().f64.roughReflection(
-        ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-        wavelength,
-        roughness,
-      ),
+  return range(() =>
+    engine().f64.roughReflection(
+      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
+      wavelength,
+      roughness,
     ),
   );
 }
@@ -258,13 +248,11 @@ export function debyeWallerReflection(
   wavelength: number,
   roughness: number,
 ): Range {
-  return call(() =>
-    row(
-      engine().f64.debyeWallerReflection(
-        ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-        wavelength,
-        roughness,
-      ),
+  return range(() =>
+    engine().f64.debyeWallerReflection(
+      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
+      wavelength,
+      roughness,
     ),
   );
 }
@@ -278,13 +266,11 @@ export function roughTransmission(
   wavelength: number,
   roughness: number,
 ): Range {
-  return call(() =>
-    row(
-      engine().f64.roughTransmission(
-        ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-        wavelength,
-        roughness,
-      ),
+  return range(() =>
+    engine().f64.roughTransmission(
+      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
+      wavelength,
+      roughness,
     ),
   );
 }
@@ -316,13 +302,11 @@ export function filmReflection(
   wavelength: number,
   angle: number,
 ): Range {
-  return call(() =>
-    row(
-      engine().f64.filmReflection(
-        ...filmArgs(polarization, ambient, film, substrate),
-        wavelength,
-        angle,
-      ),
+  return range(() =>
+    engine().f64.filmReflection(
+      ...filmArgs(polarization, ambient, film, substrate),
+      wavelength,
+      angle,
     ),
   );
 }
@@ -336,13 +320,11 @@ export function filmTransmission(
   wavelength: number,
   angle: number,
 ): Range {
-  return call(() =>
-    row(
-      engine().f64.filmTransmission(
-        ...filmArgs(polarization, ambient, film, substrate),
-        wavelength,
-        angle,
-      ),
+  return range(() =>
+    engine().f64.filmTransmission(
+      ...filmArgs(polarization, ambient, film, substrate),
+      wavelength,
+      angle,
     ),
   );
 }
@@ -390,9 +372,7 @@ export function filmPhaseThickness(
   wavelength: number,
   angle: number,
 ): Range {
-  return call(() =>
-    row(engine().f64.filmPhaseThickness(ambient, asLayer(film), wavelength, angle)),
-  );
+  return range(() => engine().f64.filmPhaseThickness(ambient, asLayer(film), wavelength, angle));
 }
 
 /** Wavelength of a nondispersive film extremum. @customfunction FILM_EXTREMUM_WAVELENGTH @param ambient Dimensionless finite lossless index > 0. @param film_index Dimensionless finite lossless index > 0. @param thickness Finite thickness > 0, in the wavelength unit. @param angle Finite incidence angle in [0, pi/2) radians. @param order Finite whole interference order >= 1. @returns Vacuum wavelength in the thickness unit. */

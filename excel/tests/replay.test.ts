@@ -7,44 +7,16 @@ import * as functions from "../src/functions.ts";
 import { bits, decode, fixture, results } from "./lib/fixtures.ts";
 
 // Each letter consumes a scalar, complex range, layer range, triple range, or counted slice.
-const layouts: Record<string, string> = {
-  normalIndex: "cn",
-  fresnelReflection: "nccn",
-  fresnelTransmission: "nccn",
-  interfaceReflectance: "nccn",
-  interfaceTransmittance: "nccn",
-  brewsterAngle: "nn",
-  criticalAngle: "nn",
-  refractionAngle: "nnn",
-  filmReflection: "nnlcnn",
-  filmTransmission: "nnlcnn",
-  filmReflectance: "nnlcnn",
-  filmTransmittance: "nnlcnn",
-  internalTransmittance: "lnn",
-  cascadeReflectance: "nnnnnn",
-  chromaticity: "v",
-  cielab: "vv",
-  tristimulus: "sssz",
-  tirPhaseShifts: "nnn",
-  tirPhaseDifference: "nnn",
-  penetrationDepth: "nnnn",
-  xyzFromCielab: "vv",
-  cielch: "v",
-  deltaE76: "vv",
-  deltaE2000: "vv",
-  filmPhaseThickness: "nlnn",
-  filmExtremumWavelength: "nnnnn",
-  filmThicknessFromFringes: "nnnnn",
-  roughReflection: "nccnnn",
-  debyeWallerReflection: "nccnnn",
-  roughTransmission: "nccnnn",
-  roughInterfaceReflectance: "nccnnn",
-};
+const layouts: Record<string, string> = Object.fromEntries(
+  `normalIndex:cn fresnelReflection:nccn fresnelTransmission:nccn interfaceReflectance:nccn interfaceTransmittance:nccn brewsterAngle:nn criticalAngle:nn refractionAngle:nnn filmReflection:nnlcnn filmTransmission:nnlcnn filmReflectance:nnlcnn filmTransmittance:nnlcnn internalTransmittance:lnn cascadeReflectance:nnnnnn chromaticity:v cielab:vv tristimulus:sssz tirPhaseShifts:nnn tirPhaseDifference:nnn penetrationDepth:nnnn xyzFromCielab:vv cielch:v deltaE76:vv deltaE2000:vv filmPhaseThickness:nlnn filmExtremumWavelength:nnnnn filmThicknessFromFringes:nnnnn roughReflection:nccnnn debyeWallerReflection:nccnnn roughTransmission:nccnnn roughInterfaceReflectance:nccnnn`
+    .split(" ")
+    .map((entry): string[] => entry.split(":")),
+);
 type Binding = (...args: (number | number[][])[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Binding>;
 function argumentsFor(layout: string, values: number[]): (number | number[][])[] {
   let at = 0;
-  return [...layout].map((shape): number | number[][] => {
+  return Array.from(layout).map((shape): number | number[][] => {
     if (shape === "n") return values[at++] ?? Number.NaN;
     const count =
       shape === "c"
@@ -123,5 +95,7 @@ await test("every bound f64 fixture replays with equal bits or an Excel error", 
   }
   assert.equal(seen.size, Object.keys(layouts).length);
   assert.equal(fixtures.size, 10);
-  console.log(`Excel replay: ${replayed} bound f64 rows with equal bits; ${unbound} unbound rows`);
+  console.log(
+    `Excel replay: ${String(replayed)} bound f64 rows with equal bits; ${String(unbound)} unbound rows`,
+  );
 });

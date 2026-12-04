@@ -83,7 +83,8 @@ function functionsJson(check) {
   if (actual === expected) return;
   const lines = expected.split("\n"),
     old = actual.split("\n");
-  const i = lines.findIndex((line, n) => line !== old[n]);
+  const difference = lines.findIndex((line, n) => line !== old[n]);
+  const i = difference < 0 ? lines.length : difference;
   const id =
     [...expected.slice(0, lines.slice(0, i + 1).join("\n").length).matchAll(/"id": "([^"]+)"/g)].at(
       -1,

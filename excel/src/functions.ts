@@ -264,3 +264,226 @@ export function cascadeReflectance(
     ),
   );
 }
+
+function integer(value: number, name: string, maximum: number): number {
+  if (!Number.isInteger(value) || value < 0 || value > maximum)
+    throw new ThinfilmError(1, "invalid_input", name, "must be a finite whole number in range");
+  return value;
+}
+function asLayers(values: Range): Layer[] {
+  const flat = values.flat();
+  if (flat.length % 3 !== 0)
+    throw new ThinfilmError(100, "bad_call", "layers", "expected n, k, thickness triples");
+  return Array.from({ length: flat.length / 3 }, (_, i): Layer =>
+    asLayer([flat.slice(i * 3, i * 3 + 3)]),
+  );
+}
+type StackCall<T> = FilmCall<T>;
+type SlabCall = (
+  polarization: number,
+  ambient: number,
+  slab: Range,
+  exit: number,
+  wavelength: number,
+  angle: number,
+) => number;
+type IncCall = (
+  polarization: number,
+  ambient: number,
+  layers: Range,
+  exit: number,
+  wavelength: number,
+  angle: number,
+) => number;
+function stackArgs([p, a, l, s, w, t]: Parameters<StackCall<unknown>>): [
+  Polarization,
+  number,
+  Layer[],
+  Complex,
+  number,
+  number,
+] {
+  return [asPolarization(p), a, asLayers(l), complex(s), w, t];
+}
+/** Sum incoherent transmitted flux; requires front_reflectance_back * back_reflectance * internal^2 < 1. @customfunction CASCADE_TRANSMITTANCE @param front_transmittance Dimensionless finite flux fraction in [0, 1]. @param front_reflectance_back Dimensionless finite flux fraction in [0, 1]. @param back_reflectance Dimensionless finite flux fraction in [0, 1]. @param back_transmittance Dimensionless finite flux fraction in [0, 1]. @param internal Dimensionless finite flux fraction in [0, 1]. @returns Dimensionless flux fraction. */
+export function cascadeTransmittance(
+  front_transmittance: number,
+  front_reflectance_back: number,
+  back_reflectance: number,
+  back_transmittance: number,
+  internal: number,
+): number {
+  return call(() =>
+    engine().f64.cascadeTransmittance(
+      front_transmittance,
+      front_reflectance_back,
+      back_reflectance,
+      back_transmittance,
+      internal,
+    ),
+  );
+}
+/** Bare slab flux with interference averaged out. @customfunction SLAB_REFLECTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param slab Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0, in the wavelength length unit. @param exit Dimensionless finite lossless index > 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @returns Dimensionless flux fraction. */
+export const slabReflectance: SlabCall = (p, a, slab, exit, w, t) =>
+  call(() => engine().f64.slabReflectance(asPolarization(p), a, asLayer(slab), exit, w, t));
+/** Bare slab flux with interference averaged out. @customfunction SLAB_TRANSMITTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param slab Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0, in the wavelength length unit. @param exit Dimensionless finite lossless index > 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @returns Dimensionless flux fraction. */
+export const slabTransmittance: SlabCall = (p, a, slab, exit, w, t) =>
+  call(() => engine().f64.slabTransmittance(asPolarization(p), a, asLayer(slab), exit, w, t));
+/** Incoherent stack flux with interference averaged out. @customfunction INCOHERENT_STACK_REFLECTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param exit Dimensionless finite lossless index > 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @returns Dimensionless flux fraction. */
+export const incoherentStackReflectance: IncCall = (p, a, ls, exit, w, t) =>
+  call(() =>
+    engine().f64.incoherentStackReflectance(asPolarization(p), a, asLayers(ls), exit, w, t),
+  );
+/** Incoherent stack flux with interference averaged out. @customfunction INCOHERENT_STACK_TRANSMITTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param exit Dimensionless finite lossless index > 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @returns Dimensionless flux fraction. */
+export const incoherentStackTransmittance: IncCall = (p, a, ls, exit, w, t) =>
+  call(() =>
+    engine().f64.incoherentStackTransmittance(asPolarization(p), a, asLayers(ls), exit, w, t),
+  );
+/** Incoherent stack flux with interference averaged out. @customfunction INCOHERENT_STACK_ABSORPTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param exit Dimensionless finite lossless index > 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @returns Dimensionless flux fraction. */
+export const incoherentStackAbsorptance: IncCall = (p, a, ls, exit, w, t) =>
+  call(() =>
+    engine().f64.incoherentStackAbsorptance(asPolarization(p), a, asLayers(ls), exit, w, t),
+  );
+/** Quarter-wave layer thickness. @customfunction QUARTER_WAVE_THICKNESS @param index Dimensionless finite lossless index > 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param tangential_index Dimensionless finite tangential index >= 0 and < index. @returns Thickness in the wavelength length unit. */
+export function quarterWaveThickness(
+  index: number,
+  wavelength: number,
+  tangential_index: number,
+): number {
+  return call(() => engine().f64.quarterWaveThickness(index, wavelength, tangential_index));
+}
+/** Lossless Bragg mirror reflectance at normal incidence and design wavelength. @customfunction BRAGG_REFLECTANCE @param high Dimensionless finite lossless index > 0. @param low Dimensionless finite lossless index > 0. @param pairs Dimensionless whole pair count in [0, 4294967295]. @param ambient Dimensionless finite lossless index > 0. @param substrate Dimensionless finite lossless index > 0. @returns Dimensionless reflected flux fraction. */
+export function braggReflectance(
+  high: number,
+  low: number,
+  pairs: number,
+  ambient: number,
+  substrate: number,
+): number {
+  return call(() =>
+    engine().f64.braggReflectance(
+      high,
+      low,
+      integer(pairs, "pairs", 0xffffffff),
+      ambient,
+      substrate,
+    ),
+  );
+}
+/** Ideal quarter-wave AR film index at normal incidence. @customfunction IDEAL_AR_INDEX @param ambient Dimensionless finite lossless index > 0. @param substrate Dimensionless finite lossless index > 0. @returns Dimensionless index. */
+export function idealArIndex(ambient: number, substrate: number): number {
+  return call(() => engine().f64.idealArIndex(ambient, substrate));
+}
+/** Quarter-wave AR reflectance at normal incidence. @customfunction QUARTER_WAVE_AR_REFLECTANCE @param ambient Dimensionless finite lossless index > 0. @param film Dimensionless finite lossless index > 0. @param substrate Dimensionless finite lossless index > 0. @returns Dimensionless reflected flux fraction. */
+export function quarterWaveArReflectance(ambient: number, film: number, substrate: number): number {
+  return call(() => engine().f64.quarterWaveArReflectance(ambient, film, substrate));
+}
+/** Design two lossless layers at normal incidence. @customfunction V_COAT_THICKNESSES @param ambient Dimensionless finite lossless index > 0. @param outer Dimensionless finite lossless index > 0. @param inner Dimensionless finite lossless index > 0. @param substrate Dimensionless finite lossless index > 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @returns One row outer, inner thickness in the wavelength length unit. */
+export function vCoatThicknesses(
+  ambient: number,
+  outer: number,
+  inner: number,
+  substrate: number,
+  wavelength: number,
+): Range {
+  return range(() => engine().f64.vCoatThicknesses(ambient, outer, inner, substrate, wavelength));
+}
+/** Full relative Bragg band width at normal incidence. @customfunction BRAGG_BANDWIDTH @param high Dimensionless finite lossless index > 0. @param low Dimensionless finite lossless index > 0. @returns Dimensionless width in g = lambda0 / lambda. */
+export function braggBandwidth(high: number, low: number): number {
+  return call(() => engine().f64.braggBandwidth(high, low));
+}
+/** Coherent stack response. @customfunction STACK_REFLECTION @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param substrate Range n, k; dimensionless finite n > 0, k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @returns One row re, im, dimensionless amplitude. */
+export const stackReflection: StackCall<Range> = (...args) =>
+  range(() => engine().f64.stackReflection(...stackArgs(args)));
+/** Coherent stack response. @customfunction STACK_TRANSMISSION @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param substrate Range n, k; dimensionless finite n > 0, k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @returns One row re, im, dimensionless amplitude. */
+export const stackTransmission: StackCall<Range> = (...args) =>
+  range(() => engine().f64.stackTransmission(...stackArgs(args)));
+/** Coherent stack response. @customfunction STACK_REFLECTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param substrate Range n, k; dimensionless finite n > 0, k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @returns Dimensionless flux fraction. */
+export const stackReflectance: StackCall<number> = (...args) =>
+  call(() => engine().f64.stackReflectance(...stackArgs(args)));
+/** Coherent stack response. @customfunction STACK_TRANSMITTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param substrate Range n, k; dimensionless finite n > 0, k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @returns Dimensionless flux fraction. */
+export const stackTransmittance: StackCall<number> = (...args) =>
+  call(() => engine().f64.stackTransmittance(...stackArgs(args)));
+/** Coherent stack response. @customfunction STACK_ABSORPTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param substrate Range n, k; dimensionless finite n > 0, k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @returns Dimensionless flux fraction. */
+export const stackAbsorptance: StackCall<number> = (...args) =>
+  call(() => engine().f64.stackAbsorptance(...stackArgs(args)));
+/** Coherent stack response. @customfunction STACK_LAYER_ABSORPTANCES @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param substrate Range n, k; dimensionless finite n > 0, k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @returns Column of dimensionless layer absorptances, ambient to substrate. */
+export const stackLayerAbsorptances: StackCall<Range> = (...args) =>
+  call(() =>
+    engine()
+      .f64.stackLayerAbsorptances(...stackArgs(args))
+      .map((v): number[] => [v]),
+  );
+type LayerCall = (...args: [...Parameters<StackCall<number>>, layer: number]) => number;
+type ProfileCall = (
+  ...args: [...Parameters<StackCall<number>>, layer: number, depth: number]
+) => number;
+/** Coherent stack layer flux fraction. @customfunction STACK_LAYER_ABSORPTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param substrate Range n, k; dimensionless finite n > 0, k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @param layer Zero-based dimensionless whole layer index in [0, layer count). @returns Dimensionless flux fraction. */
+export const stackLayerAbsorptance: LayerCall = (p, a, ls, sub, w, t, layer) =>
+  call(() =>
+    engine().f64.stackLayerAbsorptance(
+      ...stackArgs([p, a, ls, sub, w, t]),
+      integer(layer, "layer", asLayers(ls).length - 1),
+    ),
+  );
+/** Coherent stack layer flux fraction. @customfunction STACK_FLUX_AT @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param substrate Range n, k; dimensionless finite n > 0, k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @param layer Zero-based dimensionless whole layer index in [0, layer count). @param depth Finite depth from layer top in the thickness unit, in [0, thickness]. @returns Dimensionless flux fraction. */
+export const stackFluxAt: ProfileCall = (p, a, ls, sub, w, t, layer, depth) =>
+  call(() =>
+    engine().f64.stackFluxAt(
+      ...stackArgs([p, a, ls, sub, w, t]),
+      integer(layer, "layer", asLayers(ls).length - 1),
+      depth,
+    ),
+  );
+/** Coherent stack layer absorption density. @customfunction STACK_ABSORPTION_DENSITY @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param substrate Range n, k; dimensionless finite n > 0, k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @param layer Zero-based dimensionless whole layer index in [0, layer count). @param depth Finite depth from layer top in the thickness unit, in [0, thickness]. @returns Absorbed fraction per thickness length unit. */
+export const stackAbsorptionDensity: ProfileCall = (p, a, ls, sub, w, t, layer, depth) =>
+  call(() =>
+    engine().f64.stackAbsorptionDensity(
+      ...stackArgs([p, a, ls, sub, w, t]),
+      integer(layer, "layer", asLayers(ls).length - 1),
+      depth,
+    ),
+  );
+/** Ellipsometry ellipsometricAngles. @customfunction ELLIPSOMETRIC_ANGLES @param r_p Range re, im, dimensionless finite parts. @param r_s Range re, im, dimensionless finite parts. Nonzero modulus. @returns One row psi in [0, pi/2], delta in [-pi, pi], radians. */
+export function ellipsometricAngles(r_p: Range, r_s: Range): Range {
+  return range(() => engine().f64.ellipsometricAngles(complex(r_p), complex(r_s)));
+}
+/** Ellipsometry pseudoDielectric. @customfunction PSEUDO_DIELECTRIC @param r_p Range re, im, dimensionless finite parts. @param r_s Range re, im, dimensionless finite parts. Nonzero modulus. @param ambient Dimensionless finite lossless index > 0. @param angle Finite incidence angle in radians, in (0, pi/2). @returns One row re, im, dimensionless. */
+export function pseudoDielectric(r_p: Range, r_s: Range, ambient: number, angle: number): Range {
+  return range(() => engine().f64.pseudoDielectric(complex(r_p), complex(r_s), ambient, angle));
+}
+/** Ellipsometry stackEllipsometricAngles. @customfunction STACK_ELLIPSOMETRIC_ANGLES @param ambient Dimensionless finite lossless index > 0. @param layers Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0; empty allowed. @param substrate Range n, k; dimensionless finite n > 0, k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @returns One row psi in [0, pi/2], delta in [-pi, pi], radians. */
+export function stackEllipsometricAngles(
+  ambient: number,
+  layers: Range,
+  substrate: Range,
+  wavelength: number,
+  angle: number,
+): Range {
+  return range(() =>
+    engine().f64.stackEllipsometricAngles(
+      ambient,
+      asLayers(layers),
+      complex(substrate),
+      wavelength,
+      angle,
+    ),
+  );
+}
+/** Ellipsometry rhoFromAngles. @customfunction RHO_FROM_ANGLES @param psi Finite psi in radians, in [0, pi/2). @param delta Finite delta in radians. @returns One row re, im, dimensionless. */
+export function rhoFromAngles(psi: number, delta: number): Range {
+  return range(() => engine().f64.rhoFromAngles(psi, delta));
+}
+/** Ellipsometry ellipsometricNsc. @customfunction ELLIPSOMETRIC_NSC @param psi Finite psi in radians, in [0, pi/2). @param delta Finite delta in radians. @returns One row N, C, S, dimensionless. */
+export function ellipsometricNsc(psi: number, delta: number): Range {
+  return range(() => engine().f64.ellipsometricNsc(psi, delta));
+}
+/** Ellipsometry pseudoDielectricFromAngles. @customfunction PSEUDO_DIELECTRIC_FROM_ANGLES @param psi Finite psi in radians, in [0, pi/2). @param delta Finite delta in radians. @param ambient Dimensionless finite lossless index > 0. @param angle Finite incidence angle in radians, in (0, pi/2). @returns One row re, im, dimensionless. */
+export function pseudoDielectricFromAngles(
+  psi: number,
+  delta: number,
+  ambient: number,
+  angle: number,
+): Range {
+  return range(() => engine().f64.pseudoDielectricFromAngles(psi, delta, ambient, angle));
+}

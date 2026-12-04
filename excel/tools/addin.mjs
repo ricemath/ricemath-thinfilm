@@ -1,17 +1,10 @@
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const read = (file) => readFileSync(join(root, file), "utf8");
+const read = (file) => fs.readFileSync(join(root, file), "utf8");
 const fail = (message) => {
   throw new Error(message);
 };
@@ -21,7 +14,8 @@ function shape(type) {
 }
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(join(root, "excel/src"))
+  for (const file of fs
+    .readdirSync(join(root, "excel/src"))
     .filter((f) => f.endsWith(".ts"))
     .sort()) {
     const source = read(`excel/src/${file}`);
@@ -75,11 +69,11 @@ function functionsJson(check) {
   const expected = metadata(),
     file = join(root, "excel/generated/functions.json");
   if (!check) {
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, expected);
+    fs.mkdirSync(dirname(file), { recursive: true });
+    fs.writeFileSync(file, expected);
     return;
   }
-  const actual = existsSync(file) ? readFileSync(file, "utf8") : "";
+  const actual = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
   if (actual === expected) return;
   const lines = expected.split("\n"),
     old = actual.split("\n");
@@ -153,7 +147,7 @@ function checkManifest() {
       fail(`Missing build resource: ${url[0]}`);
     const source =
       file.endsWith(".js") && file.startsWith("excel/src/") ? file.slice(0, -3) + ".ts" : file;
-    if (!file.endsWith(".wasm") && !existsSync(join(root, source)))
+    if (!file.endsWith(".wasm") && !fs.existsSync(join(root, source)))
       fail(`Missing resource: ${file}`);
   }
 }
@@ -161,18 +155,18 @@ function build(out) {
   checkManifest();
   functionsJson(true);
   const dest = resolve(root, out);
-  mkdirSync(dest, { recursive: true });
+  fs.mkdirSync(dest, { recursive: true });
   execFileSync(
     "tsc",
     ["-p", "excel/tsconfig.json", "--noEmit", "false", "--rootDir", ".", "--outDir", dest],
     { cwd: root, stdio: "inherit" },
   );
   for (const file of [...assets, "wasm/js/thinfilm.js"]) {
-    mkdirSync(dirname(join(dest, file)), { recursive: true });
-    copyFileSync(join(root, file), join(dest, file));
+    fs.mkdirSync(dirname(join(dest, file)), { recursive: true });
+    fs.copyFileSync(join(root, file), join(dest, file));
   }
   const wasm = join(root, "target/wasm/thinfilm.wasm");
-  if (existsSync(wasm)) copyFileSync(wasm, join(dest, "excel/src/thinfilm.wasm"));
+  if (fs.existsSync(wasm)) fs.copyFileSync(wasm, join(dest, "excel/src/thinfilm.wasm"));
   else console.log("SKIPPED: thinfilm.wasm is not built; build the wasm target before sideloading");
 }
 try {

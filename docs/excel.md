@@ -14,17 +14,14 @@ Refractive indices, amplitudes and power fractions are dimensionless. Passive in
 use `n + i k`, with `n > 0` and `k >= 0`. Thickness, depth, roughness and vacuum wavelength
 use the same caller length unit; angles are radians. No material or CIE tables are included.
 
-A complex range contains `re, im`; a layer contains `n, k, thickness`. Ranges flatten
-row by row, so either a row or a column may supply these small records. A layer list
-contains consecutive triples, with the first layer nearest the ambient. A triple is
-three cells in its named order. Use cell ranges or Excel array constants such as
-`{1.5,0}`. The formulas below use English Excel separators; other locales may differ.
+Ranges flatten row by row: complex values contain `re, im`; layers contain `n, k, thickness`,
+starting nearest the ambient. Use cell ranges or array constants such as `{1.5,0}`.
+The formulas use English Excel separators; other locales may differ.
 
 Complex results spill into one row `re, im`. Other vector results spill into one row:
 XYZ, x/y, L*/a*/b*, L*/C*/h, s/p phase shifts, psi/delta, N/C/S, or outer/inner
 thickness, as appropriate. `STACK_LAYER_ABSORPTANCES` spills one column in layer order.
-Leave adjacent cells free for spilled results. Scalar functions return a single cell.
-The Rust column names the underlying free function in `ricemath_thinfilm`.
+Leave adjacent cells free. The Rust column names functions in `ricemath_thinfilm`.
 
 | Excel name | Arguments, units and ranges (in order) | Rust function |
 |---|---|---|
@@ -103,12 +100,9 @@ The [Rust specifications](../spec/) describe the complete numeric domains.
 | Core has no value, including an undefined or nonfinite result | `#NUM!` | `no value: <reason>` |
 | Malformed range, invalid polarization or other wrapper failure | `#VALUE!` | Wrapper error message, including its reason |
 
-Hover over the error cell to see the custom message. The runtime installs a
-`CustomFunctions.Error` factory; outside Excel the default error's name holds the cell code.
-For example, a negative incident index names `incident`, while a two-cell XYZ range
-reports that three values were expected. `#N/A` is supported by the factory but no current
-numeric-error mapping emits it. Exceptions unrelated to `ThinfilmError` propagate;
-an engine that has not loaded is a runtime initialization error.
+Hover over the error cell to see the custom message. The runtime uses
+`CustomFunctions.Error`; outside Excel the error's name holds the cell code.
+Exceptions unrelated to `ThinfilmError` propagate.
 
 ## How it works
 
@@ -118,13 +112,10 @@ registration fetches `thinfilm.wasm`, loads the wrapper, calls `setEngine`, inst
 Excel error factory, then associates each ID with its function.
 
 `excel/generated/functions.json` is generated from the JSDoc in `excel/src/functions.ts`
-by `node excel/tools/addin.mjs functions-json`. Its check mode rejects stale metadata;
-do not hand-edit the generated file. The build emits JavaScript from erasable TypeScript
-and copies the page, metadata, manifest, wrapper and built wasm into the output tree.
-The TypeScript functions reshape ranges and dispatch to `module.f64`; they do not
-reimplement optics. The Rust bits pass through the wasm wrapper unchanged. Transcendental
-math uses `libm`; the core is allocation-free and can build without `std`. The wasm
-boundary owns its buffers, and JavaScript reshapes the returned values for Excel.
+by `node excel/tools/addin.mjs functions-json`; do not hand-edit it.
+The build emits JavaScript and copies the runtime assets into the output tree.
+The functions reshape ranges and dispatch to `module.f64`. The Rust bits pass through
+unchanged; transcendental math uses `libm`.
 
 ## Build and sideload
 
@@ -144,19 +135,13 @@ Owner steps (not performed as sideload operations by the gate):
 
 3. Serve `target/excel/dist` as the web root over HTTPS on `localhost:3000`, using a
    locally trusted certificate. The manifest URLs are placeholders for sideloading;
-   preserve the `excel/src/` and `excel/generated/` paths. Confirm the page, metadata,
-   wrapper and `excel/src/thinfilm.wasm` are reachable. A build without the wasm file
-   reports a skip; supply it before sideloading.
+   preserve the generated paths and ensure `excel/src/thinfilm.wasm` is present.
 4. In Excel with CustomFunctionsRuntime 1.1 and SharedRuntime 1.1 support, use
    Insert > Add-ins > Upload My Add-in and select `target/excel/dist/excel/manifest.xml`.
-   Host availability and upload UI can depend on the Excel installation and tenant.
 5. Enter a formula from the example. Check its value and hover over the error cells.
    The online `office-addin-manifest validate` is an owner check, separate from the
    gate's local manifest check. With that tool installed, run
    `office-addin-manifest validate target/excel/dist/excel/manifest.xml` before distribution.
-
-These steps do not publish the add-in. The gate builds assets and checks local resources;
-it does not start an HTTPS server, open Excel, sideload, or run the online validator.
 
 ## Lint and tests
 
@@ -179,30 +164,17 @@ export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
   fixture results: dispatch, numeric fixture replay, errors, metadata, manifest and docs.
 - Build the add-in into `target/excel/dist`.
 
-Missing host tools or wasm prerequisites produce explicit skip messages. Install the
-host tools and build wasm for full validation. The earlier gate steps build the wasm
-module and fixture replay inputs when the target is available. No Excel host is needed
-for Node tests. The documentation tests run the example, compare its output by document
-line number, compare the embedded source byte for byte, and check every function ID.
-They also alter each output line in memory to prove a mismatch names the changed line.
-
-Run just the documentation tests after building wasm:
-
-```sh
-RICEMATH_THINFILM_WASM="$PWD/target/wasm/thinfilm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
-```
+Missing prerequisites produce skip messages. Earlier gate steps build wasm and replay
+inputs when the target is available. Node tests need no Excel host. Documentation tests
+check output with line diagnostics, embedded source, every ID, and altered output lines.
 
 TypeScript lint exceptions use only `// eslint-disable-next-line <rule> -- <reason>`
-on the smallest applicable line. This example needs no exceptions. Prettier checks the
-example; the gate's ESLint targets source and tests. The example is erasable TypeScript and runs directly under Node type stripping.
+on the smallest applicable line. Prettier checks the example; ESLint targets source and tests.
 
 ## Example
 
-The executable source is [excel/examples/example.ts](../excel/examples/example.ts).
-It loads the wasm path from its first argument and prints five formulas from different
-modules, followed by two error cells. All lengths in the film and thickness formulas
-are nanometres. Array entries in the printed result represent adjacent spilled cells.
-The last column prints the hover message for error cells. Run from the repository root:
+[example.ts](../excel/examples/example.ts) takes the wasm path as its first argument.
+Lengths below are nanometres; array results spill across cells. Run from the repository root:
 
 ```sh
 node --experimental-strip-types excel/examples/example.ts target/wasm/thinfilm.wasm

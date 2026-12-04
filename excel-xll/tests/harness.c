@@ -114,7 +114,7 @@ static const XLOPER12 *invoke(HMODULE module, const char *name, const double *ar
     return NULL;
 }
 /* The gate compiles one harness translation unit, including the fixture replay. */
-#include <../tests/replay.c>
+#include "replay.c"
 static void test_edges(HMODULE module) {
     const double invalid_pairs[][5] = {{2, 1.5, -1, 1, 1.5}, {2, 1.5, 0.5, 1, 1.5}, {2, 1.5, 1e30, 1, 1.5}};
     for (size_t i = 0; i < 3; ++i) { check(result_matches(call_bragg_reflectance(module, invalid_pairs[i], 5), 1, NULL, 0), "checked pair count"); }

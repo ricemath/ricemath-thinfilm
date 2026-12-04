@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_thinfilm.h"
-
 typedef int32_t (*Call)(const mxArray *const *, size_t, double *, rm_thinfilm_error_detail *);
 typedef struct { const char *name; int inputs; size_t outputs; Call wide; Call narrow; } Entry;
 static double read_value(const mxArray *value, size_t at)

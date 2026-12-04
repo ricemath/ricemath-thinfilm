@@ -5,7 +5,7 @@
 #include <string.h>
 #include "ricemath_thinfilm.h"
 typedef int32_t (*Call)(const mxArray *const *, size_t, double *, rm_thinfilm_error_detail *);
-typedef struct { const char *name; int inputs; size_t outputs; int vectors; Call wide; Call narrow; } Entry;
+typedef struct { const char *name; size_t outputs; Call wide; Call narrow; int inputs; int vectors; } Entry;
 static double read_value(const mxArray *value, size_t at)
 {
     if (mxIsSingle(value)) { return (double)((const float *)mxGetData(value))[at]; }
@@ -37,12 +37,12 @@ static void check_slices(int nrhs, const mxArray *prhs[], const Entry *entry)
     if (nrhs - 1 != entry->inputs) { mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Wrong argument count"); }
     int first = entry->vectors < 0 ? 1 : entry->vectors;
     int end = entry->vectors < 0 ? nrhs : first + 3;
-    size_t length = (size_t)mxGetNumberOfElements(prhs[first]);
+    size_t length = mxGetNumberOfElements(prhs[first]);
     if (entry->vectors > 0 && length > RM_THINFILM_MAX_LAYERS) {
         mexErrMsgIdAndTxt("ricemath:thinfilm:invalid_input", "Too many layers");
     }
     for (int k = 1; k < nrhs; ++k) {
-        size_t count = (size_t)mxGetNumberOfElements(prhs[k]);
+        size_t count = mxGetNumberOfElements(prhs[k]);
         int vector = k >= first && k < end;
         if ((!mxIsDouble(prhs[k]) && !mxIsSingle(prhs[k])) || mxIsComplex(prhs[k]) || mxIsSparse(prhs[k]) || mxGetClassID(prhs[k]) != mxGetClassID(prhs[1])) {
             mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected matching real full precision");
@@ -64,7 +64,7 @@ static void check_status(int32_t status, const rm_thinfilm_error_detail *detail,
 static mxArray *evaluate_slices(int nrhs, const mxArray *prhs[], const Entry *entry)
 {
     check_slices(nrhs, prhs, entry);
-    size_t count = entry->outputs == 0 ? (size_t)mxGetNumberOfElements(prhs[entry->vectors]) : entry->outputs;
+    size_t count = entry->outputs == 0 ? mxGetNumberOfElements(prhs[entry->vectors]) : entry->outputs;
     size_t cells = entry->outputs == 0 ? 1 : count;
     mxArray *result = mxCreateCellMatrix(1, (mwSize)cells);
     double values[RM_THINFILM_MAX_LAYERS] = {0};

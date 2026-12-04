@@ -22,19 +22,20 @@ def slice_input(field: str, offset: int, suffix: str) -> tuple[list[str], str, i
     """Emit storage for one slice and return its C name and component count."""
     scalar = "float" if suffix else "double"
     lines = []
+    cast = "(float)" if suffix else ""
     if field == "layers":
         lines.extend([
-            f"    size_t length = (size_t)mxGetNumberOfElements(in[{offset}]);",
+            f"    size_t length = mxGetNumberOfElements(in[{offset}]);",
             f"    rm_thinfilm_layer{suffix} layers[RM_THINFILM_MAX_LAYERS] = {{0}};",
             "    for (size_t j = 0; j < length; ++j) {",
-            f"        layers[j].index.re = ({scalar})read_value(in[{offset}], j);",
-            f"        layers[j].index.im = ({scalar})read_value(in[{offset + 1}], j);",
-            f"        layers[j].thickness = ({scalar})read_value(in[{offset + 2}], j);",
+            f"        layers[j].index.re = {cast}read_value(in[{offset}], j);",
+            f"        layers[j].index.im = {cast}read_value(in[{offset + 1}], j);",
+            f"        layers[j].thickness = {cast}read_value(in[{offset + 2}], j);",
             "    }",
         ])
         return lines, "layers", 3
     if offset == 0:
-        lines += ["    size_t length = (size_t)mxGetNumberOfElements(in[0]);",
+        lines += ["    size_t length = mxGetNumberOfElements(in[0]);",
                   f"    const {scalar} empty = 0;"]
     lines.append(f"    const {scalar} *{field} = length == 0 ? &empty : "
                  f"(const {scalar} *)mxGetData(in[{offset}]);")
@@ -139,7 +140,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         vector = {"tristimulus": -1, "stack_ellipsometric_angles": 2}.get(
             name, 3 if slices else 0)
         entries.append(
-            f'    {{"{name}", {count}, {width}, {vector}, call_{name}, call_{name}_f32}}')
+            f'    {{"{name}", {width}, call_{name}, call_{name}_f32, {count}, {vector}}}')
         names.append(name)
         inputs = [argument(text)[1] for text in inputs_args]
         help_lines = [

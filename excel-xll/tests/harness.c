@@ -99,7 +99,7 @@ static const XLOPER12 *invoke(HMODULE module, const char *name, const double *ar
     check(function != NULL, "missing rm_thinfilm_" #function_name); if (function == NULL) { return NULL; } \
     struct Wire wire = {.args = args, .length = length}; \
     /* Evaluate conversions in argument order, before the call. */ \
-    return function inputs; }
+    EXPAND inputs }
 #define UDF(name, id, shape, help) shape(name, id, help)
 #include "udf_list.h"
 #undef UDF

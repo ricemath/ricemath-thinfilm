@@ -100,7 +100,7 @@ function checkWorkflow(t, text) {
   const dir = sandbox(t);
   if (text !== undefined) {
     mkdirSync(join(dir, '.github/workflows'), { recursive: true });
-    writeFileSync(join(dir, '.github/workflows/ci.yml'), text);
+    if (text !== null) writeFileSync(join(dir, '.github/workflows/ci.yml'), text);
   }
   const start = source.indexOf(pinStep);
   assert.ok(start >= 0, 'gate must check workflow action pins');
@@ -112,7 +112,8 @@ function checkWorkflow(t, text) {
 }
 for (const [name, text, status] of [
   ['no workflow folder', undefined, 0],
-  ['no workflow files', '# no actions\n', 0],
+  ['no workflow files', null, 0],
+  ['workflow without actions', '# no actions\n', 0],
   ['pinned action', `steps:\n  - uses: actions/checkout@${'a'.repeat(40)} # v4\n`, 0],
   ['pinned nested action', `steps:\n  - uses: owner/repo/path@${'b'.repeat(40)} # v1\n`, 0],
   ['unpinned action', 'steps:\n  - uses: actions/checkout@v4\n', 1],

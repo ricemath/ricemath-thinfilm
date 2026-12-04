@@ -59,6 +59,7 @@ await test("every bound f64 fixture replays with equal bits or an Excel error", 
     const source = fixtures.get(file)?.[Number(line) - 1];
     assert.ok(source);
     const name = module.functionNames[Number(id)];
+    assert.ok(name);
     assert.equal(name, source.function);
     const member = name.replace(/_([a-z0-9])/g, (_, letter: string): string =>
       letter.toUpperCase(),

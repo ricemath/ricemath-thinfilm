@@ -9,3 +9,4 @@ Focused tests, ESLint, prettier, and whitespace checks are green; the example an
 The full gate is continuing through Go and the remaining language bindings; no failure has appeared. No production source, generated metadata, fixtures, or configuration needed changes.
 The gate stopped because staticcheck tried to write its default cache outside the writable checkout. I will rerun it with host-tool caches redirected to target/ through environment variables; repository configuration stays unchanged.
 The gate rerun is still active with writable tool caches; I am checking its live command output for the final result.
+The gate rerun is still active with writable tool caches; I am checking its live command output for the final result.

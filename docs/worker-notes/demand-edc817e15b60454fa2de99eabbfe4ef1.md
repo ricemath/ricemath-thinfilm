@@ -15,3 +15,4 @@ Rust/no_std tests, documentation checks, microcontroller builds and C validation
 Gate stopped at staticcheck because its default home cache is read-only. Rerunning with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE under target/; no source/configuration change is needed.
 Writable cache directories resolved the gate failure; staticcheck and golangci-lint now pass with zero issues, and Go race tests/cross builds precede remaining wasm and Excel steps.
 Go race tests and benchmarks passed; gate continues through cross-platform Go builds before checking wasm and all Excel tests.
+Go cross builds passed; wasm replay passed 10,644 fixture rows with matching bits and its documented example. The gate is finishing binding checks before Excel.

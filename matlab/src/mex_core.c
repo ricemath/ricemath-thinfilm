@@ -142,9 +142,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
             else {
                 if (!mxIsEmpty(error)) {
                     char identifier[96];
-                    char *kind = mxArrayToString(mxGetField(error, 0, "kind_name"));
-                    char *field = mxArrayToString(mxGetField(error, 0, "field"));
-                    char *reason = mxArrayToString(mxGetField(error, 0, "reason"));
+                    const char *kind = mxArrayToString(mxGetField(error, 0, "kind_name"));
+                    const char *field = mxArrayToString(mxGetField(error, 0, "field"));
+                    const char *reason = mxArrayToString(mxGetField(error, 0, "reason"));
                     (void)snprintf(identifier, sizeof(identifier), "ricemath:thinfilm:%s", kind);
                     mxDestroyArray(error);
                     mexErrMsgIdAndTxt(identifier, "%s: %s", field, reason);

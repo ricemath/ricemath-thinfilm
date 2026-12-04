@@ -37,8 +37,11 @@ end
 
 function restore_settings(prefix, archprefix, local_list)
     % RESTORE_SETTINGS Leave the caller's package registry and prefix untouched.
+    clear pkg;
     pkg('prefix', prefix, archprefix);
-    pkg('local_list', local_list);
+    if exist(local_list, 'file') == 2
+        pkg('local_list', local_list);
+    end
 end
 
 %!test

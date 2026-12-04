@@ -8,17 +8,37 @@ import { bits, decode, fixture, results } from "./lib/fixtures.ts";
 
 // Each letter consumes a scalar, complex range, layer range, triple range, or counted slice.
 const layouts: Record<string, string> = {
-  normalIndex: "cn", fresnelReflection: "nccn", fresnelTransmission: "nccn",
-  interfaceReflectance: "nccn", interfaceTransmittance: "nccn",
-  brewsterAngle: "nn", criticalAngle: "nn", refractionAngle: "nnn",
-  filmReflection: "nnlcnn", filmTransmission: "nnlcnn", filmReflectance: "nnlcnn",
-  filmTransmittance: "nnlcnn", internalTransmittance: "lnn", cascadeReflectance: "nnnnnn",
-  chromaticity: "v", cielab: "vv", tristimulus: "sssz", tirPhaseShifts: "nnn",
-  tirPhaseDifference: "nnn", penetrationDepth: "nnnn", xyzFromCielab: "vv", cielch: "v",
-  deltaE76: "vv", deltaE2000: "vv", filmPhaseThickness: "nlnn",
-  filmExtremumWavelength: "nnnnn", filmThicknessFromFringes: "nnnnn",
-  roughReflection: "nccnnn", debyeWallerReflection: "nccnnn",
-  roughTransmission: "nccnnn", roughInterfaceReflectance: "nccnnn",
+  normalIndex: "cn",
+  fresnelReflection: "nccn",
+  fresnelTransmission: "nccn",
+  interfaceReflectance: "nccn",
+  interfaceTransmittance: "nccn",
+  brewsterAngle: "nn",
+  criticalAngle: "nn",
+  refractionAngle: "nnn",
+  filmReflection: "nnlcnn",
+  filmTransmission: "nnlcnn",
+  filmReflectance: "nnlcnn",
+  filmTransmittance: "nnlcnn",
+  internalTransmittance: "lnn",
+  cascadeReflectance: "nnnnnn",
+  chromaticity: "v",
+  cielab: "vv",
+  tristimulus: "sssz",
+  tirPhaseShifts: "nnn",
+  tirPhaseDifference: "nnn",
+  penetrationDepth: "nnnn",
+  xyzFromCielab: "vv",
+  cielch: "v",
+  deltaE76: "vv",
+  deltaE2000: "vv",
+  filmPhaseThickness: "nlnn",
+  filmExtremumWavelength: "nnnnn",
+  filmThicknessFromFringes: "nnnnn",
+  roughReflection: "nccnnn",
+  debyeWallerReflection: "nccnnn",
+  roughTransmission: "nccnnn",
+  roughInterfaceReflectance: "nccnnn",
 };
 type Binding = (...args: (number | number[][])[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Binding>;
@@ -26,8 +46,14 @@ function argumentsFor(layout: string, values: number[]): (number | number[][])[]
   let at = 0;
   return [...layout].map((shape): number | number[][] => {
     if (shape === "n") return values[at++] ?? Number.NaN;
-    const count = shape === "c" ? 2 : shape === "l" || shape === "v" ? 3 :
-      shape === "s" ? (values[at++] ?? 0) : values.length - at;
+    const count =
+      shape === "c"
+        ? 2
+        : shape === "l" || shape === "v"
+          ? 3
+          : shape === "s"
+            ? (values[at++] ?? 0)
+            : values.length - at;
     const range = values.slice(at, at + count);
     at += count;
     // Multiple rows exercise Excel's row-major flattening for spectra and weights.
@@ -50,7 +76,8 @@ await test("every bound f64 fixture replays with equal bits or an Excel error", 
   setEngine(module);
   const fixtures = new Map<string, Record<string, string>[]>();
   const seen = new Set<string>();
-  let replayed = 0, unbound = 0;
+  let replayed = 0,
+    unbound = 0;
   for (const row of rows) {
     const [, , id, label, args, expected, status, field] = row;
     assert.ok(id && label && args && expected && status && field);
@@ -64,9 +91,14 @@ await test("every bound f64 fixture replays with equal bits or an Excel error", 
     assert.ok(source);
     const name = module.functionNames[Number(id)];
     assert.equal(name, source.function);
-    const member = name.replace(/_([a-z0-9])/g, (_, letter: string): string => letter.toUpperCase());
+    const member = name.replace(/_([a-z0-9])/g, (_, letter: string): string =>
+      letter.toUpperCase(),
+    );
     const layout = layouts[member];
-    if (layout === undefined) { unbound++; continue; }
+    if (layout === undefined) {
+      unbound++;
+      continue;
+    }
     const fn = bindings[member];
     assert.ok(fn, member);
     const invoke = (): number | number[][] => fn(...argumentsFor(layout, decode(args)));
@@ -77,11 +109,17 @@ await test("every bound f64 fixture replays with equal bits or an Excel error", 
       if (typeof value !== "number") assert.equal(value.length, 1, label);
     } else {
       const kind = Number(status) & 255;
-      assert.throws(invoke, (error: unknown): boolean => error instanceof Error &&
-        error.name === (kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!") &&
-        (field === "-" || error.message.includes(field)), label);
+      assert.throws(
+        invoke,
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.name === (kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!") &&
+          (field === "-" || error.message.includes(field)),
+        label,
+      );
     }
-    seen.add(member); replayed++;
+    seen.add(member);
+    replayed++;
   }
   assert.equal(seen.size, Object.keys(layouts).length);
   assert.equal(fixtures.size, 10);

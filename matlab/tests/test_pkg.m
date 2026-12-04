@@ -17,6 +17,13 @@ function test_pkg()
     pkg('prefix', fullfile(folder, 'installed'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
     mex_file = which('ricemath_thinfilm_mex');
+    try
+        build_pkg(fullfile(root, 'matlab', 'pkg', 'forbidden-output'), mex_file);
+        error('test:missing', 'Checkout output was accepted');
+    catch err
+        assert(err.identifier, 'ricemath:thinfilm:package');
+    end
+    assert(exist(fullfile(root, 'matlab', 'pkg', 'forbidden-output'), 'dir'), 0);
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
     pkg('install', '-local', archive);

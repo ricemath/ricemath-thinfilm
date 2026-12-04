@@ -18,6 +18,29 @@ def argument(text: str) -> tuple[str, str, int]:
     return kind.removeprefix("const "), name, int(extent or 1)
 
 
+def slice_input(field: str, offset: int, suffix: str) -> tuple[list[str], str, int]:
+    """Emit storage for one slice and return its C name and component count."""
+    scalar = "float" if suffix else "double"
+    lines = []
+    if field == "layers":
+        lines.extend([
+            f"    size_t length = (size_t)mxGetNumberOfElements(in[{offset}]);",
+            f"    rm_thinfilm_layer{suffix} layers[RM_THINFILM_MAX_LAYERS] = {{0}};",
+            "    for (size_t j = 0; j < length; ++j) {",
+            f"        layers[j].index.re = ({scalar})read_value(in[{offset}], j);",
+            f"        layers[j].index.im = ({scalar})read_value(in[{offset + 1}], j);",
+            f"        layers[j].thickness = ({scalar})read_value(in[{offset + 2}], j);",
+            "    }",
+        ])
+        return lines, "layers", 3
+    if offset == 0:
+        lines += ["    size_t length = (size_t)mxGetNumberOfElements(in[0]);",
+                  f"    const {scalar} empty = 0;"]
+    lines.append(f"    const {scalar} *{field} = length == 0 ? &empty : "
+                 f"(const {scalar} *)mxGetData(in[{offset}]);")
+    return lines, field, 1
+
+
 def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
     """Emit a typed adapter; conversions preserve the C argument order."""
     scalar = "float" if suffix else "double"
@@ -29,27 +52,11 @@ def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
         if field in {"layers_len", "len"}:
             call.append("length")
             continue
-        if field == "layers":
-            lines.extend([
-                f"    size_t length = (size_t)mxGetNumberOfElements(in[{offset}]);",
-                f"    rm_thinfilm_layer{suffix} layers[RM_THINFILM_MAX_LAYERS] = {{0}};",
-                "    for (size_t j = 0; j < length; ++j) {",
-                f"        layers[j].index.re = ({scalar})read_value(in[{offset}], j);",
-                f"        layers[j].index.im = ({scalar})read_value(in[{offset + 1}], j);",
-                f"        layers[j].thickness = ({scalar})read_value(in[{offset + 2}], j);",
-                "    }",
-            ])
-            call.append("layers")
-            offset += 3
-            continue
-        if name == "tristimulus":
-            if offset == 0:
-                lines += ["    size_t length = (size_t)mxGetNumberOfElements(in[0]);",
-                          f"    const {scalar} empty = 0;"]
-            lines.append(f"    const {scalar} *{field} = length == 0 ? &empty : "
-                         f"(const {scalar} *)mxGetData(in[{offset}]);")
-            call.append(field)
-            offset += 1
+        if field == "layers" or name == "tristimulus":
+            code, value, width = slice_input(field, offset, suffix)
+            lines.extend(code)
+            call.append(value)
+            offset += width
             continue
         kind = kind.replace("double", scalar)
         if kind.startswith("rm_"):
@@ -71,7 +78,8 @@ def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
         offset += width
     kind, _, extent = argument(args[-2])
     kind = kind.replace("double", scalar) + (suffix if kind.startswith("rm_") else "")
-    width = 3 if name == "tristimulus" else 2 if name == "stack_ellipsometric_angles" else 2 if "complex" in kind else extent
+    width = {"tristimulus": 3, "stack_ellipsometric_angles": 2}.get(
+        name, 2 if "complex" in kind else extent)
     if name == "stack_layer_absorptances":
         extent = 64
         width = 0
@@ -119,8 +127,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         for suffix in ("", "_f32"):
             code, count, width = adapter(name, args, suffix)
             table.append(code)
-        vector = -1 if name == "tristimulus" else 2 if name == "stack_ellipsometric_angles" else 3 if slices else 0
-        entries.append(f'    {{"{name}", {count}, {width}, {vector}, call_{name}, call_{name}_f32}}')
+        vector = {"tristimulus": -1, "stack_ellipsometric_angles": 2}.get(
+            name, 3 if slices else 0)
+        entries.append(
+            f'    {{"{name}", {count}, {width}, {vector}, call_{name}, call_{name}_f32}}')
         names.append(name)
         inputs = [argument(text)[1] for text in inputs_args]
         help_lines = [

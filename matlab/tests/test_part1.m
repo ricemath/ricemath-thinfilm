@@ -33,3 +33,28 @@ end
 %!     assert(err.identifier, 'ricemath:thinfilm:invalid_input');
 %!     assert(~isempty(strfind(err.message, 'incident')));
 %! end
+
+%!test
+%! % Expected bits come from one native Rust fixture_results run in the gate.
+%! rows = strsplit(strtrim(fileread(getenv('RICEMATH_THINFILM_RESULTS'))), '\n');
+%! checked = 0;
+%! for k = 1:numel(rows)
+%!     row = strsplit(rows{k}, '\t');
+%!     id = str2double(row{3});
+%!     if ~ismember(id, [5 13 20]) || ~strcmp(row{7}, '0')
+%!         continue;
+%!     end
+%!     words = strsplit([row{5} ';' row{6}], ';');
+%!     values = cellfun(@(word) typecast(bitor(bitshift(uint64(hex2dec(word(1:8))), 32), ...
+%!         uint64(hex2dec(word(9:16)))), 'double'), words);
+%!     if strcmp(row{2}, 'f32')
+%!         values = single(values);
+%!     end
+%!     names = {'brewster_angle', 'cascade_transmittance', 'bragg_bandwidth'};
+%!     call = str2func(['ricemath.thinfilm.' names{find([5 13 20] == id)}]);
+%!     args = num2cell(values(1:end - 1));
+%!     result = call(args{:});
+%!     assert(typecast(result, 'uint8'), typecast(values(end), 'uint8'));
+%!     checked = checked + 1;
+%! end
+%! assert(checked > 100);

@@ -14,6 +14,8 @@
 
 static int failures;
 static unsigned int frees;
+static unsigned int coercions;
+static unsigned int array_frees;
 #define SHAPE(name, id, help, type, args, params, body, wire) {"xll_" #name, "THINFILM." #id, type, help, 0},
 static struct Expected { const char *procedure; const char *name; const char *type; const char *help; unsigned int seen; } expected[] = {
 #define UDF(name, id, shape, help) shape(name, id, help)
@@ -40,10 +42,10 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
         out->xltype = xltypeStr; out->val.str = module; return xlretSuccess;
     }
     if (function == xlFree && count == 1 && args != NULL) {
-        if (args[0]->xltype == xltypeStr) { check(same_string(args[0], "test.xll"), "free module name"); ++frees; } return xlretSuccess;
+        if (args[0]->xltype == xltypeStr) { check(same_string(args[0], "test.xll"), "free module name"); ++frees; } else { ++array_frees; } return xlretSuccess;
     }
     if (function == xlCoerce && count >= 1 && args != NULL && out != NULL && args[0] != NULL) {
-        *out = *args[0]; return xlretSuccess;
+        *out = *args[0]; out->xltype |= xlbitXLFree; ++coercions; return xlretSuccess;
     }
     if (function != xlfRegister || count < 11 || count > 18 || args == NULL || out == NULL) {
         check(0, "unexpected callback or arity"); return 1;
@@ -114,6 +116,26 @@ static const XLOPER12 *invoke(HMODULE module, const char *name, const double *ar
 /* The gate compiles one harness translation unit, including the fixture replay. */
 #define XLL_REPLAY_SOURCE "replay.c"
 #include XLL_REPLAY_SOURCE
+static void test_edges(HMODULE module) {
+    const double invalid_pairs[][5] = {{2, 1.5, -1, 1, 1.5}, {2, 1.5, 0.5, 1, 1.5}, {2, 1.5, 1e30, 1, 1.5}};
+    for (size_t i = 0; i < 3; ++i) { check(result_matches(call_bragg_reflectance(module, invalid_pairs[i], 5), 1, NULL, 0), "checked pair count"); }
+    const double invalid_polarization[] = {0.5, 1.5, 0, 1, 0, 0.2};
+    check(result_matches(call_fresnel_reflection(module, invalid_polarization, 6), 1, NULL, 0), "checked polarization");
+    char none[] = "-";
+    double values[1024] = {0};
+    size_t length = 1;
+    check(decode(none, values, &length) != 0 && length == 0, "dash is no output");
+    struct Replay state = {0};
+    char malformed[] = "R\tf64\t0";
+    replay_line(module, &state, malformed);
+    check(state.differences == 1, "reject malformed replay row");
+    char end[] = "END 1";
+    replay_line(module, &state, end);
+    char duplicate[] = "END 1";
+    replay_line(module, &state, duplicate);
+    check(state.differences == 2, "reject duplicate END");
+    check(array_frees == coercions && coercions != 0, "free every coerced array exactly once");
+}
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path argument");
     if (argc < 2) { return 1; }
@@ -132,6 +154,7 @@ int main(int argc, char **argv) {
     check(frees == 1, "module name freed once");
     check(argc >= 3, "results path argument");
     if (argc >= 3) { failures += replay(module, argv[2]); }
+    test_edges(module);
     typedef XLOPER12 *(WINAPI *Manager)(const XLOPER12 *);
     Manager manager = NULL;
     address = GetProcAddress(module, "xlAddInManagerInfo12"); memcpy((void *)&manager, (const void *)&address, sizeof(manager));

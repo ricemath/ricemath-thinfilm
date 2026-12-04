@@ -97,9 +97,12 @@ test('only repository-file skip paths remain', () => {
   assert.doesNotMatch(source, /\bhave(?:_go)?\b|CGO_ENABLED=0 go test/);
   const skips = source.split('\n').filter((line) => line.includes('SKIPPED:'));
   assert.ok(skips.length > 0);
+  const fileSkip = /SKIPPED: (?:no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml|target\/wasm\/thinfilm\.wasm)/;
+  // The Windows cross compiler and its Rust target are outside the prerequisite list.
+  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed)/;
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml|target\/wasm\/thinfilm\.wasm)/);
-    assert.doesNotMatch(line, /installed|\bor tsc\b/);
+    assert.ok(fileSkip.test(line) || crossSkip.test(line), line);
+    if (fileSkip.test(line)) assert.doesNotMatch(line, /installed|\bor tsc\b/);
   }
 });
 

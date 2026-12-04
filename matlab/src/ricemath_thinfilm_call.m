@@ -2,28 +2,7 @@ function out = ricemath_thinfilm_call(name, kinds, output, args)
     % RICEMATH_THINFILM_CALL Broadcast real components and select C precision.
     % Copyright (c) 2026 Kevin J. Rice
     assert(numel(args) == numel(kinds), 'ricemath:thinfilm:arguments', 'Wrong argument count');
-    flat = {};
-    for k = 1:numel(kinds)
-        value = args{k};
-        switch kinds{k}
-            case 'layers'
-                flat = [flat {value.index.re(:), value.index.im(:), value.thickness(:)}];
-            case 'vector'
-                assert(isvector(value) || isempty(value), ...
-                       'ricemath:thinfilm:arguments', 'Expected a real vector');
-                flat{end + 1} = value(:);
-            case 'layer'
-                flat = [flat {value.index.re, value.index.im, value.thickness}];
-            case 'complex'
-                flat = [flat {value.re, value.im}];
-            case '1'
-                flat{end + 1} = value;
-            otherwise
-                assert(isvector(value) && numel(value) == str2double(kinds{k}), ...
-                       'ricemath:thinfilm:arguments', 'Expected a fixed-size vector');
-                flat = [flat num2cell(value(:)')];
-        end
-    end
+    flat = flatten_inputs(kinds, args);
     slices = strncmp(output, 'slice_', 6);
     shape = 0;
     precision = 'double';
@@ -40,7 +19,7 @@ function out = ricemath_thinfilm_call(name, kinds, output, args)
     for k = 1:numel(flat)
         if slices
             flat{k} = cast(flat{k}, precision);
-            continue;
+            continue
         end
         dimensions = size(flat{k});
         dimensions(end + 1:ndims(shape)) = 1;
@@ -53,5 +32,31 @@ function out = ricemath_thinfilm_call(name, kinds, output, args)
         out = parts{1};
     else
         out = cat(ndims(shape) + 1, parts{:});
+    end
+end
+
+function flat = flatten_inputs(kinds, args)
+    % FLATTEN_INPUTS Keep slice components intact and unpack fixed inputs.
+    flat = {};
+    for k = 1:numel(kinds)
+        value = args{k};
+        switch kinds{k}
+            case 'layers'
+                flat = [flat {value.index.re, value.index.im, value.thickness}];
+            case 'vector'
+                assert(isvector(value) || isempty(value), ...
+                       'ricemath:thinfilm:arguments', 'Expected a real vector');
+                flat{end + 1} = value(:);
+            case 'layer'
+                flat = [flat {value.index.re, value.index.im, value.thickness}];
+            case 'complex'
+                flat = [flat {value.re, value.im}];
+            case '1'
+                flat{end + 1} = value;
+            otherwise
+                assert(isvector(value) && numel(value) == str2double(kinds{k}), ...
+                       'ricemath:thinfilm:arguments', 'Expected a fixed-size vector');
+                flat = [flat num2cell(value(:)')];
+        end
     end
 end

@@ -4,7 +4,7 @@ function test_shapes()
 end
 
 %!test
-%! assert(exist('ricemath.thinfilm.stack_reflectance', 'file'), 2);
+%! assert(exist('matlab/generated/+ricemath/+thinfilm/stack_reflectance.m', 'file'), 2);
 
 %!test
 %! % Expected bits come from one native Rust fixture_results run in the gate.
@@ -25,6 +25,10 @@ end
 %!     end
 %!     parts = cell(1, 2);
 %!     for p = 1:2
+%!         if strcmp(row{p + 4}, '-')
+%!             parts{p} = [];
+%!             continue;
+%!         end
 %!         words = strsplit(row{p + 4}, ';');
 %!         parts{p} = cellfun(@(word) typecast(bitor(bitshift(uint64(hex2dec(word(1:8))), ...
 %!             32), uint64(hex2dec(word(9:16)))), 'double'), words);

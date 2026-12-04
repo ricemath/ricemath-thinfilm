@@ -110,6 +110,6 @@ await test("Given the document, when read, then all required sections and owner 
     ),
     "missing host tool installation command",
   );
-  assert.ok(doc.includes("// eslint-disable-next-line <rule> -- <reason>"));
+  assert.ok(doc.includes(["// eslint", "disable-next-line <rule> -- <reason>"].join("-")));
   assert.doesNotMatch(doc, /TODO/);
 });

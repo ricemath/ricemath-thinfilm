@@ -1,4 +1,4 @@
-function out = ideal_ar_index(varargin)
+function [out, err] = ideal_ar_index(varargin)
 % IDEAL_AR_INDEX Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.ideal_ar_index(ambient, substrate).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -7,5 +7,5 @@ function out = ideal_ar_index(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('ideal_ar_index', {'1', '1'}, 'real', varargin);
+    [out, err] = ricemath_thinfilm_call('ideal_ar_index', {'1', '1'}, 'real', varargin, nargout);
 end

@@ -45,7 +45,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     if (function == xlCoerce && count >= 1 && args != NULL && out != NULL && args[0] != NULL) {
         *out = *args[0]; return xlretSuccess;
     }
-    if (function != xlfRegister || count < 12 || count > 18 || args == NULL || out == NULL) {
+    if (function != xlfRegister || count < 11 || count > 18 || args == NULL || out == NULL) {
         check(0, "unexpected callback or arity"); return 1;
     }
     check(same_string(args[0], "test.xll"), "registration module");
@@ -83,7 +83,7 @@ static double take_scalar(struct Wire *wire) {
     return wire->args[wire->cursor++];
 }
 static XLOPER12 *take_vector(struct Wire *wire, size_t count, int layers) {
-    if (count == 0 || layers != 0) { double n = take_scalar(wire); if (!(n >= 0 && n <= 1024 && (double)(size_t)n == n)) { wire->bad = 1; return NULL; } count = (size_t)n * (layers != 0 ? 3U : 1U); }
+    if (layers != 0) { double n = take_scalar(wire); if (!(n >= 0 && n <= 1024 && (double)(size_t)n == n)) { wire->bad = 1; return NULL; } count = (size_t)n * (layers > 0 ? 3U : 1U); }
     wire->last = count;
     if (wire->used >= 8 || count > 1024 - wire->cells_used || count > wire->length - wire->cursor) { wire->bad = 1; return NULL; }
     XLOPER12 *operand = &wire->operands[wire->used++];

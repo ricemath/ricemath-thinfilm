@@ -97,12 +97,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             f"%   {field}: {kind}; polarization 0=S, 1=P; struct fields as in C."
             for field, kind in zip(inputs, kinds, strict=True)
         )
-        help_lines.extend(
-            [
-                "% Outputs: real array, complex struct (re, im), or fixed component array.",
-                "% Errors: ricemath:thinfilm:<C kind name>, with C field and reason.",
-            ]
-        )
+        help_lines += [
+            "% Outputs: real array, complex struct (re, im), or fixed component array.",
+            "% Errors: ricemath:thinfilm:<C kind name>, with C field and reason.",
+        ]
         descriptor = "{" + ", ".join(f"'{kind}'" for kind in kinds) + "}"
         output = "complex" if "complex" in args[-2] else "real"
         files[f"+ricemath/+thinfilm/{name}.m"] = (
@@ -148,16 +146,10 @@ def main() -> int:
         expected = files.get(name, "")
         if options.check:
             if actual != expected or name in stale:
-                print(
-                    "".join(
-                        difflib.unified_diff(
-                            actual.splitlines(keepends=True),
-                            expected.splitlines(keepends=True),
-                            fromfile=str(path),
-                            tofile="generated:" + name,
-                        )
-                    )
-                )
+                diff = difflib.unified_diff(
+                    actual.splitlines(keepends=True), expected.splitlines(keepends=True),
+                    fromfile=str(path), tofile="generated:" + name)
+                print("".join(diff))
                 failed = True
         elif name in stale:
             path.unlink()

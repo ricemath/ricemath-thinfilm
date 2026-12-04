@@ -20,7 +20,8 @@ end
 %! for k = 1:numel(rows)
 %!     row = strsplit(rows{k}, '\t');
 %!     id = str2double(row{3});
-%!     if ~ismember(id, ids) || ~strcmp(row{7}, '0')
+%!     key = id + 100 * strcmp(row{2}, 'f32');
+%!     if ~ismember(id, ids) || ~strcmp(row{7}, '0') || ismember(key, checked)
 %!         continue;
 %!     end
 %!     parts = cell(1, 2);
@@ -82,4 +83,43 @@ end
 %!     error('test:missing', 'Expected length error');
 %! catch err
 %!     assert(err.identifier, 'ricemath:thinfilm:arguments');
+%! end
+
+%!test
+%! empty = struct('index', struct('re', [], 'im', []), 'thickness', []);
+%! substrate = struct('re', 1.5, 'im', 0);
+%! result = ricemath.thinfilm.stack_layer_absorptances(0, 1, empty, substrate, 500, 0);
+%! assert(size(result), [0 1]);
+%! result = ricemath.thinfilm.stack_reflectance(0, 1, empty, substrate, 500, 0);
+%! expected = ricemath.thinfilm.interface_reflectance(0, ...
+%!     struct('re', 1, 'im', 0), substrate, 0);
+%! assert(typecast(result, 'uint64'), typecast(expected, 'uint64'));
+%! for n = [64 65]
+%!     layers = struct('index', struct('re', 1.5 * ones(n, 1), 'im', zeros(n, 1)), ...
+%!         'thickness', ones(n, 1));
+%!     try
+%!         result = ricemath.thinfilm.stack_layer_absorptances(0, 1, layers, substrate, 500, 0);
+%!         assert(n, 64);
+%!         assert(size(result), [64 1]);
+%!     catch err
+%!         assert(n, 65);
+%!         assert(err.identifier, 'ricemath:thinfilm:invalid_input');
+%!     end
+%! end
+
+%!test
+%! % Direct gateway calls must reject matrices and unequal component lengths.
+%! for args = {{ones(2), ones(2), ones(2), ones(2)}, {[], 1, [], []}}
+%!     try
+%!         ricemath_thinfilm_mex('tristimulus', args{1}{:});
+%!         error('test:missing', 'Expected shape error');
+%!     catch err
+%!         assert(err.identifier, 'ricemath:thinfilm:arguments');
+%!     end
+%! end
+%! try
+%!     ricemath.thinfilm.tristimulus([], [], [], []);
+%!     error('test:missing', 'Expected core error for empty spectrum');
+%! catch err
+%!     assert(err.identifier, 'ricemath:thinfilm:invalid_input');
 %! end

@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/thinfilm.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, decode, fixture, results } from "./lib/fixtures.ts";
-
 // Each letter consumes a scalar, complex range, layer range, triple range, or counted slice.
 const layouts: Record<string, string> = Object.fromEntries(
   `normalIndex:cn fresnelReflection:nccn fresnelTransmission:nccn interfaceReflectance:nccn interfaceTransmittance:nccn brewsterAngle:nn criticalAngle:nn refractionAngle:nnn filmReflection:nnlcnn filmTransmission:nnlcnn filmReflectance:nnlcnn filmTransmittance:nnlcnn internalTransmittance:lnn cascadeReflectance:nnnnnn chromaticity:v cielab:vv tristimulus:sssz tirPhaseShifts:nnn tirPhaseDifference:nnn penetrationDepth:nnnn xyzFromCielab:vv cielch:v deltaE76:vv deltaE2000:vv filmPhaseThickness:nlnn filmExtremumWavelength:nnnnn filmThicknessFromFringes:nnnnn roughReflection:nccnnn debyeWallerReflection:nccnnn roughTransmission:nccnnn roughInterfaceReflectance:nccnnn`
@@ -36,12 +35,10 @@ function argumentsFor(layout: string, values: number[]): (number | number[][])[]
     return shape === "s" || shape === "z" ? range.map((v): number[] => [v]) : [range];
   });
 }
-
 await test("all 31 custom functions exist", (): void => {
   assert.equal(Object.keys(layouts).length, 31);
   for (const name of Object.keys(layouts)) assert.equal(typeof bindings[name], "function", name);
 });
-
 await test("every bound f64 fixture replays with equal bits or an Excel error", async (): Promise<void> => {
   const path = process.env.RICEMATH_THINFILM_RESULTS;
   assert.ok(path, "RICEMATH_THINFILM_RESULTS is not set");
@@ -102,4 +99,16 @@ await test("every bound f64 fixture replays with equal bits or an Excel error", 
   console.log(
     `Excel replay: ${String(replayed)} bound f64 rows with equal bits; ${String(unbound)} unbound rows`,
   );
+});
+
+await test("range shapes and polarization reject malformed inputs", (): void => {
+  const invalid = (error: unknown): boolean => error instanceof Error && error.name === "#VALUE!";
+  for (const value of [-1, 0.5, 2, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.throws(() => functions.fresnelReflection(value, [[1, 0]], [[1, 0]], 0), invalid);
+  }
+  assert.throws(() => functions.normalIndex([[1]], 0), invalid);
+  assert.throws(() => functions.chromaticity([[1, 2]]), invalid);
+  assert.throws(() => functions.internalTransmittance([[1, 0]], 0, 1), invalid);
+  assert.deepEqual(decode("-"), []);
+  assert.equal(bits(decode(bits([-0, Number.MIN_VALUE]))), bits([-0, Number.MIN_VALUE]));
 });

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-
 export function decode(text: string): number[] {
   if (text === "-") return [];
   const view = new DataView(new ArrayBuffer(8));
@@ -10,7 +9,6 @@ export function decode(text: string): number[] {
     return view.getFloat64(0);
   });
 }
-
 export function bits(values: number[]): string {
   const view = new DataView(new ArrayBuffer(8));
   return (
@@ -22,7 +20,6 @@ export function bits(values: number[]): string {
       .join(";") || "-"
   );
 }
-
 export function fixture(name: string): Record<string, string>[] {
   const lines = readFileSync(new URL(`../../../tests/${name}.tsv`, import.meta.url), "utf8")
     .split("\n")
@@ -35,7 +32,6 @@ export function fixture(name: string): Record<string, string>[] {
     return Object.fromEntries(header.map((key, i): [string, string] => [key, fields[i] ?? ""]));
   });
 }
-
 export function results(path: string): string[][] {
   const lines = readFileSync(path, "utf8").trimEnd().split("\n");
   const end = lines.pop();

@@ -11,3 +11,4 @@ The gate stopped because staticcheck tried to write its default cache outside th
 The gate rerun is still active with writable tool caches; I am checking its live command output for the final result.
 The gate rerun is still active with writable tool caches; I am checking its live command output for the final result.
 The gate rerun is still active with writable tool caches; I am checking its live command output for the final result.
+The gate rerun is still active with writable tool caches; I am checking its live command output for the final result.

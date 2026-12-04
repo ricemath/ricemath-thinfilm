@@ -1,9 +1,9 @@
+#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_thinfilm.h"
 #include <string.h>
 #include <stdint.h>
 #include <stddef.h>
-#include <windows.h>
 
 static XllCallback callback;
 static _Thread_local XLOPER12 result;

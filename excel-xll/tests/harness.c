@@ -74,7 +74,7 @@ static void verify(const XLOPER12 *value, int32_t code, const double *reference,
 }
 #define TWO(name) do { \
     typedef XLOPER12 *(WINAPI *Function)(double, double); Function function = NULL; \
-    FARPROC address = GetProcAddress(module, "xll_" #name); memcpy(&function, &address, sizeof(function)); \
+    FARPROC udf_address = GetProcAddress(module, "xll_" #name); memcpy(&function, &udf_address, sizeof(function)); \
     check(function != NULL, "export " #name); if (function == NULL) { break; } \
     const double inputs[][2] = {{1.5, 1.0}, {-1.0, 1.0}, {1.0, 1.5}, {1.0, 0.0}}; \
     for (size_t n = 0; n < sizeof(inputs) / sizeof(inputs[0]); ++n) { double reference = 0; \
@@ -83,7 +83,7 @@ static void verify(const XLOPER12 *value, int32_t code, const double *reference,
 } while (0)
 #define THREE_TEST(name, size) do { \
     typedef XLOPER12 *(WINAPI *Function)(double, double, double); Function function = NULL; \
-    FARPROC address = GetProcAddress(module, "xll_" #name); memcpy(&function, &address, sizeof(function)); \
+    FARPROC udf_address = GetProcAddress(module, "xll_" #name); memcpy(&function, &udf_address, sizeof(function)); \
     check(function != NULL, "export " #name); if (function == NULL) { break; } \
     const double inputs[][3] = {{1.5, 1.0, 0.3}, {1.5, 1.0, 1.0}, {-1.0, 1.0, 1.0}, {1.5, 1.0, -1.0}}; \
     for (size_t n = 0; n < sizeof(inputs) / sizeof(inputs[0]); ++n) { double reference[size] = {0}; \
@@ -108,18 +108,18 @@ int main(int argc, char **argv) {
 #define UDF(name, id, shape, help) shape(name);
 #include "udf_list.h"
 #undef UDF
-    typedef XLOPER12 *(WINAPI *Manager)(XLOPER12 *);
+    typedef XLOPER12 *(WINAPI *Manager)(const XLOPER12 *);
     Manager manager = NULL;
     address = GetProcAddress(module, "xlAddInManagerInfo12"); memcpy(&manager, &address, sizeof(manager));
     check(manager != NULL, "manager export");
     if (manager != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
         check(same_string(manager(&action), "ricemath thinfilm"), "manager name");
-        XLOPER12 *invalid = manager(NULL);
+        const XLOPER12 *invalid = manager(NULL);
         check(invalid != NULL && invalid->xltype == xltypeErr && invalid->val.err == xlerrValue, "manager invalid action");
     }
     if (close != NULL) { check(close() == 1, "xlAutoClose"); }
     check(FreeLibrary(module) != 0, "unload XLL");
-    printf("XLL: %zu registrations, scalar/pair bits and errors; %d failures\n", sizeof(expected) / sizeof(expected[0]), failures);
+    printf("XLL: %u registrations, scalar/pair bits and errors; %d failures\n", (unsigned int)(sizeof(expected) / sizeof(expected[0])), failures);
     return failures == 0 ? 0 : 1;
 }

@@ -53,8 +53,9 @@ static const struct Registration { const char *procedure; const char *type; cons
 };
 /* All registration text is ASCII; Excel strings are length-prefixed UTF-16. */
 static void string_operand(XLOPER12 *operand, XCHAR buffer[256], const char *text) {
-    size_t length = 0;
-    while (length < 255 && text[length] != '\0') { buffer[length + 1] = (XCHAR)(unsigned char)text[length]; ++length; }
+    size_t length = strlen(text);
+    if (length > 255) { length = 255; }
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)text[i]; }
     buffer[0] = (XCHAR)length;
     operand->xltype = xltypeStr;
     operand->val.str = buffer;
@@ -81,9 +82,10 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) { // NOLINT(readability-identi
         XCHAR buffers[12][256] = {{0}};
         int count = row->type[3] == '$' ? 12 : 13;
         for (int j = 1; j < count; ++j) {
-            string_operand(&operands[j], buffers[j - 1], texts[j - 1]); arguments[j] = &operands[j];
+            if (j == 5) { operands[j].xltype = xltypeNum; operands[j].val.num = 1; }
+            else { string_operand(&operands[j], buffers[j - 1], texts[j - 1]); }
+            arguments[j] = &operands[j];
         }
-        operands[5].xltype = xltypeNum; operands[5].val.num = 1;
         if (callback(xlfRegister, count, arguments, &registered) != xlretSuccess || registered.xltype != xltypeNum) { success = 0; }
     }
     XLOPER12 *release[] = {&module};
@@ -92,8 +94,8 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) { // NOLINT(readability-identi
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void); // NOLINT(readability-identifier-naming): Excel entry point.
 __declspec(dllexport) int WINAPI xlAutoClose(void) { return 1; } // NOLINT(readability-identifier-naming): Excel entry point.
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action); // NOLINT(readability-identifier-naming): Excel entry point.
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) { // NOLINT(readability-identifier-naming): Excel entry point.
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action); // NOLINT(readability-identifier-naming): Excel entry point.
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) { // NOLINT(readability-identifier-naming): Excel entry point.
     static _Thread_local XCHAR text[256];
     if (action != NULL && ((action->xltype == xltypeNum && action->val.num == 1.0) ||
         (action->xltype == xltypeInt && action->val.w == 1))) { string_operand(&result, text, "ricemath thinfilm"); }

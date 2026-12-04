@@ -177,3 +177,29 @@ for (const [name, mutate, status] of [
     if (status !== 0) assert.match(result.stderr, /release files:/);
   });
 }
+
+test('CI runs setup, prerequisite tests, and the gate in order with pinned actions', (t) => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  const result = checkWorkflow(t, workflow);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+  const commands = [
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ];
+  let previous = -1;
+  for (const command of commands) {
+    const index = workflow.indexOf(`- run: ${command}\n`);
+    assert.ok(index > previous, `CI must run ${command} in order`);
+    previous = index;
+  }
+});

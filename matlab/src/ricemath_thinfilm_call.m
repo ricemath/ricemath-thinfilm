@@ -1,4 +1,4 @@
-function out = ricemath_thinfilm_call(name, kinds, output, args)
+function [out, err] = ricemath_thinfilm_call(name, kinds, output, args, outputs)
     % RICEMATH_THINFILM_CALL Broadcast real components and select C precision.
     % Copyright (c) 2026 Kevin J. Rice
     assert(numel(args) == numel(kinds), 'ricemath:thinfilm:arguments', 'Wrong argument count');
@@ -25,7 +25,19 @@ function out = ricemath_thinfilm_call(name, kinds, output, args)
         dimensions(end + 1:ndims(shape)) = 1;
         flat{k} = cast(repmat(flat{k}, size(shape) ./ max(1, dimensions)), precision);
     end
-    parts = ricemath_thinfilm_mex(name, flat{:});
+    [parts, err] = ricemath_thinfilm_mex(name, flat{:});
+    if ~isempty(err)
+        if strcmp(err.kind_name, 'invalid_input')
+            err.message = ['invalid input ' err.field ': ' err.reason];
+        else
+            err.message = [strrep(err.kind_name, '_', ' ') ': ' err.reason];
+        end
+        out = [];
+        if outputs < 2
+            error(['ricemath:thinfilm:' err.kind_name], '%s', err.message);
+        end
+        return
+    end
     if strcmp(output, 'complex') || strcmp(output, 'slice_complex')
         out = struct('re', parts{1}, 'im', parts{2});
     elseif numel(parts) == 1

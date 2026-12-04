@@ -1,4 +1,4 @@
-function out = fresnel_reflection(varargin)
+function [out, err] = fresnel_reflection(varargin)
 % FRESNEL_REFLECTION Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.fresnel_reflection(polarization, incident, transmitted, tangential_index).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -7,7 +7,7 @@ function out = fresnel_reflection(varargin)
 %   transmitted: complex; polarization 0=S, 1=P; struct fields as in C.
 %   tangential_index: 1; polarization 0=S, 1=P; struct fields as in C.
 % Outputs: real array, complex struct (re, im), or fixed component array.
-% Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
+% Errors: one output throws; [out, err] returns [] and C error details.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('fresnel_reflection', {'1', 'complex', 'complex', '1'}, 'complex', varargin);
+    [out, err] = ricemath_thinfilm_call('fresnel_reflection', {'1', 'complex', 'complex', '1'}, 'complex', varargin, nargout);
 end

@@ -1,4 +1,4 @@
-function out = incoherent_stack_reflectance(varargin)
+function [out, err] = incoherent_stack_reflectance(varargin)
 % INCOHERENT_STACK_REFLECTANCE Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.incoherent_stack_reflectance(polarization, ambient, layers, exit, wavelength, angle).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -11,7 +11,7 @@ function out = incoherent_stack_reflectance(varargin)
 % Slices: real vectors; layers has vector index.re, index.im and thickness.
 % Slice lengths must match; other inputs are scalars; buffers return columns.
 % Outputs: real array, complex struct (re, im), or fixed component array.
-% Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
+% Errors: one output throws; [out, err] returns [] and C error details.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('incoherent_stack_reflectance', {'1', '1', 'layers', '1', '1', '1'}, 'slice_real', varargin);
+    [out, err] = ricemath_thinfilm_call('incoherent_stack_reflectance', {'1', '1', 'layers', '1', '1', '1'}, 'slice_real', varargin, nargout);
 end

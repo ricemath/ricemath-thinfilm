@@ -2,7 +2,6 @@ function test_errors()
     % TEST_ERRORS Both output forms preserve core errors and call-owned details.
     % Copyright (c) 2026 Kevin J. Rice
 end
-
 %!test
 %! for precision = {@double, @single}
 %!     cast = precision{1};
@@ -38,7 +37,6 @@ end
 %!     [result, err] = ricemath.thinfilm.brewster_angle(cast(1), cast(1.5));
 %!     assert(~isempty(result) && isempty(err));
 %! end
-
 %!test
 %! layers = struct('index', struct('re', ones(65, 1), 'im', zeros(65, 1)), ...
 %!                 'thickness', ones(65, 1));

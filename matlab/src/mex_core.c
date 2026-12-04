@@ -141,11 +141,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
             if (nlhs > 1) { plhs[1] = error; }
             else {
                 if (!mxIsEmpty(error)) {
-                    char identifier[96], reason[128], field[32];
-                    int32_t status = (int32_t)mxGetScalar(mxGetField(error, 0, "status"));
-                    (void)mxGetString(mxGetField(error, 0, "reason"), reason, sizeof(reason));
-                    (void)mxGetString(mxGetField(error, 0, "field"), field, sizeof(field));
-                    (void)snprintf(identifier, sizeof(identifier), "ricemath:thinfilm:%s", rm_thinfilm_error_kind_name(status));
+                    char identifier[96];
+                    char *kind = mxArrayToString(mxGetField(error, 0, "kind_name"));
+                    char *field = mxArrayToString(mxGetField(error, 0, "field"));
+                    char *reason = mxArrayToString(mxGetField(error, 0, "reason"));
+                    (void)snprintf(identifier, sizeof(identifier), "ricemath:thinfilm:%s", kind);
                     mxDestroyArray(error);
                     mexErrMsgIdAndTxt(identifier, "%s: %s", field, reason);
                 }

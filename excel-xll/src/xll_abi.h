@@ -7,8 +7,8 @@
 #ifndef _WIN64
 #error This XLL supports only 64-bit Windows
 #endif
-typedef uint16_t XCHAR; // NOLINT(readability-identifier-naming): Excel ABI name.
-typedef struct XLOPER12 { // NOLINT(readability-identifier-naming): Excel ABI name.
+typedef uint16_t XCHAR;
+typedef struct XLOPER12 {
     union {
         double num;
         XCHAR *str;

@@ -38,7 +38,7 @@ end
 %! % Expected bits come from one native Rust fixture_results run in the gate.
 %! rows = regexp(fileread(getenv('RICEMATH_THINFILM_RESULTS')), ...
 %!     '(?m)^R\tf(?:32|64)\t(?:5|13|20)\t[^\n]+', 'match');
-%! checked = 0;
+%! checked = [];
 %! for k = 1:numel(rows)
 %!     row = strsplit(rows{k}, '\t');
 %!     id = str2double(row{3});
@@ -56,6 +56,6 @@ end
 %!     args = num2cell(values(1:end - 1));
 %!     result = call(args{:});
 %!     assert(typecast(result, 'uint8'), typecast(values(end), 'uint8'));
-%!     checked = checked + 1;
+%!     checked(end + 1) = id + 100 * strcmp(row{2}, 'f32');
 %! end
-%! assert(checked > 100);
+%! assert(sort(unique(checked)), [5 13 20 105 113 120]);

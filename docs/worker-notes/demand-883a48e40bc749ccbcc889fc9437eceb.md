@@ -8,3 +8,4 @@ Native replay exposed a test dispatch name mismatch (cascade_reflectance ID 13);
 Focused native-bit replay passes in both precisions. Removed redundant C casts for clang-tidy; all MATLAB lints pass. Full gate has reached no_std checks.
 Broadcast regression passes after repmat correction; native replay and full tests complete within 1 minute. Continuing full gate and MATLAB step timing checks.
 Changed broadcast expansion to repmat so signed zero is preserved and component arrays retain the full broadcast shape. Generator tamper/stale checks passed; regression rerun in progress.
+Native comparisons all passed; replaced an incorrect fixture-count threshold with coverage assertions for all 3 functions in both precisions. Full gate rerun uses a writable XDG cache because staticcheck default cache is read-only.

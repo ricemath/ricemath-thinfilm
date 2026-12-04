@@ -104,10 +104,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         descriptor = "{" + ", ".join(f"'{kind}'" for kind in kinds) + "}"
         output = "complex" if "complex" in args[-2] else "real"
         files[f"+ricemath/+thinfilm/{name}.m"] = (
-            f"function out = {name}(varargin)\n"
-            + "\n".join(help_lines)
-            + "\n"
-            + COPYRIGHT
+            f"function out = {name}(varargin)\n" + "\n".join(help_lines) + "\n" + COPYRIGHT
             + f"    out = ricemath_thinfilm_call('{name}', {descriptor}, "
             f"'{output}', varargin);\nend\n"
         )
@@ -136,9 +133,7 @@ def main() -> int:
     if options.list or options.list_skipped:
         print("\n".join(skipped if options.list_skipped else names))
         return 0
-    stale = {
-        str(path.relative_to(DEST)) for path in DEST.rglob("*") if path.is_file()
-    } - files.keys()
+    stale = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()} - files.keys()
     failed = False
     for name in sorted(files.keys() | stale):
         path = DEST / name

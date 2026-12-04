@@ -2,6 +2,7 @@ function test_errors()
     % TEST_ERRORS Both output forms preserve core errors and call-owned details.
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!test
 %! for precision = {@double, @single}
 %!     cast = precision{1};

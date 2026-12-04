@@ -12,6 +12,11 @@
 #include <stdint.h>
 #include <stddef.h>
 
+int replay(HMODULE module, const char *path);
+int replay_edges(void);
+int result_matches(const XLOPER12 *value, int32_t code, const double *reference, size_t count);
+const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, size_t length, int *registered);
+
 static int failures;
 static unsigned int frees;
 static unsigned int coercions;
@@ -71,7 +76,7 @@ static int same_bits(double left, double right) {
     uint64_t b = 0;
     memcpy(&a, &left, sizeof(a)); memcpy(&b, &right, sizeof(b)); return a == b;
 }
-static int result_matches(const XLOPER12 *value, int32_t code, const double *reference, size_t count) {
+int result_matches(const XLOPER12 *value, int32_t code, const double *reference, size_t count) {
     if (value == NULL) { return 0; }
     if (code != 0) { int32_t kind = rm_thinfilm_error_kind(code); return value->xltype == xltypeErr && value->val.err == ((kind == 1 || kind == 2) ? xlerrNum : xlerrValue); }
     if (count == 1) { return value->xltype == xltypeNum && same_bits(value->val.num, reference[0]); }
@@ -104,7 +109,7 @@ static const XLOPER12 *call_##function_name(HMODULE module, const double *args, 
 #include "udf_list.h"
 #undef UDF
 #undef SHAPE
-static const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, size_t length, int *registered) {
+const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, size_t length, int *registered) {
     static const struct Call { const char *name; const XLOPER12 *(*function)(HMODULE, const double *, size_t); } calls[] = {
 #define UDF(name, id, shape, help) {#name, call_##name},
 #include "udf_list.h"
@@ -113,26 +118,49 @@ static const XLOPER12 *invoke(HMODULE module, const char *name, const double *ar
     for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); ++i) { if (strcmp(name, calls[i].name) == 0) { *registered = 1; return calls[i].function(module, args, length); } }
     return NULL;
 }
-/* The gate compiles one harness translation unit, including the fixture replay. */
-#include "replay.c"
+static int in_scope(const char *name) {
+    size_t length = strlen(name);
+    if (length >= 4 && strcmp(name + length - 4, "_f32") == 0) { return 0; }
+    if (strcmp(name, "error_kind") == 0 || strcmp(name, "error_kind_name") == 0 || strcmp(name, "version") == 0) { return 0; }
+    return strstr(name, "callback") == NULL;
+}
+static int row_present(const char *name) {
+    for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i) {
+        if (strcmp(expected[i].procedure + 4, name) == 0) { return 1; }
+    }
+    return 0;
+}
+static void scan_header_line(char *line) {
+    char *cursor = line;
+    while ((cursor = strstr(cursor, "rm_thinfilm_")) != NULL) {
+        cursor += 12;
+        char *end = cursor;
+        while ((*end >= '0' && *end <= '9') || (*end >= 'a' && *end <= 'z') || *end == '_') { ++end; }
+        if (*end != '(') { cursor = end; continue; }
+        *end = '\0';
+        if (in_scope(cursor) != 0 && row_present(cursor) == 0) {
+            fprintf(stderr, "missing UDF row: rm_thinfilm_%s\n", cursor);
+            ++failures;
+        }
+        cursor = end + 1;
+    }
+}
+/* Every f64 optical export in the C header has one registration row. */
+static void require_rows(void) {
+    const char *path = "capi/include/ricemath_thinfilm.h";
+    FILE *file = fopen(path, "r");
+    if (file == NULL) { fprintf(stderr, "FAIL: missing header %s\n", path); ++failures; return; }
+    char line[8192];
+    while (fgets(line, (int)sizeof(line), file) != NULL) { scan_header_line(line); }
+    if (ferror(file) != 0) { fprintf(stderr, "FAIL: read header %s\n", path); ++failures; }
+    (void)fclose(file);
+}
 static void test_edges(HMODULE module) {
     const double invalid_pairs[][5] = {{2, 1.5, -1, 1, 1.5}, {2, 1.5, 0.5, 1, 1.5}, {2, 1.5, 1e30, 1, 1.5}};
     for (size_t i = 0; i < 3; ++i) { check(result_matches(call_bragg_reflectance(module, invalid_pairs[i], 5), 1, NULL, 0), "checked pair count"); }
     const double invalid_polarization[] = {0.5, 1.5, 0, 1, 0, 0.2};
     check(result_matches(call_fresnel_reflection(module, invalid_polarization, 6), 1, NULL, 0), "checked polarization");
-    char none[] = "-";
-    double values[1024] = {0};
-    size_t length = 1;
-    check(decode(none, values, &length) != 0 && length == 0, "dash is no output");
-    struct Replay state = {0};
-    char malformed[] = "R\tf64\t0";
-    replay_line(module, &state, malformed);
-    check(state.differences == 1, "reject malformed replay row");
-    char end[] = "END 1";
-    replay_line(module, &state, end);
-    char duplicate[] = "END 1";
-    replay_line(module, &state, duplicate);
-    check(state.differences == 2, "reject duplicate END");
+    failures += replay_edges();
     check(array_frees == coercions && coercions != 0, "free every coerced array exactly once");
 }
 int main(int argc, char **argv) {
@@ -151,6 +179,7 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i) { check(expected[i].seen == 1, "registered exactly once"); }
     check(frees == 1, "module name freed once");
+    require_rows();
     check(argc >= 3, "results path argument");
     if (argc >= 3) { failures += replay(module, argv[2]); }
     test_edges(module);

@@ -35,9 +35,8 @@ has three cells `n, k, thickness`. Layers start nearest the ambient; at most
 results also return one row (including the layer absorptances, in layer order).
 Leave adjacent cells free for these array results.
 
-The numeric enums are `polarization: 0 = S, 1 = P` and
-`kind: 0 = maximum, 1 = minimum` for film extrema. Enum inputs must be
-integers. Layer selection is zero-based; Bragg pair counts are integers from
+The numeric polarization enum is `0 = S, 1 = P`; it must be an
+integer. Layer selection is zero-based; Bragg pair counts are integers from
 0 through 4294967295. The units stated here apply throughout the table.
 
 | Excel name | Arguments, units and ranges (in order) | C function |
@@ -189,7 +188,7 @@ mingw system headers. cppcheck uses `--platform=win64`,
 `--enable=warning,style,performance,portability`, `--error-exitcode=1`,
 `--inline-suppr` and `--std=c11`.
 Allowed exception syntax is `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`; the document checks require no lint exception.
+`// cppcheck-suppress <id> ; <reason>`; the harness include uses the first form because the gate names its source files explicitly.
 
 The gate compiles `excel-xll/tests/harness.c` and `replay.c`;
 `harness.c` includes `docs.c` so its document checks run in the same

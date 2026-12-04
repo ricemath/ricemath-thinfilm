@@ -1,4 +1,4 @@
-function out = delta_e76(varargin)
+function [out, err] = delta_e76(varargin)
 % DELTA_E76 Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.delta_e76(lab1, lab2).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -7,5 +7,5 @@ function out = delta_e76(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('delta_e76', {'3', '3'}, 'real', varargin);
+    [out, err] = ricemath_thinfilm_call('delta_e76', {'3', '3'}, 'real', varargin, nargout);
 end

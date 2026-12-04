@@ -31,8 +31,8 @@ await test("tirPhaseShifts returns one row in field order", (): void => {
   const row = tirPhaseShifts(1.5, 1, 1);
   assert.equal(row.length, 1);
   assert.equal(row[0]?.length, 2);
-  assert.equal(bits(row[0]?.[0] ?? Number.NaN), bits(expected[0]));
-  assert.equal(bits(row[0]?.[1] ?? Number.NaN), bits(expected[1]));
+  assert.equal(bits(row[0][0] ?? Number.NaN), bits(expected[0]));
+  assert.equal(bits(row[0][1] ?? Number.NaN), bits(expected[1]));
 });
 
 await test("one invalid input throws #NUM! naming the input", (): void => {

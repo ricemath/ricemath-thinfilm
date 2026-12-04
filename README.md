@@ -142,6 +142,7 @@ has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
 A pure Go port of every function is in `go/` (package `thinfilm`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 Perl binds the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
 
+- [Excel add-in](docs/excel.md)
 ## JavaScript and WebAssembly
 
 The crate also builds as a WebAssembly module with a small JavaScript wrapper in `wasm/js/`

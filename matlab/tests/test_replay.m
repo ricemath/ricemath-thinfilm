@@ -25,16 +25,15 @@ function test_replay()
     ended = false;
     started = tic();
     for line = 1:numel(lines)
-        assert(~ended, 'Row after END');
+        if ended
+            error('Row after END');
+        end
         if strncmp(lines{line}, 'END ', 4)
             assert(sscanf(lines{line}, 'END %d'), count);
             ended = true;
             continue
         end
-        row = strsplit(lines{line}, '\t');
-        assert(numel(row), 8);
-        assert(row{1}, 'R');
-        assert(any(strcmp(row{2}, {'f64', 'f32'})));
+        row = read_row(lines{line});
         id = str2double(row{3}) + 1;
         single_precision = strcmp(row{2}, 'f32');
         seen(1 + single_precision, id) = true;
@@ -73,6 +72,14 @@ function test_replay()
     assert(differences, 0);
 end
 
+function row = read_row(line)
+    % READ_ROW Validate the record tag and precision before indexing arguments.
+    row = strsplit(line, '\t');
+    if numel(row) ~= 8 || ~strcmp(row{1}, 'R') || ~any(strcmp(row{2}, {'f64', 'f32'}))
+        error('Malformed R row');
+    end
+end
+
 function status = c_status(status, kinds, name)
     % C_STATUS C counts layers_len; shared stack errors leave layer/depth unpositioned.
     position = floor(status / 256);
@@ -90,7 +97,9 @@ function text = encode(values)
     % ENCODE Compare widened f32 and f64 values, including NaN payloads, by bits.
     text = '-';
     if ~isempty(values)
-        text = strjoin(cellstr(num2hex(double(values(:))))', ';');
+        words = num2hex(double(values(:)));
+        text = reshape([words repmat(';', size(words, 1), 1)]', 1, []);
+        text(end) = [];
     end
 end
 
@@ -131,7 +140,9 @@ function args = unpack(kinds, values)
                 at = at + count;
         end
     end
-    assert(at, numel(values) + 1);
+    if at ~= numel(values) + 1
+        error('Malformed argument list');
+    end
 end
 
 %!test

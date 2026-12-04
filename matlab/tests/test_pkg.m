@@ -5,6 +5,9 @@ function test_pkg()
     previous_path = path();
     addpath(fullfile(root, 'matlab', 'pkg'));
     path_cleanup = onCleanup(@() path(previous_path));
+    entries = strsplit(path(), pathsep());
+    path(strjoin(cellfun(@make_absolute_filename, entries, ...
+                        'UniformOutput', false), pathsep()));
     folder = tempname();
     mkdir(folder);
     folder_cleanup = onCleanup(@() rmdir(folder, 's'));
@@ -13,12 +16,13 @@ function test_pkg()
     settings_cleanup = onCleanup(@() restore_settings(prefix, archprefix, local_list));
     pkg('prefix', fullfile(folder, 'installed'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
-    archive = build_pkg(fullfile(folder, 'build'), which('ricemath_thinfilm_mex'));
+    mex_file = which('ricemath_thinfilm_mex');
+    archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
     pkg('install', '-local', archive);
     package_cleanup = onCleanup(@() pkg('uninstall', '-local', 'ricemath-thinfilm'));
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-            fileparts(which('ricemath_thinfilm_mex')));
+            fileparts(mex_file));
     clear ricemath_thinfilm_mex ricemath_thinfilm_call;
     pkg('load', 'ricemath-thinfilm');
     assert(strncmp(which('ricemath_thinfilm_mex'), folder, numel(folder)));

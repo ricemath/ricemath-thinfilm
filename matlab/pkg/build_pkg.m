@@ -54,7 +54,7 @@ function resolved = output_path(folder)
     while exist(folder, 'dir') == 0
         [parent, leaf, extension] = fileparts(folder);
         assert(~strcmp(parent, folder), 'No existing output ancestor');
-        assert(~strcmp(leaf, '..'), 'Output parent traversal must already exist');
+        assert(~strcmp([leaf extension], '..'), 'Output parent traversal must already exist');
         suffix = [{[leaf extension]} suffix];
         folder = parent;
     end

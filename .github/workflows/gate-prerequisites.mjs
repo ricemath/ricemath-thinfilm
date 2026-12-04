@@ -59,6 +59,14 @@ function failsEarly(result, message) {
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
+test('all prerequisites present allow the gate to reach cargo checks', (t) => {
+  const result = runGate(t);
+  assert.ifError(result.error);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.stdout + result.stderr, /gate: ERROR:|SKIPPED|GATE GREEN/);
+});
+
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, (t) => {
     failsEarly(runGate(t, { missing: tool }), `required tool ${tool} is not installed`);

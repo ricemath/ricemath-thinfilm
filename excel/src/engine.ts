@@ -62,10 +62,12 @@ export function call<T>(fn: () => T): T {
     if (!isWrapperError(error)) {
       throw error;
     }
-    if (error.status === STATUS_INVALID_INPUT) {
+    // The low byte holds the kind; higher bits identify the argument position.
+    const kind = error.status & 0xff;
+    if (kind === STATUS_INVALID_INPUT) {
       throw factory("#NUM!", `invalid input "${error.input}": ${error.reason}`);
     }
-    if (error.status === STATUS_NO_VALUE) {
+    if (kind === STATUS_NO_VALUE) {
       throw factory("#NUM!", `no value: ${error.reason}`);
     }
     throw factory("#VALUE!", error.message);

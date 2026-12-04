@@ -246,7 +246,7 @@ python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 perl -ne 'if ((/mh:ignore_style/ && !/mh:ignore_style\s+--\s+\S/) || (/pragma Justify/ && !/pragma Justify\([^,]+,\s*"[^"]+",\s*"[^"\s][^"]*"\)/)) { die "$ARGV:$.: lint exception needs a reason\n"; }' $(find matlab -name '*.m' | sort)
 for tool in mh_style mh_lint mh_metric; do
-  if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab/; else "$tool" matlab/; fi
+  if "$tool" --help | grep -q -- '--ci'; then "$tool" --single --ci matlab/; else "$tool" --single matlab/; fi
 done
 step "MATLAB: MEX gateway C lint"
 MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"

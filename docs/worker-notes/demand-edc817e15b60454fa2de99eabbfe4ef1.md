@@ -4,3 +4,4 @@ I will run the focused Excel checks and full project gate, keeping edits within 
 The five focused documentation tests passed, including output mutation diagnostics; removed repeated prose to leave budget margin for the required notes.
 The document is now 240 lines; TypeScript remains 144 lines with behavior unchanged. The full gate has passed initial lint checks and is running language tests.
 The gate stopped at Go staticcheck because its default cache is read-only; rerunning with caches under /tmp avoids changing repository configuration.
+With the temporary cache, Go static analysis passed with zero issues; waiting for the rest of the unchanged gate to finish.

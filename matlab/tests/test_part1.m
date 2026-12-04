@@ -50,7 +50,7 @@ end
 %!     if strcmp(row{2}, 'f32')
 %!         values = single(values);
 %!     end
-%!     names = {'brewster_angle', 'cascade_transmittance', 'bragg_bandwidth'};
+%!     names = {'brewster_angle', 'cascade_reflectance', 'bragg_bandwidth'};
 %!     call = str2func(['ricemath.thinfilm.' names{find([5 13 20] == id)}]);
 %!     args = num2cell(values(1:end - 1));
 %!     result = call(args{:});

@@ -243,3 +243,9 @@ fprintf('Critical: %.12g %s\n', err.status, err.message);
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
+Brewster: 0.982793723247 rad
+Quarter wave: 99.6376811594 nm
+Film S: 0.0141104586418
+Chromaticity: 0.3125 0.328947368421
+Critical: 2 no value: no total internal reflection
+```

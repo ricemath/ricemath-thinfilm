@@ -1,4 +1,4 @@
-function out = normal_index(varargin)
+function [out, err] = normal_index(varargin)
 % NORMAL_INDEX Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.normal_index(index, tangential_index).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -7,5 +7,5 @@ function out = normal_index(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('normal_index', {'complex', '1'}, 'complex', varargin);
+    [out, err] = ricemath_thinfilm_call('normal_index', {'complex', '1'}, 'complex', varargin, nargout);
 end

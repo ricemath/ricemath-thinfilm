@@ -38,9 +38,6 @@ static void check_slices(int nrhs, const mxArray *prhs[], const Entry *entry)
     int first = entry->vectors < 0 ? 1 : entry->vectors;
     int end = entry->vectors < 0 ? nrhs : first + 3;
     size_t length = mxGetNumberOfElements(prhs[first]);
-    if (entry->vectors > 0 && length > RM_THINFILM_MAX_LAYERS) {
-        mexErrMsgIdAndTxt("ricemath:thinfilm:invalid_input", "Too many layers");
-    }
     for (int k = 1; k < nrhs; ++k) {
         size_t count = mxGetNumberOfElements(prhs[k]);
         int vector = k >= first && k < end;
@@ -52,16 +49,36 @@ static void check_slices(int nrhs, const mxArray *prhs[], const Entry *entry)
         }
     }
 }
-static void check_status(int32_t status, const rm_thinfilm_error_detail *detail, mxArray *result)
+static int check_status(int32_t status, const rm_thinfilm_error_detail *detail, mxArray *result, mxArray **error)
 {
-    if (status != 0) {
-        char identifier[96];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:thinfilm:%s", rm_thinfilm_error_kind_name(status));
-        mxDestroyArray(result);
-        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+    if (status == 0) { return 0; }
+    const char *fields[] = {"status", "kind_name", "field", "reason"};
+    mxDestroyArray(*error);
+    *error = mxCreateStructMatrix(1, 1, 4, fields);
+    mxSetField(*error, 0, "status", mxCreateDoubleScalar((double)status));
+    mxSetField(*error, 0, "kind_name", mxCreateString(rm_thinfilm_error_kind_name(status)));
+    mxSetField(*error, 0, "field", mxCreateString(detail->field));
+    mxSetField(*error, 0, "reason", mxCreateString(detail->reason));
+    if (status >= 256) {
+        (void)mxAddField(*error, "position");
+        mxSetField(*error, 0, "position", mxCreateDoubleScalar((double)((status >> 8) - 1)));
     }
+    const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {detail->expected, detail->found, detail->index};
+    for (unsigned int k = 0; k < 5; ++k) {
+        if ((detail->set & (1u << k)) == 0) { continue; }
+        mxArray *value;
+        if (k < 3) {
+            value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+            *((uint64_t *)mxGetData(value)) = integers[k];
+        } else { value = mxCreateDoubleScalar(k == 3 ? detail->expected_value : detail->found_value); }
+        (void)mxAddField(*error, numbers[k]);
+        mxSetField(*error, 0, numbers[k], value);
+    }
+    mxDestroyArray(result);
+    return 1;
 }
-static mxArray *evaluate_slices(int nrhs, const mxArray *prhs[], const Entry *entry)
+static mxArray *evaluate_slices(int nrhs, const mxArray *prhs[], const Entry *entry, mxArray **error)
 {
     check_slices(nrhs, prhs, entry);
     size_t count = entry->outputs == 0 ? mxGetNumberOfElements(prhs[entry->vectors]) : entry->outputs;
@@ -70,7 +87,7 @@ static mxArray *evaluate_slices(int nrhs, const mxArray *prhs[], const Entry *en
     double values[RM_THINFILM_MAX_LAYERS] = {0};
     rm_thinfilm_error_detail detail = {0};
     int32_t status = (mxIsSingle(prhs[1]) ? entry->narrow : entry->wide)(prhs + 1, 0, values, &detail);
-    check_status(status, &detail, result);
+    if (check_status(status, &detail, result, error)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     for (size_t k = 0; k < cells; ++k) {
         size_t rows = entry->outputs == 0 ? count : 1;
         mxArray *part = mxCreateNumericMatrix((mwSize)rows, 1, mxGetClassID(prhs[1]), mxREAL);
@@ -83,9 +100,9 @@ static mxArray *evaluate_slices(int nrhs, const mxArray *prhs[], const Entry *en
     }
     return result;
 }
-static mxArray *evaluate(int nrhs, const mxArray *prhs[], const Entry *entry)
+static mxArray *evaluate(int nrhs, const mxArray *prhs[], const Entry *entry, mxArray **error)
 {
-    if (entry->vectors != 0) { return evaluate_slices(nrhs, prhs, entry); }
+    if (entry->vectors != 0) { return evaluate_slices(nrhs, prhs, entry, error); }
     check_inputs(nrhs, prhs, entry);
     mxArray *result = mxCreateCellMatrix(1, (mwSize)entry->outputs);
     for (size_t k = 0; k < entry->outputs; ++k) {
@@ -95,7 +112,7 @@ static mxArray *evaluate(int nrhs, const mxArray *prhs[], const Entry *entry)
         double values[3] = {0};
         rm_thinfilm_error_detail detail = {0};
         int32_t status = (mxIsSingle(prhs[1]) ? entry->narrow : entry->wide)(prhs + 1, at, values, &detail);
-        check_status(status, &detail, result);
+        if (check_status(status, &detail, result, error)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
         for (size_t k = 0; k < entry->outputs; ++k) {
             mxArray *part = mxGetCell(result, (mwIndex)k);
             if (mxIsSingle(part)) { ((float *)mxGetData(part))[at] = (float)values[k]; }
@@ -107,8 +124,8 @@ static mxArray *evaluate(int nrhs, const mxArray *prhs[], const Entry *entry)
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name)) != 0) {
-        mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected a function name and at most one output");
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name)) != 0) {
+        mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected a function name and at most two outputs");
     }
     if (strcmp(name, "version") == 0 && nrhs == 1) { plhs[0] = mxCreateString(rm_thinfilm_version()); return; }
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
@@ -118,7 +135,24 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         return;
     }
     for (size_t k = 0; k < sizeof(entries) / sizeof(entries[0]); ++k) {
-        if (strcmp(name, entries[k].name) == 0) { plhs[0] = evaluate(nrhs, prhs, &entries[k]); return; }
+        if (strcmp(name, entries[k].name) == 0) {
+            mxArray *error = mxCreateDoubleMatrix(0, 0, mxREAL);
+            plhs[0] = evaluate(nrhs, prhs, &entries[k], &error);
+            if (nlhs > 1) { plhs[1] = error; }
+            else {
+                if (!mxIsEmpty(error)) {
+                    char identifier[96];
+                    const char *kind = mxArrayToString(mxGetField(error, 0, "kind_name"));
+                    const char *field = mxArrayToString(mxGetField(error, 0, "field"));
+                    const char *reason = mxArrayToString(mxGetField(error, 0, "reason"));
+                    (void)snprintf(identifier, sizeof(identifier), "ricemath:thinfilm:%s", kind);
+                    mxDestroyArray(error);
+                    mexErrMsgIdAndTxt(identifier, "%s: %s", field, reason);
+                }
+                mxDestroyArray(error);
+            }
+            return;
+        }
     }
     mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Unknown function: %s", name);
 }

@@ -1,4 +1,4 @@
-function out = rough_transmission(varargin)
+function [out, err] = rough_transmission(varargin)
 % ROUGH_TRANSMISSION Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.rough_transmission(polarization, incident, transmitted, tangential_index, wavelength, roughness).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -11,5 +11,5 @@ function out = rough_transmission(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('rough_transmission', {'1', 'complex', 'complex', '1', '1', '1'}, 'complex', varargin);
+    [out, err] = ricemath_thinfilm_call('rough_transmission', {'1', 'complex', 'complex', '1', '1', '1'}, 'complex', varargin, nargout);
 end

@@ -1,4 +1,4 @@
-function out = penetration_depth(varargin)
+function [out, err] = penetration_depth(varargin)
 % PENETRATION_DEPTH Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.penetration_depth(incident, transmitted, angle, wavelength).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -9,5 +9,5 @@ function out = penetration_depth(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('penetration_depth', {'1', '1', '1', '1'}, 'real', varargin);
+    [out, err] = ricemath_thinfilm_call('penetration_depth', {'1', '1', '1', '1'}, 'real', varargin, nargout);
 end

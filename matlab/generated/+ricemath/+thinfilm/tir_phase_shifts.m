@@ -1,4 +1,4 @@
-function out = tir_phase_shifts(varargin)
+function [out, err] = tir_phase_shifts(varargin)
 % TIR_PHASE_SHIFTS Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.tir_phase_shifts(incident, transmitted, angle).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -8,5 +8,5 @@ function out = tir_phase_shifts(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('tir_phase_shifts', {'1', '1', '1'}, 'real', varargin);
+    [out, err] = ricemath_thinfilm_call('tir_phase_shifts', {'1', '1', '1'}, 'real', varargin, nargout);
 end

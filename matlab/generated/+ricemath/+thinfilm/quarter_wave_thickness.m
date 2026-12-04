@@ -1,4 +1,4 @@
-function out = quarter_wave_thickness(varargin)
+function [out, err] = quarter_wave_thickness(varargin)
 % QUARTER_WAVE_THICKNESS Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.quarter_wave_thickness(index, wavelength, tangential_index).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -8,5 +8,5 @@ function out = quarter_wave_thickness(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('quarter_wave_thickness', {'1', '1', '1'}, 'real', varargin);
+    [out, err] = ricemath_thinfilm_call('quarter_wave_thickness', {'1', '1', '1'}, 'real', varargin, nargout);
 end

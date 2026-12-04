@@ -10,7 +10,11 @@ import { bits, decode, fixture, results } from "./lib/fixtures.ts";
 const layouts: Record<string, string> = Object.fromEntries(
   `normalIndex:cn fresnelReflection:nccn fresnelTransmission:nccn interfaceReflectance:nccn interfaceTransmittance:nccn brewsterAngle:nn criticalAngle:nn refractionAngle:nnn filmReflection:nnlcnn filmTransmission:nnlcnn filmReflectance:nnlcnn filmTransmittance:nnlcnn internalTransmittance:lnn cascadeReflectance:nnnnnn chromaticity:v cielab:vv tristimulus:sssz tirPhaseShifts:nnn tirPhaseDifference:nnn penetrationDepth:nnnn xyzFromCielab:vv cielch:v deltaE76:vv deltaE2000:vv filmPhaseThickness:nlnn filmExtremumWavelength:nnnnn filmThicknessFromFringes:nnnnn roughReflection:nccnnn debyeWallerReflection:nccnnn roughTransmission:nccnnn roughInterfaceReflectance:nccnnn`
     .split(" ")
-    .map((entry): string[] => entry.split(":")),
+    .map((entry): [string, string] => {
+      const [name, layout] = entry.split(":");
+      assert.ok(name && layout);
+      return [name, layout];
+    }),
 );
 type Binding = (...args: (number | number[][])[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Binding>;

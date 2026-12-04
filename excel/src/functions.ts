@@ -87,21 +87,40 @@ function range(fn: () => Complex | readonly number[]): Range {
   });
 }
 
-function interfaceArgs(
-  p: number,
-  i: Range,
-  t: Range,
-  xi: number,
-): [Polarization, Complex, Complex, number] {
+type InterfaceCall<T> = (
+  polarization: number,
+  incident: Range,
+  transmitted: Range,
+  tangential_index: number,
+) => T;
+type RoughCall<T> = (
+  ...args: [...Parameters<InterfaceCall<T>>, wavelength: number, roughness: number]
+) => T;
+type FilmCall<T> = (
+  polarization: number,
+  ambient: number,
+  film: Range,
+  substrate: Range,
+  wavelength: number,
+  angle: number,
+) => T;
+function interfaceArgs([p, i, t, xi]: [number, Range, Range, number, ...number[]]): [
+  Polarization,
+  Complex,
+  Complex,
+  number,
+] {
   return [asPolarization(p), complex(i), complex(t), xi];
 }
-function filmArgs(
-  p: number,
-  a: number,
-  f: Range,
-  s: Range,
-): [Polarization, number, Layer, Complex] {
-  return [asPolarization(p), a, asLayer(f), complex(s)];
+function filmArgs([p, a, f, s, w, t]: Parameters<FilmCall<unknown>>): [
+  Polarization,
+  number,
+  Layer,
+  Complex,
+  number,
+  number,
+] {
+  return [asPolarization(p), a, asLayer(f), complex(s), w, t];
 }
 /** Total-reflection p-minus-s phase difference. @customfunction TIR_PHASE_DIFFERENCE @param incident Finite dimensionless index > transmitted > 0. @param transmitted Dimensionless finite index > 0. @param angle Finite radians above critical angle and below pi/2. @returns Phase difference in radians. */
 export function tirPhaseDifference(incident: number, transmitted: number, angle: number): number {
@@ -166,204 +185,52 @@ export function normalIndex(index: Range, tangential_index: number): Range {
 }
 
 /** Fresnel reflection. @customfunction FRESNEL_REFLECTION @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param incident Dimensionless n, k range, finite n > 0 and k >= 0. @param transmitted Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @returns One row re, im, dimensionless amplitude. */
-export function fresnelReflection(
-  polarization: number,
-  incident: Range,
-  transmitted: Range,
-  tangential_index: number,
-): Range {
-  return range(() =>
-    engine().f64.fresnelReflection(
-      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-    ),
-  );
-}
+export const fresnelReflection: InterfaceCall<Range> = (...args) =>
+  range(() => engine().f64.fresnelReflection(...interfaceArgs(args)));
 
 /** Fresnel transmission. @customfunction FRESNEL_TRANSMISSION @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param incident Dimensionless n, k range, finite n > 0 and k >= 0. @param transmitted Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @returns One row re, im, dimensionless amplitude. */
-export function fresnelTransmission(
-  polarization: number,
-  incident: Range,
-  transmitted: Range,
-  tangential_index: number,
-): Range {
-  return range(() =>
-    engine().f64.fresnelTransmission(
-      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-    ),
-  );
-}
+export const fresnelTransmission: InterfaceCall<Range> = (...args) =>
+  range(() => engine().f64.fresnelTransmission(...interfaceArgs(args)));
 
 /** Interface reflectance. @customfunction INTERFACE_REFLECTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param incident Dimensionless n, k range, finite n > 0 and k >= 0. @param transmitted Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @returns Dimensionless flux fraction. */
-export function interfaceReflectance(
-  polarization: number,
-  incident: Range,
-  transmitted: Range,
-  tangential_index: number,
-): number {
-  return call(() =>
-    engine().f64.interfaceReflectance(
-      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-    ),
-  );
-}
+export const interfaceReflectance: InterfaceCall<number> = (...args) =>
+  call(() => engine().f64.interfaceReflectance(...interfaceArgs(args)));
 
 /** Interface transmittance. @customfunction INTERFACE_TRANSMITTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param incident Dimensionless n, k range, finite n > 0 and k >= 0. @param transmitted Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @returns Dimensionless flux fraction. */
-export function interfaceTransmittance(
-  polarization: number,
-  incident: Range,
-  transmitted: Range,
-  tangential_index: number,
-): number {
-  return call(() =>
-    engine().f64.interfaceTransmittance(
-      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-    ),
-  );
-}
+export const interfaceTransmittance: InterfaceCall<number> = (...args) =>
+  call(() => engine().f64.interfaceTransmittance(...interfaceArgs(args)));
 
 /** Rough reflection. @customfunction ROUGH_REFLECTION @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param incident Dimensionless n, k range, finite n > 0 and k >= 0. @param transmitted Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param roughness Finite RMS roughness >= 0, in the wavelength unit. @returns One row re, im, dimensionless amplitude. */
-export function roughReflection(
-  polarization: number,
-  incident: Range,
-  transmitted: Range,
-  tangential_index: number,
-  wavelength: number,
-  roughness: number,
-): Range {
-  return range(() =>
-    engine().f64.roughReflection(
-      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-      wavelength,
-      roughness,
-    ),
-  );
-}
+export const roughReflection: RoughCall<Range> = (...args) =>
+  range(() => engine().f64.roughReflection(...interfaceArgs(args), args[4], args[5]));
 
 /** Debye waller reflection. @customfunction DEBYE_WALLER_REFLECTION @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param incident Dimensionless n, k range, finite n > 0 and k >= 0. @param transmitted Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param roughness Finite RMS roughness >= 0, in the wavelength unit. @returns One row re, im, dimensionless amplitude. */
-export function debyeWallerReflection(
-  polarization: number,
-  incident: Range,
-  transmitted: Range,
-  tangential_index: number,
-  wavelength: number,
-  roughness: number,
-): Range {
-  return range(() =>
-    engine().f64.debyeWallerReflection(
-      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-      wavelength,
-      roughness,
-    ),
-  );
-}
+export const debyeWallerReflection: RoughCall<Range> = (...args) =>
+  range(() => engine().f64.debyeWallerReflection(...interfaceArgs(args), args[4], args[5]));
 
 /** Rough transmission. @customfunction ROUGH_TRANSMISSION @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param incident Dimensionless n, k range, finite n > 0 and k >= 0. @param transmitted Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param roughness Finite RMS roughness >= 0, in the wavelength unit. @returns One row re, im, dimensionless amplitude. */
-export function roughTransmission(
-  polarization: number,
-  incident: Range,
-  transmitted: Range,
-  tangential_index: number,
-  wavelength: number,
-  roughness: number,
-): Range {
-  return range(() =>
-    engine().f64.roughTransmission(
-      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-      wavelength,
-      roughness,
-    ),
-  );
-}
+export const roughTransmission: RoughCall<Range> = (...args) =>
+  range(() => engine().f64.roughTransmission(...interfaceArgs(args), args[4], args[5]));
 
 /** Rough interface reflectance. @customfunction ROUGH_INTERFACE_REFLECTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param incident Dimensionless n, k range, finite n > 0 and k >= 0. @param transmitted Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param roughness Finite RMS roughness >= 0, in the wavelength unit. @returns Dimensionless flux fraction. */
-export function roughInterfaceReflectance(
-  polarization: number,
-  incident: Range,
-  transmitted: Range,
-  tangential_index: number,
-  wavelength: number,
-  roughness: number,
-): number {
-  return call(() =>
-    engine().f64.roughInterfaceReflectance(
-      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
-      wavelength,
-      roughness,
-    ),
-  );
-}
+export const roughInterfaceReflectance: RoughCall<number> = (...args) =>
+  call(() => engine().f64.roughInterfaceReflectance(...interfaceArgs(args), args[4], args[5]));
 
 /** Coherent single-film reflection. @customfunction FILM_REFLECTION @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param film Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0. @param substrate Dimensionless n, k range, finite n > 0 and k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param angle Finite incidence angle in [0, pi/2) radians. @returns One row re, im, dimensionless amplitude. */
-export function filmReflection(
-  polarization: number,
-  ambient: number,
-  film: Range,
-  substrate: Range,
-  wavelength: number,
-  angle: number,
-): Range {
-  return range(() =>
-    engine().f64.filmReflection(
-      ...filmArgs(polarization, ambient, film, substrate),
-      wavelength,
-      angle,
-    ),
-  );
-}
+export const filmReflection: FilmCall<Range> = (...args) =>
+  range(() => engine().f64.filmReflection(...filmArgs(args)));
 
 /** Coherent single-film transmission. @customfunction FILM_TRANSMISSION @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param film Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0. @param substrate Dimensionless n, k range, finite n > 0 and k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param angle Finite incidence angle in [0, pi/2) radians. @returns One row re, im, dimensionless amplitude. */
-export function filmTransmission(
-  polarization: number,
-  ambient: number,
-  film: Range,
-  substrate: Range,
-  wavelength: number,
-  angle: number,
-): Range {
-  return range(() =>
-    engine().f64.filmTransmission(
-      ...filmArgs(polarization, ambient, film, substrate),
-      wavelength,
-      angle,
-    ),
-  );
-}
+export const filmTransmission: FilmCall<Range> = (...args) =>
+  range(() => engine().f64.filmTransmission(...filmArgs(args)));
 
 /** Coherent single-film reflectance. @customfunction FILM_REFLECTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param film Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0. @param substrate Dimensionless n, k range, finite n > 0 and k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param angle Finite incidence angle in [0, pi/2) radians. @returns Dimensionless flux fraction. */
-export function filmReflectance(
-  polarization: number,
-  ambient: number,
-  film: Range,
-  substrate: Range,
-  wavelength: number,
-  angle: number,
-): number {
-  return call(() =>
-    engine().f64.filmReflectance(
-      ...filmArgs(polarization, ambient, film, substrate),
-      wavelength,
-      angle,
-    ),
-  );
-}
+export const filmReflectance: FilmCall<number> = (...args) =>
+  call(() => engine().f64.filmReflectance(...filmArgs(args)));
 
 /** Coherent single-film transmittance. @customfunction FILM_TRANSMITTANCE @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param film Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0. @param substrate Dimensionless n, k range, finite n > 0 and k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param angle Finite incidence angle in [0, pi/2) radians. @returns Dimensionless flux fraction. */
-export function filmTransmittance(
-  polarization: number,
-  ambient: number,
-  film: Range,
-  substrate: Range,
-  wavelength: number,
-  angle: number,
-): number {
-  return call(() =>
-    engine().f64.filmTransmittance(
-      ...filmArgs(polarization, ambient, film, substrate),
-      wavelength,
-      angle,
-    ),
-  );
-}
+export const filmTransmittance: FilmCall<number> = (...args) =>
+  call(() => engine().f64.filmTransmittance(...filmArgs(args)));
 
 /** Complex phase thickness of one film. @customfunction FILM_PHASE_THICKNESS @param ambient Dimensionless finite lossless index > 0. @param film Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param angle Finite incidence angle in [0, pi/2) radians. @returns One row re, im, in radians. */
 export function filmPhaseThickness(

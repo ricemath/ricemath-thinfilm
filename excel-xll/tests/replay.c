@@ -1,7 +1,21 @@
 /* Given the native result stream, every registered f64 call must preserve bits. */
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include "xll_abi.h"
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+#include <stddef.h>
 #include <errno.h>
 #include <limits.h>
+
+int result_matches(const XLOPER12 *value, int32_t code, const double *reference, size_t count);
+const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, size_t length, int *registered);
+int replay(HMODULE module, const char *path);
+int replay_edges(void);
+
 static const char *const function_names[] = {
     "normal_index",
     "fresnel_reflection",
@@ -122,7 +136,24 @@ static void replay_line(HMODULE module, struct Replay *state, char *line) {
     if (state->ended != 0 || !split_row(line, fields)) { ++state->differences; return; }
     replay_row(module, state, fields);
 }
-static int replay(HMODULE module, const char *path) {
+int replay_edges(void) {
+    int faults = 0;
+    char none[] = "-";
+    double values[8] = {0};
+    size_t length = 1;
+    if (decode(none, values, &length) == 0 || length != 0) { fprintf(stderr, "FAIL: dash is no output\n"); ++faults; }
+    struct Replay state = {0};
+    char malformed[] = "R\tf64\t0";
+    replay_line(NULL, &state, malformed);
+    if (state.differences != 1) { fprintf(stderr, "FAIL: reject malformed replay row\n"); ++faults; }
+    char end[] = "END 1";
+    replay_line(NULL, &state, end);
+    char duplicate[] = "END 1";
+    replay_line(NULL, &state, duplicate);
+    if (state.differences != 2) { fprintf(stderr, "FAIL: reject duplicate END\n"); ++faults; }
+    return faults;
+}
+int replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { fprintf(stderr, "missing results file: %s\n", path); return 1; }
     struct Replay state = {0};

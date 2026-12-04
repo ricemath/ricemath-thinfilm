@@ -29,7 +29,9 @@ function out = ricemath_thinfilm_call(name, kinds, output, args)
         end
     end
     for k = 1:numel(flat)
-        flat{k} = cast(bsxfun(@(value, unused) value, flat{k}, shape), precision);
+        dimensions = size(flat{k});
+        dimensions(end + 1:ndims(shape)) = 1;
+        flat{k} = cast(repmat(flat{k}, size(shape) ./ max(1, dimensions)), precision);
     end
     parts = ricemath_thinfilm_mex(name, flat{:});
     if strcmp(output, 'complex')

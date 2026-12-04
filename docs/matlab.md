@@ -2,16 +2,12 @@
 
 ## Status
 
-The `ricemath.thinfilm` functions are not published. They call the Rust core through
-one MEX gateway linked to the C static library. The Octave tarball contains that
-prebuilt gateway and is specific to its host architecture and Octave MEX ABI.
-Build it on each target platform; no File Exchange upload is part of this project.
+The `ricemath.thinfilm` functions are not published. They call the Rust core through one MEX gateway linked to the C static library. The Octave tarball contains that prebuilt gateway and is specific to its host architecture and Octave MEX ABI. Build it on each target platform; no File Exchange upload is part of this
+project.
 
 ## Build with Octave
 
-Octave 8 or later, `mkoctfile`, Cargo, a C compiler and Python 3 for the generated
-function list are required to build the package. From the repository root, the
-Linux build commands used by the gate are:
+Octave 8 or later, `mkoctfile`, Cargo, a C compiler and Python 3 for the generated function list are required to build the package. From the repository root, the Linux build commands used by the gate are:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-thinfilm-capi
@@ -33,20 +29,12 @@ pkg('load', 'ricemath-thinfilm');
 ricemath.thinfilm.version()
 ```
 
-`build_pkg(out_dir, mex_file)` returns the absolute path to
-`ricemath-thinfilm-0.1.0.tar.gz`. It stages the source helpers, generated package
-namespace, supplied MEX binary, DESCRIPTION, INDEX from the generator's `--list`,
-and both licences beneath `out_dir`. It removes the staging directory on exit.
-The output must be outside the checkout, including through symlinks. Installation
-uses Octave's local package prefix; a later session needs only `pkg load
-ricemath-thinfilm`. Remove it with `pkg uninstall -local ricemath-thinfilm`.
-Python and Cargo are build requirements, not runtime package dependencies.
+`build_pkg(out_dir, mex_file)` returns the absolute path to `ricemath-thinfilm-0.1.0.tar.gz`. It stages the source helpers, generated package namespace, supplied MEX binary, DESCRIPTION, INDEX from the generator's `--list`, and both licences beneath `out_dir`. It removes the staging directory on exit. The output must
+be outside the checkout, including through symlinks. Installation uses Octave's local package prefix; a later session needs only `pkg load ricemath-thinfilm`. Remove it with `pkg uninstall -local ricemath-thinfilm`. Python and Cargo are build requirements, not runtime package dependencies.
 
 ## Build with MATLAB
 
-Build the C static library with Cargo as above. On Linux, run this in MATLAB
-from the repository root (adapt the native library and system link flags for
-other platforms):
+Build the C static library with Cargo as above. On Linux, run this in MATLAB from the repository root (adapt the native library and system link flags for other platforms):
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -57,41 +45,20 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-The gate does not run MATLAB: no MATLAB licence is available to it. MATLAB
-compilation and `checkcode` are owner validation steps (decision D54).
-The Octave package builder uses Octave packaging functions; MATLAB users add the
-helper, generated and MEX directories directly.
+The gate does not run MATLAB: no MATLAB licence is available to it. MATLAB compilation and `checkcode` are owner validation steps (decision D54). The Octave package builder uses Octave packaging functions; MATLAB users add the helper, generated and MEX directories directly.
 
 ## API
 
-All calls use `ricemath.thinfilm.<name>(...)`. C exports in the table use the
-`rm_thinfilm_` prefix; every numeric export also has an `_f32` twin. Double
-components select f64. Any single component selects f32 and all components are
-converted to single before dispatch. Results retain the selected class. There
-is no MATLAB `_f32` suffix. `version()` returns a character string.
+All calls use `ricemath.thinfilm.<name>(...)`. C exports in the table use the `rm_thinfilm_` prefix; every numeric export also has an `_f32` twin. Double components select f64. Any single component selects f32 and all components are converted to single before dispatch. Results retain the selected class. There is no
+MATLAB `_f32` suffix. `version()` returns a character string.
 
-Use full, real numeric components. A complex value is
-`struct('re', real_part, 'im', imaginary_part)`, rather than a native MATLAB
-complex number. A layer is `struct('index', complex_struct, 'thickness', d)`.
-Layer slices use one struct with vector `index.re`, `index.im` and `thickness`
-fields of equal length, with at most 64 layers starting at the ambient side.
-An empty stack has empty vectors. Polarization is numeric `0` for S or `1` for P;
-pair counts and layer indices are nonnegative integer values in numeric inputs.
-Layer indices passed to the C library are zero based.
+Use full, real numeric components. A complex value is `struct('re', real_part, 'im', imaginary_part)`, rather than a native MATLAB complex number. A layer is `struct('index', complex_struct, 'thickness', d)`. Layer slices use one struct with vector `index.re`, `index.im` and `thickness` fields of equal length, with at
+most 64 layers starting at the ambient side. An empty stack has empty vectors. Polarization is numeric `0` for S or `1` for P; pair counts and layer indices are nonnegative integer values in numeric inputs. Layer indices passed to the C library are zero based.
 
-Scalar inputs broadcast over compatible array shapes for nonslice calls. Fixed
-vectors (for example XYZ) have the stated component count. Slice calls accept
-matching real vectors and otherwise scalar inputs; returned per-layer buffers
-are column vectors. Scalar results have the broadcast shape. Complex results
-have `re` and `im` fields of that shape. Fixed multi-component results are
-numeric arrays concatenated along the third dimension: for scalar arguments,
-use `out(:)` to read components in the order listed below. There are no named
-fields for fixed vectors.
+Scalar inputs broadcast over compatible array shapes for nonslice calls. Fixed vectors (for example XYZ) have the stated component count. Slice calls accept matching real vectors and otherwise scalar inputs; returned per-layer buffers are column vectors. Scalar results have the broadcast shape. Complex results have
+`re` and `im` fields of that shape. Fixed multi-component results are numeric arrays concatenated along the third dimension: for scalar arguments, use `out(:)` to read components in the order listed below. There are no named fields for fixed vectors.
 
-Lengths and vacuum wavelength share one caller unit; angles are radians.
-Indices and power fractions are dimensionless. Passive indices are `n + i*k`
-with `n > 0`, `k >= 0`, using time convention `exp(-i*omega*t)`. Colour weights
-and material indices are caller inputs. See the [C guide](c-api.md) and
+Lengths and vacuum wavelength share one caller unit; angles are radians. Indices and power fractions are dimensionless. Passive indices are `n + i*k` with `n > 0`, `k >= 0`, using time convention `exp(-i*omega*t)`. Colour weights and material indices are caller inputs. See the [C guide](c-api.md) and
 [specifications](../spec/) for domains and the meaning of each result.
 
 | C export (f64; append `_f32` for f32) | MATLAB call | Arguments in order | Result fields or components |
@@ -158,11 +125,8 @@ and material indices are caller inputs. See the [C guide](c-api.md) and
 
 ### Errors and output forms
 
-`out = ricemath.thinfilm.function(...)` returns the numerical result or throws
-with identifier `ricemath:thinfilm:<kind_name>`, such as
-`ricemath:thinfilm:invalid_input` or `ricemath:thinfilm:no_value`.
-`[out, err] = ricemath.thinfilm.function(...)` returns `err = []` on success.
-On a C status failure it returns `out = []` and this call-owned error struct:
+`out = ricemath.thinfilm.function(...)` returns the numerical result or throws with identifier `ricemath:thinfilm:<kind_name>`, such as `ricemath:thinfilm:invalid_input` or `ricemath:thinfilm:no_value`. `[out, err] = ricemath.thinfilm.function(...)` returns `err = []` on success. On a C status failure it returns `out =
+[]` and this call-owned error struct:
 
 | Field | Meaning |
 |---|---|
@@ -174,33 +138,18 @@ On a C status failure it returns `out = []` and this call-owned error struct:
 | `expected`, `found`, `index` | Optional `uint64` details, present only when set by C |
 | `expected_value`, `found_value` | Optional double details, present only when set by C |
 
-Shape, type, integer-conversion and argument failures before the core call can
-still throw in either form. Wrapper argument errors use
-`ricemath:thinfilm:arguments`; integer and polarization checks use
-`ricemath:thinfilm:invalid_input`. For an array failure no partial numerical
-result is returned. Error details belong to each call; the C library stores no
-error state. `version()` has just one output and no error form.
-The C-only `rm_thinfilm_error_kind` and `rm_thinfilm_error_kind_name` helpers have
-no separate MATLAB function; the gateway places their decoded kind in `err`.
+Shape, type, integer-conversion and argument failures before the core call can still throw in either form. Wrapper argument errors use `ricemath:thinfilm:arguments`; integer and polarization checks use `ricemath:thinfilm:invalid_input`. For an array failure no partial numerical result is returned. Error details belong
+to each call; the C library stores no error state. `version()` has just one output and no error form. The C-only `rm_thinfilm_error_kind` and `rm_thinfilm_error_kind_name` helpers have no separate MATLAB function; the gateway places their decoded kind in `err`.
 
 ## Bits
 
-The wrappers perform input conversion and shape handling, with no optical
-formulas. For the same input bits and precision, results have the Rust core's
-bits, including signed zero. The Rust core routes transcendental operations
-through `libm`. `matlab/tests/test_replay.m` compares every fixture-stream row in
-both precisions against a native Rust run, checking result bits, status and
-error detail fields. This checks binding fidelity; independent oracle accuracy
-is covered by the core's [validation routes](../README.md#check-accuracy-and-validation).
+The wrappers perform input conversion and shape handling, with no optical formulas. For the same input bits and precision, results have the Rust core's bits, including signed zero. The Rust core routes transcendental operations through `libm`. `matlab/tests/test_replay.m` compares every fixture-stream row in both
+precisions against a native Rust run, checking result bits, status and error detail fields. This checks binding fidelity; independent oracle accuracy is covered by the core's [validation routes](../README.md#check-accuracy-and-validation).
 
 ## Lint and tests
 
-Run `tools/gate.sh`. Its MATLAB steps check generated files with
-`python3 -I tools/matlab/gen_mex.py --check`, then run miss_hit `mh_style`,
-`mh_lint` and `mh_metric --ci` when installed, C gateway lint, MEX compilation
-and fixture replay. Lint exceptions require a reason and use only
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
-`% mh:ignore_style -- <reason>`.
+Run `tools/gate.sh`. Its MATLAB steps check generated files with `python3 -I tools/matlab/gen_mex.py --check`, then run miss_hit `mh_style`, `mh_lint` and `mh_metric --ci` when installed, C gateway lint, MEX compilation and fixture replay. Lint exceptions require a reason and use only `%| pragma Justify(mh_metric,
+"<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 
 To run the Octave suite after the build above:
 
@@ -209,20 +158,12 @@ nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-thinfilm-wasm -
 RICEMATH_THINFILM_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-`run_tests.m` runs every `test_*.m` file's `%!test` blocks. `test_docs.m` checks
-that the following script equals the example file, compares its captured output
-line by line and checks every function from the generator's `--list` is named
-in this document. Its negative test changes one output line in memory and checks
-the line diagnostic. `test_pkg.m` builds, installs, loads and calls the package
-in a temporary prefix and package list, verifies the installed functions are
-used, then uninstalls and removes its temporary folders with `onCleanup`.
-The new documentation and package tests run in under one minute.
+`run_tests.m` runs every `test_*.m` file's `%!test` blocks. `test_docs.m` checks that the following script equals the example file, compares its captured output line by line and checks every function from the generator's `--list` is named in this document. Its negative test changes one output line in memory and checks
+the line diagnostic. `test_pkg.m` builds, installs, loads and calls the package in a temporary prefix and package list, verifies the installed functions are used, then uninstalls and removes its temporary folders with `onCleanup`. The new documentation and package tests run in under one minute.
 
 ## Example
 
-[matlab/examples/example.m](../matlab/examples/example.m) makes calls across
-angles, coating design, film optics and colour, then handles an undefined
-critical angle using the two-output form. All printed numbers use `%.12g`.
+[matlab/examples/example.m](../matlab/examples/example.m) makes calls across angles, coating design, film optics and colour, then handles an undefined critical angle using the two-output form. All printed numbers use `%.12g`.
 
 ```matlab
 % Thin-film optics in nanometres and radians.

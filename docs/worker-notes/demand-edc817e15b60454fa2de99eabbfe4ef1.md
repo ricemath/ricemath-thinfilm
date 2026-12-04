@@ -11,3 +11,5 @@ The example independently passes strict typed ESLint. A git-show comparison was 
 
 Git diff --numstat confirms exactly one README line added and zero removed; the added line is the requested bullet.
 Full gate has passed Rust lint, C lint, native tests and begun no_std checks; no task code or documentation changes remain pending.
+Rust/no_std tests, documentation checks, microcontroller builds and C validation passed; full gate has reached Go checks before wasm and Excel validation.
+Gate stopped at staticcheck because its default home cache is read-only. Rerunning with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE under target/; no source/configuration change is needed.

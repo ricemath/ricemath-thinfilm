@@ -53,10 +53,9 @@ await test("Given one changed output line, when compared, then its document line
     const changed = [...lines];
     changed[i] = "changed output";
     const altered = doc.replace(expected.text, changed.join("\n"));
-    assert.throws(
-      (): void => compareOutput(altered, expected.text),
-      { message: new RegExp(`docs/excel\\.md line ${String(expected.line + i)}\\b`) },
-    );
+    assert.throws((): void => compareOutput(altered, expected.text), {
+      message: new RegExp(`docs/excel\\.md line ${String(expected.line + i)}\\b`),
+    });
   }
 });
 
@@ -80,7 +79,13 @@ await test("Given metadata, when reading the function table, then every id is do
 await test("Given the document, when read, then all required sections and owner steps exist", (): void => {
   const doc = document();
   for (const heading of [
-    "Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example",
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
   ]) {
     assert.ok(doc.includes(`## ${heading}\n`), `missing section: ${heading}`);
   }

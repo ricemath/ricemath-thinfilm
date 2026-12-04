@@ -72,6 +72,7 @@ function test_replay()
     assert(all(seen(:)), 'Every bound function needs a fixture line in both precisions');
     assert(differences, 0);
 end
+
 function status = c_status(status, kinds, name)
     % C_STATUS C counts layers_len; shared stack errors leave layer/depth unpositioned.
     position = floor(status / 256);
@@ -84,6 +85,7 @@ function status = c_status(status, kinds, name)
         status = kind + 256 * (position + added);
     end
 end
+
 function text = encode(values)
     % ENCODE Compare widened f32 and f64 values, including NaN payloads, by bits.
     text = '-';
@@ -91,6 +93,7 @@ function text = encode(values)
         text = strjoin(cellstr(num2hex(double(values(:))))', ';');
     end
 end
+
 function args = unpack(kinds, values)
     % UNPACK Reconstruct public structs and vectors from numbered-call arguments.
     args = cell(size(kinds));
@@ -130,6 +133,7 @@ function args = unpack(kinds, values)
     end
     assert(at, numel(values) + 1);
 end
+
 %!test
 %! test_replay();
 %!test

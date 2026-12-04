@@ -95,7 +95,21 @@ await test("Given the document, when read, then all required sections and owner 
     assert.ok(doc.includes(`## ${heading}\n`), `missing section: ${heading}`);
   }
   assert.match(doc, /Owner steps/);
+  assert.match(doc, /Nothing is published/);
+  assert.match(doc, /XLL chain follows/);
+  assert.match(doc, /double precision \(`f64`\) only/);
+  assert.match(doc, /namespace `THINFILM`/);
+  assert.match(doc, /node excel\/tools\/addin\.mjs build target\/excel\/dist/);
+  assert.match(doc, /HTTPS on `localhost:3000`/);
+  assert.match(doc, /URLs are placeholders/);
   assert.match(doc, /Insert > Add-ins > Upload My Add-in/);
   assert.match(doc, /office-addin-manifest validate/);
+  assert.ok(
+    doc.includes(
+      "npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node",
+    ),
+    "missing host tool installation command",
+  );
+  assert.ok(doc.includes("// eslint-disable-next-line <rule> -- <reason>"));
   assert.doesNotMatch(doc, /TODO/);
 });

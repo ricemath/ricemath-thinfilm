@@ -41,6 +41,29 @@ def slice_input(field: str, offset: int, suffix: str) -> tuple[list[str], str, i
     return lines, field, 1
 
 
+def fixed_input(kind: str, field: str, extent: int, offset: int,
+                suffix: str) -> tuple[str, str, int]:
+    """Emit one scalar or fixed-size input, preserving precision and argument order."""
+    scalar = "float" if suffix else "double"
+    kind = kind.replace("double", scalar)
+    if kind.startswith("rm_"):
+        kind += suffix
+    width = 3 if "layer" in kind else 2 if "complex" in kind else extent
+    cast = "(float)" if suffix else ""
+    values = [f"{cast}read_value(in[{offset + j}], at)" for j in range(width)]
+    if kind in {"int32_t", "uint32_t", "size_t"}:
+        values = [
+            f"({kind})read_integer(in[{offset}], at, {'1' if kind == 'int32_t' else '0'})"
+        ]
+    value = ", ".join(values)
+    if "layer" in kind:
+        value = "{" + ", ".join(values[:2]) + "}, " + values[2]
+    compound = kind.startswith("rm_") or extent > 1
+    declaration = f"{kind} {field}" + (f"[{extent}]" if extent > 1 else "")
+    code = f"    {declaration} = " + ("{" + value + "}" if compound else value) + ";"
+    return code, ("&" if kind.startswith("rm_") else "") + field, width
+
+
 def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
     """Emit a typed adapter; conversions preserve the C argument order."""
     scalar = "float" if suffix else "double"
@@ -58,23 +81,9 @@ def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
             call.append(value)
             offset += width
             continue
-        kind = kind.replace("double", scalar)
-        if kind.startswith("rm_"):
-            kind += suffix
-        width = 3 if "layer" in kind else 2 if "complex" in kind else extent
-        cast = "(float)" if suffix else ""
-        values = [f"{cast}read_value(in[{offset + j}], at)" for j in range(width)]
-        if kind in {"int32_t", "uint32_t", "size_t"}:
-            values = [
-                f"({kind})read_integer(in[{offset}], at, {'1' if kind == 'int32_t' else '0'})"
-            ]
-        value = ", ".join(values)
-        if "layer" in kind:
-            value = "{" + ", ".join(values[:2]) + "}, " + values[2]
-        compound = kind.startswith("rm_") or extent > 1
-        declaration = f"{kind} {field}" + (f"[{extent}]" if extent > 1 else "")
-        lines.append(f"    {declaration} = " + ("{" + value + "}" if compound else value) + ";")
-        call.append(("&" if kind.startswith("rm_") else "") + field)
+        code, value, width = fixed_input(kind, field, extent, offset, suffix)
+        lines.append(code)
+        call.append(value)
         offset += width
     kind, _, extent = argument(args[-2])
     kind = kind.replace("double", scalar) + (suffix if kind.startswith("rm_") else "")

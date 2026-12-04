@@ -89,12 +89,13 @@ fn javascript_lint_reports_optional_skips() -> Result<(), Box<dyn core::error::E
     assert!(String::from_utf8(skipped.stdout)?.contains("SKIPPED: no JavaScript files"));
 
     let present = format!(
-        "find() {{ if [ \"$1\" = wasm ]; then echo wasm/js/sample.js; fi; }}\n{have}\n{section}\n"
+        "find() {{ if [ \"$1\" = wasm ]; then echo wasm/js/sample.js; fi; }}\n\
+         node() {{ printf '%s\\n' 'node: command not found' >&2; exit 127; }}\n\
+         {have}\n{section}\n"
     );
     let required = Command::new("bash")
         .args(["-euo", "pipefail", "-c", &present])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .env("PATH", "/usr/bin:/bin")
         .output()?;
     assert!(!required.status.success(), "{required:?}");
     let stdout = String::from_utf8(required.stdout)?;

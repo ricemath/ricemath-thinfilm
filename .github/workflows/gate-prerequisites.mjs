@@ -137,3 +137,43 @@ for (const [name, text, status] of [
     assert.equal(result.status, status, result.stdout + result.stderr);
   });
 }
+
+const releaseStep = 'step "release files: CITATION.cff and .zenodo.json"';
+const root = fileURLToPath(new URL('../../', import.meta.url));
+function checkRelease(t, mutate = () => {}) {
+  const dir = sandbox(t);
+  const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+  const zenodo = JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8'));
+  const files = { citation, zenodo };
+  mutate(files);
+  writeFileSync(join(dir, 'CITATION.cff'), files.citation);
+  writeFileSync(join(dir, '.zenodo.json'), JSON.stringify(files.zenodo));
+  const start = source.indexOf(releaseStep);
+  assert.ok(start >= 0, 'gate must check release metadata');
+  const end = source.indexOf('\nstep ', start + releaseStep.length);
+  assert.ok(end > start, 'release check must precede the next gate step');
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${source.slice(start, end)}`], {
+    cwd: dir, encoding: 'utf8', timeout: 5000,
+  });
+}
+for (const [name, mutate, status] of [
+  ['real files', undefined, 0],
+  ['filled Zenodo doi', (files) => { files.zenodo.doi = 'assigned'; }, 1],
+  ['filled citation doi', (files) => { files.citation += '\ndoi: "assigned"\n'; }, 1],
+  ['filled creator orcid', (files) => { files.zenodo.creators[0].orcid = 'assigned'; }, 1],
+  ['filled publication date', (files) => { files.zenodo.publication_date = 'assigned'; }, 1],
+  ['filled author orcid', (files) => { files.citation += '\norcid: "assigned"\n'; }, 1],
+  ['filled release date', (files) => { files.citation += '\ndate-released: "assigned"\n'; }, 1],
+  ['different title', (files) => { files.zenodo.title = 'other'; }, 1],
+  ['different license', (files) => { files.zenodo.license = 'MIT'; }, 1],
+  ['explicit empty citation fields', (files) => {
+    files.citation += '\norcid: ""\ndoi: ""\ndate-released: ""\n';
+  }, 0],
+]) {
+  test(`release check: ${name}`, (t) => {
+    const result = checkRelease(t, mutate);
+    assert.ifError(result.error);
+    assert.equal(result.status, status, result.stdout + result.stderr);
+    if (status !== 0) assert.match(result.stderr, /release files:/);
+  });
+}

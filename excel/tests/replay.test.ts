@@ -57,7 +57,9 @@ await test("every wrapper member has exactly one custom function and replay layo
 await test("missing wrapper binding fails and names the member", (): void => {
   const { stackReflectance: omitted, ...missing } = bindings;
   assert.ok(omitted);
-  assert.throws(() => coverage(members, missing), /missing custom function: stackReflectance/);
+  assert.throws((): void => {
+    coverage(members, missing);
+  }, /missing custom function: stackReflectance/);
 });
 await test("every bound f64 fixture replays with equal bits or an Excel error", async (): Promise<void> => {
   const path = process.env.RICEMATH_THINFILM_RESULTS;

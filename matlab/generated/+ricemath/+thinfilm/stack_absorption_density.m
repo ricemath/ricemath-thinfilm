@@ -13,7 +13,7 @@ function [out, err] = stack_absorption_density(varargin)
 % Slices: real vectors; layers has vector index.re, index.im and thickness.
 % Slice lengths must match; other inputs are scalars; buffers return columns.
 % Outputs: real array, complex struct (re, im), or fixed component array.
-% Errors: one output throws; [out, err] returns [] and C error details.
+% Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
     [out, err] = ricemath_thinfilm_call('stack_absorption_density', {'1', '1', 'layers', 'complex', '1', '1', '1', '1'}, 'slice_real', varargin, nargout);
 end

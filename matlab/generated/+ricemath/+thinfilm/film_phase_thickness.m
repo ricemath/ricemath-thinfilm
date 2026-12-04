@@ -7,7 +7,7 @@ function [out, err] = film_phase_thickness(varargin)
 %   wavelength: 1; polarization 0=S, 1=P; struct fields as in C.
 %   angle: 1; polarization 0=S, 1=P; struct fields as in C.
 % Outputs: real array, complex struct (re, im), or fixed component array.
-% Errors: one output throws; [out, err] returns [] and C error details.
+% Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
     [out, err] = ricemath_thinfilm_call('film_phase_thickness', {'1', 'layer', '1', '1'}, 'complex', varargin, nargout);
 end

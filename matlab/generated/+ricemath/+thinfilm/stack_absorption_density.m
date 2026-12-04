@@ -10,6 +10,8 @@ function out = stack_absorption_density(varargin)
 %   angle: 1; polarization 0=S, 1=P; struct fields as in C.
 %   layer: 1; polarization 0=S, 1=P; struct fields as in C.
 %   depth: 1; polarization 0=S, 1=P; struct fields as in C.
+% Slices: real vectors; layers has vector index.re, index.im and thickness.
+% Slice lengths must match; other inputs are scalars; buffers return columns.
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice

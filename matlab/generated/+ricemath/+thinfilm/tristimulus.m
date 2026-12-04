@@ -6,6 +6,8 @@ function out = tristimulus(varargin)
 %   x_weights: vector; polarization 0=S, 1=P; struct fields as in C.
 %   y_weights: vector; polarization 0=S, 1=P; struct fields as in C.
 %   z_weights: vector; polarization 0=S, 1=P; struct fields as in C.
+% Slices: real vectors; layers has vector index.re, index.im and thickness.
+% Slice lengths must match; other inputs are scalars; buffers return columns.
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice

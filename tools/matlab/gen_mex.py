@@ -151,6 +151,11 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             f"%   {field}: {kind}; polarization 0=S, 1=P; struct fields as in C."
             for field, kind in zip(inputs, kinds, strict=True)
         )
+        if slices:
+            help_lines += [
+                "% Slices: real vectors; layers has vector index.re, index.im and thickness.",
+                "% Slice lengths must match; other inputs are scalars; buffers return columns.",
+            ]
         help_lines += [
             "% Outputs: real array, complex struct (re, im), or fixed component array.",
             "% Errors: ricemath:thinfilm:<C kind name>, with C field and reason.",

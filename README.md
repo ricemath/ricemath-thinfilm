@@ -143,6 +143,7 @@ A pure Go port of every function is in `go/` (package `thinfilm`, standard libra
 Perl binds the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
 
 - [Excel add-in](docs/excel.md)
+- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md)
 ## JavaScript and WebAssembly
 
 The crate also builds as a WebAssembly module with a small JavaScript wrapper in `wasm/js/`

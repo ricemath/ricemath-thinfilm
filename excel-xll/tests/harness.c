@@ -3,6 +3,9 @@
 #include "ricemath_thinfilm.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <windows.h>
 
 static int failures;
 static unsigned int frees;
@@ -57,6 +60,11 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     }
     check(0, "unknown registration"); return 1;
 }
+static int same_bits(double left, double right) {
+    uint64_t a = 0;
+    uint64_t b = 0;
+    memcpy(&a, &left, sizeof(a)); memcpy(&b, &right, sizeof(b)); return a == b;
+}
 static void verify(const XLOPER12 *value, int32_t code, const double *reference, int count) {
     check(value != NULL, "non-null result");
     if (value == NULL) { return; }
@@ -64,53 +72,59 @@ static void verify(const XLOPER12 *value, int32_t code, const double *reference,
         check(value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid input / no value maps to NUM"); return;
     }
     if (count == 1) {
-        check(value->xltype == xltypeNum && memcmp(&value->val.num, reference, sizeof(double)) == 0, "scalar C bits"); return;
+        check(value->xltype == xltypeNum && same_bits(value->val.num, reference[0]), "scalar C bits"); return;
     }
     check(value->xltype == xltypeMulti && value->val.array.rows == 1 && value->val.array.columns == count && value->val.array.lparray != NULL, "one-row pair without free flag");
     if (value->xltype != xltypeMulti || value->val.array.lparray == NULL || value->val.array.rows != 1 || value->val.array.columns != count) { return; }
     for (int i = 0; i < count; ++i) {
-        check(value->val.array.lparray[i].xltype == xltypeNum && memcmp(&value->val.array.lparray[i].val.num, &reference[i], sizeof(double)) == 0, "pair C bits");
+        check(value->val.array.lparray[i].xltype == xltypeNum && same_bits(value->val.array.lparray[i].val.num, reference[i]), "pair C bits");
     }
 }
-#define TWO(name) do { \
+#define TWO(name) static void test_##name(HMODULE module) { \
     typedef XLOPER12 *(WINAPI *Function)(double, double); Function function = NULL; \
-    FARPROC udf_address = GetProcAddress(module, "xll_" #name); memcpy(&function, &udf_address, sizeof(function)); \
-    check(function != NULL, "export " #name); if (function == NULL) { break; } \
+    FARPROC udf_address = GetProcAddress(module, "xll_" #name); memcpy((void *)&function, (const void *)&udf_address, sizeof(function)); \
+    check(function != NULL, "export " #name); if (function == NULL) { return; } \
     const double inputs[][2] = {{1.5, 1.0}, {-1.0, 1.0}, {1.0, 1.5}, {1.0, 0.0}}; \
     for (size_t n = 0; n < sizeof(inputs) / sizeof(inputs[0]); ++n) { double reference = 0; \
         int32_t code = rm_thinfilm_##name(inputs[n][0], inputs[n][1], &reference, NULL); \
         verify(function(inputs[n][0], inputs[n][1]), code, &reference, 1); } \
-} while (0)
-#define THREE_TEST(name, size) do { \
+}
+#define THREE_TEST(name, size) static void test_##name(HMODULE module) { \
     typedef XLOPER12 *(WINAPI *Function)(double, double, double); Function function = NULL; \
-    FARPROC udf_address = GetProcAddress(module, "xll_" #name); memcpy(&function, &udf_address, sizeof(function)); \
-    check(function != NULL, "export " #name); if (function == NULL) { break; } \
+    FARPROC udf_address = GetProcAddress(module, "xll_" #name); memcpy((void *)&function, (const void *)&udf_address, sizeof(function)); \
+    check(function != NULL, "export " #name); if (function == NULL) { return; } \
     const double inputs[][3] = {{1.5, 1.0, 0.3}, {1.5, 1.0, 1.0}, {-1.0, 1.0, 1.0}, {1.5, 1.0, -1.0}}; \
     for (size_t n = 0; n < sizeof(inputs) / sizeof(inputs[0]); ++n) { double reference[size] = {0}; \
         int32_t code = rm_thinfilm_##name(inputs[n][0], inputs[n][1], inputs[n][2], reference, NULL); \
         verify(function(inputs[n][0], inputs[n][1], inputs[n][2]), code, reference, size); } \
-} while (0)
+}
 #define THREE(name) THREE_TEST(name, 1)
 #define PAIR(name) THREE_TEST(name, 2)
+#define UDF(name, id, shape, help) shape(name)
+#include "udf_list.h"
+#undef UDF
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path argument");
     if (argc < 2) { return 1; }
-    HMODULE module = LoadLibraryA(argv[1]);
+    WCHAR path[32768];
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 1; }
+    HMODULE module = LoadLibraryW(path);
     check(module != NULL, "load XLL"); if (module == NULL) { return 1; }
     typedef int (WINAPI *Lifecycle)(void);
-    Lifecycle open = NULL, close = NULL;
-    FARPROC address = GetProcAddress(module, "xlAutoOpen"); memcpy(&open, &address, sizeof(open));
-    address = GetProcAddress(module, "xlAutoClose"); memcpy(&close, &address, sizeof(close));
+    Lifecycle open = NULL;
+    Lifecycle close = NULL;
+    FARPROC address = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open, (const void *)&address, sizeof(open));
+    address = GetProcAddress(module, "xlAutoClose"); memcpy((void *)&close, (const void *)&address, sizeof(close));
     check(open != NULL && close != NULL, "lifecycle exports");
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i) { check(expected[i].seen == 1, "registered exactly once"); }
     check(frees == 1, "module name freed once");
-#define UDF(name, id, shape, help) shape(name);
+#define UDF(name, id, shape, help) test_##name(module);
 #include "udf_list.h"
 #undef UDF
     typedef XLOPER12 *(WINAPI *Manager)(const XLOPER12 *);
     Manager manager = NULL;
-    address = GetProcAddress(module, "xlAddInManagerInfo12"); memcpy(&manager, &address, sizeof(manager));
+    address = GetProcAddress(module, "xlAddInManagerInfo12"); memcpy((void *)&manager, (const void *)&address, sizeof(manager));
     check(manager != NULL, "manager export");
     if (manager != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};

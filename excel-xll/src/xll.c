@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_thinfilm.h"
+#include <string.h>
 
 static XllCallback callback;
 static _Thread_local XLOPER12 result;

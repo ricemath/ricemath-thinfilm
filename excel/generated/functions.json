@@ -1,0 +1,2160 @@
+{
+  "functions": [
+    {
+      "id": "BREWSTER_ANGLE",
+      "name": "BREWSTER_ANGLE",
+      "description": "Brewster angle of one interface.",
+      "parameters": [
+        {
+          "name": "incident",
+          "description": "Index of the incident medium, dimensionless, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted",
+          "description": "Index of the transmitted medium, dimensionless, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_ANGLE",
+      "name": "CRITICAL_ANGLE",
+      "description": "Critical angle of total internal reflection.",
+      "parameters": [
+        {
+          "name": "incident",
+          "description": "Index of the incident medium, dimensionless, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted",
+          "description": "Index of the transmitted medium, greater than 0 and less than incident.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REFRACTION_ANGLE",
+      "name": "REFRACTION_ANGLE",
+      "description": "Angle of refraction of one interface (Snell's law).",
+      "parameters": [
+        {
+          "name": "incident",
+          "description": "Index of the incident medium, dimensionless, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted",
+          "description": "Index of the transmitted medium, dimensionless, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Angle of incidence from the normal in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TIR_PHASE_SHIFTS",
+      "name": "TIR_PHASE_SHIFTS",
+      "description": "Phase shifts of total internal reflection, as a one-row array in the order s, p.",
+      "parameters": [
+        {
+          "name": "incident",
+          "description": "Index of the incident medium, dimensionless, greater than the transmitted index.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted",
+          "description": "Index of the transmitted medium, dimensionless, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Angle of incidence from the normal in radians, above the critical angle, below pi/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TIR_PHASE_DIFFERENCE",
+      "name": "TIR_PHASE_DIFFERENCE",
+      "description": "Total-reflection p-minus-s phase difference.",
+      "parameters": [
+        {
+          "name": "incident",
+          "description": "Finite dimensionless index > transmitted > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless finite index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite radians above critical angle and below pi/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PENETRATION_DEPTH",
+      "name": "PENETRATION_DEPTH",
+      "description": "Evanescent field 1/e penetration depth.",
+      "parameters": [
+        {
+          "name": "incident",
+          "description": "Finite dimensionless index > transmitted > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless finite index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite radians above critical angle and below pi/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRISTIMULUS",
+      "name": "TRISTIMULUS",
+      "description": "Integrate a spectrum with caller weights.",
+      "parameters": [
+        {
+          "name": "spectrum",
+          "description": "Nonempty finite dimensionless range, flattened row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_weights",
+          "description": "Finite weights matching spectrum length; units cancel.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y_weights",
+          "description": "Finite weights matching spectrum length; nonzero sum; units cancel.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_weights",
+          "description": "Finite weights matching spectrum length; units cancel.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHROMATICITY",
+      "name": "CHROMATICITY",
+      "description": "Normalize tristimulus values.",
+      "parameters": [
+        {
+          "name": "xyz",
+          "description": "Finite X, Y, Z range with nonzero sum; common scale.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIELAB",
+      "name": "CIELAB",
+      "description": "Convert XYZ relative to a reference white.",
+      "parameters": [
+        {
+          "name": "xyz",
+          "description": "Finite nonnegative X, Y, Z range on the white scale.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "white",
+          "description": "Finite positive Xn, Yn, Zn range on the XYZ scale.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "XYZ_FROM_CIELAB",
+      "name": "XYZ_FROM_CIELAB",
+      "description": "Convert CIELAB back to XYZ.",
+      "parameters": [
+        {
+          "name": "lab",
+          "description": "Finite dimensionless L*, a*, b* range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "white",
+          "description": "Finite positive Xn, Yn, Zn range on the XYZ scale.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIELCH",
+      "name": "CIELCH",
+      "description": "Convert CIELAB to cylindrical coordinates.",
+      "parameters": [
+        {
+          "name": "lab",
+          "description": "Finite dimensionless L*, a*, b* range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DELTA_E76",
+      "name": "DELTA_E76",
+      "description": "Colour difference with a common reference white.",
+      "parameters": [
+        {
+          "name": "lab1",
+          "description": "Finite dimensionless L*, a*, b* range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lab2",
+          "description": "Finite dimensionless L*, a*, b* range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DELTA_E2000",
+      "name": "DELTA_E2000",
+      "description": "Colour difference with a common reference white.",
+      "parameters": [
+        {
+          "name": "lab1",
+          "description": "Finite dimensionless L*, a*, b* range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lab2",
+          "description": "Finite dimensionless L*, a*, b* range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_INDEX",
+      "name": "NORMAL_INDEX",
+      "description": "Forward-wave normal index.",
+      "parameters": [
+        {
+          "name": "index",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRESNEL_REFLECTION",
+      "name": "FRESNEL_REFLECTION",
+      "description": "Fresnel reflection.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRESNEL_TRANSMISSION",
+      "name": "FRESNEL_TRANSMISSION",
+      "description": "Fresnel transmission.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INTERFACE_REFLECTANCE",
+      "name": "INTERFACE_REFLECTANCE",
+      "description": "Interface reflectance.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INTERFACE_TRANSMITTANCE",
+      "name": "INTERFACE_TRANSMITTANCE",
+      "description": "Interface transmittance.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROUGH_REFLECTION",
+      "name": "ROUGH_REFLECTION",
+      "description": "Rough reflection.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness",
+          "description": "Finite RMS roughness >= 0, in the wavelength unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DEBYE_WALLER_REFLECTION",
+      "name": "DEBYE_WALLER_REFLECTION",
+      "description": "Debye waller reflection.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness",
+          "description": "Finite RMS roughness >= 0, in the wavelength unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUGH_TRANSMISSION",
+      "name": "ROUGH_TRANSMISSION",
+      "description": "Rough transmission.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness",
+          "description": "Finite RMS roughness >= 0, in the wavelength unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUGH_INTERFACE_REFLECTANCE",
+      "name": "ROUGH_INTERFACE_REFLECTANCE",
+      "description": "Rough interface reflectance.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness",
+          "description": "Finite RMS roughness >= 0, in the wavelength unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FILM_REFLECTION",
+      "name": "FILM_REFLECTION",
+      "description": "Coherent single-film reflection.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FILM_TRANSMISSION",
+      "name": "FILM_TRANSMISSION",
+      "description": "Coherent single-film transmission.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FILM_REFLECTANCE",
+      "name": "FILM_REFLECTANCE",
+      "description": "Coherent single-film reflectance.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FILM_TRANSMITTANCE",
+      "name": "FILM_TRANSMITTANCE",
+      "description": "Coherent single-film transmittance.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FILM_PHASE_THICKNESS",
+      "name": "FILM_PHASE_THICKNESS",
+      "description": "Complex phase thickness of one film.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FILM_EXTREMUM_WAVELENGTH",
+      "name": "FILM_EXTREMUM_WAVELENGTH",
+      "description": "Wavelength of a nondispersive film extremum.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film_index",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Finite thickness > 0, in the wavelength unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order",
+          "description": "Finite whole interference order >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FILM_THICKNESS_FROM_FRINGES",
+      "name": "FILM_THICKNESS_FROM_FRINGES",
+      "description": "Thickness from adjacent extrema of the same kind.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film_index",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_1",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_2",
+          "description": "Finite vacuum wavelength > 0, different from wavelength_1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INTERNAL_TRANSMITTANCE",
+      "name": "INTERNAL_TRANSMITTANCE",
+      "description": "Flux surviving one layer crossing.",
+      "parameters": [
+        {
+          "name": "layer",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CASCADE_REFLECTANCE",
+      "name": "CASCADE_REFLECTANCE",
+      "description": "Sum incoherent front and back surface reflections.",
+      "parameters": [
+        {
+          "name": "front_reflectance",
+          "description": "Dimensionless finite energy-flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_transmittance",
+          "description": "Dimensionless finite energy-flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_reflectance_back",
+          "description": "Dimensionless finite energy-flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_transmittance_back",
+          "description": "Dimensionless finite energy-flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_reflectance",
+          "description": "Dimensionless finite energy-flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "internal",
+          "description": "Dimensionless finite energy-flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CASCADE_TRANSMITTANCE",
+      "name": "CASCADE_TRANSMITTANCE",
+      "description": "Sum incoherent transmitted flux; requires front_reflectance_back * back_reflectance * internal^2 < 1.",
+      "parameters": [
+        {
+          "name": "front_transmittance",
+          "description": "Dimensionless finite flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_reflectance_back",
+          "description": "Dimensionless finite flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_reflectance",
+          "description": "Dimensionless finite flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_transmittance",
+          "description": "Dimensionless finite flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "internal",
+          "description": "Dimensionless finite flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SLAB_REFLECTANCE",
+      "name": "SLAB_REFLECTANCE",
+      "description": "Bare slab flux with interference averaged out.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slab",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0, in the wavelength length unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exit",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SLAB_TRANSMITTANCE",
+      "name": "SLAB_TRANSMITTANCE",
+      "description": "Bare slab flux with interference averaged out.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slab",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0, in the wavelength length unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exit",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INCOHERENT_STACK_REFLECTANCE",
+      "name": "INCOHERENT_STACK_REFLECTANCE",
+      "description": "Incoherent stack flux with interference averaged out.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exit",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INCOHERENT_STACK_TRANSMITTANCE",
+      "name": "INCOHERENT_STACK_TRANSMITTANCE",
+      "description": "Incoherent stack flux with interference averaged out.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exit",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INCOHERENT_STACK_ABSORPTANCE",
+      "name": "INCOHERENT_STACK_ABSORPTANCE",
+      "description": "Incoherent stack flux with interference averaged out.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exit",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "QUARTER_WAVE_THICKNESS",
+      "name": "QUARTER_WAVE_THICKNESS",
+      "description": "Quarter-wave layer thickness.",
+      "parameters": [
+        {
+          "name": "index",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0 and < index.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BRAGG_REFLECTANCE",
+      "name": "BRAGG_REFLECTANCE",
+      "description": "Lossless Bragg mirror reflectance at normal incidence and design wavelength.",
+      "parameters": [
+        {
+          "name": "high",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "low",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pairs",
+          "description": "Dimensionless whole pair count in [0, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IDEAL_AR_INDEX",
+      "name": "IDEAL_AR_INDEX",
+      "description": "Ideal quarter-wave AR film index at normal incidence.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "QUARTER_WAVE_AR_REFLECTANCE",
+      "name": "QUARTER_WAVE_AR_REFLECTANCE",
+      "description": "Quarter-wave AR reflectance at normal incidence.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "V_COAT_THICKNESSES",
+      "name": "V_COAT_THICKNESSES",
+      "description": "Design two lossless layers at normal incidence.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outer",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BRAGG_BANDWIDTH",
+      "name": "BRAGG_BANDWIDTH",
+      "description": "Full relative Bragg band width at normal incidence.",
+      "parameters": [
+        {
+          "name": "high",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "low",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STACK_REFLECTION",
+      "name": "STACK_REFLECTION",
+      "description": "Coherent stack response.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Range n, k; dimensionless finite n > 0, k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STACK_TRANSMISSION",
+      "name": "STACK_TRANSMISSION",
+      "description": "Coherent stack response.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Range n, k; dimensionless finite n > 0, k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STACK_REFLECTANCE",
+      "name": "STACK_REFLECTANCE",
+      "description": "Coherent stack response.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Range n, k; dimensionless finite n > 0, k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STACK_TRANSMITTANCE",
+      "name": "STACK_TRANSMITTANCE",
+      "description": "Coherent stack response.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Range n, k; dimensionless finite n > 0, k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STACK_ABSORPTANCE",
+      "name": "STACK_ABSORPTANCE",
+      "description": "Coherent stack response.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Range n, k; dimensionless finite n > 0, k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STACK_LAYER_ABSORPTANCES",
+      "name": "STACK_LAYER_ABSORPTANCES",
+      "description": "Coherent stack response.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Range n, k; dimensionless finite n > 0, k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STACK_LAYER_ABSORPTANCE",
+      "name": "STACK_LAYER_ABSORPTANCE",
+      "description": "Absorbed flux fraction in one coherent layer.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Range n, k; dimensionless finite n > 0, k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layer",
+          "description": "Zero-based dimensionless whole layer index in [0, layer count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STACK_FLUX_AT",
+      "name": "STACK_FLUX_AT",
+      "description": "Coherent stack layer flux fraction.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Range n, k; dimensionless finite n > 0, k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layer",
+          "description": "Zero-based dimensionless whole layer index in [0, layer count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Finite depth from layer top in the thickness unit, in [0, thickness].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STACK_ABSORPTION_DENSITY",
+      "name": "STACK_ABSORPTION_DENSITY",
+      "description": "Coherent stack layer absorption density.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Range n, k; dimensionless finite n > 0, k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layer",
+          "description": "Zero-based dimensionless whole layer index in [0, layer count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Finite depth from layer top in the thickness unit, in [0, thickness].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELLIPSOMETRIC_ANGLES",
+      "name": "ELLIPSOMETRIC_ANGLES",
+      "description": "Angles of complex reflection amplitudes.",
+      "parameters": [
+        {
+          "name": "r_p",
+          "description": "Range re, im, dimensionless finite parts and nonzero modulus.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_s",
+          "description": "Range re, im, dimensionless finite parts. Nonzero modulus.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PSEUDO_DIELECTRIC",
+      "name": "PSEUDO_DIELECTRIC",
+      "description": "Two-phase pseudo dielectric function of reflection amplitudes.",
+      "parameters": [
+        {
+          "name": "r_p",
+          "description": "Range re, im, dimensionless finite parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_s",
+          "description": "Range re, im, dimensionless finite parts. Nonzero modulus.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in (0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STACK_ELLIPSOMETRIC_ANGLES",
+      "name": "STACK_ELLIPSOMETRIC_ANGLES",
+      "description": "Ellipsometric angles of a coherent stack.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layers",
+          "description": "Range of n, k, thickness triples in row order from ambient; finite n > 0, k >= 0, thickness >= 0 in the wavelength length unit; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Range n, k; dimensionless finite n > 0, k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RHO_FROM_ANGLES",
+      "name": "RHO_FROM_ANGLES",
+      "description": "Complex reflection ratio from measured angles.",
+      "parameters": [
+        {
+          "name": "psi",
+          "description": "Finite psi in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta",
+          "description": "Finite delta in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOMETRIC_NSC",
+      "name": "ELLIPSOMETRIC_NSC",
+      "description": "Normalized ellipsometric N, C, S values.",
+      "parameters": [
+        {
+          "name": "psi",
+          "description": "Finite psi in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta",
+          "description": "Finite delta in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PSEUDO_DIELECTRIC_FROM_ANGLES",
+      "name": "PSEUDO_DIELECTRIC_FROM_ANGLES",
+      "description": "Two-phase pseudo dielectric function from measured angles.",
+      "parameters": [
+        {
+          "name": "psi",
+          "description": "Finite psi in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta",
+          "description": "Finite delta in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in (0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}

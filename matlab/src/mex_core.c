@@ -28,7 +28,7 @@ static void check_inputs(int nrhs, const mxArray *prhs[], const Entry *entry)
         if ((!mxIsDouble(prhs[k]) && !mxIsSingle(prhs[k])) || mxIsComplex(prhs[k]) || mxIsSparse(prhs[k])) {
             mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected real full single or double");
         }
-        if (mxGetClassID(prhs[k]) != mxGetClassID(prhs[1]) || mxGetNumberOfDimensions(prhs[k]) != mxGetNumberOfDimensions(prhs[1]) || memcmp(mxGetDimensions(prhs[k]), mxGetDimensions(prhs[1]), mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
+        if (mxGetClassID(prhs[k]) != mxGetClassID(prhs[1]) || mxGetNumberOfDimensions(prhs[k]) != mxGetNumberOfDimensions(prhs[1]) || memcmp(mxGetDimensions(prhs[k]), mxGetDimensions(prhs[1]), (size_t)mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
             mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Input shapes and precision must match");
         }
     }

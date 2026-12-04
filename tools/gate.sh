@@ -329,17 +329,13 @@ fi
 step "XLL: clang-tidy and cppcheck"
 if command -v "$XLL_CC" >/dev/null 2>&1; then
   XLL_INCLUDE=$(dirname "$($XLL_CC -print-file-name=libmingw32.a)")/../include
-  if have clang-tidy; then
-    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
-  fi
-  if have cppcheck; then
-    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
-  fi
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 else
   echo "SKIPPED: $XLL_CC is not installed; XLL lint"
 fi
 step "XLL: UDF harness under wine"
-if xll_ready "UDF harness under wine" && have wine; then
+if xll_ready "UDF harness under wine" && command -v wine >/dev/null 2>&1; then
   cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/xll/fixture_results.tsv
   WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_thinfilm.xll target/xll/fixture_results.tsv tests/fixtures
 fi

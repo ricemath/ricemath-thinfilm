@@ -79,22 +79,30 @@ fn javascript_lint_reports_optional_skips() -> Result<(), Box<dyn core::error::E
         .nth(1)
         .and_then(|tail| tail.split("step \"Python lint v1\"").next())
         .ok_or("missing JavaScript lint step")?;
-    for (find, reason) in [
-        ("find() { return 1; }", "SKIPPED: no JavaScript files"),
-        (
-            "find() { if [ \"$1\" = wasm ]; then echo wasm/js/sample.js; fi; }",
-            "SKIPPED: node is not installed",
-        ),
-    ] {
-        let script = format!(
-            "{find}\nhave() {{ echo \"SKIPPED: $1 is not installed\"; return 1; }}\n{section}\n"
-        );
-        let output = Command::new("bash")
-            .args(["-euo", "pipefail", "-c", &script])
-            .current_dir(env!("CARGO_MANIFEST_DIR"))
-            .output()?;
-        assert!(output.status.success(), "{output:?}");
-        assert!(String::from_utf8(output.stdout)?.contains(reason));
-    }
+    let have = "have() { echo \"SKIPPED: $1 is not installed\"; return 1; }";
+    let absent = format!("find() {{ return 1; }}\n{have}\n{section}\n");
+    let skipped = Command::new("bash")
+        .args(["-euo", "pipefail", "-c", &absent])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()?;
+    assert!(skipped.status.success(), "{skipped:?}");
+    assert!(String::from_utf8(skipped.stdout)?.contains("SKIPPED: no JavaScript files"));
+
+    let present = format!(
+        "find() {{ if [ \"$1\" = wasm ]; then echo wasm/js/sample.js; fi; }}\n{have}\n{section}\n"
+    );
+    let required = Command::new("bash")
+        .args(["-euo", "pipefail", "-c", &present])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .env("PATH", "/usr/bin:/bin")
+        .output()?;
+    assert!(!required.status.success(), "{required:?}");
+    let stdout = String::from_utf8(required.stdout)?;
+    let stderr = String::from_utf8(required.stderr)?;
+    assert!(
+        !stdout.contains("SKIPPED") && !stderr.contains("SKIPPED"),
+        "{stdout}{stderr}"
+    );
+    assert!(stderr.contains("node:"), "{stderr}");
     Ok(())
 }

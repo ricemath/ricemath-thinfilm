@@ -17,7 +17,11 @@ function test_replay()
         tokens = regexp(descriptor{1}, '''([^'']+)''', 'tokens');
         kinds{k} = cellfun(@(item) item{1}, tokens, 'UniformOutput', false);
     end
-    lines = strsplit(strtrim(fileread(path)), '\n');
+    text = strtrim(fileread(path));
+    lines = strsplit(text, '\n');
+    words = regexp(text, '(?<![a-z0-9])[0-9a-f]{16}(?![a-z0-9])', 'match');
+    numbers = hex2num(char(words))';
+    offset = 1;
     seen = false(2, numel(names));
     count = 0;
     differences = 0;
@@ -37,7 +41,9 @@ function test_replay()
         id = str2double(row{3}) + 1;
         single_precision = strcmp(row{2}, 'f32');
         seen(1 + single_precision, id) = true;
-        values = decode(row{5});
+        width = sum(row{5} == ';') + ~strcmp(row{5}, '-');
+        values = numbers(offset:offset + width - 1);
+        offset = offset + width + sum(row{6} == ';') + ~strcmp(row{6}, '-');
         if single_precision
             values = single(values);
         end
@@ -53,7 +59,7 @@ function test_replay()
         elseif isstruct(result)
             result = [result.re result.im];
         end
-        if status ~= str2double(row{7}) || ~strcmp(encode(result), row{6}) || ...
+        if status ~= c_status(str2double(row{7}), kinds{id}, names{id}) || ~strcmp(encode(result), row{6}) || ...
                 ~strcmp(field, row{8})
             differences = differences + 1;
             if differences <= 10
@@ -65,17 +71,21 @@ function test_replay()
     fprintf('MATLAB replay: %d rows, %d differences, %.3f seconds\n', ...
             count, differences, toc(started));
     assert(ended, 'Missing END');
+    assert(offset, numel(numbers) + 1);
     assert(all(seen(:)), 'Every bound function needs a fixture line in both precisions');
     assert(differences, 0);
 end
 
-function values = decode(text)
-    % DECODE A dash means no values; split words before exact bit conversion.
-    values = [];
-    if ~strcmp(text, '-')
-        words = strsplit(text, ';');
-        assert(all(cellfun(@(word) ~isempty(regexp(word, '^[0-9a-f]{16}$', 'once')), words)));
-        values = hex2num(char(words))';
+function status = c_status(status, kinds, name)
+    % C_STATUS C counts layers_len; shared stack errors leave layer/depth unpositioned.
+    position = floor(status / 256);
+    kind = mod(status, 256);
+    if any(strcmp(name, {'stack_layer_absorptance', 'stack_flux_at', ...
+                         'stack_absorption_density'})) && position > 6
+        status = kind;
+    else
+        added = sum(strcmp(kinds(1:max(0, position - 1)), 'layers'));
+        status = kind + 256 * (position + added);
     end
 end
 

@@ -3,7 +3,8 @@ function test_replay()
     % Copyright (c) 2026 Kevin J. Rice
     path = getenv('RICEMATH_THINFILM_RESULTS');
     assert(~isempty(path), 'RICEMATH_THINFILM_RESULTS must name the native fixture results');
-    names = regexp(fileread('wasm/src/lib.rs'), 'c"([a-z_0-9]+)"', 'tokens');
+    catalog = regexp(fileread('wasm/src/lib.rs'), 'names! \{([^}]+)\}', 'tokens', 'once');
+    names = regexp(catalog{1}, 'c"([a-z_0-9]+)"', 'tokens');
     names = cellfun(@(item) item{1}, names, 'UniformOutput', false);
     bound = ricemath_thinfilm_mex('functions');
     assert(isequal(sort(names), sort(bound(~strcmp(bound, 'version')))));

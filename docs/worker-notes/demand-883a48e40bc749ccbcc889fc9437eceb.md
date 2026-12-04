@@ -6,3 +6,5 @@ Gateway builds; shape, precision and C error checks pass. Correcting Octave pack
 Added native Rust bit replay for angles, incoherent and quarterwave modules in both precisions. Header matches the pinned base exactly. Running full gate after C lint corrections.
 Native replay exposed a test dispatch name mismatch (cascade_reflectance ID 13); corrected it. Full gate is compiling the Rust workspace; focused Octave regression rerun next.
 Focused native-bit replay passes in both precisions. Removed redundant C casts for clang-tidy; all MATLAB lints pass. Full gate has reached no_std checks.
+Broadcast regression passes after repmat correction; native replay and full tests complete within 1 minute. Continuing full gate and MATLAB step timing checks.
+Changed broadcast expansion to repmat so signed zero is preserved and component arrays retain the full broadcast shape. Generator tamper/stale checks passed; regression rerun in progress.

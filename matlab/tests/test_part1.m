@@ -36,7 +36,8 @@ end
 
 %!test
 %! % Expected bits come from one native Rust fixture_results run in the gate.
-%! rows = strsplit(strtrim(fileread(getenv('RICEMATH_THINFILM_RESULTS'))), '\n');
+%! rows = regexp(fileread(getenv('RICEMATH_THINFILM_RESULTS')), ...
+%!     '(?m)^R\tf(?:32|64)\t(?:5|13|20)\t[^\n]+', 'match');
 %! checked = 0;
 %! for k = 1:numel(rows)
 %!     row = strsplit(rows{k}, '\t');

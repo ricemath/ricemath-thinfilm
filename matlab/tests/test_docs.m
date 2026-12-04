@@ -9,9 +9,8 @@ function test_docs(document)
     block = regexp(document, '```matlab\n([^`]+)```', 'tokens');
     assert(any(cellfun(@(entry) strcmp(entry{1}, script), block)), ...
            'Documented MATLAB block differs from matlab/examples/example.m');
-    expected = regexp(document, ...
-                      '<!-- expected output of matlab/examples/example.m -->\s*```text\n([^`]+)```', ...
-                      'tokens', 'once');
+    marker = '<!-- expected output of matlab/examples/example.m -->';
+    expected = regexp(document, [marker '\s*```text\n([^`]+)```'], 'tokens', 'once');
     assert(~isempty(expected), 'Missing documented example output');
     actual = evalc(script);
     wanted = strsplit(expected{1}, '\n', 'collapsedelimiters', false);

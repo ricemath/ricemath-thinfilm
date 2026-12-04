@@ -360,15 +360,8 @@ export function braggReflectance(
   ambient: number,
   substrate: number,
 ): number {
-  return call(() =>
-    engine().f64.braggReflectance(
-      high,
-      low,
-      integer(pairs, "pairs", 0xffffffff),
-      ambient,
-      substrate,
-    ),
-  );
+  const count = call(() => integer(pairs, "pairs", 0xffffffff));
+  return call(() => engine().f64.braggReflectance(high, low, count, ambient, substrate));
 }
 /** Ideal quarter-wave AR film index at normal incidence. @customfunction IDEAL_AR_INDEX @param ambient Dimensionless finite lossless index > 0. @param substrate Dimensionless finite lossless index > 0. @returns Dimensionless index. */
 export function idealArIndex(ambient: number, substrate: number): number {

@@ -1,10 +1,5 @@
-import {
-  ThinfilmError,
-  type Complex,
-  type Layer,
-  type Triple,
-  type Polarization,
-} from "../../wasm/js/thinfilm.js";
+import { ThinfilmError } from "../../wasm/js/thinfilm.js";
+import type { Complex, Layer, Triple, Polarization } from "../../wasm/js/thinfilm.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -93,7 +88,12 @@ type InterfaceCall<T> = (
   tangential_index: number,
 ) => T;
 type RoughCall<T> = (
-  ...args: [...Parameters<InterfaceCall<T>>, wavelength: number, roughness: number]
+  polarization: number,
+  incident: Range,
+  transmitted: Range,
+  tangential_index: number,
+  wavelength: number,
+  roughness: number,
 ) => T;
 type FilmCall<T> = (
   polarization: number,

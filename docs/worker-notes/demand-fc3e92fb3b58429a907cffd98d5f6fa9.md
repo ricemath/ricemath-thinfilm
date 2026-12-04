@@ -8,3 +8,4 @@ The wasm build succeeded with toolchain 1.100.1. All five focused documentation 
 Focused tests, ESLint, prettier, and whitespace checks are green; the example and test total 158 TypeScript lines. The gate has passed core tests in std and no_std modes, generated reports, rustdoc, and the C smoke test, and is continuing through binding checks.
 The full gate is continuing through Go and the remaining language bindings; no failure has appeared. No production source, generated metadata, fixtures, or configuration needed changes.
 The gate stopped because staticcheck tried to write its default cache outside the writable checkout. I will rerun it with host-tool caches redirected to target/ through environment variables; repository configuration stays unchanged.
+The gate rerun is still active with writable tool caches; I am checking its live command output for the final result.

@@ -16,7 +16,7 @@
     <Hosts><Host xsi:type="Workbook">
       <Runtimes><Runtime resid="Functions.Page" lifetime="long" /></Runtimes>
       <AllFormFactors><ExtensionPoint xsi:type="CustomFunctions">
-        <Script><SourceLocation resid="Functions.Script" /></Script>
+        <Script><SourceLocation resid="Functions.Page" /></Script>
         <Page><SourceLocation resid="Functions.Page" /></Page>
         <Metadata><SourceLocation resid="Functions.Metadata" /></Metadata>
         <Namespace resid="Functions.Namespace" />
@@ -25,7 +25,6 @@
     <Resources>
       <bt:Urls>
         <bt:Url id="Functions.Page" DefaultValue="https://localhost:3000/excel/src/functions.html" />
-        <bt:Url id="Functions.Script" DefaultValue="https://localhost:3000/excel/src/register.js" />
         <bt:Url id="Functions.Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json" />
       </bt:Urls>
       <bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="THINFILM" /></bt:ShortStrings>

@@ -118,6 +118,8 @@ const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, siz
     for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); ++i) { if (strcmp(name, calls[i].name) == 0) { *registered = 1; return calls[i].function(module, args, length); } }
     return NULL;
 }
+#include "docs.c"
+
 static int in_scope(const char *name) {
     size_t length = strlen(name);
     if (length >= 4 && strcmp(name + length - 4, "_f32") == 0) { return 0; }
@@ -180,6 +182,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i) { check(expected[i].seen == 1, "registered exactly once"); }
     check(frees == 1, "module name freed once");
     require_rows();
+    failures += docs_check(module);
     check(argc >= 3, "results path argument");
     if (argc >= 3) { failures += replay(module, argv[2]); }
     test_edges(module);

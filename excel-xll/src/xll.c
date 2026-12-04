@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_thinfilm.h"
 #include <string.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <windows.h>
 
 static XllCallback callback;
 static _Thread_local XLOPER12 result;
@@ -65,7 +68,7 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) { // NOLINT(readability-identi
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof(address) == sizeof(callback), "callback pointer size");
     /* Copy the Windows procedure pointer without an incompatible function cast. */
-    memcpy(&callback, &address, sizeof(callback));
+    memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
@@ -77,7 +80,8 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) { // NOLINT(readability-identi
             "Index of the incident medium, dimensionless, finite and greater than 0.",
             "Index of the transmitted medium, dimensionless, finite and greater than 0.",
             "Angle of incidence from the normal in radians, in [0, pi/2)."};
-        XLOPER12 operands[13] = {0}, registered = {0};
+        XLOPER12 operands[13] = {0};
+        XLOPER12 registered = {0};
         XLOPER12 *arguments[13] = {&module};
         XCHAR buffers[12][256] = {{0}};
         int count = row->type[3] == '$' ? 12 : 13;

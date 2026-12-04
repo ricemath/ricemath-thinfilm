@@ -65,7 +65,7 @@ function complex(range: Range): Complex {
   const [re, im] = fields(range, 2);
   return { re: re ?? Number.NaN, im: im ?? Number.NaN };
 }
-function layer(range: Range): Layer {
+function asLayer(range: Range): Layer {
   const [re, im, thickness] = fields(range, 3);
   return {
     index: { re: re ?? Number.NaN, im: im ?? Number.NaN },
@@ -75,7 +75,7 @@ function layer(range: Range): Layer {
 function triple(range: Range): Triple {
   return fields(range, 3) as unknown as Triple;
 }
-function polarization(value: number): Polarization {
+function asPolarization(value: number): Polarization {
   if (!Number.isInteger(value) || value < 0 || value > 1)
     throw new ThinfilmError(100, "bad_call", "", "polarization must be 0 (S) or 1 (P)");
   return value as Polarization;
@@ -84,6 +84,22 @@ function row(value: Complex): Range {
   return [[value.re, value.im]];
 }
 
+function interfaceArgs(
+  p: number,
+  i: Range,
+  t: Range,
+  xi: number,
+): [Polarization, Complex, Complex, number] {
+  return [asPolarization(p), complex(i), complex(t), xi];
+}
+function filmArgs(
+  p: number,
+  a: number,
+  f: Range,
+  s: Range,
+): [Polarization, number, Layer, Complex] {
+  return [asPolarization(p), a, asLayer(f), complex(s)];
+}
 /** Total-reflection p-minus-s phase difference. @customfunction TIR_PHASE_DIFFERENCE @param incident Finite dimensionless index > transmitted > 0. @param transmitted Dimensionless finite index > 0. @param angle Finite radians above critical angle and below pi/2. @returns Phase difference in radians. */
 export function tirPhaseDifference(incident: number, transmitted: number, angle: number): number {
   return call(() => engine().f64.tirPhaseDifference(incident, transmitted, angle));
@@ -163,10 +179,7 @@ export function fresnelReflection(
   return call(() =>
     row(
       engine().f64.fresnelReflection(
-        polarization(polarization),
-        complex(incident),
-        complex(transmitted),
-        tangential_index,
+        ...interfaceArgs(polarization, incident, transmitted, tangential_index),
       ),
     ),
   );
@@ -182,10 +195,7 @@ export function fresnelTransmission(
   return call(() =>
     row(
       engine().f64.fresnelTransmission(
-        polarization(polarization),
-        complex(incident),
-        complex(transmitted),
-        tangential_index,
+        ...interfaceArgs(polarization, incident, transmitted, tangential_index),
       ),
     ),
   );
@@ -200,10 +210,7 @@ export function interfaceReflectance(
 ): number {
   return call(() =>
     engine().f64.interfaceReflectance(
-      polarization(polarization),
-      complex(incident),
-      complex(transmitted),
-      tangential_index,
+      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
     ),
   );
 }
@@ -217,10 +224,7 @@ export function interfaceTransmittance(
 ): number {
   return call(() =>
     engine().f64.interfaceTransmittance(
-      polarization(polarization),
-      complex(incident),
-      complex(transmitted),
-      tangential_index,
+      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
     ),
   );
 }
@@ -237,10 +241,7 @@ export function roughReflection(
   return call(() =>
     row(
       engine().f64.roughReflection(
-        polarization(polarization),
-        complex(incident),
-        complex(transmitted),
-        tangential_index,
+        ...interfaceArgs(polarization, incident, transmitted, tangential_index),
         wavelength,
         roughness,
       ),
@@ -260,10 +261,7 @@ export function debyeWallerReflection(
   return call(() =>
     row(
       engine().f64.debyeWallerReflection(
-        polarization(polarization),
-        complex(incident),
-        complex(transmitted),
-        tangential_index,
+        ...interfaceArgs(polarization, incident, transmitted, tangential_index),
         wavelength,
         roughness,
       ),
@@ -283,10 +281,7 @@ export function roughTransmission(
   return call(() =>
     row(
       engine().f64.roughTransmission(
-        polarization(polarization),
-        complex(incident),
-        complex(transmitted),
-        tangential_index,
+        ...interfaceArgs(polarization, incident, transmitted, tangential_index),
         wavelength,
         roughness,
       ),
@@ -305,10 +300,7 @@ export function roughInterfaceReflectance(
 ): number {
   return call(() =>
     engine().f64.roughInterfaceReflectance(
-      polarization(polarization),
-      complex(incident),
-      complex(transmitted),
-      tangential_index,
+      ...interfaceArgs(polarization, incident, transmitted, tangential_index),
       wavelength,
       roughness,
     ),
@@ -327,10 +319,7 @@ export function filmReflection(
   return call(() =>
     row(
       engine().f64.filmReflection(
-        polarization(polarization),
-        ambient,
-        layer(film),
-        complex(substrate),
+        ...filmArgs(polarization, ambient, film, substrate),
         wavelength,
         angle,
       ),
@@ -350,10 +339,7 @@ export function filmTransmission(
   return call(() =>
     row(
       engine().f64.filmTransmission(
-        polarization(polarization),
-        ambient,
-        layer(film),
-        complex(substrate),
+        ...filmArgs(polarization, ambient, film, substrate),
         wavelength,
         angle,
       ),
@@ -372,10 +358,7 @@ export function filmReflectance(
 ): number {
   return call(() =>
     engine().f64.filmReflectance(
-      polarization(polarization),
-      ambient,
-      layer(film),
-      complex(substrate),
+      ...filmArgs(polarization, ambient, film, substrate),
       wavelength,
       angle,
     ),
@@ -393,10 +376,7 @@ export function filmTransmittance(
 ): number {
   return call(() =>
     engine().f64.filmTransmittance(
-      polarization(polarization),
-      ambient,
-      layer(film),
-      complex(substrate),
+      ...filmArgs(polarization, ambient, film, substrate),
       wavelength,
       angle,
     ),
@@ -410,7 +390,9 @@ export function filmPhaseThickness(
   wavelength: number,
   angle: number,
 ): Range {
-  return call(() => row(engine().f64.filmPhaseThickness(ambient, layer(film), wavelength, angle)));
+  return call(() =>
+    row(engine().f64.filmPhaseThickness(ambient, asLayer(film), wavelength, angle)),
+  );
 }
 
 /** Wavelength of a nondispersive film extremum. @customfunction FILM_EXTREMUM_WAVELENGTH @param ambient Dimensionless finite lossless index > 0. @param film_index Dimensionless finite lossless index > 0. @param thickness Finite thickness > 0, in the wavelength unit. @param angle Finite incidence angle in [0, pi/2) radians. @param order Finite whole interference order >= 1. @returns Vacuum wavelength in the thickness unit. */
@@ -445,7 +427,9 @@ export function internalTransmittance(
   tangential_index: number,
   wavelength: number,
 ): number {
-  return call(() => engine().f64.internalTransmittance(layer(layer), tangential_index, wavelength));
+  return call(() =>
+    engine().f64.internalTransmittance(asLayer(layer), tangential_index, wavelength),
+  );
 }
 
 /** Sum incoherent front and back surface reflections. @customfunction CASCADE_REFLECTANCE @param front_reflectance Dimensionless finite energy-flux fraction in [0, 1]. @param front_transmittance Dimensionless finite energy-flux fraction in [0, 1]. @param front_reflectance_back Dimensionless finite energy-flux fraction in [0, 1]. @param front_transmittance_back Dimensionless finite energy-flux fraction in [0, 1]. @param back_reflectance Dimensionless finite energy-flux fraction in [0, 1]. @param internal Dimensionless finite energy-flux fraction in [0, 1]. @returns Dimensionless reflected flux fraction. */

@@ -260,4 +260,32 @@ if "$perl_tests_ready"; then
   RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" RICEMATH_THINFILM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+perl -ne 'if ((/mh:ignore_style/ && !/mh:ignore_style\s+--\s+\S/) || (/pragma Justify/ && !/pragma Justify\([^,]+,\s*"[^"]+",\s*"[^"\s][^"]*"\)/)) { die "$ARGV:$.: lint exception needs a reason\n"; }' $(find matlab -name '*.m' | sort)
+for tool in mh_style mh_lint mh_metric; do
+  if have "$tool"; then
+    if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab/; else "$tool" matlab/; fi
+  fi
+done
+step "MATLAB: MEX gateway C lint"
+if have mkoctfile; then
+  MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  MATLAB_SYS=$(mkoctfile -p OCTINCLUDEDIR)
+  if have gcc; then
+    gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MATLAB_INC -isystem "$MATLAB_SYS" -c matlab/src/mex_core.c -o /dev/null
+  fi
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$MATLAB_SYS"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC -i"$MATLAB_SYS" matlab/src/mex_core.c; fi
+fi
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-thinfilm-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_thinfilm_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_thinfilm_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_THINFILM_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+
 printf '\nGATE GREEN\n'

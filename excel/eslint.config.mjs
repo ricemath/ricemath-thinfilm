@@ -7,7 +7,19 @@ const tools =
   process.env.RICEMATH_JS_TOOLS ?? path.join(os.homedir(), ".local/share/ricemath-js-tools");
 const require = createRequire(path.join(tools, "node_modules", "_"));
 const tseslint = require("typescript-eslint");
+const ts = require("typescript");
 const here = path.dirname(fileURLToPath(import.meta.url));
+const configPath = path.join(here, "tsconfig.json");
+const config = ts.readConfigFile(configPath, ts.sys.readFile);
+const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, here);
+const program = ts.createProgram(
+  [...parsed.fileNames, ...ts.sys.readDirectory(path.join(here, "tests"), [".ts"])],
+  {
+    ...parsed.options,
+    types: ["node"],
+    typeRoots: [path.join(tools, "node_modules/@types")],
+  },
+);
 
 export default tseslint.config(
   ...tseslint.configs.strictTypeChecked,
@@ -16,10 +28,7 @@ export default tseslint.config(
     files: ["excel/src/**/*.ts", "excel/tests/**/*.ts"],
     languageOptions: {
       parserOptions: {
-        projectService: {
-          allowDefaultProject: ["tests/*.ts"],
-          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 20,
-        },
+        programs: [program],
         tsconfigRootDir: here,
       },
     },

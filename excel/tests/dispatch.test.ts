@@ -5,7 +5,7 @@ import { load, ThinfilmError } from "../../wasm/js/thinfilm.js";
 import { call, engine, setEngine } from "../src/engine.ts";
 import { brewsterAngle, criticalAngle, refractionAngle, tirPhaseShifts } from "../src/functions.ts";
 
-const wasmPath = process.env["RICEMATH_THINFILM_WASM"];
+const wasmPath = process.env.RICEMATH_THINFILM_WASM;
 
 function bits(x: number): bigint {
   return new DataView(new Float64Array([x]).buffer).getBigUint64(0);

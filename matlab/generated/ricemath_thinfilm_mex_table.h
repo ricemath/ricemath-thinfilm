@@ -739,6 +739,7 @@ static int32_t call_stack_absorptance_f32(const mxArray *const *in, size_t at, d
 }
 static int32_t call_tristimulus(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
 {
+    (void)at;
     size_t length = (size_t)mxGetNumberOfElements(in[0]);
     const double empty = 0;
     const double *spectrum = length == 0 ? &empty : (const double *)mxGetData(in[0]);
@@ -754,6 +755,7 @@ static int32_t call_tristimulus(const mxArray *const *in, size_t at, double *out
 }
 static int32_t call_tristimulus_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
 {
+    (void)at;
     size_t length = (size_t)mxGetNumberOfElements(in[0]);
     const float empty = 0;
     const float *spectrum = length == 0 ? &empty : (const float *)mxGetData(in[0]);

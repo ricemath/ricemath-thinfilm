@@ -22,6 +22,8 @@ def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
     """Emit a typed adapter; conversions preserve the C argument order."""
     scalar = "float" if suffix else "double"
     lines, call, offset = [], [], 0
+    if name == "tristimulus":
+        lines.append("    (void)at;")
     for text in args[:-2]:
         kind, field, extent = argument(text)
         if field in {"layers_len", "len"}:

@@ -543,6 +543,232 @@ static int32_t call_cielab_f32(const mxArray *const *in, size_t at, double *out,
     out[2] = (double)result[2];
     return status;
 }
+static int32_t call_stack_reflection(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    double ambient = read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[2], j);
+        layers[j].index.im = read_value(in[3], j);
+        layers[j].thickness = read_value(in[4], j);
+    }
+    rm_thinfilm_complex substrate = {read_value(in[5], at), read_value(in[6], at)};
+    double wavelength = read_value(in[7], at);
+    double angle = read_value(in[8], at);
+    rm_thinfilm_complex result = {0};
+    int32_t status = rm_thinfilm_stack_reflection(polarization, ambient, layers, length, &substrate, wavelength, angle, &result, detail);
+    out[0] = result.re;
+    out[1] = result.im;
+    return status;
+}
+static int32_t call_stack_reflection_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    float ambient = (float)read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[2], j);
+        layers[j].index.im = (float)read_value(in[3], j);
+        layers[j].thickness = (float)read_value(in[4], j);
+    }
+    rm_thinfilm_complex_f32 substrate = {(float)read_value(in[5], at), (float)read_value(in[6], at)};
+    float wavelength = (float)read_value(in[7], at);
+    float angle = (float)read_value(in[8], at);
+    rm_thinfilm_complex_f32 result = {0};
+    int32_t status = rm_thinfilm_stack_reflection_f32(polarization, ambient, layers, length, &substrate, wavelength, angle, &result, detail);
+    out[0] = (double)result.re;
+    out[1] = (double)result.im;
+    return status;
+}
+static int32_t call_stack_transmission(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    double ambient = read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[2], j);
+        layers[j].index.im = read_value(in[3], j);
+        layers[j].thickness = read_value(in[4], j);
+    }
+    rm_thinfilm_complex substrate = {read_value(in[5], at), read_value(in[6], at)};
+    double wavelength = read_value(in[7], at);
+    double angle = read_value(in[8], at);
+    rm_thinfilm_complex result = {0};
+    int32_t status = rm_thinfilm_stack_transmission(polarization, ambient, layers, length, &substrate, wavelength, angle, &result, detail);
+    out[0] = result.re;
+    out[1] = result.im;
+    return status;
+}
+static int32_t call_stack_transmission_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    float ambient = (float)read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[2], j);
+        layers[j].index.im = (float)read_value(in[3], j);
+        layers[j].thickness = (float)read_value(in[4], j);
+    }
+    rm_thinfilm_complex_f32 substrate = {(float)read_value(in[5], at), (float)read_value(in[6], at)};
+    float wavelength = (float)read_value(in[7], at);
+    float angle = (float)read_value(in[8], at);
+    rm_thinfilm_complex_f32 result = {0};
+    int32_t status = rm_thinfilm_stack_transmission_f32(polarization, ambient, layers, length, &substrate, wavelength, angle, &result, detail);
+    out[0] = (double)result.re;
+    out[1] = (double)result.im;
+    return status;
+}
+static int32_t call_stack_reflectance(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    double ambient = read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[2], j);
+        layers[j].index.im = read_value(in[3], j);
+        layers[j].thickness = read_value(in[4], j);
+    }
+    rm_thinfilm_complex substrate = {read_value(in[5], at), read_value(in[6], at)};
+    double wavelength = read_value(in[7], at);
+    double angle = read_value(in[8], at);
+    double result = {0};
+    int32_t status = rm_thinfilm_stack_reflectance(polarization, ambient, layers, length, &substrate, wavelength, angle, &result, detail);
+    out[0] = result;
+    return status;
+}
+static int32_t call_stack_reflectance_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    float ambient = (float)read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[2], j);
+        layers[j].index.im = (float)read_value(in[3], j);
+        layers[j].thickness = (float)read_value(in[4], j);
+    }
+    rm_thinfilm_complex_f32 substrate = {(float)read_value(in[5], at), (float)read_value(in[6], at)};
+    float wavelength = (float)read_value(in[7], at);
+    float angle = (float)read_value(in[8], at);
+    float result = {0};
+    int32_t status = rm_thinfilm_stack_reflectance_f32(polarization, ambient, layers, length, &substrate, wavelength, angle, &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+static int32_t call_stack_transmittance(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    double ambient = read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[2], j);
+        layers[j].index.im = read_value(in[3], j);
+        layers[j].thickness = read_value(in[4], j);
+    }
+    rm_thinfilm_complex substrate = {read_value(in[5], at), read_value(in[6], at)};
+    double wavelength = read_value(in[7], at);
+    double angle = read_value(in[8], at);
+    double result = {0};
+    int32_t status = rm_thinfilm_stack_transmittance(polarization, ambient, layers, length, &substrate, wavelength, angle, &result, detail);
+    out[0] = result;
+    return status;
+}
+static int32_t call_stack_transmittance_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    float ambient = (float)read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[2], j);
+        layers[j].index.im = (float)read_value(in[3], j);
+        layers[j].thickness = (float)read_value(in[4], j);
+    }
+    rm_thinfilm_complex_f32 substrate = {(float)read_value(in[5], at), (float)read_value(in[6], at)};
+    float wavelength = (float)read_value(in[7], at);
+    float angle = (float)read_value(in[8], at);
+    float result = {0};
+    int32_t status = rm_thinfilm_stack_transmittance_f32(polarization, ambient, layers, length, &substrate, wavelength, angle, &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+static int32_t call_stack_absorptance(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    double ambient = read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[2], j);
+        layers[j].index.im = read_value(in[3], j);
+        layers[j].thickness = read_value(in[4], j);
+    }
+    rm_thinfilm_complex substrate = {read_value(in[5], at), read_value(in[6], at)};
+    double wavelength = read_value(in[7], at);
+    double angle = read_value(in[8], at);
+    double result = {0};
+    int32_t status = rm_thinfilm_stack_absorptance(polarization, ambient, layers, length, &substrate, wavelength, angle, &result, detail);
+    out[0] = result;
+    return status;
+}
+static int32_t call_stack_absorptance_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    float ambient = (float)read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[2], j);
+        layers[j].index.im = (float)read_value(in[3], j);
+        layers[j].thickness = (float)read_value(in[4], j);
+    }
+    rm_thinfilm_complex_f32 substrate = {(float)read_value(in[5], at), (float)read_value(in[6], at)};
+    float wavelength = (float)read_value(in[7], at);
+    float angle = (float)read_value(in[8], at);
+    float result = {0};
+    int32_t status = rm_thinfilm_stack_absorptance_f32(polarization, ambient, layers, length, &substrate, wavelength, angle, &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+static int32_t call_tristimulus(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    (void)at;
+    size_t length = mxGetNumberOfElements(in[0]);
+    const double empty = 0;
+    const double *spectrum = length == 0 ? &empty : (const double *)mxGetData(in[0]);
+    const double *x_weights = length == 0 ? &empty : (const double *)mxGetData(in[1]);
+    const double *y_weights = length == 0 ? &empty : (const double *)mxGetData(in[2]);
+    const double *z_weights = length == 0 ? &empty : (const double *)mxGetData(in[3]);
+    double result[3] = {0};
+    int32_t status = rm_thinfilm_tristimulus(spectrum, x_weights, y_weights, z_weights, length, result, detail);
+    out[0] = result[0];
+    out[1] = result[1];
+    out[2] = result[2];
+    return status;
+}
+static int32_t call_tristimulus_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    (void)at;
+    size_t length = mxGetNumberOfElements(in[0]);
+    const float empty = 0;
+    const float *spectrum = length == 0 ? &empty : (const float *)mxGetData(in[0]);
+    const float *x_weights = length == 0 ? &empty : (const float *)mxGetData(in[1]);
+    const float *y_weights = length == 0 ? &empty : (const float *)mxGetData(in[2]);
+    const float *z_weights = length == 0 ? &empty : (const float *)mxGetData(in[3]);
+    float result[3] = {0};
+    int32_t status = rm_thinfilm_tristimulus_f32(spectrum, x_weights, y_weights, z_weights, length, result, detail);
+    out[0] = (double)result[0];
+    out[1] = (double)result[1];
+    out[2] = (double)result[2];
+    return status;
+}
 static int32_t call_ideal_ar_index(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
 {
     double ambient = read_value(in[0], at);
@@ -671,6 +897,320 @@ static int32_t call_pseudo_dielectric_from_angles_f32(const mxArray *const *in, 
     int32_t status = rm_thinfilm_pseudo_dielectric_from_angles_f32(psi, delta, ambient, angle, &result, detail);
     out[0] = (double)result.re;
     out[1] = (double)result.im;
+    return status;
+}
+static int32_t call_incoherent_stack_reflectance(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    double ambient = read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[2], j);
+        layers[j].index.im = read_value(in[3], j);
+        layers[j].thickness = read_value(in[4], j);
+    }
+    double exit = read_value(in[5], at);
+    double wavelength = read_value(in[6], at);
+    double angle = read_value(in[7], at);
+    double result = {0};
+    int32_t status = rm_thinfilm_incoherent_stack_reflectance(polarization, ambient, layers, length, exit, wavelength, angle, &result, detail);
+    out[0] = result;
+    return status;
+}
+static int32_t call_incoherent_stack_reflectance_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    float ambient = (float)read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[2], j);
+        layers[j].index.im = (float)read_value(in[3], j);
+        layers[j].thickness = (float)read_value(in[4], j);
+    }
+    float exit = (float)read_value(in[5], at);
+    float wavelength = (float)read_value(in[6], at);
+    float angle = (float)read_value(in[7], at);
+    float result = {0};
+    int32_t status = rm_thinfilm_incoherent_stack_reflectance_f32(polarization, ambient, layers, length, exit, wavelength, angle, &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+static int32_t call_incoherent_stack_transmittance(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    double ambient = read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[2], j);
+        layers[j].index.im = read_value(in[3], j);
+        layers[j].thickness = read_value(in[4], j);
+    }
+    double exit = read_value(in[5], at);
+    double wavelength = read_value(in[6], at);
+    double angle = read_value(in[7], at);
+    double result = {0};
+    int32_t status = rm_thinfilm_incoherent_stack_transmittance(polarization, ambient, layers, length, exit, wavelength, angle, &result, detail);
+    out[0] = result;
+    return status;
+}
+static int32_t call_incoherent_stack_transmittance_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    float ambient = (float)read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[2], j);
+        layers[j].index.im = (float)read_value(in[3], j);
+        layers[j].thickness = (float)read_value(in[4], j);
+    }
+    float exit = (float)read_value(in[5], at);
+    float wavelength = (float)read_value(in[6], at);
+    float angle = (float)read_value(in[7], at);
+    float result = {0};
+    int32_t status = rm_thinfilm_incoherent_stack_transmittance_f32(polarization, ambient, layers, length, exit, wavelength, angle, &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+static int32_t call_incoherent_stack_absorptance(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    double ambient = read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[2], j);
+        layers[j].index.im = read_value(in[3], j);
+        layers[j].thickness = read_value(in[4], j);
+    }
+    double exit = read_value(in[5], at);
+    double wavelength = read_value(in[6], at);
+    double angle = read_value(in[7], at);
+    double result = {0};
+    int32_t status = rm_thinfilm_incoherent_stack_absorptance(polarization, ambient, layers, length, exit, wavelength, angle, &result, detail);
+    out[0] = result;
+    return status;
+}
+static int32_t call_incoherent_stack_absorptance_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    float ambient = (float)read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[2], j);
+        layers[j].index.im = (float)read_value(in[3], j);
+        layers[j].thickness = (float)read_value(in[4], j);
+    }
+    float exit = (float)read_value(in[5], at);
+    float wavelength = (float)read_value(in[6], at);
+    float angle = (float)read_value(in[7], at);
+    float result = {0};
+    int32_t status = rm_thinfilm_incoherent_stack_absorptance_f32(polarization, ambient, layers, length, exit, wavelength, angle, &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+static int32_t call_stack_layer_absorptance(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    double ambient = read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[2], j);
+        layers[j].index.im = read_value(in[3], j);
+        layers[j].thickness = read_value(in[4], j);
+    }
+    rm_thinfilm_complex substrate = {read_value(in[5], at), read_value(in[6], at)};
+    double wavelength = read_value(in[7], at);
+    double angle = read_value(in[8], at);
+    size_t layer = (size_t)read_integer(in[9], at, 0);
+    double result = {0};
+    int32_t status = rm_thinfilm_stack_layer_absorptance(polarization, ambient, layers, length, &substrate, wavelength, angle, layer, &result, detail);
+    out[0] = result;
+    return status;
+}
+static int32_t call_stack_layer_absorptance_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    float ambient = (float)read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[2], j);
+        layers[j].index.im = (float)read_value(in[3], j);
+        layers[j].thickness = (float)read_value(in[4], j);
+    }
+    rm_thinfilm_complex_f32 substrate = {(float)read_value(in[5], at), (float)read_value(in[6], at)};
+    float wavelength = (float)read_value(in[7], at);
+    float angle = (float)read_value(in[8], at);
+    size_t layer = (size_t)read_integer(in[9], at, 0);
+    float result = {0};
+    int32_t status = rm_thinfilm_stack_layer_absorptance_f32(polarization, ambient, layers, length, &substrate, wavelength, angle, layer, &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+static int32_t call_stack_flux_at(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    double ambient = read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[2], j);
+        layers[j].index.im = read_value(in[3], j);
+        layers[j].thickness = read_value(in[4], j);
+    }
+    rm_thinfilm_complex substrate = {read_value(in[5], at), read_value(in[6], at)};
+    double wavelength = read_value(in[7], at);
+    double angle = read_value(in[8], at);
+    size_t layer = (size_t)read_integer(in[9], at, 0);
+    double depth = read_value(in[10], at);
+    double result = {0};
+    int32_t status = rm_thinfilm_stack_flux_at(polarization, ambient, layers, length, &substrate, wavelength, angle, layer, depth, &result, detail);
+    out[0] = result;
+    return status;
+}
+static int32_t call_stack_flux_at_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    float ambient = (float)read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[2], j);
+        layers[j].index.im = (float)read_value(in[3], j);
+        layers[j].thickness = (float)read_value(in[4], j);
+    }
+    rm_thinfilm_complex_f32 substrate = {(float)read_value(in[5], at), (float)read_value(in[6], at)};
+    float wavelength = (float)read_value(in[7], at);
+    float angle = (float)read_value(in[8], at);
+    size_t layer = (size_t)read_integer(in[9], at, 0);
+    float depth = (float)read_value(in[10], at);
+    float result = {0};
+    int32_t status = rm_thinfilm_stack_flux_at_f32(polarization, ambient, layers, length, &substrate, wavelength, angle, layer, depth, &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+static int32_t call_stack_absorption_density(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    double ambient = read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[2], j);
+        layers[j].index.im = read_value(in[3], j);
+        layers[j].thickness = read_value(in[4], j);
+    }
+    rm_thinfilm_complex substrate = {read_value(in[5], at), read_value(in[6], at)};
+    double wavelength = read_value(in[7], at);
+    double angle = read_value(in[8], at);
+    size_t layer = (size_t)read_integer(in[9], at, 0);
+    double depth = read_value(in[10], at);
+    double result = {0};
+    int32_t status = rm_thinfilm_stack_absorption_density(polarization, ambient, layers, length, &substrate, wavelength, angle, layer, depth, &result, detail);
+    out[0] = result;
+    return status;
+}
+static int32_t call_stack_absorption_density_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    float ambient = (float)read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[2], j);
+        layers[j].index.im = (float)read_value(in[3], j);
+        layers[j].thickness = (float)read_value(in[4], j);
+    }
+    rm_thinfilm_complex_f32 substrate = {(float)read_value(in[5], at), (float)read_value(in[6], at)};
+    float wavelength = (float)read_value(in[7], at);
+    float angle = (float)read_value(in[8], at);
+    size_t layer = (size_t)read_integer(in[9], at, 0);
+    float depth = (float)read_value(in[10], at);
+    float result = {0};
+    int32_t status = rm_thinfilm_stack_absorption_density_f32(polarization, ambient, layers, length, &substrate, wavelength, angle, layer, depth, &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+static int32_t call_stack_layer_absorptances(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    double ambient = read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[2], j);
+        layers[j].index.im = read_value(in[3], j);
+        layers[j].thickness = read_value(in[4], j);
+    }
+    rm_thinfilm_complex substrate = {read_value(in[5], at), read_value(in[6], at)};
+    double wavelength = read_value(in[7], at);
+    double angle = read_value(in[8], at);
+    double result[64] = {0};
+    int32_t status = rm_thinfilm_stack_layer_absorptances(polarization, ambient, layers, length, &substrate, wavelength, angle, result, detail);
+    for (size_t j = 0; j < length; ++j) { out[j] = result[j]; }
+    return status;
+}
+static int32_t call_stack_layer_absorptances_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    int32_t polarization = (int32_t)read_integer(in[0], at, 1);
+    float ambient = (float)read_value(in[1], at);
+    size_t length = mxGetNumberOfElements(in[2]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[2], j);
+        layers[j].index.im = (float)read_value(in[3], j);
+        layers[j].thickness = (float)read_value(in[4], j);
+    }
+    rm_thinfilm_complex_f32 substrate = {(float)read_value(in[5], at), (float)read_value(in[6], at)};
+    float wavelength = (float)read_value(in[7], at);
+    float angle = (float)read_value(in[8], at);
+    float result[64] = {0};
+    int32_t status = rm_thinfilm_stack_layer_absorptances_f32(polarization, ambient, layers, length, &substrate, wavelength, angle, result, detail);
+    for (size_t j = 0; j < length; ++j) { out[j] = result[j]; }
+    return status;
+}
+static int32_t call_stack_ellipsometric_angles(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    double ambient = read_value(in[0], at);
+    size_t length = mxGetNumberOfElements(in[1]);
+    rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = read_value(in[1], j);
+        layers[j].index.im = read_value(in[2], j);
+        layers[j].thickness = read_value(in[3], j);
+    }
+    rm_thinfilm_complex substrate = {read_value(in[4], at), read_value(in[5], at)};
+    double wavelength = read_value(in[6], at);
+    double angle = read_value(in[7], at);
+    double result[2] = {0};
+    int32_t status = rm_thinfilm_stack_ellipsometric_angles(ambient, layers, length, &substrate, wavelength, angle, result, detail);
+    out[0] = result[0];
+    out[1] = result[1];
+    return status;
+}
+static int32_t call_stack_ellipsometric_angles_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
+{
+    float ambient = (float)read_value(in[0], at);
+    size_t length = mxGetNumberOfElements(in[1]);
+    rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
+    for (size_t j = 0; j < length; ++j) {
+        layers[j].index.re = (float)read_value(in[1], j);
+        layers[j].index.im = (float)read_value(in[2], j);
+        layers[j].thickness = (float)read_value(in[3], j);
+    }
+    rm_thinfilm_complex_f32 substrate = {(float)read_value(in[4], at), (float)read_value(in[5], at)};
+    float wavelength = (float)read_value(in[6], at);
+    float angle = (float)read_value(in[7], at);
+    float result[2] = {0};
+    int32_t status = rm_thinfilm_stack_ellipsometric_angles_f32(ambient, layers, length, &substrate, wavelength, angle, result, detail);
+    out[0] = (double)result[0];
+    out[1] = (double)result[1];
     return status;
 }
 static int32_t call_tir_phase_shifts(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
@@ -998,48 +1538,62 @@ static int32_t call_film_thickness_from_fringes_f32(const mxArray *const *in, si
     return status;
 }
 static const Entry entries[] = {
-    {"normal_index", 3, 2, call_normal_index, call_normal_index_f32},
-    {"fresnel_reflection", 6, 2, call_fresnel_reflection, call_fresnel_reflection_f32},
-    {"fresnel_transmission", 6, 2, call_fresnel_transmission, call_fresnel_transmission_f32},
-    {"interface_reflectance", 6, 1, call_interface_reflectance, call_interface_reflectance_f32},
-    {"interface_transmittance", 6, 1, call_interface_transmittance, call_interface_transmittance_f32},
-    {"brewster_angle", 2, 1, call_brewster_angle, call_brewster_angle_f32},
-    {"critical_angle", 2, 1, call_critical_angle, call_critical_angle_f32},
-    {"refraction_angle", 3, 1, call_refraction_angle, call_refraction_angle_f32},
-    {"film_reflection", 9, 2, call_film_reflection, call_film_reflection_f32},
-    {"film_transmission", 9, 2, call_film_transmission, call_film_transmission_f32},
-    {"film_reflectance", 9, 1, call_film_reflectance, call_film_reflectance_f32},
-    {"film_transmittance", 9, 1, call_film_transmittance, call_film_transmittance_f32},
-    {"internal_transmittance", 5, 1, call_internal_transmittance, call_internal_transmittance_f32},
-    {"cascade_reflectance", 6, 1, call_cascade_reflectance, call_cascade_reflectance_f32},
-    {"cascade_transmittance", 5, 1, call_cascade_transmittance, call_cascade_transmittance_f32},
-    {"slab_reflectance", 8, 1, call_slab_reflectance, call_slab_reflectance_f32},
-    {"slab_transmittance", 8, 1, call_slab_transmittance, call_slab_transmittance_f32},
-    {"pseudo_dielectric", 6, 2, call_pseudo_dielectric, call_pseudo_dielectric_f32},
-    {"quarter_wave_thickness", 3, 1, call_quarter_wave_thickness, call_quarter_wave_thickness_f32},
-    {"bragg_reflectance", 5, 1, call_bragg_reflectance, call_bragg_reflectance_f32},
-    {"bragg_bandwidth", 2, 1, call_bragg_bandwidth, call_bragg_bandwidth_f32},
-    {"ellipsometric_angles", 4, 2, call_ellipsometric_angles, call_ellipsometric_angles_f32},
-    {"chromaticity", 3, 2, call_chromaticity, call_chromaticity_f32},
-    {"cielab", 6, 3, call_cielab, call_cielab_f32},
-    {"ideal_ar_index", 2, 1, call_ideal_ar_index, call_ideal_ar_index_f32},
-    {"quarter_wave_ar_reflectance", 3, 1, call_quarter_wave_ar_reflectance, call_quarter_wave_ar_reflectance_f32},
-    {"v_coat_thicknesses", 5, 2, call_v_coat_thicknesses, call_v_coat_thicknesses_f32},
-    {"rho_from_angles", 2, 2, call_rho_from_angles, call_rho_from_angles_f32},
-    {"ellipsometric_nsc", 2, 3, call_ellipsometric_nsc, call_ellipsometric_nsc_f32},
-    {"pseudo_dielectric_from_angles", 4, 2, call_pseudo_dielectric_from_angles, call_pseudo_dielectric_from_angles_f32},
-    {"tir_phase_shifts", 3, 2, call_tir_phase_shifts, call_tir_phase_shifts_f32},
-    {"tir_phase_difference", 3, 1, call_tir_phase_difference, call_tir_phase_difference_f32},
-    {"penetration_depth", 4, 1, call_penetration_depth, call_penetration_depth_f32},
-    {"xyz_from_cielab", 6, 3, call_xyz_from_cielab, call_xyz_from_cielab_f32},
-    {"cielch", 3, 3, call_cielch, call_cielch_f32},
-    {"delta_e76", 6, 1, call_delta_e76, call_delta_e76_f32},
-    {"delta_e2000", 6, 1, call_delta_e2000, call_delta_e2000_f32},
-    {"rough_reflection", 8, 2, call_rough_reflection, call_rough_reflection_f32},
-    {"debye_waller_reflection", 8, 2, call_debye_waller_reflection, call_debye_waller_reflection_f32},
-    {"rough_transmission", 8, 2, call_rough_transmission, call_rough_transmission_f32},
-    {"rough_interface_reflectance", 8, 1, call_rough_interface_reflectance, call_rough_interface_reflectance_f32},
-    {"film_phase_thickness", 6, 2, call_film_phase_thickness, call_film_phase_thickness_f32},
-    {"film_extremum_wavelength", 5, 1, call_film_extremum_wavelength, call_film_extremum_wavelength_f32},
-    {"film_thickness_from_fringes", 5, 1, call_film_thickness_from_fringes, call_film_thickness_from_fringes_f32}
+    {"normal_index", 2, call_normal_index, call_normal_index_f32, 3, 0},
+    {"fresnel_reflection", 2, call_fresnel_reflection, call_fresnel_reflection_f32, 6, 0},
+    {"fresnel_transmission", 2, call_fresnel_transmission, call_fresnel_transmission_f32, 6, 0},
+    {"interface_reflectance", 1, call_interface_reflectance, call_interface_reflectance_f32, 6, 0},
+    {"interface_transmittance", 1, call_interface_transmittance, call_interface_transmittance_f32, 6, 0},
+    {"brewster_angle", 1, call_brewster_angle, call_brewster_angle_f32, 2, 0},
+    {"critical_angle", 1, call_critical_angle, call_critical_angle_f32, 2, 0},
+    {"refraction_angle", 1, call_refraction_angle, call_refraction_angle_f32, 3, 0},
+    {"film_reflection", 2, call_film_reflection, call_film_reflection_f32, 9, 0},
+    {"film_transmission", 2, call_film_transmission, call_film_transmission_f32, 9, 0},
+    {"film_reflectance", 1, call_film_reflectance, call_film_reflectance_f32, 9, 0},
+    {"film_transmittance", 1, call_film_transmittance, call_film_transmittance_f32, 9, 0},
+    {"internal_transmittance", 1, call_internal_transmittance, call_internal_transmittance_f32, 5, 0},
+    {"cascade_reflectance", 1, call_cascade_reflectance, call_cascade_reflectance_f32, 6, 0},
+    {"cascade_transmittance", 1, call_cascade_transmittance, call_cascade_transmittance_f32, 5, 0},
+    {"slab_reflectance", 1, call_slab_reflectance, call_slab_reflectance_f32, 8, 0},
+    {"slab_transmittance", 1, call_slab_transmittance, call_slab_transmittance_f32, 8, 0},
+    {"pseudo_dielectric", 2, call_pseudo_dielectric, call_pseudo_dielectric_f32, 6, 0},
+    {"quarter_wave_thickness", 1, call_quarter_wave_thickness, call_quarter_wave_thickness_f32, 3, 0},
+    {"bragg_reflectance", 1, call_bragg_reflectance, call_bragg_reflectance_f32, 5, 0},
+    {"bragg_bandwidth", 1, call_bragg_bandwidth, call_bragg_bandwidth_f32, 2, 0},
+    {"ellipsometric_angles", 2, call_ellipsometric_angles, call_ellipsometric_angles_f32, 4, 0},
+    {"chromaticity", 2, call_chromaticity, call_chromaticity_f32, 3, 0},
+    {"cielab", 3, call_cielab, call_cielab_f32, 6, 0},
+    {"stack_reflection", 2, call_stack_reflection, call_stack_reflection_f32, 9, 3},
+    {"stack_transmission", 2, call_stack_transmission, call_stack_transmission_f32, 9, 3},
+    {"stack_reflectance", 1, call_stack_reflectance, call_stack_reflectance_f32, 9, 3},
+    {"stack_transmittance", 1, call_stack_transmittance, call_stack_transmittance_f32, 9, 3},
+    {"stack_absorptance", 1, call_stack_absorptance, call_stack_absorptance_f32, 9, 3},
+    {"tristimulus", 3, call_tristimulus, call_tristimulus_f32, 4, -1},
+    {"ideal_ar_index", 1, call_ideal_ar_index, call_ideal_ar_index_f32, 2, 0},
+    {"quarter_wave_ar_reflectance", 1, call_quarter_wave_ar_reflectance, call_quarter_wave_ar_reflectance_f32, 3, 0},
+    {"v_coat_thicknesses", 2, call_v_coat_thicknesses, call_v_coat_thicknesses_f32, 5, 0},
+    {"rho_from_angles", 2, call_rho_from_angles, call_rho_from_angles_f32, 2, 0},
+    {"ellipsometric_nsc", 3, call_ellipsometric_nsc, call_ellipsometric_nsc_f32, 2, 0},
+    {"pseudo_dielectric_from_angles", 2, call_pseudo_dielectric_from_angles, call_pseudo_dielectric_from_angles_f32, 4, 0},
+    {"incoherent_stack_reflectance", 1, call_incoherent_stack_reflectance, call_incoherent_stack_reflectance_f32, 8, 3},
+    {"incoherent_stack_transmittance", 1, call_incoherent_stack_transmittance, call_incoherent_stack_transmittance_f32, 8, 3},
+    {"incoherent_stack_absorptance", 1, call_incoherent_stack_absorptance, call_incoherent_stack_absorptance_f32, 8, 3},
+    {"stack_layer_absorptance", 1, call_stack_layer_absorptance, call_stack_layer_absorptance_f32, 10, 3},
+    {"stack_flux_at", 1, call_stack_flux_at, call_stack_flux_at_f32, 11, 3},
+    {"stack_absorption_density", 1, call_stack_absorption_density, call_stack_absorption_density_f32, 11, 3},
+    {"stack_layer_absorptances", 0, call_stack_layer_absorptances, call_stack_layer_absorptances_f32, 9, 3},
+    {"stack_ellipsometric_angles", 2, call_stack_ellipsometric_angles, call_stack_ellipsometric_angles_f32, 8, 2},
+    {"tir_phase_shifts", 2, call_tir_phase_shifts, call_tir_phase_shifts_f32, 3, 0},
+    {"tir_phase_difference", 1, call_tir_phase_difference, call_tir_phase_difference_f32, 3, 0},
+    {"penetration_depth", 1, call_penetration_depth, call_penetration_depth_f32, 4, 0},
+    {"xyz_from_cielab", 3, call_xyz_from_cielab, call_xyz_from_cielab_f32, 6, 0},
+    {"cielch", 3, call_cielch, call_cielch_f32, 3, 0},
+    {"delta_e76", 1, call_delta_e76, call_delta_e76_f32, 6, 0},
+    {"delta_e2000", 1, call_delta_e2000, call_delta_e2000_f32, 6, 0},
+    {"rough_reflection", 2, call_rough_reflection, call_rough_reflection_f32, 8, 0},
+    {"debye_waller_reflection", 2, call_debye_waller_reflection, call_debye_waller_reflection_f32, 8, 0},
+    {"rough_transmission", 2, call_rough_transmission, call_rough_transmission_f32, 8, 0},
+    {"rough_interface_reflectance", 1, call_rough_interface_reflectance, call_rough_interface_reflectance_f32, 8, 0},
+    {"film_phase_thickness", 2, call_film_phase_thickness, call_film_phase_thickness_f32, 6, 0},
+    {"film_extremum_wavelength", 1, call_film_extremum_wavelength, call_film_extremum_wavelength_f32, 5, 0},
+    {"film_thickness_from_fringes", 1, call_film_thickness_from_fringes, call_film_thickness_from_fringes_f32, 5, 0}
 };

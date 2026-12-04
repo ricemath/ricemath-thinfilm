@@ -1,4 +1,4 @@
-"""Generate scalar/fixed-size MEX bindings directly from the public C header."""
+"""Generate scalar and slice MEX bindings directly from the public C header."""
 import argparse
 import difflib
 import re
@@ -18,36 +18,88 @@ def argument(text: str) -> tuple[str, str, int]:
     return kind.removeprefix("const "), name, int(extent or 1)
 
 
+def slice_input(field: str, offset: int, suffix: str) -> tuple[list[str], str, int]:
+    """Emit storage for one slice and return its C name and component count."""
+    scalar = "float" if suffix else "double"
+    lines = []
+    cast = "(float)" if suffix else ""
+    if field == "layers":
+        lines.extend([
+            f"    size_t length = mxGetNumberOfElements(in[{offset}]);",
+            f"    rm_thinfilm_layer{suffix} layers[RM_THINFILM_MAX_LAYERS] = {{0}};",
+            "    for (size_t j = 0; j < length; ++j) {",
+            f"        layers[j].index.re = {cast}read_value(in[{offset}], j);",
+            f"        layers[j].index.im = {cast}read_value(in[{offset + 1}], j);",
+            f"        layers[j].thickness = {cast}read_value(in[{offset + 2}], j);",
+            "    }",
+        ])
+        return lines, "layers", 3
+    if offset == 0:
+        lines += ["    size_t length = mxGetNumberOfElements(in[0]);",
+                  f"    const {scalar} empty = 0;"]
+    lines.append(f"    const {scalar} *{field} = length == 0 ? &empty : "
+                 f"(const {scalar} *)mxGetData(in[{offset}]);")
+    return lines, field, 1
+
+
+def fixed_input(kind: str, field: str, extent: int, offset: int,
+                suffix: str) -> tuple[str, str, int]:
+    """Emit one scalar or fixed-size input, preserving precision and argument order."""
+    scalar = "float" if suffix else "double"
+    kind = kind.replace("double", scalar)
+    if kind.startswith("rm_"):
+        kind += suffix
+    width = 3 if "layer" in kind else 2 if "complex" in kind else extent
+    cast = "(float)" if suffix else ""
+    values = [f"{cast}read_value(in[{offset + j}], at)" for j in range(width)]
+    if kind in {"int32_t", "uint32_t", "size_t"}:
+        values = [
+            f"({kind})read_integer(in[{offset}], at, {'1' if kind == 'int32_t' else '0'})"
+        ]
+    value = ", ".join(values)
+    if "layer" in kind:
+        value = "{" + ", ".join(values[:2]) + "}, " + values[2]
+    compound = kind.startswith("rm_") or extent > 1
+    declaration = f"{kind} {field}" + (f"[{extent}]" if extent > 1 else "")
+    code = f"    {declaration} = " + ("{" + value + "}" if compound else value) + ";"
+    return code, ("&" if kind.startswith("rm_") else "") + field, width
+
+
 def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
     """Emit a typed adapter; conversions preserve the C argument order."""
     scalar = "float" if suffix else "double"
     lines, call, offset = [], [], 0
+    if name == "tristimulus":
+        lines.append("    (void)at;")
     for text in args[:-2]:
         kind, field, extent = argument(text)
-        kind = kind.replace("double", scalar)
-        if kind.startswith("rm_"):
-            kind += suffix
-        width = 3 if "layer" in kind else 2 if "complex" in kind else extent
-        cast = "(float)" if suffix else ""
-        values = [f"{cast}read_value(in[{offset + j}], at)" for j in range(width)]
-        if kind in {"int32_t", "uint32_t"}:
-            values = [
-                f"({kind})read_integer(in[{offset}], at, {'1' if kind == 'int32_t' else '0'})"
-            ]
-        value = ", ".join(values)
-        if "layer" in kind:
-            value = "{" + ", ".join(values[:2]) + "}, " + values[2]
-        compound = kind.startswith("rm_") or extent > 1
-        declaration = f"{kind} {field}" + (f"[{extent}]" if extent > 1 else "")
-        lines.append(f"    {declaration} = " + ("{" + value + "}" if compound else value) + ";")
-        call.append(("&" if kind.startswith("rm_") else "") + field)
+        if field in {"layers_len", "len"}:
+            call.append("length")
+            continue
+        if field == "layers" or name == "tristimulus":
+            code, value, width = slice_input(field, offset, suffix)
+            lines.extend(code)
+            call.append(value)
+            offset += width
+            continue
+        code, value, width = fixed_input(kind, field, extent, offset, suffix)
+        lines.append(code)
+        call.append(value)
         offset += width
     kind, _, extent = argument(args[-2])
     kind = kind.replace("double", scalar) + (suffix if kind.startswith("rm_") else "")
-    width = 2 if "complex" in kind else extent
+    width = {"tristimulus": 3, "stack_ellipsometric_angles": 2}.get(
+        name, 2 if "complex" in kind else extent)
+    if name == "stack_layer_absorptances":
+        extent = 64
+        width = 0
+    elif width > 1 and "complex" not in kind:
+        extent = width
     lines.append(f"    {kind} result" + (f"[{extent}]" if extent > 1 else "") + " = {0};")
     call.extend(["result" if extent > 1 else "&result", "detail"])
     lines.append(f"    int32_t status = rm_thinfilm_{name}{suffix}({', '.join(call)});")
+    if name == "stack_layer_absorptances":
+        lines.append("    for (size_t j = 0; j < length; ++j) { out[j] = result[j]; }")
     for j in range(width):
         value = (
             f"result.{'re' if j == 0 else 'im'}"
@@ -72,21 +124,25 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         if name.endswith("_f32") or name == "error_kind":
             continue
         args = params.split(", ")
-        if "size_t" in params or "callback" in params or "spectrum" in params:
-            skipped.append(name)
-            continue
+        slices = "layers_len" in params or name == "tristimulus"
+        inputs_args = [text for text in args[:-2]
+                       if argument(text)[1] not in {"layers_len", "len"}]
         kinds = []
-        for text in args[:-2]:
+        for text in inputs_args:
             kind, _, extent = argument(text)
             kinds.append(
-                "layer" if "layer" in kind else "complex" if "complex" in kind else str(extent)
+                "layers" if argument(text)[1] == "layers" else "vector" if name == "tristimulus"
+                else "layer" if "layer" in kind else "complex" if "complex" in kind else str(extent)
             )
         for suffix in ("", "_f32"):
             code, count, width = adapter(name, args, suffix)
             table.append(code)
-        entries.append(f'    {{"{name}", {count}, {width}, call_{name}, call_{name}_f32}}')
+        vector = {"tristimulus": -1, "stack_ellipsometric_angles": 2}.get(
+            name, 3 if slices else 0)
+        entries.append(
+            f'    {{"{name}", {width}, call_{name}, call_{name}_f32, {count}, {vector}}}')
         names.append(name)
-        inputs = [argument(text)[1] for text in args[:-2]]
+        inputs = [argument(text)[1] for text in inputs_args]
         help_lines = [
             f"% {name.upper()} Thin-film C library binding.",
             f"% Usage: out = ricemath.thinfilm.{name}({', '.join(inputs)}).",
@@ -96,12 +152,19 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             f"%   {field}: {kind}; polarization 0=S, 1=P; struct fields as in C."
             for field, kind in zip(inputs, kinds, strict=True)
         )
+        if slices:
+            help_lines += [
+                "% Slices: real vectors; layers has vector index.re, index.im and thickness.",
+                "% Slice lengths must match; other inputs are scalars; buffers return columns.",
+            ]
         help_lines += [
             "% Outputs: real array, complex struct (re, im), or fixed component array.",
             "% Errors: ricemath:thinfilm:<C kind name>, with C field and reason.",
         ]
         descriptor = "{" + ", ".join(f"'{kind}'" for kind in kinds) + "}"
         output = "complex" if "complex" in args[-2] else "real"
+        if slices:
+            output = "slice_" + output
         files[f"+ricemath/+thinfilm/{name}.m"] = (
             f"function out = {name}(varargin)\n" + "\n".join(help_lines) + "\n" + COPYRIGHT
             + f"    out = ricemath_thinfilm_call('{name}', {descriptor}, "
@@ -127,7 +190,9 @@ def main() -> int:
     options = parser.parse_args()
     files, names, skipped = generate()
     if options.list or options.list_skipped:
-        print("\n".join(skipped if options.list_skipped else names))
+        listed = skipped if options.list_skipped else names
+        if listed:
+            print("\n".join(listed))
         return 0
     stale = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()} - files.keys()
     failed = False

@@ -1,4 +1,4 @@
-function out = fresnel_transmission(varargin)
+function [out, err] = fresnel_transmission(varargin)
 % FRESNEL_TRANSMISSION Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.fresnel_transmission(polarization, incident, transmitted, tangential_index).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -9,5 +9,5 @@ function out = fresnel_transmission(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('fresnel_transmission', {'1', 'complex', 'complex', '1'}, 'complex', varargin);
+    [out, err] = ricemath_thinfilm_call('fresnel_transmission', {'1', 'complex', 'complex', '1'}, 'complex', varargin, nargout);
 end

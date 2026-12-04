@@ -1,4 +1,4 @@
-function out = interface_transmittance(varargin)
+function [out, err] = interface_transmittance(varargin)
 % INTERFACE_TRANSMITTANCE Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.interface_transmittance(polarization, incident, transmitted, tangential_index).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -9,5 +9,5 @@ function out = interface_transmittance(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('interface_transmittance', {'1', 'complex', 'complex', '1'}, 'real', varargin);
+    [out, err] = ricemath_thinfilm_call('interface_transmittance', {'1', 'complex', 'complex', '1'}, 'real', varargin, nargout);
 end

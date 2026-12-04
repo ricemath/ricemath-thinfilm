@@ -1,4 +1,4 @@
-function out = stack_flux_at(varargin)
+function [out, err] = stack_flux_at(varargin)
 % STACK_FLUX_AT Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.stack_flux_at(polarization, ambient, layers, substrate, wavelength, angle, layer, depth).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -15,5 +15,5 @@ function out = stack_flux_at(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('stack_flux_at', {'1', '1', 'layers', 'complex', '1', '1', '1', '1'}, 'slice_real', varargin);
+    [out, err] = ricemath_thinfilm_call('stack_flux_at', {'1', '1', 'layers', 'complex', '1', '1', '1', '1'}, 'slice_real', varargin, nargout);
 end

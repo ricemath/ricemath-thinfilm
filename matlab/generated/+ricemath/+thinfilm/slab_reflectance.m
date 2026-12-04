@@ -1,4 +1,4 @@
-function out = slab_reflectance(varargin)
+function [out, err] = slab_reflectance(varargin)
 % SLAB_REFLECTANCE Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.slab_reflectance(polarization, ambient, slab, exit, wavelength, angle).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -11,5 +11,5 @@ function out = slab_reflectance(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('slab_reflectance', {'1', '1', 'layer', '1', '1', '1'}, 'real', varargin);
+    [out, err] = ricemath_thinfilm_call('slab_reflectance', {'1', '1', 'layer', '1', '1', '1'}, 'real', varargin, nargout);
 end

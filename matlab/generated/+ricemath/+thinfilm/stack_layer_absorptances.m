@@ -1,4 +1,4 @@
-function out = stack_layer_absorptances(varargin)
+function [out, err] = stack_layer_absorptances(varargin)
 % STACK_LAYER_ABSORPTANCES Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.stack_layer_absorptances(polarization, ambient, layers, substrate, wavelength, angle).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -13,5 +13,5 @@ function out = stack_layer_absorptances(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('stack_layer_absorptances', {'1', '1', 'layers', 'complex', '1', '1'}, 'slice_real', varargin);
+    [out, err] = ricemath_thinfilm_call('stack_layer_absorptances', {'1', '1', 'layers', 'complex', '1', '1'}, 'slice_real', varargin, nargout);
 end

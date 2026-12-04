@@ -1,3 +1,4 @@
+#include <windows.h>
 /* Given the XLL, verify registration and bitwise C API parity under wine. */
 #include "xll_abi.h"
 #include "ricemath_thinfilm.h"
@@ -5,7 +6,6 @@
 #include <string.h>
 #include <stdint.h>
 #include <stddef.h>
-#include <windows.h>
 
 static int failures;
 static unsigned int frees;

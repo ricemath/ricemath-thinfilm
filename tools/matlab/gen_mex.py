@@ -160,7 +160,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             ]
         help_lines += [
             "% Outputs: real array, complex struct (re, im), or fixed component array.",
-            "% Errors: one output throws; [out, err] returns [] and C error details.",
+            "% Errors: ricemath:thinfilm:<C kind name>, with C field and reason.",
         ]
         descriptor = "{" + ", ".join(f"'{kind}'" for kind in kinds) + "}"
         output = "complex" if "complex" in args[-2] else "real"

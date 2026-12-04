@@ -19,9 +19,6 @@ function test_replay()
     end
     text = strtrim(fileread(path));
     lines = strsplit(text, '\n');
-    words = regexp(text, '(?<![a-z0-9])[0-9a-f]{16}(?![a-z0-9])', 'match');
-    numbers = hex2num(char(words))';
-    offset = 1;
     seen = false(2, numel(names));
     count = 0;
     differences = 0;
@@ -41,9 +38,10 @@ function test_replay()
         id = str2double(row{3}) + 1;
         single_precision = strcmp(row{2}, 'f32');
         seen(1 + single_precision, id) = true;
-        width = sum(row{5} == ';') + ~strcmp(row{5}, '-');
-        values = numbers(offset:offset + width - 1);
-        offset = offset + width + sum(row{6} == ';') + ~strcmp(row{6}, '-');
+        values = [];
+        if ~strcmp(row{5}, '-')
+            values = hex2num(reshape(strrep(row{5}, ';', ''), 16, [])')';
+        end
         if single_precision
             values = single(values);
         end
@@ -59,8 +57,8 @@ function test_replay()
         elseif isstruct(result)
             result = [result.re result.im];
         end
-        if status ~= c_status(str2double(row{7}), kinds{id}, names{id}) || ~strcmp(encode(result), row{6}) || ...
-                ~strcmp(field, row{8})
+        expected_status = c_status(str2double(row{7}), kinds{id}, names{id});
+        if status ~= expected_status || ~strcmp(encode(result), row{6}) || ~strcmp(field, row{8})
             differences = differences + 1;
             if differences <= 10
                 fprintf('Difference line %d, %s %s: %s\n', line, row{2}, names{id}, row{4});
@@ -71,7 +69,6 @@ function test_replay()
     fprintf('MATLAB replay: %d rows, %d differences, %.3f seconds\n', ...
             count, differences, toc(started));
     assert(ended, 'Missing END');
-    assert(offset, numel(numbers) + 1);
     assert(all(seen(:)), 'Every bound function needs a fixture line in both precisions');
     assert(differences, 0);
 end

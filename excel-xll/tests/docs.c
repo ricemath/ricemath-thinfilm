@@ -16,8 +16,8 @@ static int docs_expect(FILE *file, const char *wanted, size_t number) {
     char line[8192] = {0};
     int present = docs_line(file, line, sizeof(line));
     if (present != 0 && strcmp(line, wanted) == 0) { return 0; }
-    fprintf(stderr, "XLL document line %zu: expected [%s], found [%s]\n",
-            number, wanted, present != 0 ? line : "<end of file>");
+    fprintf(stderr, "XLL document line %u: expected [%s], found [%s]\n",
+            (unsigned int)number, wanted, present != 0 ? line : "<end of file>");
     return 1;
 }
 static int docs_names(FILE *file) {
@@ -27,7 +27,7 @@ static int docs_names(FILE *file) {
 #undef UDF
     };
     unsigned int seen[sizeof(names) / sizeof(names[0])] = {0};
-    char line[8192];
+    char line[8192] = {0};
     while (docs_line(file, line, sizeof(line)) != 0) {
         for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
             if (strncmp(line, names[i], strlen(names[i])) == 0) { ++seen[i]; }
@@ -54,7 +54,7 @@ static int docs_example(HMODULE module, FILE *file) {
         {"chromaticity", "=THINFILM.CHROMATICITY({20,30,50})", {20, 30, 50}, 3, 0},
         {"brewster_angle", "=THINFILM.BREWSTER_ANGLE(-1,1.5)", {-1, 1.5}, 2, 1}
     };
-    char line[8192];
+    char line[8192] = {0};
     const char *marker = "<!-- expected output of the XLL harness example -->";
     while (docs_line(file, line, sizeof(line)) != 0 && strcmp(line, marker) != 0) {}
     if (strcmp(line, marker) != 0) { fprintf(stderr, "XLL document: missing example marker\n"); return 1; }

@@ -10,3 +10,4 @@ All five documentation tests pass in under one second total; TypeScript checks i
 The example independently passes strict typed ESLint. A git-show comparison was affected by content-limited command output; no README correction was needed.
 
 Git diff --numstat confirms exactly one README line added and zero removed; the added line is the requested bullet.
+Full gate has passed Rust lint, C lint, native tests and begun no_std checks; no task code or documentation changes remain pending.

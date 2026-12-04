@@ -99,7 +99,8 @@ def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
     call.extend(["result" if extent > 1 else "&result", "detail"])
     lines.append(f"    int32_t status = rm_thinfilm_{name}{suffix}({', '.join(call)});")
     if name == "stack_layer_absorptances":
-        lines.append("    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) { out[j] = result[j]; }")
+        lines.append("    for (size_t j = 0; j < length && "
+                     "j < RM_THINFILM_MAX_LAYERS; ++j) { out[j] = result[j]; }")
     for j in range(width):
         value = (
             f"result.{'re' if j == 0 else 'im'}"
@@ -166,7 +167,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         if slices:
             output = "slice_" + output
         files[f"+ricemath/+thinfilm/{name}.m"] = (
-            f"function [out, err] = {name}(varargin)\n" + "\n".join(help_lines) + "\n" + COPYRIGHT
+            f"function [out, err] = {name}(varargin)\n"
+            + "\n".join(help_lines) + "\n" + COPYRIGHT
             + f"    [out, err] = ricemath_thinfilm_call('{name}', {descriptor}, "
             f"'{output}', varargin, nargout);\nend\n"
         )

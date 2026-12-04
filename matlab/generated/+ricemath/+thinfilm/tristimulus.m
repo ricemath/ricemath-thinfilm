@@ -1,4 +1,4 @@
-function out = tristimulus(varargin)
+function [out, err] = tristimulus(varargin)
 % TRISTIMULUS Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.tristimulus(spectrum, x_weights, y_weights, z_weights).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -9,7 +9,7 @@ function out = tristimulus(varargin)
 % Slices: real vectors; layers has vector index.re, index.im and thickness.
 % Slice lengths must match; other inputs are scalars; buffers return columns.
 % Outputs: real array, complex struct (re, im), or fixed component array.
-% Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
+% Errors: one output throws; [out, err] returns [] and C error details.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('tristimulus', {'vector', 'vector', 'vector', 'vector'}, 'slice_real', varargin);
+    [out, err] = ricemath_thinfilm_call('tristimulus', {'vector', 'vector', 'vector', 'vector'}, 'slice_real', varargin, nargout);
 end

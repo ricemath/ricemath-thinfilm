@@ -1,4 +1,4 @@
-function out = stack_reflection(varargin)
+function [out, err] = stack_reflection(varargin)
 % STACK_REFLECTION Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.stack_reflection(polarization, ambient, layers, substrate, wavelength, angle).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -11,7 +11,7 @@ function out = stack_reflection(varargin)
 % Slices: real vectors; layers has vector index.re, index.im and thickness.
 % Slice lengths must match; other inputs are scalars; buffers return columns.
 % Outputs: real array, complex struct (re, im), or fixed component array.
-% Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
+% Errors: one output throws; [out, err] returns [] and C error details.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('stack_reflection', {'1', '1', 'layers', 'complex', '1', '1'}, 'slice_complex', varargin);
+    [out, err] = ricemath_thinfilm_call('stack_reflection', {'1', '1', 'layers', 'complex', '1', '1'}, 'slice_complex', varargin, nargout);
 end

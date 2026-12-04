@@ -1,4 +1,4 @@
-function out = stack_absorption_density(varargin)
+function [out, err] = stack_absorption_density(varargin)
 % STACK_ABSORPTION_DENSITY Thin-film C library binding.
 % Usage: out = ricemath.thinfilm.stack_absorption_density(polarization, ambient, layers, substrate, wavelength, angle, layer, depth).
 % Inputs: angles in radians; lengths in one caller unit; indices dimensionless.
@@ -13,7 +13,7 @@ function out = stack_absorption_density(varargin)
 % Slices: real vectors; layers has vector index.re, index.im and thickness.
 % Slice lengths must match; other inputs are scalars; buffers return columns.
 % Outputs: real array, complex struct (re, im), or fixed component array.
-% Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
+% Errors: one output throws; [out, err] returns [] and C error details.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_thinfilm_call('stack_absorption_density', {'1', '1', 'layers', 'complex', '1', '1', '1', '1'}, 'slice_real', varargin);
+    [out, err] = ricemath_thinfilm_call('stack_absorption_density', {'1', '1', 'layers', 'complex', '1', '1', '1', '1'}, 'slice_real', varargin, nargout);
 end

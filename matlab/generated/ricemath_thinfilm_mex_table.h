@@ -549,7 +549,7 @@ static int32_t call_stack_reflection(const mxArray *const *in, size_t at, double
     double ambient = read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[2], j);
         layers[j].index.im = read_value(in[3], j);
         layers[j].thickness = read_value(in[4], j);
@@ -569,7 +569,7 @@ static int32_t call_stack_reflection_f32(const mxArray *const *in, size_t at, do
     float ambient = (float)read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[2], j);
         layers[j].index.im = (float)read_value(in[3], j);
         layers[j].thickness = (float)read_value(in[4], j);
@@ -589,7 +589,7 @@ static int32_t call_stack_transmission(const mxArray *const *in, size_t at, doub
     double ambient = read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[2], j);
         layers[j].index.im = read_value(in[3], j);
         layers[j].thickness = read_value(in[4], j);
@@ -609,7 +609,7 @@ static int32_t call_stack_transmission_f32(const mxArray *const *in, size_t at, 
     float ambient = (float)read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[2], j);
         layers[j].index.im = (float)read_value(in[3], j);
         layers[j].thickness = (float)read_value(in[4], j);
@@ -629,7 +629,7 @@ static int32_t call_stack_reflectance(const mxArray *const *in, size_t at, doubl
     double ambient = read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[2], j);
         layers[j].index.im = read_value(in[3], j);
         layers[j].thickness = read_value(in[4], j);
@@ -648,7 +648,7 @@ static int32_t call_stack_reflectance_f32(const mxArray *const *in, size_t at, d
     float ambient = (float)read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[2], j);
         layers[j].index.im = (float)read_value(in[3], j);
         layers[j].thickness = (float)read_value(in[4], j);
@@ -667,7 +667,7 @@ static int32_t call_stack_transmittance(const mxArray *const *in, size_t at, dou
     double ambient = read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[2], j);
         layers[j].index.im = read_value(in[3], j);
         layers[j].thickness = read_value(in[4], j);
@@ -686,7 +686,7 @@ static int32_t call_stack_transmittance_f32(const mxArray *const *in, size_t at,
     float ambient = (float)read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[2], j);
         layers[j].index.im = (float)read_value(in[3], j);
         layers[j].thickness = (float)read_value(in[4], j);
@@ -705,7 +705,7 @@ static int32_t call_stack_absorptance(const mxArray *const *in, size_t at, doubl
     double ambient = read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[2], j);
         layers[j].index.im = read_value(in[3], j);
         layers[j].thickness = read_value(in[4], j);
@@ -724,7 +724,7 @@ static int32_t call_stack_absorptance_f32(const mxArray *const *in, size_t at, d
     float ambient = (float)read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[2], j);
         layers[j].index.im = (float)read_value(in[3], j);
         layers[j].thickness = (float)read_value(in[4], j);
@@ -905,7 +905,7 @@ static int32_t call_incoherent_stack_reflectance(const mxArray *const *in, size_
     double ambient = read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[2], j);
         layers[j].index.im = read_value(in[3], j);
         layers[j].thickness = read_value(in[4], j);
@@ -924,7 +924,7 @@ static int32_t call_incoherent_stack_reflectance_f32(const mxArray *const *in, s
     float ambient = (float)read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[2], j);
         layers[j].index.im = (float)read_value(in[3], j);
         layers[j].thickness = (float)read_value(in[4], j);
@@ -943,7 +943,7 @@ static int32_t call_incoherent_stack_transmittance(const mxArray *const *in, siz
     double ambient = read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[2], j);
         layers[j].index.im = read_value(in[3], j);
         layers[j].thickness = read_value(in[4], j);
@@ -962,7 +962,7 @@ static int32_t call_incoherent_stack_transmittance_f32(const mxArray *const *in,
     float ambient = (float)read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[2], j);
         layers[j].index.im = (float)read_value(in[3], j);
         layers[j].thickness = (float)read_value(in[4], j);
@@ -981,7 +981,7 @@ static int32_t call_incoherent_stack_absorptance(const mxArray *const *in, size_
     double ambient = read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[2], j);
         layers[j].index.im = read_value(in[3], j);
         layers[j].thickness = read_value(in[4], j);
@@ -1000,7 +1000,7 @@ static int32_t call_incoherent_stack_absorptance_f32(const mxArray *const *in, s
     float ambient = (float)read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[2], j);
         layers[j].index.im = (float)read_value(in[3], j);
         layers[j].thickness = (float)read_value(in[4], j);
@@ -1019,7 +1019,7 @@ static int32_t call_stack_layer_absorptance(const mxArray *const *in, size_t at,
     double ambient = read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[2], j);
         layers[j].index.im = read_value(in[3], j);
         layers[j].thickness = read_value(in[4], j);
@@ -1039,7 +1039,7 @@ static int32_t call_stack_layer_absorptance_f32(const mxArray *const *in, size_t
     float ambient = (float)read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[2], j);
         layers[j].index.im = (float)read_value(in[3], j);
         layers[j].thickness = (float)read_value(in[4], j);
@@ -1059,7 +1059,7 @@ static int32_t call_stack_flux_at(const mxArray *const *in, size_t at, double *o
     double ambient = read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[2], j);
         layers[j].index.im = read_value(in[3], j);
         layers[j].thickness = read_value(in[4], j);
@@ -1080,7 +1080,7 @@ static int32_t call_stack_flux_at_f32(const mxArray *const *in, size_t at, doubl
     float ambient = (float)read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[2], j);
         layers[j].index.im = (float)read_value(in[3], j);
         layers[j].thickness = (float)read_value(in[4], j);
@@ -1101,7 +1101,7 @@ static int32_t call_stack_absorption_density(const mxArray *const *in, size_t at
     double ambient = read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[2], j);
         layers[j].index.im = read_value(in[3], j);
         layers[j].thickness = read_value(in[4], j);
@@ -1122,7 +1122,7 @@ static int32_t call_stack_absorption_density_f32(const mxArray *const *in, size_
     float ambient = (float)read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[2], j);
         layers[j].index.im = (float)read_value(in[3], j);
         layers[j].thickness = (float)read_value(in[4], j);
@@ -1143,7 +1143,7 @@ static int32_t call_stack_layer_absorptances(const mxArray *const *in, size_t at
     double ambient = read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[2], j);
         layers[j].index.im = read_value(in[3], j);
         layers[j].thickness = read_value(in[4], j);
@@ -1153,7 +1153,7 @@ static int32_t call_stack_layer_absorptances(const mxArray *const *in, size_t at
     double angle = read_value(in[8], at);
     double result[64] = {0};
     int32_t status = rm_thinfilm_stack_layer_absorptances(polarization, ambient, layers, length, &substrate, wavelength, angle, result, detail);
-    for (size_t j = 0; j < length; ++j) { out[j] = result[j]; }
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) { out[j] = result[j]; }
     return status;
 }
 static int32_t call_stack_layer_absorptances_f32(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
@@ -1162,7 +1162,7 @@ static int32_t call_stack_layer_absorptances_f32(const mxArray *const *in, size_
     float ambient = (float)read_value(in[1], at);
     size_t length = mxGetNumberOfElements(in[2]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[2], j);
         layers[j].index.im = (float)read_value(in[3], j);
         layers[j].thickness = (float)read_value(in[4], j);
@@ -1172,7 +1172,7 @@ static int32_t call_stack_layer_absorptances_f32(const mxArray *const *in, size_
     float angle = (float)read_value(in[8], at);
     float result[64] = {0};
     int32_t status = rm_thinfilm_stack_layer_absorptances_f32(polarization, ambient, layers, length, &substrate, wavelength, angle, result, detail);
-    for (size_t j = 0; j < length; ++j) { out[j] = result[j]; }
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) { out[j] = result[j]; }
     return status;
 }
 static int32_t call_stack_ellipsometric_angles(const mxArray *const *in, size_t at, double *out, rm_thinfilm_error_detail *detail)
@@ -1180,7 +1180,7 @@ static int32_t call_stack_ellipsometric_angles(const mxArray *const *in, size_t 
     double ambient = read_value(in[0], at);
     size_t length = mxGetNumberOfElements(in[1]);
     rm_thinfilm_layer layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = read_value(in[1], j);
         layers[j].index.im = read_value(in[2], j);
         layers[j].thickness = read_value(in[3], j);
@@ -1199,7 +1199,7 @@ static int32_t call_stack_ellipsometric_angles_f32(const mxArray *const *in, siz
     float ambient = (float)read_value(in[0], at);
     size_t length = mxGetNumberOfElements(in[1]);
     rm_thinfilm_layer_f32 layers[RM_THINFILM_MAX_LAYERS] = {0};
-    for (size_t j = 0; j < length; ++j) {
+    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {
         layers[j].index.re = (float)read_value(in[1], j);
         layers[j].index.im = (float)read_value(in[2], j);
         layers[j].thickness = (float)read_value(in[3], j);

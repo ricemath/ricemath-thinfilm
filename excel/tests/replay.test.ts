@@ -106,6 +106,11 @@ await test("range shapes and polarization reject malformed inputs", (): void => 
   assert.throws(() => functions.normalIndex([[1]], 0), invalid);
   assert.throws(() => functions.chromaticity([[1, 2]]), invalid);
   assert.throws(() => functions.internalTransmittance([[1, 0]], 0, 1), invalid);
+  assert.throws(
+    () => functions.filmExtremumWavelength(1, 1, 1, 0, 0.5),
+    (error: unknown): boolean =>
+      error instanceof Error && error.name === "#NUM!" && error.message.includes("order"),
+  );
   assert.deepEqual(decode("-"), []);
   assert.equal(bits(decode(bits([-0, Number.MIN_VALUE]))), bits([-0, Number.MIN_VALUE]));
 });

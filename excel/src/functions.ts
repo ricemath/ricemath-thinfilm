@@ -103,22 +103,12 @@ type FilmCall<T> = (
   wavelength: number,
   angle: number,
 ) => T;
-function interfaceArgs([p, i, t, xi]: [number, Range, Range, number, ...number[]]): [
-  Polarization,
-  Complex,
-  Complex,
-  number,
-] {
+type InterfaceWire = [Polarization, Complex, Complex, number];
+function interfaceArgs([p, i, t, xi]: [number, Range, Range, number, ...number[]]): InterfaceWire {
   return [asPolarization(p), complex(i), complex(t), xi];
 }
-function filmArgs([p, a, f, s, w, t]: Parameters<FilmCall<unknown>>): [
-  Polarization,
-  number,
-  Layer,
-  Complex,
-  number,
-  number,
-] {
+type FilmWire = [Polarization, number, Layer, Complex, number, number];
+function filmArgs([p, a, f, s, w, t]: Parameters<FilmCall<unknown>>): FilmWire {
   return [asPolarization(p), a, asLayer(f), complex(s), w, t];
 }
 /** Total-reflection p-minus-s phase difference. @customfunction TIR_PHASE_DIFFERENCE @param incident Finite dimensionless index > transmitted > 0. @param transmitted Dimensionless finite index > 0. @param angle Finite radians above critical angle and below pi/2. @returns Phase difference in radians. */
@@ -226,9 +216,11 @@ export function filmExtremumWavelength(
   angle: number,
   order: number,
 ): number {
-  return call(() =>
-    engine().f64.filmExtremumWavelength(ambient, film_index, thickness, angle, order),
-  );
+  return call(() => {
+    if (!Number.isInteger(order) || order < 1)
+      throw new ThinfilmError(1281, "invalid_input", "order", "must be a finite whole number >= 1");
+    return engine().f64.filmExtremumWavelength(ambient, film_index, thickness, angle, order);
+  });
 }
 /** Thickness from adjacent extrema of the same kind. @customfunction FILM_THICKNESS_FROM_FRINGES @param ambient Dimensionless finite lossless index > 0. @param film_index Dimensionless finite lossless index > 0. @param angle Finite incidence angle in [0, pi/2) radians. @param wavelength_1 Finite vacuum wavelength > 0, in the thickness unit. @param wavelength_2 Finite vacuum wavelength > 0, different from wavelength_1. @returns Thickness in the wavelength unit. */
 export function filmThicknessFromFringes(

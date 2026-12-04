@@ -85,8 +85,8 @@ static int docs_check(HMODULE module) {
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { fprintf(stderr, "XLL document: missing docs/excel-xll.md\n"); return 1; }
     int faults = docs_names(file);
-    rewind(file);
-    faults += docs_example(module, file);
+    if (fseek(file, 0, SEEK_SET) != 0) { ++faults; }
+    else { faults += docs_example(module, file); }
     if (fclose(file) != 0) { ++faults; }
     return faults;
 }

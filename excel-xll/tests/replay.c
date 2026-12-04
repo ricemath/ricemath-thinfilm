@@ -1,7 +1,6 @@
 /* Given the native result stream, every registered f64 call must preserve bits. */
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
-#include <libloaderapi.h>
 #include "xll_abi.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -124,9 +123,14 @@ static void replay_row(HMODULE module, struct Replay *state, char *fields[8]) {
     if (equal != 0 && status == 0) { ++state->valid[id]; }
     if (equal == 0 && ++state->differences <= 10) { fprintf(stderr, "replay difference: %s %s\n", function_names[id], fields[3]); }
 }
+static void cut_newline(char *line, size_t capacity) {
+    for (size_t i = 0; i < capacity; ++i) {
+        if (line[i] == '\0') { return; }
+        if (line[i] == '\r' || line[i] == '\n') { line[i] = '\0'; return; }
+    }
+}
 static void replay_line(HMODULE module, struct Replay *state, char *line) {
     if (strncmp(line, "END ", 4) == 0) {
-        line[strcspn(line, "\r\n")] = '\0';
         unsigned long count = 0;
         if (state->ended != 0 || !unsigned_number(line + 4, &count)) { ++state->differences; }
         state->ended = 1; state->end_count = (unsigned int)count; return;
@@ -158,7 +162,7 @@ int replay(HMODULE module, const char *path) {
     if (file == NULL) { fprintf(stderr, "missing results file: %s\n", path); return 1; }
     struct Replay state = {0};
     char line[65536];
-    while (fgets(line, sizeof(line), file) != NULL) { replay_line(module, &state, line); }
+    while (fgets(line, (int)sizeof(line), file) != NULL) { cut_newline(line, sizeof(line)); replay_line(module, &state, line); }
     int read_error = ferror(file);
     int close_error = fclose(file);
     if (read_error != 0 || close_error != 0 || state.ended == 0 || state.rows != state.end_count) { ++state.differences; }

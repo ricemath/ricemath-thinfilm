@@ -47,8 +47,8 @@ mod tests {
                 &SUB,
                 0.55,
                 0.0,
-                &mut out,
-                &mut d,
+                &raw mut out,
+                &raw mut d,
             )
         };
         assert_eq!(code, 0);
@@ -79,8 +79,8 @@ mod tests {
                 &SUB,
                 0.55,
                 0.0,
-                &mut out,
-                &mut d,
+                &raw mut out,
+                &raw mut d,
             )
         };
         assert_too_many(code, &d, 65);
@@ -103,8 +103,8 @@ mod tests {
                     1.5,
                     0.55,
                     0.0,
-                    &mut out,
-                    &mut d,
+                    &raw mut out,
+                    &raw mut d,
                 )
             };
             assert_eq!(code, 0, "len {len}");
@@ -134,8 +134,8 @@ mod tests {
                     1.5,
                     0.55,
                     0.0,
-                    &mut out,
-                    &mut d,
+                    &raw mut out,
+                    &raw mut d,
                 )
             };
             assert_too_many(code, &d, len as u64);
@@ -158,7 +158,7 @@ mod tests {
                 0.55,
                 0.0,
                 out.as_mut_ptr(),
-                &mut d,
+                &raw mut d,
             )
         };
         assert_eq!(code, 0);
@@ -194,7 +194,7 @@ mod tests {
                 0.55,
                 1.0,
                 out.as_mut_ptr(),
-                &mut d,
+                &raw mut d,
             )
         };
         assert_eq!(code, 0);
@@ -219,7 +219,7 @@ mod tests {
                 0.55,
                 1.0,
                 out.as_mut_ptr(),
-                &mut nul,
+                &raw mut nul,
             )
         };
         assert_ne!(code, 0);

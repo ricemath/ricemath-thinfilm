@@ -7,7 +7,7 @@ import * as functions from "../src/functions.ts";
 import { bits, decode, fixture, results } from "./lib/fixtures.ts";
 // Each letter consumes a scalar, complex range, layer range, triple range, or counted slice.
 const layouts: Record<string, string> = Object.fromEntries(
-  `normalIndex:cn fresnelReflection:nccn fresnelTransmission:nccn interfaceReflectance:nccn interfaceTransmittance:nccn brewsterAngle:nn criticalAngle:nn refractionAngle:nnn filmReflection:nnlcnn filmTransmission:nnlcnn filmReflectance:nnlcnn filmTransmittance:nnlcnn internalTransmittance:lnn cascadeReflectance:nnnnnn chromaticity:v cielab:vv tristimulus:sssz tirPhaseShifts:nnn tirPhaseDifference:nnn penetrationDepth:nnnn xyzFromCielab:vv cielch:v deltaE76:vv deltaE2000:vv filmPhaseThickness:nlnn filmExtremumWavelength:nnnnn filmThicknessFromFringes:nnnnn roughReflection:nccnnn debyeWallerReflection:nccnnn roughTransmission:nccnnn roughInterfaceReflectance:nccnnn`
+  `normalIndex:cn fresnelReflection:nccn fresnelTransmission:nccn interfaceReflectance:nccn interfaceTransmittance:nccn brewsterAngle:nn criticalAngle:nn refractionAngle:nnn filmReflection:nnlcnn filmTransmission:nnlcnn filmReflectance:nnlcnn filmTransmittance:nnlcnn internalTransmittance:lnn cascadeReflectance:nnnnnn chromaticity:v cielab:vv tristimulus:sssz tirPhaseShifts:nnn tirPhaseDifference:nnn penetrationDepth:nnnn xyzFromCielab:vv cielch:v deltaE76:vv deltaE2000:vv filmPhaseThickness:nlnn filmExtremumWavelength:nnnnn filmThicknessFromFringes:nnnnn roughReflection:nccnnn debyeWallerReflection:nccnnn roughTransmission:nccnnn roughInterfaceReflectance:nccnnn cascadeTransmittance:nnnnn slabReflectance:nnlnnn slabTransmittance:nnlnnn incoherentStackReflectance:nnLnnn incoherentStackTransmittance:nnLnnn incoherentStackAbsorptance:nnLnnn quarterWaveThickness:nnn braggReflectance:nnnnn idealArIndex:nn quarterWaveArReflectance:nnn vCoatThicknesses:nnnnn braggBandwidth:nn stackReflection:nnLcnn stackTransmission:nnLcnn stackReflectance:nnLcnn stackTransmittance:nnLcnn stackAbsorptance:nnLcnn stackLayerAbsorptance:nnLcnnn stackLayerAbsorptances:nnLcnn stackFluxAt:nnLcnnnn stackAbsorptionDensity:nnLcnnnn ellipsometricAngles:cc pseudoDielectric:ccnn stackEllipsometricAngles:nLcnn rhoFromAngles:nn ellipsometricNsc:nn pseudoDielectricFromAngles:nnnn`
     .split(" ")
     .map((entry): [string, string] => entry.split(":") as [string, string]),
 );
@@ -22,8 +22,8 @@ function argumentsFor(layout: string, values: number[]): (number | number[][])[]
         ? 2
         : shape === "l" || shape === "v"
           ? 3
-          : shape === "s"
-            ? (values[at++] ?? 0)
+          : shape === "s" || shape === "L"
+            ? (values[at++] ?? 0) * (shape === "L" ? 3 : 1)
             : values.length - at;
     const range = values.slice(at, at + count);
     at += count;
@@ -31,9 +31,33 @@ function argumentsFor(layout: string, values: number[]): (number | number[][])[]
     return shape === "s" || shape === "z" ? range.map((v): number[] => [v]) : [range];
   });
 }
-await test("all 31 custom functions exist", (): void => {
-  assert.equal(Object.keys(layouts).length, 31);
-  for (const name of Object.keys(layouts)) assert.equal(typeof bindings[name], "function", name);
+const declarations = readFileSync(new URL("../../wasm/js/thinfilm.d.ts", import.meta.url), "utf8");
+const members = Array.from(
+  declarations.matchAll(/^  (\w+)\(/gm),
+  (match): string => match[1] ?? "",
+).filter((name): boolean => name !== "call" && name !== "constructor");
+const sourceText = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
+function coverage(names: string[], available: Record<string, Binding>): void {
+  for (const name of names) {
+    assert.equal(typeof available[name], "function", `missing custom function: ${name}`);
+    assert.ok(layouts[name], `missing replay layout: ${name}`);
+    const id = name.replace(/([A-Z])/g, "_$1").toUpperCase();
+    assert.equal(
+      Array.from(sourceText.matchAll(new RegExp(`@customfunction ${id}\\b`, "g"))).length,
+      1,
+      name,
+    );
+  }
+}
+await test("every wrapper member has exactly one custom function and replay layout", (): void => {
+  coverage(members, bindings);
+  assert.equal(Object.keys(bindings).length, members.length);
+  assert.equal(Object.keys(layouts).length, members.length);
+});
+await test("missing wrapper binding fails and names the member", (): void => {
+  const { stackReflectance: omitted, ...missing } = bindings;
+  assert.ok(omitted);
+  assert.throws(() => coverage(members, missing), /missing custom function: stackReflectance/);
 });
 await test("every bound f64 fixture replays with equal bits or an Excel error", async (): Promise<void> => {
   const path = process.env.RICEMATH_THINFILM_RESULTS;
@@ -45,8 +69,11 @@ await test("every bound f64 fixture replays with equal bits or an Excel error", 
   setEngine(module);
   const fixtures = new Map<string, Record<string, string>[]>();
   const seen = new Set<string>();
-  let replayed = 0,
-    unbound = 0;
+  coverage(
+    Object.keys(module.f64).filter((name): boolean => name !== "call"),
+    bindings,
+  );
+  let replayed = 0;
   for (const row of rows) {
     const [, , id, label, args, expected, status, field] = row;
     assert.ok(id && label && args && expected && status && field);
@@ -65,10 +92,7 @@ await test("every bound f64 fixture replays with equal bits or an Excel error", 
       letter.toUpperCase(),
     );
     const layout = layouts[member];
-    if (layout === undefined) {
-      unbound++;
-      continue;
-    }
+    assert.ok(layout, `missing replay layout: ${member}`);
     const fn = bindings[member];
     assert.ok(fn, member);
     const invoke = (): number | number[][] => fn(...argumentsFor(layout, decode(args)));
@@ -76,7 +100,12 @@ await test("every bound f64 fixture replays with equal bits or an Excel error", 
       assert.equal(source.error, "-");
       const value = invoke();
       assert.equal(bits(typeof value === "number" ? [value] : value.flat()), expected, label);
-      if (typeof value !== "number") assert.equal(value.length, 1, label);
+      if (typeof value !== "number")
+        assert.equal(
+          value.length,
+          member === "stackLayerAbsorptances" ? value.flat().length : 1,
+          label,
+        );
     } else {
       const kind = Number(status) & 255;
       assert.throws(
@@ -91,11 +120,10 @@ await test("every bound f64 fixture replays with equal bits or an Excel error", 
     seen.add(member);
     replayed++;
   }
-  assert.equal(seen.size, Object.keys(layouts).length);
+  for (const member of members) assert.ok(seen.has(member), `no replay rows: ${member}`);
+  assert.equal(replayed, rows.length);
   assert.equal(fixtures.size, 10);
-  console.log(
-    `Excel replay: ${String(replayed)} bound f64 rows with equal bits; ${String(unbound)} unbound rows`,
-  );
+  console.log(`Excel replay: ${String(replayed)} bound f64 rows with equal bits; 0 unbound rows`);
 });
 
 await test("range shapes and polarization reject malformed inputs", (): void => {

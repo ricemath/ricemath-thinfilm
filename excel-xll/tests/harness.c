@@ -92,20 +92,26 @@ static XLOPER12 *take_vector(struct Wire *wire, size_t count, int layers) {
     return operand;
 }
 #define EXPAND(...) __VA_ARGS__
-static const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, size_t length, int *registered) {
-#define SHAPE(function_name, id, help, type, argnames, params, body, inputs) if (strcmp(name, #function_name) == 0) { \
-    *registered = 1; typedef XLOPER12 *(WINAPI *Function) params; Function function = NULL; \
+#define SHAPE(function_name, id, help, type, argnames, params, body, inputs) \
+static const XLOPER12 *call_##function_name(HMODULE module, const double *args, size_t length) { \
+    typedef XLOPER12 *(WINAPI *Function)(EXPAND params); Function function = NULL; \
     FARPROC address = GetProcAddress(module, "xll_" #function_name); memcpy((void *)&function, (const void *)&address, sizeof(function)); \
     check(function != NULL, "missing rm_thinfilm_" #function_name); if (function == NULL) { return NULL; } \
-    struct Wire wire = {.args = args, .length = length}; \
-    /* Evaluate conversions in argument order, before the call. */ \
-    EXPAND inputs }
+    struct Wire wire = {.args = args, .length = length}; EXPAND inputs }
 #define UDF(name, id, shape, help) shape(name, id, help)
 #include "udf_list.h"
 #undef UDF
 #undef SHAPE
+static const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, size_t length, int *registered) {
+    static const struct Call { const char *name; const XLOPER12 *(*function)(HMODULE, const double *, size_t); } calls[] = {
+#define UDF(name, id, shape, help) {#name, call_##name},
+#include "udf_list.h"
+#undef UDF
+    };
+    for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); ++i) { if (strcmp(name, calls[i].name) == 0) { *registered = 1; return calls[i].function(module, args, length); } }
     return NULL;
 }
+// NOLINTNEXTLINE(bugprone-suspicious-include): The fixed gate links only harness.c; include the replay translation unit.
 #include "replay.c"
 int main(int argc, char **argv) {
     check(argc >= 2, "XLL path argument");

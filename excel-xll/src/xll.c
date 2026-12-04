@@ -30,7 +30,7 @@ static XLOPER12 *finish(int32_t code, const double *values, int count) {
 /* Coercions are per-call and released after copying row-major numeric cells. */
 static int vector(const XLOPER12 *input, double *out, size_t capacity, size_t *length) {
     if (input == NULL || callback == NULL) { return 0; }
-    XLOPER12 converted = {0}, desired = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 converted = {0}; XLOPER12 desired = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 source = *input;
     XLOPER12 *arguments[] = {&source, &desired};
     if (callback(xlCoerce, 2, arguments, &converted) != xlretSuccess) { return 0; }

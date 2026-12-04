@@ -65,8 +65,8 @@ static void string_operand(XLOPER12 *operand, XCHAR buffer[256], const char *tex
     operand->xltype = xltypeStr;
     operand->val.str = buffer;
 }
-__declspec(dllexport) int WINAPI xlAutoOpen(void); // NOLINT(readability-identifier-naming): Excel entry point.
-__declspec(dllexport) int WINAPI xlAutoOpen(void) { // NOLINT(readability-identifier-naming): Excel entry point.
+__declspec(dllexport) int WINAPI xlAutoOpen(void);
+__declspec(dllexport) int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof(address) == sizeof(callback), "callback pointer size");
     /* Copy the Windows procedure pointer without an incompatible function cast. */
@@ -98,10 +98,10 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) { // NOLINT(readability-identi
     (void)callback(xlFree, 1, release, NULL);
     return success;
 }
-__declspec(dllexport) int WINAPI xlAutoClose(void); // NOLINT(readability-identifier-naming): Excel entry point.
-__declspec(dllexport) int WINAPI xlAutoClose(void) { return 1; } // NOLINT(readability-identifier-naming): Excel entry point.
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action); // NOLINT(readability-identifier-naming): Excel entry point.
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) { // NOLINT(readability-identifier-naming): Excel entry point.
+__declspec(dllexport) int WINAPI xlAutoClose(void);
+__declspec(dllexport) int WINAPI xlAutoClose(void) { return 1; }
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR text[256];
     if (action != NULL && ((action->xltype == xltypeNum && action->val.num == 1.0) ||
         (action->xltype == xltypeInt && action->val.w == 1))) { string_operand(&result, text, "ricemath thinfilm"); }

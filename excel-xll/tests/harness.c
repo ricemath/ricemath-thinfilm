@@ -34,8 +34,8 @@ static int same_string(const XLOPER12 *operand, const char *text) {
     }
     return 1;
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out); // NOLINT(readability-identifier-naming): Host callback ABI.
-__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out) { // NOLINT(readability-identifier-naming): Host callback ABI.
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out);
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out) {
     static XCHAR module[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
     if (function == xlGetName && count == 0 && out != NULL) {
         out->xltype = xltypeStr; out->val.str = module; return xlretSuccess;

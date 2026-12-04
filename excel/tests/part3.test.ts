@@ -13,7 +13,8 @@ type Binding = (...args: (number | number[][])[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Binding>;
 function input(value: Argument): number | number[][] {
   if (typeof value === "number") return value;
-  if (Array.isArray(value)) return value.map((v): number[] => [v.index.re, v.index.im, v.thickness]);
+  if (Array.isArray(value))
+    return value.map((v): number[] => [v.index.re, v.index.im, v.thickness]);
   if ("index" in value) return [[value.index.re], [value.index.im, value.thickness]];
   return [[value.re], [value.im]];
 }
@@ -25,25 +26,34 @@ function cases(k: number): [string, Argument[]][] {
   const layers = [layer, { index: { re: 1.4, im: 0.01 }, thickness: 80 }];
   const stack = [k, 1, layers, { re: 1.5, im: 0.03 }, 550 + 50 * k, 0.4] satisfies Argument[];
   const inc = [k, 1, layers, 1.5, 550 + 50 * k, 0.4] satisfies Argument[];
-  const rp = { re: 0.2 + k * 0.1, im: -0.1 }, rs = { re: -0.4, im: 0.05 };
+  const rp = { re: 0.2 + k * 0.1, im: -0.1 },
+    rs = { re: -0.4, im: 0.05 };
   return [
     ["cascadeTransmittance", [0.8, 0.2, 0.1, 0.9, 1 - 0.2 * k]],
     ["slabReflectance", [k, 1, layer, 1.5, 550, 0.3]],
     ["slabTransmittance", [k, 1, layer, 1.5, 550, 0.3]],
-    ["incoherentStackReflectance", inc], ["incoherentStackTransmittance", inc],
+    ["incoherentStackReflectance", inc],
+    ["incoherentStackTransmittance", inc],
     ["incoherentStackAbsorptance", inc],
     ["quarterWaveThickness", [1.5, 550 + k * 50, 0.2]],
     ["braggReflectance", [2.1, 1.4, k * 2000, 1, 1.5]],
     ["idealArIndex", [1, 1.5 + k * 0.1]],
     ["quarterWaveArReflectance", [1, 1.3 + k * 0.1, 1.5]],
-    ["vCoatThicknesses", [1, 1.1, 1.5, 2.25, 550 + k * 50]],
+    ["vCoatThicknesses", [1, 1.1, 1.6, 2.25, 550 + k * 50]],
     ["braggBandwidth", [2 + k, 1.4]],
-    ["stackReflection", stack], ["stackTransmission", stack], ["stackReflectance", stack],
-    ["stackTransmittance", stack], ["stackAbsorptance", stack],
-    ["stackLayerAbsorptance", [...stack, k]], ["stackLayerAbsorptances", stack],
-    ["stackFluxAt", [...stack, k, k * 40]], ["stackAbsorptionDensity", [...stack, k, k * 40]],
-    ["ellipsometricAngles", [rp, rs]], ["pseudoDielectric", [rp, rs, 1, 0.7]],
-    ["stackEllipsometricAngles", stack.slice(1)], ["rhoFromAngles", [0.3 + k * 0.1, -0.5]],
+    ["stackReflection", stack],
+    ["stackTransmission", stack],
+    ["stackReflectance", stack],
+    ["stackTransmittance", stack],
+    ["stackAbsorptance", stack],
+    ["stackLayerAbsorptance", [...stack, k]],
+    ["stackLayerAbsorptances", stack],
+    ["stackFluxAt", [...stack, k, k * 40]],
+    ["stackAbsorptionDensity", [...stack, k, k * 40]],
+    ["ellipsometricAngles", [rp, rs]],
+    ["pseudoDielectric", [rp, rs, 1, 0.7]],
+    ["stackEllipsometricAngles", stack.slice(1)],
+    ["rhoFromAngles", [0.3 + k * 0.1, -0.5]],
     ["ellipsometricNsc", [0.3 + k * 0.1, -0.5]],
     ["pseudoDielectricFromAngles", [0.3 + k * 0.1, -0.5, 1, 0.7]],
   ];
@@ -60,14 +70,18 @@ const wrapper = module.f64 as unknown as Record<string, (...args: Argument[]) =>
 for (const k of [0, 1]) {
   for (const [name, args] of cases(k)) {
     await test(`${name} input ${String(k)} equals wrapper bits and shape`, (): void => {
-      const fn = bindings[name], direct = wrapper[name];
+      const fn = bindings[name],
+        direct = wrapper[name];
       assert.ok(fn, `missing custom function: ${name}`);
       assert.ok(direct, name);
-      const expected = flat(direct(...args)), actual = fn(...args.map(input));
+      const expected = flat(direct(...args)),
+        actual = fn(...args.map(input));
       assert.equal(bits(typeof actual === "number" ? [actual] : actual.flat()), bits(expected));
       if (typeof actual !== "number") {
-        assert.deepEqual(actual.map((row): number => row.length),
-          name === "stackLayerAbsorptances" ? expected.map((): number => 1) : [expected.length]);
+        assert.deepEqual(
+          actual.map((row): number => row.length),
+          name === "stackLayerAbsorptances" ? expected.map((): number => 1) : [expected.length],
+        );
       }
     });
   }
@@ -81,7 +95,10 @@ await test("one invalid input per module maps to #NUM!", (): void => {
   ] satisfies [string, (number | number[][])[], string][]) {
     const fn = bindings[name];
     assert.ok(fn, name);
-    assert.throws(() => fn(...args), (error: unknown): boolean =>
-      error instanceof Error && error.name === "#NUM!" && error.message.includes(field));
+    assert.throws(
+      () => fn(...args),
+      (error: unknown): boolean =>
+        error instanceof Error && error.name === "#NUM!" && error.message.includes(field),
+    );
   }
 });

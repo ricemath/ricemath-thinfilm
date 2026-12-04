@@ -68,7 +68,7 @@ def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Build all expected output in memory, without invoking the library."""
     header = (ROOT / "capi/include/ricemath_thinfilm.h").read_text()
-    files, table, entries, names, skipped = {}, [], [], [], []
+    files, table, entries, names, skipped = {"miss_hit.cfg": "enable: false\n"}, [], [], [], []
     for name, params in re.findall(r"int32_t rm_thinfilm_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32") or name == "error_kind":
             continue
@@ -117,7 +117,6 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         "% Usage: out = ricemath.thinfilm.version(). No inputs or errors; string output.\n"
         + COPYRIGHT + "    out = ricemath_thinfilm_mex('version');\nend\n"
     )
-    files["miss_hit.cfg"] = "enable: false\n"
     return files, [*names, "version"], skipped
 
 

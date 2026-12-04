@@ -6,6 +6,12 @@ function out = ricemath_thinfilm_call(name, kinds, output, args)
     for k = 1:numel(kinds)
         value = args{k};
         switch kinds{k}
+            case 'layers'
+                flat = [flat {value.index.re(:), value.index.im(:), value.thickness(:)}];
+            case 'vector'
+                assert(isvector(value) || isempty(value), ...
+                       'ricemath:thinfilm:arguments', 'Expected a real vector');
+                flat{end + 1} = value(:);
             case 'layer'
                 flat = [flat {value.index.re, value.index.im, value.thickness}];
             case 'complex'
@@ -18,23 +24,30 @@ function out = ricemath_thinfilm_call(name, kinds, output, args)
                 flat = [flat num2cell(value(:)')];
         end
     end
+    slices = strncmp(output, 'slice_', 6);
     shape = 0;
     precision = 'double';
     for k = 1:numel(flat)
         assert(isnumeric(flat{k}) && isreal(flat{k}) && ~issparse(flat{k}), ...
                'ricemath:thinfilm:arguments', 'Expected real full numeric input');
-        shape = shape + zeros(size(flat{k}));
+        if ~slices
+            shape = shape + zeros(size(flat{k}));
+        end
         if isa(flat{k}, 'single')
             precision = 'single';
         end
     end
     for k = 1:numel(flat)
+        if slices
+            flat{k} = cast(flat{k}, precision);
+            continue;
+        end
         dimensions = size(flat{k});
         dimensions(end + 1:ndims(shape)) = 1;
         flat{k} = cast(repmat(flat{k}, size(shape) ./ max(1, dimensions)), precision);
     end
     parts = ricemath_thinfilm_mex(name, flat{:});
-    if strcmp(output, 'complex')
+    if strcmp(output, 'complex') || strcmp(output, 'slice_complex')
         out = struct('re', parts{1}, 'im', parts{2});
     elseif numel(parts) == 1
         out = parts{1};

@@ -1,14 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { load } from "../../wasm/js/thinfilm.js";
-import { engine, setEngine } from "../src/engine.ts";
-import {
-  brewsterAngle,
-  criticalAngle,
-  refractionAngle,
-  tirPhaseShifts,
-} from "../src/functions.ts";
+import { load, ThinfilmError } from "../../wasm/js/thinfilm.js";
+import { call, engine, setEngine } from "../src/engine.ts";
+import { brewsterAngle, criticalAngle, refractionAngle, tirPhaseShifts } from "../src/functions.ts";
 
 const wasmPath = process.env["RICEMATH_THINFILM_WASM"];
 
@@ -53,4 +48,19 @@ await test("no value throws #NUM!", (): void => {
     () => criticalAngle(1, 1.5),
     (error: unknown): boolean => error instanceof Error && error.name === "#NUM!",
   );
+});
+
+await test("encoded invalid-input statuses keep the argument name", (): void => {
+  for (const position of [1, 2, 3]) {
+    const error = new ThinfilmError(position * 256 + 1, "invalid_input", "angle", "out of range");
+    assert.throws(
+      (): never => {
+        return call((): never => {
+          throw error;
+        });
+      },
+      (caught: unknown): boolean =>
+        caught instanceof Error && caught.name === "#NUM!" && caught.message.includes("angle"),
+    );
+  }
 });

@@ -4,3 +4,4 @@ Will change only the named task files plus this required progress note.
 Will run focused Excel tests and the declared project gate; the launcher owns committing.
 Read the plan, wrapper, registration, metadata/build tools, existing Node tests and gate; added documentation tests first and confirmed they fail because docs/excel.md is absent.
 Added the five-formula/two-error example and drafted all seven documentation sections with the 58-function table from existing metadata; building wasm before generating the displayed output.
+The default stable toolchain lacks wasm, but installed Rust 1.100.1 has it; using RUSTUP_TOOLCHAIN=1.100.1 without changing repository configuration or installing anything.

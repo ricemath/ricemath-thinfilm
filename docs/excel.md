@@ -194,8 +194,7 @@ RICEMATH_THINFILM_WASM="$PWD/target/wasm/thinfilm.wasm" node --experimental-stri
 
 TypeScript lint exceptions use only `// eslint-disable-next-line <rule> -- <reason>`
 on the smallest applicable line. This example needs no exceptions. Prettier checks the
-example; the gate's ESLint targets source and tests. The docs test type-imports the example
-below so its TypeScript is also checked with the tests.
+example; the gate's ESLint targets source and tests. The example is erasable TypeScript and runs directly under Node type stripping.
 
 ## Example
 

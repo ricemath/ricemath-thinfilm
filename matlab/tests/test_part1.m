@@ -11,7 +11,7 @@ end
 %! assert(status, 0);
 %! assert(sort(strsplit(strtrim(listed))), sort(names(:)'));
 %! for k = 1:numel(names)
-%!     assert(exist(['ricemath.thinfilm.' names{k}], 'file'), 2);
+%!     assert(exist(fullfile('matlab/generated/+ricemath/+thinfilm', [names{k} '.m']), 'file'), 2);
 %! end
 
 %!test

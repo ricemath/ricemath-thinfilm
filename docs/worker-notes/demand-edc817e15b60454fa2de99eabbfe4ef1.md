@@ -16,3 +16,4 @@ Gate stopped at staticcheck because its default home cache is read-only. Rerunni
 Writable cache directories resolved the gate failure; staticcheck and golangci-lint now pass with zero issues, and Go race tests/cross builds precede remaining wasm and Excel steps.
 Go race tests and benchmarks passed; gate continues through cross-platform Go builds before checking wasm and all Excel tests.
 Go cross builds passed; wasm replay passed 10,644 fixture rows with matching bits and its documented example. The gate is finishing binding checks before Excel.
+Python checks passed 10,662 tests, Perl passed 301 tests, and MATLAB lint passed; gate is building/testing the MEX gateway before the final Excel checks.

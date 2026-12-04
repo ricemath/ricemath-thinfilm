@@ -1,3 +1,0 @@
-THINFILM-CAPI-MUTANTS-1-WITH-LAYERS: tests for layer-count bound and output writes
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

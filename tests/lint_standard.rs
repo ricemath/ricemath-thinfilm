@@ -72,15 +72,15 @@ fn repository_and_required_mutations_pass_self_test() -> Result<(), Box<dyn core
 }
 
 #[test]
-fn javascript_lint_reports_optional_skips() -> Result<(), Box<dyn core::error::Error>> {
+fn javascript_lint_requires_tools_and_keeps_file_guard() -> Result<(), Box<dyn core::error::Error>>
+{
     let gate = std::fs::read_to_string("tools/gate.sh")?;
     let section = gate
         .split("step \"JavaScript lint v1\"")
         .nth(1)
         .and_then(|tail| tail.split("step \"Python lint v1\"").next())
         .ok_or("missing JavaScript lint step")?;
-    let have = "have() { echo \"SKIPPED: $1 is not installed\"; return 1; }";
-    let absent = format!("find() {{ return 1; }}\n{have}\n{section}\n");
+    let absent = format!("find() {{ return 1; }}\n{section}\n");
     let skipped = Command::new("bash")
         .args(["-euo", "pipefail", "-c", &absent])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -91,7 +91,7 @@ fn javascript_lint_reports_optional_skips() -> Result<(), Box<dyn core::error::E
     let present = format!(
         "find() {{ if [ \"$1\" = wasm ]; then echo wasm/js/sample.js; fi; }}\n\
          node() {{ printf '%s\\n' 'node: command not found' >&2; exit 127; }}\n\
-         {have}\n{section}\n"
+         {section}\n"
     );
     let required = Command::new("bash")
         .args(["-euo", "pipefail", "-c", &present])

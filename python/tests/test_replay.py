@@ -358,3 +358,59 @@ def test_invalid_stream_fails(
     monkeypatch.setenv("RICEMATH_THINFILM_RESULTS", str(stream))
     with pytest.raises(AssertionError, match=message):
         load_rows()
+
+
+@pytest.mark.parametrize(
+    ("code", "error_type"),
+    [
+        (1, thinfilm.InvalidInputError),
+        (2, thinfilm.NoValueError),
+        (3, thinfilm.NullPointerError),
+        (4, thinfilm.PanicError),
+        (5, thinfilm.UnknownError),
+    ],
+)
+def test_error_variant_mapping(code: int, error_type: type[Exception]) -> None:
+    """Given safe synthetic C details, when decoded, then every error class preserves fields."""
+    from ricemath_thinfilm import _errors, _native
+
+    detail = _native.Detail()
+    detail.code = code
+    detail.field = b"wavelength"
+    detail.reason = b"verification error"
+    detail.set = 31
+    detail.expected = 3
+    detail.found = 2
+    detail.index = 1
+    detail.expected_value = 4.0
+    detail.found_value = -1.0
+    with pytest.raises(error_type) as raised:
+        _errors.check(code, detail)
+    error = raised.value
+    assert isinstance(error, thinfilm.ThinfilmError)
+    assert error.status == code
+    assert error.kind == code
+    assert error.kind_name
+    assert error.name == "wavelength"
+    assert error.reason == "verification error"
+    assert error.position is None
+    assert (error.expected, error.found, error.index) == (3, 2, 1)
+    assert (error.expected_value, error.found_value) == (4.0, -1.0)
+    detail.reason = b"changed after call"
+    assert error.reason == "verification error"
+
+
+@pytest.mark.parametrize("single", [False, True])
+def test_public_error_variants(single: bool) -> None:
+    """Given invalid and undefined public calls, when evaluated, then error variants differ."""
+    invalid = thinfilm.brewster_angle_f32 if single else thinfilm.brewster_angle
+    undefined = thinfilm.critical_angle_f32 if single else thinfilm.critical_angle
+    with pytest.raises(thinfilm.InvalidInputError) as raised:
+        invalid(0.0, float("nan"))
+    assert raised.value.name == "incident"
+    assert raised.value.position == 0
+    assert raised.value.reason
+    with pytest.raises(thinfilm.NoValueError) as raised:
+        undefined(1.0, 1.5)
+    assert raised.value.kind == 2
+    assert raised.value.reason

@@ -452,3 +452,79 @@ fn finding_fresh_second_route() {
         .unwrap();
     assert!(header.split('\t').any(|column| column == "s"));
 }
+
+#[test]
+#[ignore = "F12 / D3.17: matched-index V-coat has physical solutions but returns NoValue"]
+fn finding_matched_index_v_coat() {
+    let thicknesses =
+        ricemath_thinfilm::quarterwave::v_coat_thicknesses(1.0_f64, 1.0, 1.0, 1.0, 550.0).unwrap();
+    assert!(thicknesses.into_iter().all(|d| d > 0.0 && d <= 550.0 / 4.0));
+}
+
+#[test]
+fn input_boundaries_and_error_order_in_both_precisions() {
+    for bad in [
+        0.0_f64,
+        -0.0,
+        -1.0,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+    ] {
+        for error in [
+            brewster_angle(bad, f64::NAN),
+            critical_angle(bad, f64::NAN),
+            refraction_angle(bad, f64::NAN, f64::NAN),
+        ] {
+            assert!(matches!(
+                error,
+                Err(Error::InvalidInput {
+                    name: "incident",
+                    ..
+                })
+            ));
+        }
+    }
+    for bad in [
+        0.0_f32,
+        -0.0,
+        -1.0,
+        f32::NAN,
+        f32::INFINITY,
+        f32::NEG_INFINITY,
+    ] {
+        for error in [
+            brewster_angle(bad, f32::NAN),
+            critical_angle(bad, f32::NAN),
+            refraction_angle(bad, f32::NAN, f32::NAN),
+        ] {
+            assert!(matches!(
+                error,
+                Err(Error::InvalidInput {
+                    name: "incident",
+                    ..
+                })
+            ));
+        }
+    }
+    for xi in [
+        f64::from_bits(1.5_f64.to_bits() - 1),
+        1.5,
+        f64::from_bits(1.5_f64.to_bits() + 1),
+    ] {
+        let q = ricemath_thinfilm::normal_index(Complex::real(1.5_f64), xi).unwrap();
+        assert!(q.re >= 0.0 && q.im >= 0.0 && q.is_finite());
+        if xi < 1.5 {
+            assert!(q.re > 0.0);
+        }
+        if xi > 1.5 {
+            assert!(q.im > 0.0);
+        }
+    }
+    let half_pi = core::f64::consts::FRAC_PI_2;
+    assert!(refraction_angle(1.0_f64, 1.5, f64::from_bits(half_pi.to_bits() - 1)).is_ok());
+    assert!(matches!(
+        refraction_angle(1.0_f64, 1.5, half_pi),
+        Err(Error::InvalidInput { name: "angle", .. })
+    ));
+}

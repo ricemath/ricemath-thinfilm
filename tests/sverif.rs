@@ -7,31 +7,59 @@ mod common;
 
 use ricemath_thinfilm::angles::{brewster_angle, critical_angle, refraction_angle};
 use ricemath_thinfilm::film::{film_reflectance, film_transmittance};
-use ricemath_thinfilm::interface::{fresnel_reflection, interface_reflectance, interface_transmittance};
+use ricemath_thinfilm::interface::{
+    fresnel_reflection, interface_reflectance, interface_transmittance,
+};
 use ricemath_thinfilm::quarterwave::bragg_bandwidth;
 use ricemath_thinfilm::{Complex, Error, Float, Layer, Polarization};
 use std::fs;
 
 fn fresh<T: Float>() -> Option<usize> {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let Ok(text) = fs::read_to_string(path) else {
         eprintln!("SKIPPED: tests/sverif/generated/fresh_points.tsv is absent (no mpmath)");
         return None;
     };
     let mut n = 0;
     let mut bad = Vec::new();
-    for l in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for l in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let f: Vec<&str> = l.split('\t').collect();
         let a = common::args::<T>(f[2]);
         let c = common::complex::<T>;
         let lay = common::layer::<T>;
         let r = match f[0] {
-            "fresnel_reflection" => fresnel_reflection(common::pol(f[1]), c(&a[0..2]), c(&a[2..4]), a[4])
-                .map(|z| common::part(f[1], z)),
-            "interface_reflectance" => interface_reflectance(common::pol(f[1]), c(&a[0..2]), c(&a[2..4]), a[4]),
-            "interface_transmittance" => interface_transmittance(common::pol(f[1]), c(&a[0..2]), c(&a[2..4]), a[4]),
-            "film_reflectance" => film_reflectance(common::pol(f[1]), a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7]),
-            "film_transmittance" => film_transmittance(common::pol(f[1]), a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7]),
+            "fresnel_reflection" => {
+                fresnel_reflection(common::pol(f[1]), c(&a[0..2]), c(&a[2..4]), a[4])
+                    .map(|z| common::part(f[1], z))
+            }
+            "interface_reflectance" => {
+                interface_reflectance(common::pol(f[1]), c(&a[0..2]), c(&a[2..4]), a[4])
+            }
+            "interface_transmittance" => {
+                interface_transmittance(common::pol(f[1]), c(&a[0..2]), c(&a[2..4]), a[4])
+            }
+            "film_reflectance" => film_reflectance(
+                common::pol(f[1]),
+                a[0],
+                lay(&a[1..4]),
+                c(&a[4..6]),
+                a[6],
+                a[7],
+            ),
+            "film_transmittance" => film_transmittance(
+                common::pol(f[1]),
+                a[0],
+                lay(&a[1..4]),
+                c(&a[4..6]),
+                a[6],
+                a[7],
+            ),
             "brewster_angle" => brewster_angle(a[0], a[1]),
             "critical_angle" => critical_angle(a[0], a[1]),
             "refraction_angle" => refraction_angle(a[0], a[1], a[2]),
@@ -72,15 +100,24 @@ fn brewster_equal_media_is_quarter_pi() {
 
 #[test]
 fn critical_angle_no_value_when_not_denser_to_rarer() {
-    assert!(matches!(critical_angle(1.0_f64, 1.5), Err(Error::NoValue { .. })));
-    assert!(matches!(critical_angle(1.5_f64, 1.5), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        critical_angle(1.0_f64, 1.5),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        critical_angle(1.5_f64, 1.5),
+        Err(Error::NoValue { .. })
+    ));
     let a = critical_angle(1.5_f64, 1.0).unwrap();
     assert!((a - (1.0_f64 / 1.5).asin()).abs() < 1e-15);
 }
 
 #[test]
 fn refraction_beyond_critical_is_no_value_and_right_angle_is_invalid() {
-    assert!(matches!(refraction_angle(1.5_f64, 1.0, 0.8), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        refraction_angle(1.5_f64, 1.0, 0.8),
+        Err(Error::NoValue { .. })
+    ));
     assert!(matches!(
         refraction_angle(1.0_f64, 1.5, core::f64::consts::FRAC_PI_2),
         Err(Error::InvalidInput { .. })
@@ -93,7 +130,8 @@ fn normal_incidence_reflectance_closed_form() {
     let (n1, n2) = (1.0_f64, 1.52_f64);
     let want = ((n1 - n2) / (n1 + n2)).powi(2);
     for p in [Polarization::S, Polarization::P] {
-        let r = interface_reflectance(p, Complex::new(n1, 0.0), Complex::new(n2, 0.0), 0.0).unwrap();
+        let r =
+            interface_reflectance(p, Complex::new(n1, 0.0), Complex::new(n2, 0.0), 0.0).unwrap();
         assert!((r - want).abs() < 1e-15, "{p:?}");
     }
 }
@@ -124,9 +162,18 @@ fn film_rejects_negative_thickness_and_zero_wavelength() {
     let sub = Complex::new(1.52_f64, 0.0);
     let neg = Layer::new(Complex::new(1.38, 0.0), -1.0);
     let ok = Layer::new(Complex::new(1.38, 0.0), 100.0);
-    assert!(matches!(film_reflectance(Polarization::S, 1.0, neg, sub, 550.0, 0.0), Err(Error::InvalidInput { .. })));
-    assert!(matches!(film_reflectance(Polarization::S, 1.0, ok, sub, 0.0, 0.0), Err(Error::InvalidInput { .. })));
-    assert!(matches!(film_reflectance(Polarization::S, 1.0, ok, sub, f64::NAN, 0.0), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        film_reflectance(Polarization::S, 1.0, neg, sub, 550.0, 0.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        film_reflectance(Polarization::S, 1.0, ok, sub, 0.0, 0.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        film_reflectance(Polarization::S, 1.0, ok, sub, f64::NAN, 0.0),
+        Err(Error::InvalidInput { .. })
+    ));
 }
 
 #[test]

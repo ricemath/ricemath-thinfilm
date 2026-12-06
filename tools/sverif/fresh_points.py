@@ -12,7 +12,14 @@ rounding to f32 or f64 is dropped. No reference value is typed here.
 import argparse
 import importlib.util
 import pathlib
+import struct
 import sys
+import types
+
+try:
+    import mpmath as mp
+except ImportError:
+    mp = None
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 ORACLE = ROOT / "tools" / "oracle"
@@ -25,18 +32,38 @@ OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 N1, N2 = [1.0, 0.0], [1.52, 0.0]
 ABS = [2.31, 0.043]
 POINTS = {
-    "fresnel_reflection": [[*N1, *N2, 0.4137], [*N1, *ABS, 0.99973], [1.5, 0.0, 1.0, 0.0, 0.9993],
-                           [1.5, 0.0, 1.0, 0.0, 1.0007], [*N1, *N2, 1e-4]],
-    "fresnel_transmission": [[*N1, *N2, 0.4137], [*N1, *ABS, 0.99973], [1.5, 0.0, 1.0, 0.0, 0.9993]],
-    "interface_reflectance": [[*N1, *N2, 0.4137], [*N1, *ABS, 0.99973], [1.5, 0.0, 1.0, 0.0, 0.9993],
-                              [1.5, 0.0, 1.0, 0.0, 1.0007]],
-    "interface_transmittance": [[*N1, *N2, 0.4137], [*N1, *ABS, 0.99973],
-                                [1.5, 0.0, 1.0, 0.0, 1.0007]],
-    "film_reflectance": [[1.0, 1.38, 0.0, 99.1, 1.52, 0.0, 547.0, 0.3141],
-                         [1.0, 2.3, 0.1, 61.3, 3.9, 0.02, 633.0, 1.5],
-                         [1.0, 1.38, 0.0, 1e-3, 1.52, 0.0, 547.0, 0.3141]],
-    "film_transmittance": [[1.0, 1.38, 0.0, 99.1, 1.52, 0.0, 547.0, 0.3141],
-                           [1.0, 2.3, 0.1, 61.3, 3.9, 0.02, 633.0, 1.5]],
+    "fresnel_reflection": [
+        [*N1, *N2, 0.4137],
+        [*N1, *ABS, 0.99973],
+        [1.5, 0.0, 1.0, 0.0, 0.9993],
+        [1.5, 0.0, 1.0, 0.0, 1.0007],
+        [*N1, *N2, 1e-4],
+    ],
+    "fresnel_transmission": [
+        [*N1, *N2, 0.4137],
+        [*N1, *ABS, 0.99973],
+        [1.5, 0.0, 1.0, 0.0, 0.9993],
+    ],
+    "interface_reflectance": [
+        [*N1, *N2, 0.4137],
+        [*N1, *ABS, 0.99973],
+        [1.5, 0.0, 1.0, 0.0, 0.9993],
+        [1.5, 0.0, 1.0, 0.0, 1.0007],
+    ],
+    "interface_transmittance": [
+        [*N1, *N2, 0.4137],
+        [*N1, *ABS, 0.99973],
+        [1.5, 0.0, 1.0, 0.0, 1.0007],
+    ],
+    "film_reflectance": [
+        [1.0, 1.38, 0.0, 99.1, 1.52, 0.0, 547.0, 0.3141],
+        [1.0, 2.3, 0.1, 61.3, 3.9, 0.02, 633.0, 1.5],
+        [1.0, 1.38, 0.0, 1e-3, 1.52, 0.0, 547.0, 0.3141],
+    ],
+    "film_transmittance": [
+        [1.0, 1.38, 0.0, 99.1, 1.52, 0.0, 547.0, 0.3141],
+        [1.0, 2.3, 0.1, 61.3, 3.9, 0.02, 633.0, 1.5],
+    ],
     "brewster_angle": [[1.0, 1.4713], [1.33, 2.417], [2.9, 1.0001]],
     "critical_angle": [[1.5, 1.0], [2.417, 1.3301], [1.5, 1.4999]],
     "refraction_angle": [[1.0, 1.5, 0.6101], [1.5, 1.0, 0.7291], [1.5, 1.0, 0.7303]],
@@ -44,7 +71,7 @@ POINTS = {
 }
 
 
-def load(name: str):
+def load(name: str) -> types.ModuleType:
     """Load a module of tools/oracle by path, without changing it."""
     spec = importlib.util.spec_from_file_location(name, ORACLE / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
@@ -54,32 +81,30 @@ def load(name: str):
 
 def fixture_keys() -> set[tuple]:
     """Return (function, rounded args) of every fixture row, for f64 and f32."""
-    import struct
     keys = set()
     for name in ("values.tsv", "values_f32.tsv"):
         for line in (FIX / name).read_text().splitlines():
-            if line.startswith("#") or line.startswith("function"):
+            if line.startswith(("#", "function")):
                 continue
             f = line.split("\t")
             if f[2] == "-":
                 continue
             a = [float(v) for v in f[2].split(";")]
             keys.add((f[0], tuple(a)))
-            keys.add((f[0], tuple(struct.unpack("f", struct.pack("f", v))[0] for v in a)))
+            keys.add(
+                (f[0], tuple(struct.unpack("f", struct.pack("f", v))[0] for v in a))
+            )
     return keys
 
 
 def main() -> int:
     """Write the tsv; return the exit code."""
-    import struct
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
     sys.path.insert(0, str(ORACLE))
-    try:
-        import mpmath as mp
-    except ImportError:
+    if mp is None:
         print("SKIPPED: mpmath is not installed", file=sys.stderr)
         return 2
     gf = load("gen_fixtures")
@@ -95,10 +120,15 @@ def main() -> int:
                 o = specs[fn].o(v, [mp.mpf(x) for x in a])
                 rows.append([fn, v, ";".join(repr(x) for x in a), mp.nstr(o, 17), "-"])
     up = "none" if opt.upstream_src is None else "given"
-    head = (f"# generator: tools/sverif/fresh_points.py {opt.date} mpmath {mp.__version__} "
-            f"upstream {up}\n")
-    OUT.write_text(head + "function\tvariant\targs\to\tupstream\n"
-                   + "".join("\t".join(r) + "\n" for r in rows))
+    head = (
+        f"# generator: tools/sverif/fresh_points.py {opt.date} mpmath {mp.__version__} "
+        f"upstream {up}\n"
+    )
+    OUT.write_text(
+        head
+        + "function\tvariant\targs\to\tupstream\n"
+        + "".join("\t".join(r) + "\n" for r in rows)
+    )
     return 0
 
 

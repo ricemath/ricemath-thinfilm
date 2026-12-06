@@ -351,3 +351,68 @@ fn finding_missing_f32_documentation() {
         .unwrap();
     assert!(doc.contains("f32"));
 }
+
+#[test]
+#[ignore = "F6 / D2 and D7.5: fresh numerical inventory does not cover all specs"]
+fn finding_fresh_inventory_covers_specs() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let names: std::collections::BTreeSet<_> = text
+        .lines()
+        .skip(2)
+        .map(|line| line.split('\t').next().unwrap())
+        .collect();
+    let mut missing = Vec::new();
+    for entry in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
+        let text = fs::read_to_string(entry.unwrap().path()).unwrap();
+        for line in text.lines().filter(|line| line.starts_with("functions: [")) {
+            for name in line
+                .trim_start_matches("functions: [")
+                .trim_end_matches(']')
+                .split(", ")
+            {
+                if !names.contains(name) {
+                    missing.push(name.to_owned());
+                }
+            }
+        }
+    }
+    assert!(missing.is_empty(), "missing fresh functions: {missing:?}");
+}
+
+#[test]
+#[ignore = "F7 / D6.4: VERSION lacks a compiling example"]
+fn finding_version_example() {
+    let source = include_str!("../src/lib.rs");
+    let doc = source
+        .split("pub const VERSION")
+        .next()
+        .unwrap()
+        .rsplit("/// The crate version")
+        .next()
+        .unwrap();
+    assert!(doc.contains("```"));
+}
+
+#[test]
+#[ignore = "F8 / D6.7: root inventory still says all 30 functions"]
+fn finding_current_public_inventory_documentation() {
+    assert!(!include_str!("../src/lib.rs").contains("All 30 functions"));
+}
+
+#[test]
+fn mirror_monotonicity_requires_the_admittance_condition() {
+    use ricemath_thinfilm::quarterwave::bragg_reflectance;
+    let bare = bragg_reflectance(1.2_f64, 1.0, 0, 1.0, 0.5).unwrap();
+    let one = bragg_reflectance(1.2_f64, 1.0, 1, 1.0, 0.5).unwrap();
+    assert!(one < bare);
+}
+
+#[test]
+fn error_variants_have_fields_and_select_first_input() {
+    let err = brewster_angle(0.0_f64, f64::NAN).unwrap_err();
+    assert!(matches!(err, Error::InvalidInput { name: "incident", reason } if !reason.is_empty()));
+    let err = critical_angle(1.0_f64, 1.5).unwrap_err();
+    assert!(matches!(err, Error::NoValue { reason } if !reason.is_empty()));
+    let object: &dyn core::error::Error = &err;
+    assert!(!object.to_string().is_empty());
+}

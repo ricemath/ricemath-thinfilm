@@ -27,6 +27,10 @@ fn fresh<T: Float>() -> usize {
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
     {
         let f: Vec<&str> = l.split('\t').collect();
+        assert_eq!(f.len(), 5, "malformed fresh row: {l}");
+        if f[4] != if T::MANTISSA_DIGITS == 53 { "f64" } else { "f32" } {
+            continue;
+        }
         let a = common::args::<T>(f[2]);
         let c = common::complex::<T>;
         let lay = common::layer::<T>;

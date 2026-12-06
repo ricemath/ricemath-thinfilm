@@ -1,20 +1,19 @@
 """Fresh oracle points of SVERIF-2: inputs that are not in tests/fixtures/.
 
-Run from the repository root with an oracle Python (mpmath and numpy):
+Run from the repository root with an oracle Python (mpmath):
 
     python3 -I tools/sverif/fresh_points.py --date YYYY-MM-DD [--upstream-src PATH]
 
-Writes tests/sverif/generated/fresh_points.tsv. The oracle value is route O of
-tools/oracle (imported, not changed). A point whose arguments equal a fixture row after
+Writes tests/sverif/generated/fresh_points.tsv. The oracle evaluates the spec closed forms in mpmath at 60 digits, independently
+of the crate. Inputs are rounded to the target precision before evaluation. A point whose arguments equal a fixture row after
 rounding to f32 or f64 is dropped. No reference value is typed here.
 """
 
 import argparse
-import importlib.util
 import pathlib
 import struct
+import platform
 import sys
-import types
 
 try:
     import mpmath as mp
@@ -71,12 +70,48 @@ POINTS = {
 }
 
 
-def load(name: str) -> types.ModuleType:
-    """Load a module of tools/oracle by path, without changing it."""
-    spec = importlib.util.spec_from_file_location(name, ORACLE / f"{name}.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def coefficients(pol: str, ni, nt, xi):
+    """Independent high-precision Fresnel coefficients from the spec equations."""
+    qi, qt = (mp.sqrt(n*n-xi*xi) for n in (ni, nt))
+    if pol == "s":
+        return (qi-qt)/(qi+qt), 2*qi/(qi+qt)
+    den = nt*nt*qi+ni*ni*qt
+    return (nt*nt*qi-ni*ni*qt)/den, 2*ni*nt*qi/den
+
+
+def oracle(fn: str, variant: str, a):
+    """Evaluate the spec closed forms at 60 digits without numpy or crate calls."""
+    pol = variant.split(".")[0]
+    if fn.startswith(("fresnel_", "interface_")):
+        ni, nt, xi = mp.mpc(*a[:2]), mp.mpc(*a[2:4]), a[4]
+        r, t = coefficients(pol, ni, nt, xi)
+    elif fn.startswith("film_"):
+        ni, nf, nt = mp.mpc(a[0]), mp.mpc(*a[1:3]), mp.mpc(*a[4:6])
+        xi = a[0]*mp.sin(a[7])
+        r01, t01 = coefficients(pol, ni, nf, xi)
+        r12, t12 = coefficients(pol, nf, nt, xi)
+        phase = mp.exp(2j*mp.pi*a[3]*mp.sqrt(nf*nf-xi*xi)/a[6])
+        den = 1+r01*r12*phase*phase
+        r, t = (r01+r12*phase*phase)/den, t01*t12*phase/den
+    elif fn == "brewster_angle":
+        return mp.atan2(a[1], a[0])
+    elif fn == "critical_angle":
+        return mp.asin(a[1]/a[0])
+    elif fn == "refraction_angle":
+        return mp.asin(a[0]*mp.sin(a[2])/a[1])
+    elif fn == "bragg_bandwidth":
+        return 4/mp.pi*mp.asin(abs(a[0]-a[1])/(a[0]+a[1]))
+    else:
+        raise ValueError(fn)
+    if fn.startswith("fresnel_"):
+        z = r if fn.endswith("reflection") else t
+        return z.real if variant.endswith("re") else z.imag
+    if fn.endswith("reflectance"):
+        return abs(r)**2
+    qi, qt = (mp.sqrt(n*n-xi*xi) for n in (ni, nt))
+    fi, ft = (q.real if pol == "s" else (n*mp.conj(q)/mp.conj(n)).real
+              for n, q in ((ni, qi), (nt, qt)))
+    return abs(t)**2*ft/fi
 
 
 def fixture_keys() -> set[tuple]:
@@ -103,12 +138,10 @@ def main() -> int:
     ap.add_argument("--date", required=True)
     ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
-    sys.path.insert(0, str(ORACLE))
     if mp is None:
         print("SKIPPED: mpmath is not installed", file=sys.stderr)
         return 2
-    gf = load("gen_fixtures")
-    specs = gf.build_specs()
+    mp.mp.dps = 60
     known = fixture_keys()
     rows = []
     for fn, pts in POINTS.items():
@@ -116,17 +149,25 @@ def main() -> int:
             f32 = tuple(struct.unpack("f", struct.pack("f", v))[0] for v in a)
             if (fn, tuple(a)) in known or (fn, f32) in known:
                 continue
-            for v in specs[fn].variants:
-                o = specs[fn].o(v, [mp.mpf(x) for x in a])
-                rows.append([fn, v, ";".join(repr(x) for x in a), mp.nstr(o, 17), "-"])
-    up = "none" if opt.upstream_src is None else "given"
+            variants = ([p+"."+c for p in ("s", "p") for c in ("re", "im")]
+                        if fn.startswith("fresnel_") else
+                        ["s", "p"] if fn.startswith(("interface_", "film_")) else ["-"])
+            for precision in ("f64", "f32"):
+                rounded = list(a) if precision == "f64" else list(f32)
+                for v in variants:
+                    o = oracle(fn, v, [mp.mpf(x) for x in rounded])
+                    rows.append([fn, v, ";".join(repr(x) for x in rounded),
+                                 mp.nstr(o, 40), precision])
+    if opt.upstream_src is not None:
+        ap.error("upstream comparison is unavailable; no upstream values are generated")
     head = (
-        f"# generator: tools/sverif/fresh_points.py {opt.date} mpmath {mp.__version__} "
-        f"upstream {up}\n"
+        f"# generator: tools/sverif/fresh_points.py 1.1; {opt.date}; mpmath {mp.__version__}; "
+        f"Python {platform.python_version()}; 60 digits; upstream unavailable\n"
     )
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(
         head
-        + "function\tvariant\targs\to\tupstream\n"
+        + "function\tvariant\targs\to\tprecision\n"
         + "".join("\t".join(r) + "\n" for r in rows)
     )
     return 0

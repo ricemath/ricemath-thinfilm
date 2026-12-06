@@ -98,7 +98,10 @@ def oracle(fn: str, variant: str, a):
     elif fn == "critical_angle":
         return mp.asin(a[1]/a[0])
     elif fn == "refraction_angle":
-        return mp.asin(a[0]*mp.sin(a[2])/a[1])
+        sine = a[0]*mp.sin(a[2])/a[1]
+        if sine > 1:
+            return None
+        return mp.asin(sine)
     elif fn == "bragg_bandwidth":
         return 4/mp.pi*mp.asin(abs(a[0]-a[1])/(a[0]+a[1]))
     else:
@@ -157,7 +160,7 @@ def main() -> int:
                 for v in variants:
                     o = oracle(fn, v, [mp.mpf(x) for x in rounded])
                     rows.append([fn, v, ";".join(repr(x) for x in rounded),
-                                 mp.nstr(o, 40), precision])
+                                 "NoValue" if o is None else mp.nstr(o, 40), precision])
     if opt.upstream_src is not None:
         ap.error("upstream comparison is unavailable; no upstream values are generated")
     head = (

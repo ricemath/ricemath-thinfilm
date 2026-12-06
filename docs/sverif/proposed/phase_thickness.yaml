@@ -1,0 +1,37 @@
+name: phase_thickness
+module: film
+status: proposed
+row: PROPOSED-THICKNESS-FROM-PHASE
+functions: [film_thickness_from_phase]
+signatures: |
+  pub fn film_thickness_from_phase<T: Float>(ambient: T, film_index: T, wavelength: T, angle: T, phase: T) -> Result<T, Error>
+summary: "Thickness from a real unwrapped single-pass phase beta in a lossless propagating film."
+fixture: "proposed: generated phase_thickness.tsv and phase_thickness_f32.tsv; no values exist yet"
+formula: "xi = ambient sin(angle); q = sqrt((film_index-xi)(film_index+xi)); d = phase wavelength/(2 pi q). Use scaled products/division to avoid intermediate overflow when d is representable."
+range_note: >-
+  In argument order validate ambient, film_index and wavelength finite > 0;
+  angle finite in [0, pi/2); phase finite >= 0. InvalidInput names that argument.
+  After validation, film_index <= xi gives NoValue (including phase zero there).
+  Phase zero in a propagating film gives zero thickness; phase is not reduced modulo
+  2 pi. Nonfinite output gives NoValue. Both precisions compute in caller type.
+  No absorption, dispersion or fringe-order inference; distinguish beta from round-trip 2 beta.
+citations:
+  - source: "H. A. Macleod, Thin-Film Optical Filters; design topic named in spec/quarterwave.yaml and spec/fringes.yaml, no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Future mpmath 1.4.1 60-digit inverse phase; S solves beta(d)-phase=0 independently. Generate rounded f32/f64 inputs, domain errors and independent-mirror C8 bounds; zero thickness scale needs explicit treatment."
+    test: tests/phase_thickness.rs
+  - route: X
+    what: "Future numpy 2.5.5 float64 cosine/Snell inverse-phase form; critical-distance exclusions follow route rules."
+    test: tests/phase_thickness.rs
+  - route: P
+    what: >-
+      Given propagating inputs, when thickness is inserted into the independent phase
+      relation, then beta equals requested phase within propagated C8 bounds; phase pi/2
+      reduces to quarter_wave_thickness. Test zero phase, phases above one turn, equal
+      index/xi, adjacent critical values, grazing, extreme products, dimension scaling,
+      nonfinite inputs and multi-invalid argument precedence in both precisions.
+    test: tests/phase_thickness.rs
+types: [f32, f64]

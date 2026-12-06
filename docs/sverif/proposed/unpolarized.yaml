@@ -1,0 +1,36 @@
+name: unpolarized
+module: stack
+status: proposed
+row: PROPOSED-UNPOLARIZED-STACK-REFLECTANCE
+functions: [stack_unpolarized_reflectance]
+signatures: |
+  pub fn stack_unpolarized_reflectance<T: Float>(ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelength: T, angle: T) -> Result<T, Error>
+summary: "Reflectance for an incoherent equal incident-power mixture of s and p illumination."
+fixture: "proposed: generated unpolarized.tsv and unpolarized_f32.tsv; no values exist yet"
+formula: "R_u = R_s/2 + R_p/2; average powers, never amplitudes. Scale each term before summing to avoid unnecessary overflow."
+range_note: >-
+  Validate ambient, layers, substrate, wavelength and angle in signature order,
+  with exactly the stack_reflectance input domains and error names.
+  Invalid layer values identify layers. Inherit NoValue on undefined flux,
+  singular coefficients or nonfinite result; no clamping. Empty stack is valid.
+  Both precisions compute in caller type. Does not describe a coherent polarized superposition.
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics; s/p topic named in spec/stack.yaml, no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Future mpmath 1.4.1 60-digit independent s/p transfer matrices and incident-power average; S uses Airy coefficients. Generate f32/f64 error rows and C8 scales/k via independent mirror."
+    test: tests/unpolarized.rs
+  - route: X
+    what: "Future numpy 2.5.5 float64 s/p matrix power average; report matrix overflow exclusions separately."
+    test: tests/unpolarized.rs
+  - route: P
+    what: >-
+      Given normal incidence or an empty stack, when averaging powers, then the
+      result reduces to single-polarization R or interface mean respectively, with
+      independent O checks. Given oblique Brewster incidence, then the p contribution
+      vanishes, not the s contribution. Exercise absorbers, zero thickness, invalid
+      first/last layers, multi-invalid argument order and both precisions within C8 bounds.
+    test: tests/unpolarized.rs
+types: [f32, f64]

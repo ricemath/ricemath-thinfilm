@@ -1,0 +1,35 @@
+name: interface_angle
+module: interface
+status: proposed
+row: PROPOSED-INTERFACE-ANGLE-REFLECTANCE
+functions: [interface_reflectance_at_angle]
+signatures: |
+  pub fn interface_reflectance_at_angle<T: Float>(polarization: Polarization, ambient: T, transmitted: Complex<T>, angle: T) -> Result<T, Error>
+summary: "Interface reflectance from a real ambient index and incidence angle instead of tangential index."
+fixture: "proposed: generated interface_angle.tsv and interface_angle_f32.tsv; no values exist yet"
+formula: "xi = ambient sin(angle); q0 = ambient cos(angle); q1 = sqrt((N-xi)(N+xi)), forward branch; Fresnel R = norm_sqr(r). Reuse interface_reflectance after wrapper checks; do not recompute a separate optical model."
+range_note: >-
+  Validate polarization by its enum type, then ambient finite > 0, transmitted passive
+  with finite real > 0 and imaginary >= 0, angle finite in [0, pi/2).
+  InvalidInput uses ambient, transmitted or angle in signature order.
+  Inherit interface NoValue for absent incident flux, singular denominator or nonfinite result.
+  Both precisions compute in their caller type; no degree conversion or absorbing ambient.
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics; topic named in spec/interface.yaml, no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Future mpmath 1.4.1, 60 digits Snell/Fresnel; S uses complex-angle cosine coefficients; independent mirror gives C8 bounds, generated error rows and rounded f32 inputs."
+    test: tests/interface_angle.rs
+  - route: X
+    what: "Future numpy 2.5.5 float64 cosine Fresnel coefficients, independent of Rust; report any critical/grazing exclusions per existing route rules."
+    test: tests/interface_angle.rs
+  - route: P
+    what: >-
+      Given valid s/p interfaces, when angle and equivalent xi forms are compared,
+      then R agrees within C8 bounds; also use independent O values, Brewster zero,
+      normal incidence and total reflection. Given NaN, infinity, nonpositive ambient,
+      invalid transmitted index or angle endpoints, when called, then ordered errors result.
+    test: tests/interface_angle.rs
+types: [f32, f64]

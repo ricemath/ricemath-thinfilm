@@ -414,5 +414,41 @@ fn error_variants_have_fields_and_select_first_input() {
     let err = critical_angle(1.0_f64, 1.5).unwrap_err();
     assert!(matches!(err, Error::NoValue { reason } if !reason.is_empty()));
     let object: &dyn core::error::Error = &err;
-    assert!(!object.to_string().is_empty());
+    assert!(object.to_string().contains("no value"));
+}
+
+#[test]
+#[ignore = "F9 / D6.2: normal_index rustdoc lacks per-item citation/read status"]
+fn finding_per_item_provenance() {
+    let source = include_str!("../src/interface.rs");
+    let doc = source
+        .split("pub fn normal_index")
+        .next()
+        .unwrap()
+        .rsplit("/// The normal index")
+        .next()
+        .unwrap();
+    assert!(doc.contains("read") && doc.contains("missing"));
+}
+
+#[test]
+#[ignore = "F10 / D7.1: some spec tests do not include the required common helpers"]
+fn finding_every_spec_test_uses_common_helpers() {
+    for source in [
+        include_str!("tir.rs"),
+        include_str!("ar_design.rs"),
+        include_str!("color2.rs"),
+    ] {
+        assert!(source.contains("mod common;"));
+    }
+}
+
+#[test]
+#[ignore = "F11 / D7.4: fresh generator does not record a second independent route"]
+fn finding_fresh_second_route() {
+    let header = include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .nth(1)
+        .unwrap();
+    assert!(header.split('\t').any(|column| column == "s"));
 }

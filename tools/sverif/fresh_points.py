@@ -4,15 +4,18 @@ Run from the repository root with an oracle Python (mpmath):
 
     python3 -I tools/sverif/fresh_points.py --date YYYY-MM-DD [--upstream-src PATH]
 
-Writes tests/sverif/generated/fresh_points.tsv. The oracle evaluates the spec closed forms in mpmath at 60 digits, independently
-of the crate. Inputs are rounded to the target precision before evaluation. A point whose arguments equal a fixture row after
+Writes tests/sverif/generated/fresh_points.tsv using the spec closed forms at 60 digits,
+independently of the crate. Inputs are rounded to the target precision before evaluation.
+A point whose arguments equal a fixture row after
 rounding to f32 or f64 is dropped. No reference value is typed here.
 """
 
+from __future__ import annotations
+
 import argparse
 import pathlib
-import struct
 import platform
+import struct
 import sys
 
 try:
@@ -70,51 +73,56 @@ POINTS = {
 }
 
 
-def coefficients(pol: str, ni, nt, xi):
+def coefficients(pol: str, ni: mp.mpc, nt: mp.mpc, xi: mp.mpf) -> tuple[mp.mpc, mp.mpc]:
     """Independent high-precision Fresnel coefficients from the spec equations."""
-    qi, qt = (mp.sqrt(n*n-xi*xi) for n in (ni, nt))
+    qi, qt = (mp.sqrt(n * n - xi * xi) for n in (ni, nt))
     if pol == "s":
-        return (qi-qt)/(qi+qt), 2*qi/(qi+qt)
-    den = nt*nt*qi+ni*ni*qt
-    return (nt*nt*qi-ni*ni*qt)/den, 2*ni*nt*qi/den
+        return (qi - qt) / (qi + qt), 2 * qi / (qi + qt)
+    den = nt * nt * qi + ni * ni * qt
+    return (nt * nt * qi - ni * ni * qt) / den, 2 * ni * nt * qi / den
 
 
-def oracle(fn: str, variant: str, a):
+def real_oracle(fn: str, a: list[mp.mpf]) -> mp.mpf | None:
+    """Evaluate the real angle and bandwidth definitions, including total reflection."""
+    if fn == "brewster_angle":
+        return mp.atan2(a[1], a[0])
+    if fn == "critical_angle":
+        return mp.asin(a[1] / a[0])
+    if fn == "refraction_angle":
+        sine = a[0] * mp.sin(a[2]) / a[1]
+        return None if sine > 1 else mp.asin(sine)
+    return 4 / mp.pi * mp.asin(abs(a[0] - a[1]) / (a[0] + a[1]))
+
+
+def oracle(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf | None:
     """Evaluate the spec closed forms at 60 digits without numpy or crate calls."""
-    pol = variant.split(".")[0]
+    pol = variant.split(".", maxsplit=1)[0]
     if fn.startswith(("fresnel_", "interface_")):
         ni, nt, xi = mp.mpc(*a[:2]), mp.mpc(*a[2:4]), a[4]
         r, t = coefficients(pol, ni, nt, xi)
     elif fn.startswith("film_"):
         ni, nf, nt = mp.mpc(a[0]), mp.mpc(*a[1:3]), mp.mpc(*a[4:6])
-        xi = a[0]*mp.sin(a[7])
+        xi = a[0] * mp.sin(a[7])
         r01, t01 = coefficients(pol, ni, nf, xi)
         r12, t12 = coefficients(pol, nf, nt, xi)
-        phase = mp.exp(2j*mp.pi*a[3]*mp.sqrt(nf*nf-xi*xi)/a[6])
-        den = 1+r01*r12*phase*phase
-        r, t = (r01+r12*phase*phase)/den, t01*t12*phase/den
-    elif fn == "brewster_angle":
-        return mp.atan2(a[1], a[0])
-    elif fn == "critical_angle":
-        return mp.asin(a[1]/a[0])
-    elif fn == "refraction_angle":
-        sine = a[0]*mp.sin(a[2])/a[1]
-        if sine > 1:
-            return None
-        return mp.asin(sine)
-    elif fn == "bragg_bandwidth":
-        return 4/mp.pi*mp.asin(abs(a[0]-a[1])/(a[0]+a[1]))
+        phase = mp.exp(2j * mp.pi * a[3] * mp.sqrt(nf * nf - xi * xi) / a[6])
+        den = 1 + r01 * r12 * phase * phase
+        r, t = (r01 + r12 * phase * phase) / den, t01 * t12 * phase / den
+    elif fn in {"brewster_angle", "critical_angle", "refraction_angle", "bragg_bandwidth"}:
+        return real_oracle(fn, a)
     else:
         raise ValueError(fn)
     if fn.startswith("fresnel_"):
         z = r if fn.endswith("reflection") else t
         return z.real if variant.endswith("re") else z.imag
     if fn.endswith("reflectance"):
-        return abs(r)**2
-    qi, qt = (mp.sqrt(n*n-xi*xi) for n in (ni, nt))
-    fi, ft = (q.real if pol == "s" else (n*mp.conj(q)/mp.conj(n)).real
-              for n, q in ((ni, qi), (nt, qt)))
-    return abs(t)**2*ft/fi
+        return abs(r) ** 2
+    qi, qt = (mp.sqrt(n * n - xi * xi) for n in (ni, nt))
+    fi, ft = (
+        q.real if pol == "s" else (n * mp.conj(q) / mp.conj(n)).real
+        for n, q in ((ni, qi), (nt, qt))
+    )
+    return abs(t) ** 2 * ft / fi
 
 
 def fixture_keys() -> set[tuple]:
@@ -129,9 +137,7 @@ def fixture_keys() -> set[tuple]:
                 continue
             a = [float(v) for v in f[2].split(";")]
             keys.add((f[0], tuple(a)))
-            keys.add(
-                (f[0], tuple(struct.unpack("f", struct.pack("f", v))[0] for v in a))
-            )
+            keys.add((f[0], tuple(struct.unpack("f", struct.pack("f", v))[0] for v in a)))
     return keys
 
 
@@ -152,15 +158,26 @@ def main() -> int:
             f32 = tuple(struct.unpack("f", struct.pack("f", v))[0] for v in a)
             if (fn, tuple(a)) in known or (fn, f32) in known:
                 continue
-            variants = ([p+"."+c for p in ("s", "p") for c in ("re", "im")]
-                        if fn.startswith("fresnel_") else
-                        ["s", "p"] if fn.startswith(("interface_", "film_")) else ["-"])
+            variants = (
+                [p + "." + c for p in ("s", "p") for c in ("re", "im")]
+                if fn.startswith("fresnel_")
+                else ["s", "p"]
+                if fn.startswith(("interface_", "film_"))
+                else ["-"]
+            )
             for precision in ("f64", "f32"):
                 rounded = list(a) if precision == "f64" else list(f32)
                 for v in variants:
                     o = oracle(fn, v, [mp.mpf(x) for x in rounded])
-                    rows.append([fn, v, ";".join(repr(x) for x in rounded),
-                                 "NoValue" if o is None else mp.nstr(o, 40), precision])
+                    rows.append(
+                        [
+                            fn,
+                            v,
+                            ";".join(repr(x) for x in rounded),
+                            "NoValue" if o is None else mp.nstr(o, 40),
+                            precision,
+                        ]
+                    )
     if opt.upstream_src is not None:
         ap.error("upstream comparison is unavailable; no upstream values are generated")
     head = (

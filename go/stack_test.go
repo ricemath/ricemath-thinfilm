@@ -83,7 +83,10 @@ func stackLayerReplay[T Float](t *testing.T, rows int) {
 			return 0, e
 		}
 		j := layerIndex(v)
-		want, _ := StackLayerAbsorptance(pol(v), amb, ls, sub, wl, ang, j)
+		want, werr := StackLayerAbsorptance(pol(v), amb, ls, sub, wl, ang, j)
+		if werr != nil {
+			return 0, werr
+		}
 		require(t, math.Float64bits(float64(out[j])) == math.Float64bits(float64(want)), "slice form is bit for bit the one-layer form")
 		return out[j], nil
 	}

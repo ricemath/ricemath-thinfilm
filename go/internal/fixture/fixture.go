@@ -3,6 +3,7 @@ package fixture
 
 import (
 	"bufio"
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
@@ -20,13 +21,12 @@ type Table struct {
 // Read reads a tab-separated table, skipping comment lines beginning with #.
 func Read(path string) (*Table, error) {
 	// The caller chooses the fixture path.
-	file, err := os.Open(filepath.Clean(path))
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, err
 	}
-	defer func() { _ = file.Close() }()
 	table := &Table{}
-	scanner := bufio.NewScanner(file)
+	scanner := bufio.NewScanner(bytes.NewReader(data))
 	for scanner.Scan() {
 		line := scanner.Text()
 		if strings.HasPrefix(line, "#") {

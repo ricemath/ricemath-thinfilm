@@ -114,7 +114,7 @@ fn zero_thickness_film_is_the_bare_interface() {
     let sub = Complex::new(1.52, 0.0);
     for p in [Polarization::S, Polarization::P] {
         let f = film_reflectance(p, 1.0, film, sub, 550.0, 0.5).unwrap();
-        let i = interface_reflectance(p, Complex::new(1.0, 0.0), sub, 0.5).unwrap();
+        let i = interface_reflectance(p, Complex::new(1.0, 0.0), sub, 0.5_f64.sin()).unwrap();
         assert!((f - i).abs() < 1e-14, "{p:?} film {f} interface {i}");
     }
 }

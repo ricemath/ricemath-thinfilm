@@ -19,18 +19,19 @@ ORACLE = ROOT / "tools" / "oracle"
 FIX = ROOT / "tests" / "fixtures"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 
-# Fresh arguments per function: main range, near a range end, each side of a regime change
-# (the critical angle of n1 = 1.5, n2 = 1.0 is asin(2/3) = 0.7297 rad).
+# Fresh arguments per function: main range, near a range end, each side of a regime change.
+# The interface functions take the tangential index n1 sin(theta) as last argument; the
+# critical value for n1 = 1.5, n2 = 1.0 is 1.0 (n1 sin(theta) = n2).
 N1, N2 = [1.0, 0.0], [1.52, 0.0]
 ABS = [2.31, 0.043]
 POINTS = {
-    "fresnel_reflection": [[*N1, *N2, 0.4137], [*N1, *ABS, 1.5601], [1.5, 0.0, 1.0, 0.0, 0.7291],
-                           [1.5, 0.0, 1.0, 0.0, 0.7303], [*N1, *N2, 1e-4]],
-    "fresnel_transmission": [[*N1, *N2, 0.4137], [*N1, *ABS, 1.5601], [1.5, 0.0, 1.0, 0.0, 0.7291]],
-    "interface_reflectance": [[*N1, *N2, 0.4137], [*N1, *ABS, 1.5601], [1.5, 0.0, 1.0, 0.0, 0.7291],
-                              [1.5, 0.0, 1.0, 0.0, 0.7303]],
-    "interface_transmittance": [[*N1, *N2, 0.4137], [*N1, *ABS, 1.5601],
-                                [1.5, 0.0, 1.0, 0.0, 0.7303]],
+    "fresnel_reflection": [[*N1, *N2, 0.4137], [*N1, *ABS, 0.99973], [1.5, 0.0, 1.0, 0.0, 0.9993],
+                           [1.5, 0.0, 1.0, 0.0, 1.0007], [*N1, *N2, 1e-4]],
+    "fresnel_transmission": [[*N1, *N2, 0.4137], [*N1, *ABS, 0.99973], [1.5, 0.0, 1.0, 0.0, 0.9993]],
+    "interface_reflectance": [[*N1, *N2, 0.4137], [*N1, *ABS, 0.99973], [1.5, 0.0, 1.0, 0.0, 0.9993],
+                              [1.5, 0.0, 1.0, 0.0, 1.0007]],
+    "interface_transmittance": [[*N1, *N2, 0.4137], [*N1, *ABS, 0.99973],
+                                [1.5, 0.0, 1.0, 0.0, 1.0007]],
     "film_reflectance": [[1.0, 1.38, 0.0, 99.1, 1.52, 0.0, 547.0, 0.3141],
                          [1.0, 2.3, 0.1, 61.3, 3.9, 0.02, 633.0, 1.5],
                          [1.0, 1.38, 0.0, 1e-3, 1.52, 0.0, 547.0, 0.3141]],

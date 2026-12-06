@@ -28,7 +28,13 @@ fn fresh<T: Float>() -> usize {
     {
         let f: Vec<&str> = l.split('\t').collect();
         assert_eq!(f.len(), 5, "malformed fresh row: {l}");
-        if f[4] != if T::MANTISSA_DIGITS == 53 { "f64" } else { "f32" } {
+        if f[4]
+            != if T::MANTISSA_DIGITS == 53 {
+                "f64"
+            } else {
+                "f32"
+            }
+        {
             continue;
         }
         let a = common::args::<T>(f[2]);
@@ -71,6 +77,11 @@ fn fresh<T: Float>() -> usize {
             "bragg_bandwidth" => bragg_bandwidth(a[0], a[1]),
             name => panic!("unhandled fresh-point function: {name}"),
         };
+        if f[3] == "NoValue" {
+            assert!(matches!(r, Err(Error::NoValue { .. })), "{l}: {r:?}");
+            n += 1;
+            continue;
+        }
         let o = common::num(f[3]);
         let y = r.map_or(f64::NAN, Float::to_f64);
         // Route tolerance of the fixtures at a small k: 256 eps of the larger of |o| and 1.
@@ -123,7 +134,10 @@ fn refraction_beyond_critical_is_no_value_and_right_angle_is_invalid() {
         refraction_angle(1.0_f64, 1.5, core::f64::consts::FRAC_PI_2),
         Err(Error::InvalidInput { .. })
     ));
-    assert_eq!(refraction_angle(1.0_f64, 1.5, 0.0).unwrap().to_bits(), 0.0_f64.to_bits());
+    assert_eq!(
+        refraction_angle(1.0_f64, 1.5, 0.0).unwrap().to_bits(),
+        0.0_f64.to_bits()
+    );
 }
 
 #[test]
@@ -179,5 +193,8 @@ fn film_rejects_negative_thickness_and_zero_wavelength() {
 
 #[test]
 fn bragg_bandwidth_equal_indices_is_zero() {
-    assert_eq!(bragg_bandwidth(1.7_f64, 1.7).unwrap().to_bits(), 0.0_f64.to_bits());
+    assert_eq!(
+        bragg_bandwidth(1.7_f64, 1.7).unwrap().to_bits(),
+        0.0_f64.to_bits()
+    );
 }

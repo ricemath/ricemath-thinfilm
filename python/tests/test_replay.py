@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 import ricemath_thinfilm as thinfilm
+from ricemath_thinfilm import _errors, _native
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -372,8 +373,6 @@ def test_invalid_stream_fails(
 )
 def test_error_variant_mapping(code: int, error_type: type[Exception]) -> None:
     """Given safe synthetic C details, when decoded, then every error class preserves fields."""
-    from ricemath_thinfilm import _errors, _native
-
     detail = _native.Detail()
     detail.code = code
     detail.field = b"wavelength"
@@ -401,7 +400,7 @@ def test_error_variant_mapping(code: int, error_type: type[Exception]) -> None:
 
 
 @pytest.mark.parametrize("single", [False, True])
-def test_public_error_variants(single: bool) -> None:
+def test_public_error_variants(*, single: bool) -> None:
     """Given invalid and undefined public calls, when evaluated, then error variants differ."""
     invalid = thinfilm.brewster_angle_f32 if single else thinfilm.brewster_angle
     undefined = thinfilm.critical_angle_f32 if single else thinfilm.critical_angle

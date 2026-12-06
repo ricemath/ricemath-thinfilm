@@ -141,6 +141,43 @@ def fixture_keys() -> set[tuple]:
     return keys
 
 
+def contract_bounds() -> dict[tuple[str, str], float]:
+    """Use the strictest positive existing per-function factor, never widen it."""
+    bounds = {}
+    for precision, filename in (("f64", "values.tsv"), ("f32", "values_f32.tsv")):
+        for line in (FIX / filename).read_text().splitlines():
+            if line.startswith(("#", "function")):
+                continue
+            fields = line.split("\t")
+            if fields[7] != "-" and float(fields[7]) > 0:
+                key = (precision, fields[0])
+                bounds[key] = min(bounds.get(key, float("inf")), float(fields[7]))
+    return bounds
+
+
+def condition_scale(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf:
+    """C8: modulus plus input-weighted derivative moduli; same scale for complex parts."""
+    variants = (
+        [variant.split(".", maxsplit=1)[0] + "." + part for part in ("re", "im")]
+        if fn.startswith("fresnel_")
+        else [variant]
+    )
+    values = [oracle(fn, v, a) for v in variants]
+    scale = mp.sqrt(mp.fsum(v * v for v in values))
+    for i, value in enumerate(a):
+        derivatives = []
+        for v in variants:
+
+            def evaluate(x: mp.mpf, i: int = i, v: str = v) -> mp.mpf:
+                args = list(a)
+                args[i] = x
+                return oracle(fn, v, args)
+
+            derivatives.append(mp.diff(evaluate, value))
+        scale += abs(value) * mp.sqrt(mp.fsum(d * d for d in derivatives))
+    return scale
+
+
 def main() -> int:
     """Write the tsv; return the exit code."""
     ap = argparse.ArgumentParser()
@@ -152,6 +189,7 @@ def main() -> int:
         return 2
     mp.mp.dps = 60
     known = fixture_keys()
+    bounds = contract_bounds()
     rows = []
     for fn, pts in POINTS.items():
         for a in pts:
@@ -169,6 +207,11 @@ def main() -> int:
                 rounded = list(a) if precision == "f64" else list(f32)
                 for v in variants:
                     o = oracle(fn, v, [mp.mpf(x) for x in rounded])
+                    scale = (
+                        "-"
+                        if o is None
+                        else mp.nstr(condition_scale(fn, v, [mp.mpf(x) for x in rounded]), 40)
+                    )
                     rows.append(
                         [
                             fn,
@@ -176,6 +219,8 @@ def main() -> int:
                             ";".join(repr(x) for x in rounded),
                             "NoValue" if o is None else mp.nstr(o, 40),
                             precision,
+                            scale,
+                            "-" if o is None else str(bounds[precision, fn]),
                         ]
                     )
     if opt.upstream_src is not None:
@@ -187,7 +232,7 @@ def main() -> int:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(
         head
-        + "function\tvariant\targs\to\tprecision\n"
+        + "function\tvariant\targs\to\tprecision\tscale\tk\n"
         + "".join("\t".join(r) + "\n" for r in rows)
     )
     return 0

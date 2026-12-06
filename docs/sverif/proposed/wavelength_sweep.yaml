@@ -1,0 +1,38 @@
+name: wavelength_sweep
+module: stack
+status: proposed
+row: PROPOSED-STACK-WAVELENGTH-SWEEP
+functions: [stack_reflectance_wavelengths]
+signatures: |
+  pub fn stack_reflectance_wavelengths<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelengths: &[T], angle: T, out: &mut [T]) -> Result<(), Error>
+summary: "Fixed-index reflectance spectrum in caller storage, with no allocation or implicit dispersion."
+fixture: "proposed: generated wavelength_sweep.tsv and wavelength_sweep_f32.tsv, indexed output variants"
+formula: "For each wavelength evaluate the stable coherent-stack Airy R with unchanged indices, layers and angle; preserve input order and duplicate wavelengths."
+range_note: >-
+  Validate ambient, layers and substrate as stack_reflectance; then all wavelengths
+  finite > 0 (InvalidInput wavelengths); then angle in [0, pi/2); then equal out and
+  wavelengths lengths (InvalidInput out). Empty equal slices succeed after validating
+  other inputs. Unsorted/repeated wavelengths allowed. Complete input validation before
+  any writes. A later numerical NoValue leaves the successful prefix written and the
+  failing element/suffix unchanged; no transaction buffer or allocation. Both precisions
+  use caller type. Dispersion requires the caller to supply separate scalar calls.
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics; stack topic named in spec/stack.yaml; PLAN.md Adjustments 2, no external text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Future independent mpmath 1.4.1 60-digit matrix spectrum; S uses Airy per wavelength. Rounded f32 inputs, per-output C8 scales/k, generated invalid-input and numerical-failure cases."
+    test: tests/wavelength_sweep.rs
+  - route: X
+    what: "Future numpy 2.5.5 float64 independent matrix grid; report unavailable extreme matrix cases explicitly."
+    test: tests/wavelength_sweep.rs
+  - route: P
+    what: >-
+      Given empty, singleton, unsorted and repeated grids, when called, then outputs
+      preserve order and agree with independent O and scalar R within C8 bounds.
+      Given invalid inputs or length mismatch, then all sentinel output bits remain;
+      given a generated middle numerical failure, then only the successful prefix changes.
+      Cover first/last invalid wavelengths, NaN/infinity, error precedence, both s/p and precisions.
+    test: tests/wavelength_sweep.rs
+types: [f32, f64]

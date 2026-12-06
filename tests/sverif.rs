@@ -198,3 +198,116 @@ fn bragg_bandwidth_equal_indices_is_zero() {
         0.0_f64.to_bits()
     );
 }
+
+fn signatures<T: Float>() {
+    let _: fn(T, T) -> Result<T, Error> = ricemath_thinfilm::angles::brewster_angle::<T>;
+    let _: fn(T, T) -> Result<T, Error> = ricemath_thinfilm::angles::critical_angle::<T>;
+    let _: fn(T, T, T) -> Result<T, Error> = ricemath_thinfilm::angles::refraction_angle::<T>;
+    let _: fn(T, T) -> Result<T, Error> = ricemath_thinfilm::quarterwave::ideal_ar_index::<T>;
+    let _: fn(T, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::quarterwave::quarter_wave_ar_reflectance::<T>;
+    let _: fn(T, T, T, T, T) -> Result<[T; 2], Error> =
+        ricemath_thinfilm::quarterwave::v_coat_thicknesses::<T>;
+    let _: fn(&[T], &[T], &[T], &[T]) -> Result<[T; 3], Error> =
+        ricemath_thinfilm::color::tristimulus::<T>;
+    let _: fn([T; 3]) -> Result<[T; 2], Error> = ricemath_thinfilm::color::chromaticity::<T>;
+    let _: fn([T; 3], [T; 3]) -> Result<[T; 3], Error> = ricemath_thinfilm::color::cielab::<T>;
+    let _: fn([T; 3], [T; 3]) -> Result<[T; 3], Error> =
+        ricemath_thinfilm::color::xyz_from_cielab::<T>;
+    let _: fn([T; 3]) -> Result<[T; 3], Error> = ricemath_thinfilm::color::cielch::<T>;
+    let _: fn([T; 3], [T; 3]) -> Result<T, Error> = ricemath_thinfilm::color::delta_e76::<T>;
+    let _: fn([T; 3], [T; 3]) -> Result<T, Error> = ricemath_thinfilm::color::delta_e2000::<T>;
+    let _: fn(T, &[Layer<T>], Complex<T>, T, T) -> Result<[T; 2], Error> =
+        ricemath_thinfilm::ellipsometry::stack_ellipsometric_angles::<T>;
+    let _: fn(T, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::ellipsometry::rho_from_angles::<T>;
+    let _: fn(T, T) -> Result<[T; 3], Error> =
+        ricemath_thinfilm::ellipsometry::ellipsometric_nsc::<T>;
+    let _: fn(T, T, T, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::ellipsometry::pseudo_dielectric_from_angles::<T>;
+    let _: fn(Complex<T>, Complex<T>) -> Result<[T; 2], Error> =
+        ricemath_thinfilm::ellipsometry::ellipsometric_angles::<T>;
+    let _: fn(Complex<T>, Complex<T>, T, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::ellipsometry::pseudo_dielectric::<T>;
+    let _: fn(Polarization, T, Layer<T>, Complex<T>, T, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::film::film_reflection::<T>;
+    let _: fn(Polarization, T, Layer<T>, Complex<T>, T, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::film::film_transmission::<T>;
+    let _: fn(Polarization, T, Layer<T>, Complex<T>, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::film::film_reflectance::<T>;
+    let _: fn(Polarization, T, Layer<T>, Complex<T>, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::film::film_transmittance::<T>;
+    let _: fn(T, Layer<T>, T, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::film::film_phase_thickness::<T>;
+    let _: fn(T, T, T, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::film::film_extremum_wavelength::<T>;
+    let _: fn(T, T, T, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::film::film_thickness_from_fringes::<T>;
+    let _: fn(Polarization, T, &[Layer<T>], T, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::incoherent::incoherent_stack_reflectance::<T>;
+    let _: fn(Polarization, T, &[Layer<T>], T, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::incoherent::incoherent_stack_transmittance::<T>;
+    let _: fn(Polarization, T, &[Layer<T>], T, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::incoherent::incoherent_stack_absorptance::<T>;
+    let _: fn(Layer<T>, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::incoherent::internal_transmittance::<T>;
+    let _: fn(T, T, T, T, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::incoherent::cascade_reflectance::<T>;
+    let _: fn(T, T, T, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::incoherent::cascade_transmittance::<T>;
+    let _: fn(Polarization, T, Layer<T>, T, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::incoherent::slab_reflectance::<T>;
+    let _: fn(Polarization, T, Layer<T>, T, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::incoherent::slab_transmittance::<T>;
+    let _: fn(Complex<T>, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::interface::normal_index::<T>;
+    let _: fn(Polarization, Complex<T>, Complex<T>, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::interface::fresnel_reflection::<T>;
+    let _: fn(Polarization, Complex<T>, Complex<T>, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::interface::fresnel_transmission::<T>;
+    let _: fn(Polarization, Complex<T>, Complex<T>, T) -> Result<T, Error> =
+        ricemath_thinfilm::interface::interface_reflectance::<T>;
+    let _: fn(Polarization, Complex<T>, Complex<T>, T) -> Result<T, Error> =
+        ricemath_thinfilm::interface::interface_transmittance::<T>;
+    let _: fn(Polarization, T, &[Layer<T>], Complex<T>, T, T, usize) -> Result<T, Error> =
+        ricemath_thinfilm::stack::stack_layer_absorptance::<T>;
+    let _: fn(Polarization, T, &[Layer<T>], Complex<T>, T, T, &mut [T]) -> Result<(), Error> =
+        ricemath_thinfilm::stack::stack_layer_absorptances::<T>;
+    let _: fn(Polarization, T, &[Layer<T>], Complex<T>, T, T, usize, T) -> Result<T, Error> =
+        ricemath_thinfilm::stack::stack_flux_at::<T>;
+    let _: fn(Polarization, T, &[Layer<T>], Complex<T>, T, T, usize, T) -> Result<T, Error> =
+        ricemath_thinfilm::stack::stack_absorption_density::<T>;
+    let _: fn(T, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::quarterwave::quarter_wave_thickness::<T>;
+    let _: fn(T, T, u32, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::quarterwave::bragg_reflectance::<T>;
+    let _: fn(T, T) -> Result<T, Error> = ricemath_thinfilm::quarterwave::bragg_bandwidth::<T>;
+    let _: fn(Polarization, Complex<T>, Complex<T>, T, T, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::interface::rough_reflection::<T>;
+    let _: fn(Polarization, Complex<T>, Complex<T>, T, T, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::interface::debye_waller_reflection::<T>;
+    let _: fn(Polarization, Complex<T>, Complex<T>, T, T, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::interface::rough_transmission::<T>;
+    let _: fn(Polarization, Complex<T>, Complex<T>, T, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::interface::rough_interface_reflectance::<T>;
+    let _: fn(Polarization, T, &[Layer<T>], Complex<T>, T, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::stack::stack_reflection::<T>;
+    let _: fn(Polarization, T, &[Layer<T>], Complex<T>, T, T) -> Result<Complex<T>, Error> =
+        ricemath_thinfilm::stack::stack_transmission::<T>;
+    let _: fn(Polarization, T, &[Layer<T>], Complex<T>, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::stack::stack_reflectance::<T>;
+    let _: fn(Polarization, T, &[Layer<T>], Complex<T>, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::stack::stack_transmittance::<T>;
+    let _: fn(Polarization, T, &[Layer<T>], Complex<T>, T, T) -> Result<T, Error> =
+        ricemath_thinfilm::stack::stack_absorptance::<T>;
+    let _: fn(T, T, T) -> Result<[T; 2], Error> = ricemath_thinfilm::angles::tir_phase_shifts::<T>;
+    let _: fn(T, T, T) -> Result<T, Error> = ricemath_thinfilm::angles::tir_phase_difference::<T>;
+    let _: fn(T, T, T, T) -> Result<T, Error> = ricemath_thinfilm::angles::penetration_depth::<T>;
+}
+
+#[test]
+fn all_spec_signatures_in_both_precisions() {
+    signatures::<f64>();
+    signatures::<f32>();
+    assert_eq!(ricemath_thinfilm::VERSION, env!("CARGO_PKG_VERSION"));
+}

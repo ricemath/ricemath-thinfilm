@@ -27,7 +27,7 @@ fn fresh<T: Float>() -> usize {
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
     {
         let f: Vec<&str> = l.split('\t').collect();
-        assert_eq!(f.len(), 5, "malformed fresh row: {l}");
+        assert_eq!(f.len(), 7, "malformed fresh row: {l}");
         if f[4]
             != if T::MANTISSA_DIGITS == 53 {
                 "f64"
@@ -84,12 +84,13 @@ fn fresh<T: Float>() -> usize {
         }
         let o = common::num(f[3]);
         let y = r.map_or(f64::NAN, Float::to_f64);
-        // Route tolerance of the fixtures at a small k: 256 eps of the larger of |o| and 1.
-        if !common::within((y - o).abs(), 256.0 * common::eps::<T>() * o.abs().max(1.0)) {
+        let bound = common::num(f[6]) * common::eps::<T>() * common::num(f[5]);
+        if !common::within((y - o).abs(), bound) {
             bad.push(format!("{} {} {}: {y} vs {o}", f[0], f[1], f[2]));
         }
         n += 1;
     }
+    eprintln!("fresh {}: {n} rows", T::MANTISSA_DIGITS);
     assert!(bad.is_empty(), "failed rows: {bad:?}");
     n
 }

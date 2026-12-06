@@ -1,0 +1,35 @@
+name: stack_power
+module: stack
+status: proposed
+row: PROPOSED-STACK-POWER-BUDGET
+functions: [stack_power]
+signatures: |
+  pub fn stack_power<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelength: T, angle: T) -> Result<[T; 3], Error>
+summary: "Coherent-stack [reflectance, transmittance, absorptance] from one r/t recursion."
+fixture: "proposed: generated stack_power.tsv and stack_power_f32.tsv, component variants R/T/A"
+formula: "Obtain r,t in one stable Airy traversal; R = norm_sqr(r); T = norm_sqr(t) times substrate/ambient normal-flux ratio; A = 1-R-T, in that order, no clipping."
+range_note: >-
+  Domains, validation order and error names as stack_absorptance: ambient, layers,
+  substrate, wavelength, angle. Empty stack allowed. Return NoValue if any component
+  is undefined or nonfinite; all three succeed together. A refers only to finite layers,
+  excluding absorption beyond the substrate boundary. Both precisions use caller type.
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics; power relations named in spec/stack.yaml, no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Future mpmath 1.4.1 60-digit transfer matrix with flux normalization; S uses Airy recursion. Generate rounded f32/f64 inputs, error rows and independent-mirror C8 bounds; add 2 to A scale per stack_absorptance."
+    test: tests/stack_power.rs
+  - route: X
+    what: "Future numpy 2.5.5 float64 matrix powers; report overflow exclusions, never silently drop Rust failures."
+    test: tests/stack_power.rs
+  - route: P
+    what: >-
+      Given empty, one-film, zero-thickness, lossless and absorbing stacks, when called,
+      then each component matches independent O and its scalar API within C8 bounds;
+      R+T+A=1 within propagated bounds and lossless A=0. Include absorbing substrates,
+      thick absorbers, near-critical/grazing inputs and ordered invalid-input errors.
+      Confirm output order with distinct R and T; do not use the sum identity alone as proof.
+    test: tests/stack_power.rs
+types: [f32, f64]

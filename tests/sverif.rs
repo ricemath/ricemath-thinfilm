@@ -8,21 +8,18 @@ mod common;
 use ricemath_thinfilm::angles::{brewster_angle, critical_angle, refraction_angle};
 use ricemath_thinfilm::film::{film_reflectance, film_transmittance};
 use ricemath_thinfilm::interface::{
-    fresnel_reflection, interface_reflectance, interface_transmittance,
+    fresnel_reflection, fresnel_transmission, interface_reflectance, interface_transmittance,
 };
 use ricemath_thinfilm::quarterwave::bragg_bandwidth;
 use ricemath_thinfilm::{Complex, Error, Float, Layer, Polarization};
 use std::fs;
 
-fn fresh<T: Float>() -> Option<usize> {
+fn fresh<T: Float>() -> usize {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/sverif/generated/fresh_points.tsv"
     );
-    let Ok(text) = fs::read_to_string(path) else {
-        eprintln!("SKIPPED: tests/sverif/generated/fresh_points.tsv is absent (no mpmath)");
-        return None;
-    };
+    let text = fs::read_to_string(path).unwrap();
     let mut n = 0;
     let mut bad = Vec::new();
     for l in text
@@ -36,6 +33,10 @@ fn fresh<T: Float>() -> Option<usize> {
         let r = match f[0] {
             "fresnel_reflection" => {
                 fresnel_reflection(common::pol(f[1]), c(&a[0..2]), c(&a[2..4]), a[4])
+                    .map(|z| common::part(f[1], z))
+            }
+            "fresnel_transmission" => {
+                fresnel_transmission(common::pol(f[1]), c(&a[0..2]), c(&a[2..4]), a[4])
                     .map(|z| common::part(f[1], z))
             }
             "interface_reflectance" => {
@@ -64,7 +65,7 @@ fn fresh<T: Float>() -> Option<usize> {
             "critical_angle" => critical_angle(a[0], a[1]),
             "refraction_angle" => refraction_angle(a[0], a[1], a[2]),
             "bragg_bandwidth" => bragg_bandwidth(a[0], a[1]),
-            _ => continue,
+            name => panic!("unhandled fresh-point function: {name}"),
         };
         let o = common::num(f[3]);
         let y = r.map_or(f64::NAN, Float::to_f64);
@@ -75,21 +76,17 @@ fn fresh<T: Float>() -> Option<usize> {
         n += 1;
     }
     assert!(bad.is_empty(), "failed rows: {bad:?}");
-    Some(n)
+    n
 }
 
 #[test]
 fn fresh_points_f64() {
-    if let Some(n) = fresh::<f64>() {
-        assert!(n > 0);
-    }
+    assert!(fresh::<f64>() > 0);
 }
 
 #[test]
 fn fresh_points_f32() {
-    if let Some(n) = fresh::<f32>() {
-        assert!(n > 0);
-    }
+    assert!(fresh::<f32>() > 0);
 }
 
 #[test]
@@ -122,7 +119,7 @@ fn refraction_beyond_critical_is_no_value_and_right_angle_is_invalid() {
         refraction_angle(1.0_f64, 1.5, core::f64::consts::FRAC_PI_2),
         Err(Error::InvalidInput { .. })
     ));
-    assert_eq!(refraction_angle(1.0_f64, 1.5, 0.0).unwrap(), 0.0);
+    assert_eq!(refraction_angle(1.0_f64, 1.5, 0.0).unwrap().to_bits(), 0.0_f64.to_bits());
 }
 
 #[test]
@@ -178,5 +175,5 @@ fn film_rejects_negative_thickness_and_zero_wavelength() {
 
 #[test]
 fn bragg_bandwidth_equal_indices_is_zero() {
-    assert_eq!(bragg_bandwidth(1.7_f64, 1.7).unwrap(), 0.0);
+    assert_eq!(bragg_bandwidth(1.7_f64, 1.7).unwrap().to_bits(), 0.0_f64.to_bits());
 }

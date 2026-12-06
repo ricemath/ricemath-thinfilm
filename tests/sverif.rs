@@ -1,4 +1,4 @@
-//! SVERIF-2 checks: fresh oracle points (tests/sverif/generated/fresh_points.tsv) and edge
+//! SVERIF-2 checks: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`) and edge
 //! tests of the statements of docs/sverif/dod.md. Expected values are closed forms or the
 //! generated file; no reference value is typed here.
 
@@ -67,7 +67,7 @@ fn fresh<T: Float>() -> Option<usize> {
             _ => continue,
         };
         let o = common::num(f[3]);
-        let y = r.map(|v| v.to_f64()).unwrap_or(f64::NAN);
+        let y = r.map_or(f64::NAN, Float::to_f64);
         // Route tolerance of the fixtures at a small k: 256 eps of the larger of |o| and 1.
         if !common::within((y - o).abs(), 256.0 * common::eps::<T>() * o.abs().max(1.0)) {
             bad.push(format!("{} {} {}: {y} vs {o}", f[0], f[1], f[2]));

@@ -97,10 +97,13 @@ function encode(encoding, value) {
     case "ls":
       if (!Array.isArray(value)) return bad("expected a layer array");
       return [value.length].concat(value.flatMap(item => encode("l", item)));
-    case "v": case "s": case "z":
-      if ((!Array.isArray(value) && !ArrayBuffer.isView(value)) || typeof value.length !== "number") return bad("expected a numeric array");
-      if (encoding === "v" && value.length !== 3) return bad("expected three values");
-      return encoding === "s" ? [value.length].concat(Array.from(value)) : Array.from(value);
+    case "v": case "s": case "z": {
+      // The length check excludes views such as DataView before array conversion.
+      const array = /** @type {ArrayLike<number>} */ (value);
+      if ((!Array.isArray(value) && !ArrayBuffer.isView(value)) || typeof array.length !== "number") return bad("expected a numeric array");
+      if (encoding === "v" && array.length !== 3) return bad("expected three values");
+      return encoding === "s" ? [array.length].concat(Array.from(array)) : Array.from(array);
+    }
     default: return [value];
   }
 }
@@ -110,7 +113,7 @@ function encode(encoding, value) {
  * @returns {Promise<{version: string, exports: ModuleExports, functionNames: readonly string[], f64: Functions, f32: Functions}>}
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
   const instance = await WebAssembly.instantiate(module, {});
   const exports = /** @type {ModuleExports} */ (instance.exports);
   const memory = exports.memory;

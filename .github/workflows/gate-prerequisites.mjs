@@ -178,6 +178,47 @@ for (const [name, mutate, status] of [
   });
 }
 
+const packageStep = 'step "crates.io package: file list and size"';
+const repositoryList = (() => {
+  const listed = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+    cwd: root, encoding: 'utf8', timeout: 30000,
+  });
+  return listed.status === 0 ? listed.stdout.split('\n').filter(Boolean) : null;
+})();
+function checkPackage(t, files, exitCode = 0) {
+  const dir = sandbox(t);
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(dir, 'list.txt'), files.map((file) => `${file}\n`).join(''));
+  writeFileSync(join(bin, 'cargo'), `#!/bin/sh\ncat "${join(dir, 'list.txt')}"\nexit ${exitCode}\n`, { mode: 0o755 });
+  const start = source.indexOf(packageStep);
+  assert.ok(start >= 0, 'gate must check the crates.io package');
+  const end = source.indexOf('\nstep ', start + packageStep.length);
+  assert.ok(end > start, 'package check must precede the next gate step');
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${source.slice(start, end)}`], {
+    cwd: dir, encoding: 'utf8', timeout: 10000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+  });
+}
+for (const [name, edit, exitCode, message] of [
+  ['list of this repository', (files) => files, 0, null],
+  ['extra path tools/gate.sh', (files) => [...files, 'tools/gate.sh'], 0, /not allowed.*tools\/gate\.sh/],
+  ['missing LICENSE-MIT', (files) => files.filter((file) => file !== 'LICENSE-MIT'), 0, /missing.*LICENSE-MIT/],
+  ['cargo exits 1', (files) => files, 1, /cargo package --list failed/],
+]) {
+  test(`crates.io package check: ${name}`, (t) => {
+    assert.ok(repositoryList, 'cargo package --list must pass on this repository');
+    const result = checkPackage(t, edit(repositoryList), exitCode);
+    assert.ifError(result.error);
+    if (message === null) {
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+    } else {
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, message);
+    }
+  });
+}
+
 test('CI runs setup, prerequisite tests, and the gate in order with pinned actions', (t) => {
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   const result = checkWorkflow(t, workflow);
@@ -202,4 +243,26 @@ test('CI runs setup, prerequisite tests, and the gate in order with pinned actio
     assert.ok(index > previous, `CI must run ${command} in order`);
     previous = index;
   }
+});
+
+test('release workflow: tag trigger, OIDC only in publish-crate, pinned actions, no secrets', (t) => {
+  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  const result = checkWorkflow(t, workflow);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
+  assert.doesNotMatch(workflow, /secrets\./);
+  const [, check, publish] = workflow.split(/^ {2}(?:check|publish-crate):\n/m);
+  assert.ok(check && publish, 'jobs check and publish-crate must exist');
+  assert.doesNotMatch(check, /id-token/);
+  assert.equal(workflow.match(/id-token: write/g).length, 1);
+  assert.match(publish, /^ {4}needs: check\n/);
+  assert.match(publish, /^ {4}environment: crates-io$/m);
+  assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  assert.match(check, /- run: cargo publish --dry-run --locked/);
+  const gated = "if: steps.exists.outputs.found == 'false'";
+  assert.match(publish, /id: exists/);
+  assert.ok(publish.includes(`crates-io-auth-action@${'3268eb413133e2960fa4ae0e963ca76380c54cd9'} # v1.0.6\n        id: auth\n        ${gated}\n`));
+  assert.ok(publish.includes(`- ${gated}\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \${{ steps.auth.outputs.token }}\n`));
 });

@@ -11,3 +11,5 @@ the direct branch gives the correctly rounded `atan(4/3)`, and the ratio branch 
 Both mutants were made by hand, the tests were run and the change was undone. For the `sqrt` mutant, the bits of
 the result were compared on a grid of f64 and f32 inputs at the boundary (`±MAX/4`, its neighbours, `±MAX`,
 subnormals, `±0`); all bits were equal.
+The `cargo mutants` command of the row and `tools/gate.sh` were not run here (the tool calls were not
+allowed); `cargo fmt --check`, `cargo clippy -D warnings`, the lint standard check and `cargo test` were run.

@@ -2,10 +2,15 @@
 
 ## Status
 
-The `pyrmthinfilm` package in `python/` is packaged as platform wheels named
-`pyrmthinfilm` (tag `py3-none-<platform>`) that hold the C shared library in
-`pyrmthinfilm/_lib/`. It uses only the Python standard library at runtime.
-Tests use pytest; the package itself does not.
+The `pyrmthinfilm` package in `python/` is packaged as abi3 wheels named
+`pyrmthinfilm` (tag `cp311-abi3-<platform>`, Python 3.11 or later). The wheel uses
+the compiled pyo3 module `pyrmthinfilm._native_pyo3`: `import pyrmthinfilm` takes
+the functions, result classes and error classes from that module. The wheel also
+holds the ctypes layer (`_native.py`, `_functions.py`, `_errors.py`); the package
+uses it only when `pyrmthinfilm._native_pyo3` cannot be imported, for example in
+the source tree with `PYTHONPATH=python`. Both layers have the same public names,
+signatures, defaults, error classes, fields and messages. The package uses only
+the Python standard library at runtime. Tests use pytest; the package itself does not.
 
 ## Install
 
@@ -17,24 +22,46 @@ pip install pyrmthinfilm
 import pyrmthinfilm
 ```
 
-The wheels are built by `.github/workflows/wheels.yml` (cibuildwheel) for Linux
-x86_64 and aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows
-AMD64. A local wheel needs cargo, setuptools and wheel:
+The wheels are built by `.github/workflows/wheels.yml` (maturin-action) for Linux
+x86_64 and aarch64 (manylinux 2.28), macOS x86_64 and arm64, and Windows AMD64.
+The workflow keeps the wheels as artifacts; it does not upload them. A local wheel
+needs cargo and maturin:
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+(cd python && maturin build --release --locked -o ../target/wheels)
 ```
 
-`python/setup.py` runs `cargo build --release --locked -p ricemath-thinfilm-capi`
-(it honours `CARGO_BUILD_TARGET`) and copies the shared library into the wheel.
-The loader tries, in order: `RICEMATH_THINFILM_LIB`, the `_lib/` folder next to
-`_native.py` (installed wheel), then `target/release/` of this checkout.
+`python/pyproject.toml` uses the maturin backend with `bindings = "pyo3"`,
+`module-name = "pyrmthinfilm._native_pyo3"` and the manifest `python/pyo3/Cargo.toml`
+(pyo3 `=0.30.1`, feature `abi3-py311`). The gate step "Python: wheel build (maturin,
+pyo3), install and replay" builds the wheel from the head, installs it in a fresh
+virtual environment, checks that `import pyrmthinfilm` uses `pyrmthinfilm._native_pyo3`
+and runs the fixture replay (`python/tests/test_replay.py`) and
+`python/tests/test_pyo3_wheel.py` through it.
+
+The ctypes loader tries, in order: `RICEMATH_THINFILM_LIB`, the `_lib/` folder next
+to `_native.py`, then `target/release/` of this checkout. The wheel holds no C
+library, so the ctypes fallback of an installed wheel needs `RICEMATH_THINFILM_LIB`.
+
+## ctypes and pyo3 call overhead
+
+The pyo3 module calls the Rust core directly; the ctypes layer converts each
+argument to a ctypes value and calls the C library. One scalar call
+(`brewster_angle(1.0, 1.5)`, best of 5 runs of 200000 calls, one Linux x86_64 box):
+
+| Layer | Time per call |
+|---|---|
+| ctypes | CTYPES_NS ns |
+| pyo3 | PYO3_NS ns |
+
+The numbers depend on the machine; the ratio shows the overhead that the compiled
+module removes.
 
 ## Why ctypes
 
-`ctypes` calls the existing C library, so Python adds no optical formulas and
-needs no Python extension compiler or additional runtime dependency. The C
-library wraps the Rust core. The same implementation supplies both precisions.
+`ctypes` calls the existing C library, so the source tree can run Python without a
+Python extension compiler. The C library wraps the Rust core. The same
+implementation supplies both precisions.
 
 ## Setup
 

@@ -1684,3 +1684,21 @@ All checks passed!
    Compiling pyo3-ffi v0.30.1
    Compiling syn v3.0.10
    Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-thinfilm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmthinfilm-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.16s
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work/target/pyo3-venv/bin/python
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features from pyproject.toml
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1

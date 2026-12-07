@@ -10,18 +10,17 @@ import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const pkgDir = join(root, 'wasm', 'js');
-const run = (cmd, args, cwd) => execFileSync(cmd, args, {cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit']});
+const run = (cmd, args, cwd) => execFileSync(cmd, args, {cwd, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit']});
 
 // The child imports the package by name, so the "exports" map is used, and checks one row.
 const CHECK = `import {readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
 import {load} from '@ricemath/thinfilm';
 const [type, index, args, expected] = JSON.parse(process.argv[2]);
 const view = new DataView(new ArrayBuffer(8));
 const bits = v => { view.setFloat64(0, v, true); return view.getBigUint64(0, true).toString(16).padStart(16, '0'); };
 const decode = t => t === '-' ? [] : t.split(';').map(h => { view.setBigUint64(0, BigInt('0x' + h), true); return view.getFloat64(0, true); });
 const encode = vs => vs.length ? vs.map(bits).join(';') : '-';
-const wasm = createRequire(import.meta.url).resolve('@ricemath/thinfilm').replace(/thinfilm\\.js$/, 'thinfilm.wasm');
+const wasm = new URL('thinfilm.wasm', import.meta.resolve('@ricemath/thinfilm'));
 const out = [];
 for (const m of [await load(), await load(readFileSync(wasm))]) {
   out.push(encode(m[type].call(m.functionNames[index], decode(args))) === expected);

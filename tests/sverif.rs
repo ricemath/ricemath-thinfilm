@@ -203,16 +203,109 @@ fn bragg_bandwidth_equal_indices_is_zero() {
     );
 }
 
+// Each finding stays individually selectable, with its verification reason.
+macro_rules! findings {
+    ($($name:ident: $reason:literal => $body:block),+ $(,)?) => {
+        $(#[test] #[ignore = $reason] fn $name() $body)+
+    };
+}
+
+findings! {
+    finding_complex_sqrt_large_finite: "F2 / D2.17: sqrt overflows a representable root at MAX" => {
+    let root = Complex::new(f64::MAX, 0.0).sqrt();
+    assert!(root.is_finite());
+    assert!(common::close(root.re, f64::MAX.sqrt(), 4.0));
+    },
+    finding_critical_angle_large_indices: "F3 / D3.6: critical angle loses scale invariance at large indices" => {
+    let angle = critical_angle(f64::MAX, f64::MAX / 2.0).unwrap();
+    assert!(common::close(angle, (0.5_f64).asin(), 8.0));
+    },
+    finding_zero_pairs_extreme_ratio: "F4 / D3.11: zero pairs with extreme high/low produces NoValue" => {
+    let r = quarterwave::bragg_reflectance(f64::MAX, f64::MIN_POSITIVE, 0, 1.0, 1.5).unwrap();
+    let amplitude = (1.0_f64 - 1.5) / (1.0 + 1.5);
+    assert!(common::close(r, amplitude * amplitude, 8.0));
+    },
+    finding_missing_f32_documentation: "F5 / D6.3: normal_index has no explicit f32 computation rule" => {
+    let doc = normal_index_doc();
+    assert!(doc.contains("f32"));
+    },
+    finding_fresh_inventory_covers_specs: "F6 / D2 and D7.5: fresh numerical inventory does not cover all specs" => {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let names: std::collections::BTreeSet<_> = text
+        .lines()
+        .skip(2)
+        .map(|line| line.split('\t').next().unwrap())
+        .collect();
+    let mut missing = Vec::new();
+    for entry in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
+        let text = fs::read_to_string(entry.unwrap().path()).unwrap();
+        for line in text.lines().filter(|line| line.starts_with("functions: [")) {
+            for name in line
+                .trim_start_matches("functions: [")
+                .trim_end_matches(']')
+                .split(", ")
+            {
+                if !names.contains(name) {
+                    missing.push(name.to_owned());
+                }
+            }
+        }
+    }
+    assert!(missing.is_empty(), "missing fresh functions: {missing:?}");
+    },
+    finding_version_example: "F7 / D6.4: VERSION lacks a compiling example" => {
+    let source = include_str!("../src/lib.rs");
+    let doc = source
+        .split("pub const VERSION")
+        .next()
+        .unwrap()
+        .rsplit("/// The crate version")
+        .next()
+        .unwrap();
+    assert!(doc.contains("```"));
+    },
+    finding_current_public_inventory_documentation: "F8 / D6.7: root inventory still says all 30 functions" => {
+    assert!(!include_str!("../src/lib.rs").contains("All 30 functions"));
+    },
+    finding_per_item_provenance: "F9 / D6.2: normal_index rustdoc lacks per-item citation/read status" => {
+    let doc = normal_index_doc();
+    assert!(doc.contains("read") && doc.contains("missing"));
+    },
+    finding_every_spec_test_uses_common_helpers: "F10 / D7.1: some spec tests do not include the required common helpers" => {
+    for source in [
+        include_str!("tir.rs"),
+        include_str!("ar_design.rs"),
+        include_str!("color2.rs"),
+    ] {
+        assert!(source.contains("mod common;"));
+    }
+    },
+    finding_fresh_second_route: "F11 / D7.4: fresh generator does not record a second independent route" => {
+    let header = include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .nth(1)
+        .unwrap();
+    assert!(header.split('\t').any(|column| column == "s"));
+    },
+    finding_matched_index_v_coat: "F12 / D3.17: matched-index V-coat has physical solutions but returns NoValue" => {
+    let thicknesses = quarterwave::v_coat_thicknesses(1.0_f64, 1.0, 1.0, 1.0, 550.0).unwrap();
+    assert!(thicknesses.into_iter().all(|d| d > 0.0 && d <= 550.0 / 4.0));
+    },
+}
+
 // Every declared signature is checked at both precisions by the same inventory.
 macro_rules! signatures {
-    ($($signature:ty => [$($function:path),+]),+ $(,)?) => {
-        fn signatures<T: Float>() {
-            $($(let _: $signature = $function;)+)+
+    ($t:ident; $($signature:ty => [$($function:path),+]),+ $(,)?) => {
+        fn signatures<$t: Float>() {
+            $({
+                type Signature<$t> = $signature;
+                $(let _: Signature<$t> = $function;)+
+            })+
         }
     };
 }
 
-signatures! {
+signatures! { T;
     fn(T, T) -> Result<T, Error> => [brewster_angle::<T>, critical_angle::<T>, quarterwave::ideal_ar_index::<T>, bragg_bandwidth::<T>],
     fn(T, T, T) -> Result<T, Error> => [refraction_angle::<T>, quarterwave::quarter_wave_ar_reflectance::<T>, quarterwave::quarter_wave_thickness::<T>, angles::tir_phase_difference::<T>],
     fn(T, T, T, T, T) -> Result<[T; 2], Error> => [quarterwave::v_coat_thicknesses::<T>],
@@ -258,83 +351,6 @@ fn all_spec_signatures_in_both_precisions() {
 }
 
 #[test]
-#[ignore = "F2 / D2.17: sqrt overflows a representable root at MAX"]
-fn finding_complex_sqrt_large_finite() {
-    let root = Complex::new(f64::MAX, 0.0).sqrt();
-    assert!(root.is_finite());
-    assert!(common::close(root.re, f64::MAX.sqrt(), 4.0));
-}
-
-#[test]
-#[ignore = "F3 / D3.6: critical angle loses scale invariance at large indices"]
-fn finding_critical_angle_large_indices() {
-    let angle = critical_angle(f64::MAX, f64::MAX / 2.0).unwrap();
-    assert!(common::close(angle, (0.5_f64).asin(), 8.0));
-}
-
-#[test]
-#[ignore = "F4 / D3.11: zero pairs with extreme high/low produces NoValue"]
-fn finding_zero_pairs_extreme_ratio() {
-    let r = quarterwave::bragg_reflectance(f64::MAX, f64::MIN_POSITIVE, 0, 1.0, 1.5).unwrap();
-    let amplitude = (1.0_f64 - 1.5) / (1.0 + 1.5);
-    assert!(common::close(r, amplitude * amplitude, 8.0));
-}
-
-#[test]
-#[ignore = "F5 / D6.3: normal_index has no explicit f32 computation rule"]
-fn finding_missing_f32_documentation() {
-    let doc = normal_index_doc();
-    assert!(doc.contains("f32"));
-}
-
-#[test]
-#[ignore = "F6 / D2 and D7.5: fresh numerical inventory does not cover all specs"]
-fn finding_fresh_inventory_covers_specs() {
-    let text = include_str!("sverif/generated/fresh_points.tsv");
-    let names: std::collections::BTreeSet<_> = text
-        .lines()
-        .skip(2)
-        .map(|line| line.split('\t').next().unwrap())
-        .collect();
-    let mut missing = Vec::new();
-    for entry in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
-        let text = fs::read_to_string(entry.unwrap().path()).unwrap();
-        for line in text.lines().filter(|line| line.starts_with("functions: [")) {
-            for name in line
-                .trim_start_matches("functions: [")
-                .trim_end_matches(']')
-                .split(", ")
-            {
-                if !names.contains(name) {
-                    missing.push(name.to_owned());
-                }
-            }
-        }
-    }
-    assert!(missing.is_empty(), "missing fresh functions: {missing:?}");
-}
-
-#[test]
-#[ignore = "F7 / D6.4: VERSION lacks a compiling example"]
-fn finding_version_example() {
-    let source = include_str!("../src/lib.rs");
-    let doc = source
-        .split("pub const VERSION")
-        .next()
-        .unwrap()
-        .rsplit("/// The crate version")
-        .next()
-        .unwrap();
-    assert!(doc.contains("```"));
-}
-
-#[test]
-#[ignore = "F8 / D6.7: root inventory still says all 30 functions"]
-fn finding_current_public_inventory_documentation() {
-    assert!(!include_str!("../src/lib.rs").contains("All 30 functions"));
-}
-
-#[test]
 fn mirror_monotonicity_requires_the_admittance_condition() {
     use ricemath_thinfilm::quarterwave::bragg_reflectance;
     let bare = bragg_reflectance(1.2_f64, 1.0, 0, 1.0, 0.5).unwrap();
@@ -350,42 +366,6 @@ fn error_variants_have_fields_and_select_first_input() {
     assert!(matches!(err, Error::NoValue { reason } if !reason.is_empty()));
     let object: &dyn core::error::Error = &err;
     assert!(object.to_string().contains("no value"));
-}
-
-#[test]
-#[ignore = "F9 / D6.2: normal_index rustdoc lacks per-item citation/read status"]
-fn finding_per_item_provenance() {
-    let doc = normal_index_doc();
-    assert!(doc.contains("read") && doc.contains("missing"));
-}
-
-#[test]
-#[ignore = "F10 / D7.1: some spec tests do not include the required common helpers"]
-fn finding_every_spec_test_uses_common_helpers() {
-    for source in [
-        include_str!("tir.rs"),
-        include_str!("ar_design.rs"),
-        include_str!("color2.rs"),
-    ] {
-        assert!(source.contains("mod common;"));
-    }
-}
-
-#[test]
-#[ignore = "F11 / D7.4: fresh generator does not record a second independent route"]
-fn finding_fresh_second_route() {
-    let header = include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .nth(1)
-        .unwrap();
-    assert!(header.split('\t').any(|column| column == "s"));
-}
-
-#[test]
-#[ignore = "F12 / D3.17: matched-index V-coat has physical solutions but returns NoValue"]
-fn finding_matched_index_v_coat() {
-    let thicknesses = quarterwave::v_coat_thicknesses(1.0_f64, 1.0, 1.0, 1.0, 550.0).unwrap();
-    assert!(thicknesses.into_iter().all(|d| d > 0.0 && d <= 550.0 / 4.0));
 }
 
 #[test]

@@ -213,3 +213,12 @@ Focused validation: 15 Rust tests pass (11 documented findings ignored), 18 Pyth
 tests pass, and explicitly selecting the 11 ignored witnesses still produces 11 failures.
 The full gate also passed all 10,669 Python package tests. A read-only staticcheck cache was
 resolved for the run by setting XDG_CACHE_HOME to a writable checkout-local cache.
+
+This correction reduces the code/test diff to 399 added nonblank lines against the original
+report base (the reported budget is 400). The final Python replay/error rerun passed 18 tests
+in 3.48 seconds. The full gate passed every stage before the final Wine execution, including
+Go checks with a writable cache, MATLAB replay (10,644 rows), and 76 Excel tests. Wine again
+failed to create `/run/user/1000/wine/server-802-1605789` on a read-only filesystem despite
+the run-local runtime-directory override. The gate exited 1; no `GATE GREEN` was emitted.
+Only the XLL UDF harness under Wine and an uninterrupted green gate remain unverified on
+this machine. No prerequisite or test was disabled.

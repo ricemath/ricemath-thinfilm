@@ -1,4 +1,5 @@
 """Generate independent 60-digit SVERIF points, excluding rounded fixture inputs.
+
 Run with --date YYYY-MM-DD; writes tests/sverif/generated/fresh_points.tsv.
 """
 
@@ -20,7 +21,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 FIX = ROOT / "tests" / "fixtures"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 
-# Fresh arguments per function: main range, near a range end, each side of a regime change.
 # The interface functions take the tangential index n1 sin(theta) as last argument; the
 # critical value for n1 = 1.5, n2 = 1.0 is 1.0 (n1 sin(theta) = n2).
 N1, N2 = [1.0, 0.0], [1.52, 0.0]

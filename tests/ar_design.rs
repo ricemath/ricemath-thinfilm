@@ -1,6 +1,9 @@
 //! Tests of the antireflection design functions: the replay of every data row with the routes O
 //! and X, and the route P properties of a quarter-wave AR film and a two-layer V-coat.
 
+#[cfg(test)]
+mod common;
+
 use ricemath_thinfilm::film::film_reflectance;
 use ricemath_thinfilm::quarterwave::{
     ideal_ar_index, quarter_wave_ar_reflectance, quarter_wave_thickness, v_coat_thicknesses,

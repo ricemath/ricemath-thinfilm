@@ -49,7 +49,6 @@ macro_rules! stack_angles {
 stack_angles!(stack_ellipsometric_angles, f64);
 stack_angles!(stack_ellipsometric_angles_f32, f32);
 
-
 /// Add the functions of `ellipsometry` to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     register!(m; pseudo_dielectric, pseudo_dielectric_f32, ellipsometric_angles, ellipsometric_angles_f32, rho_from_angles, rho_from_angles_f32, ellipsometric_nsc, ellipsometric_nsc_f32, pseudo_dielectric_from_angles, pseudo_dielectric_from_angles_f32, stack_ellipsometric_angles, stack_ellipsometric_angles_f32);

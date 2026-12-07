@@ -48,14 +48,38 @@ stack!(stack_transmittance, f64, stack_transmittance());
 stack!(stack_transmittance_f32, f32, stack_transmittance());
 stack!(stack_absorptance, f64, stack_absorptance());
 stack!(stack_absorptance_f32, f32, stack_absorptance());
-stack!(stack_layer_absorptance, f64, stack_layer_absorptance(layer: usize));
-stack!(stack_layer_absorptance_f32, f32, stack_layer_absorptance(layer: usize));
+stack!(
+    stack_layer_absorptance,
+    f64,
+    stack_layer_absorptance(layer: usize)
+);
+stack!(
+    stack_layer_absorptance_f32,
+    f32,
+    stack_layer_absorptance(layer: usize)
+);
 stack!(stack_layer_absorptances, f64, stack_layer_absorptances());
-stack!(stack_layer_absorptances_f32, f32, stack_layer_absorptances());
+stack!(
+    stack_layer_absorptances_f32,
+    f32,
+    stack_layer_absorptances()
+);
 stack!(stack_flux_at, f64, stack_flux_at(layer: usize, depth: f64));
-stack!(stack_flux_at_f32, f32, stack_flux_at(layer: usize, depth: f32));
-stack!(stack_absorption_density, f64, stack_absorption_density(layer: usize, depth: f64));
-stack!(stack_absorption_density_f32, f32, stack_absorption_density(layer: usize, depth: f32));
+stack!(
+    stack_flux_at_f32,
+    f32,
+    stack_flux_at(layer: usize, depth: f32)
+);
+stack!(
+    stack_absorption_density,
+    f64,
+    stack_absorption_density(layer: usize, depth: f64)
+);
+stack!(
+    stack_absorption_density_f32,
+    f32,
+    stack_absorption_density(layer: usize, depth: f32)
+);
 
 /// Add the functions of `stack` to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {

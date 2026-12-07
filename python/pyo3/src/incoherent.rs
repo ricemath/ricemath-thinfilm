@@ -37,13 +37,36 @@ macro_rules! incoherent {
         }
     };
 }
-incoherent!(incoherent_stack_reflectance, f64, incoherent_stack_reflectance);
-incoherent!(incoherent_stack_reflectance_f32, f32, incoherent_stack_reflectance);
-incoherent!(incoherent_stack_transmittance, f64, incoherent_stack_transmittance);
-incoherent!(incoherent_stack_transmittance_f32, f32, incoherent_stack_transmittance);
-incoherent!(incoherent_stack_absorptance, f64, incoherent_stack_absorptance);
-incoherent!(incoherent_stack_absorptance_f32, f32, incoherent_stack_absorptance);
-
+incoherent!(
+    incoherent_stack_reflectance,
+    f64,
+    incoherent_stack_reflectance
+);
+incoherent!(
+    incoherent_stack_reflectance_f32,
+    f32,
+    incoherent_stack_reflectance
+);
+incoherent!(
+    incoherent_stack_transmittance,
+    f64,
+    incoherent_stack_transmittance
+);
+incoherent!(
+    incoherent_stack_transmittance_f32,
+    f32,
+    incoherent_stack_transmittance
+);
+incoherent!(
+    incoherent_stack_absorptance,
+    f64,
+    incoherent_stack_absorptance
+);
+incoherent!(
+    incoherent_stack_absorptance_f32,
+    f32,
+    incoherent_stack_absorptance
+);
 
 /// Add the functions of `incoherent` to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {

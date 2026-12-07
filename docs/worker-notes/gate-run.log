@@ -424,3 +424,21 @@ lint standard v1: self-test ok
    Compiling libm v0.2.16
    Compiling ricemath-thinfilm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work)
    Compiling ricemath-thinfilm-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.69s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work/capi/tests/smoke.c.
+5576 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-thinfilm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work)
+   Compiling ricemath-thinfilm-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work/capi)
+   Compiling ricemath-thinfilm-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work/wasm)

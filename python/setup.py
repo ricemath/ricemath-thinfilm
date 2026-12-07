@@ -58,7 +58,7 @@ class BuildWithLibrary(build_py):
         shutil.copy2(source, destination / LIBRARY)
 
 
-class PlatformWheel(bdist_wheel):
+class PlatformWheel(bdist_wheel):  # pyright: ignore[reportGeneralTypeIssues]
     """Tag the wheel py3-none-<platform>: ctypes needs no CPython ABI."""
 
     def get_tag(self) -> tuple[str, str, str]:

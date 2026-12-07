@@ -81,6 +81,21 @@ fn fresh_interface<T: Float>(name: &str, v: &str, a: &[T], x: &Ctx<T>) -> Fresh<
         "fresnel_transmission" => {
             fresnel_transmission(pol, c(&a[..2]), c(&a[2..4]), a[4]).map(|z| common::part(v, z))
         }
+        "rough_reflection" => {
+            interface::rough_reflection(pol, c(&a[..2]), c(&a[2..4]), a[4], a[5], a[6])
+                .map(|z| common::part(v, z))
+        }
+        "debye_waller_reflection" => {
+            interface::debye_waller_reflection(pol, c(&a[..2]), c(&a[2..4]), a[4], a[5], a[6])
+                .map(|z| common::part(v, z))
+        }
+        "rough_transmission" => {
+            interface::rough_transmission(pol, c(&a[..2]), c(&a[2..4]), a[4], a[5], a[6])
+                .map(|z| common::part(v, z))
+        }
+        "rough_interface_reflectance" => {
+            interface::rough_interface_reflectance(pol, c(&a[..2]), c(&a[2..4]), a[4], a[5], a[6])
+        }
         "interface_reflectance" => interface_reflectance(pol, c(&a[..2]), c(&a[2..4]), a[4]),
         "interface_transmittance" => interface_transmittance(pol, c(&a[..2]), c(&a[2..4]), a[4]),
         "film_reflection" => {

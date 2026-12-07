@@ -203,7 +203,6 @@ fn bragg_bandwidth_equal_indices_is_zero() {
     );
 }
 
-// Each finding stays individually selectable, with its verification reason.
 macro_rules! findings {
     ($($name:ident: $reason:literal => $body:expr),+ $(,)?) => {
         $(#[test] #[ignore = $reason] fn $name() { $body })+

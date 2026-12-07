@@ -20,6 +20,14 @@
 //! refraction: s = (incident * angle.sin()) / transmitted;  NoValue when s > 1
 //!             s.atan2(((T::ONE - s) * (T::ONE + s)).sqrt())
 //! ```
+//!
+//! If the critical-angle gap overflows or underflows, divide its factors by `incident`
+//! and use the normalized form instead:
+//!
+//! ```text
+//! ratio = transmitted / incident
+//! ratio.atan2((((incident - transmitted) / incident) * (1 + ratio)).sqrt())
+//! ```
 
 use crate::error::{Error, check_finite, check_positive, invalid, no_value, value};
 use crate::float::Float;
@@ -107,7 +115,13 @@ pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
         return Err(no_value("no total internal reflection"));
     }
     let gap = ((incident - transmitted) * (incident + transmitted)).sqrt();
-    value(transmitted.atan2(gap))
+    if gap.is_finite() && gap > T::ZERO {
+        value(transmitted.atan2(gap))
+    } else {
+        let ratio = transmitted / incident;
+        let scaled_gap = (((incident - transmitted) / incident) * (T::ONE + ratio)).sqrt();
+        value(ratio.atan2(scaled_gap))
+    }
 }
 
 /// The angle of refraction `asin(n1 sin(angle) / n2)` of one interface, in radians from the

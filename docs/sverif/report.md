@@ -1,7 +1,8 @@
 # SVERIF follow-up: fresh points and review of skipped statements
 
 Date 2026-12-06. Original report base: 5f434416314ca375dc77178eb6b30cc741165ccc.
-This is a tests-only follow-up to SVERIF-2; no production implementation changed.
+The original sections record a tests-only follow-up to SVERIF-2. The R2-1 numeric fixes
+at the end of this report supersede the open status of F2, F3, F4 and F12.
 The definitions in docs/sverif/dod.md are unchanged.
 
 ## Execution and limits
@@ -156,8 +157,8 @@ fresh S/X coverage is not claimed. D2 rows requiring absent fresh coverage are e
 ## Findings and reproductions
 
 F1 (previous grade B, skipped audit) is replaced by this row-by-row evidence and the findings below.
-All ignored tests are in tests/sverif.rs. They deliberately assert the unmet contract and fail
-when explicitly selected; ordinary gate execution leaves these documented regressions ignored.
+The seven remaining ignored tests are in tests/sverif.rs. They assert unmet contracts and fail
+when explicitly selected. F2, F3, F4 and F12 now run without ignore attributes; see R2-1 below.
 
 | Finding | Kind | Reproduction and observation |
 |---|---|---|
@@ -250,3 +251,22 @@ D7.8: the full gate was rerun on this head and its last line is GATE GREEN; the 
 The code is not fixed in this row.
 
 SVERIF: D 2026-12-06 fbb16a8
+
+
+## R2-1 numeric fixes (2026-12-06)
+
+F2, F3, F4 and F12 are resolved. The earlier matrix and Recheck 1 describe the original
+implementation; the seven other findings remain open. No fixtures, oracle generators, public
+signatures or dependency declarations changed.
+
+| Finding | Fix and regression evidence in `tests/sverif.rs` |
+|---|---|
+| F2 | Given large finite complex components, when `sqrt` runs, then scaled half-angle arithmetic returns a finite principal root. `finding_complex_sqrt_large_finite` checks sqrt(MAX), all quadrants, signed zero and squaring the scaled root in f32/f64. |
+| F3 | Given MAX and MAX/2, when `critical_angle` runs, then normalized factors recover asin(1/2) within eight ulp. `finding_critical_angle_large_indices` also checks near-equal large indices and tiny/subnormal scales in both precisions. The ordinary factored form is retained where its gap is finite and nonzero. |
+| F4 | Given zero pairs and either extreme layer-index ratio, when `bragg_reflectance` runs, then it evaluates only the scaled bare-interface amplitude after validating every input. `finding_zero_pairs_extreme_ratio` checks ordinary, large, tiny and matched external indices in both precisions. |
+| F12 | Given four equal indices, when `v_coat_thicknesses` runs, then it returns two positive quarter-wave thicknesses. `finding_matched_index_v_coat` checks admitted phases and zero stack reflectance for both polarizations and precisions; invalid wavelength still fails validation. |
+
+All four witnesses failed before their implementation changes. They are now ordinary tests:
+`cargo test --offline --locked -j 2 --test sverif` passes 19 tests with seven unrelated findings
+ignored; execution takes less than one second. The angle, quarter-wave, AR-design and related
+mutation suites also pass.

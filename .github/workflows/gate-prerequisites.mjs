@@ -203,3 +203,25 @@ test('CI runs setup, prerequisite tests, and the gate in order with pinned actio
     previous = index;
   }
 });
+
+test('release workflow: tag trigger, OIDC only in publish-crate, pinned actions, no secrets', (t) => {
+  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  const result = checkWorkflow(t, workflow);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
+  assert.doesNotMatch(workflow, /secrets\./);
+  const [, check, publish] = workflow.split(/^ {2}(?:check|publish-crate):\n/m);
+  assert.ok(check && publish, 'jobs check and publish-crate must exist');
+  assert.doesNotMatch(check, /id-token/);
+  assert.equal(workflow.match(/id-token: write/g).length, 1);
+  assert.match(publish, /^ {4}needs: check\n/);
+  assert.match(publish, /^ {4}environment: crates-io$/m);
+  assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  assert.match(check, /- run: cargo publish --dry-run --locked/);
+  const gated = "if: steps.exists.outputs.found == 'false'";
+  assert.match(publish, /id: exists/);
+  assert.ok(publish.includes(`crates-io-auth-action@${'3268eb413133e2960fa4ae0e963ca76380c54cd9'} # v1.0.6\n        id: auth\n        ${gated}\n`));
+  assert.ok(publish.includes(`- ${gated}\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \${{ steps.auth.outputs.token }}\n`));
+});

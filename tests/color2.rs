@@ -1,5 +1,8 @@
 //! Replay of the colour data files (routes O and X) and the route P properties of the colour functions.
 
+#[cfg(test)]
+mod common;
+
 use ricemath_thinfilm::color::{cielab, cielch, delta_e76, delta_e2000, xyz_from_cielab};
 use ricemath_thinfilm::{Error, Float};
 

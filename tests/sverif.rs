@@ -17,6 +17,320 @@ use ricemath_thinfilm::{
 };
 use std::fs;
 
+type Fresh<T> = Option<Result<T, Error>>;
+
+struct Ctx<T: Float> {
+    pol: Polarization,
+    component: usize,
+    layer: usize,
+    end: usize,
+    layers: Vec<Layer<T>>,
+}
+
+fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
+    let component = match v {
+        "im" | "delta" | "y" | "a" | "c" | "inner" | "p" => 1,
+        "z" | "b" | "h" => 2,
+        "s" if name == "ellipsometric_nsc" => 2,
+        _ => 0,
+    };
+    let layer = v
+        .split('.')
+        .nth(1)
+        .and_then(|s| s.parse::<usize>().ok())
+        .unwrap_or(0);
+    let end = if name == "stack_flux_at" || name == "stack_absorption_density" {
+        a.len() - 5
+    } else {
+        a.len().saturating_sub(4)
+    };
+    let layers = if name.starts_with("stack_") {
+        common::layers(&a[1..end])
+    } else {
+        Vec::new()
+    };
+    let x = Ctx {
+        pol: if v.split('.').next() == Some("p") {
+            Polarization::P
+        } else {
+            Polarization::S
+        },
+        component,
+        layer,
+        end,
+        layers,
+    };
+    fresh_interface(name, v, a, &x)
+        .or_else(|| fresh_stack(name, v, a, &x))
+        .or_else(|| fresh_stack_layers(name, v, a, &x))
+        .or_else(|| fresh_incoherent(name, a, &x))
+        .or_else(|| fresh_ellipsometry(name, v, a, &x))
+        .or_else(|| fresh_other(name, v, a, &x))
+        .unwrap_or_else(|| panic!("unhandled fresh-point function: {name}"))
+}
+
+fn fresh_interface<T: Float>(name: &str, v: &str, a: &[T], x: &Ctx<T>) -> Fresh<T> {
+    let c = common::complex::<T>;
+    let lay = common::layer::<T>;
+    let pol = x.pol;
+    Some(match name {
+        "normal_index" => interface::normal_index(c(&a[..2]), a[2]).map(|z| common::part(v, z)),
+        "fresnel_reflection" => {
+            fresnel_reflection(pol, c(&a[..2]), c(&a[2..4]), a[4]).map(|z| common::part(v, z))
+        }
+        "fresnel_transmission" => {
+            fresnel_transmission(pol, c(&a[..2]), c(&a[2..4]), a[4]).map(|z| common::part(v, z))
+        }
+        "rough_reflection" => {
+            interface::rough_reflection(pol, c(&a[..2]), c(&a[2..4]), a[4], a[5], a[6])
+                .map(|z| common::part(v, z))
+        }
+        "debye_waller_reflection" => {
+            interface::debye_waller_reflection(pol, c(&a[..2]), c(&a[2..4]), a[4], a[5], a[6])
+                .map(|z| common::part(v, z))
+        }
+        "rough_transmission" => {
+            interface::rough_transmission(pol, c(&a[..2]), c(&a[2..4]), a[4], a[5], a[6])
+                .map(|z| common::part(v, z))
+        }
+        "rough_interface_reflectance" => {
+            interface::rough_interface_reflectance(pol, c(&a[..2]), c(&a[2..4]), a[4], a[5], a[6])
+        }
+        "interface_reflectance" => interface_reflectance(pol, c(&a[..2]), c(&a[2..4]), a[4]),
+        "interface_transmittance" => interface_transmittance(pol, c(&a[..2]), c(&a[2..4]), a[4]),
+        "film_reflection" => {
+            film::film_reflection(pol, a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7])
+                .map(|z| common::part(v, z))
+        }
+        "film_transmission" => {
+            film::film_transmission(pol, a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7])
+                .map(|z| common::part(v, z))
+        }
+        "film_reflectance" => film_reflectance(pol, a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7]),
+        "film_transmittance" => {
+            film_transmittance(pol, a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7])
+        }
+        _ => return None,
+    })
+}
+
+fn fresh_stack<T: Float>(name: &str, v: &str, a: &[T], x: &Ctx<T>) -> Fresh<T> {
+    let c = common::complex::<T>;
+    let (pol, end, layers) = (x.pol, x.end, &x.layers);
+    Some(match name {
+        "stack_reflection" => stack::stack_reflection(
+            pol,
+            a[0],
+            layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+        )
+        .map(|z| common::part(v, z)),
+        "stack_transmission" => stack::stack_transmission(
+            pol,
+            a[0],
+            layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+        )
+        .map(|z| common::part(v, z)),
+        "stack_reflectance" => stack::stack_reflectance(
+            pol,
+            a[0],
+            layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+        ),
+        "stack_transmittance" => stack::stack_transmittance(
+            pol,
+            a[0],
+            layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+        ),
+        "stack_absorptance" => stack::stack_absorptance(
+            pol,
+            a[0],
+            layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+        ),
+        _ => return None,
+    })
+}
+
+fn fresh_stack_layers<T: Float>(name: &str, v: &str, a: &[T], x: &Ctx<T>) -> Fresh<T> {
+    let c = common::complex::<T>;
+    let (pol, end, layers, layer, component) = (x.pol, x.end, &x.layers, x.layer, x.component);
+    let _ = v;
+    Some(match name {
+        "stack_layer_absorptance" => stack::stack_layer_absorptance(
+            pol,
+            a[0],
+            layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+            layer,
+        ),
+        "stack_flux_at" => stack::stack_flux_at(
+            pol,
+            a[0],
+            layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+            layer,
+            a[a.len() - 1],
+        ),
+        "stack_absorption_density" => stack::stack_absorption_density(
+            pol,
+            a[0],
+            layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+            layer,
+            a[a.len() - 1],
+        ),
+        "stack_layer_absorptances" => {
+            let mut out = vec![T::ZERO; layers.len()];
+            stack::stack_layer_absorptances(
+                pol,
+                a[0],
+                layers,
+                c(&a[end..end + 2]),
+                a[end + 2],
+                a[end + 3],
+                &mut out,
+            )
+            .map(|()| out[layer])
+        }
+        "stack_ellipsometric_angles" => ellipsometry::stack_ellipsometric_angles(
+            a[0],
+            layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+        )
+        .map(|values| values[component]),
+        _ => return None,
+    })
+}
+
+fn fresh_incoherent<T: Float>(name: &str, a: &[T], x: &Ctx<T>) -> Fresh<T> {
+    let lay = common::layer::<T>;
+    let pol = x.pol;
+    Some(match name {
+        "internal_transmittance" => incoherent::internal_transmittance(lay(&a[..3]), a[3], a[4]),
+        "cascade_reflectance" => {
+            incoherent::cascade_reflectance(a[0], a[1], a[2], a[3], a[4], a[5])
+        }
+        "cascade_transmittance" => incoherent::cascade_transmittance(a[0], a[1], a[2], a[3], a[4]),
+        "slab_reflectance" => {
+            incoherent::slab_reflectance(pol, a[0], lay(&a[1..4]), a[4], a[5], a[6])
+        }
+        "slab_transmittance" => {
+            incoherent::slab_transmittance(pol, a[0], lay(&a[1..4]), a[4], a[5], a[6])
+        }
+        "incoherent_stack_reflectance" => incoherent::incoherent_stack_reflectance(
+            pol,
+            a[0],
+            &common::layers(&a[1..a.len() - 3]),
+            a[a.len() - 3],
+            a[a.len() - 2],
+            a[a.len() - 1],
+        ),
+        "incoherent_stack_transmittance" => incoherent::incoherent_stack_transmittance(
+            pol,
+            a[0],
+            &common::layers(&a[1..a.len() - 3]),
+            a[a.len() - 3],
+            a[a.len() - 2],
+            a[a.len() - 1],
+        ),
+        "incoherent_stack_absorptance" => incoherent::incoherent_stack_absorptance(
+            pol,
+            a[0],
+            &common::layers(&a[1..a.len() - 3]),
+            a[a.len() - 3],
+            a[a.len() - 2],
+            a[a.len() - 1],
+        ),
+        _ => return None,
+    })
+}
+
+fn fresh_ellipsometry<T: Float>(name: &str, v: &str, a: &[T], x: &Ctx<T>) -> Fresh<T> {
+    let c = common::complex::<T>;
+    let component = x.component;
+    Some(match name {
+        "ellipsometric_angles" => ellipsometry::ellipsometric_angles(c(&a[..2]), c(&a[2..4]))
+            .map(|values| values[component]),
+        "pseudo_dielectric" => ellipsometry::pseudo_dielectric(c(&a[..2]), c(&a[2..4]), a[4], a[5])
+            .map(|z| common::part(v, z)),
+        "rho_from_angles" => ellipsometry::rho_from_angles(a[0], a[1]).map(|z| common::part(v, z)),
+        "ellipsometric_nsc" => {
+            ellipsometry::ellipsometric_nsc(a[0], a[1]).map(|values| values[component])
+        }
+        "pseudo_dielectric_from_angles" => {
+            ellipsometry::pseudo_dielectric_from_angles(a[0], a[1], a[2], a[3])
+                .map(|z| common::part(v, z))
+        }
+        _ => return None,
+    })
+}
+
+fn fresh_other<T: Float>(name: &str, v: &str, a: &[T], x: &Ctx<T>) -> Fresh<T> {
+    let lay = common::layer::<T>;
+    let component = x.component;
+    Some(match name {
+        "brewster_angle" => brewster_angle(a[0], a[1]),
+        "critical_angle" => critical_angle(a[0], a[1]),
+        "refraction_angle" => refraction_angle(a[0], a[1], a[2]),
+        "tir_phase_difference" => angles::tir_phase_difference(a[0], a[1], a[2]),
+        "tir_phase_shifts" => {
+            angles::tir_phase_shifts(a[0], a[1], a[2]).map(|values| values[component])
+        }
+        "penetration_depth" => angles::penetration_depth(a[0], a[1], a[2], a[3]),
+        "bragg_bandwidth" => bragg_bandwidth(a[0], a[1]),
+        "ideal_ar_index" => quarterwave::ideal_ar_index(a[0], a[1]),
+        "quarter_wave_thickness" => quarterwave::quarter_wave_thickness(a[0], a[1], a[2]),
+        "quarter_wave_ar_reflectance" => quarterwave::quarter_wave_ar_reflectance(a[0], a[1], a[2]),
+        "bragg_reflectance" => {
+            quarterwave::bragg_reflectance(a[0], a[1], common::count(a[2]), a[3], a[4])
+        }
+        "v_coat_thicknesses" => quarterwave::v_coat_thicknesses(a[0], a[1], a[2], a[3], a[4])
+            .map(|values| values[component]),
+        "film_phase_thickness" => {
+            film::film_phase_thickness(a[0], lay(&a[1..4]), a[4], a[5]).map(|z| common::part(v, z))
+        }
+        "film_extremum_wavelength" => film::film_extremum_wavelength(a[0], a[1], a[2], a[3], a[4]),
+        "film_thickness_from_fringes" => {
+            film::film_thickness_from_fringes(a[0], a[1], a[2], a[3], a[4])
+        }
+        "chromaticity" => color::chromaticity([a[0], a[1], a[2]]).map(|values| values[component]),
+        "cielch" => color::cielch([a[0], a[1], a[2]]).map(|values| values[component]),
+        "cielab" => {
+            color::cielab([a[0], a[1], a[2]], [a[3], a[4], a[5]]).map(|values| values[component])
+        }
+        "xyz_from_cielab" => color::xyz_from_cielab([a[0], a[1], a[2]], [a[3], a[4], a[5]])
+            .map(|values| values[component]),
+        "delta_e76" => color::delta_e76([a[0], a[1], a[2]], [a[3], a[4], a[5]]),
+        "delta_e2000" => color::delta_e2000([a[0], a[1], a[2]], [a[3], a[4], a[5]]),
+        "tristimulus" => {
+            let q = common::quarters(a);
+            color::tristimulus(q[0], q[1], q[2], q[3]).map(|values| values[component])
+        }
+        _ => return None,
+    })
+}
+
 fn fresh<T: Float>() -> usize {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -30,7 +344,7 @@ fn fresh<T: Float>() -> usize {
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
     {
         let f: Vec<&str> = l.split('\t').collect();
-        assert_eq!(f.len(), 7, "malformed fresh row: {l}");
+        assert_eq!(f.len(), 8, "malformed fresh row: {l}");
         if f[4]
             != if T::MANTISSA_DIGITS == 53 {
                 "f64"
@@ -41,54 +355,23 @@ fn fresh<T: Float>() -> usize {
             continue;
         }
         let a = common::args::<T>(f[2]);
-        let c = common::complex::<T>;
-        let lay = common::layer::<T>;
-        let r = match f[0] {
-            "fresnel_reflection" => {
-                fresnel_reflection(common::pol(f[1]), c(&a[0..2]), c(&a[2..4]), a[4])
-                    .map(|z| common::part(f[1], z))
-            }
-            "fresnel_transmission" => {
-                fresnel_transmission(common::pol(f[1]), c(&a[0..2]), c(&a[2..4]), a[4])
-                    .map(|z| common::part(f[1], z))
-            }
-            "interface_reflectance" => {
-                interface_reflectance(common::pol(f[1]), c(&a[0..2]), c(&a[2..4]), a[4])
-            }
-            "interface_transmittance" => {
-                interface_transmittance(common::pol(f[1]), c(&a[0..2]), c(&a[2..4]), a[4])
-            }
-            "film_reflectance" => film_reflectance(
-                common::pol(f[1]),
-                a[0],
-                lay(&a[1..4]),
-                c(&a[4..6]),
-                a[6],
-                a[7],
-            ),
-            "film_transmittance" => film_transmittance(
-                common::pol(f[1]),
-                a[0],
-                lay(&a[1..4]),
-                c(&a[4..6]),
-                a[6],
-                a[7],
-            ),
-            "brewster_angle" => brewster_angle(a[0], a[1]),
-            "critical_angle" => critical_angle(a[0], a[1]),
-            "refraction_angle" => refraction_angle(a[0], a[1], a[2]),
-            "bragg_bandwidth" => bragg_bandwidth(a[0], a[1]),
-            name => panic!("unhandled fresh-point function: {name}"),
-        };
+        let r = fresh_result(f[0], f[1], &a);
         if f[3] == "NoValue" {
             assert!(matches!(r, Err(Error::NoValue { .. })), "{l}: {r:?}");
+            assert_eq!(f[7], "NoValue", "S must independently agree on NoValue");
             n += 1;
             continue;
         }
         let o = common::num(f[3]);
+        let second = common::num(f[7]);
+        assert!(o.is_finite() && second.is_finite());
         let y = r.map_or(f64::NAN, Float::to_f64);
         let bound = common::num(f[6]) * common::eps::<T>() * common::num(f[5]);
-        if !common::within((y - o).abs(), bound) {
+        assert!(
+            common::within((second - o).abs(), 1e-35 * common::num(f[5])),
+            "O/S: {l}"
+        );
+        if !common::within((y - o).abs(), bound) || !common::within((y - second).abs(), bound) {
             bad.push(format!("{} {} {}: {y} vs {o}", f[0], f[1], f[2]));
         }
         n += 1;
@@ -270,23 +553,6 @@ findings! {
         let amplitude = (1.0_f64 - 1.5) / (1.0 + 1.5);
         assert!(common::close(r, amplitude * amplitude, 8.0));
     },
-    finding_fresh_inventory_covers_specs: "F6 / D2 and D7.5: fresh numerical inventory does not cover all specs" => {
-        let fresh = include_str!("sverif/generated/fresh_points.tsv");
-        for entry in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
-            let text = fs::read_to_string(entry.unwrap().path()).unwrap();
-            let functions = text.split("functions: [").nth(1).unwrap().split(']').next().unwrap();
-            for name in functions.split(", ") {
-                assert!(fresh.lines().any(|row| row.split('\t').next() == Some(name)), "missing fresh function: {name}");
-            }
-        }
-    },
-    finding_fresh_second_route: "F11 / D7.4: fresh generator does not record a second independent route" => {
-        let header = include_str!("sverif/generated/fresh_points.tsv")
-            .lines()
-            .nth(1)
-            .unwrap();
-        assert!(header.split('\t').any(|column| column == "s"));
-    },
     finding_matched_index_v_coat: "F12 / D3.17: matched-index V-coat has physical solutions but returns NoValue" => {
         let thicknesses = quarterwave::v_coat_thicknesses(1.0_f64, 1.0, 1.0, 1.0, 550.0).unwrap();
         assert!(thicknesses.into_iter().all(|d| d > 0.0 && d <= 550.0 / 4.0));
@@ -427,4 +693,36 @@ fn normal_index_doc() -> &'static str {
         .rsplit_once("/// The normal index")
         .unwrap()
         .1
+}
+
+#[test]
+fn finding_fresh_inventory_covers_specs() {
+    let fresh = include_str!("sverif/generated/fresh_points.tsv");
+    for entry in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
+        let text = fs::read_to_string(entry.unwrap().path()).unwrap();
+        let functions = text
+            .split("functions: [")
+            .nth(1)
+            .unwrap()
+            .split(']')
+            .next()
+            .unwrap();
+        for name in functions.split(", ") {
+            assert!(
+                fresh
+                    .lines()
+                    .any(|row| row.split('\t').next() == Some(name)),
+                "missing fresh function: {name}"
+            );
+        }
+    }
+}
+
+#[test]
+fn finding_fresh_second_route() {
+    let header = include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .nth(1)
+        .unwrap();
+    assert!(header.split('\t').any(|column| column == "s"));
 }

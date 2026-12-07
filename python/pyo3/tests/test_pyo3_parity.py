@@ -145,7 +145,11 @@ def test_results_and_f32_forms(ctypes_package: ModuleType, native: ModuleType) -
         arguments = _arguments(ctypes_package, name)
         expected = _outcome(function, **arguments)
         found = _outcome(getattr(native, name), **arguments)
-        assert _same(found, expected, single=name.endswith("_f32")), (name, found, expected)
+        assert _same(found, expected, single=name.endswith("_f32")), (
+            name,
+            found,
+            expected,
+        )
         positional = _outcome(getattr(native, name), *arguments.values())
         assert _same(positional, expected, single=name.endswith("_f32")), name
 
@@ -166,7 +170,10 @@ ERROR_CASES = (
     ("film_reflectance", {"film": (1.38,)}),
     ("film_reflectance", {"film": (1.38, "thick")}),
     ("normal_index", {"index": "x"}),
-    ("tristimulus", {"spectrum": [], "x_weights": [], "y_weights": [], "z_weights": []}),
+    (
+        "tristimulus",
+        {"spectrum": [], "x_weights": [], "y_weights": [], "z_weights": []},
+    ),
     ("tristimulus", {"spectrum": [math.nan] * 5}),
     ("quarter_wave_thickness", {"wavelength": -1.0}),
 )
@@ -209,14 +216,22 @@ def _buffers() -> list[tuple[str, object, str]]:
         ("cast memoryview", memoryview(doubles.tobytes()).cast("d"), ""),
         ("non-contiguous memoryview", memoryview(strided)[::2], ""),
         ("non-contiguous memoryview f32", memoryview(strided)[::2], "_f32"),
-        ("two-dimensional memoryview", memoryview(doubles.tobytes()).cast("B", (5, 8)), ""),
+        (
+            "two-dimensional memoryview",
+            memoryview(doubles.tobytes()).cast("B", (5, 8)),
+            "",
+        ),
         ("tuple", tuple(SPECTRUM), ""),
     ]
 
 
 @pytest.mark.parametrize(("label", "buffer", "suffix"), _buffers())
 def test_buffer_protocol_inputs(
-    ctypes_package: ModuleType, native: ModuleType, label: str, buffer: object, suffix: str
+    ctypes_package: ModuleType,
+    native: ModuleType,
+    label: str,
+    buffer: object,
+    suffix: str,
 ) -> None:
     """Given a buffer input, when pyo3 gets it, then the outcome equals the ctypes outcome."""
     weights = (buffer, buffer, buffer, buffer)

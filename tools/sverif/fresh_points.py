@@ -1,136 +1,190 @@
-"""Fresh oracle points of SVERIF-2: inputs that are not in tests/fixtures/.
+"""Generate independent 60-digit SVERIF points, excluding rounded fixture inputs.
 
-Run from the repository root with an oracle Python (mpmath and numpy):
-
-    python3 -I tools/sverif/fresh_points.py --date YYYY-MM-DD [--upstream-src PATH]
-
-Writes tests/sverif/generated/fresh_points.tsv. The oracle value is route O of
-tools/oracle (imported, not changed). A point whose arguments equal a fixture row after
-rounding to f32 or f64 is dropped. No reference value is typed here.
+Run with --date YYYY-MM-DD; writes tests/sverif/generated/fresh_points.tsv.
 """
 
+from __future__ import annotations
+
 import argparse
-import importlib.util
 import pathlib
+import platform
 import struct
 import sys
-import types
+from typing import cast
 
 try:
     import mpmath as mp
 except ImportError:
-    mp = None
+    sys.exit("SKIPPED: mpmath is not installed")
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-ORACLE = ROOT / "tools" / "oracle"
 FIX = ROOT / "tests" / "fixtures"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 
-# Fresh arguments per function: main range, near a range end, each side of a regime change.
 # The interface functions take the tangential index n1 sin(theta) as last argument; the
 # critical value for n1 = 1.5, n2 = 1.0 is 1.0 (n1 sin(theta) = n2).
 N1, N2 = [1.0, 0.0], [1.52, 0.0]
 ABS = [2.31, 0.043]
+INTERFACES = [
+    [*N1, *N2, 0.4137],
+    [*N1, *ABS, 0.99973],
+    [1.5, 0.0, 1.0, 0.0, 0.9993],
+    [1.5, 0.0, 1.0, 0.0, 1.0007],
+]
 POINTS = {
-    "fresnel_reflection": [
-        [*N1, *N2, 0.4137],
-        [*N1, *ABS, 0.99973],
-        [1.5, 0.0, 1.0, 0.0, 0.9993],
-        [1.5, 0.0, 1.0, 0.0, 1.0007],
-        [*N1, *N2, 1e-4],
-    ],
-    "fresnel_transmission": [
-        [*N1, *N2, 0.4137],
-        [*N1, *ABS, 0.99973],
-        [1.5, 0.0, 1.0, 0.0, 0.9993],
-    ],
-    "interface_reflectance": [
-        [*N1, *N2, 0.4137],
-        [*N1, *ABS, 0.99973],
-        [1.5, 0.0, 1.0, 0.0, 0.9993],
-        [1.5, 0.0, 1.0, 0.0, 1.0007],
-    ],
-    "interface_transmittance": [
-        [*N1, *N2, 0.4137],
-        [*N1, *ABS, 0.99973],
-        [1.5, 0.0, 1.0, 0.0, 1.0007],
-    ],
+    "fresnel_reflection": [*INTERFACES, [*N1, *N2, 1e-4]],
+    "fresnel_transmission": INTERFACES[:3],
+    "interface_reflectance": INTERFACES,
+    "interface_transmittance": [*INTERFACES[:2], INTERFACES[3]],
     "film_reflectance": [
         [1.0, 1.38, 0.0, 99.1, 1.52, 0.0, 547.0, 0.3141],
         [1.0, 2.3, 0.1, 61.3, 3.9, 0.02, 633.0, 1.5],
         [1.0, 1.38, 0.0, 1e-3, 1.52, 0.0, 547.0, 0.3141],
-    ],
-    "film_transmittance": [
-        [1.0, 1.38, 0.0, 99.1, 1.52, 0.0, 547.0, 0.3141],
-        [1.0, 2.3, 0.1, 61.3, 3.9, 0.02, 633.0, 1.5],
     ],
     "brewster_angle": [[1.0, 1.4713], [1.33, 2.417], [2.9, 1.0001]],
     "critical_angle": [[1.5, 1.0], [2.417, 1.3301], [1.5, 1.4999]],
     "refraction_angle": [[1.0, 1.5, 0.6101], [1.5, 1.0, 0.7291], [1.5, 1.0, 0.7303]],
     "bragg_bandwidth": [[2.35, 1.38], [1.9, 1.7], [3.5, 1.1]],
 }
+POINTS["film_transmittance"] = POINTS["film_reflectance"][:2]
 
 
-def load(name: str) -> types.ModuleType:
-    """Load a module of tools/oracle by path, without changing it."""
-    spec = importlib.util.spec_from_file_location(name, ORACLE / f"{name}.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def coefficients(pol: str, ni: mp.mpc, nt: mp.mpc, xi: mp.mpf) -> tuple[mp.mpc, mp.mpc]:
+    """Independent high-precision Fresnel coefficients from the spec equations."""
+    qi, qt = (mp.sqrt(n * n - xi * xi) for n in (ni, nt))
+    if pol == "s":
+        return (qi - qt) / (qi + qt), 2 * qi / (qi + qt)
+    den = nt * nt * qi + ni * ni * qt
+    return (nt * nt * qi - ni * ni * qt) / den, 2 * ni * nt * qi / den
 
 
-def fixture_keys() -> set[tuple]:
-    """Return (function, rounded args) of every fixture row, for f64 and f32."""
-    keys = set()
-    for name in ("values.tsv", "values_f32.tsv"):
-        for line in (FIX / name).read_text().splitlines():
+def oracle(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf | mp.mpc | None:
+    """Evaluate the spec closed forms at 60 digits without numpy or crate calls."""
+    if fn in {"brewster_angle", "critical_angle"}:
+        return mp.atan2(a[1], a[0]) if fn == "brewster_angle" else mp.asin(a[1] / a[0]).real
+    if fn == "refraction_angle":
+        sine = a[0] * mp.sin(a[2]) / a[1]
+        return None if sine > 1 else mp.asin(sine).real
+    if fn == "bragg_bandwidth":
+        return 4 / mp.pi * mp.asin(abs(a[0] - a[1]) / (a[0] + a[1]))
+    pol = variant.split(".", maxsplit=1)[0]
+    if fn.startswith(("fresnel_", "interface_")):
+        ni, nt, xi = a[0] + 1j * a[1], a[2] + 1j * a[3], a[4]
+        r, t = coefficients(pol, ni, nt, xi)
+    elif fn.startswith("film_"):
+        ni, nf, nt = a[0] + 0j, a[1] + 1j * a[2], a[4] + 1j * a[5]
+        xi = a[0] * mp.sin(a[7])
+        r01, t01 = coefficients(pol, ni, nf, xi)
+        r12, t12 = coefficients(pol, nf, nt, xi)
+        phase = mp.exp(2j * mp.pi * a[3] * mp.sqrt(nf * nf - xi * xi) / a[6])
+        den = 1 + r01 * r12 * phase * phase
+        r, t = (r01 + r12 * phase * phase) / den, t01 * t12 * phase / den
+    else:
+        raise ValueError(fn)
+    if fn.startswith("fresnel_"):
+        return r if fn.endswith("reflection") else t
+    if fn.endswith("reflectance"):
+        return abs(r) ** 2
+    qi, qt = (mp.sqrt(n * n - xi * xi) for n in (ni, nt))
+    fi, ft = (
+        q.real if pol == "s" else (n * mp.conj(q) / mp.conj(n)).real
+        for n, q in ((ni, qi), (nt, qt))
+    )
+    return abs(t) ** 2 * ft / fi
+
+
+def fixture_data() -> tuple[set[tuple], dict[tuple[str, str], float]]:
+    """Collect rounded fixture inputs and strictest positive per-function factors."""
+    keys, bounds = set(), {}
+    for precision, filename in (("f64", "values.tsv"), ("f32", "values_f32.tsv")):
+        for line in (FIX / filename).read_text().splitlines():
             if line.startswith(("#", "function")):
                 continue
-            f = line.split("\t")
-            if f[2] == "-":
+            fields = line.split("\t")
+            if fields[2] != "-":
+                args = tuple(float(v) for v in fields[2].split(";"))
+                keys.update(((fields[0], args), (fields[0], single(args))))
+            if fields[7] != "-" and float(fields[7]) > 0:
+                key = (precision, fields[0])
+                bounds[key] = min(bounds.get(key, float("inf")), float(fields[7]))
+    return keys, bounds
+
+
+def single(args: list[float] | tuple[float, ...]) -> tuple[float, ...]:
+    """Round arguments to the same f32 values used by the replay."""
+    return tuple(struct.unpack("f", struct.pack("f", value))[0] for value in args)
+
+
+def condition_scale(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf:
+    """C8: modulus plus input-weighted derivative moduli; same scale for complex parts."""
+    result = oracle(fn, variant, a)
+    assert result is not None
+    scale = abs(result)
+    for i, value in enumerate(a):
+        def evaluate(x: mp.mpf, i: int = i) -> mp.mpf | mp.mpc:
+            args = a.copy()
+            args[i] = x
+            result = oracle(fn, variant, args)
+            assert result is not None
+            return result
+
+        scale += abs(value) * abs(mp.diff(evaluate, value))
+    return cast("mp.mpf", scale)
+
+
+def variants(fn: str) -> list[str]:
+    """Select polarization and component labels for a function's output."""
+    if fn.startswith("fresnel_"):
+        return [p + "." + c for p in ("s", "p") for c in ("re", "im")]
+    if fn.startswith(("interface_", "film_")):
+        return ["s", "p"]
+    return ["-"]
+
+
+def point_row(fn: str, variant: str, rounded: list[float], precision: str,
+              bounds: dict[tuple[str, str], float]) -> str:
+    """Evaluate and serialize one rounded input, including its bound or NoValue."""
+    args = [mp.mpf(x) for x in rounded]
+    o = oracle(fn, variant, args)
+    scale = "-" if o is None else mp.nstr(condition_scale(fn, variant, args), 40)
+    if o is not None and fn.startswith("fresnel_"):
+        o = o.real if variant.endswith("re") else o.imag
+    value = "NoValue" if o is None else mp.nstr(o, 40)
+    factor = "-" if o is None else str(bounds[precision, fn])
+    inputs = ";".join(repr(x) for x in rounded)
+    return f"{fn}\t{variant}\t{inputs}\t{value}\t{precision}\t{scale}\t{factor}\n"
+
+
+def fresh_rows(known: set[tuple], bounds: dict[tuple[str, str], float]) -> list[str]:
+    """Build rows in both precisions, excluding inputs already in the fixtures."""
+    rows = []
+    for fn, pts in POINTS.items():
+        for a in pts:
+            f32 = single(a)
+            if (fn, tuple(a)) in known or (fn, f32) in known:
                 continue
-            a = [float(v) for v in f[2].split(";")]
-            keys.add((f[0], tuple(a)))
-            keys.add(
-                (f[0], tuple(struct.unpack("f", struct.pack("f", v))[0] for v in a))
-            )
-    return keys
+            for precision in ("f64", "f32"):
+                rounded = a.copy() if precision == "f64" else list(f32)
+                rows.extend(point_row(fn, v, rounded, precision, bounds) for v in variants(fn))
+    return rows
 
 
 def main() -> int:
     """Write the tsv; return the exit code."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
-    ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
-    sys.path.insert(0, str(ORACLE))
-    if mp is None:
-        print("SKIPPED: mpmath is not installed", file=sys.stderr)
-        return 2
-    gf = load("gen_fixtures")
-    specs = gf.build_specs()
-    known = fixture_keys()
-    rows = []
-    for fn, pts in POINTS.items():
-        for a in pts:
-            f32 = tuple(struct.unpack("f", struct.pack("f", v))[0] for v in a)
-            if (fn, tuple(a)) in known or (fn, f32) in known:
-                continue
-            for v in specs[fn].variants:
-                o = specs[fn].o(v, [mp.mpf(x) for x in a])
-                rows.append([fn, v, ";".join(repr(x) for x in a), mp.nstr(o, 17), "-"])
-    up = "none" if opt.upstream_src is None else "given"
+    known, bounds = fixture_data()
+    rows = fresh_rows(known, bounds)
     head = (
-        f"# generator: tools/sverif/fresh_points.py {opt.date} mpmath {mp.__version__} "
-        f"upstream {up}\n"
+        f"# generator: tools/sverif/fresh_points.py 1.1; {opt.date}; mpmath {mp.__version__}; "
+        f"Python {platform.python_version()}; 60 digits; upstream unavailable\n"
     )
-    OUT.write_text(
-        head
-        + "function\tvariant\targs\to\tupstream\n"
-        + "".join("\t".join(r) + "\n" for r in rows)
-    )
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(head + "function\tvariant\targs\to\tprecision\tscale\tk\n" + "".join(rows))
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    with mp.workdps(60):
+        raise SystemExit(main())

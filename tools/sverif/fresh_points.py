@@ -17,6 +17,7 @@ import pathlib
 import platform
 import struct
 import sys
+from collections.abc import Iterable
 from typing import cast
 
 try:
@@ -142,7 +143,7 @@ def fixture_data() -> tuple[set[tuple], dict[tuple[str, str], float]]:
     return keys, bounds
 
 
-def single(args) -> tuple[float, ...]:
+def single(args: Iterable[float]) -> tuple[float, ...]:
     """Round arguments to the same f32 values used by the replay."""
     return tuple(struct.unpack("f", struct.pack("f", value))[0] for value in args)
 

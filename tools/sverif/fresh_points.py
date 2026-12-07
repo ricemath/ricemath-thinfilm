@@ -255,7 +255,7 @@ def oracle(fn: str, variant: str, a: list, *, second: bool = False):
             assert method is not None
             return method(variant, a)
         return extra(fn, variant, a, second=second)
-    except F.no_value:
+    except F.NoValueError:
         return None
 
 
@@ -283,7 +283,7 @@ def fixture_data() -> tuple[set[tuple], dict[tuple[str, str], float]]:
 
 def single(args) -> tuple[float, ...]:
     """Round inputs before either oracle route, as in Rust replay."""
-    return tuple(struct.unpack("f", struct.pack("f", value))[0] for value in args)
+    return tuple(struct.unpack("f", struct.pack("f", value if abs(value) <= 3.4028234663852886e38 else float("-inf" if value < 0 else "inf")))[0] for value in args)
 
 
 def condition_scale(fn: str, variant: str, a: list) -> mp.mpf:

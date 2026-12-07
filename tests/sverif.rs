@@ -205,8 +205,8 @@ fn bragg_bandwidth_equal_indices_is_zero() {
 
 // Each finding stays individually selectable, with its verification reason.
 macro_rules! findings {
-    ($($name:ident: $reason:literal => $body:block),+ $(,)?) => {
-        $(#[test] #[ignore = $reason] fn $name() $body)+
+    ($($name:ident: $reason:literal => $body:expr),+ $(,)?) => {
+        $(#[test] #[ignore = $reason] fn $name() { $body })+
     };
 }
 
@@ -225,27 +225,14 @@ findings! {
         let amplitude = (1.0_f64 - 1.5) / (1.0 + 1.5);
         assert!(common::close(r, amplitude * amplitude, 8.0));
     },
-    finding_missing_f32_documentation: "F5 / D6.3: normal_index has no explicit f32 computation rule" => {
-        let doc = normal_index_doc();
-        assert!(doc.contains("f32"));
-    },
+    finding_missing_f32_documentation: "F5 / D6.3: normal_index has no explicit f32 computation rule" => assert!(normal_index_doc().contains("f32")),
     finding_fresh_inventory_covers_specs: "F6 / D2 and D7.5: fresh numerical inventory does not cover all specs" => {
-        let text = include_str!("sverif/generated/fresh_points.tsv");
-        let names: std::collections::BTreeSet<_> = text
-            .lines()
-            .skip(2)
-            .map(|line| line.split('\t').next().unwrap())
-            .collect();
+        let fresh = include_str!("sverif/generated/fresh_points.tsv");
         for entry in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
             let text = fs::read_to_string(entry.unwrap().path()).unwrap();
-            for line in text.lines().filter(|line| line.starts_with("functions: [")) {
-                for name in line
-                    .trim_start_matches("functions: [")
-                    .trim_end_matches(']')
-                    .split(", ")
-                {
-                    assert!(names.contains(name), "missing fresh function: {name}");
-                }
+            let functions = text.split("functions: [").nth(1).unwrap().split(']').next().unwrap();
+            for name in functions.split(", ") {
+                assert!(fresh.lines().any(|row| row.split('\t').next() == Some(name)), "missing fresh function: {name}");
             }
         }
     },
@@ -260,13 +247,8 @@ findings! {
             .unwrap();
         assert!(doc.contains("```"));
     },
-    finding_current_public_inventory_documentation: "F8 / D6.7: root inventory still says all 30 functions" => {
-        assert!(!include_str!("../src/lib.rs").contains("All 30 functions"));
-    },
-    finding_per_item_provenance: "F9 / D6.2: normal_index rustdoc lacks per-item citation/read status" => {
-        let doc = normal_index_doc();
-        assert!(doc.contains("read") && doc.contains("missing"));
-    },
+    finding_current_public_inventory_documentation: "F8 / D6.7: root inventory still says all 30 functions" => assert!(!include_str!("../src/lib.rs").contains("All 30 functions")),
+    finding_per_item_provenance: "F9 / D6.2: normal_index rustdoc lacks per-item citation/read status" => assert!(["read", "missing"].iter().all(|word| normal_index_doc().contains(word))),
     finding_every_spec_test_uses_common_helpers: "F10 / D7.1: some spec tests do not include the required common helpers" => {
         for source in [
             include_str!("tir.rs"),

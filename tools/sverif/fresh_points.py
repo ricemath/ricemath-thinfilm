@@ -52,15 +52,12 @@ POINTS = {
         [1.0, 2.3, 0.1, 61.3, 3.9, 0.02, 633.0, 1.5],
         [1.0, 1.38, 0.0, 1e-3, 1.52, 0.0, 547.0, 0.3141],
     ],
-    "film_transmittance": [
-        [1.0, 1.38, 0.0, 99.1, 1.52, 0.0, 547.0, 0.3141],
-        [1.0, 2.3, 0.1, 61.3, 3.9, 0.02, 633.0, 1.5],
-    ],
     "brewster_angle": [[1.0, 1.4713], [1.33, 2.417], [2.9, 1.0001]],
     "critical_angle": [[1.5, 1.0], [2.417, 1.3301], [1.5, 1.4999]],
     "refraction_angle": [[1.0, 1.5, 0.6101], [1.5, 1.0, 0.7291], [1.5, 1.0, 0.7303]],
     "bragg_bandwidth": [[2.35, 1.38], [1.9, 1.7], [3.5, 1.1]],
 }
+POINTS["film_transmittance"] = POINTS["film_reflectance"][:2]
 
 
 def coefficients(pol: str, ni: mp.mpc, nt: mp.mpc, xi: mp.mpf) -> tuple[mp.mpc, mp.mpc]:
@@ -72,8 +69,8 @@ def coefficients(pol: str, ni: mp.mpc, nt: mp.mpc, xi: mp.mpf) -> tuple[mp.mpc, 
     return (nt * nt * qi - ni * ni * qt) / den, 2 * ni * nt * qi / den
 
 
-def real_oracle(fn: str, a: list[mp.mpf]) -> mp.mpf | None:
-    """Evaluate the real angle and bandwidth definitions, including total reflection."""
+def oracle(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf | mp.mpc | None:
+    """Evaluate the spec closed forms at 60 digits without numpy or crate calls."""
     if fn == "brewster_angle":
         return mp.atan2(a[1], a[0])
     if fn == "critical_angle":
@@ -81,11 +78,8 @@ def real_oracle(fn: str, a: list[mp.mpf]) -> mp.mpf | None:
     if fn == "refraction_angle":
         sine = a[0] * mp.sin(a[2]) / a[1]
         return None if sine > 1 else mp.asin(sine).real
-    return 4 / mp.pi * mp.asin(abs(a[0] - a[1]) / (a[0] + a[1]))
-
-
-def oracle(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf | mp.mpc | None:
-    """Evaluate the spec closed forms at 60 digits without numpy or crate calls."""
+    if fn == "bragg_bandwidth":
+        return 4 / mp.pi * mp.asin(abs(a[0] - a[1]) / (a[0] + a[1]))
     pol = variant.split(".", maxsplit=1)[0]
     if fn.startswith(("fresnel_", "interface_")):
         ni, nt, xi = a[0] + 1j * a[1], a[2] + 1j * a[3], a[4]
@@ -98,8 +92,6 @@ def oracle(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf | mp.mpc | None:
         phase = mp.exp(2j * mp.pi * a[3] * mp.sqrt(nf * nf - xi * xi) / a[6])
         den = 1 + r01 * r12 * phase * phase
         r, t = (r01 + r12 * phase * phase) / den, t01 * t12 * phase / den
-    elif fn in {"brewster_angle", "critical_angle", "refraction_angle", "bragg_bandwidth"}:
-        return real_oracle(fn, a)
     else:
         raise ValueError(fn)
     if fn.startswith("fresnel_"):

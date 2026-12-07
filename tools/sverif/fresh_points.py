@@ -1,7 +1,5 @@
 """Generate independent 60-digit SVERIF points, excluding rounded fixture inputs.
-
-Run: python3 -I tools/sverif/fresh_points.py --date YYYY-MM-DD
-Writes tests/sverif/generated/fresh_points.tsv; no reference value is typed here.
+Run with --date YYYY-MM-DD; writes tests/sverif/generated/fresh_points.tsv.
 """
 
 from __future__ import annotations

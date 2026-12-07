@@ -99,7 +99,8 @@ test('only repository-file skip paths remain', () => {
   assert.ok(skips.length > 0);
   const fileSkip = /SKIPPED: (?:no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml|target\/wasm\/thinfilm\.wasm)/;
   // The Windows cross compiler and its Rust target are outside the prerequisite list.
-  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed)/;
+  // The Python wheel step also skips when setuptools or wheel is not installed.
+  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed|setuptools or wheel is not installed)/;
   for (const line of skips) {
     assert.ok(fileSkip.test(line) || crossSkip.test(line), line);
     if (fileSkip.test(line)) assert.doesNotMatch(line, /installed|\bor tsc\b/);

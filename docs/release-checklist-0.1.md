@@ -130,7 +130,7 @@ The existing Rust test `tests::version_is_set` in src/lib.rs checks these releas
      and publishes nothing for a version that is on crates.io.
 - Proof (run once, not a gate step):
   - `cargo package --allow-dirty --offline`: exit 0. Last line:
-    `Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.95s`.
+    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.95s``.
   - `cargo test --offline` in a copy of `package/ricemath-thinfilm-0.1.0/` of the cargo target folder,
     in a temporary folder outside the repository (removed after the run): exit 0. Last line:
     `test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s`.

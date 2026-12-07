@@ -178,6 +178,47 @@ for (const [name, mutate, status] of [
   });
 }
 
+const packageStep = 'step "crates.io package: file list and size"';
+const repositoryList = (() => {
+  const listed = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+    cwd: root, encoding: 'utf8', timeout: 30000,
+  });
+  return listed.status === 0 ? listed.stdout.split('\n').filter(Boolean) : null;
+})();
+function checkPackage(t, files, exitCode = 0) {
+  const dir = sandbox(t);
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(dir, 'list.txt'), files.map((file) => `${file}\n`).join(''));
+  writeFileSync(join(bin, 'cargo'), `#!/bin/sh\ncat "${join(dir, 'list.txt')}"\nexit ${exitCode}\n`, { mode: 0o755 });
+  const start = source.indexOf(packageStep);
+  assert.ok(start >= 0, 'gate must check the crates.io package');
+  const end = source.indexOf('\nstep ', start + packageStep.length);
+  assert.ok(end > start, 'package check must precede the next gate step');
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${source.slice(start, end)}`], {
+    cwd: dir, encoding: 'utf8', timeout: 10000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+  });
+}
+for (const [name, edit, exitCode, message] of [
+  ['list of this repository', (files) => files, 0, null],
+  ['extra path tools/gate.sh', (files) => [...files, 'tools/gate.sh'], 0, /not allowed.*tools\/gate\.sh/],
+  ['missing LICENSE-MIT', (files) => files.filter((file) => file !== 'LICENSE-MIT'), 0, /missing.*LICENSE-MIT/],
+  ['cargo exits 1', (files) => files, 1, /cargo package --list failed/],
+]) {
+  test(`crates.io package check: ${name}`, (t) => {
+    assert.ok(repositoryList, 'cargo package --list must pass on this repository');
+    const result = checkPackage(t, edit(repositoryList), exitCode);
+    assert.ifError(result.error);
+    if (message === null) {
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+    } else {
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, message);
+    }
+  });
+}
+
 test('CI runs setup, prerequisite tests, and the gate in order with pinned actions', (t) => {
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   const result = checkWorkflow(t, workflow);

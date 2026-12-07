@@ -165,8 +165,7 @@ def fresh_rows(known: set[tuple], bounds: dict[tuple[str, str], float]) -> list[
                 continue
             for precision in ("f64", "f32"):
                 rounded = a.copy() if precision == "f64" else list(f32)
-                for v in variants(fn):
-                    rows.append(point_row(fn, v, rounded, precision, bounds))
+                rows.extend(point_row(fn, v, rounded, precision, bounds) for v in variants(fn))
     return rows
 
 

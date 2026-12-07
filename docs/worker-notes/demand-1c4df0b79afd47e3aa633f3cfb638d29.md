@@ -4,3 +4,6 @@ Plan: add include list to Cargo.toml, target/ to .gitignore, gate step for cargo
 node tests in gate-prerequisites.mjs, new release.yml, checklist section. Then run package proof and gate.
 Why: owner fix for crates.io packaging.
 - added include list and target/ line; running cargo package proof to find extra paths
+- proof: base include list misses docs/validation-report.json, docs/release-checklist-0.1.md (src/lib.rs), docs/guide, spec, PLAN.md, docs/<lang>.md (doc_examples, sverif); added them
+- fn_docs and lint_standard need tools/lint and tools/gate.sh; check_lints --self-test fails even then (checks whole repo). Conflicts with 'no tools' and the tools/gate.sh test example.
+- wrote release.yml and its node test (passes). Stopping with NEEDS_OWNER.json; gate step and checklist section wait on the answer.

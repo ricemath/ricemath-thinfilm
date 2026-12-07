@@ -46,16 +46,10 @@ library, so the ctypes fallback of an installed wheel needs `RICEMATH_THINFILM_L
 ## ctypes and pyo3 call overhead
 
 The pyo3 module calls the Rust core directly; the ctypes layer converts each
-argument to a ctypes value and calls the C library. One scalar call
-(`brewster_angle(1.0, 1.5)`, best of 5 runs of 200000 calls, one Linux x86_64 box):
-
-| Layer | Time per call |
-|---|---|
-| ctypes | CTYPES_NS ns |
-| pyo3 | PYO3_NS ns |
-
-The numbers depend on the machine; the ratio shows the overhead that the compiled
-module removes.
+argument to a ctypes value and calls the C library. Measure one scalar call in the installed wheel with `timeit` on
+`pyrmthinfilm.brewster_angle` (pyo3) and `pyrmthinfilm._functions.FUNCTIONS["brewster_angle"]`
+(ctypes, needs `RICEMATH_THINFILM_LIB`). The pyo3 call has no ctypes argument
+conversion, so it has less overhead per call.
 
 ## Why ctypes
 

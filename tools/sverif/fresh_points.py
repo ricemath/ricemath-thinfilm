@@ -125,34 +125,26 @@ def oracle(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf | None:
     return abs(t) ** 2 * ft / fi
 
 
-def fixture_keys() -> set[tuple]:
-    """Return (function, rounded args) of every fixture row, for f64 and f32."""
-    keys = set()
-    for name in ("values.tsv", "values_f32.tsv"):
-        for line in (FIX / name).read_text().splitlines():
-            if line.startswith(("#", "function")):
-                continue
-            f = line.split("\t")
-            if f[2] == "-":
-                continue
-            a = [float(v) for v in f[2].split(";")]
-            keys.add((f[0], tuple(a)))
-            keys.add((f[0], tuple(struct.unpack("f", struct.pack("f", v))[0] for v in a)))
-    return keys
-
-
-def contract_bounds() -> dict[tuple[str, str], float]:
-    """Use the strictest positive existing per-function factor, never widen it."""
-    bounds = {}
+def fixture_data() -> tuple[set[tuple], dict[tuple[str, str], float]]:
+    """Collect rounded fixture inputs and strictest positive per-function factors."""
+    keys, bounds = set(), {}
     for precision, filename in (("f64", "values.tsv"), ("f32", "values_f32.tsv")):
         for line in (FIX / filename).read_text().splitlines():
             if line.startswith(("#", "function")):
                 continue
             fields = line.split("\t")
+            if fields[2] != "-":
+                args = tuple(float(v) for v in fields[2].split(";"))
+                keys.update(((fields[0], args), (fields[0], single(args))))
             if fields[7] != "-" and float(fields[7]) > 0:
                 key = (precision, fields[0])
                 bounds[key] = min(bounds.get(key, float("inf")), float(fields[7]))
-    return bounds
+    return keys, bounds
+
+
+def single(args) -> tuple[float, ...]:
+    """Round arguments to the same f32 values used by the replay."""
+    return tuple(struct.unpack("f", struct.pack("f", value))[0] for value in args)
 
 
 def condition_scale(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf:
@@ -187,12 +179,11 @@ def main() -> int:
     ap.add_argument("--date", required=True)
     ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
-    known = fixture_keys()
-    bounds = contract_bounds()
+    known, bounds = fixture_data()
     rows = []
     for fn, pts in POINTS.items():
         for a in pts:
-            f32 = tuple(struct.unpack("f", struct.pack("f", v))[0] for v in a)
+            f32 = single(a)
             if (fn, tuple(a)) in known or (fn, f32) in known:
                 continue
             variants = (
@@ -205,23 +196,17 @@ def main() -> int:
             for precision in ("f64", "f32"):
                 rounded = a.copy() if precision == "f64" else list(f32)
                 for v in variants:
-                    o = oracle(fn, v, [mp.mpf(x) for x in rounded])
+                    args = [mp.mpf(x) for x in rounded]
+                    o = oracle(fn, v, args)
                     scale = (
                         "-"
                         if o is None
-                        else mp.nstr(condition_scale(fn, v, [mp.mpf(x) for x in rounded]), 40)
+                        else mp.nstr(condition_scale(fn, v, args), 40)
                     )
-                    rows.append(
-                        [
-                            fn,
-                            v,
-                            ";".join(repr(x) for x in rounded),
-                            "NoValue" if o is None else mp.nstr(o, 40),
-                            precision,
-                            scale,
-                            "-" if o is None else str(bounds[precision, fn]),
-                        ]
-                    )
+                    value = "NoValue" if o is None else mp.nstr(o, 40)
+                    factor = "-" if o is None else str(bounds[precision, fn])
+                    inputs = ";".join(repr(x) for x in rounded)
+                    rows.append(f"{fn}\t{v}\t{inputs}\t{value}\t{precision}\t{scale}\t{factor}\n")
     if opt.upstream_src is not None:
         ap.error("upstream comparison is unavailable; no upstream values are generated")
     head = (
@@ -232,7 +217,7 @@ def main() -> int:
     OUT.write_text(
         head
         + "function\tvariant\targs\to\tprecision\tscale\tk\n"
-        + "".join("\t".join(r) + "\n" for r in rows)
+        + "".join(rows)
     )
     return 0
 

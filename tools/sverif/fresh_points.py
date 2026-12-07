@@ -17,8 +17,10 @@ import pathlib
 import platform
 import struct
 import sys
-from collections.abc import Iterable
-from typing import cast
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 try:
     import mpmath as mp
@@ -34,30 +36,17 @@ OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 # critical value for n1 = 1.5, n2 = 1.0 is 1.0 (n1 sin(theta) = n2).
 N1, N2 = [1.0, 0.0], [1.52, 0.0]
 ABS = [2.31, 0.043]
+INTERFACES = [
+    [*N1, *N2, 0.4137],
+    [*N1, *ABS, 0.99973],
+    [1.5, 0.0, 1.0, 0.0, 0.9993],
+    [1.5, 0.0, 1.0, 0.0, 1.0007],
+]
 POINTS = {
-    "fresnel_reflection": [
-        [*N1, *N2, 0.4137],
-        [*N1, *ABS, 0.99973],
-        [1.5, 0.0, 1.0, 0.0, 0.9993],
-        [1.5, 0.0, 1.0, 0.0, 1.0007],
-        [*N1, *N2, 1e-4],
-    ],
-    "fresnel_transmission": [
-        [*N1, *N2, 0.4137],
-        [*N1, *ABS, 0.99973],
-        [1.5, 0.0, 1.0, 0.0, 0.9993],
-    ],
-    "interface_reflectance": [
-        [*N1, *N2, 0.4137],
-        [*N1, *ABS, 0.99973],
-        [1.5, 0.0, 1.0, 0.0, 0.9993],
-        [1.5, 0.0, 1.0, 0.0, 1.0007],
-    ],
-    "interface_transmittance": [
-        [*N1, *N2, 0.4137],
-        [*N1, *ABS, 0.99973],
-        [1.5, 0.0, 1.0, 0.0, 1.0007],
-    ],
+    "fresnel_reflection": [*INTERFACES, [*N1, *N2, 1e-4]],
+    "fresnel_transmission": INTERFACES[:3],
+    "interface_reflectance": INTERFACES,
+    "interface_transmittance": [*INTERFACES[:2], INTERFACES[3]],
     "film_reflectance": [
         [1.0, 1.38, 0.0, 99.1, 1.52, 0.0, 547.0, 0.3141],
         [1.0, 2.3, 0.1, 61.3, 3.9, 0.02, 633.0, 1.5],
@@ -199,11 +188,7 @@ def main() -> int:
                 for v in variants:
                     args = [mp.mpf(x) for x in rounded]
                     o = oracle(fn, v, args)
-                    scale = (
-                        "-"
-                        if o is None
-                        else mp.nstr(condition_scale(fn, v, args), 40)
-                    )
+                    scale = "-" if o is None else mp.nstr(condition_scale(fn, v, args), 40)
                     value = "NoValue" if o is None else mp.nstr(o, 40)
                     factor = "-" if o is None else str(bounds[precision, fn])
                     inputs = ";".join(repr(x) for x in rounded)
@@ -215,11 +200,7 @@ def main() -> int:
         f"Python {platform.python_version()}; 60 digits; upstream unavailable\n"
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(
-        head
-        + "function\tvariant\targs\to\tprecision\tscale\tk\n"
-        + "".join(rows)
-    )
+    OUT.write_text(head + "function\tvariant\targs\to\tprecision\tscale\tk\n" + "".join(rows))
     return 0
 
 

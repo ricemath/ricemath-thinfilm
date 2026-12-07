@@ -1,6 +1,6 @@
 # Build the pyrmthinfilm abi3 wheels with maturin (pyo3 module pyrmthinfilm._native_pyo3 and the
-# ctypes layer inside) and keep them as artifacts. This workflow does not publish: it has no
-# upload to a package index and uses no secret.
+# ctypes layer inside) and keep them as workflow artifacts only: no package index upload and no
+# secret.
 name: wheels
 
 on:

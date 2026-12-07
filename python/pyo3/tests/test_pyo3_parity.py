@@ -1,4 +1,4 @@
-"""The pyo3 functions equal the ctypes functions of python/pyrmthinfilm (names, signatures, results).
+"""The pyo3 functions equal the ctypes functions of python/pyrmthinfilm.
 
 Each test compares the two layers in one process; no expected value is typed here.
 """
@@ -6,6 +6,7 @@ Each test compares the two layers in one process; no expected value is typed her
 from __future__ import annotations
 
 import array
+import importlib
 import ast
 import inspect
 import math
@@ -69,32 +70,27 @@ def ctypes_package(ctypes_errors: ModuleType) -> ModuleType:
     return sys.modules[ctypes_errors.__name__.rpartition(".")[0]]
 
 
+def _part(ctypes_package: ModuleType, name: str) -> ModuleType:
+    return importlib.import_module(f"{ctypes_package.__name__}.{name}")
+
+
+def _functions(ctypes_package: ModuleType) -> dict[str, Callable[..., object]]:
+    return _part(ctypes_package, "_functions").FUNCTIONS
+
+
 def _value(kind: str, name: str) -> object:
-    match kind:
-        case "P":
-            return 0
-        case "U":
-            return 3
-        case "I":
-            return 1
-        case "C":
-            return COMPLEX.get(name, complex(1.52, 0.0))
-        case "L":
-            return (complex(1.38, 0.001), 120.0)
-        case "M":
-            return LAYERS
-        case "V":
-            return TRIPLES.get(name, (40.0, 42.0, 30.0))
-        case "A":
-            return SPECTRUM
-        case _:
-            return REALS.get(name, 0.5)
+    fixed = {"P": 0, "U": 3, "I": 1, "L": (complex(1.38, 0.001), 120.0), "M": LAYERS, "A": SPECTRUM}
+    by_name = {
+        "C": COMPLEX.get(name, complex(1.52, 0.0)),
+        "V": TRIPLES.get(name, (40.0, 42.0, 30.0)),
+    }
+    return fixed.get(kind, by_name.get(kind, REALS.get(name, 0.5)))
 
 
 def _arguments(ctypes_package: ModuleType, name: str) -> dict[str, object]:
     base = name.removesuffix("_f32")
-    kinds = [k for k in ctypes_package._native.PROTOTYPES[base][0].split() if k != "N"]
-    params = list(inspect.signature(ctypes_package._functions.FUNCTIONS[name]).parameters)
+    kinds = [k for k in _part(ctypes_package, "_native").PROTOTYPES[base][0].split() if k != "N"]
+    params = list(inspect.signature(_functions(ctypes_package)[name]).parameters)
     return {p: _value(k, p) for p, k in zip(params, kinds, strict=True)}
 
 
@@ -123,12 +119,12 @@ def test_every_public_name_exists(ctypes_package: ModuleType, native: ModuleType
     names = set(ctypes_package.__all__) - NOT_IN_PYO3
     missing = sorted(name for name in names if not hasattr(native, name))
     assert not missing
-    assert len(ctypes_package._functions.FUNCTIONS) == 2 * len(ctypes_package._functions.TABLE)
+    assert len(_functions(ctypes_package)) == 2 * len(_part(ctypes_package, "_functions").TABLE)
 
 
 def test_signatures_are_equal(ctypes_package: ModuleType, native: ModuleType) -> None:
-    """Given each function, when inspect.signature is compared, then names, kinds, defaults agree."""
-    for name, function in ctypes_package._functions.FUNCTIONS.items():
+    """Given each function, when the signatures are compared, then they are equal."""
+    for name, function in _functions(ctypes_package).items():
         expected = [
             (p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()
         ]
@@ -141,7 +137,7 @@ def test_signatures_are_equal(ctypes_package: ModuleType, native: ModuleType) ->
 
 def test_results_and_f32_forms(ctypes_package: ModuleType, native: ModuleType) -> None:
     """Given each function in f64 and f32 form, when both layers run it, then results agree."""
-    for name, function in ctypes_package._functions.FUNCTIONS.items():
+    for name, function in _functions(ctypes_package).items():
         arguments = _arguments(ctypes_package, name)
         expected = _outcome(function, **arguments)
         found = _outcome(getattr(native, name), **arguments)
@@ -186,7 +182,7 @@ def test_error_classes_are_equal(
 ) -> None:
     """Given an input that makes ctypes raise, when pyo3 gets it, then the class is the same."""
     arguments = _arguments(ctypes_package, name + suffix) | change
-    expected = _outcome(ctypes_package._functions.FUNCTIONS[name + suffix], **arguments)
+    expected = _outcome(_functions(ctypes_package)[name + suffix], **arguments)
     found = _outcome(getattr(native, name + suffix), **arguments)
     assert expected[0] == "error", expected
     assert found == expected
@@ -199,7 +195,7 @@ def test_scalar_of_wrong_type(ctypes_package: ModuleType, native: ModuleType, su
     This is the one known difference of error class: ctypes.ArgumentError exists only in ctypes.
     """
     name = "brewster_angle" + suffix
-    expected = _outcome(ctypes_package._functions.FUNCTIONS[name], "1.5", 1.0)
+    expected = _outcome(_functions(ctypes_package)[name], "1.5", 1.0)
     assert expected[:2] == ("error", "ArgumentError")
     assert _outcome(getattr(native, name), "1.5", 1.0)[:2] == ("error", "TypeError")
 
@@ -235,7 +231,7 @@ def test_buffer_protocol_inputs(
 ) -> None:
     """Given a buffer input, when pyo3 gets it, then the outcome equals the ctypes outcome."""
     weights = (buffer, buffer, buffer, buffer)
-    expected = _outcome(ctypes_package._functions.FUNCTIONS["tristimulus" + suffix], *weights)
+    expected = _outcome(_functions(ctypes_package)["tristimulus" + suffix], *weights)
     found = _outcome(getattr(native, "tristimulus" + suffix), *weights)
     assert _same(found, expected, single=bool(suffix)), label
 
@@ -295,7 +291,7 @@ def test_stubs_match_the_module(root: Path, ctypes_package: ModuleType, native: 
         for node in own_tree.body
     )
     stubs = public | own
-    names = [*ctypes_package._functions.FUNCTIONS, "check", "raise_core_error"]
+    names = [*_functions(ctypes_package), "check", "raise_core_error"]
     for name in names:
         parameters = list(inspect.signature(getattr(native, name)).parameters)
         assert stubs.get(name) == parameters, name

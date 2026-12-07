@@ -27,70 +27,223 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
         "s" if name == "ellipsometric_nsc" => 2,
         _ => 0,
     };
-    let layer = v.split('.').nth(1).and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
-    let end = if name == "stack_flux_at" || name == "stack_absorption_density" { a.len()-5 } else { a.len().saturating_sub(4) };
-    let layers = if name.starts_with("stack_") { common::layers(&a[1..end]) } else { Vec::new() };
+    let layer = v
+        .split('.')
+        .nth(1)
+        .and_then(|s| s.parse::<usize>().ok())
+        .unwrap_or(0);
+    let end = if name == "stack_flux_at" || name == "stack_absorption_density" {
+        a.len() - 5
+    } else {
+        a.len().saturating_sub(4)
+    };
+    let layers = if name.starts_with("stack_") {
+        common::layers(&a[1..end])
+    } else {
+        Vec::new()
+    };
     match name {
         "normal_index" => interface::normal_index(c(&a[..2]), a[2]).map(|z| common::part(v, z)),
-        "fresnel_reflection" => fresnel_reflection(pol, c(&a[..2]), c(&a[2..4]), a[4]).map(|z| common::part(v, z)),
-        "fresnel_transmission" => fresnel_transmission(pol, c(&a[..2]), c(&a[2..4]), a[4]).map(|z| common::part(v, z)),
+        "fresnel_reflection" => {
+            fresnel_reflection(pol, c(&a[..2]), c(&a[2..4]), a[4]).map(|z| common::part(v, z))
+        }
+        "fresnel_transmission" => {
+            fresnel_transmission(pol, c(&a[..2]), c(&a[2..4]), a[4]).map(|z| common::part(v, z))
+        }
         "interface_reflectance" => interface_reflectance(pol, c(&a[..2]), c(&a[2..4]), a[4]),
         "interface_transmittance" => interface_transmittance(pol, c(&a[..2]), c(&a[2..4]), a[4]),
-        "film_reflection" => film::film_reflection(pol, a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7]).map(|z| common::part(v, z)),
-        "film_transmission" => film::film_transmission(pol, a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7]).map(|z| common::part(v, z)),
+        "film_reflection" => {
+            film::film_reflection(pol, a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7])
+                .map(|z| common::part(v, z))
+        }
+        "film_transmission" => {
+            film::film_transmission(pol, a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7])
+                .map(|z| common::part(v, z))
+        }
         "film_reflectance" => film_reflectance(pol, a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7]),
-        "film_transmittance" => film_transmittance(pol, a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7]),
-        "stack_reflection" => stack::stack_reflection(pol, a[0], &layers, c(&a[end..end + 2]), a[end + 2], a[end + 3]).map(|z| common::part(v, z)),
-        "stack_transmission" => stack::stack_transmission(pol, a[0], &layers, c(&a[end..end + 2]), a[end + 2], a[end + 3]).map(|z| common::part(v, z)),
-        "stack_reflectance" => stack::stack_reflectance(pol, a[0], &layers, c(&a[end..end + 2]), a[end + 2], a[end + 3]),
-        "stack_transmittance" => stack::stack_transmittance(pol, a[0], &layers, c(&a[end..end + 2]), a[end + 2], a[end + 3]),
-        "stack_absorptance" => stack::stack_absorptance(pol, a[0], &layers, c(&a[end..end + 2]), a[end + 2], a[end + 3]),
-        "stack_layer_absorptance" => stack::stack_layer_absorptance(pol, a[0], &layers, c(&a[end..end + 2]), a[end + 2], a[end + 3], layer),
-        "stack_flux_at" => stack::stack_flux_at(pol, a[0], &layers, c(&a[end..end + 2]), a[end + 2], a[end + 3], layer, a[a.len() - 1]),
-        "stack_absorption_density" => stack::stack_absorption_density(pol, a[0], &layers, c(&a[end..end + 2]), a[end + 2], a[end + 3], layer, a[a.len() - 1]),
+        "film_transmittance" => {
+            film_transmittance(pol, a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7])
+        }
+        "stack_reflection" => stack::stack_reflection(
+            pol,
+            a[0],
+            &layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+        )
+        .map(|z| common::part(v, z)),
+        "stack_transmission" => stack::stack_transmission(
+            pol,
+            a[0],
+            &layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+        )
+        .map(|z| common::part(v, z)),
+        "stack_reflectance" => stack::stack_reflectance(
+            pol,
+            a[0],
+            &layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+        ),
+        "stack_transmittance" => stack::stack_transmittance(
+            pol,
+            a[0],
+            &layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+        ),
+        "stack_absorptance" => stack::stack_absorptance(
+            pol,
+            a[0],
+            &layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+        ),
+        "stack_layer_absorptance" => stack::stack_layer_absorptance(
+            pol,
+            a[0],
+            &layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+            layer,
+        ),
+        "stack_flux_at" => stack::stack_flux_at(
+            pol,
+            a[0],
+            &layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+            layer,
+            a[a.len() - 1],
+        ),
+        "stack_absorption_density" => stack::stack_absorption_density(
+            pol,
+            a[0],
+            &layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+            layer,
+            a[a.len() - 1],
+        ),
         "stack_layer_absorptances" => {
             let mut out = vec![T::ZERO; layers.len()];
-            stack::stack_layer_absorptances(pol, a[0], &layers, c(&a[end..end + 2]), a[end + 2], a[end + 3], &mut out).map(|()| out[layer])
-        },
-        "stack_ellipsometric_angles" => ellipsometry::stack_ellipsometric_angles(a[0], &layers, c(&a[end..end + 2]), a[end + 2], a[end + 3]).map(|values| values[component]),
+            stack::stack_layer_absorptances(
+                pol,
+                a[0],
+                &layers,
+                c(&a[end..end + 2]),
+                a[end + 2],
+                a[end + 3],
+                &mut out,
+            )
+            .map(|()| out[layer])
+        }
+        "stack_ellipsometric_angles" => ellipsometry::stack_ellipsometric_angles(
+            a[0],
+            &layers,
+            c(&a[end..end + 2]),
+            a[end + 2],
+            a[end + 3],
+        )
+        .map(|values| values[component]),
         "internal_transmittance" => incoherent::internal_transmittance(lay(&a[..3]), a[3], a[4]),
-        "cascade_reflectance" => incoherent::cascade_reflectance(a[0], a[1], a[2], a[3], a[4], a[5]),
+        "cascade_reflectance" => {
+            incoherent::cascade_reflectance(a[0], a[1], a[2], a[3], a[4], a[5])
+        }
         "cascade_transmittance" => incoherent::cascade_transmittance(a[0], a[1], a[2], a[3], a[4]),
-        "slab_reflectance" => incoherent::slab_reflectance(pol, a[0], lay(&a[1..4]), a[4], a[5], a[6]),
-        "slab_transmittance" => incoherent::slab_transmittance(pol, a[0], lay(&a[1..4]), a[4], a[5], a[6]),
-        "incoherent_stack_reflectance" => incoherent::incoherent_stack_reflectance(pol, a[0], &common::layers(&a[1..a.len()-3]), a[a.len()-3], a[a.len()-2], a[a.len()-1]),
-        "incoherent_stack_transmittance" => incoherent::incoherent_stack_transmittance(pol, a[0], &common::layers(&a[1..a.len()-3]), a[a.len()-3], a[a.len()-2], a[a.len()-1]),
-        "incoherent_stack_absorptance" => incoherent::incoherent_stack_absorptance(pol, a[0], &common::layers(&a[1..a.len()-3]), a[a.len()-3], a[a.len()-2], a[a.len()-1]),
-        "ellipsometric_angles" => ellipsometry::ellipsometric_angles(c(&a[..2]), c(&a[2..4])).map(|values| values[component]),
-        "pseudo_dielectric" => ellipsometry::pseudo_dielectric(c(&a[..2]), c(&a[2..4]), a[4], a[5]).map(|z| common::part(v, z)),
+        "slab_reflectance" => {
+            incoherent::slab_reflectance(pol, a[0], lay(&a[1..4]), a[4], a[5], a[6])
+        }
+        "slab_transmittance" => {
+            incoherent::slab_transmittance(pol, a[0], lay(&a[1..4]), a[4], a[5], a[6])
+        }
+        "incoherent_stack_reflectance" => incoherent::incoherent_stack_reflectance(
+            pol,
+            a[0],
+            &common::layers(&a[1..a.len() - 3]),
+            a[a.len() - 3],
+            a[a.len() - 2],
+            a[a.len() - 1],
+        ),
+        "incoherent_stack_transmittance" => incoherent::incoherent_stack_transmittance(
+            pol,
+            a[0],
+            &common::layers(&a[1..a.len() - 3]),
+            a[a.len() - 3],
+            a[a.len() - 2],
+            a[a.len() - 1],
+        ),
+        "incoherent_stack_absorptance" => incoherent::incoherent_stack_absorptance(
+            pol,
+            a[0],
+            &common::layers(&a[1..a.len() - 3]),
+            a[a.len() - 3],
+            a[a.len() - 2],
+            a[a.len() - 1],
+        ),
+        "ellipsometric_angles" => ellipsometry::ellipsometric_angles(c(&a[..2]), c(&a[2..4]))
+            .map(|values| values[component]),
+        "pseudo_dielectric" => ellipsometry::pseudo_dielectric(c(&a[..2]), c(&a[2..4]), a[4], a[5])
+            .map(|z| common::part(v, z)),
         "rho_from_angles" => ellipsometry::rho_from_angles(a[0], a[1]).map(|z| common::part(v, z)),
-        "ellipsometric_nsc" => ellipsometry::ellipsometric_nsc(a[0], a[1]).map(|values| values[component]),
-        "pseudo_dielectric_from_angles" => ellipsometry::pseudo_dielectric_from_angles(a[0], a[1], a[2], a[3]).map(|z| common::part(v, z)),
+        "ellipsometric_nsc" => {
+            ellipsometry::ellipsometric_nsc(a[0], a[1]).map(|values| values[component])
+        }
+        "pseudo_dielectric_from_angles" => {
+            ellipsometry::pseudo_dielectric_from_angles(a[0], a[1], a[2], a[3])
+                .map(|z| common::part(v, z))
+        }
         "brewster_angle" => brewster_angle(a[0], a[1]),
         "critical_angle" => critical_angle(a[0], a[1]),
         "refraction_angle" => refraction_angle(a[0], a[1], a[2]),
         "tir_phase_difference" => angles::tir_phase_difference(a[0], a[1], a[2]),
-        "tir_phase_shifts" => angles::tir_phase_shifts(a[0], a[1], a[2]).map(|values| values[component]),
+        "tir_phase_shifts" => {
+            angles::tir_phase_shifts(a[0], a[1], a[2]).map(|values| values[component])
+        }
         "penetration_depth" => angles::penetration_depth(a[0], a[1], a[2], a[3]),
         "bragg_bandwidth" => bragg_bandwidth(a[0], a[1]),
         "ideal_ar_index" => quarterwave::ideal_ar_index(a[0], a[1]),
         "quarter_wave_thickness" => quarterwave::quarter_wave_thickness(a[0], a[1], a[2]),
         "quarter_wave_ar_reflectance" => quarterwave::quarter_wave_ar_reflectance(a[0], a[1], a[2]),
-        "bragg_reflectance" => quarterwave::bragg_reflectance(a[0], a[1], u32::try_from(common::count(a[2])).unwrap(), a[3], a[4]),
-        "v_coat_thicknesses" => quarterwave::v_coat_thicknesses(a[0], a[1], a[2], a[3], a[4]).map(|values| values[component]),
-        "film_phase_thickness" => film::film_phase_thickness(a[0], lay(&a[1..4]), a[4], a[5]).map(|z| common::part(v, z)),
+        "bragg_reflectance" => quarterwave::bragg_reflectance(
+            a[0],
+            a[1],
+            u32::try_from(common::count(a[2])).unwrap(),
+            a[3],
+            a[4],
+        ),
+        "v_coat_thicknesses" => quarterwave::v_coat_thicknesses(a[0], a[1], a[2], a[3], a[4])
+            .map(|values| values[component]),
+        "film_phase_thickness" => {
+            film::film_phase_thickness(a[0], lay(&a[1..4]), a[4], a[5]).map(|z| common::part(v, z))
+        }
         "film_extremum_wavelength" => film::film_extremum_wavelength(a[0], a[1], a[2], a[3], a[4]),
-        "film_thickness_from_fringes" => film::film_thickness_from_fringes(a[0], a[1], a[2], a[3], a[4]),
+        "film_thickness_from_fringes" => {
+            film::film_thickness_from_fringes(a[0], a[1], a[2], a[3], a[4])
+        }
         "chromaticity" => color::chromaticity([a[0], a[1], a[2]]).map(|values| values[component]),
         "cielch" => color::cielch([a[0], a[1], a[2]]).map(|values| values[component]),
-        "cielab" => color::cielab([a[0], a[1], a[2]], [a[3], a[4], a[5]]).map(|values| values[component]),
-        "xyz_from_cielab" => color::xyz_from_cielab([a[0], a[1], a[2]], [a[3], a[4], a[5]]).map(|values| values[component]),
+        "cielab" => {
+            color::cielab([a[0], a[1], a[2]], [a[3], a[4], a[5]]).map(|values| values[component])
+        }
+        "xyz_from_cielab" => color::xyz_from_cielab([a[0], a[1], a[2]], [a[3], a[4], a[5]])
+            .map(|values| values[component]),
         "delta_e76" => color::delta_e76([a[0], a[1], a[2]], [a[3], a[4], a[5]]),
         "delta_e2000" => color::delta_e2000([a[0], a[1], a[2]], [a[3], a[4], a[5]]),
         "tristimulus" => {
             let q = common::quarters(a);
             color::tristimulus(q[0], q[1], q[2], q[3]).map(|values| values[component])
-        },
+        }
         _ => panic!("unhandled fresh-point function: {name}"),
     }
 }
@@ -131,10 +284,11 @@ fn fresh<T: Float>() -> usize {
         assert!(o.is_finite() && second.is_finite());
         let y = r.map_or(f64::NAN, Float::to_f64);
         let bound = common::num(f[6]) * common::eps::<T>() * common::num(f[5]);
-        assert!(common::within((second - o).abs(), 1e-35 * common::num(f[5])), "O/S: {l}");
-        if !common::within((y - o).abs(), bound)
-            || !common::within((y - second).abs(), bound)
-        {
+        assert!(
+            common::within((second - o).abs(), 1e-35 * common::num(f[5])),
+            "O/S: {l}"
+        );
+        if !common::within((y - o).abs(), bound) || !common::within((y - second).abs(), bound) {
             bad.push(format!("{} {} {}: {y} vs {o}", f[0], f[1], f[2]));
         }
         n += 1;
@@ -432,21 +586,32 @@ fn normal_index_doc() -> &'static str {
 
 #[test]
 fn finding_fresh_inventory_covers_specs() {
-        let fresh = include_str!("sverif/generated/fresh_points.tsv");
-        for entry in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
-            let text = fs::read_to_string(entry.unwrap().path()).unwrap();
-            let functions = text.split("functions: [").nth(1).unwrap().split(']').next().unwrap();
-            for name in functions.split(", ") {
-                assert!(fresh.lines().any(|row| row.split('\t').next() == Some(name)), "missing fresh function: {name}");
-            }
+    let fresh = include_str!("sverif/generated/fresh_points.tsv");
+    for entry in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
+        let text = fs::read_to_string(entry.unwrap().path()).unwrap();
+        let functions = text
+            .split("functions: [")
+            .nth(1)
+            .unwrap()
+            .split(']')
+            .next()
+            .unwrap();
+        for name in functions.split(", ") {
+            assert!(
+                fresh
+                    .lines()
+                    .any(|row| row.split('\t').next() == Some(name)),
+                "missing fresh function: {name}"
+            );
         }
     }
+}
 
 #[test]
 fn finding_fresh_second_route() {
-        let header = include_str!("sverif/generated/fresh_points.tsv")
-            .lines()
-            .nth(1)
-            .unwrap();
-        assert!(header.split('\t').any(|column| column == "s"));
-    }
+    let header = include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .nth(1)
+        .unwrap();
+    assert!(header.split('\t').any(|column| column == "s"));
+}

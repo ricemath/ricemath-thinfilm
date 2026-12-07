@@ -2295,3 +2295,9 @@ ok 72 - range shapes and polarization reject malformed inputs
 [1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work/excel-xll/src/xll.c.
 77884 warnings generated.
 [2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work/excel-xll/tests/harness.c.
+158764 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work/excel-xll/tests/replay.c.
+239648 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work/target/xll/wine'

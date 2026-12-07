@@ -15,3 +15,4 @@ Why: owner fix for crates.io packaging.
 - 2026-12-07T18:37:31Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, .gitignore, Cargo.toml, docs/worker-notes/demand-1c4df0b79afd47e3aa633f3cfb638d29.md.
 - 2026-12-07T18:38:31Z launcher: no commit for 60 s; 633 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, .gitignore, Cargo.toml, docs/worker-notes/demand-1c4df0b79afd47e3aa633f3cfb638d29.md.
 - 2026-12-07T18:39:32Z launcher: no commit for 60 s; 693 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, .gitignore, Cargo.toml, docs/worker-notes/demand-1c4df0b79afd47e3aa633f3cfb638d29.md.
+- full gate run: GATE GREEN with include list, release.yml and its test. Run ends waiting on owner answer.

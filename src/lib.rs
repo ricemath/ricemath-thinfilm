@@ -9,7 +9,7 @@
 //! the thickness and the wavelength are in one length unit of the caller. Every function
 //! returns a value or an [`Error`]. The functions are generic over the sealed trait [`Float`].
 //!
-//! All 30 functions are available at the crate root and through their public modules.
+//! Every function listed in the specs is available at the crate root and through their public modules.
 //!
 //! ```
 //! use ricemath_thinfilm as optics;
@@ -84,6 +84,10 @@ pub use interface::{
 };
 
 /// The crate version, from `Cargo.toml`.
+///
+/// ```
+/// assert!(!ricemath_thinfilm::VERSION.is_empty());
+/// ```
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]

@@ -11,7 +11,6 @@ export!(rough_reflection, rough_reflection_f32, interface::rough_reflection, (po
 export!(debye_waller_reflection, debye_waller_reflection_f32, interface::debye_waller_reflection, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T, wavelength: T, roughness: T));
 export!(rough_transmission, rough_transmission_f32, interface::rough_transmission, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T, wavelength: T, roughness: T));
 export!(rough_interface_reflectance, rough_interface_reflectance_f32, interface::rough_interface_reflectance, (polarization: Pol, incident: Complex, transmitted: Complex, tangential_index: T, wavelength: T, roughness: T));
-@EXTRA@
 
 /// Add the functions of `interface` to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {

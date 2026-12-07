@@ -9,7 +9,6 @@ export!(film_transmittance, film_transmittance_f32, film::film_transmittance, (p
 export!(film_phase_thickness, film_phase_thickness_f32, film::film_phase_thickness, (ambient: T, film: Layer, wavelength: T, angle: T));
 export!(film_extremum_wavelength, film_extremum_wavelength_f32, film::film_extremum_wavelength, (ambient: T, film_index: T, thickness: T, angle: T, order: T));
 export!(film_thickness_from_fringes, film_thickness_from_fringes_f32, film::film_thickness_from_fringes, (ambient: T, film_index: T, angle: T, wavelength_1: T, wavelength_2: T));
-@EXTRA@
 
 /// Add the functions of `film` to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {

@@ -203,6 +203,52 @@ fn bragg_bandwidth_equal_indices_is_zero() {
     );
 }
 
+#[test]
+fn finding_missing_f32_documentation() {
+    assert!(normal_index_doc().contains("f32"));
+}
+
+#[test]
+fn finding_version_example() {
+    {
+        let doc = include_str!("../src/lib.rs")
+            .split_once("pub const VERSION")
+            .unwrap()
+            .0
+            .rsplit_once("/// The crate version")
+            .unwrap()
+            .1;
+        assert!(doc.contains("```"));
+    }
+}
+
+#[test]
+fn finding_current_public_inventory_documentation() {
+    assert!(!include_str!("../src/lib.rs").contains("All 30 functions"));
+}
+
+#[test]
+fn finding_per_item_provenance() {
+    assert!(
+        ["read", "missing"]
+            .iter()
+            .all(|word| normal_index_doc().contains(word))
+    );
+}
+
+#[test]
+fn finding_every_spec_test_uses_common_helpers() {
+    {
+        for source in [
+            include_str!("tir.rs"),
+            include_str!("ar_design.rs"),
+            include_str!("color2.rs"),
+        ] {
+            assert!(source.contains("mod common;"));
+        }
+    }
+}
+
 macro_rules! findings {
     ($($name:ident: $reason:literal => $body:expr),+ $(,)?) => {
         $(#[test] #[ignore = $reason] fn $name() { $body })+
@@ -224,7 +270,6 @@ findings! {
         let amplitude = (1.0_f64 - 1.5) / (1.0 + 1.5);
         assert!(common::close(r, amplitude * amplitude, 8.0));
     },
-    finding_missing_f32_documentation: "F5 / D6.3: normal_index has no explicit f32 computation rule" => assert!(normal_index_doc().contains("f32")),
     finding_fresh_inventory_covers_specs: "F6 / D2 and D7.5: fresh numerical inventory does not cover all specs" => {
         let fresh = include_str!("sverif/generated/fresh_points.tsv");
         for entry in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
@@ -233,23 +278,6 @@ findings! {
             for name in functions.split(", ") {
                 assert!(fresh.lines().any(|row| row.split('\t').next() == Some(name)), "missing fresh function: {name}");
             }
-        }
-    },
-    finding_version_example: "F7 / D6.4: VERSION lacks a compiling example" => {
-        let doc = include_str!("../src/lib.rs")
-            .split_once("pub const VERSION").unwrap().0
-            .rsplit_once("/// The crate version").unwrap().1;
-        assert!(doc.contains("```"));
-    },
-    finding_current_public_inventory_documentation: "F8 / D6.7: root inventory still says all 30 functions" => assert!(!include_str!("../src/lib.rs").contains("All 30 functions")),
-    finding_per_item_provenance: "F9 / D6.2: normal_index rustdoc lacks per-item citation/read status" => assert!(["read", "missing"].iter().all(|word| normal_index_doc().contains(word))),
-    finding_every_spec_test_uses_common_helpers: "F10 / D7.1: some spec tests do not include the required common helpers" => {
-        for source in [
-            include_str!("tir.rs"),
-            include_str!("ar_design.rs"),
-            include_str!("color2.rs"),
-        ] {
-            assert!(source.contains("mod common;"));
         }
     },
     finding_fresh_second_route: "F11 / D7.4: fresh generator does not record a second independent route" => {

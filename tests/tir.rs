@@ -1,5 +1,8 @@
 //! Total internal reflection phases and evanescent depth.
 
+#[cfg(test)]
+mod common;
+
 use ricemath_thinfilm::angles::{penetration_depth, tir_phase_difference, tir_phase_shifts};
 use ricemath_thinfilm::interface::fresnel_reflection;
 use ricemath_thinfilm::{Complex, Error, Float, Polarization};

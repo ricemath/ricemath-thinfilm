@@ -307,10 +307,7 @@ cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.to
 cargo clippy --offline --locked $J --all-targets --manifest-path python/pyo3/Cargo.toml -- -D warnings
 cargo test --offline --locked $J --quiet --manifest-path python/pyo3/Cargo.toml
 test -x target/pyo3-venv/bin/python || python3 -m venv --system-site-packages target/pyo3-venv
-# Run from python/pyo3 so that maturin reads python/pyo3/pyproject.toml (module-name
-# pyrmthinfilm._native_pyo3); from the root it installs a top-level _native_pyo3 instead.
-(cd python/pyo3 && VIRTUAL_ENV="$OLDPWD/target/pyo3-venv" CARGO_NET_OFFLINE=true \
-  maturin develop -q --release --locked -m Cargo.toml)
+VIRTUAL_ENV="$PWD/target/pyo3-venv" CARGO_NET_OFFLINE=true maturin develop --release --locked -m python/pyo3/Cargo.toml
 env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" \
   target/pyo3-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests
 

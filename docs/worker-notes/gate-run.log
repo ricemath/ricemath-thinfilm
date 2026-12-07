@@ -4,385 +4,385 @@ TAP version 13
 # Subtest: all prerequisites present allow the gate to reach cargo checks
 ok 1 - all prerequisites present allow the gate to reach cargo checks
   ---
-  duration_ms: 72.031516
+  duration_ms: 79.038397
   type: 'test'
   ...
 # Subtest: missing tool c++ fails before cargo
 ok 2 - missing tool c++ fails before cargo
   ---
-  duration_ms: 17.807568
+  duration_ms: 17.277796
   type: 'test'
   ...
 # Subtest: missing tool cargo fails before cargo
 ok 3 - missing tool cargo fails before cargo
   ---
-  duration_ms: 17.886157
+  duration_ms: 18.471805
   type: 'test'
   ...
 # Subtest: missing tool cc fails before cargo
 ok 4 - missing tool cc fails before cargo
   ---
-  duration_ms: 16.932806
+  duration_ms: 21.517943
   type: 'test'
   ...
 # Subtest: missing tool clang-tidy fails before cargo
 ok 5 - missing tool clang-tidy fails before cargo
   ---
-  duration_ms: 17.227816
+  duration_ms: 17.846646
   type: 'test'
   ...
 # Subtest: missing tool cppcheck fails before cargo
 ok 6 - missing tool cppcheck fails before cargo
   ---
-  duration_ms: 15.354747
+  duration_ms: 17.172141
   type: 'test'
   ...
 # Subtest: missing tool g++ fails before cargo
 ok 7 - missing tool g++ fails before cargo
   ---
-  duration_ms: 17.593929
+  duration_ms: 16.90045
   type: 'test'
   ...
 # Subtest: missing tool gcc fails before cargo
 ok 8 - missing tool gcc fails before cargo
   ---
-  duration_ms: 15.556789
+  duration_ms: 17.663637
   type: 'test'
   ...
 # Subtest: missing tool go fails before cargo
 ok 9 - missing tool go fails before cargo
   ---
-  duration_ms: 16.391
+  duration_ms: 15.430203
   type: 'test'
   ...
 # Subtest: missing tool gofumpt fails before cargo
 ok 10 - missing tool gofumpt fails before cargo
   ---
-  duration_ms: 14.358267
+  duration_ms: 17.580069
   type: 'test'
   ...
 # Subtest: missing tool goimports fails before cargo
 ok 11 - missing tool goimports fails before cargo
   ---
-  duration_ms: 14.543706
+  duration_ms: 16.841249
   type: 'test'
   ...
 # Subtest: missing tool golangci-lint fails before cargo
 ok 12 - missing tool golangci-lint fails before cargo
   ---
-  duration_ms: 14.885491
+  duration_ms: 15.388705
   type: 'test'
   ...
 # Subtest: missing tool mh_lint fails before cargo
 ok 13 - missing tool mh_lint fails before cargo
   ---
-  duration_ms: 17.949008
+  duration_ms: 15.580775
   type: 'test'
   ...
 # Subtest: missing tool mh_metric fails before cargo
 ok 14 - missing tool mh_metric fails before cargo
   ---
-  duration_ms: 20.618633
+  duration_ms: 14.291956
   type: 'test'
   ...
 # Subtest: missing tool mh_style fails before cargo
 ok 15 - missing tool mh_style fails before cargo
   ---
-  duration_ms: 22.811415
+  duration_ms: 14.793027
   type: 'test'
   ...
 # Subtest: missing tool mkoctfile fails before cargo
 ok 16 - missing tool mkoctfile fails before cargo
   ---
-  duration_ms: 16.020223
+  duration_ms: 14.433993
   type: 'test'
   ...
 # Subtest: missing tool node fails before cargo
 ok 17 - missing tool node fails before cargo
   ---
-  duration_ms: 13.224007
+  duration_ms: 15.243153
   type: 'test'
   ...
 # Subtest: missing tool octave fails before cargo
 ok 18 - missing tool octave fails before cargo
   ---
-  duration_ms: 16.007298
+  duration_ms: 12.253705
   type: 'test'
   ...
 # Subtest: missing tool perl fails before cargo
 ok 19 - missing tool perl fails before cargo
   ---
-  duration_ms: 14.865853
+  duration_ms: 13.772716
   type: 'test'
   ...
 # Subtest: missing tool perlcritic fails before cargo
 ok 20 - missing tool perlcritic fails before cargo
   ---
-  duration_ms: 15.896516
+  duration_ms: 14.616115
   type: 'test'
   ...
 # Subtest: missing tool perltidy fails before cargo
 ok 21 - missing tool perltidy fails before cargo
   ---
-  duration_ms: 16.158887
+  duration_ms: 17.191504
   type: 'test'
   ...
 # Subtest: missing tool prove fails before cargo
 ok 22 - missing tool prove fails before cargo
   ---
-  duration_ms: 12.813416
+  duration_ms: 17.294069
   type: 'test'
   ...
 # Subtest: missing tool python3 fails before cargo
 ok 23 - missing tool python3 fails before cargo
   ---
-  duration_ms: 17.996485
+  duration_ms: 15.956139
   type: 'test'
   ...
 # Subtest: missing tool ruff fails before cargo
 ok 24 - missing tool ruff fails before cargo
   ---
-  duration_ms: 20.73406
+  duration_ms: 17.094524
   type: 'test'
   ...
 # Subtest: missing tool rustup fails before cargo
 ok 25 - missing tool rustup fails before cargo
   ---
-  duration_ms: 19.021704
+  duration_ms: 16.962709
   type: 'test'
   ...
 # Subtest: missing tool staticcheck fails before cargo
 ok 26 - missing tool staticcheck fails before cargo
   ---
-  duration_ms: 21.051767
+  duration_ms: 14.257533
   type: 'test'
   ...
 # Subtest: missing tool tsc fails before cargo
 ok 27 - missing tool tsc fails before cargo
   ---
-  duration_ms: 21.471364
+  duration_ms: 14.971963
   type: 'test'
   ...
 # Subtest: missing tool eslint fails before cargo
 ok 28 - missing tool eslint fails before cargo
   ---
-  duration_ms: 16.982022
+  duration_ms: 19.896827
   type: 'test'
   ...
 # Subtest: missing tool prettier fails before cargo
 ok 29 - missing tool prettier fails before cargo
   ---
-  duration_ms: 16.880946
+  duration_ms: 23.895211
   type: 'test'
   ...
 # Subtest: missing target thumbv7em-none-eabihf fails before cargo
 ok 30 - missing target thumbv7em-none-eabihf fails before cargo
   ---
-  duration_ms: 24.148178
+  duration_ms: 21.943034
   type: 'test'
   ...
 # Subtest: missing target wasm32-unknown-unknown fails before cargo
 ok 31 - missing target wasm32-unknown-unknown fails before cargo
   ---
-  duration_ms: 23.629972
+  duration_ms: 22.049389
   type: 'test'
   ...
 # Subtest: rustup failure is reported before cargo
 ok 32 - rustup failure is reported before cargo
   ---
-  duration_ms: 21.035584
+  duration_ms: 18.515461
   type: 'test'
   ...
 # Subtest: missing module FFI::Platypus fails before builds
 ok 33 - missing module FFI::Platypus fails before builds
   ---
-  duration_ms: 22.174489
+  duration_ms: 24.555606
   type: 'test'
   ...
 # Subtest: missing module Test2::V0 fails before builds
 ok 34 - missing module Test2::V0 fails before builds
   ---
-  duration_ms: 29.702639
+  duration_ms: 32.181351
   type: 'test'
   ...
 # Subtest: missing module pytest fails before builds
 ok 35 - missing module pytest fails before builds
   ---
-  duration_ms: 37.501758
+  duration_ms: 37.817813
   type: 'test'
   ...
 # Subtest: missing module @types/node fails before builds
 ok 36 - missing module @types/node fails before builds
   ---
-  duration_ms: 36.438285
+  duration_ms: 33.667435
   type: 'test'
   ...
 # Subtest: missing module typescript-eslint fails before builds
 ok 37 - missing module typescript-eslint fails before builds
   ---
-  duration_ms: 36.710639
+  duration_ms: 35.92435
   type: 'test'
   ...
 # Subtest: missing Rust component rustfmt fails before builds
 ok 38 - missing Rust component rustfmt fails before builds
   ---
-  duration_ms: 35.476267
+  duration_ms: 37.025108
   type: 'test'
   ...
 # Subtest: missing Rust component clippy fails before builds
 ok 39 - missing Rust component clippy fails before builds
   ---
-  duration_ms: 36.351285
+  duration_ms: 40.378501
   type: 'test'
   ...
 # Subtest: only repository-file skip paths remain
 ok 40 - only repository-file skip paths remain
   ---
-  duration_ms: 0.850055
+  duration_ms: 1.476847
   type: 'test'
   ...
 # Subtest: workflow check: no workflow folder
 ok 41 - workflow check: no workflow folder
   ---
-  duration_ms: 50.251872
+  duration_ms: 63.371006
   type: 'test'
   ...
 # Subtest: workflow check: no workflow files
 ok 42 - workflow check: no workflow files
   ---
-  duration_ms: 66.203556
+  duration_ms: 62.904382
   type: 'test'
   ...
 # Subtest: workflow check: workflow without actions
 ok 43 - workflow check: workflow without actions
   ---
-  duration_ms: 55.767897
+  duration_ms: 67.671255
   type: 'test'
   ...
 # Subtest: workflow check: pinned action
 ok 44 - workflow check: pinned action
   ---
-  duration_ms: 76.916397
+  duration_ms: 75.463321
   type: 'test'
   ...
 # Subtest: workflow check: pinned nested action
 ok 45 - workflow check: pinned nested action
   ---
-  duration_ms: 63.086695
+  duration_ms: 82.149236
   type: 'test'
   ...
 # Subtest: workflow check: unpinned action
 ok 46 - workflow check: unpinned action
   ---
-  duration_ms: 74.230847
+  duration_ms: 64.534823
   type: 'test'
   ...
 # Subtest: workflow check: pin without tag
 ok 47 - workflow check: pin without tag
   ---
-  duration_ms: 57.892552
+  duration_ms: 64.372714
   type: 'test'
   ...
 # Subtest: workflow check: short hash
 ok 48 - workflow check: short hash
   ---
-  duration_ms: 94.835511
+  duration_ms: 110.347356
   type: 'test'
   ...
 # Subtest: release check: real files
 ok 49 - release check: real files
   ---
-  duration_ms: 61.41248
+  duration_ms: 63.580282
   type: 'test'
   ...
 # Subtest: release check: filled Zenodo doi
 ok 50 - release check: filled Zenodo doi
   ---
-  duration_ms: 69.176662
+  duration_ms: 62.277815
   type: 'test'
   ...
 # Subtest: release check: filled citation doi
 ok 51 - release check: filled citation doi
   ---
-  duration_ms: 72.946308
+  duration_ms: 53.079393
   type: 'test'
   ...
 # Subtest: release check: filled creator orcid
 ok 52 - release check: filled creator orcid
   ---
-  duration_ms: 56.485529
+  duration_ms: 49.917488
   type: 'test'
   ...
 # Subtest: release check: filled publication date
 ok 53 - release check: filled publication date
   ---
-  duration_ms: 65.164871
+  duration_ms: 57.392808
   type: 'test'
   ...
 # Subtest: release check: filled author orcid
 ok 54 - release check: filled author orcid
   ---
-  duration_ms: 53.796825
+  duration_ms: 58.213909
   type: 'test'
   ...
 # Subtest: release check: filled release date
 ok 55 - release check: filled release date
   ---
-  duration_ms: 67.04285
+  duration_ms: 60.44363
   type: 'test'
   ...
 # Subtest: release check: different title
 ok 56 - release check: different title
   ---
-  duration_ms: 57.103758
+  duration_ms: 69.435569
   type: 'test'
   ...
 # Subtest: release check: different license
 ok 57 - release check: different license
   ---
-  duration_ms: 55.400401
+  duration_ms: 50.003271
   type: 'test'
   ...
 # Subtest: release check: explicit empty citation fields
 ok 58 - release check: explicit empty citation fields
   ---
-  duration_ms: 71.271369
+  duration_ms: 55.318207
   type: 'test'
   ...
 # Subtest: crates.io package check: list of this repository
 ok 59 - crates.io package check: list of this repository
   ---
-  duration_ms: 129.158447
+  duration_ms: 117.08931
   type: 'test'
   ...
 # Subtest: crates.io package check: extra path tools/gate.sh
 ok 60 - crates.io package check: extra path tools/gate.sh
   ---
-  duration_ms: 96.844461
+  duration_ms: 112.423423
   type: 'test'
   ...
 # Subtest: crates.io package check: missing LICENSE-MIT
 ok 61 - crates.io package check: missing LICENSE-MIT
   ---
-  duration_ms: 81.520538
+  duration_ms: 88.384696
   type: 'test'
   ...
 # Subtest: crates.io package check: cargo exits 1
 ok 62 - crates.io package check: cargo exits 1
   ---
-  duration_ms: 77.645979
+  duration_ms: 82.866324
   type: 'test'
   ...
 # Subtest: CI runs setup, prerequisite tests, and the gate in order with pinned actions
 ok 63 - CI runs setup, prerequisite tests, and the gate in order with pinned actions
   ---
-  duration_ms: 74.507208
+  duration_ms: 71.026723
   type: 'test'
   ...
 # Subtest: release workflow: tag trigger, OIDC only in publish-crate, pinned actions, no secrets
 ok 64 - release workflow: tag trigger, OIDC only in publish-crate, pinned actions, no secrets
   ---
-  duration_ms: 67.495933
+  duration_ms: 72.158183
   type: 'test'
   ...
 1..64
@@ -393,7 +393,7 @@ ok 64 - release workflow: tag trigger, OIDC only in publish-crate, pinned action
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2897.907096
+# duration_ms 2881.662181
 
 == workflow actions are pinned by full commit hash
 
@@ -414,7 +414,7 @@ check_fn_docs: all public functions have required rustdoc sections
 == cargo fmt --check
 
 == cargo clippy -D warnings
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
 
 == lint standard v1
 lint standard v1: ok, 2 baseline exceptions
@@ -422,1232 +422,3 @@ lint standard v1: self-test ok
 
 == C lint v1
     Finished `release` profile [optimized] target(s) in 0.07s
-[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103201-060872827caa4eaba017e0c66e045a30/demand-3b83996ddb6d4109a26f833f43011086-20261207-142900/work/capi/examples/example.c.
-1452 warnings generated.
-[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103201-060872827caa4eaba017e0c66e045a30/demand-3b83996ddb6d4109a26f833f43011086-20261207-142900/work/capi/tests/smoke.c.
-5576 warnings generated.
-
-== JavaScript lint v1
-
-== Python lint v1
-All checks passed!
-
-== shell lint v1
-
-== cargo test
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
-     Running unittests src/lib.rs (target/debug/build/ricemath-thinfilm/b76cdd07a1adc247/out/ricemath_thinfilm-b76cdd07a1adc247)
-
-running 15 tests
-test complex::tests::arithmetic ... ok
-test complex::tests::phase_factor ... ok
-test complex::tests::square_root_branches ... ok
-test error::tests::checks ... ok
-test error::tests::errors_display ... ok
-test error::tests::index_and_value_checks ... ok
-test float::tests::constants ... ok
-test float::tests::conversions_constants_and_flags ... ok
-test float::tests::libm_functions_are_used ... ok
-test float::tests::libm_functions_are_used_more ... ok
-test interface::tests::branch_rule ... ok
-test interface::tests::branch_rule_sign_and_zero_bits ... ok
-test interface::tests::normal_incidence_convention ... ok
-test types::tests::parts ... ok
-test tests::version_is_set ... ok
-
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/angles.rs (target/debug/build/ricemath-thinfilm/bf50dc314f7dfbe5/out/angles-bf50dc314f7dfbe5)
-
-running 8 tests
-test brewster_angles_sum_to_a_right_angle ... ok
-test f32_agrees_with_f64 ... ok
-test no_value_and_a_bad_angle ... ok
-test p_reflectance_is_zero_at_the_brewster_angle ... ok
-test refraction_at_the_critical_angle_is_a_right_angle ... ok
-test common::common_helpers_are_used ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
-
-     Running tests/ar_design.rs (target/debug/build/ricemath-thinfilm/4132be0a7274e1d4/out/ar_design-4132be0a7274e1d4)
-
-running 7 tests
-test extreme_indices_stay_finite ... ok
-test quarter_wave_film_matches_film_reflectance ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-test v_coat_stack_reflects_nothing ... ok
-test v_coat_without_a_solution_in_range ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/color.rs (target/debug/build/ricemath-thinfilm/9f9a17e87e2d84fa/out/color-9f9a17e87e2d84fa)
-
-running 7 tests
-test f32_agrees_with_f64 ... ok
-test invalid_slices_name_the_first_difference ... ok
-test common::common_helpers_are_used ... ok
-test scaling_weights_by_seven ... ok
-test spectrum_of_one_has_y_100 ... ok
-test white_point_and_chromaticity_bound ... ok
-test replay_counts ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
-
-     Running tests/color2.rs (target/debug/build/ricemath-thinfilm/c6b5acc9365652f1/out/color2-c6b5acc9365652f1)
-
-running 5 tests
-test differences_symmetric_zero_and_f32 ... ok
-test inverse_round_trip ... ok
-test lch_range ... ok
-test replay_rows ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/doc_examples.rs (target/debug/build/ricemath-thinfilm/eaec5e2e8218e406/out/doc_examples-eaec5e2e8218e406)
-
-running 13 tests
-test brewster_critical_and_refraction_angles_block_1 ... ok
-test cie_tristimulus_chromaticity_and_cielab_block_1 ... ok
-test ellipsometric_angles_and_pseudo_dielectric_block_1 ... ok
-test film_and_multilayer_reflectance_block_1 ... ok
-test fresnel_coefficients_and_interface_reflectance_block_1 ... ok
-test guide_rust_blocks_have_executable_tests ... ok
-test incoherent_thick_slab_transmittance_block_1 ... ok
-test quarter_wave_coatings_and_bragg_mirrors_block_1 ... ok
-test readme_and_guide_links_resolve ... ok
-test readme_explains_tasks_inputs_and_validation ... ok
-test readme_quick_start_block_1 ... ok
-test readme_task_groups_have_indexed_guides ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/ellips2.rs (target/debug/build/ricemath-thinfilm/a9a5a2317f0fde13/out/ellips2-a9a5a2317f0fde13)
-
-running 2 tests
-test generated_references ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/ellipsometry.rs (target/debug/build/ricemath-thinfilm/c2ee35b82c3d3cd5/out/ellipsometry-c2ee35b82c3d3cd5)
-
-running 8 tests
-test a_common_complex_factor_leaves_the_angles_unchanged ... ok
-test bare_substrate_pseudo_dielectric_is_n_squared ... ok
-test equal_coefficients_give_psi_of_pi_over_4_and_delta_0 ... ok
-test f32_agrees_with_f64 ... ok
-test replay_f32 ... ok
-test common::common_helpers_are_used ... ok
-test zero_reflection_and_a_zero_angle ... ok
-test replay_f64 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-
-     Running tests/film.rs (target/debug/build/ricemath-thinfilm/651ec1ed7aac5a4b/out/film-651ec1ed7aac5a4b)
-
-running 9 tests
-test f32_agrees_with_f64 ... ok
-test invalid_thickness_and_angle ... ok
-test lossless_film_conserves_energy ... ok
-test quarter_and_half_wave_limits ... ok
-test common::common_helpers_are_used ... ok
-test replay_f32 ... ok
-test thick_gold_is_bulk_and_finite ... ok
-test zero_thickness_is_bare_substrate ... ok
-test replay_f64 ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
-
-     Running tests/fixtures.rs (target/debug/build/ricemath-thinfilm/9b064dfb24554075/out/fixtures-9b064dfb24554075)
-
-running 4 tests
-test both_files_hold_the_plan ... ok
-test common::common_helpers_are_used ... ok
-test value_rows_have_a_bound_and_error_rows_have_none ... ok
-test the_hard_cases_have_rows ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
-
-     Running tests/fn_docs.rs (target/debug/build/ricemath-thinfilm/d8c082505b93025e/out/fn_docs-d8c082505b93025e)
-
-running 5 tests
-test common::common_helpers_are_used ... ok
-test crate_passes_documentation_check ... ok
-test missing_sections_report_location ... ok
-test result_requires_errors_only_in_return_type ... ok
-test methods_attributes_and_false_headings ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
-
-     Running tests/fringes.rs (target/debug/build/ricemath-thinfilm/98212d7a94953ab7/out/fringes-98212d7a94953ab7)
-
-running 4 tests
-test equal_wavelengths_name_the_second ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-test round_trip_zero_slope_and_phase ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/inc_stack.rs (target/debug/build/ricemath-thinfilm/f1c7bb5f22cdee1c/out/inc_stack-f1c7bb5f22cdee1c)
-
-running 4 tests
-test replay_f32 ... ok
-test replay_f64 ... ok
-test slab_and_lossless_properties ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/incoherent.rs (target/debug/build/ricemath-thinfilm/504f124faa397524/out/incoherent-504f124faa397524)
-
-running 9 tests
-test cascade_argument_above_one_names_front_reflectance ... ok
-test f32_agrees_with_f64 ... ok
-test lossless_internal_transmittance_is_one_and_absorption_grows ... ok
-test lossless_slab_conserves_energy ... ok
-test common::common_helpers_are_used ... ok
-test replay_f32 ... ok
-test slab_equals_the_cascade_of_its_interfaces ... ok
-test thick_absorbing_slab_is_the_front_interface ... ok
-test replay_f64 ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
-
-     Running tests/interface.rs (target/debug/build/ricemath-thinfilm/dcd8f0790e5881f1/out/interface-dcd8f0790e5881f1)
-
-running 6 tests
-test absorbing_media_and_f32 ... ok
-test energy_is_conserved_and_transmittance_is_reciprocal ... ok
-test normal_brewster_and_total_reflection ... ok
-test common::common_helpers_are_used ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
-
-     Running tests/layer_abs.rs (target/debug/build/ricemath-thinfilm/b1a6b83584d5b3b7/out/layer_abs-b1a6b83584d5b3b7)
-
-running 4 tests
-test out_length_and_layer_number ... ok
-test lossless_layers_give_zero ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/lint_standard.rs (target/debug/build/ricemath-thinfilm/043b7d405183bdbe/out/lint_standard-043b7d405183bdbe)
-
-running 5 tests
-test javascript_lint_requires_tools_and_keeps_file_guard ... ok
-test common::common_helpers_are_used ... ok
-test nested_conditional_attributes_are_all_checked ... ok
-test repository_and_required_mutations_pass_self_test ... ok
-test ruff_process_errors_fail_the_check ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.43s
-
-     Running tests/mutants_1_color_quarterwave.rs (target/debug/build/ricemath-thinfilm/79ab47797fb135e3/out/mutants_1_color_quarterwave-79ab47797fb135e3)
-
-running 8 tests
-test check_angle_rejects_every_bad_angle ... ok
-test cielab_lightness_at_the_limit_is_linear ... ok
-test cielab_mixes_the_linear_segment_and_the_cube_root ... ok
-test delta_e2000_hue_wraps_in_both_directions ... ok
-test v_coat_accepts_e_equal_to_zero ... ok
-test v_coat_refuses_a_and_e_of_opposite_sign ... ok
-test v_coat_refuses_a_zero_sign_factor ... ok
-test xyz_from_cielab_at_the_segment_edge_uses_the_linear_branch ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_2_interface_incoherent.rs (target/debug/build/ricemath-thinfilm/2b08eb6fc2fa4913/out/mutants_2_interface_incoherent-2b08eb6fc2fa4913)
-
-running 4 tests
-test angle_of_pi_over_two_is_rejected_everywhere ... ok
-test evanescent_incident_wave_gives_no_flux_reason ... ok
-test zero_cascade_denominator_gives_no_convergence_reason ... ok
-test zero_reflection_coefficient_gives_the_zero_reason ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_3_color_quarterwave.rs (target/debug/build/ricemath-thinfilm/e8e176fda78d11a5/out/mutants_3_color_quarterwave-e8e176fda78d11a5)
-
-running 2 tests
-test film_extremum_wavelength_is_exact_at_normal_incidence ... ok
-test quarter_wave_thickness_is_exact_at_normal_incidence ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_4_color_quarterwave.rs (target/debug/build/ricemath-thinfilm/ef6236b71e16e468/out/mutants_4_color_quarterwave-ef6236b71e16e468)
-
-running 3 tests
-test delta_e2000_keeps_a_hue_difference_of_exactly_pi ... ok
-test delta_e2000_is_bit_symmetric_across_the_hue_wrap ... ok
-test delta_e2000_mean_hue_at_a_hue_sum_of_exactly_two_pi ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/profile.rs (target/debug/build/ricemath-thinfilm/bcb3282652212005/out/profile-bcb3282652212005)
-
-running 4 tests
-test conservation ... ok
-test precision_agreement ... ok
-test references ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-
-     Running tests/quarterwave.rs (target/debug/build/ricemath-thinfilm/c1dad696ef1ccc21/out/quarterwave-c1dad696ef1ccc21)
-
-running 8 tests
-test bandwidth_is_symmetric_and_zero_when_indices_match ... ok
-test evanescent_thickness_and_a_negative_high_index ... ok
-test f32_agrees_with_f64 ... ok
-test normal_incidence_thickness_is_wavelength_over_four_n ... ok
-test reflectance_rises_with_pairs_and_zero_pairs_is_the_substrate ... ok
-test replay_f32 ... ok
-test common::common_helpers_are_used ... ok
-test replay_f64 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
-
-     Running tests/replay_guard.rs (target/debug/build/ricemath-thinfilm/be2adc2787e4b7f3/out/replay_guard-be2adc2787e4b7f3)
-
-running 14 tests
-test common::common_helpers_are_used ... ok
-test helpers_accept_the_f32_oracle ... ok
-test replay_rejects_a_missing_input_check - should panic ... ok
-test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
-test replay_rejects_a_wrong_error_name - should panic ... ok
-test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
-test helpers_accept_the_f64_oracle ... ok
-test replay_rejects_the_other_polarization - should panic ... ok
-test replay_rejects_the_textbook_bandwidth_in_f32 - should panic ... ok
-test replay_rejects_the_textbook_bragg_power - should panic ... ok
-test replay_rejects_the_textbook_psi_in_f32 - should panic ... ok
-test replay_rejects_the_textbook_lightness - should panic ... ok
-test variants_parse ... ok
-test replay_rejects_the_textbook_transfer_matrix - should panic ... ok
-
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
-
-     Running tests/rough.rs (target/debug/build/ricemath-thinfilm/0dcb24fe73b37763/out/rough-0dcb24fe73b37763)
-
-running 3 tests
-test equal_wavevectors ... ok
-test replay_both_precisions ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
-
-     Running tests/stack.rs (target/debug/build/ricemath-thinfilm/f2104bde29c8af3b/out/stack-f2104bde29c8af3b)
-
-running 9 tests
-test empty_slice_matches_the_interface ... ok
-test f32_agrees_with_f64 ... ok
-test lossless_stack_conserves_energy ... ok
-test negative_thickness_names_layers ... ok
-test quarter_wave_stack_matches_the_closed_form ... ok
-test common::common_helpers_are_used ... ok
-test replay_f32 ... ok
-test zero_thickness_does_not_change_reflectance ... ok
-test replay_f64 ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
-
-     Running tests/sverif.rs (target/debug/build/ricemath-thinfilm/a4bd3114988aa6bd/out/sverif-a4bd3114988aa6bd)
-
-running 26 tests
-test all_spec_signatures_in_both_precisions ... ok
-test bragg_bandwidth_equal_indices_is_zero ... ok
-test brewster_equal_media_is_quarter_pi ... ok
-test critical_angle_no_value_when_not_denser_to_rarer ... ok
-test error_variants_have_fields_and_select_first_input ... ok
-test film_rejects_negative_thickness_and_zero_wavelength ... ok
-test finding_complex_sqrt_large_finite ... ok
-test finding_critical_angle_large_indices ... ok
-test finding_current_public_inventory_documentation ... ok
-test finding_every_spec_test_uses_common_helpers ... ok
-test finding_fresh_inventory_covers_specs ... ok
-test finding_fresh_second_route ... ok
-test finding_matched_index_v_coat ... ok
-test finding_missing_f32_documentation ... ok
-test finding_per_item_provenance ... ok
-test finding_version_example ... ok
-test finding_zero_pairs_extreme_ratio ... ok
-test fresh_points_f32 ... ok
-test fresh_points_f64 ... ok
-test input_boundaries_and_error_order_in_both_precisions ... ok
-test lossless_interface_conserves_energy ... ok
-test mirror_monotonicity_requires_the_admittance_condition ... ok
-test normal_incidence_reflectance_closed_form ... ok
-test refraction_beyond_critical_is_no_value_and_right_angle_is_invalid ... ok
-test zero_thickness_film_is_the_bare_interface ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
-
-     Running tests/sverif_scratch.rs (target/debug/build/ricemath-thinfilm/235428edef90171c/out/sverif_scratch-235428edef90171c)
-
-running 1 test
-test scratch ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/tir.rs (target/debug/build/ricemath-thinfilm/8e833c5b2bd73511/out/tir-8e833c5b2bd73511)
-
-running 5 tests
-test difference_limits_and_f32_agrees ... ok
-test phases_match_fresnel_and_rhomb_case ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
-
-     Running unittests src/lib.rs (target/debug/build/ricemath-thinfilm-capi/0c9609ffe996bd08/out/ricemath_thinfilm_capi-0c9609ffe996bd08)
-
-running 16 tests
-test tests::detail_layout_and_faults ... ok
-test tests::double::concurrent_details ... ok
-test tests::double::error_details ... ok
-test tests::double::errors ... ok
-test tests::double::values ... ok
-test tests::metadata_and_layout ... ok
-test tests::panic_details ... ok
-test tests::remaining_double::remaining_errors ... ok
-test tests::remaining_single::remaining_errors ... ok
-test tests::remaining_double::remaining_values ... ok
-test tests::remaining_single::remaining_values ... ok
-test tests::single::concurrent_details ... ok
-test tests::single::error_details ... ok
-test tests::single::errors ... ok
-test tests::single::values ... ok
-test tests::text_boundaries ... ok
-
-test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_1_with_layers.rs (target/debug/build/ricemath-thinfilm-capi/432e12abaa2d974a/out/mutants_1_with_layers-432e12abaa2d974a)
-
-running 5 tests
-test tests::ellipsometric_stack_writes_psi_and_delta ... ok
-test tests::layer_absorptances_write_each_layer ... ok
-test tests::stack_accepts_exactly_64_layers ... ok
-test tests::stack_rejects_65_layers_with_detail ... ok
-test tests::incoherent_bounds_of_layer_count ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/replay.rs (target/debug/build/ricemath-thinfilm-capi/9e96b44966222b36/out/replay-9e96b44966222b36)
-
-running 6 tests
-test tests::binary32::input_checks ... ok
-test tests::binary32::null_and_polarization_checks ... ok
-test tests::binary32::all_rows_match_core ... ok
-test tests::binary64::all_rows_match_core ... ok
-test tests::binary64::null_and_polarization_checks ... ok
-test tests::binary64::input_checks ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running tests/threads.rs (target/debug/build/ricemath-thinfilm-capi/cb18fc045db98f0a/out/threads-cb18fc045db98f0a)
-
-running 2 tests
-test tests::binary64::independent_calls_match_single_thread ... ok
-test tests::binary32::independent_calls_match_single_thread ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running unittests src/lib.rs (target/debug/build/ricemath-thinfilm-wasm/9d257217559400d6/out/ricemath_thinfilm_wasm-9d257217559400d6)
-
-running 6 tests
-test tests::core_bits_f64 ... ok
-test tests::core_bits_f32 ... ok
-test tests::core_errors_and_detail_clearing ... ok
-test tests::malformed_calls_clear_results ... ok
-test tests::function_numbers_preserve_c_exports ... ok
-test tests::signed_zero_polarization_is_s ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-   Doc-tests ricemath_thinfilm
-
-running 69 tests
-test src/angles.rs - angles::brewster_angle (line 63) ... ok
-test src/angles.rs - angles::critical_angle (line 100) ... ok
-test src/angles.rs - angles::penetration_depth (line 265) ... ok
-test src/angles.rs - angles::refraction_angle (line 146) ... ok
-test src/angles.rs - angles::tir_phase_difference (line 235) ... ok
-test src/angles.rs - angles::tir_phase_shifts (line 190) ... ok
-test src/color.rs - color::chromaticity (line 154) ... ok
-test src/color.rs - color::cielab (line 196) ... ok
-test src/color.rs - color::cielch (line 309) ... ok
-test src/color.rs - color::delta_e2000 (line 375) ... ok
-test src/color.rs - color::delta_e76 (line 337) ... ok
-test src/color.rs - color::tristimulus (line 95) ... ok
-test src/color.rs - color::xyz_from_cielab (line 261) ... ok
-test src/complex.rs - complex::Complex<T>::abs (line 99) ... ok
-test src/complex.rs - complex::Complex<T>::cis (line 175) ... ok
-test src/complex.rs - complex::Complex<T>::conj (line 64) ... ok
-test src/complex.rs - complex::Complex<T>::is_finite (line 192) ... ok
-test src/complex.rs - complex::Complex<T>::norm_sqr (line 83) ... ok
-test src/complex.rs - complex::Complex<T>::new (line 32) ... ok
-test src/complex.rs - complex::Complex<T>::real (line 48) ... ok
-test src/complex.rs - complex::Complex<T>::scale (line 115) ... ok
-test src/ellipsometry.rs - ellipsometry::ellipsometric_angles (line 78) ... ok
-test src/complex.rs - complex::Complex<T>::sqrt (line 141) ... ok
-test src/ellipsometry.rs - ellipsometry::pseudo_dielectric (line 130) ... ok
-test src/ellipsometry.rs - ellipsometry::ellipsometric_nsc (line 241) ... ok
-test src/ellipsometry.rs - ellipsometry::pseudo_dielectric_from_angles (line 259) ... ok
-test src/ellipsometry.rs - ellipsometry::rho_from_angles (line 223) ... ok
-test src/ellipsometry.rs - ellipsometry::stack_ellipsometric_angles (line 176) ... ok
-test src/film.rs - film::film_extremum_wavelength (line 375) ... ok
-test src/film.rs - film::film_phase_thickness (line 331) ... ok
-test src/film.rs - film::film_reflectance (line 216) ... ok
-test src/film.rs - film::film_reflection (line 118) ... ok
-test src/film.rs - film::film_thickness_from_fringes (line 421) ... ok
-test src/film.rs - film::film_transmission (line 168) ... ok
-test src/film.rs - film::film_transmittance (line 266) ... ok
-test src/incoherent.rs - incoherent::cascade_reflectance (line 257) ... ok
-test src/incoherent.rs - incoherent::cascade_transmittance (line 316) ... ok
-test src/incoherent.rs - incoherent::incoherent_stack_reflectance (line 514) ... ok
-test src/incoherent.rs - incoherent::internal_transmittance (line 211) ... ok
-test src/incoherent.rs - incoherent::slab_reflectance (line 372) ... ok
-test src/interface.rs - interface::debye_waller_reflection (line 400) ... ok
-test src/incoherent.rs - incoherent::slab_transmittance (line 432) ... ok
-test src/interface.rs - interface::fresnel_reflection (line 183) ... ok
-test src/interface.rs - interface::fresnel_transmission (line 227) ... ok
-test src/interface.rs - interface::interface_transmittance (line 318) ... ok
-test src/interface.rs - interface::interface_reflectance (line 269) ... ok
-test src/interface.rs - interface::normal_index (line 144) ... ok
-test src/interface.rs - interface::rough_reflection (line 375) ... ok
-test src/interface.rs - interface::rough_interface_reflectance (line 450) ... ok
-test src/interface.rs - interface::rough_transmission (line 425) ... ok
-test src/lib.rs - (line 14) ... ok
-test src/lib.rs - VERSION (line 88) ... ok
-test src/lib.rs - (line 37) ... ok
-test src/quarterwave.rs - quarterwave::bragg_bandwidth (line 318) ... ok
-test src/quarterwave.rs - quarterwave::bragg_reflectance (line 105) ... ok
-test src/quarterwave.rs - quarterwave::ideal_ar_index (line 156) ... ok
-test src/quarterwave.rs - quarterwave::quarter_wave_ar_reflectance (line 186) ... ok
-test src/quarterwave.rs - quarterwave::quarter_wave_thickness (line 58) ... ok
-test src/quarterwave.rs - quarterwave::v_coat_thicknesses (line 249) ... ok
-test src/stack.rs - stack::stack_absorptance (line 357) ... ok
-test src/stack.rs - stack::stack_absorption_density (line 632) ... ok
-test src/stack.rs - stack::stack_flux_at (line 603) ... ok
-test src/stack.rs - stack::stack_layer_absorptance (line 427) ... ok
-test src/stack.rs - stack::stack_layer_absorptances (line 495) ... ok
-test src/stack.rs - stack::stack_reflectance (line 252) ... ok
-test src/stack.rs - stack::stack_reflection (line 154) ... ok
-test src/stack.rs - stack::stack_transmission (line 203) ... ok
-test src/stack.rs - stack::stack_transmittance (line 302) ... ok
-test src/types.rs - types::Layer<T>::new (line 35) ... ok
-
-test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
-
-all doctests ran in 0.79s; merged doctests compilation took 0.69s
-   Doc-tests ricemath_thinfilm_capi
-
-running 0 tests
-
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-   Doc-tests ricemath_thinfilm_wasm
-
-running 0 tests
-
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-
-== validation report is current
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
-     Running `target/debug/examples/validation_report`
-
-== cargo test --no-default-features (no_std mode on the host)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
-     Running unittests src/lib.rs (target/debug/build/ricemath-thinfilm/f8ef6d57b22bad3b/out/ricemath_thinfilm-f8ef6d57b22bad3b)
-
-running 14 tests
-test complex::tests::arithmetic ... ok
-test complex::tests::phase_factor ... ok
-test complex::tests::square_root_branches ... ok
-test error::tests::checks ... ok
-test float::tests::constants ... ok
-test error::tests::index_and_value_checks ... ok
-test float::tests::conversions_constants_and_flags ... ok
-test float::tests::libm_functions_are_used ... ok
-test float::tests::libm_functions_are_used_more ... ok
-test interface::tests::branch_rule ... ok
-test interface::tests::branch_rule_sign_and_zero_bits ... ok
-test interface::tests::normal_incidence_convention ... ok
-test types::tests::parts ... ok
-test tests::version_is_set ... ok
-
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/angles.rs (target/debug/build/ricemath-thinfilm/88fe273ad3b76b23/out/angles-88fe273ad3b76b23)
-
-running 8 tests
-test brewster_angles_sum_to_a_right_angle ... ok
-test f32_agrees_with_f64 ... ok
-test no_value_and_a_bad_angle ... ok
-test p_reflectance_is_zero_at_the_brewster_angle ... ok
-test refraction_at_the_critical_angle_is_a_right_angle ... ok
-test common::common_helpers_are_used ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
-
-     Running tests/ar_design.rs (target/debug/build/ricemath-thinfilm/1cc03d16cfb479a3/out/ar_design-1cc03d16cfb479a3)
-
-running 7 tests
-test extreme_indices_stay_finite ... ok
-test quarter_wave_film_matches_film_reflectance ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-test v_coat_stack_reflects_nothing ... ok
-test v_coat_without_a_solution_in_range ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/color.rs (target/debug/build/ricemath-thinfilm/510053b33569f44e/out/color-510053b33569f44e)
-
-running 7 tests
-test f32_agrees_with_f64 ... ok
-test invalid_slices_name_the_first_difference ... ok
-test common::common_helpers_are_used ... ok
-test scaling_weights_by_seven ... ok
-test spectrum_of_one_has_y_100 ... ok
-test white_point_and_chromaticity_bound ... ok
-test replay_counts ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
-
-     Running tests/color2.rs (target/debug/build/ricemath-thinfilm/51cd146c1c84f5fe/out/color2-51cd146c1c84f5fe)
-
-running 5 tests
-test differences_symmetric_zero_and_f32 ... ok
-test inverse_round_trip ... ok
-test lch_range ... ok
-test replay_rows ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running tests/doc_examples.rs (target/debug/build/ricemath-thinfilm/e8bcaa7e6067277c/out/doc_examples-e8bcaa7e6067277c)
-
-running 13 tests
-test brewster_critical_and_refraction_angles_block_1 ... ok
-test cie_tristimulus_chromaticity_and_cielab_block_1 ... ok
-test ellipsometric_angles_and_pseudo_dielectric_block_1 ... ok
-test film_and_multilayer_reflectance_block_1 ... ok
-test fresnel_coefficients_and_interface_reflectance_block_1 ... ok
-test guide_rust_blocks_have_executable_tests ... ok
-test incoherent_thick_slab_transmittance_block_1 ... ok
-test quarter_wave_coatings_and_bragg_mirrors_block_1 ... ok
-test readme_and_guide_links_resolve ... ok
-test readme_explains_tasks_inputs_and_validation ... ok
-test readme_quick_start_block_1 ... ok
-test readme_task_groups_have_indexed_guides ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/ellips2.rs (target/debug/build/ricemath-thinfilm/6c0b79ac4652f544/out/ellips2-6c0b79ac4652f544)
-
-running 2 tests
-test generated_references ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/ellipsometry.rs (target/debug/build/ricemath-thinfilm/d80bc13e485cf666/out/ellipsometry-d80bc13e485cf666)
-
-running 8 tests
-test a_common_complex_factor_leaves_the_angles_unchanged ... ok
-test bare_substrate_pseudo_dielectric_is_n_squared ... ok
-test equal_coefficients_give_psi_of_pi_over_4_and_delta_0 ... ok
-test f32_agrees_with_f64 ... ok
-test replay_f32 ... ok
-test common::common_helpers_are_used ... ok
-test zero_reflection_and_a_zero_angle ... ok
-test replay_f64 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running tests/film.rs (target/debug/build/ricemath-thinfilm/61cc94512e25d844/out/film-61cc94512e25d844)
-
-running 9 tests
-test f32_agrees_with_f64 ... ok
-test invalid_thickness_and_angle ... ok
-test lossless_film_conserves_energy ... ok
-test quarter_and_half_wave_limits ... ok
-test common::common_helpers_are_used ... ok
-test replay_f32 ... ok
-test thick_gold_is_bulk_and_finite ... ok
-test zero_thickness_is_bare_substrate ... ok
-test replay_f64 ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
-
-     Running tests/fixtures.rs (target/debug/build/ricemath-thinfilm/df9cc4fcb453690f/out/fixtures-df9cc4fcb453690f)
-
-running 4 tests
-test both_files_hold_the_plan ... ok
-test common::common_helpers_are_used ... ok
-test value_rows_have_a_bound_and_error_rows_have_none ... ok
-test the_hard_cases_have_rows ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
-
-     Running tests/fn_docs.rs (target/debug/build/ricemath-thinfilm/277b5851a25f8f82/out/fn_docs-277b5851a25f8f82)
-
-running 5 tests
-test common::common_helpers_are_used ... ok
-test crate_passes_documentation_check ... ok
-test missing_sections_report_location ... ok
-test result_requires_errors_only_in_return_type ... ok
-test methods_attributes_and_false_headings ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
-
-     Running tests/fringes.rs (target/debug/build/ricemath-thinfilm/8295213d1b112177/out/fringes-8295213d1b112177)
-
-running 4 tests
-test equal_wavelengths_name_the_second ... ok
-test replay_f32 ... ok
-test round_trip_zero_slope_and_phase ... ok
-test replay_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/inc_stack.rs (target/debug/build/ricemath-thinfilm/1c6567b9e5c94685/out/inc_stack-1c6567b9e5c94685)
-
-running 4 tests
-test replay_f32 ... ok
-test replay_f64 ... ok
-test slab_and_lossless_properties ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running tests/incoherent.rs (target/debug/build/ricemath-thinfilm/94a93e815a16bc9f/out/incoherent-94a93e815a16bc9f)
-
-running 9 tests
-test cascade_argument_above_one_names_front_reflectance ... ok
-test f32_agrees_with_f64 ... ok
-test lossless_internal_transmittance_is_one_and_absorption_grows ... ok
-test lossless_slab_conserves_energy ... ok
-test common::common_helpers_are_used ... ok
-test replay_f64 ... ok
-test slab_equals_the_cascade_of_its_interfaces ... ok
-test thick_absorbing_slab_is_the_front_interface ... ok
-test replay_f32 ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
-
-     Running tests/interface.rs (target/debug/build/ricemath-thinfilm/955e79cc4527ad30/out/interface-955e79cc4527ad30)
-
-running 6 tests
-test absorbing_media_and_f32 ... ok
-test energy_is_conserved_and_transmittance_is_reciprocal ... ok
-test normal_brewster_and_total_reflection ... ok
-test common::common_helpers_are_used ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
-
-     Running tests/layer_abs.rs (target/debug/build/ricemath-thinfilm/8e30de614721fd07/out/layer_abs-8e30de614721fd07)
-
-running 4 tests
-test lossless_layers_give_zero ... ok
-test out_length_and_layer_number ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/lint_standard.rs (target/debug/build/ricemath-thinfilm/20fe63ece9cc52ed/out/lint_standard-20fe63ece9cc52ed)
-
-running 5 tests
-test javascript_lint_requires_tools_and_keeps_file_guard ... ok
-test common::common_helpers_are_used ... ok
-test nested_conditional_attributes_are_all_checked ... ok
-test repository_and_required_mutations_pass_self_test ... ok
-test ruff_process_errors_fail_the_check ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.45s
-
-     Running tests/mutants_1_color_quarterwave.rs (target/debug/build/ricemath-thinfilm/92c6bfd8c981eb40/out/mutants_1_color_quarterwave-92c6bfd8c981eb40)
-
-running 8 tests
-test check_angle_rejects_every_bad_angle ... ok
-test cielab_lightness_at_the_limit_is_linear ... ok
-test cielab_mixes_the_linear_segment_and_the_cube_root ... ok
-test delta_e2000_hue_wraps_in_both_directions ... ok
-test v_coat_accepts_e_equal_to_zero ... ok
-test v_coat_refuses_a_and_e_of_opposite_sign ... ok
-test v_coat_refuses_a_zero_sign_factor ... ok
-test xyz_from_cielab_at_the_segment_edge_uses_the_linear_branch ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_2_interface_incoherent.rs (target/debug/build/ricemath-thinfilm/0e6a77b1d528abdf/out/mutants_2_interface_incoherent-0e6a77b1d528abdf)
-
-running 4 tests
-test angle_of_pi_over_two_is_rejected_everywhere ... ok
-test evanescent_incident_wave_gives_no_flux_reason ... ok
-test zero_cascade_denominator_gives_no_convergence_reason ... ok
-test zero_reflection_coefficient_gives_the_zero_reason ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_3_color_quarterwave.rs (target/debug/build/ricemath-thinfilm/a564782f665703ed/out/mutants_3_color_quarterwave-a564782f665703ed)
-
-running 2 tests
-test film_extremum_wavelength_is_exact_at_normal_incidence ... ok
-test quarter_wave_thickness_is_exact_at_normal_incidence ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_4_color_quarterwave.rs (target/debug/build/ricemath-thinfilm/00a73ae00f9d65ea/out/mutants_4_color_quarterwave-00a73ae00f9d65ea)
-
-running 3 tests
-test delta_e2000_keeps_a_hue_difference_of_exactly_pi ... ok
-test delta_e2000_is_bit_symmetric_across_the_hue_wrap ... ok
-test delta_e2000_mean_hue_at_a_hue_sum_of_exactly_two_pi ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/profile.rs (target/debug/build/ricemath-thinfilm/6457525df1b2f394/out/profile-6457525df1b2f394)
-
-running 4 tests
-test conservation ... ok
-test precision_agreement ... ok
-test references ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running tests/quarterwave.rs (target/debug/build/ricemath-thinfilm/163c6eb5c86a201a/out/quarterwave-163c6eb5c86a201a)
-
-running 8 tests
-test bandwidth_is_symmetric_and_zero_when_indices_match ... ok
-test evanescent_thickness_and_a_negative_high_index ... ok
-test f32_agrees_with_f64 ... ok
-test normal_incidence_thickness_is_wavelength_over_four_n ... ok
-test reflectance_rises_with_pairs_and_zero_pairs_is_the_substrate ... ok
-test replay_f32 ... ok
-test common::common_helpers_are_used ... ok
-test replay_f64 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
-
-     Running tests/replay_guard.rs (target/debug/build/ricemath-thinfilm/fe7e19a996a582d3/out/replay_guard-fe7e19a996a582d3)
-
-running 14 tests
-test common::common_helpers_are_used ... ok
-test helpers_accept_the_f32_oracle ... ok
-test replay_rejects_a_missing_input_check - should panic ... ok
-test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
-test replay_rejects_a_wrong_error_name - should panic ... ok
-test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
-test replay_rejects_the_other_polarization - should panic ... ok
-test replay_rejects_the_textbook_bandwidth_in_f32 - should panic ... ok
-test replay_rejects_the_textbook_bragg_power - should panic ... ok
-test helpers_accept_the_f64_oracle ... ok
-test replay_rejects_the_textbook_lightness - should panic ... ok
-test replay_rejects_the_textbook_psi_in_f32 - should panic ... ok
-test variants_parse ... ok
-test replay_rejects_the_textbook_transfer_matrix - should panic ... ok
-
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
-
-     Running tests/rough.rs (target/debug/build/ricemath-thinfilm/8f76549d43ff085a/out/rough-8f76549d43ff085a)
-
-running 3 tests
-test equal_wavevectors ... ok
-test replay_both_precisions ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/stack.rs (target/debug/build/ricemath-thinfilm/162a9f0d4dbe53b5/out/stack-162a9f0d4dbe53b5)
-
-running 9 tests
-test empty_slice_matches_the_interface ... ok
-test f32_agrees_with_f64 ... ok
-test lossless_stack_conserves_energy ... ok
-test negative_thickness_names_layers ... ok
-test quarter_wave_stack_matches_the_closed_form ... ok
-test common::common_helpers_are_used ... ok
-test replay_f32 ... ok
-test zero_thickness_does_not_change_reflectance ... ok
-test replay_f64 ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
-
-     Running tests/sverif.rs (target/debug/build/ricemath-thinfilm/99438d08e5571330/out/sverif-99438d08e5571330)
-
-running 26 tests
-test all_spec_signatures_in_both_precisions ... ok
-test bragg_bandwidth_equal_indices_is_zero ... ok
-test brewster_equal_media_is_quarter_pi ... ok
-test critical_angle_no_value_when_not_denser_to_rarer ... ok
-test error_variants_have_fields_and_select_first_input ... ok
-test film_rejects_negative_thickness_and_zero_wavelength ... ok
-test finding_complex_sqrt_large_finite ... ok
-test finding_critical_angle_large_indices ... ok
-test finding_current_public_inventory_documentation ... ok
-test finding_every_spec_test_uses_common_helpers ... ok
-test finding_fresh_inventory_covers_specs ... ok
-test finding_fresh_second_route ... ok
-test finding_matched_index_v_coat ... ok
-test finding_missing_f32_documentation ... ok
-test finding_per_item_provenance ... ok
-test finding_version_example ... ok
-test finding_zero_pairs_extreme_ratio ... ok
-test fresh_points_f32 ... ok
-test fresh_points_f64 ... ok
-test input_boundaries_and_error_order_in_both_precisions ... ok
-test lossless_interface_conserves_energy ... ok
-test mirror_monotonicity_requires_the_admittance_condition ... ok
-test normal_incidence_reflectance_closed_form ... ok
-test refraction_beyond_critical_is_no_value_and_right_angle_is_invalid ... ok
-test zero_thickness_film_is_the_bare_interface ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running tests/sverif_scratch.rs (target/debug/build/ricemath-thinfilm/22828150d5cc6b05/out/sverif_scratch-22828150d5cc6b05)
-
-running 1 test
-test scratch ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/tir.rs (target/debug/build/ricemath-thinfilm/a90f70f1be128d53/out/tir-a90f70f1be128d53)
-
-running 5 tests
-test difference_limits_and_f32_agrees ... ok
-test phases_match_fresnel_and_rhomb_case ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-test common::common_helpers_are_used ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-   Doc-tests ricemath_thinfilm
-
-running 69 tests
-test src/angles.rs - angles::brewster_angle (line 63) ... ok
-test src/angles.rs - angles::critical_angle (line 100) ... ok
-test src/angles.rs - angles::penetration_depth (line 265) ... ok
-test src/angles.rs - angles::refraction_angle (line 146) ... ok
-test src/angles.rs - angles::tir_phase_difference (line 235) ... ok
-test src/angles.rs - angles::tir_phase_shifts (line 190) ... ok
-test src/color.rs - color::chromaticity (line 154) ... ok
-test src/color.rs - color::cielab (line 196) ... ok
-test src/color.rs - color::cielch (line 309) ... ok
-test src/color.rs - color::delta_e2000 (line 375) ... ok
-test src/color.rs - color::delta_e76 (line 337) ... ok
-test src/color.rs - color::tristimulus (line 95) ... ok
-test src/color.rs - color::xyz_from_cielab (line 261) ... ok
-test src/complex.rs - complex::Complex<T>::abs (line 99) ... ok
-test src/complex.rs - complex::Complex<T>::cis (line 175) ... ok
-test src/complex.rs - complex::Complex<T>::conj (line 64) ... ok
-test src/complex.rs - complex::Complex<T>::is_finite (line 192) ... ok
-test src/complex.rs - complex::Complex<T>::new (line 32) ... ok
-test src/complex.rs - complex::Complex<T>::norm_sqr (line 83) ... ok
-test src/complex.rs - complex::Complex<T>::scale (line 115) ... ok
-test src/complex.rs - complex::Complex<T>::real (line 48) ... ok
-test src/complex.rs - complex::Complex<T>::sqrt (line 141) ... ok
-test src/ellipsometry.rs - ellipsometry::ellipsometric_angles (line 78) ... ok
-test src/ellipsometry.rs - ellipsometry::ellipsometric_nsc (line 241) ... ok
-test src/ellipsometry.rs - ellipsometry::pseudo_dielectric (line 130) ... ok
-test src/ellipsometry.rs - ellipsometry::pseudo_dielectric_from_angles (line 259) ... ok
-test src/ellipsometry.rs - ellipsometry::rho_from_angles (line 223) ... ok
-test src/ellipsometry.rs - ellipsometry::stack_ellipsometric_angles (line 176) ... ok
-test src/film.rs - film::film_extremum_wavelength (line 375) ... ok
-test src/film.rs - film::film_phase_thickness (line 331) ... ok
-test src/film.rs - film::film_reflectance (line 216) ... ok
-test src/film.rs - film::film_reflection (line 118) ... ok
-test src/film.rs - film::film_thickness_from_fringes (line 421) ... ok
-test src/film.rs - film::film_transmission (line 168) ... ok
-test src/film.rs - film::film_transmittance (line 266) ... ok
-test src/incoherent.rs - incoherent::cascade_reflectance (line 257) ... ok
-test src/incoherent.rs - incoherent::cascade_transmittance (line 316) ... ok
-test src/incoherent.rs - incoherent::incoherent_stack_reflectance (line 514) ... ok
-test src/incoherent.rs - incoherent::internal_transmittance (line 211) ... ok
-test src/incoherent.rs - incoherent::slab_transmittance (line 432) ... ok
-test src/incoherent.rs - incoherent::slab_reflectance (line 372) ... ok
-test src/interface.rs - interface::debye_waller_reflection (line 400) ... ok
-test src/interface.rs - interface::fresnel_reflection (line 183) ... ok
-test src/interface.rs - interface::fresnel_transmission (line 227) ... ok
-test src/interface.rs - interface::interface_reflectance (line 269) ... ok
-test src/interface.rs - interface::interface_transmittance (line 318) ... ok
-test src/interface.rs - interface::normal_index (line 144) ... ok
-test src/interface.rs - interface::rough_interface_reflectance (line 450) ... ok
-test src/interface.rs - interface::rough_reflection (line 375) ... ok
-test src/interface.rs - interface::rough_transmission (line 425) ... ok
-test src/lib.rs - (line 14) ... ok
-test src/lib.rs - (line 37) ... ok
-test src/lib.rs - VERSION (line 88) ... ok
-test src/quarterwave.rs - quarterwave::bragg_bandwidth (line 318) ... ok
-test src/quarterwave.rs - quarterwave::bragg_reflectance (line 105) ... ok
-test src/quarterwave.rs - quarterwave::ideal_ar_index (line 156) ... ok
-test src/quarterwave.rs - quarterwave::quarter_wave_ar_reflectance (line 186) ... ok
-test src/quarterwave.rs - quarterwave::v_coat_thicknesses (line 249) ... ok
-test src/quarterwave.rs - quarterwave::quarter_wave_thickness (line 58) ... ok
-test src/stack.rs - stack::stack_absorptance (line 357) ... ok
-test src/stack.rs - stack::stack_absorption_density (line 632) ... ok
-test src/stack.rs - stack::stack_flux_at (line 603) ... ok
-test src/stack.rs - stack::stack_layer_absorptance (line 427) ... ok
-test src/stack.rs - stack::stack_layer_absorptances (line 495) ... ok
-test src/stack.rs - stack::stack_reflectance (line 252) ... ok
-test src/stack.rs - stack::stack_reflection (line 154) ... ok
-test src/stack.rs - stack::stack_transmission (line 203) ... ok
-test src/stack.rs - stack::stack_transmittance (line 302) ... ok
-test src/types.rs - types::Layer<T>::new (line 35) ... ok
-
-test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
-
-all doctests ran in 0.88s; merged doctests compilation took 0.73s
-
-== cargo doc, warnings are errors
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
-   Generated /home/kevin/.cache/skybuild-keeper-runs/run-103201-060872827caa4eaba017e0c66e045a30/demand-3b83996ddb6d4109a26f833f43011086-20261207-142900/work/target/doc/ricemath_thinfilm/index.html and 2 other files
-
-== no_std build for a microcontroller target (thumbv7em-none-eabihf)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
-
-== C library: header is generated
-
-== C library: release build
-    Finished `release` profile [optimized] target(s) in 0.02s
-
-== C library: C99 smoke test
-356 checks
-
-== C library: no_std static library for thumbv7em-none-eabihf
-    Finished `release` profile [optimized] target(s) in 0.01s
-
-== C library: example of docs/c-api.md, static and shared library, output as in the document
-
-== Go: build, vet, standard library only (go/)
-
-== Go: gofumpt -l and goimports -l print nothing
-
-== Go: staticcheck and golangci-lint
-0 issues.
-
-== Go: tests with the race detector, benchmarks once
-ok  	github.com/ricemath/ricemath-thinfilm-rust/go	2.814s
-ok  	github.com/ricemath/ricemath-thinfilm-rust/go/cgo	1.819s
-?   	github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture	[no test files]
-PASS
-ok  	github.com/ricemath/ricemath-thinfilm-rust/go	0.007s
-goos: linux
-goarch: amd64
-pkg: github.com/ricemath/ricemath-thinfilm-rust/go/cgo
-cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
-BenchmarkBrewsterAngleGo-88           	       1	     12394 ns/op
-BenchmarkBrewsterAngleCgo-88          	       1	     30040 ns/op
-BenchmarkEllipsometricAnglesGo-88     	       1	      4715 ns/op
-BenchmarkEllipsometricAnglesCgo-88    	       1	      9171 ns/op
-PASS
-ok  	github.com/ricemath/ricemath-thinfilm-rust/go/cgo	0.036s
-?   	github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture	[no test files]
-
-== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
-
-== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
-    Finished `release` profile [optimized] target(s) in 0.04s
-types check: 3 exports, 59 Functions members
-wasm replay: 10644 fixture rows with equal bits
-
-== WebAssembly: example of docs/wasm.md, output as in the document
-
-== Python: ruff check and ruff format --check (python/)
-All checks passed!
-16 files already formatted
-
-== Python: package tests under pytest (ctypes over the C library)
-........................................................................ [  0%]
-........................................................................ [  1%]
-........................................................................ [  2%]
-........................................................................ [  2%]
-........................................................................ [  3%]
-........................................................................ [  4%]
-........................................................................ [  4%]
-........................................................................ [  5%]
-........................................................................ [  6%]
-........................................................................ [  6%]
-........................................................................ [  7%]
-........................................................................ [  8%]
-........................................................................ [  8%]
-........................................................................ [  9%]
-........................................................................ [ 10%]
-........................................................................ [ 10%]
-........................................................................ [ 11%]
-........................................................................ [ 12%]
-........................................................................ [ 12%]
-........................................................................ [ 13%]
-........................................................................ [ 14%]
-........................................................................ [ 14%]
-........................................................................ [ 15%]
-........................................................................ [ 16%]
-........................................................................ [ 16%]
-........................................................................ [ 17%]
-........................................................................ [ 18%]
-........................................................................ [ 18%]
-........................................................................ [ 19%]
-........................................................................ [ 20%]
-........................................................................ [ 20%]
-........................................................................ [ 21%]
-........................................................................ [ 22%]
-........................................................................ [ 22%]
-........................................................................ [ 23%]
-........................................................................ [ 24%]
-........................................................................ [ 24%]
-........................................................................ [ 25%]
-........................................................................ [ 26%]
-........................................................................ [ 26%]
-........................................................................ [ 27%]
-........................................................................ [ 28%]
-........................................................................ [ 29%]
-........................................................................ [ 29%]
-........................................................................ [ 30%]
-........................................................................ [ 31%]
-........................................................................ [ 31%]
-........................................................................ [ 32%]
-........................................................................ [ 33%]
-........................................................................ [ 33%]
-........................................................................ [ 34%]
-........................................................................ [ 35%]
-........................................................................ [ 35%]
-........................................................................ [ 36%]
-........................................................................ [ 37%]
-........................................................................ [ 37%]
-........................................................................ [ 38%]
-........................................................................ [ 39%]
-........................................................................ [ 39%]
-........................................................................ [ 40%]
-........................................................................ [ 41%]
-........................................................................ [ 41%]
-........................................................................ [ 42%]
-........................................................................ [ 43%]
-........................................................................ [ 43%]
-........................................................................ [ 44%]
-........................................................................ [ 45%]
-........................................................................ [ 45%]
-........................................................................ [ 46%]
-........................................................................ [ 47%]
-........................................................................ [ 47%]
-........................................................................ [ 48%]
-........................................................................ [ 49%]
-........................................................................ [ 49%]
-........................................................................ [ 50%]
-........................................................................ [ 51%]
-........................................................................ [ 51%]
-........................................................................ [ 52%]
-........................................................................ [ 53%]
-........................................................................ [ 53%]
-........................................................................ [ 54%]
-........................................................................ [ 55%]
-........................................................................ [ 56%]
-........................................................................ [ 56%]
-........................................................................ [ 57%]
-........................................................................ [ 58%]
-........................................................................ [ 58%]
-........................................................................ [ 59%]
-........................................................................ [ 60%]
-........................................................................ [ 60%]
-........................................................................ [ 61%]
-........................................................................ [ 62%]
-........................................................................ [ 62%]
-........................................................................ [ 63%]
-........................................................................ [ 64%]
-........................................................................ [ 64%]
-........................................................................ [ 65%]
-........................................................................ [ 66%]
-........................................................................ [ 66%]
-........................................................................ [ 67%]
-........................................................................ [ 68%]
-........................................................................ [ 68%]
-........................................................................ [ 69%]
-........................................................................ [ 70%]
-........................................................................ [ 70%]
-........................................................................ [ 71%]
-........................................................................ [ 72%]
-........................................................................ [ 72%]
-........................................................................ [ 73%]
-........................................................................ [ 74%]
-........................................................................ [ 74%]
-........................................................................ [ 75%]
-........................................................................ [ 76%]
-........................................................................ [ 76%]
-........................................................................ [ 77%]
-........................................................................ [ 78%]
-........................................................................ [ 78%]
-........................................................................ [ 79%]
-........................................................................ [ 80%]
-........................................................................ [ 80%]
-........................................................................ [ 81%]
-........................................................................ [ 82%]
-........................................................................ [ 83%]
-........................................................................ [ 83%]
-........................................................................ [ 84%]
-........................................................................ [ 85%]
-........................................................................ [ 85%]
-........................................................................ [ 86%]
-........................................................................ [ 87%]
-........................................................................ [ 87%]
-........................................................................ [ 88%]
-........................................................................ [ 89%]
-........................................................................ [ 89%]
-........................................................................ [ 90%]
-........................................................................ [ 91%]
-........................................................................ [ 91%]
-........................................................................ [ 92%]
-........................................................................ [ 93%]
-........................................................................ [ 93%]
-........................................................................ [ 94%]
-........................................................................ [ 95%]
-........................................................................ [ 95%]
-........................................................................ [ 96%]
-........................................................................ [ 97%]
-........................................................................ [ 97%]
-........................................................................ [ 98%]
-........................................................................ [ 99%]
-........................................................................ [ 99%]
-.............                                                            [100%]
-10669 passed in 24.04s
-
-== Python: pyo3 package build, clippy, maturin develop and tests (python/pyo3)
-   Compiling pyo3-build-config v0.27.1
-   Compiling pyo3-ffi v0.27.1
-   Compiling pyo3-macros-backend v0.27.1
-   Compiling pyo3 v0.27.1
-   Compiling pyo3-macros v0.27.1
-   Compiling pyrmthinfilm-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103201-060872827caa4eaba017e0c66e045a30/demand-3b83996ddb6d4109a26f833f43011086-20261207-142900/work/python/pyo3)
-    Finished `release` profile [optimized] target(s) in 16.60s
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
-
-running 1 test
-.
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-🐍 Found CPython 3.14 at /home/kevin/.cache/skybuild-keeper-runs/run-103201-060872827caa4eaba017e0c66e045a30/demand-3b83996ddb6d4109a26f833f43011086-20261207-142900/work/target/pyo3-venv/bin/python
-🔗 Found pyo3 bindings with abi3-py3.11 support
-📡 Using build options features from pyproject.toml

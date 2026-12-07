@@ -7,6 +7,10 @@ description = "pyo3 extension module pyrmthinfilm._native_pyo3 over ricemath-thi
 license = "MIT OR Apache-2.0"
 publish = false
 
+# The dotted module name for maturin develop -m python/pyo3/Cargo.toml (same as pyproject.toml).
+[package.metadata.maturin]
+name = "pyrmthinfilm._native_pyo3"
+
 [lib]
 name = "_native_pyo3"
 crate-type = ["cdylib"]

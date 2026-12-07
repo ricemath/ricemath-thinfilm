@@ -21,10 +21,9 @@ import sys
 try:
     import mpmath as mp
 except ImportError:
-    mp = None
+    sys.exit("SKIPPED: mpmath is not installed")
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-ORACLE = ROOT / "tools" / "oracle"
 FIX = ROOT / "tests" / "fixtures"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 
@@ -163,15 +162,18 @@ def condition_scale(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf:
         else [variant]
     )
     values = [oracle(fn, v, a) for v in variants]
+    values = [v for v in values if v is not None]
     scale = mp.sqrt(mp.fsum(v * v for v in values))
     for i, value in enumerate(a):
         derivatives = []
         for v in variants:
 
             def evaluate(x: mp.mpf, i: int = i, v: str = v) -> mp.mpf:
-                args = list(a)
+                args = a.copy()
                 args[i] = x
-                return oracle(fn, v, args)
+                result = oracle(fn, v, args)
+                assert result is not None
+                return result
 
             derivatives.append(mp.diff(evaluate, value))
         scale += abs(value) * mp.sqrt(mp.fsum(d * d for d in derivatives))
@@ -184,10 +186,7 @@ def main() -> int:
     ap.add_argument("--date", required=True)
     ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
-    if mp is None:
-        print("SKIPPED: mpmath is not installed", file=sys.stderr)
-        return 2
-    mp.mp.dps = 60
+    mp.mp.prec = 203
     known = fixture_keys()
     bounds = contract_bounds()
     rows = []
@@ -204,7 +203,7 @@ def main() -> int:
                 else ["-"]
             )
             for precision in ("f64", "f32"):
-                rounded = list(a) if precision == "f64" else list(f32)
+                rounded = a.copy() if precision == "f64" else list(f32)
                 for v in variants:
                     o = oracle(fn, v, [mp.mpf(x) for x in rounded])
                     scale = (

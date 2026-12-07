@@ -6,9 +6,12 @@ import importlib
 import importlib.util
 import sys
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import pytest
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE_PACKAGE = ROOT / "python" / "pyrmthinfilm"
@@ -17,19 +20,19 @@ ALIAS = "_ctypes_pyrmthinfilm"
 
 @pytest.fixture(scope="session")
 def root() -> Path:
-    """The repository root."""
+    """Return the repository root."""
     return ROOT
 
 
 @pytest.fixture(scope="session")
 def native() -> ModuleType:
-    """The module that the gate step installed with maturin develop."""
+    """Import the module that the gate step installed with maturin develop."""
     return importlib.import_module("pyrmthinfilm._native_pyo3")
 
 
 @pytest.fixture(scope="session")
 def ctypes_errors() -> ModuleType:
-    """The module _errors.py of the source tree, loaded under another package name.
+    """Load the module _errors.py of the source tree under another package name.
 
     The installed package pyrmthinfilm holds the pyo3 module; the ctypes package of the source
     tree is loaded as its own package so that both can be compared in one process.

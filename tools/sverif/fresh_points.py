@@ -1,13 +1,7 @@
-"""Fresh oracle points of SVERIF-2: inputs that are not in tests/fixtures/.
+"""Generate independent 60-digit SVERIF points, excluding rounded fixture inputs.
 
-Run from the repository root with an oracle Python (mpmath):
-
-    python3 -I tools/sverif/fresh_points.py --date YYYY-MM-DD [--upstream-src PATH]
-
-Writes tests/sverif/generated/fresh_points.tsv using the spec closed forms at 60 digits,
-independently of the crate. Inputs are rounded to the target precision before evaluation.
-A point whose arguments equal a fixture row after
-rounding to f32 or f64 is dropped. No reference value is typed here.
+Run: python3 -I tools/sverif/fresh_points.py --date YYYY-MM-DD
+Writes tests/sverif/generated/fresh_points.tsv; no reference value is typed here.
 """
 
 from __future__ import annotations
@@ -17,10 +11,7 @@ import pathlib
 import platform
 import struct
 import sys
-from typing import TYPE_CHECKING, cast
-
-if TYPE_CHECKING:
-    from collections.abc import Iterable
+from typing import cast
 
 try:
     import mpmath as mp
@@ -121,7 +112,7 @@ def fixture_data() -> tuple[set[tuple], dict[tuple[str, str], float]]:
     return keys, bounds
 
 
-def single(args: Iterable[float]) -> tuple[float, ...]:
+def single(args: list[float] | tuple[float, ...]) -> tuple[float, ...]:
     """Round arguments to the same f32 values used by the replay."""
     return tuple(struct.unpack("f", struct.pack("f", value))[0] for value in args)
 
@@ -147,7 +138,6 @@ def main() -> int:
     """Write the tsv; return the exit code."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
-    ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
     known, bounds = fixture_data()
     rows = []
@@ -175,8 +165,6 @@ def main() -> int:
                     factor = "-" if o is None else str(bounds[precision, fn])
                     inputs = ";".join(repr(x) for x in rounded)
                     rows.append(f"{fn}\t{v}\t{inputs}\t{value}\t{precision}\t{scale}\t{factor}\n")
-    if opt.upstream_src is not None:
-        ap.error("upstream comparison is unavailable; no upstream values are generated")
     head = (
         f"# generator: tools/sverif/fresh_points.py 1.1; {opt.date}; mpmath {mp.__version__}; "
         f"Python {platform.python_version()}; 60 digits; upstream unavailable\n"

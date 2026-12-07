@@ -19,7 +19,7 @@ calculation, and differentiates the independent equations for C8 scales. The bou
 strictest existing positive fixture factor for each function/precision, without fitting to Rust.
 This stricter replay passes; new mirror-derived factors were not measured (numpy is missing).
 No caller-supplied upstream path is labelled as a completed comparison: unsupported
-`--upstream-src` is rejected. No upstream source was read, installed or run.
+`--upstream-src` is rejected as an unsupported argument. No upstream source was read, installed or run.
 
 Numpy (fresh X) and an authorized upstream comparison source/tool remain unavailable.
 `cargo public-api` is unnecessary for the signature evidence here: all 58 declared signatures
@@ -200,3 +200,16 @@ is outside the authorized writable/task paths, and no system directory or servic
 
 Grade D: reproducible numerical/domain defects, documentation gaps and incomplete fresh verification.
 SVERIF: D 2026-12-06 (follow-up to original report base)
+
+### Author post-check correction
+
+The generator exits explicitly when mpmath is absent and uses a precision context rather
+than assigning a context attribute. Pyright (with the isolated oracle interpreter), Ruff,
+Refurb and Vulture pass. The unused oracle path was removed and list copies use `copy()`.
+Shared fixture parsing, complex-modulus derivative scales, oracle input sets, signature
+inventory and finding-test boilerplate reduce duplication while preserving all 58 signature
+checks and all 11 individually selectable ignored witnesses. Regeneration is byte-identical.
+Focused validation: 15 Rust tests pass (11 documented findings ignored), 18 Python replay/error
+tests pass, and explicitly selecting the 11 ignored witnesses still produces 11 failures.
+The full gate also passed all 10,669 Python package tests. A read-only staticcheck cache was
+resolved for the run by setting XDG_CACHE_HOME to a writable checkout-local cache.

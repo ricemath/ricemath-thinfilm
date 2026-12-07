@@ -58,7 +58,7 @@ fresh S/X coverage is not claimed. D2 rows requiring absent fresh coverage are e
 | D1.20 | yes | `src/lib.rs` root exports read against the original 30-function list; root doctests and binding version tests; `all_spec_signatures_in_both_precisions` checks Cargo VERSION. |
 | D1.21 | yes | `tools/check_specs.py`: 17 specs, 58 implemented functions; public implementation checks and fixture calls contain no placeholder path. |
 | D1.22 | no | F8: dated PLAN exclusions remain, but the root documentation still says all 30 functions despite the 58-function spec inventory. Present mixed incoherent stacks remain excluded. |
-| D1.23 | SKIPPED | Missing authorized upstream comparison tool/input (`--upstream-src`); no upstream source supplied or read. No network download or tmm execution. |
+| D1.23 | SKIPPED | Missing upstream comparison tool `tmm` and authorized source input (`--upstream-src`); no upstream source supplied or read. No network download or tmm execution. |
 | D2.1 | no | F6: `tests/interface.rs` replays existing O/X references, but the required fresh verification inventory is incomplete; see `finding_fresh_inventory_covers_specs`. This is a verification gap, not an observed formula failure. |
 | D2.2 | no | F6: `tests/film.rs` replays existing O/X references, but the required fresh verification inventory is incomplete; see `finding_fresh_inventory_covers_specs`. This is a verification gap, not an observed formula failure. |
 | D2.3 | no | F6: `tests/stack.rs` replays existing O/X references, but the required fresh verification inventory is incomplete; see `finding_fresh_inventory_covers_specs`. This is a verification gap, not an observed formula failure. |
@@ -181,6 +181,10 @@ kind, input name, reason, argument position, optional numeric fields and ownersh
 the source detail changes. Existing loader-failure and complete bit/status replay tests remain.
 
 ## Validation
+
+The first full gate exposed an existing TMPDIR interaction: MATLAB package tests reject
+output inside the checkout, while the prescribed run-local TMPDIR was inside it. The Octave
+gate step now receives a unique external /tmp directory. No test or prerequisite is removed.
 
 - Fresh replay: 67 rows per precision; both fresh_points_f64 and fresh_points_f32 pass.
 - All 58 Rust spec signatures compile for both precisions.

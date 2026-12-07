@@ -1492,3 +1492,8 @@ ok  	github.com/ricemath/ricemath-thinfilm-rust/go/cgo	0.022s
 ?   	github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-thinfilm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103201-060872827caa4eaba017e0c66e045a30/demand-3b83996ddb6d4109a26f833f43011086-20261207-142900/work)
+   Compiling ricemath-thinfilm-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103201-060872827caa4eaba017e0c66e045a30/demand-3b83996ddb6d4109a26f833f43011086-20261207-142900/work/capi)

@@ -17,6 +17,7 @@ import pathlib
 import platform
 import struct
 import sys
+from typing import cast
 
 try:
     import mpmath as mp
@@ -86,10 +87,10 @@ def real_oracle(fn: str, a: list[mp.mpf]) -> mp.mpf | None:
     if fn == "brewster_angle":
         return mp.atan2(a[1], a[0])
     if fn == "critical_angle":
-        return mp.asin(a[1] / a[0])
+        return mp.asin(a[1] / a[0]).real
     if fn == "refraction_angle":
         sine = a[0] * mp.sin(a[2]) / a[1]
-        return None if sine > 1 else mp.asin(sine)
+        return None if sine > 1 else mp.asin(sine).real
     return 4 / mp.pi * mp.asin(abs(a[0] - a[1]) / (a[0] + a[1]))
 
 
@@ -97,10 +98,10 @@ def oracle(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf | None:
     """Evaluate the spec closed forms at 60 digits without numpy or crate calls."""
     pol = variant.split(".", maxsplit=1)[0]
     if fn.startswith(("fresnel_", "interface_")):
-        ni, nt, xi = mp.mpc(*a[:2]), mp.mpc(*a[2:4]), a[4]
+        ni, nt, xi = a[0] + 1j * a[1], a[2] + 1j * a[3], a[4]
         r, t = coefficients(pol, ni, nt, xi)
     elif fn.startswith("film_"):
-        ni, nf, nt = mp.mpc(a[0]), mp.mpc(*a[1:3]), mp.mpc(*a[4:6])
+        ni, nf, nt = a[0] + 0j, a[1] + 1j * a[2], a[4] + 1j * a[5]
         xi = a[0] * mp.sin(a[7])
         r01, t01 = coefficients(pol, ni, nf, xi)
         r12, t12 = coefficients(pol, nf, nt, xi)
@@ -177,7 +178,7 @@ def condition_scale(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf:
 
             derivatives.append(mp.diff(evaluate, value))
         scale += abs(value) * mp.sqrt(mp.fsum(d * d for d in derivatives))
-    return scale
+    return cast("mp.mpf", scale)
 
 
 def main() -> int:
@@ -186,7 +187,6 @@ def main() -> int:
     ap.add_argument("--date", required=True)
     ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
-    mp.mp.prec = 203
     known = fixture_keys()
     bounds = contract_bounds()
     rows = []
@@ -238,4 +238,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    with mp.workdps(60):
+        raise SystemExit(main())

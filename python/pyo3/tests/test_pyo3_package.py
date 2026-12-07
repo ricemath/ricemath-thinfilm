@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 import subprocess
 import tomllib
 from pathlib import Path
@@ -20,10 +19,8 @@ def _toml(path: Path) -> dict:
 
 def test_pyo3_package_is_outside_the_root_workspace(root: Path) -> None:
     """Given the head, cargo metadata at the root has no python/pyo3 member; the lock exists."""
-    cargo = shutil.which("cargo")
-    assert cargo is not None
     out = subprocess.run(
-        [cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"],
+        ["/usr/bin/env", "cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],
         cwd=root,
         capture_output=True,
         check=True,

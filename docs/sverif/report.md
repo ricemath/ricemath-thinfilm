@@ -151,7 +151,7 @@ fresh S/X coverage is not claimed. D2 rows requiring absent fresh coverage are e
 | D7.5 | no | F6: 10 functions have fresh points; 48 have none, including mirrors and high-dynamic-range color. Fresh arguments were chosen before Rust evaluation and checked against rounded fixture tuples; full fresh hard-case coverage is not claimed. |
 | D7.6 | yes | Fresh tests require the TSV, reject unknown functions/malformed rows and count rows in both types; NoValue is asserted as a variant. tests/replay_guard.rs detects wrong values/polarization/errors. Each ignored test names a finding, and an explicit --ignored run reproduces every failure. |
 | D7.7 | yes | New Rust verification tests execute in well under one minute each; Python error/replay file executes in about 2 seconds total. This authorized follow-up changes tests/generator/report, superseding the original SVERIF-2 docs-only scope clause. No production code, task plan, Petri net, service or database changed. |
-| D7.8 | no | Gate verification in progress; final observed result will replace this line before handoff. |
+| D7.8 | no | Full gate reaches the final XLL Wine harness, then Wine cannot create /run/user/1000/wine/server-802-1605789 on this read-only runtime filesystem. No GATE GREEN was emitted. All preceding stages, including MATLAB and Excel, passed. Runtime-directory environment overrides were tried without success and removed. |
 
 ## Findings and reproductions
 
@@ -185,14 +185,18 @@ the source detail changes. Existing loader-failure and complete bit/status repla
 The first full gate exposed an existing TMPDIR interaction: MATLAB package tests reject
 output inside the checkout, while the prescribed run-local TMPDIR was inside it. The Octave
 gate step now receives a unique external /tmp directory. No test or prerequisite is removed. The second gate passed MATLAB and Excel, then Wine
-failed to create runtime state under read-only /run/user/1000. The XLL gate step now uses
-a private run-local XDG_RUNTIME_DIR under target/xll; the harness remains enabled.
+failed to create runtime state under read-only /run/user/1000. A further full gate tried
+runtime-directory environment overrides, but Wine still selected the read-only path.
+Those ineffective overrides were removed; the harness remains enabled. The runtime path
+is outside the authorized writable/task paths, and no system directory or service was changed.
 
 - Fresh replay: 67 rows per precision; both fresh_points_f64 and fresh_points_f32 pass.
 - All 58 Rust spec signatures compile for both precisions.
 - Focused Python replay/error tests: 18 passed in 2.05 seconds.
 - Ignored regression witnesses: explicitly executed and confirmed failing.
-- Full gate: in progress; final result recorded below before handoff.
+- Full gate: blocked at the final XLL Wine harness by a read-only /run/user/1000; exit 1, no GATE GREEN.
+- Rust tests/lints/no_std/docs, C, Go, wasm/Node, Python, Perl, MATLAB, Excel and XLL cross-build/lint stages passed.
+- Outstanding execution: XLL UDF harness under Wine, followed by an uninterrupted full gate in an environment with writable Wine runtime storage.
 
 Grade D: reproducible numerical/domain defects, documentation gaps and incomplete fresh verification.
 SVERIF: D 2026-12-06 (follow-up to original report base)

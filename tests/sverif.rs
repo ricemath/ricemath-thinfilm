@@ -213,8 +213,8 @@ macro_rules! signatures {
 }
 
 signatures! {
-    fn(T, T) -> Result<T, Error> => [brewster_angle::<T>, critical_angle::<T>, quarterwave::ideal_ar_index::<T>],
-    fn(T, T, T) -> Result<T, Error> => [refraction_angle::<T>, quarterwave::quarter_wave_ar_reflectance::<T>],
+    fn(T, T) -> Result<T, Error> => [brewster_angle::<T>, critical_angle::<T>, quarterwave::ideal_ar_index::<T>, bragg_bandwidth::<T>],
+    fn(T, T, T) -> Result<T, Error> => [refraction_angle::<T>, quarterwave::quarter_wave_ar_reflectance::<T>, quarterwave::quarter_wave_thickness::<T>, angles::tir_phase_difference::<T>],
     fn(T, T, T, T, T) -> Result<[T; 2], Error> => [quarterwave::v_coat_thicknesses::<T>],
     fn(&[T], &[T], &[T], &[T]) -> Result<[T; 3], Error> => [color::tristimulus::<T>],
     fn([T; 3]) -> Result<[T; 2], Error> => [color::chromaticity::<T>],
@@ -235,6 +235,19 @@ signatures! {
     fn(Layer<T>, T, T) -> Result<T, Error> => [incoherent::internal_transmittance::<T>],
     fn(T, T, T, T, T, T) -> Result<T, Error> => [incoherent::cascade_reflectance::<T>],
     fn(Polarization, T, Layer<T>, T, T, T) -> Result<T, Error> => [incoherent::slab_reflectance::<T>, incoherent::slab_transmittance::<T>],
+    fn(Complex<T>, T) -> Result<Complex<T>, Error> => [interface::normal_index::<T>],
+    fn(Polarization, Complex<T>, Complex<T>, T) -> Result<Complex<T>, Error> => [fresnel_reflection::<T>, fresnel_transmission::<T>],
+    fn(Polarization, Complex<T>, Complex<T>, T) -> Result<T, Error> => [interface_reflectance::<T>, interface_transmittance::<T>],
+    fn(Polarization, T, &[Layer<T>], Complex<T>, T, T, usize) -> Result<T, Error> => [stack::stack_layer_absorptance::<T>],
+    fn(Polarization, T, &[Layer<T>], Complex<T>, T, T, &mut [T]) -> Result<(), Error> => [stack::stack_layer_absorptances::<T>],
+    fn(Polarization, T, &[Layer<T>], Complex<T>, T, T, usize, T) -> Result<T, Error> => [stack::stack_flux_at::<T>, stack::stack_absorption_density::<T>],
+    fn(T, T, u32, T, T) -> Result<T, Error> => [quarterwave::bragg_reflectance::<T>],
+    fn(Polarization, Complex<T>, Complex<T>, T, T, T) -> Result<Complex<T>, Error> => [interface::rough_reflection::<T>, interface::debye_waller_reflection::<T>, interface::rough_transmission::<T>],
+    fn(Polarization, Complex<T>, Complex<T>, T, T, T) -> Result<T, Error> => [interface::rough_interface_reflectance::<T>],
+    fn(Polarization, T, &[Layer<T>], Complex<T>, T, T) -> Result<Complex<T>, Error> => [stack::stack_reflection::<T>, stack::stack_transmission::<T>],
+    fn(Polarization, T, &[Layer<T>], Complex<T>, T, T) -> Result<T, Error> => [stack::stack_reflectance::<T>, stack::stack_transmittance::<T>, stack::stack_absorptance::<T>],
+    fn(T, T, T) -> Result<[T; 2], Error> => [angles::tir_phase_shifts::<T>],
+    fn(T, T, T, T) -> Result<T, Error> => [angles::penetration_depth::<T>],
 }
 
 #[test]
@@ -262,9 +275,7 @@ fn finding_critical_angle_large_indices() {
 #[test]
 #[ignore = "F4 / D3.11: zero pairs with extreme high/low produces NoValue"]
 fn finding_zero_pairs_extreme_ratio() {
-    let r =
-        ricemath_thinfilm::quarterwave::bragg_reflectance(f64::MAX, f64::MIN_POSITIVE, 0, 1.0, 1.5)
-            .unwrap();
+    let r = quarterwave::bragg_reflectance(f64::MAX, f64::MIN_POSITIVE, 0, 1.0, 1.5).unwrap();
     let amplitude = (1.0_f64 - 1.5) / (1.0 + 1.5);
     assert!(common::close(r, amplitude * amplitude, 8.0));
 }
@@ -272,14 +283,7 @@ fn finding_zero_pairs_extreme_ratio() {
 #[test]
 #[ignore = "F5 / D6.3: normal_index has no explicit f32 computation rule"]
 fn finding_missing_f32_documentation() {
-    let source = include_str!("../src/interface.rs");
-    let doc = source
-        .split("pub fn normal_index")
-        .next()
-        .unwrap()
-        .rsplit("/// The normal index")
-        .next()
-        .unwrap();
+    let doc = normal_index_doc();
     assert!(doc.contains("f32"));
 }
 
@@ -351,14 +355,7 @@ fn error_variants_have_fields_and_select_first_input() {
 #[test]
 #[ignore = "F9 / D6.2: normal_index rustdoc lacks per-item citation/read status"]
 fn finding_per_item_provenance() {
-    let source = include_str!("../src/interface.rs");
-    let doc = source
-        .split("pub fn normal_index")
-        .next()
-        .unwrap()
-        .rsplit("/// The normal index")
-        .next()
-        .unwrap();
+    let doc = normal_index_doc();
     assert!(doc.contains("read") && doc.contains("missing"));
 }
 
@@ -387,8 +384,7 @@ fn finding_fresh_second_route() {
 #[test]
 #[ignore = "F12 / D3.17: matched-index V-coat has physical solutions but returns NoValue"]
 fn finding_matched_index_v_coat() {
-    let thicknesses =
-        ricemath_thinfilm::quarterwave::v_coat_thicknesses(1.0_f64, 1.0, 1.0, 1.0, 550.0).unwrap();
+    let thicknesses = quarterwave::v_coat_thicknesses(1.0_f64, 1.0, 1.0, 1.0, 550.0).unwrap();
     assert!(thicknesses.into_iter().all(|d| d > 0.0 && d <= 550.0 / 4.0));
 }
 
@@ -401,7 +397,7 @@ fn input_boundaries_and_error_order_in_both_precisions() {
         1.5,
         f64::from_bits(1.5_f64.to_bits() + 1),
     ] {
-        let q = ricemath_thinfilm::normal_index(Complex::real(1.5_f64), xi).unwrap();
+        let q = interface::normal_index(Complex::real(1.5_f64), xi).unwrap();
         assert!(q.re >= 0.0 && q.im >= 0.0 && q.is_finite());
         if xi < 1.5 {
             assert!(q.re > 0.0);
@@ -441,4 +437,14 @@ fn invalid_angles<T: Float>() {
             ));
         }
     }
+}
+
+fn normal_index_doc() -> &'static str {
+    include_str!("../src/interface.rs")
+        .split("pub fn normal_index")
+        .next()
+        .unwrap()
+        .rsplit("/// The normal index")
+        .next()
+        .unwrap()
 }

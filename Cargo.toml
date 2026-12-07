@@ -10,8 +10,22 @@ keywords = ["optics", "thin-film", "fresnel", "multilayer", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-thinfilm-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
+include = [
+    "/src/**",
+    "/tests/**",
+    "/examples/**",
+    "/README.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+    "/NOTICE",
+    "/PROVENANCE.md",
+    "/CHANGELOG.md",
+    "/CITATION.cff",
+    "/Cargo.toml",
+    "/Cargo.lock",
+    "/docs/release-checklist-0.1.md",
+    "/docs/validation-report.json",
+]
 [lib]
 name = "ricemath_thinfilm"
 

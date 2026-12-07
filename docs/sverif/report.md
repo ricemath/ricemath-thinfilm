@@ -214,7 +214,7 @@ tests pass, and explicitly selecting the 11 ignored witnesses still produces 11 
 The full gate also passed all 10,669 Python package tests. A read-only staticcheck cache was
 resolved for the run by setting XDG_CACHE_HOME to a writable checkout-local cache.
 
-This correction reduces the code/test diff to 399 added nonblank lines against the original
+This correction reduces the code/test diff to 400 added nonblank lines against the original
 report base (the reported budget is 400). The final Python replay/error rerun passed 18 tests
 in 3.48 seconds. The full gate passed every stage before the final Wine execution, including
 Go checks with a writable cache, MATLAB replay (10,644 rows), and 76 Excel tests. Wine again

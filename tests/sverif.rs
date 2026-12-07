@@ -17,10 +17,17 @@ use ricemath_thinfilm::{
 };
 use std::fs;
 
+type Fresh<T> = Option<Result<T, Error>>;
+
+struct Ctx<T: Float> {
+    pol: Polarization,
+    component: usize,
+    layer: usize,
+    end: usize,
+    layers: Vec<Layer<T>>,
+}
+
 fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
-    let c = common::complex::<T>;
-    let lay = common::layer::<T>;
-    let pol = common::pol(v);
     let component = match v {
         "im" | "delta" | "y" | "a" | "c" | "inner" | "p" => 1,
         "z" | "b" | "h" => 2,
@@ -42,7 +49,31 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
     } else {
         Vec::new()
     };
-    match name {
+    let x = Ctx {
+        pol: if v.split('.').next() == Some("p") {
+            Polarization::P
+        } else {
+            Polarization::S
+        },
+        component,
+        layer,
+        end,
+        layers,
+    };
+    fresh_interface(name, v, a, &x)
+        .or_else(|| fresh_stack(name, v, a, &x))
+        .or_else(|| fresh_stack_layers(name, v, a, &x))
+        .or_else(|| fresh_incoherent(name, a, &x))
+        .or_else(|| fresh_ellipsometry(name, v, a, &x))
+        .or_else(|| fresh_other(name, v, a, &x))
+        .unwrap_or_else(|| panic!("unhandled fresh-point function: {name}"))
+}
+
+fn fresh_interface<T: Float>(name: &str, v: &str, a: &[T], x: &Ctx<T>) -> Fresh<T> {
+    let c = common::complex::<T>;
+    let lay = common::layer::<T>;
+    let pol = x.pol;
+    Some(match name {
         "normal_index" => interface::normal_index(c(&a[..2]), a[2]).map(|z| common::part(v, z)),
         "fresnel_reflection" => {
             fresnel_reflection(pol, c(&a[..2]), c(&a[2..4]), a[4]).map(|z| common::part(v, z))
@@ -64,10 +95,18 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
         "film_transmittance" => {
             film_transmittance(pol, a[0], lay(&a[1..4]), c(&a[4..6]), a[6], a[7])
         }
+        _ => return None,
+    })
+}
+
+fn fresh_stack<T: Float>(name: &str, v: &str, a: &[T], x: &Ctx<T>) -> Fresh<T> {
+    let c = common::complex::<T>;
+    let (pol, end, layers) = (x.pol, x.end, &x.layers);
+    Some(match name {
         "stack_reflection" => stack::stack_reflection(
             pol,
             a[0],
-            &layers,
+            layers,
             c(&a[end..end + 2]),
             a[end + 2],
             a[end + 3],
@@ -76,7 +115,7 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
         "stack_transmission" => stack::stack_transmission(
             pol,
             a[0],
-            &layers,
+            layers,
             c(&a[end..end + 2]),
             a[end + 2],
             a[end + 3],
@@ -85,7 +124,7 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
         "stack_reflectance" => stack::stack_reflectance(
             pol,
             a[0],
-            &layers,
+            layers,
             c(&a[end..end + 2]),
             a[end + 2],
             a[end + 3],
@@ -93,7 +132,7 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
         "stack_transmittance" => stack::stack_transmittance(
             pol,
             a[0],
-            &layers,
+            layers,
             c(&a[end..end + 2]),
             a[end + 2],
             a[end + 3],
@@ -101,15 +140,24 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
         "stack_absorptance" => stack::stack_absorptance(
             pol,
             a[0],
-            &layers,
+            layers,
             c(&a[end..end + 2]),
             a[end + 2],
             a[end + 3],
         ),
+        _ => return None,
+    })
+}
+
+fn fresh_stack_layers<T: Float>(name: &str, v: &str, a: &[T], x: &Ctx<T>) -> Fresh<T> {
+    let c = common::complex::<T>;
+    let (pol, end, layers, layer, component) = (x.pol, x.end, &x.layers, x.layer, x.component);
+    let _ = v;
+    Some(match name {
         "stack_layer_absorptance" => stack::stack_layer_absorptance(
             pol,
             a[0],
-            &layers,
+            layers,
             c(&a[end..end + 2]),
             a[end + 2],
             a[end + 3],
@@ -118,7 +166,7 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
         "stack_flux_at" => stack::stack_flux_at(
             pol,
             a[0],
-            &layers,
+            layers,
             c(&a[end..end + 2]),
             a[end + 2],
             a[end + 3],
@@ -128,7 +176,7 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
         "stack_absorption_density" => stack::stack_absorption_density(
             pol,
             a[0],
-            &layers,
+            layers,
             c(&a[end..end + 2]),
             a[end + 2],
             a[end + 3],
@@ -140,7 +188,7 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
             stack::stack_layer_absorptances(
                 pol,
                 a[0],
-                &layers,
+                layers,
                 c(&a[end..end + 2]),
                 a[end + 2],
                 a[end + 3],
@@ -150,12 +198,20 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
         }
         "stack_ellipsometric_angles" => ellipsometry::stack_ellipsometric_angles(
             a[0],
-            &layers,
+            layers,
             c(&a[end..end + 2]),
             a[end + 2],
             a[end + 3],
         )
         .map(|values| values[component]),
+        _ => return None,
+    })
+}
+
+fn fresh_incoherent<T: Float>(name: &str, a: &[T], x: &Ctx<T>) -> Fresh<T> {
+    let lay = common::layer::<T>;
+    let pol = x.pol;
+    Some(match name {
         "internal_transmittance" => incoherent::internal_transmittance(lay(&a[..3]), a[3], a[4]),
         "cascade_reflectance" => {
             incoherent::cascade_reflectance(a[0], a[1], a[2], a[3], a[4], a[5])
@@ -191,6 +247,14 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
             a[a.len() - 2],
             a[a.len() - 1],
         ),
+        _ => return None,
+    })
+}
+
+fn fresh_ellipsometry<T: Float>(name: &str, v: &str, a: &[T], x: &Ctx<T>) -> Fresh<T> {
+    let c = common::complex::<T>;
+    let component = x.component;
+    Some(match name {
         "ellipsometric_angles" => ellipsometry::ellipsometric_angles(c(&a[..2]), c(&a[2..4]))
             .map(|values| values[component]),
         "pseudo_dielectric" => ellipsometry::pseudo_dielectric(c(&a[..2]), c(&a[2..4]), a[4], a[5])
@@ -203,6 +267,14 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
             ellipsometry::pseudo_dielectric_from_angles(a[0], a[1], a[2], a[3])
                 .map(|z| common::part(v, z))
         }
+        _ => return None,
+    })
+}
+
+fn fresh_other<T: Float>(name: &str, v: &str, a: &[T], x: &Ctx<T>) -> Fresh<T> {
+    let lay = common::layer::<T>;
+    let component = x.component;
+    Some(match name {
         "brewster_angle" => brewster_angle(a[0], a[1]),
         "critical_angle" => critical_angle(a[0], a[1]),
         "refraction_angle" => refraction_angle(a[0], a[1], a[2]),
@@ -215,13 +287,9 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
         "ideal_ar_index" => quarterwave::ideal_ar_index(a[0], a[1]),
         "quarter_wave_thickness" => quarterwave::quarter_wave_thickness(a[0], a[1], a[2]),
         "quarter_wave_ar_reflectance" => quarterwave::quarter_wave_ar_reflectance(a[0], a[1], a[2]),
-        "bragg_reflectance" => quarterwave::bragg_reflectance(
-            a[0],
-            a[1],
-            u32::try_from(common::count(a[2])).unwrap(),
-            a[3],
-            a[4],
-        ),
+        "bragg_reflectance" => {
+            quarterwave::bragg_reflectance(a[0], a[1], common::count(a[2]), a[3], a[4])
+        }
         "v_coat_thicknesses" => quarterwave::v_coat_thicknesses(a[0], a[1], a[2], a[3], a[4])
             .map(|values| values[component]),
         "film_phase_thickness" => {
@@ -244,8 +312,8 @@ fn fresh_result<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
             let q = common::quarters(a);
             color::tristimulus(q[0], q[1], q[2], q[3]).map(|values| values[component])
         }
-        _ => panic!("unhandled fresh-point function: {name}"),
-    }
+        _ => return None,
+    })
 }
 
 fn fresh<T: Float>() -> usize {

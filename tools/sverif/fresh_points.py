@@ -71,10 +71,8 @@ def coefficients(pol: str, ni: mp.mpc, nt: mp.mpc, xi: mp.mpf) -> tuple[mp.mpc, 
 
 def oracle(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf | mp.mpc | None:
     """Evaluate the spec closed forms at 60 digits without numpy or crate calls."""
-    if fn == "brewster_angle":
-        return mp.atan2(a[1], a[0])
-    if fn == "critical_angle":
-        return mp.asin(a[1] / a[0]).real
+    if fn in {"brewster_angle", "critical_angle"}:
+        return mp.atan2(a[1], a[0]) if fn == "brewster_angle" else mp.asin(a[1] / a[0]).real
     if fn == "refraction_angle":
         sine = a[0] * mp.sin(a[2]) / a[1]
         return None if sine > 1 else mp.asin(sine).real

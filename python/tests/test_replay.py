@@ -9,8 +9,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pytest
 import pyrmthinfilm as thinfilm
+import pytest
 from pyrmthinfilm import _errors, _native
 
 if TYPE_CHECKING:

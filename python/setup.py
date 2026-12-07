@@ -18,7 +18,6 @@ except ImportError:  # setuptools before 70.1 keeps the command in the wheel pac
     from wheel.bdist_wheel import bdist_wheel
 
 ROOT = Path(__file__).resolve().parent.parent
-CRATE = "ricemath-thinfilm-capi"
 LIBRARY = {
     "darwin": "libricemath_thinfilm_capi.dylib",
     "win32": "ricemath_thinfilm_capi.dll",
@@ -43,8 +42,13 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             msg = "cargo is required to build the pyrmthinfilm wheel"
             raise RuntimeError(msg)
-        command = [cargo, "build", "--release", "--locked", "-p", CRATE]
-        subprocess.run(command, cwd=ROOT, check=True)  # Fixed command, no shell.
+        # The setuptools spawn runs the fixed cargo command without a shell; the manifest path
+        # selects the repository root, so cargo writes to its target/ folder.
+        manifest = str(ROOT / "Cargo.toml")
+        package = "ricemath-thinfilm-capi"
+        self.spawn(
+            [cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", package],
+        )
         super().run()
         source = release_dir() / LIBRARY
         if not source.is_file():

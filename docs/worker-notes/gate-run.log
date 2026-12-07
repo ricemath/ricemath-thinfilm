@@ -1653,4 +1653,34 @@ All checks passed!
 ........................................................................ [ 98%]
 ........................................................................ [ 99%]
 ...................................................................ss.s. [ 99%]
-.................
+..................                                                       [100%]
+10671 passed, 3 skipped in 16.09s
+
+== Python: pyo3 package build, clippy, maturin develop and tests (python/pyo3)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-thinfilm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmthinfilm-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-104828-e6220947208040e08a5c7f35204d2b2a/demand-c4804969fbff4452993ba813384bfbd4-20261207-165748/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 24.74s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16

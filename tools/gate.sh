@@ -247,6 +247,32 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" RICEMATH_THINFILM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  WHEEL_DIR="$PWD/target/wheels"
+  mkdir -p "$WHEEL_DIR"
+  find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmthinfilm-*.whl' -delete
+  CARGO_NET_OFFLINE=true python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w "$WHEEL_DIR" ./python
+  WHEELS=$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmthinfilm-0.1.0-py3-none-*.whl')
+  test "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 || fail "expected exactly one pyrmthinfilm-0.1.0-py3-none-*.whl, found: $WHEELS"
+  case "$WHEELS" in *-any.whl) fail "wheel is not platform-tagged: $WHEELS" ;; esac
+  python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmthinfilm/_lib/libricemath_thinfilm_capi' || fail "wheel holds no pyrmthinfilm/_lib/ C library"
+  test ! -e target/wheel-venv || find target/wheel-venv -mindepth 1 -delete
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    env -u RICEMATH_THINFILM_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_THINFILM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
+    env -u RICEMATH_THINFILM_LIB -u PYTHONPATH "$OLDPWD/target/wheel-venv/bin/python" -c \
+      'import pyrmthinfilm, sys; from pyrmthinfilm import _native; sys.exit(0 if "wheel-venv" in str(_native.BUNDLED) and _native.BUNDLED.is_file() else 1)' \
+      || fail "installed pyrmthinfilm does not load its bundled _lib/ library"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
 step "Perl: perl -c and podchecker (perl/)"

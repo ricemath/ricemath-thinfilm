@@ -174,4 +174,5 @@ def test_missing_library(tmp_path: Path) -> None:
     assert result.returncode != 0
     assert "LibraryNotFoundError" in result.stderr
     assert str(missing) in result.stderr
+    assert str(_native.BUNDLED) in result.stderr
     assert str(_native.DEFAULT) in result.stderr

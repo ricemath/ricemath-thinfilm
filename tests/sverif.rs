@@ -208,12 +208,16 @@ fn finding_complex_sqrt_large_finite() {
     let root = Complex::new(f64::MAX, 0.0).sqrt();
     assert!(root.is_finite());
     assert!(common::close(root.re, f64::MAX.sqrt(), 4.0));
+    large_complex_roots::<f64>();
+    large_complex_roots::<f32>();
 }
 
 #[test]
 fn finding_critical_angle_large_indices() {
     let angle = critical_angle(f64::MAX, f64::MAX / 2.0).unwrap();
-    assert!(common::close(angle, (0.5_f64).asin(), 8.0));
+    assert!(angle.to_bits().abs_diff((0.5_f64).asin().to_bits()) <= 8);
+    extreme_critical_angles::<f64>();
+    extreme_critical_angles::<f32>();
 }
 
 #[test]
@@ -221,12 +225,109 @@ fn finding_zero_pairs_extreme_ratio() {
     let r = quarterwave::bragg_reflectance(f64::MAX, f64::MIN_POSITIVE, 0, 1.0, 1.5).unwrap();
     let amplitude = (1.0_f64 - 1.5) / (1.0 + 1.5);
     assert!(common::close(r, amplitude * amplitude, 8.0));
+    zero_pairs_ignore_layer_ratio::<f64>();
+    zero_pairs_ignore_layer_ratio::<f32>();
 }
 
 #[test]
 fn finding_matched_index_v_coat() {
     let thicknesses = quarterwave::v_coat_thicknesses(1.0_f64, 1.0, 1.0, 1.0, 550.0).unwrap();
     assert!(thicknesses.into_iter().all(|d| d > 0.0 && d <= 550.0 / 4.0));
+    matched_v_coat_is_reflectionless::<f64>();
+    matched_v_coat_is_reflectionless::<f32>();
+}
+
+// Given large components in every quadrant, the finite principal root squares back to the input.
+fn large_complex_roots<T: Float>() {
+    for (re, im) in [
+        (T::MAX, T::ZERO),
+        (T::MAX, -T::ZERO),
+        (-T::MAX, T::ZERO),
+        (-T::MAX, -T::ZERO),
+        (T::MAX, T::MAX),
+        (-T::MAX, T::MAX),
+        (T::MAX, -T::MAX),
+        (-T::MAX, -T::MAX),
+        (T::MAX, T::MIN_POSITIVE),
+    ] {
+        let root = Complex::new(re, im).sqrt();
+        assert!(
+            root.is_finite() && root.re >= T::ZERO,
+            "{re} {im}: {root:?}"
+        );
+        assert_eq!(root.im.is_sign_negative(), im.is_sign_negative());
+        let scaled = root.scale(T::ONE / T::MAX.sqrt());
+        let squared = scaled * scaled;
+        assert!(common::close(squared.re, re / T::MAX, 8.0));
+        assert!(common::close(squared.im, im / T::MAX, 8.0));
+    }
+}
+
+// Given the same ratio at extreme scales, critical angles retain the ratio's angle.
+fn extreme_critical_angles<T: Float>() {
+    for incident in [T::MAX, T::MIN_POSITIVE, T::MIN_POSITIVE.sqrt()] {
+        let angle = critical_angle(incident, incident * T::HALF).unwrap();
+        assert!(common::close(angle, T::HALF.asin(), 8.0));
+    }
+    let smallest = T::MIN_POSITIVE * T::EPSILON;
+    let angle = critical_angle(smallest * T::TWO, smallest).unwrap();
+    assert!(common::close(angle, T::HALF.asin(), 8.0));
+    let transmitted = T::MAX * (T::ONE - T::EPSILON);
+    let angle = critical_angle(T::MAX, transmitted).unwrap();
+    assert!(common::close(angle, (transmitted / T::MAX).asin(), 8.0));
+}
+
+// Given no pairs, both extreme layer orderings reduce to the scaled bare interface.
+fn zero_pairs_ignore_layer_ratio<T: Float>() {
+    for (high, low) in [(T::MAX, T::MIN_POSITIVE), (T::MIN_POSITIVE, T::MAX)] {
+        for (ambient, substrate) in [
+            (T::ONE, T::from_f64(1.5)),
+            (T::MAX, T::MAX * T::HALF),
+            (T::MIN_POSITIVE, T::MIN_POSITIVE * T::TWO),
+            (T::ONE, T::ONE),
+        ] {
+            let ratio = substrate / ambient;
+            let amplitude = (T::ONE - ratio) / (T::ONE + ratio);
+            let got = quarterwave::bragg_reflectance(high, low, 0, ambient, substrate).unwrap();
+            assert!(common::close(got, amplitude * amplitude, 8.0));
+        }
+    }
+    assert!(matches!(
+        quarterwave::bragg_reflectance(T::ZERO, T::ONE, 0, T::ONE, T::ONE),
+        Err(Error::InvalidInput { name: "high", .. })
+    ));
+}
+
+// Given matched indices, returned positive phases produce zero reflection in a real stack.
+fn matched_v_coat_is_reflectionless<T: Float>() {
+    let wavelength = T::from_f64(550.0);
+    for index in [T::ONE, T::from_f64(1.5), T::TWO] {
+        let thicknesses =
+            quarterwave::v_coat_thicknesses(index, index, index, index, wavelength).unwrap();
+        let layers = thicknesses.map(|d| {
+            assert!(d > T::ZERO && d <= wavelength / index / T::from_f64(4.0));
+            Layer::new(Complex::real(index), d)
+        });
+        for pol in [Polarization::S, Polarization::P] {
+            let reflectance = stack::stack_reflectance(
+                pol,
+                index,
+                &layers,
+                Complex::real(index),
+                wavelength,
+                T::ZERO,
+            )
+            .unwrap();
+            assert!(reflectance <= T::from_f64(16.0) * T::EPSILON * T::EPSILON);
+        }
+    }
+    assert!(matches!(
+        quarterwave::v_coat_thicknesses(T::ONE, T::ONE, T::ONE, T::ONE, T::ZERO),
+        Err(Error::InvalidInput {
+            name: "wavelength",
+            ..
+        })
+    ));
 }
 
 macro_rules! findings {
@@ -236,9 +337,6 @@ macro_rules! findings {
 }
 
 findings! {
-
-
-
     finding_missing_f32_documentation: "F5 / D6.3: normal_index has no explicit f32 computation rule" => assert!(normal_index_doc().contains("f32")),
     finding_fresh_inventory_covers_specs: "F6 / D2 and D7.5: fresh numerical inventory does not cover all specs" => {
         let fresh = include_str!("sverif/generated/fresh_points.tsv");

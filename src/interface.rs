@@ -132,6 +132,13 @@ fn check_interface<T: Float>(
 /// `> 0` and imaginary part `>= 0`, or for `tangential_index` unless finite and `>= 0`.
 /// [`Error::NoValue`] if the computed normal index is not finite.
 ///
+/// # Precision and provenance
+///
+/// For `f32` the whole computation runs in `f32`; there is no widening to `f64`, and the
+/// tolerance of an `f32` result is wider than that of `f64`. The formula is from the
+/// spec of this crate; no external source text was read (read status: none). The
+/// citation locator is missing, so no page or equation number is given.
+///
 /// # Examples
 ///
 /// ```

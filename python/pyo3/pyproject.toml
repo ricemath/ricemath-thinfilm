@@ -11,4 +11,5 @@ license = "MIT OR Apache-2.0"
 
 [tool.maturin]
 module-name = "pyrmthinfilm._native_pyo3"
+python-source = "python-src"
 features = []

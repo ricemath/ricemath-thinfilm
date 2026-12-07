@@ -198,12 +198,9 @@ impl Real for f64 {
 }
 
 impl Real for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "ctypes c_float rounds a double to the nearest float"
-    )]
+    /// ctypes `c_float` rounds a double to the nearest float; pyo3 extraction does the same.
     fn narrow(v: f64) -> Self {
-        v as f32
+        Python::attach(|py| PyFloat::new(py, v).extract::<f32>()).unwrap_or(f32::NAN)
     }
     fn wide(self) -> f64 {
         f64::from(self)

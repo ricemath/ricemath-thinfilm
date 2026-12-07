@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import array
 import ast
+import ctypes
 import importlib
 import inspect
 import math
@@ -97,7 +98,7 @@ def _arguments(ctypes_package: ModuleType, name: str) -> dict[str, object]:
 def _outcome(function: Callable[..., object], *args: object, **kwargs: object) -> tuple:
     try:
         result = function(*args, **kwargs)
-    except Exception as error:  # noqa: BLE001 - the class is the compared outcome
+    except (ArithmeticError, ValueError, TypeError, RuntimeError, ctypes.ArgumentError) as error:
         return ("error", type(error).__name__, getattr(error, "status", None))
     numbers = (result,) if isinstance(result, float) else tuple(result)  # type: ignore[call-overload]
     return ("ok", type(result).__name__, numbers)

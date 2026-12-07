@@ -184,7 +184,9 @@ the source detail changes. Existing loader-failure and complete bit/status repla
 
 The first full gate exposed an existing TMPDIR interaction: MATLAB package tests reject
 output inside the checkout, while the prescribed run-local TMPDIR was inside it. The Octave
-gate step now receives a unique external /tmp directory. No test or prerequisite is removed.
+gate step now receives a unique external /tmp directory. No test or prerequisite is removed. The second gate passed MATLAB and Excel, then Wine
+failed to create runtime state under read-only /run/user/1000. The XLL gate step now uses
+a private run-local XDG_RUNTIME_DIR under target/xll; the harness remains enabled.
 
 - Fresh replay: 67 rows per precision; both fresh_points_f64 and fresh_points_f32 pass.
 - All 58 Rust spec signatures compile for both precisions.

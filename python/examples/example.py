@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_thinfilm as thinfilm
+import pyrmthinfilm as thinfilm
 
 air = complex(1.0, 0.0)
 glass = complex(1.5, 0.0)

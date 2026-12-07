@@ -1,9 +1,14 @@
 {
   "name": "@ricemath/thinfilm",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Thin-film optics in WebAssembly: a JavaScript wrapper over the ricemath-thinfilm module.",
   "type": "module",
   "main": "./thinfilm.js",
   "types": "./thinfilm.d.ts",
   "exports": {".": {"types": "./thinfilm.d.ts", "import": "./thinfilm.js"}},
+  "files": ["thinfilm.js", "thinfilm.d.ts", "thinfilm.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": {"access": "public"},
+  "repository": {"type": "git", "url": "git+https://github.com/ricemath/ricemath-thinfilm-rust.git", "directory": "wasm/js"},
+  "engines": {"node": ">=22"},
   "license": "MIT OR Apache-2.0"
 }

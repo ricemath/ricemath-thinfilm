@@ -2,9 +2,33 @@
 
 ## Status
 
-The `ricemath_thinfilm` package in `python/` is not published. There is no wheel.
-It uses only the Python standard library at runtime and requires a separately
-built C shared library. Tests use pytest; the package itself does not.
+The `pyrmthinfilm` package in `python/` is packaged as platform wheels named
+`pyrmthinfilm` (tag `py3-none-<platform>`) that hold the C shared library in
+`pyrmthinfilm/_lib/`. It uses only the Python standard library at runtime.
+Tests use pytest; the package itself does not.
+
+## Install
+
+```sh
+pip install pyrmthinfilm
+```
+
+```python
+import pyrmthinfilm
+```
+
+The wheels are built by `.github/workflows/wheels.yml` (cibuildwheel) for Linux
+x86_64 and aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows
+AMD64. A local wheel needs cargo, setuptools and wheel:
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+`python/setup.py` runs `cargo build --release --locked -p ricemath-thinfilm-capi`
+(it honours `CARGO_BUILD_TARGET`) and copies the shared library into the wheel.
+The loader tries, in order: `RICEMATH_THINFILM_LIB`, the `_lib/` folder next to
+`_native.py` (installed wheel), then `target/release/` of this checkout.
 
 ## Why ctypes
 
@@ -32,11 +56,11 @@ PYTHONPATH=python RICEMATH_THINFILM_LIB=/absolute/path/libricemath_thinfilm_capi
 ```
 
 A missing file raises `LibraryNotFoundError` during import and names the selected
-and default paths. `ricemath_thinfilm.__version__` comes from the loaded library.
+path, the installed wheel path and the default path. `pyrmthinfilm.__version__` comes from the loaded library.
 
 ## API
 
-Import with `import ricemath_thinfilm as thinfilm`. Functions take positional or
+Import with `import pyrmthinfilm as thinfilm`. Functions take positional or
 keyword arguments in C input order, omitting pointers, lengths, output and detail
 arguments. Use `help(thinfilm.film_reflectance)` for a signature. See the
 [C guide](c-api.md) and [specifications](../spec/) for domains and conventions.

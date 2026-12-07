@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_thinfilm as thinfilm
+import pyrmthinfilm as thinfilm
 
 ROOT = Path(__file__).resolve().parents[2]
 

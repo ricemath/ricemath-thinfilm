@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 from typing import TYPE_CHECKING
 
-import ricemath_thinfilm as thinfilm
+import pyrmthinfilm as thinfilm
 from test_replay import TABLE, Row, load_rows
 
 if TYPE_CHECKING:

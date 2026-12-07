@@ -9,9 +9,9 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import pyrmthinfilm as thinfilm
 import pytest
-import ricemath_thinfilm as thinfilm
-from ricemath_thinfilm import _errors, _native
+from pyrmthinfilm import _errors, _native
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable

@@ -11,7 +11,16 @@ from ._errors import (
     ThinfilmError,
     UnknownError,
 )
-from ._functions import XYZ, Chromaticity, Complex, Lab, Layer, LCh, PhaseShifts, Polarization
+from ._functions import (
+    XYZ,
+    Chromaticity,
+    Complex,
+    Lab,
+    Layer,
+    LCh,
+    PhaseShifts,
+    Polarization,
+)
 from ._native import LibraryNotFoundError
 
 globals().update(_functions.FUNCTIONS)
@@ -33,4 +42,5 @@ __all__ = [
     "ThinfilmError",
     "UnknownError",
 ]
-__all__ += list(_functions.FUNCTIONS)
+# The function names come from the C API table at import time; pyright cannot list them.
+__all__ += list(_functions.FUNCTIONS)  # pyright: ignore[reportUnsupportedDunderAll]

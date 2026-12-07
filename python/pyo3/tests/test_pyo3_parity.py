@@ -6,8 +6,8 @@ Each test compares the two layers in one process; no expected value is typed her
 from __future__ import annotations
 
 import array
-import importlib
 import ast
+import importlib
 import inspect
 import math
 import sys

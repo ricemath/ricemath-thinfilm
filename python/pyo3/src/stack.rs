@@ -6,9 +6,7 @@ macro_rules! stack {
         #[doc = concat!("The core function `stack::", stringify!($core), "` in ", stringify!($t), ".")]
         #[pyfunction]
         #[pyo3(signature = (polarization, ambient, layers, substrate, wavelength, angle $(, $x)*))]
-        #[expect(clippy::too_many_arguments, reason = "the parameters of the C function")]
         fn $name(
-            py: Python<'_>,
             polarization: i32,
             ambient: $t,
             layers: Bound<'_, PyAny>,
@@ -17,6 +15,7 @@ macro_rules! stack {
             angle: $t,
             $($x: $xt,)*
         ) -> PyResult<Py<PyAny>> {
+            let py = layers.py();
             let inputs = crate::args::STACK;
             let layers = crate::args::layers::<$t>(&layers)?;
             let substrate = crate::args::complex::<$t>(&substrate)?;

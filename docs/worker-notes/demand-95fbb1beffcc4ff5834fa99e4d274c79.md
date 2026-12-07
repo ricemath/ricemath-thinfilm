@@ -6,3 +6,6 @@ docs/mutants/5-angles-complex.md), re-run cargo mutants on the two files, then t
 Tests only; no change to src/ outside #[cfg(test)].
 
 - start: reading the two functions.
+- hand-mutated angles.rs:118 (`>` to `<`): probe grid shows a 3-4-5 triangle (t/i = 4/5) gives 1 ulp error in f32; real code is correctly rounded. Undid it.
+- hand-mutated complex.rs:154 (`>` to `>=`): bits identical on boundary grid (f64, f32); listed as equivalent. Undid it.
+- wrote tests/mutants_5_angles_complex.rs (3 tests pass) and docs/mutants/5-angles-complex.md; next: cargo mutants, then gate.

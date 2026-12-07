@@ -301,6 +301,16 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" RICEMATH_THINFILM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: pyo3 package build, clippy, maturin develop and tests (python/pyo3)"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (pyo3 step)"
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+cargo clippy --offline --locked $J --all-targets --manifest-path python/pyo3/Cargo.toml -- -D warnings
+cargo test --offline --locked $J --quiet --manifest-path python/pyo3/Cargo.toml
+test -x target/pyo3-venv/bin/python || python3 -m venv --system-site-packages target/pyo3-venv
+VIRTUAL_ENV="$PWD/target/pyo3-venv" CARGO_NET_OFFLINE=true maturin develop --release --locked -m python/pyo3/Cargo.toml
+env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" \
+  target/pyo3-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests
+
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   WHEEL_DIR="$PWD/target/wheels"

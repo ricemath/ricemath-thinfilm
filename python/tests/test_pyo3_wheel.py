@@ -1,0 +1,112 @@
+"""The maturin wheel: build config, contents, pyo3 module first, ctypes fallback, parity.
+
+The gate wheel step sets PYRMTHINFILM_WHEEL to the built wheel and runs this file with the
+Python of a fresh virtual environment that has the wheel installed. Without that variable the
+tests that need the installed wheel are skipped; the config and fallback tests always run.
+"""
+
+from __future__ import annotations
+
+import importlib
+import inspect
+import json
+import os
+import re
+import subprocess
+import sys
+import tomllib
+import zipfile
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+WHEEL = os.environ.get("PYRMTHINFILM_WHEEL")
+needs_wheel = pytest.mark.skipif(not WHEEL, reason="PYRMTHINFILM_WHEEL is not set")
+CTYPES_FILES = ("__init__.py", "_errors.py", "_functions.py", "_native.py", "_library_error.py")
+ERROR_NAMES = (
+    "ThinfilmError",
+    "InvalidInputError",
+    "NoValueError",
+    "NullPointerError",
+    "PanicError",
+    "UnknownError",
+)
+FALLBACK = """
+import json, sys
+sys.modules["pyrmthinfilm._native_pyo3"] = None
+import pyrmthinfilm
+print(json.dumps({"layer": pyrmthinfilm._NATIVE, "names": sorted(pyrmthinfilm.__all__)}))
+"""
+
+
+def test_wheel_build_config() -> None:
+    """Given pyproject.toml and wheels.yml, when read, then maturin pyo3 abi3 and no publish."""
+    project = tomllib.loads((ROOT / "python" / "pyproject.toml").read_text())
+    assert project["build-system"]["build-backend"] == "maturin"
+    maturin = project["tool"]["maturin"]
+    assert maturin["bindings"] == "pyo3"
+    assert maturin["module-name"] == "pyrmthinfilm._native_pyo3"
+    assert maturin["manifest-path"] == "pyo3/Cargo.toml"
+    crate = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text())
+    assert "abi3-py311" in crate["dependencies"]["pyo3"]["features"]
+    workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text()
+    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", workflow)
+    assert "cibuildwheel" not in workflow
+    for platform in ("linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows"):
+        assert f"name: {platform}" in workflow, platform
+    assert "secrets" not in workflow
+    assert not re.search(r"publish|upload-pypi|twine|maturin upload", workflow, re.IGNORECASE)
+
+
+@needs_wheel
+def test_wheel_contents() -> None:
+    """Given the built wheel, when its files are listed, then pyo3 module and ctypes layer."""
+    assert WHEEL is not None
+    names = zipfile.ZipFile(WHEEL).namelist()
+    assert any(re.fullmatch(r"pyrmthinfilm/_native_pyo3[.\w-]*\.(so|pyd)", n) for n in names)
+    for name in CTYPES_FILES:
+        assert f"pyrmthinfilm/{name}" in names, name
+
+
+@needs_wheel
+def test_installed_wheel_uses_pyo3() -> None:
+    """Given the installed wheel, when pyrmthinfilm is imported, then _native_pyo3 is in use."""
+    package = importlib.import_module("pyrmthinfilm")
+    assert package._NATIVE == "pyo3"  # noqa: SLF001
+    layer = package._layer  # noqa: SLF001
+    assert layer.__name__ == "pyrmthinfilm._native_pyo3"
+    assert not Path(layer.__file__).resolve().is_relative_to(ROOT / "python")
+    assert package.brewster_angle is layer.brewster_angle
+    assert package.ThinfilmError is layer.ThinfilmError
+
+
+def test_fallback_to_ctypes() -> None:
+    """Given no importable pyo3 module, when pyrmthinfilm is imported, then ctypes, same names."""
+    env = dict(os.environ)
+    if not WHEEL:
+        env["PYTHONPATH"] = str(ROOT / "python")
+    result = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", FALLBACK], capture_output=True, text=True, check=True, env=env
+    )
+    fallback = json.loads(result.stdout)
+    assert fallback["layer"] == "ctypes"
+    if WHEEL:
+        package = importlib.import_module("pyrmthinfilm")
+        assert fallback["names"] == sorted(package.__all__)
+
+
+@needs_wheel
+def test_signatures_are_equal() -> None:
+    """Given both layers, when public names are compared, then signatures and errors are equal."""
+    package = importlib.import_module("pyrmthinfilm")
+    functions = importlib.import_module("pyrmthinfilm._functions").FUNCTIONS
+    errors = importlib.import_module("pyrmthinfilm._errors")
+    layer = package._layer  # noqa: SLF001
+    public = set(package.__all__) - set(ERROR_NAMES) - {"LibraryNotFoundError"}
+    assert set(functions) <= public
+    for name, function in functions.items():
+        assert str(inspect.signature(getattr(layer, name))) == str(inspect.signature(function)), name
+    for name in ERROR_NAMES:
+        mine, theirs = getattr(layer, name), getattr(errors, name)
+        assert [c.__name__ for c in mine.__mro__] == [c.__name__ for c in theirs.__mro__], name

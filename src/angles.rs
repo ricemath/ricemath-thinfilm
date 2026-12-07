@@ -22,8 +22,12 @@
 //! ```
 //!
 //! If the critical-angle gap overflows or underflows, divide its factors by `incident`
-//! and use `atan2(transmitted / incident, sqrt(((incident - transmitted) / incident)
-//! * (1 + transmitted / incident)))` instead.
+//! and use the normalized form instead:
+//!
+//! ```text
+//! ratio = transmitted / incident
+//! ratio.atan2((((incident - transmitted) / incident) * (1 + ratio)).sqrt())
+//! ```
 
 use crate::error::{Error, check_finite, check_positive, invalid, no_value, value};
 use crate::float::Float;

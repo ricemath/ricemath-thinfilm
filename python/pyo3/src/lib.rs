@@ -10,11 +10,23 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
 use ricemath_thinfilm::Error;
 
+#[macro_use]
+mod macros;
+mod angles;
+mod args;
+mod color;
+mod ellipsometry;
+mod film;
+mod incoherent;
+mod interface;
+mod quarterwave;
+mod stack;
+
 /// The full name of the module.
-const MODULE_NAME: &str = "pyrmthinfilm._native_pyo3";
+pub(crate) const MODULE_NAME: &str = "pyrmthinfilm._native_pyo3";
 
 /// Status kind of an invalid input (C `RM_THINFILM_INVALID_INPUT`).
-const INVALID_INPUT: i32 = 1;
+pub(crate) const INVALID_INPUT: i32 = 1;
 /// Status kind of a valid input with no value (C `RM_THINFILM_NO_VALUE`).
 const NO_VALUE: i32 = 2;
 /// Status kind of an error with no other kind (C `RM_THINFILM_UNKNOWN_ERROR`).
@@ -122,7 +134,7 @@ fn text_of(e: &Error) -> (&'static str, &'static str) {
 }
 
 /// The exception of a status code, with the field name, the reason and the detail numbers.
-fn status_error(
+pub(crate) fn status_error(
     py: Python<'_>,
     status: i32,
     name: &str,
@@ -154,7 +166,7 @@ fn status_error(
 
 /// The exception of a core error; `inputs` are the argument names in the order of the C call.
 #[must_use]
-pub fn core_error(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
+pub(crate) fn core_error(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
     let (name, reason) = text_of(e);
     status_error(py, status_of(e, inputs), name, reason, None)
 }
@@ -216,6 +228,28 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         class.setattr("__module__", MODULE_NAME)?;
         m.add(name, class)?;
     }
+    let helpers = PyModule::from_code(
+        py,
+        args::HELPERS,
+        c"_native_pyo3_helpers.py",
+        c"_native_pyo3_helpers",
+    )?;
+    for name in args::HELPER_NAMES {
+        let item = helpers.getattr(name)?;
+        if !name.starts_with('_') {
+            item.setattr("__module__", MODULE_NAME)?;
+        }
+        m.add(name, item)?;
+    }
+    m.add("_out", helpers.getattr("_out")?)?;
+    angles::register(m)?;
+    color::register(m)?;
+    ellipsometry::register(m)?;
+    film::register(m)?;
+    incoherent::register(m)?;
+    interface::register(m)?;
+    quarterwave::register(m)?;
+    stack::register(m)?;
     m.add_function(wrap_pyfunction!(check, m)?)?;
     m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
     m.add("__name__", MODULE_NAME)?;

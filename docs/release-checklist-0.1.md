@@ -109,3 +109,28 @@ The existing Rust test `tests::version_is_set` in src/lib.rs checks these releas
   are 0.1.0 and the publication guard remains set.
 - Given this checklist, when its release instructions are read, then owner commands, O1 to O3,
   and the successful package-list fixture result are present.
+
+## crates.io package
+
+- Gate step `crates.io package: file list and size`, output line on this repository:
+  `crates.io package: 92 files, archive 428387 bytes`.
+- Extra paths of the `include` list (the gate tuple `EXTRA`), each with the code that reads it:
+  - `docs/validation-report.json`: `include_str!` in `src/lib.rs`, test `tests::version_is_set`.
+  - `docs/release-checklist-0.1.md`: `include_str!` in `src/lib.rs`, test `tests::version_is_set`.
+  - `spec/`: `tests/sverif.rs`, test `finding_fresh_inventory_covers_specs` (reads each spec file).
+- Left out of the package (`!` entries at the end of `include`; they test the repository, not the crate):
+  - `tests/doc_examples.rs`: reads `docs/guide/` and the language pages of `docs/`.
+  - `tests/fn_docs.rs`: runs the scripts of `tools/lint/`.
+  - `tests/lint_standard.rs`: runs `tools/lint/` and reads `tools/gate.sh`.
+- Trusted publishing, owner steps after the first publish by hand:
+  1. crates.io: crate `ricemath-thinfilm`, Settings, Trusted Publishing, add a GitHub publisher:
+     repository `ricemath/ricemath-thinfilm-rust`, workflow `release.yml`, environment `crates-io`.
+  2. GitHub: repository settings, Environments, add the environment `crates-io` with required reviewers.
+  3. `.github/workflows/release.yml` then publishes a pushed tag `v<version>` with no stored token,
+     and publishes nothing for a version that is on crates.io.
+- Proof (run once, not a gate step):
+  - `cargo package --allow-dirty --offline`: exit 0. Last line:
+    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.95s``.
+  - `cargo test --offline` in a copy of `package/ricemath-thinfilm-0.1.0/` of the cargo target folder,
+    in a temporary folder outside the repository (removed after the run): exit 0. Last line:
+    `test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s`.

@@ -104,7 +104,9 @@ fn status_of(e: &Error, inputs: &[&str]) -> i32 {
             .iter()
             .zip(1_i32..)
             .find(|(input, _)| **input == *name)
-            .map_or(INVALID_INPUT, |(_, position)| INVALID_INPUT + 256 * position),
+            .map_or(INVALID_INPUT, |(_, position)| {
+                INVALID_INPUT + 256 * position
+            }),
         Error::NoValue { .. } => NO_VALUE,
         _ => UNKNOWN_ERROR,
     }
@@ -184,13 +186,14 @@ fn raise_core_error(
     reason: &str,
     inputs: Vec<String>,
 ) -> PyResult<()> {
-    let names: Vec<&str> = inputs.iter().map(String::as_str).collect();
     let status = match kind {
-        "invalid_input" => names
-            .iter()
+        "invalid_input" => inputs
+            .into_iter()
             .zip(1_i32..)
-            .find(|(input, _)| **input == name)
-            .map_or(INVALID_INPUT, |(_, position)| INVALID_INPUT + 256 * position),
+            .find(|(input, _)| input == name)
+            .map_or(INVALID_INPUT, |(_, position)| {
+                INVALID_INPUT + 256 * position
+            }),
         "no_value" => NO_VALUE,
         _ => return Err(PyTypeError::new_err(format!("unknown error kind {kind}"))),
     };
@@ -199,10 +202,15 @@ fn raise_core_error(
 }
 
 /// The module `pyrmthinfilm._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
-    let classes = PyModule::from_code(py, CLASSES, c"_native_pyo3_errors.py", c"_native_pyo3_errors")?;
+    let classes = PyModule::from_code(
+        py,
+        CLASSES,
+        c"_native_pyo3_errors.py",
+        c"_native_pyo3_errors",
+    )?;
     for name in CLASS_NAMES {
         let class = classes.getattr(name)?;
         class.setattr("__module__", MODULE_NAME)?;
@@ -220,7 +228,10 @@ mod tests {
 
     #[test]
     fn status_of_core_errors() {
-        let e = Error::InvalidInput { name: "n1", reason: "r" };
+        let e = Error::InvalidInput {
+            name: "n1",
+            reason: "r",
+        };
         assert_eq!(status_of(&e, &["n0", "n1"]), 1 + 256 * 2);
         assert_eq!(status_of(&e, &[]), 1);
         assert_eq!(status_of(&Error::NoValue { reason: "r" }, &[]), 2);

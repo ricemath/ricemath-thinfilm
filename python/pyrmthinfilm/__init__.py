@@ -7,10 +7,12 @@ public names, signatures, error classes, fields and messages.
 
 from __future__ import annotations
 
+import importlib
+
 from ._library_error import LibraryNotFoundError
 
 try:
-    from . import _native_pyo3 as _layer
+    _layer = importlib.import_module(f"{__name__}._native_pyo3")
 except ImportError:
     _layer = None
 
@@ -69,7 +71,7 @@ else:
         Polarization,
     )
 
-    _PUBLIC_FUNCTIONS = dict(_functions.FUNCTIONS)
+    _PUBLIC_FUNCTIONS = _functions.FUNCTIONS.copy()
     __version__ = _native.lib.rm_thinfilm_version().decode()
     _NATIVE = "ctypes"
 

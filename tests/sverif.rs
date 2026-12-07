@@ -203,6 +203,32 @@ fn bragg_bandwidth_equal_indices_is_zero() {
     );
 }
 
+#[test]
+fn finding_complex_sqrt_large_finite() {
+        let root = Complex::new(f64::MAX, 0.0).sqrt();
+        assert!(root.is_finite());
+        assert!(common::close(root.re, f64::MAX.sqrt(), 4.0));
+}
+
+#[test]
+fn finding_critical_angle_large_indices() {
+        let angle = critical_angle(f64::MAX, f64::MAX / 2.0).unwrap();
+        assert!(common::close(angle, (0.5_f64).asin(), 8.0));
+}
+
+#[test]
+fn finding_zero_pairs_extreme_ratio() {
+        let r = quarterwave::bragg_reflectance(f64::MAX, f64::MIN_POSITIVE, 0, 1.0, 1.5).unwrap();
+        let amplitude = (1.0_f64 - 1.5) / (1.0 + 1.5);
+        assert!(common::close(r, amplitude * amplitude, 8.0));
+}
+
+#[test]
+fn finding_matched_index_v_coat() {
+        let thicknesses = quarterwave::v_coat_thicknesses(1.0_f64, 1.0, 1.0, 1.0, 550.0).unwrap();
+        assert!(thicknesses.into_iter().all(|d| d > 0.0 && d <= 550.0 / 4.0));
+}
+
 macro_rules! findings {
     ($($name:ident: $reason:literal => $body:expr),+ $(,)?) => {
         $(#[test] #[ignore = $reason] fn $name() { $body })+
@@ -210,20 +236,9 @@ macro_rules! findings {
 }
 
 findings! {
-    finding_complex_sqrt_large_finite: "F2 / D2.17: sqrt overflows a representable root at MAX" => {
-        let root = Complex::new(f64::MAX, 0.0).sqrt();
-        assert!(root.is_finite());
-        assert!(common::close(root.re, f64::MAX.sqrt(), 4.0));
-    },
-    finding_critical_angle_large_indices: "F3 / D3.6: critical angle loses scale invariance at large indices" => {
-        let angle = critical_angle(f64::MAX, f64::MAX / 2.0).unwrap();
-        assert!(common::close(angle, (0.5_f64).asin(), 8.0));
-    },
-    finding_zero_pairs_extreme_ratio: "F4 / D3.11: zero pairs with extreme high/low produces NoValue" => {
-        let r = quarterwave::bragg_reflectance(f64::MAX, f64::MIN_POSITIVE, 0, 1.0, 1.5).unwrap();
-        let amplitude = (1.0_f64 - 1.5) / (1.0 + 1.5);
-        assert!(common::close(r, amplitude * amplitude, 8.0));
-    },
+
+
+
     finding_missing_f32_documentation: "F5 / D6.3: normal_index has no explicit f32 computation rule" => assert!(normal_index_doc().contains("f32")),
     finding_fresh_inventory_covers_specs: "F6 / D2 and D7.5: fresh numerical inventory does not cover all specs" => {
         let fresh = include_str!("sverif/generated/fresh_points.tsv");
@@ -259,10 +274,7 @@ findings! {
             .unwrap();
         assert!(header.split('\t').any(|column| column == "s"));
     },
-    finding_matched_index_v_coat: "F12 / D3.17: matched-index V-coat has physical solutions but returns NoValue" => {
-        let thicknesses = quarterwave::v_coat_thicknesses(1.0_f64, 1.0, 1.0, 1.0, 550.0).unwrap();
-        assert!(thicknesses.into_iter().all(|d| d > 0.0 && d <= 550.0 / 4.0));
-    },
+
 }
 
 // Every declared signature is checked at both precisions by the same inventory.

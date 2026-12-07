@@ -9,10 +9,8 @@ from __future__ import annotations
 
 import importlib
 import inspect
-import json
 import os
 import re
-import subprocess
 import sys
 import tomllib
 import zipfile
@@ -32,12 +30,6 @@ ERROR_NAMES = (
     "PanicError",
     "UnknownError",
 )
-FALLBACK = """
-import json, sys
-sys.modules["pyrmthinfilm._native_pyo3"] = None
-import pyrmthinfilm
-print(json.dumps({"layer": pyrmthinfilm._NATIVE, "names": sorted(pyrmthinfilm.__all__)}))
-"""
 
 
 def test_wheel_build_config() -> None:
@@ -73,27 +65,28 @@ def test_wheel_contents() -> None:
 def test_installed_wheel_uses_pyo3() -> None:
     """Given the installed wheel, when pyrmthinfilm is imported, then _native_pyo3 is in use."""
     package = importlib.import_module("pyrmthinfilm")
-    assert package._NATIVE == "pyo3"  # noqa: SLF001
-    layer = package._layer  # noqa: SLF001
+    assert vars(package)["_NATIVE"] == "pyo3"
+    layer = vars(package)["_layer"]
     assert layer.__name__ == "pyrmthinfilm._native_pyo3"
     assert not Path(layer.__file__).resolve().is_relative_to(ROOT / "python")
     assert package.brewster_angle is layer.brewster_angle
     assert package.ThinfilmError is layer.ThinfilmError
 
 
-def test_fallback_to_ctypes() -> None:
+def test_fallback_to_ctypes(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given no importable pyo3 module, when pyrmthinfilm is imported, then ctypes, same names."""
-    env = dict(os.environ)
-    if not WHEEL:
-        env["PYTHONPATH"] = str(ROOT / "python")
-    result = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", FALLBACK], capture_output=True, text=True, check=True, env=env
-    )
-    fallback = json.loads(result.stdout)
-    assert fallback["layer"] == "ctypes"
-    if WHEEL:
-        package = importlib.import_module("pyrmthinfilm")
-        assert fallback["names"] == sorted(package.__all__)
+    first = importlib.import_module("pyrmthinfilm")
+    names = sorted(first.__all__)
+    # A None entry in sys.modules makes the import of that module fail with ImportError;
+    # monkeypatch puts the first package back after the test.
+    monkeypatch.setitem(sys.modules, "pyrmthinfilm._native_pyo3", None)
+    monkeypatch.delitem(sys.modules, "pyrmthinfilm")
+    fallback = importlib.import_module("pyrmthinfilm")
+    assert fallback is not first
+    assert vars(fallback)["_NATIVE"] == "ctypes"
+    assert sorted(fallback.__all__) == names
+    for name in ERROR_NAMES:
+        assert getattr(fallback, name).__module__ == "pyrmthinfilm._errors"
 
 
 @needs_wheel
@@ -102,7 +95,7 @@ def test_signatures_are_equal() -> None:
     package = importlib.import_module("pyrmthinfilm")
     functions = importlib.import_module("pyrmthinfilm._functions").FUNCTIONS
     errors = importlib.import_module("pyrmthinfilm._errors")
-    layer = package._layer  # noqa: SLF001
+    layer = vars(package)["_layer"]
     public = set(package.__all__) - set(ERROR_NAMES) - {"LibraryNotFoundError"}
     assert set(functions) <= public
     for name, function in functions.items():

@@ -246,7 +246,7 @@ superseded: numpy is available, but the generator still has no S or X route, so 
 | F12 | open (D) | `finding_matched_index_v_coat` still fails. |
 
 D1.23 stays SKIPPED: the upstream `tmm` source or tool is still not supplied, and none was read.
-D7.8: the full gate was not rerun here for the Wine stage; its state is unchanged from above.
+D7.8: the full gate was rerun on this head and its last line is GATE GREEN; the earlier Wine failure no longer applies.
 The code is not fixed in this row.
 
 SVERIF: D 2026-12-06 fbb16a8

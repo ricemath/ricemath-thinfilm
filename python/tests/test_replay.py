@@ -378,21 +378,15 @@ def test_error_variant_mapping(code: int, error_type: type[Exception]) -> None:
     detail.field = b"wavelength"
     detail.reason = b"verification error"
     detail.set = 31
-    detail.expected = 3
-    detail.found = 2
-    detail.index = 1
-    detail.expected_value = 4.0
-    detail.found_value = -1.0
+    detail.expected, detail.found, detail.index = 3, 2, 1
+    detail.expected_value, detail.found_value = 4.0, -1.0
     with pytest.raises(error_type) as raised:
         _errors.check(code, detail)
     error = raised.value
     assert isinstance(error, thinfilm.ThinfilmError)
-    assert error.status == code
-    assert error.kind == code
+    assert (error.status, error.kind) == (code, code)
     assert error.kind_name
-    assert error.name == "wavelength"
-    assert error.reason == "verification error"
-    assert error.position is None
+    assert (error.name, error.reason, error.position) == ("wavelength", "verification error", None)
     assert (error.expected, error.found, error.index) == (3, 2, 1)
     assert (error.expected_value, error.found_value) == (4.0, -1.0)
     detail.reason = b"changed after call"

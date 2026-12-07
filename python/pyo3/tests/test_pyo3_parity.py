@@ -168,7 +168,6 @@ ERROR_CASES = (
     ("normal_index", {"index": "x"}),
     ("tristimulus", {"spectrum": [], "x_weights": [], "y_weights": [], "z_weights": []}),
     ("tristimulus", {"spectrum": [math.nan] * 5}),
-    ("brewster_angle", {"incident": "1.5"}),
     ("quarter_wave_thickness", {"wavelength": -1.0}),
 )
 
@@ -184,6 +183,18 @@ def test_error_classes_are_equal(
     found = _outcome(getattr(native, name + suffix), **arguments)
     assert expected[0] == "error", expected
     assert found == expected
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_scalar_of_wrong_type(ctypes_package: ModuleType, native: ModuleType, suffix: str) -> None:
+    """A str for a real argument: ctypes raises its own ArgumentError, pyo3 raises TypeError.
+
+    This is the one known difference of error class: ctypes.ArgumentError exists only in ctypes.
+    """
+    name = "brewster_angle" + suffix
+    expected = _outcome(ctypes_package._functions.FUNCTIONS[name], "1.5", 1.0)
+    assert expected[:2] == ("error", "ArgumentError")
+    assert _outcome(getattr(native, name), "1.5", 1.0)[:2] == ("error", "TypeError")
 
 
 def _buffers() -> list[tuple[str, object, str]]:

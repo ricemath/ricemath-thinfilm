@@ -106,7 +106,8 @@ def test_signatures_are_equal() -> None:
     public = set(package.__all__) - set(ERROR_NAMES) - {"LibraryNotFoundError"}
     assert set(functions) <= public
     for name, function in functions.items():
-        assert str(inspect.signature(getattr(layer, name))) == str(inspect.signature(function)), name
+        compiled = inspect.signature(getattr(layer, name))
+        assert str(compiled) == str(inspect.signature(function)), name
     for name in ERROR_NAMES:
         mine, theirs = getattr(layer, name), getattr(errors, name)
         assert [c.__name__ for c in mine.__mro__] == [c.__name__ for c in theirs.__mro__], name

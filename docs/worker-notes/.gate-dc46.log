@@ -1483,3 +1483,9 @@ all doctests ran in 0.71s; merged doctests compilation took 0.64s
     Finished `release` profile [optimized] target(s) in 7.01s
 
 == C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint

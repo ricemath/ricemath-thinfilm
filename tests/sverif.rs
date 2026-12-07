@@ -659,6 +659,7 @@ fn finding_every_spec_test_uses_common_helpers() {
     }
 }
 
+// Every declared signature is checked at both precisions by the same inventory.
 macro_rules! signatures {
     ($t:ident; $($signature:ty => [$($function:path),+]),+ $(,)?) => {
         fn signatures<$t: Float>() {

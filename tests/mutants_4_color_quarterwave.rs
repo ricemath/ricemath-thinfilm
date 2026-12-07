@@ -1,3 +1,4 @@
+//! Scratch probe.
 #[test]
 fn probe() {
     let d3 = 216.0_f64 / 24_389.0;

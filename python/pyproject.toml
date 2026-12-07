@@ -35,6 +35,4 @@ bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmthinfilm._native_pyo3"
 python-source = "."
-python-packages = ["pyrmthinfilm"]
-features = ["pyo3/abi3-py311"]
 locked = true

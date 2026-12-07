@@ -364,15 +364,19 @@ def test_invalid_stream_fails(
 @pytest.mark.parametrize(
     ("code", "error_type"),
     [
-        (1, thinfilm.InvalidInputError),
-        (2, thinfilm.NoValueError),
-        (3, thinfilm.NullPointerError),
-        (4, thinfilm.PanicError),
-        (5, thinfilm.UnknownError),
+        (1, _errors.InvalidInputError),
+        (2, _errors.NoValueError),
+        (3, _errors.NullPointerError),
+        (4, _errors.PanicError),
+        (5, _errors.UnknownError),
     ],
 )
 def test_error_variant_mapping(code: int, error_type: type[Exception]) -> None:
-    """Given safe synthetic C details, when decoded, then every error class preserves fields."""
+    """Given safe synthetic C details, when decoded, then every error class preserves fields.
+
+    The ctypes classes of _errors are used here: with the pyo3 module the public classes are the
+    classes of pyrmthinfilm._native_pyo3, and the replay above checks them.
+    """
     detail = _native.Detail()
     detail.code, detail.field, detail.reason = code, b"wavelength", b"verification error"
     detail.set = 31
@@ -381,7 +385,7 @@ def test_error_variant_mapping(code: int, error_type: type[Exception]) -> None:
     with pytest.raises(error_type) as raised:
         _errors.check(code, detail)
     error = raised.value
-    assert isinstance(error, thinfilm.ThinfilmError)
+    assert isinstance(error, _errors.ThinfilmError)
     assert (error.status, error.kind) == (code, code)
     assert error.kind_name
     assert (error.name, error.reason, error.position) == ("wavelength", "verification error", None)

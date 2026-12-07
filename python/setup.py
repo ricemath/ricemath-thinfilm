@@ -58,6 +58,7 @@ class BuildWithLibrary(build_py):
         shutil.copy2(source, destination / LIBRARY)
 
 
+# bdist_wheel comes from one of two imports above, so pyright cannot prove it is a class.
 class PlatformWheel(bdist_wheel):  # pyright: ignore[reportGeneralTypeIssues]
     """Tag the wheel py3-none-<platform>: ctypes needs no CPython ABI."""
 

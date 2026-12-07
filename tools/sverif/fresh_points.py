@@ -132,37 +132,51 @@ def condition_scale(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf:
     return cast("mp.mpf", scale)
 
 
-def main() -> int:
-    """Write the tsv; return the exit code."""
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--date", required=True)
-    opt = ap.parse_args()
-    known, bounds = fixture_data()
+def variants(fn: str) -> list[str]:
+    """Select polarization and component labels for a function's output."""
+    if fn.startswith("fresnel_"):
+        return [p + "." + c for p in ("s", "p") for c in ("re", "im")]
+    if fn.startswith(("interface_", "film_")):
+        return ["s", "p"]
+    return ["-"]
+
+
+def point_row(fn: str, variant: str, rounded: list[float], precision: str,
+              bounds: dict[tuple[str, str], float]) -> str:
+    """Evaluate and serialize one rounded input, including its bound or NoValue."""
+    args = [mp.mpf(x) for x in rounded]
+    o = oracle(fn, variant, args)
+    scale = "-" if o is None else mp.nstr(condition_scale(fn, variant, args), 40)
+    if o is not None and fn.startswith("fresnel_"):
+        o = o.real if variant.endswith("re") else o.imag
+    value = "NoValue" if o is None else mp.nstr(o, 40)
+    factor = "-" if o is None else str(bounds[precision, fn])
+    inputs = ";".join(repr(x) for x in rounded)
+    return f"{fn}\t{variant}\t{inputs}\t{value}\t{precision}\t{scale}\t{factor}\n"
+
+
+def fresh_rows(known: set[tuple], bounds: dict[tuple[str, str], float]) -> list[str]:
+    """Build rows in both precisions, excluding inputs already in the fixtures."""
     rows = []
     for fn, pts in POINTS.items():
         for a in pts:
             f32 = single(a)
             if (fn, tuple(a)) in known or (fn, f32) in known:
                 continue
-            variants = (
-                [p + "." + c for p in ("s", "p") for c in ("re", "im")]
-                if fn.startswith("fresnel_")
-                else ["s", "p"]
-                if fn.startswith(("interface_", "film_"))
-                else ["-"]
-            )
             for precision in ("f64", "f32"):
                 rounded = a.copy() if precision == "f64" else list(f32)
-                for v in variants:
-                    args = [mp.mpf(x) for x in rounded]
-                    o = oracle(fn, v, args)
-                    scale = "-" if o is None else mp.nstr(condition_scale(fn, v, args), 40)
-                    if o is not None and fn.startswith("fresnel_"):
-                        o = o.real if v.endswith("re") else o.imag
-                    value = "NoValue" if o is None else mp.nstr(o, 40)
-                    factor = "-" if o is None else str(bounds[precision, fn])
-                    inputs = ";".join(repr(x) for x in rounded)
-                    rows.append(f"{fn}\t{v}\t{inputs}\t{value}\t{precision}\t{scale}\t{factor}\n")
+                for v in variants(fn):
+                    rows.append(point_row(fn, v, rounded, precision, bounds))
+    return rows
+
+
+def main() -> int:
+    """Write the tsv; return the exit code."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    opt = ap.parse_args()
+    known, bounds = fixture_data()
+    rows = fresh_rows(known, bounds)
     head = (
         f"# generator: tools/sverif/fresh_points.py 1.1; {opt.date}; mpmath {mp.__version__}; "
         f"Python {platform.python_version()}; 60 digits; upstream unavailable\n"

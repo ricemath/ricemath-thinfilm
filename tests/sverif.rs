@@ -205,28 +205,28 @@ fn bragg_bandwidth_equal_indices_is_zero() {
 
 #[test]
 fn finding_complex_sqrt_large_finite() {
-        let root = Complex::new(f64::MAX, 0.0).sqrt();
-        assert!(root.is_finite());
-        assert!(common::close(root.re, f64::MAX.sqrt(), 4.0));
+    let root = Complex::new(f64::MAX, 0.0).sqrt();
+    assert!(root.is_finite());
+    assert!(common::close(root.re, f64::MAX.sqrt(), 4.0));
 }
 
 #[test]
 fn finding_critical_angle_large_indices() {
-        let angle = critical_angle(f64::MAX, f64::MAX / 2.0).unwrap();
-        assert!(common::close(angle, (0.5_f64).asin(), 8.0));
+    let angle = critical_angle(f64::MAX, f64::MAX / 2.0).unwrap();
+    assert!(common::close(angle, (0.5_f64).asin(), 8.0));
 }
 
 #[test]
 fn finding_zero_pairs_extreme_ratio() {
-        let r = quarterwave::bragg_reflectance(f64::MAX, f64::MIN_POSITIVE, 0, 1.0, 1.5).unwrap();
-        let amplitude = (1.0_f64 - 1.5) / (1.0 + 1.5);
-        assert!(common::close(r, amplitude * amplitude, 8.0));
+    let r = quarterwave::bragg_reflectance(f64::MAX, f64::MIN_POSITIVE, 0, 1.0, 1.5).unwrap();
+    let amplitude = (1.0_f64 - 1.5) / (1.0 + 1.5);
+    assert!(common::close(r, amplitude * amplitude, 8.0));
 }
 
 #[test]
 fn finding_matched_index_v_coat() {
-        let thicknesses = quarterwave::v_coat_thicknesses(1.0_f64, 1.0, 1.0, 1.0, 550.0).unwrap();
-        assert!(thicknesses.into_iter().all(|d| d > 0.0 && d <= 550.0 / 4.0));
+    let thicknesses = quarterwave::v_coat_thicknesses(1.0_f64, 1.0, 1.0, 1.0, 550.0).unwrap();
+    assert!(thicknesses.into_iter().all(|d| d > 0.0 && d <= 550.0 / 4.0));
 }
 
 macro_rules! findings {

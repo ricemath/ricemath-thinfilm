@@ -132,6 +132,8 @@ impl<T: Float> Complex<T> {
     /// `t = sqrt((m + re) * 0.5)` and the root is `(t, im / (t * 2))`; for `re < 0`,
     /// `t = sqrt((m - re) * 0.5)` and the root is `(|im| / (t * 2), t)` with the sign of `im`
     /// (also of `-0.0`) on the imaginary part.
+    /// Large finite components are divided by four before the half-angle calculation;
+    /// doubling its root restores the scale without overflowing the modulus or sum.
     ///
     /// # Usage
     /// Compute the principal root; the imaginary sign follows the input.
@@ -148,12 +150,17 @@ impl<T: Float> Complex<T> {
         if x == T::ZERO && y == T::ZERO {
             return Self::new(T::ZERO, y);
         }
-        let m = x.hypot(y);
+        let quarter = T::HALF * T::HALF;
+        let (m, real, scale) = if x.abs().max(y.abs()) > T::MAX * quarter {
+            ((x * quarter).hypot(y * quarter), x * quarter, T::TWO)
+        } else {
+            (x.hypot(y), x, T::ONE)
+        };
         if x >= T::ZERO {
-            let t = ((m + x) * T::HALF).sqrt();
+            let t = ((m + real) * T::HALF).sqrt() * scale;
             Self::new(t, y / (t * T::TWO))
         } else {
-            let t = ((m - x) * T::HALF).sqrt();
+            let t = ((m - real) * T::HALF).sqrt() * scale;
             let im = if y.is_sign_negative() { -t } else { t };
             Self::new(y.abs() / (t * T::TWO), im)
         }

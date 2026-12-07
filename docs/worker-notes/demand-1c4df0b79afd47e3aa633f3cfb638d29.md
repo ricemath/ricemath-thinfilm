@@ -9,3 +9,4 @@ Why: owner fix for crates.io packaging.
 - wrote release.yml and its node test (passes). Stopping with NEEDS_OWNER.json; gate step and checklist section wait on the answer.
 - 2026-12-07T18:32:29Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, .gitignore, Cargo.toml, docs/worker-notes/demand-1c4df0b79afd47e3aa633f3cfb638d29.md.
 - 2026-12-07T18:33:29Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, .gitignore, Cargo.toml, docs/worker-notes/demand-1c4df0b79afd47e3aa633f3cfb638d29.md.
+- 2026-12-07T18:34:30Z launcher: no commit for 60 s; 391 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, .gitignore, Cargo.toml, docs/worker-notes/demand-1c4df0b79afd47e3aa633f3cfb638d29.md.

@@ -124,6 +124,14 @@ pub fn bragg_reflectance<T: Float>(
     check_positive("low", low)?;
     check_positive("ambient", ambient)?;
     check_positive("substrate", substrate)?;
+    if pairs == 0 {
+        // No layers: their index ratio must not enter the calculation.
+        let scale = ambient.max(substrate);
+        let a = ambient / scale;
+        let s = substrate / scale;
+        let r = (a - s) / (a + s);
+        return value(r * r);
+    }
     let g =
         T::from_f64(f64::from(pairs)) * (high / low).ln() + T::HALF * (substrate / ambient).ln();
     let r = g.tanh();
@@ -225,6 +233,7 @@ pub fn quarter_wave_ar_reflectance<T: Float>(
 /// `b / c > 0` and `a / e > 0` are necessary. A negative `tan^2` has no solution. Two positive
 /// `tan^2` with `t1 t2 < 0` need one phase above `pi/2`: that is also [`Error::NoValue`]. An
 /// example is a low index outside and a high index inside on glass.
+/// When all four indices match, every phase is reflectionless; return two quarter waves.
 ///
 /// # Usage
 /// Design two lossless layers at normal incidence, in the wavelength length unit.
@@ -257,6 +266,11 @@ pub fn v_coat_thicknesses<T: Float>(
     check_positive("inner", inner)?;
     check_positive("substrate", substrate)?;
     check_positive("wavelength", wavelength)?;
+    if ambient == outer && outer == inner && inner == substrate {
+        // The general sign test divides out factors that vanish in this case.
+        let thickness = value((wavelength * T::HALF) / outer * T::HALF)?;
+        return Ok([thickness, thickness]);
+    }
     let (root0, root_s) = (ambient.sqrt(), substrate.sqrt());
     let m = root0 * root_s;
     // The signs of a, b, c, e. The factored forms keep the digits of near-equal indices.

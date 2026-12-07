@@ -237,14 +237,9 @@ findings! {
         }
     },
     finding_version_example: "F7 / D6.4: VERSION lacks a compiling example" => {
-        let source = include_str!("../src/lib.rs");
-        let doc = source
-            .split("pub const VERSION")
-            .next()
-            .unwrap()
-            .rsplit("/// The crate version")
-            .next()
-            .unwrap();
+        let doc = include_str!("../src/lib.rs")
+            .split_once("pub const VERSION").unwrap().0
+            .rsplit_once("/// The crate version").unwrap().1;
         assert!(doc.contains("```"));
     },
     finding_current_public_inventory_documentation: "F8 / D6.7: root inventory still says all 30 functions" => assert!(!include_str!("../src/lib.rs").contains("All 30 functions")),
@@ -399,10 +394,10 @@ fn invalid_angles<T: Float>() {
 
 fn normal_index_doc() -> &'static str {
     include_str!("../src/interface.rs")
-        .split("pub fn normal_index")
-        .next()
+        .split_once("pub fn normal_index")
         .unwrap()
-        .rsplit("/// The normal index")
-        .next()
+        .0
+        .rsplit_once("/// The normal index")
         .unwrap()
+        .1
 }

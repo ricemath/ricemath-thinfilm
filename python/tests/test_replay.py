@@ -374,9 +374,7 @@ def test_invalid_stream_fails(
 def test_error_variant_mapping(code: int, error_type: type[Exception]) -> None:
     """Given safe synthetic C details, when decoded, then every error class preserves fields."""
     detail = _native.Detail()
-    detail.code = code
-    detail.field = b"wavelength"
-    detail.reason = b"verification error"
+    detail.code, detail.field, detail.reason = code, b"wavelength", b"verification error"
     detail.set = 31
     detail.expected, detail.found, detail.index = 3, 2, 1
     detail.expected_value, detail.found_value = 4.0, -1.0

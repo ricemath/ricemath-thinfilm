@@ -84,7 +84,7 @@ def real_oracle(fn: str, a: list[mp.mpf]) -> mp.mpf | None:
     return 4 / mp.pi * mp.asin(abs(a[0] - a[1]) / (a[0] + a[1]))
 
 
-def oracle(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf | None:
+def oracle(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf | mp.mpc | None:
     """Evaluate the spec closed forms at 60 digits without numpy or crate calls."""
     pol = variant.split(".", maxsplit=1)[0]
     if fn.startswith(("fresnel_", "interface_")):
@@ -103,8 +103,7 @@ def oracle(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf | None:
     else:
         raise ValueError(fn)
     if fn.startswith("fresnel_"):
-        z = r if fn.endswith("reflection") else t
-        return z.real if variant.endswith("re") else z.imag
+        return r if fn.endswith("reflection") else t
     if fn.endswith("reflectance"):
         return abs(r) ** 2
     qi, qt = (mp.sqrt(n * n - xi * xi) for n in (ni, nt))
@@ -139,27 +138,18 @@ def single(args: Iterable[float]) -> tuple[float, ...]:
 
 def condition_scale(fn: str, variant: str, a: list[mp.mpf]) -> mp.mpf:
     """C8: modulus plus input-weighted derivative moduli; same scale for complex parts."""
-    variants = (
-        [variant.split(".", maxsplit=1)[0] + "." + part for part in ("re", "im")]
-        if fn.startswith("fresnel_")
-        else [variant]
-    )
-    values = [oracle(fn, v, a) for v in variants]
-    values = [v for v in values if v is not None]
-    scale = mp.sqrt(mp.fsum(v * v for v in values))
+    result = oracle(fn, variant, a)
+    assert result is not None
+    scale = abs(result)
     for i, value in enumerate(a):
-        derivatives = []
-        for v in variants:
+        def evaluate(x: mp.mpf, i: int = i) -> mp.mpf | mp.mpc:
+            args = a.copy()
+            args[i] = x
+            result = oracle(fn, variant, args)
+            assert result is not None
+            return result
 
-            def evaluate(x: mp.mpf, i: int = i, v: str = v) -> mp.mpf:
-                args = a.copy()
-                args[i] = x
-                result = oracle(fn, v, args)
-                assert result is not None
-                return result
-
-            derivatives.append(mp.diff(evaluate, value))
-        scale += abs(value) * mp.sqrt(mp.fsum(d * d for d in derivatives))
+        scale += abs(value) * abs(mp.diff(evaluate, value))
     return cast("mp.mpf", scale)
 
 
@@ -189,6 +179,8 @@ def main() -> int:
                     args = [mp.mpf(x) for x in rounded]
                     o = oracle(fn, v, args)
                     scale = "-" if o is None else mp.nstr(condition_scale(fn, v, args), 40)
+                    if o is not None and fn.startswith("fresnel_"):
+                        o = o.real if v.endswith("re") else o.imag
                     value = "NoValue" if o is None else mp.nstr(o, 40)
                     factor = "-" if o is None else str(bounds[precision, fn])
                     inputs = ";".join(repr(x) for x in rounded)

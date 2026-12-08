@@ -1837,3 +1837,486 @@ MATLAB replay: 10644 rows, 0 differences, 33.711 seconds
 == Excel: functions.json matches the JSDoc
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when generated and checked, then all 58 ids match registration
+ok 1 - Given JSDoc, when generated and checked, then all 58 ids match registration
+  ---
+  duration_ms: 619.908121
+  type: 'test'
+  ...
+# Subtest: Given changed or missing param text, when checked, then the function is named
+ok 2 - Given changed or missing param text, when checked, then the function is named
+  ---
+  duration_ms: 320.100547
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest resources, namespace or XML, when checked, then rejected
+ok 3 - Given invalid manifest resources, namespace or XML, when checked, then rejected
+  ---
+  duration_ms: 620.979042
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 4 - engine() before setEngine throws
+  ---
+  duration_ms: 2.745127
+  type: 'test'
+  ...
+# Subtest: angle dispatch over wasm
+    # Subtest: angle functions equal the wrapper bit for bit
+    ok 1 - angle functions equal the wrapper bit for bit
+      ---
+      duration_ms: 19.715507
+      type: 'test'
+      ...
+    # Subtest: tirPhaseShifts returns one row in field order
+    ok 2 - tirPhaseShifts returns one row in field order
+      ---
+      duration_ms: 1.193328
+      type: 'test'
+      ...
+    # Subtest: one invalid input throws \#NUM! naming the input
+    ok 3 - one invalid input throws \#NUM! naming the input
+      ---
+      duration_ms: 1.098705
+      type: 'test'
+      ...
+    # Subtest: no value throws \#NUM!
+    ok 4 - no value throws \#NUM!
+      ---
+      duration_ms: 0.756934
+      type: 'test'
+      ...
+    1..4
+ok 5 - angle dispatch over wasm
+  ---
+  duration_ms: 344.316486
+  type: 'test'
+  ...
+# Subtest: encoded invalid-input statuses keep the argument name
+ok 6 - encoded invalid-input statuses keep the argument name
+  ---
+  duration_ms: 10.830893
+  type: 'test'
+  ...
+# Subtest: Given the document, when the example runs, then its output matches
+ok 7 - Given the document, when the example runs, then its output matches
+  ---
+  duration_ms: 706.319497
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when compared, then its document line is named
+ok 8 - Given one changed output line, when compared, then its document line is named
+  ---
+  duration_ms: 59.788369
+  type: 'test'
+  ...
+# Subtest: Given the source, when embedded in the document, then every byte matches
+ok 9 - Given the source, when embedded in the document, then every byte matches
+  ---
+  duration_ms: 0.943933
+  type: 'test'
+  ...
+# Subtest: Given metadata, when reading the function table, then every id is documented
+ok 10 - Given metadata, when reading the function table, then every id is documented
+  ---
+  duration_ms: 10.95314
+  type: 'test'
+  ...
+# Subtest: Given the document, when read, then all required sections and owner steps exist
+ok 11 - Given the document, when read, then all required sections and owner steps exist
+  ---
+  duration_ms: 1.547284
+  type: 'test'
+  ...
+# Subtest: all 27 part 3 custom functions exist
+ok 12 - all 27 part 3 custom functions exist
+  ---
+  duration_ms: 2.48758
+  type: 'test'
+  ...
+# Subtest: cascadeTransmittance input 0 equals wrapper bits and shape
+ok 13 - cascadeTransmittance input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 6.299871
+  type: 'test'
+  ...
+# Subtest: slabReflectance input 0 equals wrapper bits and shape
+ok 14 - slabReflectance input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 3.058389
+  type: 'test'
+  ...
+# Subtest: slabTransmittance input 0 equals wrapper bits and shape
+ok 15 - slabTransmittance input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.885904
+  type: 'test'
+  ...
+# Subtest: incoherentStackReflectance input 0 equals wrapper bits and shape
+ok 16 - incoherentStackReflectance input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 2.518379
+  type: 'test'
+  ...
+# Subtest: incoherentStackTransmittance input 0 equals wrapper bits and shape
+ok 17 - incoherentStackTransmittance input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.978244
+  type: 'test'
+  ...
+# Subtest: incoherentStackAbsorptance input 0 equals wrapper bits and shape
+ok 18 - incoherentStackAbsorptance input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.591066
+  type: 'test'
+  ...
+# Subtest: quarterWaveThickness input 0 equals wrapper bits and shape
+ok 19 - quarterWaveThickness input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.557677
+  type: 'test'
+  ...
+# Subtest: braggReflectance input 0 equals wrapper bits and shape
+ok 20 - braggReflectance input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 1.05619
+  type: 'test'
+  ...
+# Subtest: idealArIndex input 0 equals wrapper bits and shape
+ok 21 - idealArIndex input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.655345
+  type: 'test'
+  ...
+# Subtest: quarterWaveArReflectance input 0 equals wrapper bits and shape
+ok 22 - quarterWaveArReflectance input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.463046
+  type: 'test'
+  ...
+# Subtest: vCoatThicknesses input 0 equals wrapper bits and shape
+ok 23 - vCoatThicknesses input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 2.096153
+  type: 'test'
+  ...
+# Subtest: braggBandwidth input 0 equals wrapper bits and shape
+ok 24 - braggBandwidth input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.580125
+  type: 'test'
+  ...
+# Subtest: stackReflection input 0 equals wrapper bits and shape
+ok 25 - stackReflection input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 1.351861
+  type: 'test'
+  ...
+# Subtest: stackTransmission input 0 equals wrapper bits and shape
+ok 26 - stackTransmission input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.909118
+  type: 'test'
+  ...
+# Subtest: stackReflectance input 0 equals wrapper bits and shape
+ok 27 - stackReflectance input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.522216
+  type: 'test'
+  ...
+# Subtest: stackTransmittance input 0 equals wrapper bits and shape
+ok 28 - stackTransmittance input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.694573
+  type: 'test'
+  ...
+# Subtest: stackAbsorptance input 0 equals wrapper bits and shape
+ok 29 - stackAbsorptance input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.52879
+  type: 'test'
+  ...
+# Subtest: stackLayerAbsorptance input 0 equals wrapper bits and shape
+ok 30 - stackLayerAbsorptance input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.813183
+  type: 'test'
+  ...
+# Subtest: stackLayerAbsorptances input 0 equals wrapper bits and shape
+ok 31 - stackLayerAbsorptances input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 1.321798
+  type: 'test'
+  ...
+# Subtest: stackFluxAt input 0 equals wrapper bits and shape
+ok 32 - stackFluxAt input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 2.213459
+  type: 'test'
+  ...
+# Subtest: stackAbsorptionDensity input 0 equals wrapper bits and shape
+ok 33 - stackAbsorptionDensity input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 4.408343
+  type: 'test'
+  ...
+# Subtest: ellipsometricAngles input 0 equals wrapper bits and shape
+ok 34 - ellipsometricAngles input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.728625
+  type: 'test'
+  ...
+# Subtest: pseudoDielectric input 0 equals wrapper bits and shape
+ok 35 - pseudoDielectric input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.537806
+  type: 'test'
+  ...
+# Subtest: stackEllipsometricAngles input 0 equals wrapper bits and shape
+ok 36 - stackEllipsometricAngles input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.679021
+  type: 'test'
+  ...
+# Subtest: rhoFromAngles input 0 equals wrapper bits and shape
+ok 37 - rhoFromAngles input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.402751
+  type: 'test'
+  ...
+# Subtest: ellipsometricNsc input 0 equals wrapper bits and shape
+ok 38 - ellipsometricNsc input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.559031
+  type: 'test'
+  ...
+# Subtest: pseudoDielectricFromAngles input 0 equals wrapper bits and shape
+ok 39 - pseudoDielectricFromAngles input 0 equals wrapper bits and shape
+  ---
+  duration_ms: 0.462599
+  type: 'test'
+  ...
+# Subtest: cascadeTransmittance input 1 equals wrapper bits and shape
+ok 40 - cascadeTransmittance input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.31293
+  type: 'test'
+  ...
+# Subtest: slabReflectance input 1 equals wrapper bits and shape
+ok 41 - slabReflectance input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.430535
+  type: 'test'
+  ...
+# Subtest: slabTransmittance input 1 equals wrapper bits and shape
+ok 42 - slabTransmittance input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 1.205285
+  type: 'test'
+  ...
+# Subtest: incoherentStackReflectance input 1 equals wrapper bits and shape
+ok 43 - incoherentStackReflectance input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.346993
+  type: 'test'
+  ...
+# Subtest: incoherentStackTransmittance input 1 equals wrapper bits and shape
+ok 44 - incoherentStackTransmittance input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.380761
+  type: 'test'
+  ...
+# Subtest: incoherentStackAbsorptance input 1 equals wrapper bits and shape
+ok 45 - incoherentStackAbsorptance input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.310813
+  type: 'test'
+  ...
+# Subtest: quarterWaveThickness input 1 equals wrapper bits and shape
+ok 46 - quarterWaveThickness input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.442164
+  type: 'test'
+  ...
+# Subtest: braggReflectance input 1 equals wrapper bits and shape
+ok 47 - braggReflectance input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.423434
+  type: 'test'
+  ...
+# Subtest: idealArIndex input 1 equals wrapper bits and shape
+ok 48 - idealArIndex input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.248167
+  type: 'test'
+  ...
+# Subtest: quarterWaveArReflectance input 1 equals wrapper bits and shape
+ok 49 - quarterWaveArReflectance input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.276395
+  type: 'test'
+  ...
+# Subtest: vCoatThicknesses input 1 equals wrapper bits and shape
+ok 50 - vCoatThicknesses input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.346313
+  type: 'test'
+  ...
+# Subtest: braggBandwidth input 1 equals wrapper bits and shape
+ok 51 - braggBandwidth input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.312074
+  type: 'test'
+  ...
+# Subtest: stackReflection input 1 equals wrapper bits and shape
+ok 52 - stackReflection input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.492357
+  type: 'test'
+  ...
+# Subtest: stackTransmission input 1 equals wrapper bits and shape
+ok 53 - stackTransmission input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.376659
+  type: 'test'
+  ...
+# Subtest: stackReflectance input 1 equals wrapper bits and shape
+ok 54 - stackReflectance input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.371644
+  type: 'test'
+  ...
+# Subtest: stackTransmittance input 1 equals wrapper bits and shape
+ok 55 - stackTransmittance input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.405936
+  type: 'test'
+  ...
+# Subtest: stackAbsorptance input 1 equals wrapper bits and shape
+ok 56 - stackAbsorptance input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.334788
+  type: 'test'
+  ...
+# Subtest: stackLayerAbsorptance input 1 equals wrapper bits and shape
+ok 57 - stackLayerAbsorptance input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 1.119476
+  type: 'test'
+  ...
+# Subtest: stackLayerAbsorptances input 1 equals wrapper bits and shape
+ok 58 - stackLayerAbsorptances input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.452038
+  type: 'test'
+  ...
+# Subtest: stackFluxAt input 1 equals wrapper bits and shape
+ok 59 - stackFluxAt input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.527551
+  type: 'test'
+  ...
+# Subtest: stackAbsorptionDensity input 1 equals wrapper bits and shape
+ok 60 - stackAbsorptionDensity input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.424505
+  type: 'test'
+  ...
+# Subtest: ellipsometricAngles input 1 equals wrapper bits and shape
+ok 61 - ellipsometricAngles input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 2.184419
+  type: 'test'
+  ...
+# Subtest: pseudoDielectric input 1 equals wrapper bits and shape
+ok 62 - pseudoDielectric input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.381088
+  type: 'test'
+  ...
+# Subtest: stackEllipsometricAngles input 1 equals wrapper bits and shape
+ok 63 - stackEllipsometricAngles input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.377806
+  type: 'test'
+  ...
+# Subtest: rhoFromAngles input 1 equals wrapper bits and shape
+ok 64 - rhoFromAngles input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 6.298168
+  type: 'test'
+  ...
+# Subtest: ellipsometricNsc input 1 equals wrapper bits and shape
+ok 65 - ellipsometricNsc input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.304539
+  type: 'test'
+  ...
+# Subtest: pseudoDielectricFromAngles input 1 equals wrapper bits and shape
+ok 66 - pseudoDielectricFromAngles input 1 equals wrapper bits and shape
+  ---
+  duration_ms: 0.230875
+  type: 'test'
+  ...
+# Subtest: one invalid input per module maps to \#NUM!
+ok 67 - one invalid input per module maps to \#NUM!
+  ---
+  duration_ms: 3.256827
+  type: 'test'
+  ...
+# Subtest: integer bounds, malformed layers, and empty stack output
+ok 68 - integer bounds, malformed layers, and empty stack output
+  ---
+  duration_ms: 2.483532
+  type: 'test'
+  ...
+# Subtest: every wrapper member has exactly one custom function and replay layout
+ok 69 - every wrapper member has exactly one custom function and replay layout
+  ---
+  duration_ms: 15.709804
+  type: 'test'
+  ...
+# Subtest: missing wrapper binding fails and names the member
+ok 70 - missing wrapper binding fails and names the member
+  ---
+  duration_ms: 4.515872
+  type: 'test'
+  ...
+# Excel replay: 5376 bound f64 rows with equal bits; 0 unbound rows
+# Subtest: every bound f64 fixture replays with equal bits or an Excel error
+ok 71 - every bound f64 fixture replays with equal bits or an Excel error
+  ---
+  duration_ms: 1326.52969
+  type: 'test'
+  ...
+# Subtest: range shapes and polarization reject malformed inputs
+ok 72 - range shapes and polarization reject malformed inputs
+  ---
+  duration_ms: 2.75279
+  type: 'test'
+  ...
+1..72
+# tests 76
+# suites 0
+# pass 76
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2091.31515
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.05s
+
+== XLL: cross build with -Werror

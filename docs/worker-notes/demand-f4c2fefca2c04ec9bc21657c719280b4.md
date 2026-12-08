@@ -10,3 +10,4 @@
 - 2026-12-08T22:07:20Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: .github/workflows/gate-setup.sh, docs/worker-notes/demand-f4c2fefca2c04ec9bc21657c719280b4.md.
 - 2026-12-08T22:08:21Z launcher: no commit for 60 s; 575 s elapsed. Files changed so far: .github/workflows/gate-setup.sh, docs/worker-notes/demand-f4c2fefca2c04ec9bc21657c719280b4.md.
 - 2026-12-08T22:09:24Z launcher: no commit for 61 s; 638 s elapsed. Files changed so far: .github/workflows/gate-setup.sh, docs/worker-notes/demand-f4c2fefca2c04ec9bc21657c719280b4.md.
+- cargo clippy --workspace -D warnings and pyo3 clippy both pass now (no src/error.rs change needed). Full gate running in background; waiting for its result (exit 3 golangci-lint parallel run is environmental).

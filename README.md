@@ -1,30 +1,40 @@
 # ricemath-thinfilm
 
-Compute thin-film reflectance, transmittance and ellipsometry in Rust for engineers and scientists using Fresnel coefficients, the Airy formula and coherent multilayer recursion.
+This crate calculates thin-film reflectance, transmittance and ellipsometry in Rust.
+It is for engineers and scientists.
+It uses Fresnel coefficients, the Airy formula and coherent multilayer recursion.
+It also calculates CIE colour values and quarter-wave designs.
 
-## What you can compute
+- It supports `no_std`.
+- It does not allocate memory.
+- It has no unsafe code.
+- It supports `f32` and `f64`.
+- It gives the same bits on every platform, because `libm` does the transcendental math.
 
-See the [guide index and “Which function do I need?” map](docs/guide/index.md).
+## Install
 
-- [Compute Fresnel coefficients and interface reflectance](docs/guide/fresnel-coefficients-and-interface-reflectance.md).
-- [Compute film and multilayer reflectance with the Airy formula](docs/guide/film-and-multilayer-reflectance.md).
-- [Compute incoherent thick-slab transmittance](docs/guide/incoherent-thick-slab-transmittance.md).
-- [Compute ellipsometric angles and the pseudo dielectric function](docs/guide/ellipsometric-angles-and-pseudo-dielectric.md).
-- [Compute Brewster, critical and refraction angles](docs/guide/brewster-critical-and-refraction-angles.md).
-- [Compute CIE tristimulus values, chromaticity and CIELAB](docs/guide/cie-tristimulus-chromaticity-and-cielab.md).
-- [Design quarter-wave coatings and Bragg mirrors](docs/guide/quarter-wave-coatings-and-bragg-mirrors.md).
+Run this command:
 
-## Install and compute film reflectance
-
-The package is `ricemath-thinfilm`, version `0.1.0`. Release preparation is complete, but it is
-not published and retains `publish = false`; see the [owner checklist](docs/release-checklist-0.1.md).
-After publication, add this dependency under `[dependencies]`:
-
-```toml
-ricemath-thinfilm = "0.1.0"
+```sh
+cargo add ricemath-thinfilm
 ```
 
-Compute power reflectance at normal incidence. This zero-thickness film reduces to the air/glass interface:
+Or add this line under `[dependencies]` in `Cargo.toml`:
+
+```toml
+ricemath-thinfilm = "0.1"
+```
+
+For `no_std`, disable the default `std` feature:
+
+```toml
+ricemath-thinfilm = { version = "0.1", default-features = false }
+```
+
+## Example
+
+This example calculates power reflectance at normal incidence.
+The film has zero thickness, so the result is that of the air/glass interface.
 
 ```rust
 use ricemath_thinfilm::{Complex, Layer, Polarization, film_reflectance};
@@ -39,20 +49,36 @@ assert!((reflectance - 0.04).abs() < 1e-15);
 Ok(())
 ```
 
-The example body runs in `tests/doc_examples.rs` in a function returning `Result<(), Error>`.
-Use `Polarization::S` or `Polarization::P`. Refractive indices, dispersion and colour weights are caller inputs.
+Put this code in a function that returns `Result<(), ricemath_thinfilm::Error>`.
+Use `Polarization::S` or `Polarization::P`.
+You supply the refractive indices, dispersion and colour weights.
+
+## What you can calculate
+
+See the [guide index and “Which function do I need?” map](docs/guide/index.md).
+
+- [Fresnel coefficients and interface reflectance](docs/guide/fresnel-coefficients-and-interface-reflectance.md)
+- [Film and multilayer reflectance with the Airy formula](docs/guide/film-and-multilayer-reflectance.md)
+- [Incoherent thick-slab transmittance](docs/guide/incoherent-thick-slab-transmittance.md)
+- [Ellipsometric angles and the pseudo dielectric function](docs/guide/ellipsometric-angles-and-pseudo-dielectric.md)
+- [Brewster, critical and refraction angles](docs/guide/brewster-critical-and-refraction-angles.md)
+- [CIE tristimulus values, chromaticity and CIELAB](docs/guide/cie-tristimulus-chromaticity-and-cielab.md)
+- [Quarter-wave coatings and Bragg mirrors](docs/guide/quarter-wave-coatings-and-bragg-mirrors.md)
 
 ## Find a function
 
-All 30 free functions below are re-exported by [src/lib.rs](src/lib.rs).
-Every call returns `Result<value, Error>`. Indices, amplitudes and power fractions are dimensionless.
-`N = n + i k` is a refractive index; `xi = n0 sin(theta0)` is the tangential index (dimensionless).
-`d` and vacuum wavelength `lambda` share any caller length unit; incidence angle `theta` is in radians.
+[src/lib.rs](src/lib.rs) re-exports all 30 free functions below.
+Every call returns `Result<value, Error>`.
+Indices, amplitudes and power fractions are dimensionless.
+`N = n + i k` is a refractive index.
+`xi = n0 sin(theta0)` is the tangential index (dimensionless).
+`d` and the vacuum wavelength `lambda` use the same length unit, which you choose.
+The incidence angle `theta` is in radians.
 Film and stack inputs include polarization, lossless ambient index and substrate index.
 Slab inputs include polarization and lossless ambient and exit indices.
 
-Measured error columns retain **largest oracle error / bound k**, in units of `eps * scale`;
-see [validation](#check-accuracy-and-validation) for their limits.
+The error columns show **largest oracle error / bound k**, in units of `eps * scale`.
+See [accuracy and validation](#check-accuracy-and-validation) for their limits.
 
 | Function | Returns (units) | Main inputs (units) | f64 error / k | f32 error / k | Method or note |
 |---|---|---|---|---|---|
@@ -89,72 +115,107 @@ see [validation](#check-accuracy-and-validation) for their limits.
 
 ## Handle errors and choose input types
 
-`Error` is non-exhaustive. `Error::InvalidInput { name, reason }` identifies the first invalid
-argument in signature order. `Error::NoValue { reason }` means valid inputs give an undefined or
-nonfinite result. Match with a fallback arm. The module specifications give the complete domains:
+`Error` is non-exhaustive, so match it with a fallback arm.
+`Error::InvalidInput { name, reason }` identifies the first invalid argument in signature order.
+`Error::NoValue { reason }` means that valid inputs give an undefined or nonfinite result.
+All required numeric inputs are finite.
+Nonfinite computed results give NoValue.
+The module specifications give the complete domains:
 
 - [Interfaces](spec/interface.yaml): finite indices with n > 0 and k >= 0; finite xi >= 0.
   NoValue covers zero denominators, absent incident energy flux and nonfinite results.
 - [Films](spec/film.yaml) and [stacks](spec/stack.yaml): positive ambient and wavelength;
-  passive layer/substrate indices; thickness >= 0; 0 <= theta < pi/2. Invalid layers name
-  `film` or `layers`. Transmittance uses the interface flux rules.
+  passive layer/substrate indices; thickness >= 0; 0 <= theta < pi/2.
+  Invalid layers name `film` or `layers`. Transmittance uses the interface flux rules.
 - [Incoherent layers](spec/incoherent.yaml): the same layer and angle rules; positive exit index;
   cascade fractions in [0, 1]. A nonpositive reflection-series denominator gives NoValue.
-- [Angles](spec/angles.yaml): positive real indices; 0 <= theta < pi/2. `critical_angle`
-  gives NoValue for n2 >= n1; `refraction_angle` gives NoValue under total internal reflection.
+- [Angles](spec/angles.yaml): positive real indices; 0 <= theta < pi/2.
+  `critical_angle` gives NoValue for n2 >= n1.
+  `refraction_angle` gives NoValue under total internal reflection.
 - [Ellipsometry](spec/ellipsometry.yaml): finite coefficients; positive ambient;
-  0 < theta < pi/2 for `pseudo_dielectric`. `ellipsometric_angles` gives NoValue if either
-  coefficient is zero; inversion gives NoValue if r_s is zero or rho = -1.
+  0 < theta < pi/2 for `pseudo_dielectric`.
+  `ellipsometric_angles` gives NoValue if either coefficient is zero.
+  The inversion gives NoValue if r_s is zero or rho = -1.
 - [Colour](spec/color.yaml): nonempty finite spectrum and finite weight slices of equal length;
   chromaticity requires finite XYZ; CIELAB requires nonnegative XYZ and positive white components.
-  Zero sum of y weights or XYZ gives NoValue in the corresponding function.
+  A zero sum of y weights or XYZ gives NoValue in the related function.
 - [Quarter-wave design](spec/quarterwave.yaml): positive real indices and wavelength; xi >= 0.
   `quarter_wave_thickness` gives NoValue for xi >= index.
 
-All required numeric inputs are finite. Nonfinite computed results give NoValue.
 The time convention is `exp(-i omega t)`, with passive complex indices `n + i k`.
-There are no built-in refractive-index, illuminant or colour-matching tables.
+The crate has no built-in refractive-index, illuminant or colour-matching tables.
 
-The sealed `Float` trait supports `f32` and `f64`; choose a suffix such as `1.0_f32` or
-`1.0_f64` for type inference. `Complex<T>` and `Layer<T>` use the same type.
-The crate allocates nothing and uses `libm` for transcendental math.
-For `no_std`, disable the default `std` feature:
-
-```toml
-ricemath-thinfilm = { version = "0.1.0", default-features = false }
-```
+The sealed `Float` trait supports `f32` and `f64`.
+For type inference, add a suffix such as `1.0_f32` or `1.0_f64`.
+`Complex<T>` and `Layer<T>` use the same type.
 
 ## Check accuracy and validation
 
-The [validation report](docs/validation-report.json) records 30 functions: 3,523 f64 rows (506 error rows) and 3,435 f32 rows (510 error rows).
-Route O compares against mpmath at 60 digits (120 for cancellation cases); independent route S must agree during fixture generation.
-Route X checks numpy float64 textbook forms on 2,912 f64 rows and 2,820 f32 rows; it is a coarse check, with overflow cases excluded.
-Route P checks properties such as lossless R + T = 1, stack reductions and colour white points; P counts are not in the report.
-Bounds are abs(y - oracle) <= k * eps * scale, with eps = 2^-52 (f64) or 2^-23 (f32) and the sensitivity scale in [PLAN.md, C8](PLAN.md); complex/array components are checked separately.
-The table shows rounded fixture measurements, not a bound for every input; no speed measurement is claimed.
+The [validation report](docs/validation-report.json) records 30 functions.
+It has 3,523 f64 rows (506 error rows) and 3,435 f32 rows (510 error rows).
 
-## C library
+- Route O compares against mpmath at 60 digits (120 for cancellation cases).
+- Independent route S must agree during fixture generation.
+- Route X checks numpy float64 textbook forms on 2,912 f64 rows and 2,820 f32 rows.
+  It is a coarse check, and it excludes overflow cases.
+- Route P checks properties such as lossless R + T = 1, stack reductions and colour white points.
+  The report has no P counts.
 
-The C library `capi/` gives every function to C in f64 and f32 with the bits of the Rust result,
-also without `std` for microcontrollers. It uses `unsafe` only at the C boundary; the Rust crate
-has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
+The bound is abs(y - oracle) <= k * eps * scale, with eps = 2^-52 (f64) or 2^-23 (f32).
+[PLAN.md, C8](PLAN.md) gives the sensitivity scale.
+Complex and array components have separate checks.
+The table shows rounded fixture measurements, not a bound for every input.
+We claim no speed measurement.
 
-A pure Go port of every function is in `go/` (package `thinfilm`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-Perl binds the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
+## Other languages
 
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md)
-## JavaScript and WebAssembly
+### Python
 
-The crate also builds as a WebAssembly module with a small JavaScript wrapper in `wasm/js/`
-for Node and browsers, in f64 and f32. It is not published; see [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a binding over the Rust crate for Python.
+Status: complete, not yet published.
+See [docs/python.md](docs/python.md).
 
-## Python
+### C
 
-The `pyrmthinfilm` package in `python/` uses ctypes over the C library for every
-function in f64 and f32. Its PyPI package name is `pyrmthinfilm` (platform wheels with the C
-library inside); see [docs/python.md](docs/python.md).
+The repository of this crate also contains a C library over this crate for C.
+Status: complete, not yet published.
+See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over the WebAssembly module for JavaScript.
+Status: complete, not yet published.
+See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go.
+Status: complete, not yet published.
+See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl.
+Status: complete, not yet published.
+See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the WebAssembly module for Excel.
+Status: complete, not yet published.
+See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel.
+Status: complete, not yet published.
+See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave.
+Status: complete, not yet published.
+See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 

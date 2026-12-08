@@ -67,8 +67,9 @@ Layer lists use a nonnegative integer count followed by that many `(re, im, thic
 
 ## JavaScript wrapper
 `wasm/js/thinfilm.js` is an ES module for Node 22 and browsers. It exports `STATUS`,
-`ThinfilmError`, and `load(source)`. It performs no imports, file access, or network access.
-`load` accepts an `ArrayBuffer`, a typed-array view (including its byte offset), or a
+`ThinfilmError`, and `load(source)`. It has no static imports. `load()` with no argument
+reads `thinfilm.wasm` next to `thinfilm.js` (`new URL('thinfilm.wasm', import.meta.url)`):
+with `node:fs/promises` in Node, with `fetch` in a browser. Otherwise `load` accepts an `ArrayBuffer`, a typed-array view (including its byte offset), or a
 compiled `WebAssembly.Module`. It resolves to exactly `version`, `exports` (raw module
 exports), `functionNames` (frozen names in module order), `f64`, and `f32`.
 Both precision objects have the members below plus `call(name, args)`. The raw call takes
@@ -96,7 +97,10 @@ console.log(m.f64.brewsterAngle(1, 1.5));
 console.log(m.f32.normalIndex({re: 1.5, im: 0}, 0));
 ```
 The handwritten `thinfilm.d.ts` declares all members and type-only result exports.
-The private package metadata has no dependencies or scripts; no installation is required.
+The package `@ricemath/thinfilm` (`wasm/js/package.json`) has no dependencies or scripts.
+`wasm/build-npm.sh` builds the module and copies it and the licence files into `wasm/js/`
+(git-ignored); `wasm/tests/package.mjs` packs, installs offline and loads the tarball.
+`.github/workflows/npm.yml` publishes on tags `npm-v*` through npm trusted publishing (OIDC).
 
 | Member | Module name | Positional arguments | Result |
 |---|---|---|---|

@@ -108,12 +108,34 @@ function encode(encoding, value) {
   }
 }
 
-/** Instantiate bytes or a compiled module without imports, fetching, or file access.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** File name of the module packaged next to this file. */
+const PACKAGED = "thinfilm.wasm";
+
+/** Read the packaged module: node:fs in Node, fetch in a browser.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED, import.meta.url);
+  if (url.protocol === "file:") {
+    // Non-literal specifiers: the wrapper needs no Node type declarations.
+    const fsName = "node:fs/promises", urlName = "node:url";
+    const {readFile} = await import(fsName);
+    const {fileURLToPath} = await import(urlName);
+    return /** @type {ArrayBufferView} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Instantiate bytes or a compiled module without imports. With no argument, read the
+ * module packaged next to this file (thinfilm.wasm).
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<{version: string, exports: ModuleExports, functionNames: readonly string[], f64: Functions, f32: Functions}>}
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
+  const input = source === undefined ? await packagedBytes() : source;
+  const module = input instanceof WebAssembly.Module ? input : await WebAssembly.compile(/** @type {BufferSource} */ (input));
   const instance = await WebAssembly.instantiate(module, {});
   const exports = /** @type {ModuleExports} */ (instance.exports);
   const memory = exports.memory;

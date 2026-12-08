@@ -30,7 +30,7 @@ func qOf[T Float](n Complex[T], xi T) Complex[T] {
 	return q
 }
 
-func coefficients[T Float](p Polarization, ni, nt Complex[T], xi T) (Complex[T], Complex[T]) {
+func coefficients[T Float](p Polarization, ni, nt Complex[T], xi T) (reflection, transmission Complex[T]) {
 	qi, qt := qOf(ni, xi), qOf(nt, xi)
 	if p == PolarizationS {
 		den := qi.Add(qt)
@@ -59,7 +59,7 @@ func powerTransmittance[T Float](p Polarization, t, ni, nt Complex[T], xi T, inp
 	return 0, &NoValueError{Reason: "no energy flux in the incident medium"}
 }
 
-func interfaceAmplitudes[T Float](p Polarization, ni, nt Complex[T], xi T) (Complex[T], Complex[T], error) {
+func interfaceAmplitudes[T Float](p Polarization, ni, nt Complex[T], xi T) (reflection, transmission Complex[T], err error) {
 	if e := firstError(checkIndex("incident", ni), checkIndex("transmitted", nt), checkNonNegative("tangential_index", xi)); e != nil {
 		return Complex[T]{}, Complex[T]{}, e
 	}

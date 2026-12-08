@@ -60,6 +60,52 @@ if (existsSync(folder)) {
 }
 JS
 
+step "PyPI publish job: py-v* tag trigger, publish needs the build, pypi environment, id-token only in publish"
+python3 -I - <<'PYTHON'
+import re
+import sys
+from pathlib import Path
+
+path = Path(".github/workflows/wheels.yml")
+try:
+    text = path.read_text(encoding="utf-8")
+except OSError as error:
+    sys.exit(f"PyPI publish job: {error}")
+
+
+def fail(message):
+    sys.exit(f"PyPI publish job: {message}")
+
+
+trigger = re.search(r"^on:\n  push:\n    tags: \[(.*?)\]\n  workflow_dispatch:\n", text, re.M)
+if not trigger:
+    fail("the trigger must be push tags and workflow_dispatch")
+tags = [item.strip().strip('"') for item in trigger.group(1).split(",") if item.strip()]
+if tags != ["py-v*"]:
+    fail(f"the tag trigger must be exactly py-v*, found {tags}")
+if not re.search(r"^  wheels:\s*$", text, re.M):
+    fail("the build job wheels is missing")
+publish = re.search(r"^  publish:\s*$(.*?)(?=^  \S|\Z)", text, re.M | re.S)
+if not publish:
+    fail("the job publish is missing")
+block = publish.group(0)
+if not re.search(r"^    needs: wheels\s*$", block, re.M):
+    fail("publish must need the build job wheels")
+if "startsWith(github.ref, 'refs/tags/py-v')" not in block:
+    fail("publish must run only for refs/tags/py-v")
+if not re.search(r"^      name: pypi\s*$", block, re.M):
+    fail("publish must use environment pypi")
+if not re.search(r"^      url: https://pypi\.org/p/pyrmaththinfilm\s*$", block, re.M):
+    fail("the environment url must be https://pypi.org/p/pyrmaththinfilm")
+if text.count("id-token: write") != 1 or block.count("id-token: write") != 1:
+    fail("id-token: write must appear only in publish")
+if "pyproject.toml" not in block or "TAG#py-v" not in block:
+    fail("publish must check the version of python/pyproject.toml against the tag")
+if "pypa/gh-action-pypi-publish@" not in block or "packages-dir: dist" not in block:
+    fail("publish must publish dist with pypa/gh-action-pypi-publish")
+print("PyPI publish job: trigger, needs, environment, id-token and version check are in place")
+PYTHON
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYTHON'
 import json

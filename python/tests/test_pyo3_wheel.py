@@ -48,7 +48,9 @@ def test_wheel_build_config() -> None:
     for platform in ("linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows"):
         assert f"name: {platform}" in workflow, platform
     assert "secrets" not in workflow
-    assert not re.search(r"publish|upload-pypi|twine|maturin upload", workflow, re.IGNORECASE)
+    # Only the trusted-publishing job may upload; no token-based upload command is allowed.
+    assert not re.search(r"upload-pypi|twine|maturin upload|PYPI_TOKEN|password:", workflow, re.IGNORECASE)
+    assert "pypa/gh-action-pypi-publish@" in workflow and "id-token: write" in workflow
 
 
 @needs_wheel

@@ -150,8 +150,8 @@ func StackLayerAbsorptance[T Float](polarization Polarization, ambient T, layers
 	if e != nil {
 		return 0, e
 	}
-	if e = checkStackLayer(layer, len(layers)); e != nil {
-		return 0, e
+	if invalid := checkStackLayer(layer, len(layers)); invalid != nil {
+		return 0, invalid
 	}
 	n := layers[layer].Index
 	incoming, e := stackIncoming(polarization, ambient, w.tangential)
@@ -189,12 +189,12 @@ func stackProfile[T Float](p Polarization, ambient T, layers []Layer[T], substra
 	if e != nil {
 		return 0, 0, e
 	}
-	if e = checkStackLayer(layer, len(layers)); e != nil {
-		return 0, 0, e
+	if invalid := checkStackLayer(layer, len(layers)); invalid != nil {
+		return 0, 0, invalid
 	}
 	sel := layers[layer]
-	if e = checkFinite("depth", depth); e != nil {
-		return 0, 0, e
+	if invalid := checkFinite("depth", depth); invalid != nil {
+		return 0, 0, invalid
 	}
 	if depth < 0 || depth > sel.Thickness {
 		return 0, 0, &InvalidInputError{Name: "depth", Reason: "must lie within the layer"}

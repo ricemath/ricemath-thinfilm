@@ -25,7 +25,8 @@ STATUSES = (1, 2, 3, 4, 5, 6, 255, 1 + 256, 1 + 256 * 3, 2 + 256 * 2)
 
 
 def _class_names(root: Path) -> list[str]:
-    tree = ast.parse((root / "python" / "pyrmaththinfilm" / "_errors.py").read_text(encoding="utf-8"))
+    source = (root / "python" / "pyrmaththinfilm" / "_errors.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
     return [node.name for node in tree.body if isinstance(node, ast.ClassDef)]
 
 

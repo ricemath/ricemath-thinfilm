@@ -74,7 +74,7 @@ def test_installed_wheel_uses_pyo3() -> None:
 
 
 def test_fallback_to_ctypes(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given no importable pyo3 module, when pyrmaththinfilm is imported, then ctypes, same names."""
+    """Given no importable pyo3 module, when pyrmaththinfilm is imported, then ctypes serves it."""
     first = importlib.import_module("pyrmaththinfilm")
     names = sorted(first.__all__)
     # A None entry in sys.modules makes the import of that module fail with ImportError;

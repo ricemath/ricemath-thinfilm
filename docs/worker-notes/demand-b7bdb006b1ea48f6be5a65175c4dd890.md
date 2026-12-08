@@ -6,3 +6,4 @@ Risk seen: other tests in tests/doc_examples.rs pin the old headings; the task a
 - 2 old tests fail on old headings (expected); next: gate with temporary heading edit, then revert.
 - 2026-12-08T15:59:03Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-b7bdb006b1ea48f6be5a65175c4dd890.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T16:00:03Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-b7bdb006b1ea48f6be5a65175c4dd890.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-08T16:01:06Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-b7bdb006b1ea48f6be5a65175c4dd890.md, tests/doc_examples.rs, tests/readme_for_users.rs.

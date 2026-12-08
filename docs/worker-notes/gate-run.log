@@ -1768,3 +1768,10 @@ All checks passed!
     Checking once_cell v1.21.4
     Checking ricemath-thinfilm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110039-5378efa9c15c4a889b40d2e79897e773/demand-469b16fc8c6b41feb2f37b3a5dc1d5bd-20261208-150517/work)
    Compiling pyo3-macros v0.30.1
+    Checking pyrmaththinfilm-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110039-5378efa9c15c4a889b40d2e79897e773/demand-469b16fc8c6b41feb2f37b3a5dc1d5bd-20261208-150517/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.54s
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

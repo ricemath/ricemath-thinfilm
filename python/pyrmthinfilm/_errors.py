@@ -10,6 +10,12 @@ _NUMBERS = ((1, "expected"), (2, "found"), (4, "index"), (8, "expected_value"), 
 class ThinfilmError(Exception):
     """A C call failed; fields come from the status code and the detail struct."""
 
+    expected: int | None
+    found: int | None
+    index: int | None
+    expected_value: float | None
+    found_value: float | None
+
     def __init__(self, status: int, detail: Detail) -> None:
         """Copy the fields of the detail struct, which the call owns."""
         self.status = status

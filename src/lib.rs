@@ -95,6 +95,7 @@ mod tests {
     #[test]
     fn version_is_set() -> Result<(), &'static str> {
         assert_eq!(super::VERSION, "0.1.0");
+        assert!(include_str!("../Cargo.toml").contains("publish = false"));
         assert!(
             include_str!("../Cargo.lock")
                 .contains("name = \"ricemath-thinfilm\"\nversion = \"0.1.0\"")

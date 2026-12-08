@@ -17,7 +17,7 @@ const members = names(body, /^\s*(\w+)\s*\(/gm);
 assert.deepEqual(members, Object.keys(m.f64).sort());
 assert.deepEqual(members, Object.keys(m.f32).sort());
 const pkg = JSON.parse(read(new URL('../js/package.json', import.meta.url), 'utf8'));
-assert.equal(pkg.private, true);
+assert.ok(!('private' in pkg), 'the npm package is public');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }

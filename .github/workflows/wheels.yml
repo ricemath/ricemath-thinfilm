@@ -1,0 +1,59 @@
+# Build the pyrmthinfilm abi3 wheels with maturin (pyo3 module pyrmthinfilm._native_pyo3 and the
+# ctypes layer inside) and keep them as workflow artifacts only: no package index upload and no
+# secret.
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-24.04, target: x86_64, manylinux: "2_28" }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, target: aarch64, manylinux: "2_28" }
+          - { name: macos-x86_64, os: macos-13, target: x86_64, manylinux: "off" }
+          - { name: macos-arm64, os: macos-14, target: aarch64, manylinux: "off" }
+          - { name: windows-amd64, os: windows-2022, target: x64, manylinux: "off" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --locked --out ../wheelhouse
+      - name: Rust fixture result stream for the replay test
+        shell: bash
+        run: |
+          mkdir -p target/python
+          cargo run --locked --release -p ricemath-thinfilm-wasm --example fixture_results > target/python/fixture_results.tsv
+          cargo build --locked --release -p ricemath-thinfilm-capi
+      - name: Install the wheel in a fresh virtual environment and replay the fixtures
+        shell: bash
+        run: |
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python ]; then PY=wheel-venv/Scripts/python; else PY=wheel-venv/bin/python; fi
+          "$PY" -m pip install pytest
+          "$PY" -m pip install --no-deps --no-index --find-links wheelhouse pyrmthinfilm
+          LIB=$(find "$PWD/target/release" -maxdepth 1 \( -name 'libricemath_thinfilm_capi.so' -o -name 'libricemath_thinfilm_capi.dylib' -o -name 'ricemath_thinfilm_capi.dll' \) | head -n 1)
+          mkdir -p wheel-run && cd wheel-run
+          PYRMTHINFILM_WHEEL=$(ls ../wheelhouse/*.whl) RICEMATH_THINFILM_LIB="$LIB" \
+            RICEMATH_THINFILM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+            "../$PY" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py ../python/tests/test_pyo3_wheel.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl

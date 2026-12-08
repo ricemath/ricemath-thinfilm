@@ -7,16 +7,15 @@ import os
 import sys
 from pathlib import Path
 
+from ._library_error import LibraryNotFoundError
+
 ENV = "RICEMATH_THINFILM_LIB"
 _PREFIX, _SUFFIX = {"darwin": ("lib", ".dylib"), "win32": ("", ".dll")}.get(
     sys.platform, ("lib", ".so")
 )
-DEFAULT = (
-    Path(__file__).resolve().parents[2]
-    / "target"
-    / "release"
-    / f"{_PREFIX}ricemath_thinfilm_capi{_SUFFIX}"
-)
+NAME = f"{_PREFIX}ricemath_thinfilm_capi{_SUFFIX}"
+BUNDLED = Path(__file__).resolve().parent / "_lib" / NAME
+DEFAULT = Path(__file__).resolve().parents[2] / "target" / "release" / NAME
 SCALAR = {False: ctypes.c_double, True: ctypes.c_float}
 
 # Argument kinds: T real, P polarization code, U unsigned 32-bit, N length of the array before it,
@@ -90,10 +89,6 @@ FIXED = {
 }
 
 
-class LibraryNotFoundError(OSError):
-    """The C library file is in neither of the two places."""
-
-
 class Detail(ctypes.Structure):
     """Mirror of rm_thinfilm_error_detail."""
 
@@ -135,11 +130,19 @@ def _argtypes(kinds: str, real: type) -> list[type]:
 
 
 def load() -> ctypes.CDLL:
-    """Open RICEMATH_THINFILM_LIB, else the release build under the repository."""
+    """Open RICEMATH_THINFILM_LIB, else the wheel's _lib copy, else the repository release build."""
     given = os.environ.get(ENV)
-    path = Path(given) if given else DEFAULT
+    if given:
+        path = Path(given)
+    elif BUNDLED.is_file():
+        path = BUNDLED
+    else:
+        path = DEFAULT
     if not path.is_file():
-        msg = f"C library not found: {ENV} is {given!r}; default location is {DEFAULT}"
+        msg = (
+            f"C library not found: {ENV} is {given!r}; installed wheel location is {BUNDLED}; "
+            f"default location is {DEFAULT}"
+        )
         raise LibraryNotFoundError(msg)
     library = ctypes.CDLL(str(path))
     for name, (kinds, _) in PROTOTYPES.items():

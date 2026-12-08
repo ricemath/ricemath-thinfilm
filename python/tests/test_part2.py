@@ -9,10 +9,10 @@ import re
 import struct
 from pathlib import Path
 
+import pyrmthinfilm as thinfilm
 import pytest
-import ricemath_thinfilm as thinfilm
-from ricemath_thinfilm import _functions, _native
-from ricemath_thinfilm._functions import _pack
+from pyrmthinfilm import _functions, _native
+from pyrmthinfilm._functions import _pack
 from test_part1 import _arguments as _scalar_arguments
 from test_part1 import _numbers
 

@@ -106,6 +106,60 @@ except (OSError, ValueError) as error:
     sys.exit(f"release files: {error}")
 PYTHON
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYTHON'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+FIXED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+         "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list; a name that ends in "/" is a folder.
+EXTRA = ("docs/validation-report.json", "docs/release-checklist-0.1.md", "spec/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def allowed(path):
+    if path in FIXED or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+try:
+    result = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                            capture_output=True, text=True, check=False)
+except OSError as error:
+    sys.exit(f"crates.io package: cargo package --list failed: {error}")
+if result.returncode != 0:
+    sys.exit(f"crates.io package: cargo package --list failed (exit {result.returncode}):\n"
+             f"{result.stderr.strip()}")
+files = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in files:
+    if not allowed(path):
+        sys.exit(f"crates.io package: path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in files:
+        sys.exit(f"crates.io package: required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in files:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    sys.exit(f"crates.io package: archive is {size} bytes, larger than {LIMIT} bytes")
+print(f"crates.io package: {len(files)} files, archive {size} bytes")
+PYTHON
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -246,6 +300,41 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" RICEMATH_THINFILM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: pyo3 package build, clippy, maturin develop and tests (python/pyo3)"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (pyo3 step)"
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+cargo clippy --offline --locked $J --all-targets --manifest-path python/pyo3/Cargo.toml -- -D warnings
+cargo test --offline --locked $J --quiet --manifest-path python/pyo3/Cargo.toml
+test -x target/pyo3-venv/bin/python || python3 -m venv --system-site-packages target/pyo3-venv
+VIRTUAL_ENV="$PWD/target/pyo3-venv" CARGO_NET_OFFLINE=true maturin develop --release --locked -m python/pyo3/Cargo.toml
+env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" \
+  target/pyo3-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests
+
+step "Python: wheel build (maturin, pyo3), install and replay"
+# The wheel of python/pyproject.toml holds the pyo3 module pyrmthinfilm._native_pyo3 and the ctypes
+# layer. The ctypes layer of the installed wheel finds the C library through RICEMATH_THINFILM_LIB.
+WHEEL_DIR="$PWD/target/wheels"
+mkdir -p "$WHEEL_DIR"
+find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmthinfilm-*.whl' -delete
+(cd python && CARGO_NET_OFFLINE=true maturin build --release --locked --quiet -o "$WHEEL_DIR")
+WHEELS=$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmthinfilm-0.1.0-cp311-abi3-*.whl')
+test "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 || fail "expected exactly one pyrmthinfilm-0.1.0-cp311-abi3-*.whl, found: $WHEELS"
+test ! -e target/wheel-venv || find target/wheel-venv -mindepth 1 -delete
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
+mkdir -p target/wheel-run
+(
+  cd target/wheel-run
+  env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMTHINFILM_WHEEL="$WHEELS" \
+    RICEMATH_THINFILM_LIB="$OLDPWD/target/release/libricemath_thinfilm_capi.so" \
+    RICEMATH_THINFILM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
+    "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
+  env -u PYTHONPATH -u RICEMATH_THINFILM_LIB "$OLDPWD/target/wheel-venv/bin/python" -c \
+    'import pyrmthinfilm, sys; sys.exit(0 if pyrmthinfilm._layer.__name__ == "pyrmthinfilm._native_pyo3" and "wheel-venv" in pyrmthinfilm._layer.__file__ else 1)' \
+    || fail "installed pyrmthinfilm does not use its compiled module pyrmthinfilm._native_pyo3"
+)
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 

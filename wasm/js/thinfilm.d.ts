@@ -90,4 +90,5 @@ export interface ThinfilmModule {
   f64: Functions;
   f32: Functions;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<ThinfilmModule>;
+/** With no argument, loads the thinfilm.wasm file packaged next to thinfilm.js. */
+export function load(source?:ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<ThinfilmModule>;

@@ -278,7 +278,7 @@ pub fn xyz_from_cielab<T: Float>(lab: [T; 3], white: [T; 3]) -> Result<[T; 3], E
     let edge = T::from_f64(6.0 / 29.0);
     let c1 = T::from_f64(3.0 * (6.0 / 29.0) * (6.0 / 29.0));
     let c2 = T::from_f64(4.0 / 29.0);
-    let inv = |f: T| if f > edge { f * f * f } else { c1 * (f - c2) };
+    let inv = |f: T| if f >= edge { f * f * f } else { c1 * (f - c2) };
     Ok([
         value(white[0] * inv(fx))?,
         value(white[1] * inv(fy))?,

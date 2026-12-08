@@ -197,6 +197,13 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  echo "old Python name prefix: rename to pyrmath" >&2
+  exit 1
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -312,28 +319,28 @@ env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_THINFILM_LIB="$PWD/target/r
   target/pyo3-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests
 
 step "Python: wheel build (maturin, pyo3), install and replay"
-# The wheel of python/pyproject.toml holds the pyo3 module pyrmthinfilm._native_pyo3 and the ctypes
+# The wheel of python/pyproject.toml holds the pyo3 module pyrmaththinfilm._native_pyo3 and the ctypes
 # layer. The ctypes layer of the installed wheel finds the C library through RICEMATH_THINFILM_LIB.
 WHEEL_DIR="$PWD/target/wheels"
 mkdir -p "$WHEEL_DIR"
-find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmthinfilm-*.whl' -delete
+find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmaththinfilm-*.whl' -delete
 (cd python && CARGO_NET_OFFLINE=true maturin build --release --locked --quiet -o "$WHEEL_DIR")
-WHEELS=$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmthinfilm-0.1.0-cp311-abi3-*.whl')
-test "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 || fail "expected exactly one pyrmthinfilm-0.1.0-cp311-abi3-*.whl, found: $WHEELS"
+WHEELS=$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmaththinfilm-0.1.0-cp311-abi3-*.whl')
+test "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 || fail "expected exactly one pyrmaththinfilm-0.1.0-cp311-abi3-*.whl, found: $WHEELS"
 test ! -e target/wheel-venv || find target/wheel-venv -mindepth 1 -delete
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
 mkdir -p target/wheel-run
 (
   cd target/wheel-run
-  env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMTHINFILM_WHEEL="$WHEELS" \
+  env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMATHTHINFILM_WHEEL="$WHEELS" \
     RICEMATH_THINFILM_LIB="$OLDPWD/target/release/libricemath_thinfilm_capi.so" \
     RICEMATH_THINFILM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
     "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   env -u PYTHONPATH -u RICEMATH_THINFILM_LIB "$OLDPWD/target/wheel-venv/bin/python" -c \
-    'import pyrmthinfilm, sys; sys.exit(0 if pyrmthinfilm._layer.__name__ == "pyrmthinfilm._native_pyo3" and "wheel-venv" in pyrmthinfilm._layer.__file__ else 1)' \
-    || fail "installed pyrmthinfilm does not use its compiled module pyrmthinfilm._native_pyo3"
+    'import pyrmaththinfilm, sys; sys.exit(0 if pyrmaththinfilm._layer.__name__ == "pyrmaththinfilm._native_pyo3" and "wheel-venv" in pyrmaththinfilm._layer.__file__ else 1)' \
+    || fail "installed pyrmaththinfilm does not use its compiled module pyrmaththinfilm._native_pyo3"
 )
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)

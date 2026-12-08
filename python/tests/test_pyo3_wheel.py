@@ -1,6 +1,6 @@
 """The maturin wheel: build config, contents, pyo3 module first, ctypes fallback, parity.
 
-The gate wheel step sets PYRMTHINFILM_WHEEL to the built wheel and runs this file with the
+The gate wheel step sets PYRMATHTHINFILM_WHEEL to the built wheel and runs this file with the
 Python of a fresh virtual environment that has the wheel installed. Without that variable the
 tests that need the installed wheel are skipped; the config and fallback tests always run.
 """
@@ -19,8 +19,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-WHEEL = os.environ.get("PYRMTHINFILM_WHEEL")
-needs_wheel = pytest.mark.skipif(not WHEEL, reason="PYRMTHINFILM_WHEEL is not set")
+WHEEL = os.environ.get("PYRMATHTHINFILM_WHEEL")
+needs_wheel = pytest.mark.skipif(not WHEEL, reason="PYRMATHTHINFILM_WHEEL is not set")
 CTYPES_FILES = ("__init__.py", "_errors.py", "_functions.py", "_native.py", "_library_error.py")
 ERROR_NAMES = (
     "ThinfilmError",
@@ -38,7 +38,7 @@ def test_wheel_build_config() -> None:
     assert project["build-system"]["build-backend"] == "maturin"
     maturin = project["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
-    assert maturin["module-name"] == "pyrmthinfilm._native_pyo3"
+    assert maturin["module-name"] == "pyrmaththinfilm._native_pyo3"
     assert maturin["manifest-path"] == "pyo3/Cargo.toml"
     crate = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text())
     assert "abi3-py311" in crate["dependencies"]["pyo3"]["features"]
@@ -56,45 +56,45 @@ def test_wheel_contents() -> None:
     """Given the built wheel, when its files are listed, then pyo3 module and ctypes layer."""
     assert WHEEL is not None
     names = zipfile.ZipFile(WHEEL).namelist()
-    assert any(re.fullmatch(r"pyrmthinfilm/_native_pyo3[.\w-]*\.(so|pyd)", n) for n in names)
+    assert any(re.fullmatch(r"pyrmaththinfilm/_native_pyo3[.\w-]*\.(so|pyd)", n) for n in names)
     for name in CTYPES_FILES:
-        assert f"pyrmthinfilm/{name}" in names, name
+        assert f"pyrmaththinfilm/{name}" in names, name
 
 
 @needs_wheel
 def test_installed_wheel_uses_pyo3() -> None:
-    """Given the installed wheel, when pyrmthinfilm is imported, then _native_pyo3 is in use."""
-    package = importlib.import_module("pyrmthinfilm")
+    """Given the installed wheel, when pyrmaththinfilm is imported, then _native_pyo3 is in use."""
+    package = importlib.import_module("pyrmaththinfilm")
     assert vars(package)["_NATIVE"] == "pyo3"
     layer = vars(package)["_layer"]
-    assert layer.__name__ == "pyrmthinfilm._native_pyo3"
+    assert layer.__name__ == "pyrmaththinfilm._native_pyo3"
     assert not Path(layer.__file__).resolve().is_relative_to(ROOT / "python")
     assert package.brewster_angle is layer.brewster_angle
     assert package.ThinfilmError is layer.ThinfilmError
 
 
 def test_fallback_to_ctypes(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given no importable pyo3 module, when pyrmthinfilm is imported, then ctypes, same names."""
-    first = importlib.import_module("pyrmthinfilm")
+    """Given no importable pyo3 module, when pyrmaththinfilm is imported, then ctypes, same names."""
+    first = importlib.import_module("pyrmaththinfilm")
     names = sorted(first.__all__)
     # A None entry in sys.modules makes the import of that module fail with ImportError;
     # monkeypatch puts the first package back after the test.
-    monkeypatch.setitem(sys.modules, "pyrmthinfilm._native_pyo3", None)
-    monkeypatch.delitem(sys.modules, "pyrmthinfilm")
-    fallback = importlib.import_module("pyrmthinfilm")
+    monkeypatch.setitem(sys.modules, "pyrmaththinfilm._native_pyo3", None)
+    monkeypatch.delitem(sys.modules, "pyrmaththinfilm")
+    fallback = importlib.import_module("pyrmaththinfilm")
     assert fallback is not first
     assert vars(fallback)["_NATIVE"] == "ctypes"
     assert sorted(fallback.__all__) == names
     for name in ERROR_NAMES:
-        assert getattr(fallback, name).__module__ == "pyrmthinfilm._errors"
+        assert getattr(fallback, name).__module__ == "pyrmaththinfilm._errors"
 
 
 @needs_wheel
 def test_signatures_are_equal() -> None:
     """Given both layers, when public names are compared, then signatures and errors are equal."""
-    package = importlib.import_module("pyrmthinfilm")
-    functions = importlib.import_module("pyrmthinfilm._functions").FUNCTIONS
-    errors = importlib.import_module("pyrmthinfilm._errors")
+    package = importlib.import_module("pyrmaththinfilm")
+    functions = importlib.import_module("pyrmaththinfilm._functions").FUNCTIONS
+    errors = importlib.import_module("pyrmaththinfilm._errors")
     layer = vars(package)["_layer"]
     public = set(package.__all__) - set(ERROR_NAMES) - {"LibraryNotFoundError"}
     assert set(functions) <= public

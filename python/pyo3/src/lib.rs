@@ -1,7 +1,7 @@
-//! The pyo3 extension module `pyrmthinfilm._native_pyo3`.
+//! The pyo3 extension module `pyrmaththinfilm._native_pyo3`.
 //!
 //! Part (a) of the pyo3 route: the exception classes. They have the same names, bases, fields
-//! and status numbers as the classes of `python/pyrmthinfilm/_errors.py`, and a status code maps
+//! and status numbers as the classes of `python/pyrmaththinfilm/_errors.py`, and a status code maps
 //! to the same class as in the ctypes layer (the error kind is the low byte of the status code;
 //! the argument position, one based, is in the high bytes).
 
@@ -23,7 +23,7 @@ mod quarterwave;
 mod stack;
 
 /// The full name of the module.
-pub(crate) const MODULE_NAME: &str = "pyrmthinfilm._native_pyo3";
+pub(crate) const MODULE_NAME: &str = "pyrmaththinfilm._native_pyo3";
 
 /// Status kind of an invalid input (C `RM_THINFILM_INVALID_INPUT`).
 pub(crate) const INVALID_INPUT: i32 = 1;
@@ -213,7 +213,7 @@ fn raise_core_error(
     Err(status_error(py, status, field, reason, None))
 }
 
-/// The module `pyrmthinfilm._native_pyo3`.
+/// The module `pyrmaththinfilm._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();

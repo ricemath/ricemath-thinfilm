@@ -1,4 +1,4 @@
-# Build the pyrmthinfilm abi3 wheels with maturin (pyo3 module pyrmthinfilm._native_pyo3 and the
+# Build the pyrmaththinfilm abi3 wheels with maturin (pyo3 module pyrmaththinfilm._native_pyo3 and the
 # ctypes layer inside) and keep them as workflow artifacts only: no package index upload and no
 # secret.
 name: wheels
@@ -47,10 +47,10 @@ jobs:
           python -m venv wheel-venv
           if [ -x wheel-venv/Scripts/python ]; then PY=wheel-venv/Scripts/python; else PY=wheel-venv/bin/python; fi
           "$PY" -m pip install pytest
-          "$PY" -m pip install --no-deps --no-index --find-links wheelhouse pyrmthinfilm
+          "$PY" -m pip install --no-deps --no-index --find-links wheelhouse pyrmaththinfilm
           LIB=$(find "$PWD/target/release" -maxdepth 1 \( -name 'libricemath_thinfilm_capi.so' -o -name 'libricemath_thinfilm_capi.dylib' -o -name 'ricemath_thinfilm_capi.dll' \) | head -n 1)
           mkdir -p wheel-run && cd wheel-run
-          PYRMTHINFILM_WHEEL=$(ls ../wheelhouse/*.whl) RICEMATH_THINFILM_LIB="$LIB" \
+          PYRMATHTHINFILM_WHEEL=$(ls ../wheelhouse/*.whl) RICEMATH_THINFILM_LIB="$LIB" \
             RICEMATH_THINFILM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
             "../$PY" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py ../python/tests/test_pyo3_wheel.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

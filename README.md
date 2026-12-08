@@ -152,8 +152,8 @@ for Node and browsers, in f64 and f32. It is not published; see [docs/wasm.md](d
 
 ## Python
 
-The `pyrmthinfilm` package in `python/` uses ctypes over the C library for every
-function in f64 and f32. Its PyPI package name is `pyrmthinfilm` (platform wheels with the C
+The `pyrmaththinfilm` package in `python/` uses ctypes over the C library for every
+function in f64 and f32. Its PyPI package name is `pyrmaththinfilm` (platform wheels with the C
 library inside); see [docs/python.md](docs/python.md).
 
 ## Citations and licence

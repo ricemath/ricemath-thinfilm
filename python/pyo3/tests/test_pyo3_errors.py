@@ -1,4 +1,4 @@
-"""The pyo3 exception classes equal the ctypes classes of python/pyrmthinfilm/_errors.py."""
+"""The pyo3 exception classes equal the ctypes classes of python/pyrmaththinfilm/_errors.py."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ STATUSES = (1, 2, 3, 4, 5, 6, 255, 1 + 256, 1 + 256 * 3, 2 + 256 * 2)
 
 
 def _class_names(root: Path) -> list[str]:
-    tree = ast.parse((root / "python" / "pyrmthinfilm" / "_errors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((root / "python" / "pyrmaththinfilm" / "_errors.py").read_text(encoding="utf-8"))
     return [node.name for node in tree.body if isinstance(node, ast.ClassDef)]
 
 
@@ -73,7 +73,7 @@ def test_pyo3_error_classes_equal_the_ctypes_error_classes(
         assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
         assert [b.__name__ for b in ours.__mro__] == [b.__name__ for b in theirs.__mro__]
         assert _status_kind(ours) == _status_kind(theirs)
-        assert ours.__module__ == "pyrmthinfilm._native_pyo3"
+        assert ours.__module__ == "pyrmaththinfilm._native_pyo3"
     for kind in (1, 2, 3, 4, 5):
         ours = _pyo3_error(native, kind, 31)
         theirs = _ctypes_error(ctypes_errors, kind, 31)

@@ -2,7 +2,7 @@
 //! `docs/mutants/6-quarterwave-color.md`: the equal-index shortcut must need all four indices
 //! equal, and the `cielab` branch limit must keep `f` strictly growing in f32.
 
-use ricemath_thinfilm::Error;
+use ricemath_thinfilm::{Error, Float};
 use ricemath_thinfilm::color::cielab;
 use ricemath_thinfilm::quarterwave::v_coat_thicknesses;
 
@@ -40,7 +40,7 @@ fn v_coat_with_two_equal_pairs_has_no_solution() {
 /// which would give `a* = 0`.
 #[test]
 fn cielab_a_star_is_negative_just_above_the_f32_limit() {
-    let limit = (216.0_f64 / 24_389.0) as f32;
+    let limit = <f32 as Float>::from_f64(216.0 / 24_389.0);
     let above = f32::from_bits(limit.to_bits() + 1);
     let lab = match cielab([limit, above, above], [1.0_f32, 1.0, 1.0]) {
         Ok(v) => v,

@@ -1,6 +1,0 @@
-THINFILM-GITHUB-GATE-SETUP-OCTAVE-DEV-PACKAGE: install octave-dev in gate-setup.sh
-
-Ubuntu 24.04 has no liboctave-dev package; apt-get fails with exit 100.
-Change the package name to octave-dev and leave the other packages as they were.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

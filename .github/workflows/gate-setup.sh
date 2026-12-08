@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 
 sudo apt-get update
 sudo apt-get install -y build-essential clang-tidy cppcheck libffi-platypus-perl \
-  liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy
+  octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages \

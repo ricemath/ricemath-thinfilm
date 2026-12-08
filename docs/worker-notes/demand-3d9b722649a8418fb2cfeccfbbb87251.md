@@ -1,0 +1,5 @@
+# Worker notes demand-3d9b722649a8418fb2cfeccfbbb87251
+
+- Plan: find every tracked line naming liboctave-dev, change only the package name to octave-dev.
+- Why: Ubuntu 24.04 has no liboctave-dev package; apt fails with exit 100 in gate-setup.sh.
+- Then run tools/gate.sh and check it ends with GATE GREEN.

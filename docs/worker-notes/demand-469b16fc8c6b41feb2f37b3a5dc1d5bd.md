@@ -1,1 +1,0 @@
-- fixed ruff S105/PT018 in python/tests/test_pyo3_wheel.py; clippy clean; running full gate

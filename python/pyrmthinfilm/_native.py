@@ -7,6 +7,8 @@ import os
 import sys
 from pathlib import Path
 
+from ._library_error import LibraryNotFoundError
+
 ENV = "RICEMATH_THINFILM_LIB"
 _PREFIX, _SUFFIX = {"darwin": ("lib", ".dylib"), "win32": ("", ".dll")}.get(
     sys.platform, ("lib", ".so")
@@ -85,10 +87,6 @@ FIXED = {
     "rm_thinfilm_error_kind_name": ([ctypes.c_int32], ctypes.c_char_p),
     "rm_thinfilm_version": ([], ctypes.c_char_p),
 }
-
-
-class LibraryNotFoundError(OSError):
-    """The C library file is in neither of the two places."""
 
 
 class Detail(ctypes.Structure):

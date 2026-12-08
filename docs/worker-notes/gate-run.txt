@@ -1321,3 +1321,310 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/quarterwave.rs (target/debug/build/ricemath-thinfilm/163c6eb5c86a201a/out/quarterwave-163c6eb5c86a201a)
 
 running 8 tests
+test reflectance_rises_with_pairs_and_zero_pairs_is_the_substrate ... ok
+test evanescent_thickness_and_a_negative_high_index ... ok
+test bandwidth_is_symmetric_and_zero_when_indices_match ... ok
+test normal_incidence_thickness_is_wavelength_over_four_n ... ok
+test f32_agrees_with_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-thinfilm/fe7e19a996a582d3/out/replay_guard-fe7e19a996a582d3)
+
+running 14 tests
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_the_textbook_bandwidth_in_f32 - should panic ... ok
+test replay_rejects_the_other_polarization - should panic ... ok
+test variants_parse ... ok
+test replay_rejects_the_textbook_bragg_power - should panic ... ok
+test replay_rejects_the_textbook_transfer_matrix - should panic ... ok
+test common::common_helpers_are_used ... ok
+test replay_rejects_the_textbook_psi_in_f32 - should panic ... ok
+test replay_rejects_the_textbook_lightness - should panic ... ok
+test helpers_accept_the_f64_oracle ... ok
+test helpers_accept_the_f32_oracle ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests/rough.rs (target/debug/build/ricemath-thinfilm/8f76549d43ff085a/out/rough-8f76549d43ff085a)
+
+running 3 tests
+test equal_wavevectors ... ok
+test replay_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/stack.rs (target/debug/build/ricemath-thinfilm/162a9f0d4dbe53b5/out/stack-162a9f0d4dbe53b5)
+
+running 9 tests
+test negative_thickness_names_layers ... ok
+test lossless_stack_conserves_energy ... ok
+test f32_agrees_with_f64 ... ok
+test zero_thickness_does_not_change_reflectance ... ok
+test quarter_wave_stack_matches_the_closed_form ... ok
+test empty_slice_matches_the_interface ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-thinfilm/99438d08e5571330/out/sverif-99438d08e5571330)
+
+running 26 tests
+test brewster_equal_media_is_quarter_pi ... ok
+test film_rejects_negative_thickness_and_zero_wavelength ... ok
+test bragg_bandwidth_equal_indices_is_zero ... ok
+test finding_critical_angle_large_indices ... ok
+test finding_current_public_inventory_documentation ... ok
+test finding_complex_sqrt_large_finite ... ok
+test all_spec_signatures_in_both_precisions ... ok
+test error_variants_have_fields_and_select_first_input ... ok
+test critical_angle_no_value_when_not_denser_to_rarer ... ok
+test finding_every_spec_test_uses_common_helpers ... ok
+test finding_missing_f32_documentation ... ok
+test finding_version_example ... ok
+test finding_fresh_second_route ... ok
+test finding_per_item_provenance ... ok
+test finding_matched_index_v_coat ... ok
+test finding_zero_pairs_extreme_ratio ... ok
+test input_boundaries_and_error_order_in_both_precisions ... ok
+test fresh_points_f64 ... ok
+test mirror_monotonicity_requires_the_admittance_condition ... ok
+test refraction_beyond_critical_is_no_value_and_right_angle_is_invalid ... ok
+test lossless_interface_conserves_energy ... ok
+test fresh_points_f32 ... ok
+test normal_incidence_reflectance_closed_form ... ok
+test zero_thickness_film_is_the_bare_interface ... ok
+test finding_fresh_inventory_covers_specs ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/sverif_scratch.rs (target/debug/build/ricemath-thinfilm/22828150d5cc6b05/out/sverif_scratch-22828150d5cc6b05)
+
+running 1 test
+test scratch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tir.rs (target/debug/build/ricemath-thinfilm/a90f70f1be128d53/out/tir-a90f70f1be128d53)
+
+running 5 tests
+test phases_match_fresnel_and_rhomb_case ... ok
+test difference_limits_and_f32_agrees ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+   Doc-tests ricemath_thinfilm
+
+running 69 tests
+test src/angles.rs - angles::tir_phase_difference (line 235) ... ok
+test src/angles.rs - angles::brewster_angle (line 63) ... ok
+test src/color.rs - color::chromaticity (line 154) ... ok
+test src/angles.rs - angles::tir_phase_shifts (line 190) ... ok
+test src/angles.rs - angles::penetration_depth (line 265) ... ok
+test src/color.rs - color::cielab (line 196) ... ok
+test src/angles.rs - angles::refraction_angle (line 146) ... ok
+test src/color.rs - color::delta_e2000 (line 375) ... ok
+test src/color.rs - color::xyz_from_cielab (line 261) ... ok
+test src/color.rs - color::delta_e76 (line 337) ... ok
+test src/complex.rs - complex::Complex<T>::cis (line 175) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 64) ... ok
+test src/color.rs - color::cielch (line 309) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 83) ... ok
+test src/complex.rs - complex::Complex<T>::sqrt (line 141) ... ok
+test src/color.rs - color::tristimulus (line 95) ... ok
+test src/complex.rs - complex::Complex<T>::real (line 48) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 32) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 99) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 192) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 115) ... ok
+test src/ellipsometry.rs - ellipsometry::ellipsometric_angles (line 78) ... ok
+test src/ellipsometry.rs - ellipsometry::rho_from_angles (line 223) ... ok
+test src/ellipsometry.rs - ellipsometry::pseudo_dielectric_from_angles (line 259) ... ok
+test src/ellipsometry.rs - ellipsometry::ellipsometric_nsc (line 241) ... ok
+test src/ellipsometry.rs - ellipsometry::pseudo_dielectric (line 130) ... ok
+test src/film.rs - film::film_thickness_from_fringes (line 421) ... ok
+test src/ellipsometry.rs - ellipsometry::stack_ellipsometric_angles (line 176) ... ok
+test src/angles.rs - angles::critical_angle (line 100) ... ok
+test src/film.rs - film::film_phase_thickness (line 331) ... ok
+test src/film.rs - film::film_reflectance (line 216) ... ok
+test src/film.rs - film::film_reflection (line 118) ... ok
+test src/film.rs - film::film_transmittance (line 266) ... ok
+test src/incoherent.rs - incoherent::cascade_reflectance (line 257) ... ok
+test src/incoherent.rs - incoherent::cascade_transmittance (line 316) ... ok
+test src/film.rs - film::film_transmission (line 168) ... ok
+test src/film.rs - film::film_extremum_wavelength (line 375) ... ok
+test src/incoherent.rs - incoherent::slab_reflectance (line 372) ... ok
+test src/incoherent.rs - incoherent::incoherent_stack_reflectance (line 514) ... ok
+test src/interface.rs - interface::interface_reflectance (line 269) ... ok
+test src/interface.rs - interface::fresnel_transmission (line 227) ... ok
+test src/interface.rs - interface::interface_transmittance (line 318) ... ok
+test src/interface.rs - interface::fresnel_reflection (line 183) ... ok
+test src/incoherent.rs - incoherent::internal_transmittance (line 211) ... ok
+test src/interface.rs - interface::normal_index (line 144) ... ok
+test src/interface.rs - interface::debye_waller_reflection (line 400) ... ok
+test src/interface.rs - interface::rough_interface_reflectance (line 450) ... ok
+test src/incoherent.rs - incoherent::slab_transmittance (line 432) ... ok
+test src/lib.rs - VERSION (line 88) ... ok
+test src/interface.rs - interface::rough_reflection (line 375) ... ok
+test src/lib.rs - (line 37) ... ok
+test src/lib.rs - (line 14) ... ok
+test src/quarterwave.rs - quarterwave::bragg_bandwidth (line 318) ... ok
+test src/stack.rs - stack::stack_absorptance (line 357) ... ok
+test src/quarterwave.rs - quarterwave::bragg_reflectance (line 105) ... ok
+test src/quarterwave.rs - quarterwave::quarter_wave_ar_reflectance (line 186) ... ok
+test src/quarterwave.rs - quarterwave::ideal_ar_index (line 156) ... ok
+test src/quarterwave.rs - quarterwave::v_coat_thicknesses (line 249) ... ok
+test src/stack.rs - stack::stack_layer_absorptances (line 495) ... ok
+test src/quarterwave.rs - quarterwave::quarter_wave_thickness (line 58) ... ok
+test src/stack.rs - stack::stack_layer_absorptance (line 427) ... ok
+test src/stack.rs - stack::stack_flux_at (line 603) ... ok
+test src/stack.rs - stack::stack_reflection (line 154) ... ok
+test src/stack.rs - stack::stack_reflectance (line 252) ... ok
+test src/types.rs - types::Layer<T>::new (line 35) ... ok
+test src/stack.rs - stack::stack_absorption_density (line 632) ... ok
+test src/stack.rs - stack::stack_transmission (line 203) ... ok
+test src/stack.rs - stack::stack_transmittance (line 302) ... ok
+test src/interface.rs - interface::rough_transmission (line 425) ... ok
+
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+all doctests ran in 1.03s; merged doctests compilation took 0.91s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-110219-ddfa851e3492493cb261f63de36cf3ee/demand-f4c2fefca2c04ec9bc21657c719280b4-20261208-155844/work/target/doc/ricemath_thinfilm/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+356 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-thinfilm-rust/go	2.983s
+ok  	github.com/ricemath/ricemath-thinfilm-rust/go/cgo	1.814s
+?   	github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-thinfilm-rust/go	0.009s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-thinfilm-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkBrewsterAngleGo-88           	       1	     13214 ns/op
+BenchmarkBrewsterAngleCgo-88          	       1	     23968 ns/op
+BenchmarkEllipsometricAnglesGo-88     	       1	      3598 ns/op
+BenchmarkEllipsometricAnglesCgo-88    	       1	      9640 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-thinfilm-rust/go/cgo	0.044s
+?   	github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.06s
+types check: 3 exports, 59 Functions members
+wasm replay: 10644 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+21 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+....................................................................

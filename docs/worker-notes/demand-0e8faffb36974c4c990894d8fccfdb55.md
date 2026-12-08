@@ -5,3 +5,4 @@ Check that the line numbers still match after the merge of refactory-7 (stack.rs
 run the new tests and tools/gate.sh, try once more to kill color.rs xyz_from_cielab `>` to `>=`.
 - start: docs file present; checking test file, line numbers, and cargo-mutants.
 - 2026-12-08T08:22:50Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-0e8faffb36974c4c990894d8fccfdb55.md, go/cgo/thinfilmcgo.go.
+- 2026-12-08T08:23:51Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-0e8faffb36974c4c990894d8fccfdb55.md, go/cgo/thinfilmcgo.go.

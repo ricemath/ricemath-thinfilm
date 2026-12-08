@@ -202,98 +202,98 @@ func RefractionAngleF32(incident, transmitted, angle float32) (float32, error) {
 }
 
 // FilmReflection calls the Rust film_reflection function through the C library.
-func FilmReflection(polarization thinfilm.Polarization, ambient float64, film thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength float64, angle float64) (thinfilm.Complex[float64], error) {
+func FilmReflection(polarization thinfilm.Polarization, ambient float64, film thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength, angle float64) (thinfilm.Complex[float64], error) {
 	r := result[thinfilm.Complex[float64]]{}
 	code := C.rm_thinfilm_film_reflection(cPolarization(polarization), C.double(ambient), boundaryPointer[C.rm_thinfilm_layer](&film), boundaryPointer[C.rm_thinfilm_complex](&substrate), C.double(wavelength), C.double(angle), boundaryPointer[C.rm_thinfilm_complex](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,film,substrate,wavelength,angle")
 }
 
 // FilmReflectionF32 calls the Rust film_reflection function through the C library.
-func FilmReflectionF32(polarization thinfilm.Polarization, ambient float32, film thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength float32, angle float32) (thinfilm.Complex[float32], error) {
+func FilmReflectionF32(polarization thinfilm.Polarization, ambient float32, film thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength, angle float32) (thinfilm.Complex[float32], error) {
 	r := result[thinfilm.Complex[float32]]{}
 	code := C.rm_thinfilm_film_reflection_f32(cPolarization(polarization), C.float(ambient), boundaryPointer[C.rm_thinfilm_layer_f32](&film), boundaryPointer[C.rm_thinfilm_complex_f32](&substrate), C.float(wavelength), C.float(angle), boundaryPointer[C.rm_thinfilm_complex_f32](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,film,substrate,wavelength,angle")
 }
 
 // FilmTransmission calls the Rust film_transmission function through the C library.
-func FilmTransmission(polarization thinfilm.Polarization, ambient float64, film thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength float64, angle float64) (thinfilm.Complex[float64], error) {
+func FilmTransmission(polarization thinfilm.Polarization, ambient float64, film thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength, angle float64) (thinfilm.Complex[float64], error) {
 	r := result[thinfilm.Complex[float64]]{}
 	code := C.rm_thinfilm_film_transmission(cPolarization(polarization), C.double(ambient), boundaryPointer[C.rm_thinfilm_layer](&film), boundaryPointer[C.rm_thinfilm_complex](&substrate), C.double(wavelength), C.double(angle), boundaryPointer[C.rm_thinfilm_complex](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,film,substrate,wavelength,angle")
 }
 
 // FilmTransmissionF32 calls the Rust film_transmission function through the C library.
-func FilmTransmissionF32(polarization thinfilm.Polarization, ambient float32, film thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength float32, angle float32) (thinfilm.Complex[float32], error) {
+func FilmTransmissionF32(polarization thinfilm.Polarization, ambient float32, film thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength, angle float32) (thinfilm.Complex[float32], error) {
 	r := result[thinfilm.Complex[float32]]{}
 	code := C.rm_thinfilm_film_transmission_f32(cPolarization(polarization), C.float(ambient), boundaryPointer[C.rm_thinfilm_layer_f32](&film), boundaryPointer[C.rm_thinfilm_complex_f32](&substrate), C.float(wavelength), C.float(angle), boundaryPointer[C.rm_thinfilm_complex_f32](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,film,substrate,wavelength,angle")
 }
 
 // FilmReflectance calls the Rust film_reflectance function through the C library.
-func FilmReflectance(polarization thinfilm.Polarization, ambient float64, film thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength float64, angle float64) (float64, error) {
+func FilmReflectance(polarization thinfilm.Polarization, ambient float64, film thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength, angle float64) (float64, error) {
 	r := result[float64]{}
 	code := C.rm_thinfilm_film_reflectance(cPolarization(polarization), C.double(ambient), boundaryPointer[C.rm_thinfilm_layer](&film), boundaryPointer[C.rm_thinfilm_complex](&substrate), C.double(wavelength), C.double(angle), boundaryPointer[C.double](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,film,substrate,wavelength,angle")
 }
 
 // FilmReflectanceF32 calls the Rust film_reflectance function through the C library.
-func FilmReflectanceF32(polarization thinfilm.Polarization, ambient float32, film thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength float32, angle float32) (float32, error) {
+func FilmReflectanceF32(polarization thinfilm.Polarization, ambient float32, film thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength, angle float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_film_reflectance_f32(cPolarization(polarization), C.float(ambient), boundaryPointer[C.rm_thinfilm_layer_f32](&film), boundaryPointer[C.rm_thinfilm_complex_f32](&substrate), C.float(wavelength), C.float(angle), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,film,substrate,wavelength,angle")
 }
 
 // FilmTransmittance calls the Rust film_transmittance function through the C library.
-func FilmTransmittance(polarization thinfilm.Polarization, ambient float64, film thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength float64, angle float64) (float64, error) {
+func FilmTransmittance(polarization thinfilm.Polarization, ambient float64, film thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength, angle float64) (float64, error) {
 	r := result[float64]{}
 	code := C.rm_thinfilm_film_transmittance(cPolarization(polarization), C.double(ambient), boundaryPointer[C.rm_thinfilm_layer](&film), boundaryPointer[C.rm_thinfilm_complex](&substrate), C.double(wavelength), C.double(angle), boundaryPointer[C.double](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,film,substrate,wavelength,angle")
 }
 
 // FilmTransmittanceF32 calls the Rust film_transmittance function through the C library.
-func FilmTransmittanceF32(polarization thinfilm.Polarization, ambient float32, film thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength float32, angle float32) (float32, error) {
+func FilmTransmittanceF32(polarization thinfilm.Polarization, ambient float32, film thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength, angle float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_film_transmittance_f32(cPolarization(polarization), C.float(ambient), boundaryPointer[C.rm_thinfilm_layer_f32](&film), boundaryPointer[C.rm_thinfilm_complex_f32](&substrate), C.float(wavelength), C.float(angle), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,film,substrate,wavelength,angle")
 }
 
 // InternalTransmittance calls the Rust internal_transmittance function through the C library.
-func InternalTransmittance(layer thinfilm.Layer[float64], tangentialIndex float64, wavelength float64) (float64, error) {
+func InternalTransmittance(layer thinfilm.Layer[float64], tangentialIndex, wavelength float64) (float64, error) {
 	r := result[float64]{}
 	code := C.rm_thinfilm_internal_transmittance(boundaryPointer[C.rm_thinfilm_layer](&layer), C.double(tangentialIndex), C.double(wavelength), boundaryPointer[C.double](&r.out), &r.detail)
 	return r.finish(code, "layer,tangential_index,wavelength")
 }
 
 // InternalTransmittanceF32 calls the Rust internal_transmittance function through the C library.
-func InternalTransmittanceF32(layer thinfilm.Layer[float32], tangentialIndex float32, wavelength float32) (float32, error) {
+func InternalTransmittanceF32(layer thinfilm.Layer[float32], tangentialIndex, wavelength float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_internal_transmittance_f32(boundaryPointer[C.rm_thinfilm_layer_f32](&layer), C.float(tangentialIndex), C.float(wavelength), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "layer,tangential_index,wavelength")
 }
 
 // CascadeReflectance calls the Rust cascade_reflectance function through the C library.
-func CascadeReflectance(frontReflectance float64, frontTransmittance float64, frontReflectanceBack float64, frontTransmittanceBack float64, backReflectance float64, internal float64) (float64, error) {
+func CascadeReflectance(frontReflectance, frontTransmittance, frontReflectanceBack, frontTransmittanceBack, backReflectance, internal float64) (float64, error) {
 	r := result[float64]{}
 	code := C.rm_thinfilm_cascade_reflectance(C.double(frontReflectance), C.double(frontTransmittance), C.double(frontReflectanceBack), C.double(frontTransmittanceBack), C.double(backReflectance), C.double(internal), boundaryPointer[C.double](&r.out), &r.detail)
 	return r.finish(code, "front_reflectance,front_transmittance,front_reflectance_back,front_transmittance_back,back_reflectance,internal")
 }
 
 // CascadeReflectanceF32 calls the Rust cascade_reflectance function through the C library.
-func CascadeReflectanceF32(frontReflectance float32, frontTransmittance float32, frontReflectanceBack float32, frontTransmittanceBack float32, backReflectance float32, internal float32) (float32, error) {
+func CascadeReflectanceF32(frontReflectance, frontTransmittance, frontReflectanceBack, frontTransmittanceBack, backReflectance, internal float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_cascade_reflectance_f32(C.float(frontReflectance), C.float(frontTransmittance), C.float(frontReflectanceBack), C.float(frontTransmittanceBack), C.float(backReflectance), C.float(internal), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "front_reflectance,front_transmittance,front_reflectance_back,front_transmittance_back,back_reflectance,internal")
 }
 
 // CascadeTransmittance calls the Rust cascade_transmittance function through the C library.
-func CascadeTransmittance(frontTransmittance float64, frontReflectanceBack float64, backReflectance float64, backTransmittance float64, internal float64) (float64, error) {
+func CascadeTransmittance(frontTransmittance, frontReflectanceBack, backReflectance, backTransmittance, internal float64) (float64, error) {
 	r := result[float64]{}
 	code := C.rm_thinfilm_cascade_transmittance(C.double(frontTransmittance), C.double(frontReflectanceBack), C.double(backReflectance), C.double(backTransmittance), C.double(internal), boundaryPointer[C.double](&r.out), &r.detail)
 	return r.finish(code, "front_transmittance,front_reflectance_back,back_reflectance,back_transmittance,internal")
 }
 
 // CascadeTransmittanceF32 calls the Rust cascade_transmittance function through the C library.
-func CascadeTransmittanceF32(frontTransmittance float32, frontReflectanceBack float32, backReflectance float32, backTransmittance float32, internal float32) (float32, error) {
+func CascadeTransmittanceF32(frontTransmittance, frontReflectanceBack, backReflectance, backTransmittance, internal float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_cascade_transmittance_f32(C.float(frontTransmittance), C.float(frontReflectanceBack), C.float(backReflectance), C.float(backTransmittance), C.float(internal), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "front_transmittance,front_reflectance_back,back_reflectance,back_transmittance,internal")
@@ -307,7 +307,7 @@ func SlabReflectance(polarization thinfilm.Polarization, ambient float64, slab t
 }
 
 // SlabReflectanceF32 calls the Rust slab_reflectance function through the C library.
-func SlabReflectanceF32(polarization thinfilm.Polarization, ambient float32, slab thinfilm.Layer[float32], exit float32, wavelength float32, angle float32) (float32, error) {
+func SlabReflectanceF32(polarization thinfilm.Polarization, ambient float32, slab thinfilm.Layer[float32], exit, wavelength, angle float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_slab_reflectance_f32(cPolarization(polarization), C.float(ambient), boundaryPointer[C.rm_thinfilm_layer_f32](&slab), C.float(exit), C.float(wavelength), C.float(angle), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,slab,exit,wavelength,angle")
@@ -321,77 +321,77 @@ func SlabTransmittance(polarization thinfilm.Polarization, ambient float64, slab
 }
 
 // SlabTransmittanceF32 calls the Rust slab_transmittance function through the C library.
-func SlabTransmittanceF32(polarization thinfilm.Polarization, ambient float32, slab thinfilm.Layer[float32], exit float32, wavelength float32, angle float32) (float32, error) {
+func SlabTransmittanceF32(polarization thinfilm.Polarization, ambient float32, slab thinfilm.Layer[float32], exit, wavelength, angle float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_slab_transmittance_f32(cPolarization(polarization), C.float(ambient), boundaryPointer[C.rm_thinfilm_layer_f32](&slab), C.float(exit), C.float(wavelength), C.float(angle), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,slab,exit,wavelength,angle")
 }
 
 // PseudoDielectric calls the Rust pseudo_dielectric function through the C library.
-func PseudoDielectric(rP thinfilm.Complex[float64], rS thinfilm.Complex[float64], ambient float64, angle float64) (thinfilm.Complex[float64], error) {
+func PseudoDielectric(rP, rS thinfilm.Complex[float64], ambient, angle float64) (thinfilm.Complex[float64], error) {
 	r := result[thinfilm.Complex[float64]]{}
 	code := C.rm_thinfilm_pseudo_dielectric(boundaryPointer[C.rm_thinfilm_complex](&rP), boundaryPointer[C.rm_thinfilm_complex](&rS), C.double(ambient), C.double(angle), boundaryPointer[C.rm_thinfilm_complex](&r.out), &r.detail)
 	return r.finish(code, "r_p,r_s,ambient,angle")
 }
 
 // PseudoDielectricF32 calls the Rust pseudo_dielectric function through the C library.
-func PseudoDielectricF32(rP thinfilm.Complex[float32], rS thinfilm.Complex[float32], ambient float32, angle float32) (thinfilm.Complex[float32], error) {
+func PseudoDielectricF32(rP, rS thinfilm.Complex[float32], ambient, angle float32) (thinfilm.Complex[float32], error) {
 	r := result[thinfilm.Complex[float32]]{}
 	code := C.rm_thinfilm_pseudo_dielectric_f32(boundaryPointer[C.rm_thinfilm_complex_f32](&rP), boundaryPointer[C.rm_thinfilm_complex_f32](&rS), C.float(ambient), C.float(angle), boundaryPointer[C.rm_thinfilm_complex_f32](&r.out), &r.detail)
 	return r.finish(code, "r_p,r_s,ambient,angle")
 }
 
 // QuarterWaveThickness calls the Rust quarter_wave_thickness function through the C library.
-func QuarterWaveThickness(index float64, wavelength float64, tangentialIndex float64) (float64, error) {
+func QuarterWaveThickness(index, wavelength, tangentialIndex float64) (float64, error) {
 	r := result[float64]{}
 	code := C.rm_thinfilm_quarter_wave_thickness(C.double(index), C.double(wavelength), C.double(tangentialIndex), boundaryPointer[C.double](&r.out), &r.detail)
 	return r.finish(code, "index,wavelength,tangential_index")
 }
 
 // QuarterWaveThicknessF32 calls the Rust quarter_wave_thickness function through the C library.
-func QuarterWaveThicknessF32(index float32, wavelength float32, tangentialIndex float32) (float32, error) {
+func QuarterWaveThicknessF32(index, wavelength, tangentialIndex float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_quarter_wave_thickness_f32(C.float(index), C.float(wavelength), C.float(tangentialIndex), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "index,wavelength,tangential_index")
 }
 
 // BraggReflectance calls the Rust bragg_reflectance function through the C library.
-func BraggReflectance(high float64, low float64, pairs uint32, ambient float64, substrate float64) (float64, error) {
+func BraggReflectance(high, low float64, pairs uint32, ambient, substrate float64) (float64, error) {
 	r := result[float64]{}
 	code := C.rm_thinfilm_bragg_reflectance(C.double(high), C.double(low), C.uint32_t(pairs), C.double(ambient), C.double(substrate), boundaryPointer[C.double](&r.out), &r.detail)
 	return r.finish(code, "high,low,pairs,ambient,substrate")
 }
 
 // BraggReflectanceF32 calls the Rust bragg_reflectance function through the C library.
-func BraggReflectanceF32(high float32, low float32, pairs uint32, ambient float32, substrate float32) (float32, error) {
+func BraggReflectanceF32(high, low float32, pairs uint32, ambient, substrate float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_bragg_reflectance_f32(C.float(high), C.float(low), C.uint32_t(pairs), C.float(ambient), C.float(substrate), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "high,low,pairs,ambient,substrate")
 }
 
 // BraggBandwidth calls the Rust bragg_bandwidth function through the C library.
-func BraggBandwidth(high float64, low float64) (float64, error) {
+func BraggBandwidth(high, low float64) (float64, error) {
 	r := result[float64]{}
 	code := C.rm_thinfilm_bragg_bandwidth(C.double(high), C.double(low), boundaryPointer[C.double](&r.out), &r.detail)
 	return r.finish(code, "high,low")
 }
 
 // BraggBandwidthF32 calls the Rust bragg_bandwidth function through the C library.
-func BraggBandwidthF32(high float32, low float32) (float32, error) {
+func BraggBandwidthF32(high, low float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_bragg_bandwidth_f32(C.float(high), C.float(low), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "high,low")
 }
 
 // EllipsometricAngles calls the Rust ellipsometric_angles function through the C library.
-func EllipsometricAngles(rP thinfilm.Complex[float64], rS thinfilm.Complex[float64]) ([2]float64, error) {
+func EllipsometricAngles(rP, rS thinfilm.Complex[float64]) ([2]float64, error) {
 	r := result[[2]float64]{}
 	code := C.rm_thinfilm_ellipsometric_angles(boundaryPointer[C.rm_thinfilm_complex](&rP), boundaryPointer[C.rm_thinfilm_complex](&rS), boundaryPointer[C.double](&r.out[0]), &r.detail)
 	return r.finish(code, "r_p,r_s")
 }
 
 // EllipsometricAnglesF32 calls the Rust ellipsometric_angles function through the C library.
-func EllipsometricAnglesF32(rP thinfilm.Complex[float32], rS thinfilm.Complex[float32]) ([2]float32, error) {
+func EllipsometricAnglesF32(rP, rS thinfilm.Complex[float32]) ([2]float32, error) {
 	r := result[[2]float32]{}
 	code := C.rm_thinfilm_ellipsometric_angles_f32(boundaryPointer[C.rm_thinfilm_complex_f32](&rP), boundaryPointer[C.rm_thinfilm_complex_f32](&rS), boundaryPointer[C.float](&r.out[0]), &r.detail)
 	return r.finish(code, "r_p,r_s")
@@ -412,91 +412,91 @@ func ChromaticityF32(xyz [3]float32) ([2]float32, error) {
 }
 
 // Cielab calls the Rust cielab function through the C library.
-func Cielab(xyz [3]float64, white [3]float64) ([3]float64, error) {
+func Cielab(xyz, white [3]float64) ([3]float64, error) {
 	r := result[[3]float64]{}
 	code := C.rm_thinfilm_cielab(boundaryPointer[C.double](&xyz[0]), boundaryPointer[C.double](&white[0]), boundaryPointer[C.double](&r.out[0]), &r.detail)
 	return r.finish(code, "xyz,white")
 }
 
 // CielabF32 calls the Rust cielab function through the C library.
-func CielabF32(xyz [3]float32, white [3]float32) ([3]float32, error) {
+func CielabF32(xyz, white [3]float32) ([3]float32, error) {
 	r := result[[3]float32]{}
 	code := C.rm_thinfilm_cielab_f32(boundaryPointer[C.float](&xyz[0]), boundaryPointer[C.float](&white[0]), boundaryPointer[C.float](&r.out[0]), &r.detail)
 	return r.finish(code, "xyz,white")
 }
 
 // StackReflection calls the Rust stack_reflection function through the C library.
-func StackReflection(polarization thinfilm.Polarization, ambient float64, layers []thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength float64, angle float64) (thinfilm.Complex[float64], error) {
+func StackReflection(polarization thinfilm.Polarization, ambient float64, layers []thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength, angle float64) (thinfilm.Complex[float64], error) {
 	r := result[thinfilm.Complex[float64]]{}
 	code := C.rm_thinfilm_stack_reflection(cPolarization(polarization), C.double(ambient), slicePointer[C.rm_thinfilm_layer](layers), C.size_t(len(layers)), boundaryPointer[C.rm_thinfilm_complex](&substrate), C.double(wavelength), C.double(angle), boundaryPointer[C.rm_thinfilm_complex](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,layers,layers_len,substrate,wavelength,angle")
 }
 
 // StackReflectionF32 calls the Rust stack_reflection function through the C library.
-func StackReflectionF32(polarization thinfilm.Polarization, ambient float32, layers []thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength float32, angle float32) (thinfilm.Complex[float32], error) {
+func StackReflectionF32(polarization thinfilm.Polarization, ambient float32, layers []thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength, angle float32) (thinfilm.Complex[float32], error) {
 	r := result[thinfilm.Complex[float32]]{}
 	code := C.rm_thinfilm_stack_reflection_f32(cPolarization(polarization), C.float(ambient), slicePointer[C.rm_thinfilm_layer_f32](layers), C.size_t(len(layers)), boundaryPointer[C.rm_thinfilm_complex_f32](&substrate), C.float(wavelength), C.float(angle), boundaryPointer[C.rm_thinfilm_complex_f32](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,layers,layers_len,substrate,wavelength,angle")
 }
 
 // StackTransmission calls the Rust stack_transmission function through the C library.
-func StackTransmission(polarization thinfilm.Polarization, ambient float64, layers []thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength float64, angle float64) (thinfilm.Complex[float64], error) {
+func StackTransmission(polarization thinfilm.Polarization, ambient float64, layers []thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength, angle float64) (thinfilm.Complex[float64], error) {
 	r := result[thinfilm.Complex[float64]]{}
 	code := C.rm_thinfilm_stack_transmission(cPolarization(polarization), C.double(ambient), slicePointer[C.rm_thinfilm_layer](layers), C.size_t(len(layers)), boundaryPointer[C.rm_thinfilm_complex](&substrate), C.double(wavelength), C.double(angle), boundaryPointer[C.rm_thinfilm_complex](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,layers,layers_len,substrate,wavelength,angle")
 }
 
 // StackTransmissionF32 calls the Rust stack_transmission function through the C library.
-func StackTransmissionF32(polarization thinfilm.Polarization, ambient float32, layers []thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength float32, angle float32) (thinfilm.Complex[float32], error) {
+func StackTransmissionF32(polarization thinfilm.Polarization, ambient float32, layers []thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength, angle float32) (thinfilm.Complex[float32], error) {
 	r := result[thinfilm.Complex[float32]]{}
 	code := C.rm_thinfilm_stack_transmission_f32(cPolarization(polarization), C.float(ambient), slicePointer[C.rm_thinfilm_layer_f32](layers), C.size_t(len(layers)), boundaryPointer[C.rm_thinfilm_complex_f32](&substrate), C.float(wavelength), C.float(angle), boundaryPointer[C.rm_thinfilm_complex_f32](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,layers,layers_len,substrate,wavelength,angle")
 }
 
 // StackReflectance calls the Rust stack_reflectance function through the C library.
-func StackReflectance(polarization thinfilm.Polarization, ambient float64, layers []thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength float64, angle float64) (float64, error) {
+func StackReflectance(polarization thinfilm.Polarization, ambient float64, layers []thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength, angle float64) (float64, error) {
 	r := result[float64]{}
 	code := C.rm_thinfilm_stack_reflectance(cPolarization(polarization), C.double(ambient), slicePointer[C.rm_thinfilm_layer](layers), C.size_t(len(layers)), boundaryPointer[C.rm_thinfilm_complex](&substrate), C.double(wavelength), C.double(angle), boundaryPointer[C.double](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,layers,layers_len,substrate,wavelength,angle")
 }
 
 // StackReflectanceF32 calls the Rust stack_reflectance function through the C library.
-func StackReflectanceF32(polarization thinfilm.Polarization, ambient float32, layers []thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength float32, angle float32) (float32, error) {
+func StackReflectanceF32(polarization thinfilm.Polarization, ambient float32, layers []thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength, angle float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_stack_reflectance_f32(cPolarization(polarization), C.float(ambient), slicePointer[C.rm_thinfilm_layer_f32](layers), C.size_t(len(layers)), boundaryPointer[C.rm_thinfilm_complex_f32](&substrate), C.float(wavelength), C.float(angle), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,layers,layers_len,substrate,wavelength,angle")
 }
 
 // StackTransmittance calls the Rust stack_transmittance function through the C library.
-func StackTransmittance(polarization thinfilm.Polarization, ambient float64, layers []thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength float64, angle float64) (float64, error) {
+func StackTransmittance(polarization thinfilm.Polarization, ambient float64, layers []thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength, angle float64) (float64, error) {
 	r := result[float64]{}
 	code := C.rm_thinfilm_stack_transmittance(cPolarization(polarization), C.double(ambient), slicePointer[C.rm_thinfilm_layer](layers), C.size_t(len(layers)), boundaryPointer[C.rm_thinfilm_complex](&substrate), C.double(wavelength), C.double(angle), boundaryPointer[C.double](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,layers,layers_len,substrate,wavelength,angle")
 }
 
 // StackTransmittanceF32 calls the Rust stack_transmittance function through the C library.
-func StackTransmittanceF32(polarization thinfilm.Polarization, ambient float32, layers []thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength float32, angle float32) (float32, error) {
+func StackTransmittanceF32(polarization thinfilm.Polarization, ambient float32, layers []thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength, angle float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_stack_transmittance_f32(cPolarization(polarization), C.float(ambient), slicePointer[C.rm_thinfilm_layer_f32](layers), C.size_t(len(layers)), boundaryPointer[C.rm_thinfilm_complex_f32](&substrate), C.float(wavelength), C.float(angle), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,layers,layers_len,substrate,wavelength,angle")
 }
 
 // StackAbsorptance calls the Rust stack_absorptance function through the C library.
-func StackAbsorptance(polarization thinfilm.Polarization, ambient float64, layers []thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength float64, angle float64) (float64, error) {
+func StackAbsorptance(polarization thinfilm.Polarization, ambient float64, layers []thinfilm.Layer[float64], substrate thinfilm.Complex[float64], wavelength, angle float64) (float64, error) {
 	r := result[float64]{}
 	code := C.rm_thinfilm_stack_absorptance(cPolarization(polarization), C.double(ambient), slicePointer[C.rm_thinfilm_layer](layers), C.size_t(len(layers)), boundaryPointer[C.rm_thinfilm_complex](&substrate), C.double(wavelength), C.double(angle), boundaryPointer[C.double](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,layers,layers_len,substrate,wavelength,angle")
 }
 
 // StackAbsorptanceF32 calls the Rust stack_absorptance function through the C library.
-func StackAbsorptanceF32(polarization thinfilm.Polarization, ambient float32, layers []thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength float32, angle float32) (float32, error) {
+func StackAbsorptanceF32(polarization thinfilm.Polarization, ambient float32, layers []thinfilm.Layer[float32], substrate thinfilm.Complex[float32], wavelength, angle float32) (float32, error) {
 	r := result[float32]{}
 	code := C.rm_thinfilm_stack_absorptance_f32(cPolarization(polarization), C.float(ambient), slicePointer[C.rm_thinfilm_layer_f32](layers), C.size_t(len(layers)), boundaryPointer[C.rm_thinfilm_complex_f32](&substrate), C.float(wavelength), C.float(angle), boundaryPointer[C.float](&r.out), &r.detail)
 	return r.finish(code, "polarization,ambient,layers,layers_len,substrate,wavelength,angle")
 }
 
 // Tristimulus calls the Rust tristimulus function through the C library.
-func Tristimulus(spectrum []float64, xWeights []float64, yWeights []float64, zWeights []float64) ([3]float64, error) {
+func Tristimulus(spectrum, xWeights, yWeights, zWeights []float64) ([3]float64, error) {
 	if err := spectrumError(spectrum, xWeights, yWeights, zWeights); err != nil {
 		return [3]float64{}, err
 	}
@@ -506,7 +506,7 @@ func Tristimulus(spectrum []float64, xWeights []float64, yWeights []float64, zWe
 }
 
 // TristimulusF32 calls the Rust tristimulus function through the C library.
-func TristimulusF32(spectrum []float32, xWeights []float32, yWeights []float32, zWeights []float32) ([3]float32, error) {
+func TristimulusF32(spectrum, xWeights, yWeights, zWeights []float32) ([3]float32, error) {
 	if err := spectrumError(spectrum, xWeights, yWeights, zWeights); err != nil {
 		return [3]float32{}, err
 	}

@@ -41,7 +41,7 @@ pub(crate) fn q_of<T: Float>(n: Complex<T>, xi: T) -> Complex<T> {
     let a = Complex::new(n.re - xi, n.im);
     let b = Complex::new(n.re + xi, n.im);
     let q = (a * b).sqrt();
-    if q.im < T::ZERO || (q.im != T::ZERO && q.re < T::ZERO) {
+    if q.im < T::ZERO || (q.im == T::ZERO && q.re < T::ZERO) {
         -q
     } else {
         q

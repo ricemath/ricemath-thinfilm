@@ -1,0 +1,8 @@
+THINFILM-PYPI-PUBLISH-JOB: publish job for py-v* tags with PyPI trusted publishing
+
+wheels.yml triggers on py-v* (v* removed); publish job needs wheels, runs on py-v refs,
+uses environment pypi, checks the version and dist names, publishes with pinned
+pypa/gh-action-pypi-publish. tools/gate.sh checks the publish job text.
+docs/python-release.md documents the release steps and the trusted publisher fields.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

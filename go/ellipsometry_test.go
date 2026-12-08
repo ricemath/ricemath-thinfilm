@@ -18,11 +18,11 @@ func ellipsometryValuesReplay[T Float](t *testing.T) {
 		z, e := EllipsometricAngles(fixtureComplex(a), fixtureComplex(a[2:]))
 		return element(v, z[:]), e
 	})
-	errors := 6
+	errorRows := 6
 	if is32[T]() {
-		errors = 8
+		errorRows = 8
 	}
-	require(t, r.Rows == 30 && r.ErrorRows == errors, "ellipsometric_angles row counts")
+	require(t, r.Rows == 30 && r.ErrorRows == errorRows, "ellipsometric_angles row counts")
 	r = replay[T](t, "fixtures/values", "pseudo_dielectric", func(v string, a []T) (T, error) {
 		z, e := PseudoDielectric(fixtureComplex(a), fixtureComplex(a[2:]), a[4], a[5])
 		return part(v, z), e
@@ -77,8 +77,8 @@ func ellips2Replay[T Float](t *testing.T) {
 			t.Errorf("%s: %v", name, e)
 			continue
 		}
-		os, xs := args[float64](row[table.Col("o")]), args[float64](row[table.Col("x")])
-		require(t, len(got) == len(os) && len(got) == len(xs), name+" vector lengths")
+		outs, xs := args[float64](row[table.Col("o")]), args[float64](row[table.Col("x")])
+		require(t, len(got) == len(outs) && len(got) == len(xs), name+" vector lengths")
 		for i, y := range got {
 			col := func(c []string, key string) string {
 				value := c[table.Col(key)]
@@ -90,7 +90,7 @@ func ellips2Replay[T Float](t *testing.T) {
 			for _, failure := range replayValue(y, nil, name+" "+row[table.Col("args")], row, col, &r, nil) {
 				t.Error(failure)
 			}
-			require(t, within(math.Abs(xs[i]-os[i]), 1e-6*math.Max(num(col(row, "scale")), 1)), name+" independent X agreement")
+			require(t, within(math.Abs(xs[i]-outs[i]), 1e-6*math.Max(num(col(row, "scale")), 1)), name+" independent X agreement")
 		}
 	}
 	t.Logf("%s %T: %+v", path, *new(T), r)

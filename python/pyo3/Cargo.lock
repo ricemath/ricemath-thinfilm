@@ -99,7 +99,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "pyrmthinfilm-pyo3"
+name = "pyrmaththinfilm-pyo3"
 version = "0.1.0"
 dependencies = [
  "pyo3",

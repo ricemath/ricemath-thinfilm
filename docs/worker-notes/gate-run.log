@@ -1549,3 +1549,21 @@ all doctests ran in 1.19s; merged doctests compilation took 0.98s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-thinfilm-rust/go	3.137s
+ok  	github.com/ricemath/ricemath-thinfilm-rust/go/cgo	1.787s
+?   	github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-thinfilm-rust/go	0.014s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-thinfilm-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkBrewsterAngleGo-88           	       1	     11560 ns/op
+BenchmarkBrewsterAngleCgo-88          	       1	     27175 ns/op
+BenchmarkEllipsometricAnglesGo-88     	       1	      3383 ns/op
+BenchmarkEllipsometricAnglesCgo-88    	       1	     14080 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-thinfilm-rust/go/cgo	0.153s
+?   	github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x

@@ -2,9 +2,9 @@
 //! `docs/mutants/6-quarterwave-color.md`: the equal-index shortcut must need all four indices
 //! equal, and the `cielab` branch limit must keep `f` strictly growing in f32.
 
-use ricemath_thinfilm::{Error, Float};
 use ricemath_thinfilm::color::cielab;
 use ricemath_thinfilm::quarterwave::v_coat_thicknesses;
+use ricemath_thinfilm::{Error, Float};
 
 fn no_value(r: Result<[f64; 2], Error>) {
     assert!(matches!(r, Err(Error::NoValue { .. })), "{r:?}");

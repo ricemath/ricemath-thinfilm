@@ -1775,3 +1775,26 @@ running 1 test
 .
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /home/kevin/.cache/skybuild-keeper-runs/run-110039-5378efa9c15c4a889b40d2e79897e773/demand-469b16fc8c6b41feb2f37b3a5dc1d5bd-20261208-150517/work/target/pyo3-venv/bin/python
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features from pyproject.toml
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmaththinfilm-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110039-5378efa9c15c4a889b40d2e79897e773/demand-469b16fc8c6b41feb2f37b3a5dc1d5bd-20261208-150517/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 15.20s
+📦 Built wheel for abi3 Python ≥ 3.11 to /tmp/skybuild-worker-demand-469b16fc8c6b41feb2f37b3a5dc1d5bd/.tmpLi7eYD/pyrmaththinfilm_pyo3-0.1.0-cp311-abi3-linux_x86_64.whl
+✏️ Setting installed package as editable
+🛠 Installed pyrmaththinfilm-pyo3-0.1.0
+........................................................................ [ 77%]
+.....................                                                    [100%]
+93 passed in 1.63s
+
+== Python: wheel build (maturin, pyo3), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-110039-5378efa9c15c4a889b40d2e79897e773/demand-469b16fc8c6b41feb2f37b3a5dc1d5bd-20261208-150517/work/target/wheels/pyrmaththinfilm-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl

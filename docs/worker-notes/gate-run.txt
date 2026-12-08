@@ -2327,3 +2327,14 @@ ok 72 - range shapes and polarization reject malformed inputs
 [2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-110219-ddfa851e3492493cb261f63de36cf3ee/demand-f4c2fefca2c04ec9bc21657c719280b4-20261208-155844/work/excel-xll/tests/harness.c.
 158764 warnings generated.
 [3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-110219-ddfa851e3492493cb261f63de36cf3ee/demand-f4c2fefca2c04ec9bc21657c719280b4-20261208-155844/work/excel-xll/tests/replay.c.
+239648 warnings generated.
+
+== XLL: UDF harness under wine
+=THINFILM.BREWSTER_ANGLE(1,1.5) | 0.982793723247
+=THINFILM.QUARTER_WAVE_THICKNESS(1.38,550,0) | 99.6376811594
+=THINFILM.CHROMATICITY({20,30,50}) | 0.2, 0.3
+=THINFILM.BREWSTER_ANGLE(-1,1.5) | #NUM!
+XLL replay: 10644 rows, 5376 replayed, 5268 skipped, 0 differences
+XLL: 58 registrations, scalar/pair bits and errors; 0 failures
+
+GATE GREEN

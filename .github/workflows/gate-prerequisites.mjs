@@ -220,6 +220,43 @@ for (const [name, edit, exitCode, message] of [
   });
 }
 
+// Each test runs the gate's own PyPI publish step and pin step against a wheels.yml variant.
+const pypiStep = 'step "PyPI publish job: py-v* tag trigger, publish needs the build, pypi environment, id-token only in publish"';
+function checkPypi(t, text) {
+  const dir = sandbox(t);
+  mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+  writeFileSync(join(dir, '.github/workflows/wheels.yml'), text);
+  const start = source.indexOf(pypiStep);
+  assert.ok(start >= 0, 'gate must check the PyPI publish job');
+  const end = source.indexOf('\nstep ', start + pypiStep.length);
+  assert.ok(end > start, 'PyPI check must precede the next gate step');
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${source.slice(start, end)}`], {
+    cwd: dir, encoding: 'utf8', timeout: 10000,
+  });
+}
+const wheelsText = readFileSync(join(root, '.github/workflows/wheels.yml'), 'utf8');
+const maturinPin = /PyO3\/maturin-action@[0-9a-f]{40} # v1\.51\.0/;
+for (const [name, text, status] of [
+  ['real wheels.yml', wheelsText, 0],
+  ['publish job removed', wheelsText.replace(/\n  publish:[\s\S]*$/, '\n'), 1],
+  ['publish does not need the build', wheelsText.replace('    needs: wheels\n', ''), 1],
+  ['no py-v tag trigger', wheelsText.replace('tags: ["py-v*"]', 'tags: ["v*"]'), 1],
+  ['id-token in the build job', wheelsText.replace('  wheels:\n    name:', '  wheels:\n    permissions:\n      id-token: write\n    name:'), 1],
+]) {
+  test(`PyPI publish check: ${name}`, (t) => {
+    const result = checkPypi(t, text);
+    assert.ifError(result.error);
+    assert.equal(result.status, status, result.stdout + result.stderr);
+    if (status !== 0) assert.match(result.stderr, /PyPI publish job:/);
+  });
+}
+test('PyPI publish check: unpinned maturin action fails the pin step', (t) => {
+  assert.match(wheelsText, maturinPin);
+  const result = checkWorkflow(t, wheelsText.replace(maturinPin, 'PyO3/maturin-action@v1.51.0 # v1.51.0'));
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
+
 test('CI runs setup, prerequisite tests, and the gate in order with pinned actions', (t) => {
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   const result = checkWorkflow(t, workflow);

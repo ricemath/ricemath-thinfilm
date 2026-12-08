@@ -1,7 +1,9 @@
-//! Tests for the mutants of `src/quarterwave.rs` (`v_coat_thicknesses`) listed in
-//! `docs/mutants/6-quarterwave-color.md`: the equal-index shortcut must need all four indices equal.
+//! Tests for the mutants of `src/quarterwave.rs` (`v_coat_thicknesses`) and `src/color.rs` listed in
+//! `docs/mutants/6-quarterwave-color.md`: the equal-index shortcut must need all four indices
+//! equal, and the `cielab` branch limit must keep `f` strictly growing in f32.
 
 use ricemath_thinfilm::Error;
+use ricemath_thinfilm::color::cielab;
 use ricemath_thinfilm::quarterwave::v_coat_thicknesses;
 
 fn no_value(r: Result<[f64; 2], Error>) {
@@ -32,18 +34,18 @@ fn v_coat_with_two_equal_pairs_has_no_solution() {
     no_value(v_coat_thicknesses(1.0, 1.0, 4.0, 4.0, 550.0));
 }
 
+/// In f32, `X/Xn` exactly at the limit `(6/29)^3` and `Y/Yn` one step above it. `f` grows
+/// strictly, so `a* = 500 (f(X/Xn) - f(Y/Yn))` must be negative. At the limit the module doc
+/// selects the linear segment; the cube root there rounds to the same f32 as `f` one step above,
+/// which would give `a* = 0`.
 #[test]
-fn probe_f32_boundaries() {
-    use ricemath_thinfilm::color::{cielab, xyz_from_cielab};
-    let d3 = (216.0_f64 / 24_389.0) as f32;
-    let cube = libm::cbrtf(d3);
-    let lin = d3 * (841.0_f64 / 108.0) as f32 + (4.0_f64 / 29.0) as f32;
-    println!("cielab f32: cbrt {:x} lin {:x}", cube.to_bits(), lin.to_bits());
-    let e = (6.0_f64 / 29.0) as f32;
-    let c1 = (3.0 * (6.0_f64 / 29.0) * (6.0 / 29.0)) as f32;
-    println!("inv f32: cube {:x} lin {:x}", (e * e * e).to_bits(), (c1 * (e - (4.0_f64 / 29.0) as f32)).to_bits());
-    let fy = (8.0_f32 + 16.0) / 116.0;
-    println!("fy {:x} edge {:x}", fy.to_bits(), e.to_bits());
-    println!("{:?}", cielab([d3, d3, d3], [1.0_f32, 1.0, 1.0]));
-    println!("{:?}", xyz_from_cielab([8.0_f32, 0.0, 0.0], [1.0_f32, 1.0, 1.0]));
+fn cielab_a_star_is_negative_just_above_the_f32_limit() {
+    let limit = (216.0_f64 / 24_389.0) as f32;
+    let above = f32::from_bits(limit.to_bits() + 1);
+    let lab = match cielab([limit, above, above], [1.0_f32, 1.0, 1.0]) {
+        Ok(v) => v,
+        Err(e) => panic!("cielab failed: {e:?}"),
+    };
+    assert!(lab[1] < 0.0, "a* = {}", lab[1]);
+    assert_eq!(lab[2].to_bits(), 0.0_f32.to_bits(), "b* = {}", lab[2]);
 }

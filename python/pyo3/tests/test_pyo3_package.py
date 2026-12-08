@@ -30,7 +30,7 @@ def test_pyo3_package_is_outside_the_root_workspace(root: Path) -> None:
     metadata = json.loads(out)
     members = [Path(p["manifest_path"]).parent for p in metadata["packages"]]
     assert root / "python" / "pyo3" not in members
-    assert "pyrmthinfilm-pyo3" not in {p["name"] for p in metadata["packages"]}
+    assert "pyrmaththinfilm-pyo3" not in {p["name"] for p in metadata["packages"]}
     assert (root / "python" / "pyo3" / "Cargo.lock").is_file()
     assert _toml(root / "Cargo.toml")["workspace"]["exclude"] == ["python/pyo3"]
 
@@ -49,8 +49,8 @@ def test_pyo3_package_manifest_is_pinned_and_linted(root: Path) -> None:
 
 def test_pyo3_module_imports(native: ModuleType) -> None:
     """Given the module built by the gate step, the import succeeds with the full name."""
-    assert native.__name__ == "pyrmthinfilm._native_pyo3"
-    assert native.__spec__.name == "pyrmthinfilm._native_pyo3"
+    assert native.__name__ == "pyrmaththinfilm._native_pyo3"
+    assert native.__spec__.name == "pyrmaththinfilm._native_pyo3"
 
 
 def test_no_unsafe_and_no_numpy_crate(root: Path) -> None:

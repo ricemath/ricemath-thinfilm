@@ -1,15 +1,15 @@
 [package]
-name = "pyrmthinfilm-pyo3"
+name = "pyrmaththinfilm-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "pyo3 extension module pyrmthinfilm._native_pyo3 over ricemath-thinfilm."
+description = "pyo3 extension module pyrmaththinfilm._native_pyo3 over ricemath-thinfilm."
 license = "MIT OR Apache-2.0"
 publish = false
 
 # The dotted module name for maturin develop -m python/pyo3/Cargo.toml (same as pyproject.toml).
 [package.metadata.maturin]
-name = "pyrmthinfilm._native_pyo3"
+name = "pyrmaththinfilm._native_pyo3"
 
 [lib]
 name = "_native_pyo3"

@@ -1,4 +1,4 @@
-//! Argument and result conversion, with the same rules as `python/pyrmthinfilm/_functions.py`.
+//! Argument and result conversion, with the same rules as `python/pyrmaththinfilm/_functions.py`.
 //!
 //! Composite arguments (complex numbers, layers, three values) are unpacked by the small Python
 //! helpers of `HELPERS`, so the Python errors are the errors of the ctypes layer. Arrays of reals

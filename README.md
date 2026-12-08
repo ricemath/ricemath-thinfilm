@@ -172,6 +172,7 @@ We claim no speed measurement.
 ### Python
 
 The repository of this crate also contains a binding over the Rust crate for Python.
+The Python package name is `pyrmaththinfilm`.
 Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 

@@ -1798,3 +1798,70 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options bindings from pyproject.toml
 📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-110039-5378efa9c15c4a889b40d2e79897e773/demand-469b16fc8c6b41feb2f37b3a5dc1d5bd-20261208-150517/work/target/wheels/pyrmaththinfilm-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+.......................                                                  [100%]
+23 passed in 3.37s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Thinfilm/Error.pm syntax OK
+perl/lib/Math/RiceMath/Thinfilm/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Thinfilm.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Thinfilm/Error.pm source OK
+perl/lib/Math/RiceMath/Thinfilm/FFI.pm source OK
+perl/lib/Math/RiceMath/Thinfilm.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/00-dist.t .... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/02-part2.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/03-part3.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/10-replay.t .. ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=301,  5 wallclock secs ( 0.13 usr  0.02 sys +  3.72 cusr  0.49 csys =  4.36 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 59 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 59 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 59 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint

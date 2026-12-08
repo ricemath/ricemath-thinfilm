@@ -22,9 +22,9 @@ fn readme_task_groups_have_indexed_guides() -> std::io::Result<()> {
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     let readme = include_str!("../README.md");
     let tasks = readme
-        .split("## What you can compute")
+        .split("## What you can calculate")
         .nth(1)
-        .and_then(|section| section.split("## Install").next())
+        .and_then(|section| section.split("## Find a function").next())
         .unwrap_or("");
     assert_ne!(tasks, "");
     for link in tasks
@@ -141,8 +141,9 @@ fn readme_explains_tasks_inputs_and_validation() {
     // Given the README, when read in order, then task and API guidance precede validation.
     let readme = include_str!("../README.md");
     let headings = [
-        "## What you can compute",
-        "## Install and compute film reflectance",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Find a function",
         "## Handle errors and choose input types",
         "## Check accuracy and validation",

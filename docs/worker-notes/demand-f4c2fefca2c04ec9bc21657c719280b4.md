@@ -1,0 +1,2 @@
+- Plan: fix gate failures (clippy error in src/error.rs line ~56, exit 3 from golangci-lint in tools/gate.sh), then check wheels.yml publish job and docs/python-release.md.
+- Started run; reading gate.sh, error.rs, wheels.yml.

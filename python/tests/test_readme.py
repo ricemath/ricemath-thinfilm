@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import contextlib
-import io
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,10 +15,15 @@ def test_example_runs_and_matches() -> None:
     """Given the README, when its example runs, then the output equals the output block."""
     code = re.search(r"```python\n(.*?)```\s*```text\n(.*?)```", README, re.DOTALL)
     assert code is not None
-    buffer = io.StringIO()
-    with contextlib.redirect_stdout(buffer):
-        exec(compile(code[1], "README.md", "exec"), {})
-    assert buffer.getvalue() == code[2]
+    result = subprocess.run(
+        [sys.executable, "-c", code[1]],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        cwd=ROOT,
+    )
+    assert result.stdout == code[2]
 
 
 def test_pyproject_readme() -> None:

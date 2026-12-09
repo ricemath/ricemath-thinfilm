@@ -30,6 +30,10 @@ Homepage = "https://github.com/ricemath/ricemath-thinfilm"
 Documentation = "https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-thinfilm"
 Issues = "https://github.com/ricemath/ricemath-thinfilm/issues"
+Install = "https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-thinfilm/blob/main/CHANGELOG.md"
 
 # The wheel holds the compiled pyo3 module pyrmaththinfilm._native_pyo3 (abi3, Python 3.11 or later)
 # and the ctypes layer of python/pyrmaththinfilm/; the package imports the pyo3 module first.

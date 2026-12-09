@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
 """Fail when a file under .github/workflows/ names a retired macOS runner.
 
 GitHub retired the runners macos-13 and macos-14; a job on them never starts.
 Run with: python3 -I tools/check_wheels_runners.py [repo_root]
 """
+
 import re
 import sys
 from pathlib import Path
@@ -11,9 +11,9 @@ from pathlib import Path
 RETIRED = re.compile(r"macos-1[34](?![0-9])")
 
 
-def find_retired(root):
-    """Return a list of 'path:line: text' strings for retired runner names."""
-    hits = []
+def find_retired(root: str) -> list[str]:
+    """Return 'path:line: text' strings for every retired runner name found."""
+    hits: list[str] = []
     folder = Path(root) / ".github" / "workflows"
     if not folder.is_dir():
         return hits
@@ -25,7 +25,8 @@ def find_retired(root):
     return hits
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Print each retired runner hit to stderr and return the exit status."""
     root = argv[1] if len(argv) > 1 else "."
     hits = find_retired(root)
     for hit in hits:

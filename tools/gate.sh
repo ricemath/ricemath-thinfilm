@@ -60,6 +60,52 @@ if (existsSync(folder)) {
 }
 JS
 
+step "PyPI publish job: py-v* tag trigger, publish needs the build, pypi environment, id-token only in publish"
+python3 -I - <<'PYTHON'
+import re
+import sys
+from pathlib import Path
+
+path = Path(".github/workflows/wheels.yml")
+try:
+    text = path.read_text(encoding="utf-8")
+except OSError as error:
+    sys.exit(f"PyPI publish job: {error}")
+
+
+def fail(message):
+    sys.exit(f"PyPI publish job: {message}")
+
+
+trigger = re.search(r"^on:\n  push:\n    tags: \[(.*?)\]\n  workflow_dispatch:\n", text, re.M)
+if not trigger:
+    fail("the trigger must be push tags and workflow_dispatch")
+tags = [item.strip().strip('"') for item in trigger.group(1).split(",") if item.strip()]
+if tags != ["py-v*"]:
+    fail(f"the tag trigger must be exactly py-v*, found {tags}")
+if not re.search(r"^  wheels:\s*$", text, re.M):
+    fail("the build job wheels is missing")
+publish = re.search(r"^  publish:\s*$(.*?)(?=^  \S|\Z)", text, re.M | re.S)
+if not publish:
+    fail("the job publish is missing")
+block = publish.group(0)
+if not re.search(r"^    needs: wheels\s*$", block, re.M):
+    fail("publish must need the build job wheels")
+if "startsWith(github.ref, 'refs/tags/py-v')" not in block:
+    fail("publish must run only for refs/tags/py-v")
+if not re.search(r"^      name: pypi\s*$", block, re.M):
+    fail("publish must use environment pypi")
+if not re.search(r"^      url: https://pypi\.org/p/pyrmaththinfilm\s*$", block, re.M):
+    fail("the environment url must be https://pypi.org/p/pyrmaththinfilm")
+if text.count("id-token: write") != 1 or block.count("id-token: write") != 1:
+    fail("id-token: write must appear only in publish")
+if "pyproject.toml" not in block or "TAG#py-v" not in block:
+    fail("publish must check the version of python/pyproject.toml against the tag")
+if "pypa/gh-action-pypi-publish@" not in block or "packages-dir: dist" not in block:
+    fail("publish must publish dist with pypa/gh-action-pypi-publish")
+print("PyPI publish job: trigger, needs, environment, id-token and version check are in place")
+PYTHON
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYTHON'
 import json
@@ -166,6 +212,14 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "GitHub Actions pins are 40-hex shas, no nonexistent publish pin (standard-library check)"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
+step "npm workflow: publish only on npm-v tag from environment npm, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -189,6 +243,13 @@ else
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
   clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
   cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
+fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  echo "old Python name prefix: rename to pyrmath" >&2
+  exit 1
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
@@ -312,28 +373,28 @@ env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_THINFILM_LIB="$PWD/target/r
   target/pyo3-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests
 
 step "Python: wheel build (maturin, pyo3), install and replay"
-# The wheel of python/pyproject.toml holds the pyo3 module pyrmthinfilm._native_pyo3 and the ctypes
+# The wheel of python/pyproject.toml holds the pyo3 module pyrmaththinfilm._native_pyo3 and the ctypes
 # layer. The ctypes layer of the installed wheel finds the C library through RICEMATH_THINFILM_LIB.
 WHEEL_DIR="$PWD/target/wheels"
 mkdir -p "$WHEEL_DIR"
-find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmthinfilm-*.whl' -delete
+find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmaththinfilm-*.whl' -delete
 (cd python && CARGO_NET_OFFLINE=true maturin build --release --locked --quiet -o "$WHEEL_DIR")
-WHEELS=$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmthinfilm-0.1.0-cp311-abi3-*.whl')
-test "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 || fail "expected exactly one pyrmthinfilm-0.1.0-cp311-abi3-*.whl, found: $WHEELS"
+WHEELS=$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmaththinfilm-0.1.0-cp311-abi3-*.whl')
+test "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 || fail "expected exactly one pyrmaththinfilm-0.1.0-cp311-abi3-*.whl, found: $WHEELS"
 test ! -e target/wheel-venv || find target/wheel-venv -mindepth 1 -delete
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
 mkdir -p target/wheel-run
 (
   cd target/wheel-run
-  env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMTHINFILM_WHEEL="$WHEELS" \
+  env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMATHTHINFILM_WHEEL="$WHEELS" \
     RICEMATH_THINFILM_LIB="$OLDPWD/target/release/libricemath_thinfilm_capi.so" \
     RICEMATH_THINFILM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
     "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   env -u PYTHONPATH -u RICEMATH_THINFILM_LIB "$OLDPWD/target/wheel-venv/bin/python" -c \
-    'import pyrmthinfilm, sys; sys.exit(0 if pyrmthinfilm._layer.__name__ == "pyrmthinfilm._native_pyo3" and "wheel-venv" in pyrmthinfilm._layer.__file__ else 1)' \
-    || fail "installed pyrmthinfilm does not use its compiled module pyrmthinfilm._native_pyo3"
+    'import pyrmaththinfilm, sys; sys.exit(0 if pyrmaththinfilm._layer.__name__ == "pyrmaththinfilm._native_pyo3" and "wheel-venv" in pyrmaththinfilm._layer.__file__ else 1)' \
+    || fail "installed pyrmaththinfilm does not use its compiled module pyrmaththinfilm._native_pyo3"
 )
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)

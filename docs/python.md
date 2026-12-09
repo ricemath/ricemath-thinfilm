@@ -2,12 +2,12 @@
 
 ## Status
 
-The `pyrmthinfilm` package in `python/` is packaged as abi3 wheels named
-`pyrmthinfilm` (tag `cp311-abi3-<platform>`, Python 3.11 or later). The wheel uses
-the compiled pyo3 module `pyrmthinfilm._native_pyo3`: `import pyrmthinfilm` takes
+The `pyrmaththinfilm` package in `python/` is packaged as abi3 wheels named
+`pyrmaththinfilm` (tag `cp311-abi3-<platform>`, Python 3.11 or later). The wheel uses
+the compiled pyo3 module `pyrmaththinfilm._native_pyo3`: `import pyrmaththinfilm` takes
 the functions, result classes and error classes from that module. The wheel also
 holds the ctypes layer (`_native.py`, `_functions.py`, `_errors.py`); the package
-uses it only when `pyrmthinfilm._native_pyo3` cannot be imported, for example in
+uses it only when `pyrmaththinfilm._native_pyo3` cannot be imported, for example in
 the source tree with `PYTHONPATH=python`. Both layers have the same public names,
 signatures, defaults, error classes, fields and messages. The package uses only
 the Python standard library at runtime. Tests use pytest; the package itself does not.
@@ -15,11 +15,11 @@ the Python standard library at runtime. Tests use pytest; the package itself doe
 ## Install
 
 ```sh
-pip install pyrmthinfilm
+pip install pyrmaththinfilm
 ```
 
 ```python
-import pyrmthinfilm
+import pyrmaththinfilm
 ```
 
 The wheels are built by `.github/workflows/wheels.yml` (maturin-action) for Linux
@@ -32,10 +32,10 @@ needs cargo and maturin:
 ```
 
 `python/pyproject.toml` uses the maturin backend with `bindings = "pyo3"`,
-`module-name = "pyrmthinfilm._native_pyo3"` and the manifest `python/pyo3/Cargo.toml`
+`module-name = "pyrmaththinfilm._native_pyo3"` and the manifest `python/pyo3/Cargo.toml`
 (pyo3 `=0.30.1`, feature `abi3-py311`). The gate step "Python: wheel build (maturin,
 pyo3), install and replay" builds the wheel from the head, installs it in a fresh
-virtual environment, checks that `import pyrmthinfilm` uses `pyrmthinfilm._native_pyo3`
+virtual environment, checks that `import pyrmaththinfilm` uses `pyrmaththinfilm._native_pyo3`
 and runs the fixture replay (`python/tests/test_replay.py`) and
 `python/tests/test_pyo3_wheel.py` through it.
 
@@ -47,7 +47,7 @@ library, so the ctypes fallback of an installed wheel needs `RICEMATH_THINFILM_L
 
 The pyo3 module calls the Rust core directly; the ctypes layer converts each
 argument to a ctypes value and calls the C library. Measure one scalar call in the installed wheel with `timeit` on
-`pyrmthinfilm.brewster_angle` (pyo3) and `pyrmthinfilm._functions.FUNCTIONS["brewster_angle"]`
+`pyrmaththinfilm.brewster_angle` (pyo3) and `pyrmaththinfilm._functions.FUNCTIONS["brewster_angle"]`
 (ctypes, needs `RICEMATH_THINFILM_LIB`). The pyo3 call has no ctypes argument
 conversion, so it has less overhead per call.
 
@@ -77,11 +77,11 @@ PYTHONPATH=python RICEMATH_THINFILM_LIB=/absolute/path/libricemath_thinfilm_capi
 ```
 
 A missing file raises `LibraryNotFoundError` during import and names the selected
-path, the installed wheel path and the default path. `pyrmthinfilm.__version__` comes from the loaded library.
+path, the installed wheel path and the default path. `pyrmaththinfilm.__version__` comes from the loaded library.
 
 ## API
 
-Import with `import pyrmthinfilm as thinfilm`. Functions take positional or
+Import with `import pyrmaththinfilm as thinfilm`. Functions take positional or
 keyword arguments in C input order, omitting pointers, lengths, output and detail
 arguments. Use `help(thinfilm.film_reflectance)` for a signature. See the
 [C guide](c-api.md) and [specifications](../spec/) for domains and conventions.

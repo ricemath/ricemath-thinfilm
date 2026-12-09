@@ -241,7 +241,7 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
         return _RESULTS[name](*out) if name in _RESULTS else tuple(out)
 
     call.__name__ = call.__qualname__ = name + suffix
-    call.__module__ = "pyrmthinfilm"
+    call.__module__ = "pyrmaththinfilm"
     call.__doc__ = f"Call rm_thinfilm_{name}{suffix}({', '.join(params)}); see docs/c-api.md."
     call.__signature__ = signature  # type: ignore[attr-defined]
     return call

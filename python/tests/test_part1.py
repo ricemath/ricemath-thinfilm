@@ -13,9 +13,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmthinfilm as thinfilm
+import pyrmaththinfilm as thinfilm
 import pytest
-from pyrmthinfilm import _functions, _native
+from pyrmaththinfilm import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text())[:58]
@@ -139,7 +139,7 @@ def test_coverage() -> None:
 
 def test_stubs_and_version() -> None:
     """Given the package, exports match its stubs and version matches Cargo.toml."""
-    stub = ast.parse((ROOT / "python/pyrmthinfilm/__init__.pyi").read_text())
+    stub = ast.parse((ROOT / "python/pyrmaththinfilm/__init__.pyi").read_text())
     declarations = {n.name: n for n in stub.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
     declarations.update(
         (target.id, declarations[node.value.id])
@@ -164,7 +164,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = tmp_path / "missing.so"
     env = os.environ | {"RICEMATH_THINFILM_LIB": str(missing)}
     result = subprocess.run(  # The executable and import are fixed test inputs.
-        [sys.executable, "-c", "import pyrmthinfilm"],
+        [sys.executable, "-c", "import pyrmaththinfilm"],
         env=env,
         capture_output=True,
         text=True,

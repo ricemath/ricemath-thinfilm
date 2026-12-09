@@ -9,9 +9,9 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pyrmthinfilm as thinfilm
+import pyrmaththinfilm as thinfilm
 import pytest
-from pyrmthinfilm import _errors, _native
+from pyrmaththinfilm import _errors, _native
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -375,7 +375,7 @@ def test_error_variant_mapping(code: int, error_type: type[Exception]) -> None:
     """Given safe synthetic C details, when decoded, then every error class preserves fields.
 
     The ctypes classes of _errors are used here: with the pyo3 module the public classes are the
-    classes of pyrmthinfilm._native_pyo3, and the replay above checks them.
+    classes of pyrmaththinfilm._native_pyo3, and the replay above checks them.
     """
     detail = _native.Detail()
     detail.code, detail.field, detail.reason = code, b"wavelength", b"verification error"

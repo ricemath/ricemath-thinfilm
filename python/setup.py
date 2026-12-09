@@ -1,4 +1,4 @@
-"""Build the pyrmthinfilm platform wheel with the ricemath-thinfilm C library inside."""
+"""Build the pyrmaththinfilm platform wheel with the ricemath-thinfilm C library inside."""
 
 from __future__ import annotations
 
@@ -33,13 +33,13 @@ def release_dir() -> Path:
 
 
 class BuildWithLibrary(build_py):
-    """Build the C library with cargo and copy it into the build copy of pyrmthinfilm/_lib/."""
+    """Build the C library with cargo and copy it into the build copy of pyrmaththinfilm/_lib/."""
 
     def run(self) -> None:
         """Run cargo, the standard build_py, then copy the shared library."""
         cargo = shutil.which("cargo")
         if cargo is None:
-            msg = "cargo is required to build the pyrmthinfilm wheel"
+            msg = "cargo is required to build the pyrmaththinfilm wheel"
             raise RuntimeError(msg)
         # The setuptools spawn runs the fixed cargo command without a shell; the manifest path
         # selects the repository root, so cargo writes to its target/ folder.
@@ -53,7 +53,7 @@ class BuildWithLibrary(build_py):
         if not source.is_file():
             msg = f"cargo did not produce {source}"
             raise FileNotFoundError(msg)
-        destination = Path(self.build_lib) / "pyrmthinfilm" / "_lib"
+        destination = Path(self.build_lib) / "pyrmaththinfilm" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination / LIBRARY)
 

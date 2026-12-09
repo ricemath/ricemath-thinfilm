@@ -49,7 +49,7 @@ func cascadeTransmittanceOf[T Float](tf, rfb, rb, tb, a T) (T, error) {
 	return 0, &NoValueError{Reason: "the reflection series does not converge"}
 }
 
-func bareInterface[T Float](p Polarization, ni, nt Complex[T], xi T) (T, T, error) {
+func bareInterface[T Float](p Polarization, ni, nt Complex[T], xi T) (reflectance, transmittance T, err error) {
 	r, _ := coefficients(p, ni, nt, xi)
 	_, t := coefficients(p, ni, nt, xi)
 	trans, e := powerTransmittance(p, t, ni, nt, xi)
@@ -120,7 +120,7 @@ func SlabTransmittance[T Float](polarization Polarization, ambient T, slab Layer
 	return cascadeTransmittanceOf(s[1], s[2], s[4], s[5], s[6])
 }
 
-func incoherentStackTerms[T Float](p Polarization, ambient T, layers []Layer[T], exit, wavelength, angle T) (T, T, error) {
+func incoherentStackTerms[T Float](p Polarization, ambient T, layers []Layer[T], exit, wavelength, angle T) (reflectance, transmittance T, failure error) {
 	if e := checkPositive("ambient", ambient); e != nil {
 		return 0, 0, e
 	}

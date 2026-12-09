@@ -7,7 +7,7 @@ import (
 )
 
 // stackArgs splits fixture numbers into ambient, layers, substrate, wavelength and angle (tail extra values removed).
-func stackArgs[T Float](a []T, extra int) (T, []Layer[T], Complex[T], T, T) {
+func stackArgs[T Float](a []T, extra int) (ambient T, layerList []Layer[T], substrate Complex[T], wavelength, angle T) {
 	n := len(a) - extra
 	return a[0], layers(a[1 : n-4]), fixtureComplex(a[n-4 : n-2]), a[n-2], a[n-1]
 }

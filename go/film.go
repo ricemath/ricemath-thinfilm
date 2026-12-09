@@ -13,7 +13,7 @@ func checkFilm[T Float](ambient T, film Layer[T]) error {
 	return firstError(checkPositive("ambient", ambient), checkIndex("film", film.Index), checkNonNegative("film", film.Thickness))
 }
 
-func filmAmplitudes[T Float](p Polarization, ambient T, film Layer[T], substrate Complex[T], wavelength, angle T) (Complex[T], Complex[T], error) {
+func filmAmplitudes[T Float](p Polarization, ambient T, film Layer[T], substrate Complex[T], wavelength, angle T) (reflection, transmission Complex[T], err error) {
 	if e := firstError(checkFilm(ambient, film), checkIndex("substrate", substrate), checkPositive("wavelength", wavelength), checkFilmAngle(angle)); e != nil {
 		return Complex[T]{}, Complex[T]{}, e
 	}

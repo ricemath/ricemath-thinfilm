@@ -1,6 +1,6 @@
 """Thin-film optics over ricemath-thinfilm.
 
-The package uses the compiled pyo3 module pyrmthinfilm._native_pyo3 when it is present (the
+The package uses the compiled pyo3 module pyrmaththinfilm._native_pyo3 when it is present (the
 wheel holds it). Otherwise it uses the ctypes layer over the C library. Both layers have the same
 public names, signatures, error classes, fields and messages.
 """
@@ -46,7 +46,7 @@ if _layer is not None:
         and callable(getattr(_layer, name))
     }
     try:
-        __version__ = _metadata.version("pyrmthinfilm")
+        __version__ = _metadata.version("pyrmaththinfilm")
     except _metadata.PackageNotFoundError:
         __version__ = "0.0.0"
     _NATIVE = "pyo3"

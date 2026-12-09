@@ -1,2 +1,2 @@
 # maturin develop copies the built extension module into the python-source folder.
-/python-src/pyrmthinfilm/*.so
+/python-src/pyrmaththinfilm/*.so

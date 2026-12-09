@@ -68,19 +68,19 @@ func stackAmplitudes[T Float](p Polarization, ambient T, layers []Layer[T], subs
 }
 
 // StackReflection returns the amplitude reflection coefficient r of a coherent stack (Airy recursion), dimensionless. layers run from ambient to substrate; thickness and wavelength share a length unit; angle is radians in [0, pi/2). Errors: InvalidInputError naming ambient, layers, substrate, wavelength or angle; NoValueError if r is not finite.
-func StackReflection[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength T, angle T) (Complex[T], error) {
+func StackReflection[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength, angle T) (Complex[T], error) {
 	w, e := stackAmplitudes(polarization, ambient, layers, substrate, wavelength, angle)
 	return checkedComplex(w.reflection, e)
 }
 
 // StackTransmission returns the amplitude transmission coefficient t of a coherent stack, dimensionless. Units as StackReflection. Errors: as StackReflection; NoValueError if t is not finite.
-func StackTransmission[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength T, angle T) (Complex[T], error) {
+func StackTransmission[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength, angle T) (Complex[T], error) {
 	w, e := stackAmplitudes(polarization, ambient, layers, substrate, wavelength, angle)
 	return checkedComplex(w.transmission, e)
 }
 
 // StackReflectance returns R=|r|², dimensionless. Units as StackReflection. Errors: as StackReflection; NoValueError if R is not finite.
-func StackReflectance[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength T, angle T) (T, error) {
+func StackReflectance[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength, angle T) (T, error) {
 	w, e := stackAmplitudes(polarization, ambient, layers, substrate, wavelength, angle)
 	if e != nil {
 		return 0, e
@@ -89,13 +89,13 @@ func StackReflectance[T Float](polarization Polarization, ambient T, layers []La
 }
 
 // StackTransmittance returns T=|t|²*fs/f0, dimensionless, where light entering an absorbing substrate counts. Units as StackReflection. Errors: as StackReflection; NoValueError if the incident flux is not above 0 or T is not finite.
-func StackTransmittance[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength T, angle T) (T, error) {
+func StackTransmittance[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength, angle T) (T, error) {
 	w, e := stackAmplitudes(polarization, ambient, layers, substrate, wavelength, angle)
 	return powerTransmittance(polarization, w.transmission, ComplexReal(ambient), substrate, w.tangential, e)
 }
 
 // StackAbsorptance returns A=(1-R)-T, the fraction absorbed in the layers, dimensionless. Units as StackReflection. Errors: as StackTransmittance; NoValueError if A is not finite.
-func StackAbsorptance[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength T, angle T) (T, error) {
+func StackAbsorptance[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength, angle T) (T, error) {
 	w, e := stackAmplitudes(polarization, ambient, layers, substrate, wavelength, angle)
 	tr, e := powerTransmittance(polarization, w.transmission, ComplexReal(ambient), substrate, w.tangential, e)
 	if e != nil {
@@ -144,14 +144,14 @@ func stackIncoming[T Float](p Polarization, ambient, xi T) (T, error) {
 }
 
 // StackLayerAbsorptance returns A_j of layers[layer]: net normal Poynting flux at its top less that at its bottom, over the incident flux, dimensionless. Units as StackReflection; layer is zero-based. Errors: as StackAbsorptance, then InvalidInputError "layer" if layer is out of range; NoValueError if the incident flux is not above 0 or A_j is not finite.
-func StackLayerAbsorptance[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength T, angle T, layer int) (T, error) {
+func StackLayerAbsorptance[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength, angle T, layer int) (T, error) {
 	s := &stackLayerState[T]{}
 	w, e := stackRecursion(polarization, ambient, layers, substrate, wavelength, angle, s.visitor(layer))
 	if e != nil {
 		return 0, e
 	}
-	if e := checkStackLayer(layer, len(layers)); e != nil {
-		return 0, e
+	if invalid := checkStackLayer(layer, len(layers)); invalid != nil {
+		return 0, invalid
 	}
 	n := layers[layer].Index
 	incoming, e := stackIncoming(polarization, ambient, w.tangential)
@@ -166,7 +166,7 @@ func StackLayerAbsorptance[T Float](polarization Polarization, ambient T, layers
 }
 
 // StackLayerAbsorptances writes StackLayerAbsorptance of every layer into out, bit for bit, dimensionless. Units as StackReflection. Errors: as StackAbsorptance, then InvalidInputError "out" if len(out) != len(layers); NoValueError as StackLayerAbsorptance (out may be partly written).
-func StackLayerAbsorptances[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength T, angle T, out []T) error {
+func StackLayerAbsorptances[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength, angle T, out []T) error {
 	if _, e := stackAmplitudes(polarization, ambient, layers, substrate, wavelength, angle); e != nil {
 		return e
 	}
@@ -183,18 +183,18 @@ func StackLayerAbsorptances[T Float](polarization Polarization, ambient T, layer
 	return nil
 }
 
-func stackProfile[T Float](p Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength, angle T, layer int, depth T) (T, T, error) {
+func stackProfile[T Float](p Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength, angle T, layer int, depth T) (netFlux, absorbed T, err error) {
 	s := &stackLayerState[T]{}
 	w, e := stackRecursion(p, ambient, layers, substrate, wavelength, angle, s.visitor(layer))
 	if e != nil {
 		return 0, 0, e
 	}
-	if e := checkStackLayer(layer, len(layers)); e != nil {
-		return 0, 0, e
+	if invalid := checkStackLayer(layer, len(layers)); invalid != nil {
+		return 0, 0, invalid
 	}
 	sel := layers[layer]
-	if e := checkFinite("depth", depth); e != nil {
-		return 0, 0, e
+	if invalid := checkFinite("depth", depth); invalid != nil {
+		return 0, 0, invalid
 	}
 	if depth < 0 || depth > sel.Thickness {
 		return 0, 0, &InvalidInputError{Name: "depth", Reason: "must lie within the layer"}
@@ -223,7 +223,7 @@ func stackProfile[T Float](p Polarization, ambient T, layers []Layer[T], substra
 }
 
 // StackFluxAt returns the net normal Poynting flux at depth in layers[layer] over the incident flux, dimensionless. depth is in the thickness unit from the layer top, in [0, thickness]. Errors: as StackLayerAbsorptance, then InvalidInputError "depth" if depth is not finite or outside the layer; NoValueError if the result is not finite.
-func StackFluxAt[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength T, angle T, layer int, depth T) (T, error) {
+func StackFluxAt[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength, angle T, layer int, depth T) (T, error) {
 	f, _, e := stackProfile(polarization, ambient, layers, substrate, wavelength, angle, layer, depth)
 	if e != nil {
 		return 0, e
@@ -232,7 +232,7 @@ func StackFluxAt[T Float](polarization Polarization, ambient T, layers []Layer[T
 }
 
 // StackAbsorptionDensity returns the absorbed power per length unit at depth in layers[layer], over the incident flux, in 1/(length unit). depth is measured from the layer top. Errors: as StackFluxAt.
-func StackAbsorptionDensity[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength T, angle T, layer int, depth T) (T, error) {
+func StackAbsorptionDensity[T Float](polarization Polarization, ambient T, layers []Layer[T], substrate Complex[T], wavelength, angle T, layer int, depth T) (T, error) {
 	_, d, e := stackProfile(polarization, ambient, layers, substrate, wavelength, angle, layer, depth)
 	if e != nil {
 		return 0, e

@@ -1,4 +1,4 @@
-"""The pyo3 functions equal the ctypes functions of python/pyrmthinfilm.
+"""The pyo3 functions equal the ctypes functions of python/pyrmaththinfilm.
 
 Each test compares the two layers in one process; no expected value is typed here.
 """
@@ -283,7 +283,7 @@ def _stub_parameters(tree: ast.Module) -> dict[str, list[str]]:
 
 def test_stubs_match_the_module(root: Path, ctypes_package: ModuleType, native: ModuleType) -> None:
     """Given the .pyi stubs, when each stub is compared with the pyo3 function, then they agree."""
-    folder = root / "python" / "pyrmthinfilm"
+    folder = root / "python" / "pyrmaththinfilm"
     public = _stub_parameters(ast.parse((folder / "__init__.pyi").read_text(encoding="utf-8")))
     own_tree = ast.parse((folder / "_native_pyo3.pyi").read_text(encoding="utf-8"))
     own = _stub_parameters(own_tree)

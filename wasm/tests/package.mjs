@@ -28,6 +28,23 @@ for (const m of [await load(), await load(readFileSync(wasm))]) {
 console.log(JSON.stringify(out));
 `;
 
+/** The repository fields of package.json must name the repository of the root Cargo.toml. */
+function checkRepositoryFields() {
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repository = /^repository\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
+  assert.ok(repository, 'Cargo.toml: field "repository" is missing');
+  const manifest = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
+  assert.equal(manifest.repository?.url, `git+${repository}.git`, 'package.json: field "repository.url" must be "git+" + Cargo.toml repository + ".git"');
+  assert.ok(String(manifest.homepage ?? '').startsWith(repository), 'package.json: field "homepage" must start with the Cargo.toml repository');
+  assert.ok(String(manifest.bugs?.url ?? '').startsWith(repository), 'package.json: field "bugs.url" must start with the Cargo.toml repository');
+  const cargoVersion = /^version\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
+  assert.equal(manifest.version, cargoVersion, 'package.json: field "version" must equal the Cargo.toml version');
+}
+
+test('package.json repository fields name the Cargo.toml repository', () => {
+  checkRepositoryFields();
+});
+
 /** First fixture row that returns values without an error. */
 function fixtureRow() {
   let file = process.env.RICEMATH_THINFILM_RESULTS ?? join(root, 'target', 'wasm', 'fixture_results.tsv');
@@ -52,6 +69,7 @@ test('npm pack tarball installs offline and load() works with and without bytes'
   assert.ok(!('private' in manifest), 'package.json must not be private');
   const cargoVersion = /^version\s*=\s*"([^"]+)"/m.exec(readFileSync(join(root, 'Cargo.toml'), 'utf8'))?.[1];
   assert.equal(manifest.version, cargoVersion);
+  checkRepositoryFields();
 
   const tmp = mkdtempSync(join(tmpdir(), 'thinfilm-npm-'));
   try {
@@ -63,6 +81,10 @@ test('npm pack tarball installs offline and load() works with and without bytes'
     for (const f of listed) assert.ok(allowed.has(f), `file outside "files": ${f}`);
     assert.deepEqual(listed, [...allowed].sort());
     console.log(`npm pack files: ${listed.join(' ')}`);
+    for (const f of listed) {
+      const text = run('tar', ['-xOzf', join(tmp, packed.filename), `package/${f}`], tmp);
+      assert.ok(!text.includes('ricemath-thinfilm-rust'), `file "${f}" in the tarball names ricemath-thinfilm-rust`);
+    }
 
     const app = join(tmp, 'app');
     run('mkdir', [app], tmp);

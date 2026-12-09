@@ -43,6 +43,10 @@ step "retired macOS runners: no workflow file names macos-13 or macos-14"
 python3 -I tools/check_wheels_runners.py
 python3 -I tools/test_check_wheels_runners.py
 
+step "python/pyproject.toml version equals the root Cargo.toml version"
+python3 -I tools/check_python_version.py
+python3 -I tools/test_check_python_version.py
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 

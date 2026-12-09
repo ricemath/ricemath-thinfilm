@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-thinfilm"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Thin-film optics: Fresnel coefficients, Airy films, coherent multilayer reflectance and transmittance, ellipsometry, CIELAB color and Bragg mirrors for f32/f64 and no_std."

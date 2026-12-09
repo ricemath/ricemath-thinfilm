@@ -100,7 +100,7 @@ dependencies = [
 
 [[package]]
 name = "pyrmaththinfilm-pyo3"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
  "ricemath-thinfilm",
@@ -117,7 +117,7 @@ dependencies = [
 
 [[package]]
 name = "ricemath-thinfilm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
 ]

@@ -94,13 +94,13 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() -> Result<(), &'static str> {
-        assert_eq!(super::VERSION, "0.1.0");
+        assert_eq!(super::VERSION, "0.1.1");
         assert!(include_str!("../Cargo.toml").contains("publish = false"));
         assert!(
             include_str!("../Cargo.lock")
-                .contains("name = \"ricemath-thinfilm\"\nversion = \"0.1.0\"")
+                .contains("name = \"ricemath-thinfilm\"\nversion = \"0.1.1\"")
         );
-        assert!(include_str!("../CITATION.cff").contains("\nversion: 0.1.0\n"));
+        assert!(include_str!("../CITATION.cff").contains("\nversion: 0.1.1\n"));
         let readme = include_str!("../README.md");
         let report = include_str!("../docs/validation-report.json");
         let rows = || readme.lines().filter(|line| line.starts_with("| `"));

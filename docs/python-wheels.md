@@ -37,7 +37,7 @@ It builds no source distribution. The publish job uploads the wheels only.
 ## How a release is made
 
 1. Set `version` in `python/pyproject.toml`.
-2. Push the tag `py-v<version>`, for example `py-v0.1.0`.
+2. Push the tag `py-v<version>`, for example `py-v0.1.1`.
 3. The workflow builds the wheels and installs each one in a fresh virtual environment.
 4. The workflow runs the replay tests against each wheel.
 5. The publish job checks that the version equals the tag.

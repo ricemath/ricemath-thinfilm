@@ -39,6 +39,10 @@ done
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+step "retired macOS runners: no workflow file names macos-13 or macos-14"
+python3 -I tools/check_wheels_runners.py
+python3 -I tools/test_check_wheels_runners.py
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 

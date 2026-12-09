@@ -14,6 +14,7 @@ pip install pyrmaththinfilm
 The package needs Python 3.11 or later.
 Wheels exist for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
 A wheel has no runtime dependency.
+Read the [install guide](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/python-notes.md).
 
 ## Example
 

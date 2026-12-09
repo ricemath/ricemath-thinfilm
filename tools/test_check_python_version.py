@@ -15,7 +15,8 @@ def write_tree(root: str, crate: str, python: str) -> None:
     """Write a root Cargo.toml and a python/pyproject.toml with the given versions."""
     base = Path(root)
     (base / "python").mkdir(parents=True, exist_ok=True)
-    (base / "Cargo.toml").write_text(f'[package]\nname = "x"\nversion = "{crate}"\n', encoding="utf-8")
+    cargo = f'[package]\nname = "x"\nversion = "{crate}"\n'
+    (base / "Cargo.toml").write_text(cargo, encoding="utf-8")
     (base / "python" / "pyproject.toml").write_text(
         f'[project]\nname = "y"\nversion = "{python}"\n', encoding="utf-8"
     )

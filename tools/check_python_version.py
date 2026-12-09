@@ -7,22 +7,20 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = re.compile(r'^version\s*=\s*"([^"]+)"\s*$', re.M)
+VERSION = re.compile(r'^version\s*=\s*"([^"]+)"\s*$', re.MULTILINE)
 
 
 def read_version(path: Path, section: str) -> str:
-    """Return the version in the named TOML section of the file."""
+    """Return the version in the named TOML section of the file, or "" when it is absent."""
     text = path.read_text(encoding="utf-8")
-    start = re.search(rf"^\[{re.escape(section)}\]\s*$", text, re.M)
+    start = re.search(rf"^\[{re.escape(section)}\]\s*$", text, re.MULTILINE)
     if start is None:
-        raise ValueError(f"{path}: no [{section}] section")
+        return ""
     rest = text[start.end():]
-    nxt = re.search(r"^\[", rest, re.M)
+    nxt = re.search(r"^\[", rest, re.MULTILINE)
     body = rest[: nxt.start()] if nxt else rest
     found = VERSION.search(body)
-    if found is None:
-        raise ValueError(f"{path}: no version in [{section}]")
-    return found.group(1)
+    return "" if found is None else found.group(1)
 
 
 def check(root: str) -> list[str]:
@@ -30,6 +28,8 @@ def check(root: str) -> list[str]:
     base = Path(root)
     crate = read_version(base / "Cargo.toml", "package")
     python = read_version(base / "python" / "pyproject.toml", "project")
+    if not crate or not python:
+        return ["no version found in Cargo.toml or python/pyproject.toml"]
     if crate != python:
         return [f"python/pyproject.toml version {python} differs from Cargo.toml version {crate}"]
     return []

@@ -23,7 +23,7 @@ try {
 
 `load(bytes)` still accepts an `ArrayBuffer`, a typed-array view or a compiled `WebAssembly.Module`.
 All members, arguments and errors are described in
-[docs/wasm.md](https://github.com/ricemath/ricemath-thinfilm-rust/blob/main/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/wasm.md).
 
 ## Licence
 

@@ -22,10 +22,10 @@ pip install pyrmaththinfilm
 import pyrmaththinfilm
 ```
 
-The wheels are built by `.github/workflows/wheels.yml` (maturin-action) for Linux
+The package needs Python 3.11 or later. The wheels are built by
+`.github/workflows/wheels.yml` (maturin-action) for Linux
 x86_64 and aarch64 (manylinux 2.28), macOS x86_64 and arm64, and Windows AMD64.
-The workflow keeps the wheels as artifacts; it does not upload them. A local wheel
-needs cargo and maturin:
+To build from source, you need cargo and maturin:
 
 ```sh
 (cd python && maturin build --release --locked -o ../target/wheels)

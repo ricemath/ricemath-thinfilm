@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmaththinfilm"
 version = "0.1.0"
-description = "Thin-film optics (Fresnel, Airy films, multilayers, ellipsometry, CIELAB) over ricemath-thinfilm (compiled pyo3 module, ctypes fallback)."
+description = "Thin-film optics for Python: Fresnel, multilayer, ellipsometry and CIELAB calculations."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -26,7 +26,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-thinfilm-rust"
+Homepage = "https://github.com/ricemath/ricemath-thinfilm"
+Documentation = "https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-thinfilm"
+Issues = "https://github.com/ricemath/ricemath-thinfilm/issues"
 
 # The wheel holds the compiled pyo3 module pyrmaththinfilm._native_pyo3 (abi3, Python 3.11 or later)
 # and the ctypes layer of python/pyrmaththinfilm/; the package imports the pyo3 module first.

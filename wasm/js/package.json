@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/thinfilm",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Thin-film optics in WebAssembly: a JavaScript wrapper over the ricemath-thinfilm module.",
   "type": "module",
   "main": "./thinfilm.js",

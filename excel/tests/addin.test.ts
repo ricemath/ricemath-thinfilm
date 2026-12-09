@@ -71,7 +71,7 @@ await test("Given invalid manifest resources, namespace or XML, when checked, th
     ["THINFILM", "WRONG", /namespace/i],
     ["excel/src/functions.html", "missing.html", /missing/i],
     ["</Hosts>", "</Wrong>", /XML/i],
-    ["0.1.0.0", "0.2.0.0", /Version/],
+    ["0.1.1.0", "0.2.0.0", /Version/],
   ] as const) {
     writeFileSync(file, original.replaceAll(before, after));
     rejected(dir, "check-manifest", message);

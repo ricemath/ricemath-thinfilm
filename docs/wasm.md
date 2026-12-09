@@ -201,7 +201,7 @@ node --input-type=module -e 'import{readFileSync as read}from"node:fs";import{lo
 node --input-type=module -e 'import{readFileSync as read}from"node:fs";import assert from"node:assert/strict";import{load,ThinfilmError}from"./wasm/js/thinfilm.js";const m=await load(read("target/wasm32-unknown-unknown/release/ricemath_thinfilm_wasm.wasm"));for(const f of[m.f64,m.f32]){assert.throws(()=>f.brewsterAngle(-1,1.5),e=>e instanceof ThinfilmError&&e.status===257&&e.code==="invalid_input"&&e.input==="incident"&&e.reason.length>0);const p=m.exports.rm_thinfilm_wasm_result_ptr();assert.throws(()=>f.call("unknown",[]),e=>e instanceof ThinfilmError&&e.status===100);assert.equal(m.exports.rm_thinfilm_wasm_result_ptr(),p);}console.log("errors: PASS");'
 node --input-type=module -e 'import{readFileSync as read}from"node:fs";import assert from"node:assert/strict";import{load}from"./wasm/js/thinfilm.js";const m=await load(read("target/wasm32-unknown-unknown/release/ricemath_thinfilm_wasm.wasm"));const body=read("wasm/js/thinfilm.d.ts","utf8").split("export interface Functions {")[1].split("\n}")[0];assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(x=>x[1]).sort(),Object.keys(m.f64).sort());console.log("Functions: 59 members, PASS");'
 ```
-The first command prints `0.1.0 0.982793723247329 { re: 1.5, im: 0 }`.
+The first command prints `0.1.1 0.982793723247329 { re: 1.5, im: 0 }`.
 The remaining commands print `errors: PASS` and `Functions: 59 members, PASS`.
 
 ## Build
@@ -228,7 +228,7 @@ as in the wrapper section above. `load` resolves to the module object; errors ar
 `node wasm/js/example.mjs target/wasm/thinfilm.wasm` prints the lines below. The gate runs it and compares.
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version 0.1.0
+version 0.1.1
 brewsterAngle 0.982793723247329
 normalIndex {"re":1.5,"im":0}
 interfaceReflectance 0.04000000000000001

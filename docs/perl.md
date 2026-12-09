@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::Thinfilm` version 0.1.0 is in `perl/` and is not on CPAN.
+`Math::RiceMath::Thinfilm` version 0.1.1 is in `perl/` and is not on CPAN.
 The distribution does not bundle the C shared library. Perl 5.20 or later is required.
 
 ## Why this route

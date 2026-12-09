@@ -204,7 +204,14 @@ node --input-type=module -e 'import{readFileSync as read}from"node:fs";import as
 The first command prints `0.1.1 0.982793723247329 { re: 1.5, im: 0 }`.
 The remaining commands print `errors: PASS` and `Functions: 59 members, PASS`.
 
-## Build
+## Install from npm
+```sh
+npm install @ricemath/thinfilm
+```
+Use Node 22 or later. The package is an ES module. Its page is https://www.npmjs.com/package/@ricemath/thinfilm
+The repository is https://github.com/ricemath/ricemath-thinfilm
+
+## Build from source
 The owner installs the target once: `rustup target add wasm32-unknown-unknown`.
 Then build from the repository root:
 ```sh
@@ -222,7 +229,7 @@ as in the wrapper section above. `load` resolves to the module object; errors ar
 - `f32` members round each float in the module; the slots stay f64.
 - Counts and indices must be nonnegative integers in range; other values are rejected.
 - A panic in the module is a `WebAssembly.RuntimeError`, not a `ThinfilmError`.
-- The package is private and is not published.
+- The package is `@ricemath/thinfilm` on npm.
 
 ## Example
 `node wasm/js/example.mjs target/wasm/thinfilm.wasm` prints the lines below. The gate runs it and compares.

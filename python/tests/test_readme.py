@@ -17,7 +17,8 @@ def test_example_runs_and_matches() -> None:
     assert code is not None
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
-        exec(compile(code[1], "README.md", "exec"), {})    assert buffer.getvalue() == code[2]
+        exec(compile(code[1], "README.md", "exec"), {})
+    assert buffer.getvalue() == code[2]
 
 
 def test_pyproject_readme() -> None:

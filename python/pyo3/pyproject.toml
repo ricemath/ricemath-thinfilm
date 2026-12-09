@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmaththinfilm-pyo3"
-version = "0.1.0"
+version = "0.1.1"
 description = "pyo3 extension module pyrmaththinfilm._native_pyo3 over ricemath-thinfilm."
 requires-python = ">=3.11"
 license = "MIT OR Apache-2.0"

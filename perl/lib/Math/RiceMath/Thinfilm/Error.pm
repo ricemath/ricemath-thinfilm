@@ -5,7 +5,7 @@ use warnings;
 
 use overload q{""} => sub { return $_[0]->message }, fallback => 1;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 # C kind number => [ kind name, class suffix ].
 my %KIND = (

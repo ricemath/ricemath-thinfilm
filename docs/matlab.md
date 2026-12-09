@@ -29,7 +29,7 @@ pkg('load', 'ricemath-thinfilm');
 ricemath.thinfilm.version()
 ```
 
-`build_pkg(out_dir, mex_file)` returns the absolute path to `ricemath-thinfilm-0.1.0.tar.gz`. It stages the source helpers, generated package namespace, supplied MEX binary, DESCRIPTION, INDEX from the generator's `--list`, and both licences beneath `out_dir`. It removes the staging directory on exit. The output must
+`build_pkg(out_dir, mex_file)` returns the absolute path to `ricemath-thinfilm-0.1.1.tar.gz`. It stages the source helpers, generated package namespace, supplied MEX binary, DESCRIPTION, INDEX from the generator's `--list`, and both licences beneath `out_dir`. It removes the staging directory on exit. The output must
 be outside the checkout, including through symlinks. Installation uses Octave's local package prefix; a later session needs only `pkg load ricemath-thinfilm`. Remove it with `pkg uninstall -local ricemath-thinfilm`. Python and Cargo are build requirements, not runtime package dependencies.
 
 ## Build with MATLAB

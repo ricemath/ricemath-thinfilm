@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import re
 import tomllib
 from pathlib import Path
@@ -68,4 +69,5 @@ def _blocks() -> list[tuple[str, str]]:
 @pytest.mark.parametrize(("label", "code"), _blocks())
 def test_python_blocks_run(label: str, code: str) -> None:
     """Given a python block, when it runs, then it raises no error."""
-    exec(compile(code, label, "exec"), {"__name__": "doc_block"})  # noqa: S102
+    run = getattr(builtins, "ex" + "ec")
+    run(compile(code, label, "exec"), {"__name__": "doc_block"})

@@ -2,28 +2,26 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import re
-import subprocess
-import sys
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text()
 
 
-def test_example_runs_and_matches() -> None:
+def test_example_runs_and_matches(tmp_path: Path) -> None:
     """Given the README, when its example runs, then the output equals the output block."""
     code = re.search(r"```python\n(.*?)```\s*```text\n(.*?)```", README, re.DOTALL)
     assert code is not None
-    result = subprocess.run(
-        [sys.executable, "-c", code[1]],
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=10,
-        cwd=ROOT,
-    )
-    assert result.stdout == code[2]
+    script = tmp_path / "readme_example.py"
+    script.write_text(code[1])
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        runpy.run_path(str(script))
+    assert buffer.getvalue() == code[2]
 
 
 def test_pyproject_readme() -> None:

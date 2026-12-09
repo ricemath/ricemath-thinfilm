@@ -1805,3 +1805,22 @@ All checks passed!
    Compiling once_cell v1.21.4
    Compiling ricemath-thinfilm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119411-384f5d8c9cd64044a122f8d775e75c26/demand-11c73bfddf1f4509be1c7d01a12bab0d-20261209-091118/work)
    Compiling pyo3-macros v0.30.1
+   Compiling pyrmaththinfilm-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119411-384f5d8c9cd64044a122f8d775e75c26/demand-11c73bfddf1f4509be1c7d01a12bab0d-20261209-091118/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 24.40s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-thinfilm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119411-384f5d8c9cd64044a122f8d775e75c26/demand-11c73bfddf1f4509be1c7d01a12bab0d-20261209-091118/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmaththinfilm-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119411-384f5d8c9cd64044a122f8d775e75c26/demand-11c73bfddf1f4509be1c7d01a12bab0d-20261209-091118/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.78s

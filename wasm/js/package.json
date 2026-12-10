@@ -8,7 +8,10 @@
   "exports": {".": {"types": "./thinfilm.d.ts", "import": "./thinfilm.js"}},
   "files": ["thinfilm.js", "thinfilm.d.ts", "thinfilm.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": {"access": "public"},
-  "repository": {"type": "git", "url": "git+https://github.com/ricemath/ricemath-thinfilm-rust.git", "directory": "wasm/js"},
+  "repository": {"type": "git", "url": "git+https://github.com/ricemath/ricemath-thinfilm.git", "directory": "wasm/js"},
+  "homepage": "https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/docs/wasm.md",
+  "bugs": {"url": "https://github.com/ricemath/ricemath-thinfilm/issues"},
+  "keywords": ["optics", "thin-film", "fresnel", "multilayer", "no-std", "webassembly", "wasm"],
   "engines": {"node": ">=22"},
   "license": "MIT OR Apache-2.0"
 }

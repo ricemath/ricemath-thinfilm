@@ -5,13 +5,13 @@ build-backend = "maturin"
 [project]
 name = "pyrmaththinfilm"
 version = "0.1.1"
-description = "Thin-film optics for Python: Fresnel, multilayer, ellipsometry and CIELAB calculations."
+description = "Calculate how thin coatings reflect, transmit and absorb light, and find their colour."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
-keywords = ["optics", "thin-film", "fresnel", "multilayer"]
+keywords = ["optics", "thin-film", "coatings", "fresnel", "multilayer", "ellipsometry", "colorimetry"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
@@ -20,7 +20,10 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]

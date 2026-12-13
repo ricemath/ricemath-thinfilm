@@ -56,7 +56,7 @@ A formula with a range. An array constant such as `{1.38,0,100}` is one argument
 
 ## Functions
 
-Every function works in double precision only. The page has 58 functions. Each name in the index links to its section.
+Every function works in double precision (`f64`) only. The page has 58 functions. Each name in the index links to its section.
 
 **How to read the inputs:**
 

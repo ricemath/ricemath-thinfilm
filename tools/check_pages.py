@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the user pages: docs/pages/functions.md and every page with the user-page line.
 
 Run `python3 tools/check_pages.py` from the repository root, or with `--self-test`.
@@ -26,7 +25,8 @@ _LINKS = [
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LINKS)
 FOOTER = (
     "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
     "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]"
     f"({BASE}LICENSE-MIT) or the [Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n"
     "<!-- user-page -->"
@@ -36,24 +36,26 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 PLAIN = "**In plain words:**"
-NOT_IN = re.compile(r"^Not in this language:(.*)$", re.M)
+NOT_IN = re.compile(r"^Not in this language:(.*)$", re.MULTILINE)
 
 
-def norm(name):
+def norm(name: str) -> str:
+    """Compare names without case and without underscores."""
     return name.replace("_", "").lower()
 
 
-def crate_functions(lib_text):
+def crate_functions(lib_text: str) -> list[str]:
+    """Return the lowercase names that src/lib.rs re-exports."""
     names = []
     for m in re.finditer(r"pub use \w+::(?:\{([^}]*)\}|(\w+));", lib_text):
-        for n in (m.group(1) or m.group(2)).replace("\n", " ").split(","):
-            n = n.strip()
+        for raw in (m.group(1) or m.group(2)).replace("\n", " ").split(","):
+            n = raw.strip()
             if n and n[0].islower():
                 names.append(n)
     return names
 
 
-def plain_words(text):
+def plain_words(text: str) -> dict[str, str]:
     """Map function name -> its In plain words paragraph, from functions.md text."""
     out, name = {}, None
     paras = re.split(r"\n\s*\n", text)
@@ -68,9 +70,10 @@ def plain_words(text):
     return out
 
 
-def check_functions_page(text, funcs):
+def check_functions_page(text: str, funcs: list[str]) -> list[str]:
+    """Check one section and one plain-words paragraph for each function."""
     faults = []
-    heads = re.findall(r"^### `?(\w+)", text, re.M)
+    heads = re.findall(r"^### `?(\w+)", text, re.MULTILINE)
     plain = plain_words(text)
     for f in funcs:
         if heads.count(f) != 1:
@@ -80,12 +83,32 @@ def check_functions_page(text, funcs):
     return faults
 
 
-def split_technical(text):
+def split_technical(text: str) -> str:
+    """Return the text before the last section Technical notes."""
     i = text.find("\n## Technical notes")
     return text if i < 0 else text[:i]
 
 
-def check_user_page(name, text, funcs, plain):
+def check_coverage(text: str, funcs: list[str], plain: dict[str, str]) -> list[str]:
+    """Check the functions that a language page documents or leaves out."""
+    faults = []
+    heads = re.findall(r"^#+ (.*)$", text, re.MULTILINE)
+    ids = {norm(w) for h in heads for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", h)}
+    ids |= {i[3:] for i in ids if i.startswith("new")}
+    skipped = set()
+    for m in NOT_IN.finditer(text):
+        skipped |= {norm(w) for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(1))}
+    for f in funcs:
+        if norm(f) in ids:
+            if plain[f] not in text:
+                faults.append(f"plain words of {f} differ from functions.md")
+        elif norm(f) not in skipped:
+            faults.append(f"{f} is neither documented nor in a Not in this language line")
+    return faults
+
+
+def check_user_page(name: str, text: str, funcs: list[str], plain: dict[str, str]) -> list[str]:
+    """Check one page that has the user-page line. Return the faults, each with the page."""
     if MARK not in text:
         return []
     faults = []
@@ -98,25 +121,13 @@ def check_user_page(name, text, funcs, plain):
         faults.append("## Release notes is missing")
     body = split_technical(text)
     faults += [f"banned text: {b}" for b in BANNED if b in body]
-    if name.endswith("under-construction.md"):
-        return [f"{name}: {f}" for f in faults]
-    heads = [h for h in re.findall(r"^#+ (.*)$", text, re.M)]
-    ids = {norm(w) for h in heads for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", h)}
-    ids |= {i[3:] for i in ids if i.startswith("new")}
-    skipped = set()
-    for m in NOT_IN.finditer(text):
-        skipped |= {norm(w) for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(1))}
-    if not name.endswith("functions.md"):
-        for f in funcs:
-            if norm(f) in ids:
-                if plain[f] not in text:
-                    faults.append(f"plain words of {f} differ from functions.md")
-            elif norm(f) not in skipped:
-                faults.append(f"{f} is neither documented nor in a Not in this language line")
+    if not special:
+        faults += check_coverage(text, funcs, plain)
     return [f"{name}: {f}" for f in faults]
 
 
-def run(root):
+def run(root: Path) -> list[str]:
+    """Check all pages under root. Return the faults."""
     funcs = crate_functions((root / "src/lib.rs").read_text())
     fpath = root / "docs/pages/functions.md"
     ftext = fpath.read_text()
@@ -131,22 +142,25 @@ def run(root):
     return faults
 
 
-def self_test():
+def self_test() -> None:
+    """Check that each kind of fault is found."""
     funcs = ["rafter_length", "roof_pitch"]
-    base = ("# t\n" + LANGUAGES + "\n\n## Group\n\n### rafter_length\n\n" + PLAIN + " Tells you a length.\n\n"
-            "### roof_pitch\n\n" + PLAIN + " Tells you a slope.\n\n" + FOOTER + "\n")
+    base = ("# t\n" + LANGUAGES + "\n\n## Group\n\n### rafter_length\n\n" + PLAIN
+            + " Tells you a length.\n\n### roof_pitch\n\n" + PLAIN + " Tells you a slope.\n\n"
+            + FOOTER + "\n")
     plain = plain_words(base)
     assert set(plain) == set(funcs), plain
-    page = ("# Go\n" + LANGUAGES + "\n\n## Release notes\n\n### NewRafterLength\n\n" + PLAIN +
-            " Tells you a length.\n\nNot in this language: roof_pitch\n\n" + FOOTER + "\n")
+    page = ("# Go\n" + LANGUAGES + "\n\n## Release notes\n\n### NewRafterLength\n\n"
+            + PLAIN + " Tells you a length.\n\nNot in this language: roof_pitch\n\n"
+            + FOOTER + "\n")
     assert check_functions_page(base, funcs) == []
     assert check_user_page("go/README.md", page, funcs, plain) == []
     cases = {
-        "missing function section": (check_functions_page, base.replace("### roof_pitch", "### other"), funcs),
-        "missing plain words": (check_functions_page, base.replace(PLAIN + " Tells you a slope.", "x"), funcs),
+        "missing function section": base.replace("### roof_pitch", "### other"),
+        "missing plain words": base.replace(PLAIN + " Tells you a slope.", "x"),
     }
-    for label, (fn, text, fl) in cases.items():
-        assert fn(text, fl), label
+    for label, text in cases.items():
+        assert check_functions_page(text, funcs), label
     user = {
         "changed plain words": page.replace("Tells you a length.", "Gives a length."),
         "missing footer": page.replace("Copyright", "Copy"),

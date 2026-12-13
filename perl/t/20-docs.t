@@ -59,7 +59,7 @@ SKIP: {
             or croak "Cannot run example: $OS_ERROR";
         my $got = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
         close $run or croak "Example failed: $code";
-        is( $got, $output, "Example output: " . ( $code =~ m{(\w+)\(}xms )[0] );
+        is( $got, $output, "Example output: " . ( $code =~ m{=\s(\w+)\(}xms )[0] );
     }
 }
 

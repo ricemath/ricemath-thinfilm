@@ -18,3 +18,4 @@ The first gate stopped at staticcheck because its default cache is read-only. Re
 The second gate uses temporary writable caches. The page and tests are complete; no further feature changes are planned while validation runs.
 The writable cache resolved the Go lint failure: staticcheck and golangci-lint passed with zero issues. The gate continues with race tests and the remaining bindings.
 Go race tests and benchmark smoke runs passed. The gate is building Go targets for other operating systems and architectures before the remaining binding checks.
+Go cross builds and WebAssembly validation passed, including 10,644 equal-bit replay rows. Python tests reached completion; waiting for Perl, MATLAB/Octave, and Excel checks.

@@ -9,7 +9,6 @@ import (
 	"go/token"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -69,21 +68,26 @@ func TestGoUserPageExamples(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
 	for _, program := range programs {
-		runGoPageProgram(t, ctx, program[0], program[1])
+		runGoPageProgram(ctx, t, program[0], program[1])
 	}
 }
 
-func runGoPageProgram(t *testing.T, ctx context.Context, source, want string) {
+func runGoPageProgram(ctx context.Context, t *testing.T, source, want string) {
 	t.Helper()
 	folder := t.TempDir()
 	module := must(os.Getwd())
 	mod := fmt.Sprintf("module pageexample\n\ngo 1.24\nrequire github.com/ricemath/ricemath-thinfilm-rust/go v0.0.0\nreplace github.com/ricemath/ricemath-thinfilm-rust/go => %q\n", module)
-	if err := os.WriteFile(filepath.Join(folder, "go.mod"), []byte(mod), 0o600); err != nil {
+	root, err := os.OpenRoot(folder)
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(folder, "main.go"), []byte(source), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	defer func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	writeGoPageFile(t, root, "go.mod", mod)
+	writeGoPageFile(t, root, "main.go", source)
 	cmd := exec.CommandContext(ctx, "go", "run", "main.go")
 	cmd.Dir = folder
 	cmd.Env = append(os.Environ(), "GOPROXY=off", "GOTOOLCHAIN=local", "GOWORK=off", "GOFLAGS=-p=2")
@@ -121,5 +125,21 @@ func TestGoUserPageLayout(t *testing.T) {
 		if !strings.Contains(strings.ToLower(doc), strings.ToLower(fact)) {
 			t.Errorf("missing user fact: %s", fact)
 		}
+	}
+}
+
+func writeGoPageFile(t *testing.T, root *os.Root, name, body string) {
+	t.Helper()
+	file, err := root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := file.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	if _, err := file.WriteString(body); err != nil {
+		t.Fatal(err)
 	}
 }

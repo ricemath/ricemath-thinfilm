@@ -34,3 +34,4 @@ PyO3 release, clippy, and Rust validation passed on the third run. Its editable-
 PyO3, wheel replay, and all 301 Perl checks passed again. MATLAB generated files, style, lint, and metrics are green in the final rerun.
 The third run passed MATLAB/Octave tests and replay: 10,644 rows, zero differences, 29.650 seconds. Only Excel and XLL final checks remain.
 Excel passed again. XLL static analysis is running; the following Wine tests will verify the temporary runtime-directory workaround.
+Wine ignored the XDG runtime override and still tried /run/user/1000. Testing its dedicated WINE_TMPDIR override on the generated harness before spending time on another full gate run.

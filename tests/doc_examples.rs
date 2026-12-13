@@ -150,17 +150,18 @@ fn guide_rust_blocks_have_executable_tests() -> std::io::Result<()> {
 /// output that the call gives.
 type ExampleCase = (&'static str, usize, String, String);
 
-fn readme_cases() -> Vec<ExampleCase> {
+// Each case keeps the call text (from `stringify!`) and the printed result of the same call.
+macro_rules! case {
+    ($name:literal, $block:literal, $call:expr, |$v:ident| $show:expr) => {
+        ($name, $block, stringify!($call).to_string(), {
+            let $v = $call;
+            $show
+        })
+    };
+}
+
+fn readme_cases_0() -> Vec<ExampleCase> {
     use ricemath_thinfilm::*;
-    // Each case keeps the call text (from `stringify!`) and the printed result of the same call.
-    macro_rules! case {
-        ($name:literal, $block:literal, $call:expr, |$v:ident| $show:expr) => {
-            ($name, $block, stringify!($call).to_string(), {
-                let $v = $call;
-                $show
-            })
-        };
-    }
     vec![
         case!(
             "qs1",
@@ -226,6 +227,12 @@ fn readme_cases() -> Vec<ExampleCase> {
             ellipsometric_angles(Complex::new(0.2_f64, 0.05), Complex::new(-0.4, 0.1)),
             |v| format!("{v:?}")
         ),
+    ]
+}
+
+fn readme_cases_1() -> Vec<ExampleCase> {
+    use ricemath_thinfilm::*;
+    vec![
         case!(
             "pseudo_dielectric",
             1,
@@ -289,6 +296,12 @@ fn readme_cases() -> Vec<ExampleCase> {
             ),
             |v| format!("{v:?}")
         ),
+    ]
+}
+
+fn readme_cases_2() -> Vec<ExampleCase> {
+    use ricemath_thinfilm::*;
+    vec![
         case!(
             "stack_reflection",
             1,
@@ -353,6 +366,12 @@ fn readme_cases() -> Vec<ExampleCase> {
             ),
             |v| format!("{v:?}")
         ),
+    ]
+}
+
+fn readme_cases_3() -> Vec<ExampleCase> {
+    use ricemath_thinfilm::*;
+    vec![
         case!(
             "stack_absorptance",
             1,
@@ -419,6 +438,12 @@ fn readme_cases() -> Vec<ExampleCase> {
             ),
             |v| format!("{v:?}")
         ),
+    ]
+}
+
+fn readme_cases_4() -> Vec<ExampleCase> {
+    use ricemath_thinfilm::*;
+    vec![
         case!(
             "internal_transmittance",
             1,
@@ -482,6 +507,16 @@ fn readme_cases() -> Vec<ExampleCase> {
             |v| format!("{v:?}")
         ),
     ]
+}
+
+fn readme_cases() -> Vec<ExampleCase> {
+    let mut all = Vec::new();
+    all.extend(readme_cases_0());
+    all.extend(readme_cases_1());
+    all.extend(readme_cases_2());
+    all.extend(readme_cases_3());
+    all.extend(readme_cases_4());
+    all
 }
 
 /// The Rust and text blocks of one README section: `(rust, text)` pairs.

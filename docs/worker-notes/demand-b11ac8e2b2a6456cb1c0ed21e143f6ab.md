@@ -30,3 +30,4 @@ Validation continues with writable tool caches; waiting for the gate result.
 Validation continues with writable tool caches; waiting for the gate result.
 The second gate run passed Python (10749 tests), wheel (23 tests), Perl, MATLAB (10644 replay rows), and Excel, then Wine failed on the read-only runtime directory. Rerun with XDG_RUNTIME_DIR in a private /tmp directory as well as the writable cache.
 Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.
+Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.

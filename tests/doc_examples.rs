@@ -146,7 +146,6 @@ fn guide_rust_blocks_have_executable_tests() -> std::io::Result<()> {
     Ok(())
 }
 
-
 /// One README example: the section, the number of the Rust block in it, the call text and the
 /// output that the call gives.
 type ExampleCase = (&'static str, usize, String, String);
@@ -163,38 +162,325 @@ fn readme_cases() -> Vec<ExampleCase> {
         };
     }
     vec![
-        case!("qs1", 0, film_reflectance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0), |v| format!("Reflectance: {:.4}", v.unwrap())),
-        case!("qs2", 1, brewster_angle(1.0_f64, -1.5), |v| format!("Error: {}", v.unwrap_err())),
-        case!("brewster_angle", 1, brewster_angle(1.0_f64, 1.5), |v| format!("{v:?}")),
-        case!("critical_angle", 1, critical_angle(1.5_f64, 1.0), |v| format!("{v:?}")),
-        case!("refraction_angle", 1, refraction_angle(1.0_f64, 1.5, 0.5), |v| format!("{v:?}")),
-        case!("tristimulus", 1, tristimulus(&[0.5_f64, 0.6, 0.7], &[0.2, 0.5, 0.3], &[0.1, 0.8, 0.1], &[0.9, 0.1, 0.0]), |v| format!("{v:?}")),
-        case!("chromaticity", 1, chromaticity([41.2_f64, 21.3, 1.9]), |v| format!("{v:?}")),
-        case!("cielab", 1, cielab([41.2_f64, 21.3, 1.9], [95.0, 100.0, 108.9]), |v| format!("{v:?}")),
-        case!("ellipsometric_angles", 1, ellipsometric_angles(Complex::new(0.2_f64, 0.05), Complex::new(-0.4, 0.1)), |v| format!("{v:?}")),
-        case!("pseudo_dielectric", 1, pseudo_dielectric(Complex::new(0.2_f64, 0.05), Complex::new(-0.4, 0.1), 1.0, 1.1), |v| format!("{v:?}")),
-        case!("film_reflection", 1, film_reflection(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
-        case!("film_transmission", 1, film_transmission(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
-        case!("film_reflectance", 1, film_reflectance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
-        case!("film_transmittance", 1, film_transmittance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
-        case!("stack_reflection", 1, stack_reflection(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
-        case!("stack_transmission", 1, stack_transmission(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
-        case!("stack_reflectance", 1, stack_reflectance(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
-        case!("stack_transmittance", 1, stack_transmittance(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
-        case!("stack_absorptance", 1, stack_absorptance(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
-        case!("normal_index", 1, normal_index(Complex::real(1.5_f64), 0.5), |v| format!("{v:?}")),
-        case!("fresnel_reflection", 1, fresnel_reflection(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5), |v| format!("{v:?}")),
-        case!("fresnel_transmission", 1, fresnel_transmission(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5), |v| format!("{v:?}")),
-        case!("interface_reflectance", 1, interface_reflectance(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5), |v| format!("{v:?}")),
-        case!("interface_transmittance", 1, interface_transmittance(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5), |v| format!("{v:?}")),
-        case!("internal_transmittance", 1, internal_transmittance(Layer::new(Complex::new(1.5_f64, 0.001), 1000.0), 0.0, 550.0), |v| format!("{v:?}")),
-        case!("cascade_reflectance", 1, cascade_reflectance(0.04_f64, 0.96, 0.04, 0.96, 0.04, 0.9), |v| format!("{v:?}")),
-        case!("cascade_transmittance", 1, cascade_transmittance(0.96_f64, 0.04, 0.04, 0.96, 0.9), |v| format!("{v:?}")),
-        case!("slab_reflectance", 1, slab_reflectance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.5), 1.0e6), 1.0, 550.0, 0.0), |v| format!("{v:?}")),
-        case!("slab_transmittance", 1, slab_transmittance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.5), 1.0e6), 1.0, 550.0, 0.0), |v| format!("{v:?}")),
-        case!("quarter_wave_thickness", 1, quarter_wave_thickness(1.38_f64, 550.0, 0.0), |v| format!("{v:?}")),
-        case!("bragg_reflectance", 1, bragg_reflectance(2.35_f64, 1.38, 4, 1.0, 1.52), |v| format!("{v:?}")),
-        case!("bragg_bandwidth", 1, bragg_bandwidth(2.35_f64, 1.38), |v| format!("{v:?}")),
+        case!(
+            "qs1",
+            0,
+            film_reflectance(
+                Polarization::S,
+                1.0_f64,
+                Layer::new(Complex::real(1.38), 99.6),
+                Complex::real(1.52),
+                550.0,
+                0.0
+            ),
+            |v| format!("Reflectance: {:.4}", v.unwrap())
+        ),
+        case!("qs2", 1, brewster_angle(1.0_f64, -1.5), |v| format!(
+            "Error: {}",
+            v.unwrap_err()
+        )),
+        case!(
+            "brewster_angle",
+            1,
+            brewster_angle(1.0_f64, 1.5),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "critical_angle",
+            1,
+            critical_angle(1.5_f64, 1.0),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "refraction_angle",
+            1,
+            refraction_angle(1.0_f64, 1.5, 0.5),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "tristimulus",
+            1,
+            tristimulus(
+                &[0.5_f64, 0.6, 0.7],
+                &[0.2, 0.5, 0.3],
+                &[0.1, 0.8, 0.1],
+                &[0.9, 0.1, 0.0]
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "chromaticity",
+            1,
+            chromaticity([41.2_f64, 21.3, 1.9]),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "cielab",
+            1,
+            cielab([41.2_f64, 21.3, 1.9], [95.0, 100.0, 108.9]),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "ellipsometric_angles",
+            1,
+            ellipsometric_angles(Complex::new(0.2_f64, 0.05), Complex::new(-0.4, 0.1)),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "pseudo_dielectric",
+            1,
+            pseudo_dielectric(
+                Complex::new(0.2_f64, 0.05),
+                Complex::new(-0.4, 0.1),
+                1.0,
+                1.1
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "film_reflection",
+            1,
+            film_reflection(
+                Polarization::S,
+                1.0_f64,
+                Layer::new(Complex::real(1.38), 99.6),
+                Complex::real(1.52),
+                550.0,
+                0.0
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "film_transmission",
+            1,
+            film_transmission(
+                Polarization::S,
+                1.0_f64,
+                Layer::new(Complex::real(1.38), 99.6),
+                Complex::real(1.52),
+                550.0,
+                0.0
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "film_reflectance",
+            1,
+            film_reflectance(
+                Polarization::S,
+                1.0_f64,
+                Layer::new(Complex::real(1.38), 99.6),
+                Complex::real(1.52),
+                550.0,
+                0.0
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "film_transmittance",
+            1,
+            film_transmittance(
+                Polarization::S,
+                1.0_f64,
+                Layer::new(Complex::real(1.38), 99.6),
+                Complex::real(1.52),
+                550.0,
+                0.0
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "stack_reflection",
+            1,
+            stack_reflection(
+                Polarization::S,
+                1.0_f64,
+                &[
+                    Layer::new(Complex::real(2.35), 58.5),
+                    Layer::new(Complex::real(1.38), 99.6)
+                ],
+                Complex::real(1.52),
+                550.0,
+                0.0
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "stack_transmission",
+            1,
+            stack_transmission(
+                Polarization::S,
+                1.0_f64,
+                &[
+                    Layer::new(Complex::real(2.35), 58.5),
+                    Layer::new(Complex::real(1.38), 99.6)
+                ],
+                Complex::real(1.52),
+                550.0,
+                0.0
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "stack_reflectance",
+            1,
+            stack_reflectance(
+                Polarization::S,
+                1.0_f64,
+                &[
+                    Layer::new(Complex::real(2.35), 58.5),
+                    Layer::new(Complex::real(1.38), 99.6)
+                ],
+                Complex::real(1.52),
+                550.0,
+                0.0
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "stack_transmittance",
+            1,
+            stack_transmittance(
+                Polarization::S,
+                1.0_f64,
+                &[
+                    Layer::new(Complex::real(2.35), 58.5),
+                    Layer::new(Complex::real(1.38), 99.6)
+                ],
+                Complex::real(1.52),
+                550.0,
+                0.0
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "stack_absorptance",
+            1,
+            stack_absorptance(
+                Polarization::S,
+                1.0_f64,
+                &[
+                    Layer::new(Complex::real(2.35), 58.5),
+                    Layer::new(Complex::real(1.38), 99.6)
+                ],
+                Complex::real(1.52),
+                550.0,
+                0.0
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "normal_index",
+            1,
+            normal_index(Complex::real(1.5_f64), 0.5),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "fresnel_reflection",
+            1,
+            fresnel_reflection(
+                Polarization::P,
+                Complex::real(1.0_f64),
+                Complex::real(1.5),
+                0.5
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "fresnel_transmission",
+            1,
+            fresnel_transmission(
+                Polarization::P,
+                Complex::real(1.0_f64),
+                Complex::real(1.5),
+                0.5
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "interface_reflectance",
+            1,
+            interface_reflectance(
+                Polarization::P,
+                Complex::real(1.0_f64),
+                Complex::real(1.5),
+                0.5
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "interface_transmittance",
+            1,
+            interface_transmittance(
+                Polarization::P,
+                Complex::real(1.0_f64),
+                Complex::real(1.5),
+                0.5
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "internal_transmittance",
+            1,
+            internal_transmittance(Layer::new(Complex::new(1.5_f64, 0.001), 1000.0), 0.0, 550.0),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "cascade_reflectance",
+            1,
+            cascade_reflectance(0.04_f64, 0.96, 0.04, 0.96, 0.04, 0.9),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "cascade_transmittance",
+            1,
+            cascade_transmittance(0.96_f64, 0.04, 0.04, 0.96, 0.9),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "slab_reflectance",
+            1,
+            slab_reflectance(
+                Polarization::S,
+                1.0_f64,
+                Layer::new(Complex::real(1.5), 1.0e6),
+                1.0,
+                550.0,
+                0.0
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "slab_transmittance",
+            1,
+            slab_transmittance(
+                Polarization::S,
+                1.0_f64,
+                Layer::new(Complex::real(1.5), 1.0e6),
+                1.0,
+                550.0,
+                0.0
+            ),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "quarter_wave_thickness",
+            1,
+            quarter_wave_thickness(1.38_f64, 550.0, 0.0),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "bragg_reflectance",
+            1,
+            bragg_reflectance(2.35_f64, 1.38, 4, 1.0, 1.52),
+            |v| format!("{v:?}")
+        ),
+        case!(
+            "bragg_bandwidth",
+            1,
+            bragg_bandwidth(2.35_f64, 1.38),
+            |v| format!("{v:?}")
+        ),
     ]
 }
 

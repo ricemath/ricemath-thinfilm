@@ -1474,38 +1474,38 @@ The table gives the largest measured error and the limit k, in units of eps * sc
 The largest error of `f64` is 46.499 (`film_transmittance`, limit 256). The largest error of `f32` is 28.494 (`film_transmittance`, limit 128).
 The table shows rounded measurements. It is not a limit for every input. We claim no speed measurement.
 
-| Function | `f64` error / limit | `f32` error / limit |
-|---|---|---|
-| `bragg_bandwidth` | 0.500 / 16 | 0.796 / 16 |
-| `bragg_reflectance` | 0.363 / 16 | 0.433 / 16 |
-| `brewster_angle` | 0.361 / 16 | 0.156 / 16 |
-| `cascade_reflectance` | 0.072 / 16 | 0.053 / 16 |
-| `cascade_transmittance` | 0.135 / 16 | 0.104 / 16 |
-| `chromaticity` | 0.337 / 16 | 0.335 / 16 |
-| `cielab` | 0.259 / 16 | 0.360 / 16 |
-| `critical_angle` | 0.169 / 16 | 0.318 / 16 |
-| `ellipsometric_angles` | 0.276 / 16 | 0.223 / 16 |
-| `film_reflectance` | 2.000 / 16 | 1.273 / 16 |
-| `film_reflection` | 1.005 / 16 | 0.982 / 16 |
-| `film_transmission` | 1.250 / 16 | 1.370 / 16 |
-| `film_transmittance` | 46.499 / 256 | 28.494 / 128 |
-| `fresnel_reflection` | 5.066 / 32 | 1.209 / 16 |
-| `fresnel_transmission` | 0.328 / 16 | 0.545 / 16 |
-| `interface_reflectance` | 5.066 / 32 | 1.500 / 16 |
-| `interface_transmittance` | 1.392 / 16 | 1.678 / 16 |
-| `internal_transmittance` | 0.199 / 16 | 0.242 / 16 |
-| `normal_index` | 0.478 / 16 | 0.320 / 16 |
-| `pseudo_dielectric` | 0.215 / 16 | 0.211 / 16 |
-| `quarter_wave_thickness` | 0.222 / 16 | 0.171 / 16 |
-| `refraction_angle` | 0.226 / 16 | 0.275 / 16 |
-| `slab_reflectance` | 1.018 / 16 | 0.753 / 16 |
-| `slab_transmittance` | 2.823 / 16 | 0.977 / 16 |
-| `stack_absorptance` | 2.250 / 16 | 1.500 / 16 |
-| `stack_reflectance` | 2.000 / 16 | 1.000 / 16 |
-| `stack_reflection` | 1.673 / 16 | 0.948 / 16 |
-| `stack_transmission` | 2.866 / 16 | 1.595 / 16 |
-| `stack_transmittance` | 2.532 / 16 | 2.438 / 16 |
-| `tristimulus` | 0.649 / 16 | 0.552 / 16 |
+| Function | Result (unit) | Main inputs (unit) | `f64` error / limit | `f32` error / limit |
+|---|---|---|---|---|
+| `bragg_bandwidth` | Fractional high-reflectance bandwidth (dimensionless) | high, low indices (dimensionless) | 0.500 / 16 | 0.796 / 16 |
+| `bragg_reflectance` | Design-wavelength mirror reflectance (dimensionless) | high, low, ambient, substrate indices; pair count (dimensionless) | 0.363 / 16 | 0.433 / 16 |
+| `brewster_angle` | Brewster angle (radians) (rad) | n1, n2 (dimensionless) | 0.361 / 16 | 0.156 / 16 |
+| `cascade_reflectance` | Two-surface incoherent reflectance R (dimensionless) | Rf, Tf, reverse Rf, reverse Tf, Rb, attenuation (dimensionless) | 0.072 / 16 | 0.053 / 16 |
+| `cascade_transmittance` | Two-surface incoherent transmittance T (dimensionless) | Tf, reverse Rf, Rb, Tb, attenuation (dimensionless) | 0.135 / 16 | 0.104 / 16 |
+| `chromaticity` | Chromaticity x and y (dimensionless) | XYZ (relative tristimulus units) | 0.337 / 16 | 0.335 / 16 |
+| `cielab` | CIELAB L*, a*, b* (dimensionless CIELAB coordinates) | XYZ and white point (same relative units) | 0.259 / 16 | 0.360 / 16 |
+| `critical_angle` | Critical angle (radians) (rad) | n1, n2 (dimensionless) | 0.169 / 16 | 0.318 / 16 |
+| `ellipsometric_angles` | Ellipsometric psi and delta (radians) (rad) | r_p, r_s (dimensionless complex amplitudes) | 0.276 / 16 | 0.223 / 16 |
+| `film_reflectance` | Film power reflectance R (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 2.000 / 16 | 1.273 / 16 |
+| `film_reflection` | Film reflection amplitude r (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 1.005 / 16 | 0.982 / 16 |
+| `film_transmission` | Film transmission amplitude t (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 1.250 / 16 | 1.370 / 16 |
+| `film_transmittance` | Film power transmittance T (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 46.499 / 256 | 28.494 / 128 |
+| `fresnel_reflection` | Interface reflection amplitude r (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 5.066 / 32 | 1.209 / 16 |
+| `fresnel_transmission` | Interface transmission amplitude t (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 0.328 / 16 | 0.545 / 16 |
+| `interface_reflectance` | Interface power reflectance R (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 5.066 / 32 | 1.500 / 16 |
+| `interface_transmittance` | Interface power transmittance T (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 1.392 / 16 | 1.678 / 16 |
+| `internal_transmittance` | Internal intensity attenuation (dimensionless) | layer N (dimensionless), d and lambda (length); xi (dimensionless) | 0.199 / 16 | 0.242 / 16 |
+| `normal_index` | Forward normal index q (dimensionless) | N, xi (dimensionless) | 0.478 / 16 | 0.320 / 16 |
+| `pseudo_dielectric` | Two-phase pseudo dielectric function (dimensionless) | r_p, r_s, ambient index (dimensionless); theta (rad) | 0.215 / 16 | 0.211 / 16 |
+| `quarter_wave_thickness` | Quarter-wave layer thickness (same length unit as lambda) | index, xi (dimensionless); lambda (length) | 0.222 / 16 | 0.171 / 16 |
+| `refraction_angle` | Refraction angle (radians) (rad) | n1, n2 (dimensionless); theta (rad) | 0.226 / 16 | 0.275 / 16 |
+| `slab_reflectance` | Bare thick-slab reflectance R (dimensionless) | slab N (dimensionless), d and lambda (length); theta (rad) | 1.018 / 16 | 0.753 / 16 |
+| `slab_transmittance` | Bare thick-slab transmittance T (dimensionless) | slab N (dimensionless), d and lambda (length); theta (rad) | 2.823 / 16 | 0.977 / 16 |
+| `stack_absorptance` | Stack total absorptance A = 1 - R - T (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.250 / 16 | 1.500 / 16 |
+| `stack_reflectance` | Stack power reflectance R (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.000 / 16 | 1.000 / 16 |
+| `stack_reflection` | Stack reflection amplitude r (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 1.673 / 16 | 0.948 / 16 |
+| `stack_transmission` | Stack transmission amplitude t (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.866 / 16 | 1.595 / 16 |
+| `stack_transmittance` | Stack power transmittance T (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.532 / 16 | 2.438 / 16 |
+| `tristimulus` | Weighted spectrum XYZ (relative units, perfect reflector Y = 100) | spectrum (dimensionless), x/y/z weights (common unit) | 0.649 / 16 | 0.552 / 16 |
 
 ## Sources
 

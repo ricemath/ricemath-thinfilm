@@ -1,86 +1,65 @@
-// The npm page wasm/js/README.md: its Node example runs on the built package, sections and links are checked.
-// Run: node --test wasm/tests/readme.mjs (after the WebAssembly build step of tools/gate.sh)
+// Execute the user-page programs through the packaged wrapper and check page coverage.
+// Run: node --test wasm/tests/readme.mjs after the WebAssembly build.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const pkgDir = join(root, 'wasm', 'js');
-const SECTIONS = ['# @ricemath/thinfilm', '## Install', '## Example (Node)', '## Example (browser)', '## Functions', '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
-const APP = '{"name": "app", "private": true, "type": "module"}\n';
-
-/** Headings of level 1 and 2 outside code blocks. */
-function headings(text) {
-  let inCode = false;
-  const out = [];
-  for (const line of text.split('\n')) {
-    if (line.startsWith('```')) inCode = !inCode;
-    else if (!inCode && /^#{1,2} /.test(line)) out.push(line);
-  }
-  return out;
-}
-
-/** Names the first line that names the old repository, or null. */
-function oldNameLine(text) {
-  const lines = text.split('\n');
-  const hit = lines.findIndex(line => line.includes('ricemath-thinfilm-rust'));
-  return hit < 0 ? null : `line ${hit + 1}: ${lines[hit]}`;
-}
-
-/** Every link target in the text that does not start with https://. */
-function badLinks(text) {
-  const bad = [];
-  text.split('\n').forEach((line, i) => {
-    for (const m of line.matchAll(/\]\(([^)\s]*)\)/g)) {
-      if (!m[1].startsWith('https://')) bad.push(`line ${i + 1}: ${m[1]}`);
-    }
-    for (const m of line.matchAll(/\bhttp:\/\/\S+/g)) bad.push(`line ${i + 1}: ${m[0]}`);
-  });
-  return bad;
-}
-
+const pkgDir = join(root, 'wasm/js');
 const readme = readFileSync(join(pkgDir, 'README.md'), 'utf8');
+const declarations = readFileSync(join(pkgDir, 'thinfilm.d.ts'), 'utf8');
+const methods = [...declarations.matchAll(/^  (\w+)\([^\n]*;/gm)].map(m => m[1]).filter(n => n !== 'constructor');
+const blocks = [...readme.matchAll(/```(js|ts)\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```/g)];
 
-test('the first Node example runs on the built package and prints its commented output', () => {
-  const after = readme.split('\n## Example (Node)\n')[1];
-  assert.ok(after, 'section "## Example (Node)" is missing');
-  const block = /```js\n([\s\S]*?)```/.exec(after)?.[1];
-  assert.ok(block, 'no js code block in "## Example (Node)"');
-  const expected = block.split('\n').filter(l => l.includes('// ')).map(l => l.slice(l.lastIndexOf('// ') + 3).trim());
-  assert.ok(expected.length >= 3, 'the example needs expected output in comments');
-
-  const wasm = [join(root, 'target', 'wasm', 'thinfilm.wasm'), join(pkgDir, 'thinfilm.wasm')].find(existsSync);
-  assert.ok(wasm, 'built thinfilm.wasm is missing: run the WebAssembly build step first');
-  const tmp = mkdtempSync(join(tmpdir(), 'thinfilm-readme-'));
-  try {
-    const dir = join(tmp, 'node_modules', '@ricemath', 'thinfilm');
-    mkdirSync(dir, {recursive: true});
-    for (const f of ['package.json', 'thinfilm.js', 'thinfilm.d.ts']) cpSync(join(pkgDir, f), join(dir, f));
-    cpSync(wasm, join(dir, 'thinfilm.wasm'));
-    writeFileSync(join(tmp, 'package.json'), APP);
-    writeFileSync(join(tmp, 'example.mjs'), block);
-    const out = execFileSync(process.execPath, ['example.mjs'], {cwd: tmp, encoding: 'utf8'});
-    assert.deepEqual(out.split('\n').filter(Boolean).map(l => l.trim()), expected);
-  } finally {
-    rmSync(tmp, {recursive: true, force: true});
+test('Given the API, when reading Functions, then every member has a full section and checked example', () => {
+  for (const name of ['load', ...methods]) {
+    const section = readme.split(`\n### ${name}\n`)[1]?.split(/\n###? /)[0];
+    assert.ok(section, `missing section: ${name}`);
+    for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
+      assert.ok(section.includes(`**${label}:**`), `${name}: missing ${label}`);
+    }
+    assert.match(section, /\| Name \| Type \| Unit \| Meaning \| Limits \|/);
+    assert.match(section, /```(?:js|ts)\n[\s\S]*?```\n\n```text\n/);
+    assert.ok(readme.includes(`](#${name.toLowerCase()})`), `no index link: ${name}`);
   }
 });
 
-test('the sections are in the order of the row', () => {
-  assert.deepEqual(headings(readme), SECTIONS);
+test('Given the page, when read in order, then install and quick start precede complete user sections', () => {
+  const headings = readme.match(/^## .+$/gm);
+  assert.deepEqual(headings, ['## Install', '## Quick start', '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes']);
+  assert.match(readme, /^# @ricemath\/thinfilm, for JavaScript and TypeScript\n\n\*\*Languages:\*\*/);
+  assert.ok(readme.trimEnd().endsWith('<!-- user-page -->'));
+  for (const [, target] of readme.matchAll(/\]\(([^)\s]+)\)/g)) {
+    assert.ok(target.startsWith('#') || target.startsWith('https://'), target);
+  }
 });
 
-test('every link starts with https://', () => {
-  assert.deepEqual(badLinks(readme), []);
-  assert.ok(readme.includes('https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/docs/wasm.md'));
-});
-
-test('no line names ricemath-thinfilm-rust, and a line that does fails with its number', () => {
-  assert.equal(oldNameLine(readme), null, 'wasm/js/README.md names ricemath-thinfilm-rust');
-  assert.equal(oldNameLine('a\nsee ricemath-thinfilm-rust\n'), 'line 2: see ricemath-thinfilm-rust');
-  assert.deepEqual(badLinks('x\n[a](docs/x.md)'), ['line 2: docs/x.md']);
+test('Given every page example, when run through the binding, then its printed output matches', () => {
+  assert.ok(blocks.length >= methods.length + 4, 'an example is missing its output block');
+  const allCodeBlocks = [...readme.matchAll(/```(?:js|ts)\n/g)];
+  assert.equal(blocks.length, allCodeBlocks.length, 'every example must have expected output');
+  const wasm = [join(root, 'target/wasm/thinfilm.wasm'), join(pkgDir, 'thinfilm.wasm')].find(existsSync);
+  assert.ok(wasm, 'build the WebAssembly module first');
+  const tmp = mkdtempSync(join(tmpdir(), 'thinfilm-user-page-'));
+  const dir = join(tmp, 'node_modules/@ricemath/thinfilm');
+  mkdirSync(dir, {recursive: true});
+  for (const file of ['package.json', 'thinfilm.js', 'thinfilm.d.ts']) cpSync(join(pkgDir, file), join(dir, file));
+  cpSync(wasm, join(dir, 'thinfilm.wasm'));
+  writeFileSync(join(tmp, 'package.json'), '{"private":true,"type":"module"}\n');
+  // Replay the browser asset request locally; keep its real load(bytes) call.
+  const browser = `globalThis.fetch = async url => {\n  if (url !== '/assets/thinfilm.wasm') throw new Error('unexpected asset');\n  const {readFile} = await import('node:fs/promises');\n  const bytes = await readFile(${JSON.stringify(join(dir, 'thinfilm.wasm'))});\n  return new Response(bytes);\n};\n`;
+  const programs = blocks.map(([, language, source, expected], index) => {
+    assert.ok(language === 'js' || language === 'ts');
+    return `{\n${source.includes("fetch('/assets/") ? browser : ''}${source.replace(/^import \{load(?:, ThinfilmError)?\} from '@ricemath\/thinfilm';\n/gm, '')}\n}\n` +
+      `console.log(${JSON.stringify(`END EXAMPLE ${index}`)});\n`;
+  });
+  const program = "import {load, ThinfilmError} from '@ricemath/thinfilm';\n" + programs.join('\n');
+  writeFileSync(join(tmp, 'examples.ts'), program);
+  const actual = execFileSync(process.execPath, ['--experimental-strip-types', 'examples.ts'], {cwd: tmp, encoding: 'utf8', timeout: 30000});
+  const expected = blocks.map(([, , , output], index) => output + `END EXAMPLE ${index}\n`).join('');
+  assert.equal(actual, expected);
 });

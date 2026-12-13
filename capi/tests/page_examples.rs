@@ -4,34 +4,37 @@ use std::process::Command;
 
 /// Return the pairs (c block, text block after it) of the page.
 fn examples(page: &str) -> Vec<(String, String)> {
-    let lines: Vec<&str> = page.lines().collect();
     let mut found = Vec::new();
-    let mut i = 0;
-    while i < lines.len() {
-        if lines[i] == "```c" {
-            let start = i + 1;
-            let mut end = start;
-            while lines[end] != "```" {
-                end += 1;
-            }
-            let mut next = end + 1;
-            while next < lines.len() && lines[next].is_empty() {
-                next += 1;
-            }
-            if next < lines.len() && lines[next] == "```text" {
-                let mut stop = next + 1;
-                while lines[stop] != "```" {
-                    stop += 1;
-                }
-                let code = lines[start..end].join("\n") + "\n";
-                let text = lines[next + 1..stop].join("\n") + "\n";
-                found.push((code, text));
-                i = stop;
+    let mut code: Option<String> = None;
+    let mut waiting: Option<String> = None;
+    let mut text: Option<(String, String)> = None;
+    let mut in_c = false;
+    for line in page.lines() {
+        if let Some((c, t)) = text.as_mut() {
+            if line == "```" {
+                found.push((core::mem::take(c), core::mem::take(t)));
+                text = None;
             } else {
-                i = end;
+                t.push_str(line);
+                t.push('\n');
             }
+        } else if in_c {
+            if line == "```" {
+                in_c = false;
+                waiting = code.take();
+            } else if let Some(c) = code.as_mut() {
+                c.push_str(line);
+                c.push('\n');
+            }
+        } else if line == "```c" {
+            in_c = true;
+            waiting = None;
+            code = Some(String::new());
+        } else if line == "```text" {
+            text = waiting.take().map(|c| (c, String::new()));
+        } else if !line.is_empty() {
+            waiting = None;
         }
-        i += 1;
     }
     found
 }
@@ -73,7 +76,12 @@ fn each_example_of_the_c_page_prints_the_text_after_it() {
         let source = if code.contains("#include") {
             code.clone()
         } else {
-            let body: String = code.lines().map(|l| format!("    {l}\n")).collect();
+            let mut body = String::new();
+            for l in code.lines() {
+                body.push_str("    ");
+                body.push_str(l);
+                body.push('\n');
+            }
             format!(
                 "#include \"ricemath_thinfilm.h\"\n#include <stdio.h>\n\nint main(void) {{\n{body}    return 0;\n}}\n"
             )

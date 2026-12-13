@@ -97,7 +97,7 @@ catch err
 end
 ```
 ```text
-OUTPUT
+ricemath:thinfilm:invalid_input
 ```
 
 ## Functions
@@ -223,7 +223,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.265345421347 
 ```
 
 **Method:** It takes four over pi times the arcsine of the index difference over the index sum.
@@ -260,7 +260,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.960743293342 
 ```
 
 **Method:** It uses the closed form of the reflection of a quarter-wave stack, in a form that does not overflow for many pairs.
@@ -294,7 +294,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.982793723247 
 ```
 
 **Method:** It takes the arctangent of the ratio of the two indices.
@@ -332,7 +332,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.0698985885708 
 ```
 
 **Method:** It adds the power of all bounces between the two surfaces.
@@ -369,7 +369,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.830516349189 
 ```
 
 **Method:** It adds the power of all bounces between the two surfaces.
@@ -402,7 +402,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.222222222222 0.333333333333 
 ```
 
 **Method:** It divides X and Y by the sum X + Y + Z.
@@ -436,7 +436,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+61.6542222095 -37.3213364364 -9.35307609792 
 ```
 
 **Method:** It applies the CIE cube-root formula to each value divided by the white value.
@@ -469,7 +469,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+50 22.360679775 5.17603658939 
 ```
 
 **Method:** It converts the two colour coordinates to polar coordinates.
@@ -503,7 +503,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.729727656227 
 ```
 
 **Method:** It takes the arcsine of the ratio of the two indices, in a form that stays exact near 90 degrees.
@@ -540,7 +540,7 @@ out = ricemath.thinfilm.debye_waller_reflection(0, struct('re', 1, 'im', 0), str
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re -0.199791297503 im 0
 ```
 
 **Method:** It uses the Debye-Waller reflection factor.
@@ -574,7 +574,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+3.31825287196 
 ```
 
 **Method:** It uses CIEDE2000 with kL, kC and kH equal to 1.
@@ -608,7 +608,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+3.46410161514 
 ```
 
 **Method:** It uses the Euclidean distance in CIELAB.
@@ -642,7 +642,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.471032715983 -2.89423869802 
 ```
 
 **Method:** It takes the size ratio and the phase difference of `r_p` and `r_s`.
@@ -676,7 +676,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.540302305868 0.304913536512 0.784283847548 
 ```
 
 **Method:** It uses [cos(2*psi), sin(2*psi)*cos(delta), sin(2*psi)*sin(delta)].
@@ -713,7 +713,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+579.427766635 
 ```
 
 **Method:** It uses wavelength = 4*d*q/order for a film with a constant index.
@@ -748,7 +748,7 @@ out = ricemath.thinfilm.film_phase_thickness(1, struct('index', struct('re', 1.3
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re 1.51243800658 im 0
 ```
 
 **Method:** It uses beta = 2*pi*d*q/wavelength.
@@ -786,7 +786,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.0184915056351 
 ```
 
 **Method:** It takes the square of the size of the Airy reflection coefficient.
@@ -823,7 +823,7 @@ out = ricemath.thinfilm.film_reflection(0, 1, struct('index', struct('re', 1.38,
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re -0.135885943315 im -0.00514937322673
 ```
 
 **Method:** It adds the reflections inside the film with the Airy formula.
@@ -860,7 +860,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+414.201758735 
 ```
 
 **Method:** It uses d = wavelength_1*wavelength_2/(2*q*abs(wavelength_1-wavelength_2)).
@@ -897,7 +897,7 @@ out = ricemath.thinfilm.film_transmission(0, 1, struct('index', struct('re', 1.3
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re 0.0468232561884 im 0.7886011136
 ```
 
 **Method:** It adds the transmitted waves inside the film with the Airy formula.
@@ -935,7 +935,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.981508494365 
 ```
 
 **Method:** It takes the square of the size of the Airy transmission coefficient, with the correction for the two media.
@@ -970,7 +970,7 @@ out = ricemath.thinfilm.fresnel_reflection(0, struct('re', 1, 'im', 0), struct('
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re -0.2 im 0
 ```
 
 **Method:** It uses the Fresnel formulas with the normal indices of the two media.
@@ -1005,7 +1005,7 @@ out = ricemath.thinfilm.fresnel_transmission(0, struct('re', 1, 'im', 0), struct
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re 0.8 im 0
 ```
 
 **Method:** It uses the Fresnel formulas with the normal indices of the two media.
@@ -1039,7 +1039,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+1.22474487139 
 ```
 
 **Method:** It takes the geometric mean of the ambient and substrate indices.
@@ -1077,7 +1077,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.030421773611 
 ```
 
 **Method:** It combines the power reflection and transmission of successive layers by the incoherent cascade.
@@ -1115,7 +1115,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.101520050504 
 ```
 
 **Method:** It combines the power reflection and transmission of successive layers by the incoherent cascade.
@@ -1153,7 +1153,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.868058175885 
 ```
 
 **Method:** It combines the power reflection and transmission of successive layers by the incoherent cascade.
@@ -1189,7 +1189,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.04 
 ```
 
 **Method:** It takes the square of the size of the Fresnel reflection coefficient.
@@ -1225,7 +1225,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.96 
 ```
 
 **Method:** It takes the square of the size of the Fresnel transmission coefficient, with the correction for the power in the two media.
@@ -1255,12 +1255,12 @@ Scalar components expand to compatible array shapes.
 
 <!-- run-example -->
 ```matlab
-out = ricemath.thinfilm.internal_transmittance(0, 0, 550);
+out = ricemath.thinfilm.internal_transmittance(struct('index', struct('re', 1.5, 'im', 0.02), 'thickness', 1000), 0, 550);
 fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.633206344407 
 ```
 
 **Method:** It takes the exponential of minus the absorption along the path in the layer.
@@ -1293,7 +1293,7 @@ out = ricemath.thinfilm.normal_index(struct('re', 1.5, 'im', 0), 0);
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re 1.5 im 0
 ```
 
 **Method:** It takes the square root of the index squared minus the tangential index squared, and picks the root of the wave that goes forward.
@@ -1329,7 +1329,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+113.656686983 
 ```
 
 **Method:** It uses wavelength/(2*pi*incident*sqrt(sin(angle)^2-(transmitted/incident)^2)).
@@ -1364,7 +1364,7 @@ out = ricemath.thinfilm.pseudo_dielectric(struct('re', 0.1, 'im', 0.02), struct(
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re 0.330086791529 im 0.135525894519
 ```
 
 **Method:** It inverts the two-phase ellipsometry formula for one bare substrate.
@@ -1399,7 +1399,7 @@ out = ricemath.thinfilm.pseudo_dielectric_from_angles(0.5, 1.2, 1, 0.4);
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re 0.146501915856 im -0.0134916618654
 ```
 
 **Method:** It converts the angles to rho and applies the two-phase inversion.
@@ -1434,7 +1434,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.0141104586418 
 ```
 
 **Method:** It squares (ambient*substrate-film^2)/(ambient*substrate+film^2).
@@ -1469,7 +1469,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+99.6376811594 
 ```
 
 **Method:** It divides the wavelength by four times the normal index.
@@ -1504,7 +1504,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.262620641825 
 ```
 
 **Method:** It uses Snell's law, which links the two angles and the two indices.
@@ -1537,7 +1537,7 @@ out = ricemath.thinfilm.rho_from_angles(0.5, 1.2);
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re 0.197956943485 im 0.509175273296
 ```
 
 **Method:** It uses rho = tan(psi)*exp(i*delta).
@@ -1575,7 +1575,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.0398749091263 
 ```
 
 **Method:** It uses the squared size of the Nevot-Croce reflection coefficient.
@@ -1612,7 +1612,7 @@ out = ricemath.thinfilm.rough_reflection(0, struct('re', 1, 'im', 0), struct('re
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re -0.199687027937 im 0
 ```
 
 **Method:** It uses the Nevot-Croce reflection factor.
@@ -1649,7 +1649,7 @@ out = ricemath.thinfilm.rough_transmission(0, struct('re', 1, 'im', 0), struct('
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re 0.80005220457 im 0
 ```
 
 **Method:** It uses the roughness transmission factor.
@@ -1687,7 +1687,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.0340948289725 
 ```
 
 **Method:** It adds the power of all bounces between the two faces of the plate.
@@ -1725,7 +1725,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.965905171027 
 ```
 
 **Method:** It adds the power of all bounces between the two faces of the plate.
@@ -1763,7 +1763,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.0318098964921 
 ```
 
 **Method:** It subtracts the reflected and the transmitted power from the incoming power.
@@ -1803,7 +1803,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0 
 ```
 
 **Method:** It takes the negative analytic derivative of the net normal power flux.
@@ -1840,7 +1840,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.785258126874 -3.12933943385 
 ```
 
 **Method:** It calculates the P and S stack reflection coefficients and their size ratio and phase difference.
@@ -1880,7 +1880,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.956812353616 
 ```
 
 **Method:** It calculates the net normal Poynting flux from the forward and backward waves.
@@ -1919,7 +1919,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0 
 ```
 
 **Method:** It subtracts the net normal power flux at the bottom of the layer from that at the top.
@@ -1957,7 +1957,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0 0.0318098964921 
 ```
 
 **Method:** It calculates the difference in net normal power flux across each layer.
@@ -1995,7 +1995,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.0431876463839 
 ```
 
 **Method:** It takes the square of the size of the stack reflection coefficient.
@@ -2032,7 +2032,7 @@ out = ricemath.thinfilm.stack_reflection(0, 1, struct('index', struct('re', [1.3
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re 0.207426699598 im -0.012720482606
 ```
 
 **Method:** It works from the substrate up, one layer at a time (the Airy recursion).
@@ -2069,7 +2069,7 @@ out = ricemath.thinfilm.stack_transmission(0, 1, struct('index', struct('re', [1
 fprintf('re %.12g im %.12g\n', out.re, out.im);
 ```
 ```text
-OUTPUT
+re -0.766877916584 im -0.00731395756842
 ```
 
 **Method:** It works from the substrate up, one layer at a time (the Airy recursion).
@@ -2107,7 +2107,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+0.925002457124 
 ```
 
 **Method:** It takes the square of the size of the stack transmission coefficient, with the correction for the two media.
@@ -2142,7 +2142,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+-0.746820374259 
 ```
 
 **Method:** It subtracts the S phase shift from the P phase shift.
@@ -2177,7 +2177,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+-1.51983858185 -2.26665895611 
 ```
 
 **Method:** It takes the arguments of the complex Fresnel reflection coefficients.
@@ -2213,7 +2213,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+29 30 25 
 ```
 
 **Method:** It sums the spectrum times each weight list and scales the sums so that a perfect reflector has Y = 100.
@@ -2250,7 +2250,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+38.3559378334 22.0429336134 
 ```
 
 **Method:** It solves the two-layer zero-reflection equations for phases in (0, pi/2].
@@ -2279,7 +2279,7 @@ out = ricemath.thinfilm.version();
 fprintf('%s\n', out);
 ```
 ```text
-OUTPUT
+0.1.1
 ```
 
 **Method:** It reads the version string from the loaded library.
@@ -2313,7 +2313,7 @@ fprintf('%.12g ', out(:));
 fprintf('\n');
 ```
 ```text
-OUTPUT
+19.418157486 18.4186518512 32.5965227796 
 ```
 
 **Method:** It reverses the CIE cube-root and linear formulas.
@@ -2353,7 +2353,7 @@ out = ricemath.thinfilm.brewster_angle(single(1), single(1.5));
 fprintf('%s %.8g\n', class(out), out);
 ```
 ```text
-OUTPUT
+single 0.98279375
 ```
 
 ## Accuracy

@@ -52,7 +52,8 @@ function check_examples(document)
     % CHECK_EXAMPLES Given the page, every marked call must print the shown output.
     pattern = '<!-- run-example -->\s*```matlab\n([\s\S]*?)```\s*```text\n([\s\S]*?)```';
     blocks = regexp(document, pattern, 'tokens');
-    assert(numel(blocks) >= 62, 'Missing executable examples');
+    names = ricemath_thinfilm_mex('functions');
+    assert(numel(blocks), numel(names) + 2, 'Missing executable examples');
     for k = 1:numel(blocks)
         actual = evalc(blocks{k}{1});
         assert(strcmp(actual, blocks{k}{2}), 'Document example %d output differs', k);

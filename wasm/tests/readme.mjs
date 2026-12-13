@@ -57,6 +57,13 @@ test('Given every page example, when run through the binding, then its printed o
     return `{\n${source.includes("fetch('/assets/") ? browser : ''}${source.replace(/^import \{load(?:, ThinfilmError)?\} from '@ricemath\/thinfilm';\n/gm, '')}\n}\n` +
       `console.log(${JSON.stringify(`END EXAMPLE ${index}`)});\n`;
   });
+  // Compile the TypeScript blocks as well as executing them; stripping alone cannot check types.
+  const typed = blocks.filter(([, language]) => language === 'ts').map(([, , source]) => source);
+  for (const [index, source] of typed.entries()) {
+    const file = join(tmp, `types-${index}.ts`);
+    writeFileSync(file, source);
+    execFileSync('tsc', ['--noEmit', '--strict', '--module', 'nodenext', '--moduleResolution', 'nodenext', '--target', 'es2022', file], {cwd: tmp, encoding: 'utf8', timeout: 30000});
+  }
   const program = "import {load, ThinfilmError} from '@ricemath/thinfilm';\n" + programs.join('\n');
   writeFileSync(join(tmp, 'examples.ts'), program);
   const actual = execFileSync(process.execPath, ['--experimental-strip-types', 'examples.ts'], {cwd: tmp, encoding: 'utf8', timeout: 30000});

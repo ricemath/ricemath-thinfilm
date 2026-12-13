@@ -231,6 +231,13 @@ console.log(m.version);
 
 **Result:** `readonly number[]`, a frozen array of numeric result slots.
 Complex results have `[re, im]` slots. Other arrays use the order in the named function section.
+For inputs, use the argument order of the named function.
+Replace each complex input with `re, im` and each layer with `index.re, index.im, thickness`.
+A layer list starts with its count, then the layer triples.
+A `Triple` uses three consecutive slots, with no count.
+For `tristimulus`, use spectrum count and values, X count and values, Y count and values, then Z values with no count.
+Raw names use underscores, such as `film_reflectance`.
+Both precisions use JavaScript numbers for these slots.
 
 **Errors:** `bad_call` for an unknown name, wrong slot count or malformed slots. Correct the name and numeric layout.
 `invalid_input` and `no_value` follow the named function's limits. Correct those inputs as that function describes.
@@ -262,7 +269,7 @@ console.log(JSON.stringify(m.f64.call('brewster_angle', [1, 1.5])));
 | index | `Complex` | none | complex refractive index (n + i k). n is finite and above 0. k is finite and 0 or more. | Finite re > 0; finite im >= 0 |
 | tangentialIndex | `number` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | Finite; >= 0 |
 
-**Result:** `Complex`. A complex number: the index of the wave along the normal. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex number: the index of the wave along the normal. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: The calculated normal index is not finite.
@@ -300,7 +307,7 @@ console.log(JSON.stringify(m.f32.normalIndex({re: 1.5, im: 0}, 0)));
 | transmitted | `Complex` | none | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. | Finite re > 0; finite im >= 0 |
 | tangentialIndex | `number` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | Finite; >= 0 |
 
-**Result:** `Complex`. A complex number: the Fresnel amplitude reflection coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex number: the Fresnel amplitude reflection coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: The Fresnel denominator is zero or the result is not finite.
@@ -338,7 +345,7 @@ console.log(JSON.stringify(m.f32.fresnelReflection(0, {re: 1, im: 0}, {re: 1.5, 
 | transmitted | `Complex` | none | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. | Finite re > 0; finite im >= 0 |
 | tangentialIndex | `number` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | Finite; >= 0 |
 
-**Result:** `Complex`. A complex number: the Fresnel amplitude transmission coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex number: the Fresnel amplitude transmission coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: The Fresnel denominator is zero or the result is not finite.
@@ -376,7 +383,7 @@ console.log(JSON.stringify(m.f32.fresnelTransmission(0, {re: 1, im: 0}, {re: 1.5
 | transmitted | `Complex` | none | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. | Finite re > 0; finite im >= 0 |
 | tangentialIndex | `number` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | Finite; >= 0 |
 
-**Result:** `number`. A number from 0 to 1.
+**Result:** `number`, with no unit. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: The Fresnel denominator is zero or the result is not finite.
@@ -414,7 +421,7 @@ console.log(JSON.stringify(m.f32.interfaceReflectance(0, {re: 1, im: 0}, {re: 1.
 | transmitted | `Complex` | none | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. | Finite re > 0; finite im >= 0 |
 | tangentialIndex | `number` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | Finite; >= 0 |
 
-**Result:** `number`. A number from 0 to 1.
+**Result:** `number`, with no unit. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: The Fresnel denominator is zero, the incident normal power is not positive, or the result is not finite.
@@ -563,7 +570,7 @@ console.log(JSON.stringify(m.f32.refractionAngle(1, 1.5, 0.5)));
 | wavelength | `number` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | Finite; 0 <= angle < pi/2 |
 
-**Result:** `Complex`. A complex number: the amplitude reflection coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex number: the amplitude reflection coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -603,7 +610,7 @@ console.log(JSON.stringify(m.f32.filmReflection(0, 1, {index: {re: 1.38, im: 0},
 | wavelength | `number` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | Finite; 0 <= angle < pi/2 |
 
-**Result:** `Complex`. A complex number: the amplitude transmission coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex number: the amplitude transmission coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -643,7 +650,7 @@ console.log(JSON.stringify(m.f32.filmTransmission(0, 1, {index: {re: 1.38, im: 0
 | wavelength | `number` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | Finite; 0 <= angle < pi/2 |
 
-**Result:** `number`. A number from 0 to 1: the share of the light power that is reflected.
+**Result:** `number`, with no unit. A number from 0 to 1: the share of the light power that is reflected.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -683,7 +690,7 @@ console.log(JSON.stringify(m.f32.filmReflectance(0, 1, {index: {re: 1.38, im: 0}
 | wavelength | `number` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | Finite; 0 <= angle < pi/2 |
 
-**Result:** `number`. A number from 0 to 1: the share of the light power that goes through.
+**Result:** `number`, with no unit. A number from 0 to 1: the share of the light power that goes through.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: The incident normal power is not positive or the result is not finite.
@@ -720,7 +727,7 @@ console.log(JSON.stringify(m.f32.filmTransmittance(0, 1, {index: {re: 1.38, im: 
 | tangentialIndex | `number` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | Finite; >= 0 |
 | wavelength | `number` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | Finite; > 0; same unit as thickness |
 
-**Result:** `number`. A number from 0 to 1.
+**Result:** `number`, with no unit. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -760,7 +767,7 @@ console.log(JSON.stringify(m.f32.internalTransmittance({index: {re: 1.38, im: 0}
 | backReflectance | `number` | none | reflectance of the back surface from inside. A finite number from 0 to 1. | Finite; 0 to 1 |
 | internal | `number` | none | internal transmittance of the layer. A finite number from 0 to 1. | Finite; 0 to 1 |
 
-**Result:** `number`. A number: the total reflectance.
+**Result:** `number`, with no unit. A number: the total reflectance.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: 1 - frontReflectanceBack * backReflectance * internal ** 2 <= 0, so the reflection series does not converge, or the result is not finite. Use a convergent set of power shares.
@@ -799,7 +806,7 @@ console.log(JSON.stringify(m.f32.cascadeReflectance(0.04, 0.96, 0.04, 0.96, 0.04
 | backTransmittance | `number` | none | transmittance of the back surface from inside. A finite number from 0 to 1. | Finite; 0 to 1 |
 | internal | `number` | none | internal transmittance of the layer. A finite number from 0 to 1. | Finite; 0 to 1 |
 
-**Result:** `number`. A number: the total transmittance.
+**Result:** `number`, with no unit. A number: the total transmittance.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: 1 - frontReflectanceBack * backReflectance * internal ** 2 <= 0, so the reflection series does not converge, or the result is not finite. Use a convergent set of power shares.
@@ -839,7 +846,7 @@ console.log(JSON.stringify(m.f32.cascadeTransmittance(0.96, 0.04, 0.04, 0.96, 0.
 | wavelength | `number` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | Finite; 0 <= angle < pi/2 |
 
-**Result:** `number`. A number from 0 to 1.
+**Result:** `number`, with no unit. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: An interface has no positive incident power, the reflection series does not converge, or the result is not finite.
@@ -879,7 +886,7 @@ console.log(JSON.stringify(m.f32.slabReflectance(0, 1, {index: {re: 1.5, im: 0.0
 | wavelength | `number` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | Finite; 0 <= angle < pi/2 |
 
-**Result:** `number`. A number from 0 to 1.
+**Result:** `number`, with no unit. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: An interface has no positive incident power, the reflection series does not converge, or the result is not finite.
@@ -917,7 +924,7 @@ console.log(JSON.stringify(m.f32.slabTransmittance(0, 1, {index: {re: 1.5, im: 0
 | ambient | `number` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | Finite; > 0 |
 | angle | `number` | rad | angle of incidence in radians. Above 0 and less than pi/2. | Finite; 0 < angle < pi/2 |
 
-**Result:** `Complex`. A complex number with no unit: the pseudo dielectric function. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex number with no unit: the pseudo dielectric function. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: rS is zero, rP/rS is -1, or the result is not finite. Use a nonsingular reflection ratio.
@@ -993,7 +1000,7 @@ console.log(JSON.stringify(m.f32.quarterWaveThickness(1.38, 550, 0)));
 | ambient | `number` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | Finite; > 0 |
 | substrate | `number` | none | real refractive index of the substrate. A finite number above 0. | Finite; > 0 |
 
-**Result:** `number`. A number from 0 to 1.
+**Result:** `number`, with no unit. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -1029,7 +1036,7 @@ console.log(JSON.stringify(m.f32.braggReflectance(2.1, 1.45, 8, 1, 1.5)));
 | high | `number` | none | index of the high-index layer. A finite number above 0. | Finite; > 0 |
 | low | `number` | none | index of the low-index layer. A finite number above 0. | Finite; > 0 |
 
-**Result:** `number`. The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength).
+**Result:** `number`, with no unit. The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength).
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -1176,7 +1183,7 @@ console.log(JSON.stringify(m.f32.cielab([20, 30, 10], [95, 100, 109])));
 | wavelength | `number` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | Finite; 0 <= angle < pi/2 |
 
-**Result:** `Complex`. A complex number: the amplitude reflection coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex number: the amplitude reflection coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -1216,7 +1223,7 @@ console.log(JSON.stringify(m.f32.stackReflection(0, 1, [{index: {re: 1.8, im: 0.
 | wavelength | `number` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | Finite; 0 <= angle < pi/2 |
 
-**Result:** `Complex`. A complex number: the amplitude transmission coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex number: the amplitude transmission coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -1256,7 +1263,7 @@ console.log(JSON.stringify(m.f32.stackTransmission(0, 1, [{index: {re: 1.8, im: 
 | wavelength | `number` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | Finite; 0 <= angle < pi/2 |
 
-**Result:** `number`. A number from 0 to 1.
+**Result:** `number`, with no unit. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -1296,7 +1303,7 @@ console.log(JSON.stringify(m.f32.stackReflectance(0, 1, [{index: {re: 1.8, im: 0
 | wavelength | `number` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | Finite; 0 <= angle < pi/2 |
 
-**Result:** `number`. A number from 0 to 1.
+**Result:** `number`, with no unit. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: The incident normal power is not positive or the result is not finite.
@@ -1336,7 +1343,7 @@ console.log(JSON.stringify(m.f32.stackTransmittance(0, 1, [{index: {re: 1.8, im:
 | wavelength | `number` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | Finite; 0 <= angle < pi/2 |
 
-**Result:** `number`. A number from 0 to 1: one minus the reflectance minus the transmittance.
+**Result:** `number`, with no unit. A number from 0 to 1: one minus the reflectance minus the transmittance.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: The incident normal power is not positive or the result is not finite.
@@ -1593,7 +1600,7 @@ console.log(JSON.stringify(m.f32.cielch([50, 20, -30])));
 | lab1 | `Triple` | colour coordinates | [L*, a*, b*]. Unit: colour coordinates. Limits: Three finite numbers. | Three finite numbers |
 | lab2 | `Triple` | colour coordinates | [L*, a*, b*]. Unit: colour coordinates. Limits: Three finite numbers. | Three finite numbers |
 
-**Result:** `number`. A number with no unit: the CIE 1976 colour difference.
+**Result:** `number`, with no unit. A number with no unit: the CIE 1976 colour difference.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -1629,7 +1636,7 @@ console.log(JSON.stringify(m.f32.deltaE76([50, 20, -30], [51, 22, -28])));
 | lab1 | `Triple` | colour coordinates | [L*, a*, b*]. Unit: colour coordinates. Limits: Three finite numbers. | Three finite numbers |
 | lab2 | `Triple` | colour coordinates | [L*, a*, b*]. Unit: colour coordinates. Limits: Three finite numbers. | Three finite numbers |
 
-**Result:** `number`. A number with no unit: the CIEDE2000 colour difference.
+**Result:** `number`, with no unit. A number with no unit: the CIEDE2000 colour difference.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -1704,7 +1711,7 @@ console.log(JSON.stringify(m.f32.stackEllipsometricAngles(1, [{index: {re: 1.8, 
 | psi | `number` | rad | Ellipsometer amplitude angle. Unit: rad. Limits: Finite; 0 <= psi < pi/2. | Finite; 0 <= psi < pi/2 |
 | delta | `number` | rad | Ellipsometer phase difference. Unit: rad. Limits: Finite. | Finite |
 
-**Result:** `Complex`. A complex number: the ratio rP/rS, with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex number: the ratio rP/rS, with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -1776,7 +1783,7 @@ console.log(JSON.stringify(m.f32.ellipsometricNsc(0.4, 0.7)));
 | ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 < angle < pi/2 |
 
-**Result:** `Complex`. A complex number: the apparent dielectric function, with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex number: the apparent dielectric function, with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: rho = tan(psi) exp(i delta) is -1 or the result is not finite. Use a nonsingular reflection ratio.
@@ -1933,7 +1940,7 @@ console.log(JSON.stringify(m.f32.filmThicknessFromFringes(1, 1.5, 0.5, 600, 400)
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 
-**Result:** `number`. A power share with no unit.
+**Result:** `number`, with no unit. A power share with no unit.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: An interface has no positive incident power, the reflection series does not converge, or the result is not finite.
@@ -1973,7 +1980,7 @@ console.log(JSON.stringify(m.f32.incoherentStackReflectance(0, 1, [{index: {re: 
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 
-**Result:** `number`. A power share with no unit.
+**Result:** `number`, with no unit. A power share with no unit.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: An interface has no positive incident power, the reflection series does not converge, or the result is not finite.
@@ -2013,7 +2020,7 @@ console.log(JSON.stringify(m.f32.incoherentStackTransmittance(0, 1, [{index: {re
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 
-**Result:** `number`. A power share with no unit.
+**Result:** `number`, with no unit. A power share with no unit.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: An interface has no positive incident power, the reflection series does not converge, or the result is not finite.
@@ -2049,7 +2056,7 @@ console.log(JSON.stringify(m.f32.incoherentStackAbsorptance(0, 1, [{index: {re: 
 | ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | substrate | `number` | none | Real refractive index of substrate. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 
-**Result:** `number`. A positive refractive index with no unit, for normal incidence.
+**Result:** `number`, with no unit. A positive refractive index with no unit, for normal incidence.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -2086,7 +2093,7 @@ console.log(JSON.stringify(m.f32.idealArIndex(1, 1.5)));
 | film | `number` | none | Real refractive index of film. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | substrate | `number` | none | Real refractive index of substrate. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 
-**Result:** `number`. A power share with no unit, for normal incidence.
+**Result:** `number`, with no unit. A power share with no unit, for normal incidence.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -2166,7 +2173,7 @@ console.log(JSON.stringify(m.f32.vCoatThicknesses(1, 2.2, 1.38, 4, 550)));
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 | layer | `number` | none | Zero-based layer index. Unit: none. Limits: Integer; 0 <= layer < layers.length. | Integer; 0 <= layer < layers.length |
 
-**Result:** `number`. A power share with no unit for the selected layer.
+**Result:** `number`, with no unit. A power share with no unit for the selected layer.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: The incident normal power is not positive or a calculated result is not finite.
@@ -2248,7 +2255,7 @@ console.log(JSON.stringify(m.f32.stackLayerAbsorptances(0, 1, [{index: {re: 1.8,
 | layer | `number` | none | Zero-based layer index. Unit: none. Limits: Integer; 0 <= layer < layers.length. | Integer; 0 <= layer < layers.length |
 | depth | `number` | length | Distance from the top of the selected layer. Unit: length. Limits: Finite; >= 0; <= layer thickness. | Finite; >= 0; <= layer thickness |
 
-**Result:** `number`. A number with no unit: net power toward the substrate divided by incident power.
+**Result:** `number`, with no unit. A number with no unit: net power toward the substrate divided by incident power.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: The incident normal power is not positive or a calculated result is not finite.
@@ -2330,7 +2337,7 @@ console.log(JSON.stringify(m.f32.stackAbsorptionDensity(0, 1, [{index: {re: 1.8,
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 | roughness | `number` | length | Root mean square surface height. Unit: length. Limits: Finite; >= 0. | Finite; >= 0 |
 
-**Result:** `Complex`. A complex amplitude coefficient with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex amplitude coefficient with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -2370,7 +2377,7 @@ console.log(JSON.stringify(m.f32.roughReflection(0, {re: 1, im: 0}, {re: 1.5, im
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 | roughness | `number` | length | Root mean square surface height. Unit: length. Limits: Finite; >= 0. | Finite; >= 0 |
 
-**Result:** `Complex`. A complex amplitude coefficient with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex amplitude coefficient with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -2410,7 +2417,7 @@ console.log(JSON.stringify(m.f32.debyeWallerReflection(0, {re: 1, im: 0}, {re: 1
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 | roughness | `number` | length | Root mean square surface height. Unit: length. Limits: Finite; >= 0. | Finite; >= 0 |
 
-**Result:** `Complex`. A complex amplitude coefficient with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`, with no unit. A complex amplitude coefficient with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.
@@ -2450,7 +2457,7 @@ console.log(JSON.stringify(m.f32.roughTransmission(0, {re: 1, im: 0}, {re: 1.5, 
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 | roughness | `number` | length | Root mean square surface height. Unit: length. Limits: Finite; >= 0. | Finite; >= 0 |
 
-**Result:** `number`. A power share with no unit.
+**Result:** `number`, with no unit. A power share with no unit.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
 `no_value`: A calculated result is not finite.

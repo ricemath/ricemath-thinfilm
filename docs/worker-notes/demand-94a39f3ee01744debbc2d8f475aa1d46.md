@@ -30,3 +30,4 @@ The gate rerun uses writable temporary caches; waiting for its remaining checks.
 The second gate passed through Excel and XLL compilation/lint, then Wine could not create its server directory under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR in a private writable /tmp directory, preserving all gate checks.
 The final gate rerun is in progress with writable temporary caches and runtime directories. No repository configuration was changed to resolve environment restrictions.
 The final gate rerun is in progress with writable temporary caches and runtime directories. No repository configuration was changed to resolve environment restrictions.
+The final gate rerun is in progress with writable temporary caches and runtime directories. No repository configuration was changed to resolve environment restrictions.

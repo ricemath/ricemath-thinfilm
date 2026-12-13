@@ -13,7 +13,8 @@ Many things have a very thin coating: camera lenses, eyeglasses, solar panels an
 - **Reflectance:** the share of the light power that bounces back. It is a number from 0 to 1.
 - **Transmittance:** the share of the light power that goes through. It is a number from 0 to 1.
 - **Absorptance:** the share of the light power that the material takes in. It is a number from 0 to 1.
-- **Amplitude coefficient:** the size and phase of a light wave, as a complex number. Its square size is the power share.
+- **Amplitude coefficient:** the size and phase of a light wave, as a complex number. Its squared size gives reflected power in the incident medium.
+  Transmitted power also needs the energy-flow factor for the two media.
 - **Phase:** the position in the wave cycle. It decides if two waves add up or cancel out.
 - **Substrate:** the thick material that holds the coating, for example a glass plate.
 - **Ambient:** the medium in front of the coating, often air.
@@ -22,7 +23,7 @@ Many things have a very thin coating: camera lenses, eyeglasses, solar panels an
 - **Coherent and incoherent:** coherent light waves keep their phase, so they make fringes. For incoherent light, in a thick layer, you add the power and not the waves.
 - **Total internal reflection:** all the light stays inside a dense material at a steep angle.
 - **Brewster angle:** the angle where P light does not reflect.
-- **Quarter-wave layer:** a layer that is one quarter of a wavelength thick. A stack of them is a Bragg mirror.
+- **Quarter-wave layer:** a layer whose optical thickness (index times thickness at normal incidence) is one quarter of the vacuum wavelength. A stack of them is a Bragg mirror.
 - **Ellipsometry:** a measurement of a film from the change in polarization of reflected light. It gives the angles psi and delta.
 - **CIE colour values (XYZ, CIELAB):** standard numbers for colour, from the International Commission on Illumination.
 
@@ -120,8 +121,8 @@ Also available as `brewster_angle_f32` with the same inputs and result type.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| incident | float | none | Real refractive index. | Finite and > 0. |
-| transmitted | float | none | Real refractive index. | Finite and > 0. |
+| incident | float | none | Index of the medium the light comes from. | Finite and > 0. |
+| transmitted | float | none | Index of the medium the light enters. | Finite and > 0. |
 
 **Result:** float; The angle in radians, above 0 and below pi/2.
 
@@ -158,8 +159,8 @@ Also available as `critical_angle_f32` with the same inputs and result type.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| incident | float | none | Real refractive index. | Finite and > 0. |
-| transmitted | float | none | Real refractive index. | Finite and > 0. A critical angle exists only if transmitted < incident. |
+| incident | float | none | Index of the medium the light comes from. | Finite and > 0. |
+| transmitted | float | none | Index of the medium the light enters. | Finite and > 0. A critical angle exists only if transmitted < incident. |
 
 **Result:** float; The angle in radians, above 0 and below pi/2.
 
@@ -196,8 +197,8 @@ Also available as `refraction_angle_f32` with the same inputs and result type.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| incident | float | none | Real refractive index. | Finite and > 0. |
-| transmitted | float | none | Real refractive index. | Finite and > 0. |
+| incident | float | none | Index of the medium the light comes from. | Finite and > 0. |
+| transmitted | float | none | Index of the medium the light enters. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 
 **Result:** float; The angle of the bent ray in radians, from the normal.
@@ -235,8 +236,8 @@ Also available as `tir_phase_shifts_f32` with the same inputs and result type.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| incident | float | none | Real refractive index. | Finite and > 0. |
-| transmitted | float | none | Real refractive index. | Finite and > 0. Must be < incident for total reflection. |
+| incident | float | none | Index of the medium the light comes from. | Finite and > 0. |
+| transmitted | float | none | Index of the medium the light enters. | Finite and > 0. Must be < incident for total reflection. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. Must be above the critical angle. |
 
 **Result:** PhaseShifts; fields `s` and `p` are the S and P phase shifts in radians. `s`: S phase shift; `p`: P phase shift. Both fields are floats in radians.
@@ -274,8 +275,8 @@ Also available as `tir_phase_difference_f32` with the same inputs and result typ
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| incident | float | none | Real refractive index. | Finite and > 0. |
-| transmitted | float | none | Real refractive index. | Finite and > 0. Must be < incident for total reflection. |
+| incident | float | none | Index of the medium the light comes from. | Finite and > 0. |
+| transmitted | float | none | Index of the medium the light enters. | Finite and > 0. Must be < incident for total reflection. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. Must be above the critical angle. |
 
 **Result:** float; P minus S phase shift in radians.
@@ -313,8 +314,8 @@ Also available as `penetration_depth_f32` with the same inputs and result type.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| incident | float | none | Real refractive index. | Finite and > 0. |
-| transmitted | float | none | Real refractive index. | Finite and > 0. Must be < incident for total reflection. |
+| incident | float | none | Index of the medium the light comes from. | Finite and > 0. |
+| transmitted | float | none | Index of the medium the light enters. | Finite and > 0. Must be < incident for total reflection. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. Must be above the critical angle. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 
@@ -658,8 +659,8 @@ Also available as `fresnel_reflection_f32` with the same inputs and result type.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
-| incident | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
-| transmitted | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| incident | _Z | none | Complex index n + i k of the first medium. | Finite n > 0 and k >= 0. |
+| transmitted | _Z | none | Complex index n + i k of the second medium. | Finite n > 0 and k >= 0. |
 | tangential_index | float | none | Ambient index times sin(angle). | Finite and >= 0. |
 
 **Result:** Complex; A complex number: the Fresnel amplitude reflection coefficient. The result has no unit.
@@ -698,8 +699,8 @@ Also available as `fresnel_transmission_f32` with the same inputs and result typ
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
-| incident | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
-| transmitted | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| incident | _Z | none | Complex index n + i k of the first medium. | Finite n > 0 and k >= 0. |
+| transmitted | _Z | none | Complex index n + i k of the second medium. | Finite n > 0 and k >= 0. |
 | tangential_index | float | none | Ambient index times sin(angle). | Finite and >= 0. |
 
 **Result:** Complex; A complex number: the Fresnel amplitude transmission coefficient. The result has no unit.
@@ -738,8 +739,8 @@ Also available as `interface_reflectance_f32` with the same inputs and result ty
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
-| incident | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
-| transmitted | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| incident | _Z | none | Complex index n + i k of the first medium. | Finite n > 0 and k >= 0. |
+| transmitted | _Z | none | Complex index n + i k of the second medium. | Finite n > 0 and k >= 0. |
 | tangential_index | float | none | Ambient index times sin(angle). | Finite and >= 0. |
 
 **Result:** float; A number from 0 to 1. This is a power fraction with no unit.
@@ -778,8 +779,8 @@ Also available as `interface_transmittance_f32` with the same inputs and result 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
-| incident | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
-| transmitted | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| incident | _Z | none | Complex index n + i k of the first medium. | Finite n > 0 and k >= 0. |
+| transmitted | _Z | none | Complex index n + i k of the second medium. | Finite n > 0 and k >= 0. |
 | tangential_index | float | none | Ambient index times sin(angle). | Finite and >= 0. |
 
 **Result:** float; A number from 0 to 1. This is a power fraction with no unit.
@@ -818,11 +819,11 @@ Also available as `rough_reflection_f32` with the same inputs and result type.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
-| incident | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
-| transmitted | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| incident | _Z | none | Complex index n + i k of the first medium. | Finite n > 0 and k >= 0. |
+| transmitted | _Z | none | Complex index n + i k of the second medium. | Finite n > 0 and k >= 0. |
 | tangential_index | float | none | Ambient index times sin(angle). | Finite and >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
-| roughness | float | length | Root mean square surface height. | Finite and >= 0. |
+| roughness | float | length | Root mean square surface height: a typical size of the surface height changes. | Finite and >= 0. |
 
 **Result:** Complex; amplitude coefficient with no unit; `re` and `im` are the real and imaginary parts.
 
@@ -860,11 +861,11 @@ Also available as `debye_waller_reflection_f32` with the same inputs and result 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
-| incident | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
-| transmitted | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| incident | _Z | none | Complex index n + i k of the first medium. | Finite n > 0 and k >= 0. |
+| transmitted | _Z | none | Complex index n + i k of the second medium. | Finite n > 0 and k >= 0. |
 | tangential_index | float | none | Ambient index times sin(angle). | Finite and >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
-| roughness | float | length | Root mean square surface height. | Finite and >= 0. |
+| roughness | float | length | Root mean square surface height: a typical size of the surface height changes. | Finite and >= 0. |
 
 **Result:** Complex; amplitude coefficient with no unit; `re` and `im` are the real and imaginary parts.
 
@@ -902,11 +903,11 @@ Also available as `rough_transmission_f32` with the same inputs and result type.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
-| incident | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
-| transmitted | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| incident | _Z | none | Complex index n + i k of the first medium. | Finite n > 0 and k >= 0. |
+| transmitted | _Z | none | Complex index n + i k of the second medium. | Finite n > 0 and k >= 0. |
 | tangential_index | float | none | Ambient index times sin(angle). | Finite and >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
-| roughness | float | length | Root mean square surface height. | Finite and >= 0. |
+| roughness | float | length | Root mean square surface height: a typical size of the surface height changes. | Finite and >= 0. |
 
 **Result:** Complex; amplitude coefficient with no unit; `re` and `im` are the real and imaginary parts.
 
@@ -944,11 +945,11 @@ Also available as `rough_interface_reflectance_f32` with the same inputs and res
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
-| incident | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
-| transmitted | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| incident | _Z | none | Complex index n + i k of the first medium. | Finite n > 0 and k >= 0. |
+| transmitted | _Z | none | Complex index n + i k of the second medium. | Finite n > 0 and k >= 0. |
 | tangential_index | float | none | Ambient index times sin(angle). | Finite and >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
-| roughness | float | length | Root mean square surface height. | Finite and >= 0. |
+| roughness | float | length | Root mean square surface height: a typical size of the surface height changes. | Finite and >= 0. |
 
 **Result:** float; reflected power fraction with no unit.
 
@@ -988,7 +989,7 @@ Also available as `film_reflection_f32` with the same inputs and result type.
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | film | _L | index: none; thickness: length | Layer: index and thickness. | Finite index n > 0, k >= 0; finite thickness >= 0. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 
@@ -1030,7 +1031,7 @@ Also available as `film_transmission_f32` with the same inputs and result type.
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | film | _L | index: none; thickness: length | Layer: index and thickness. | Finite index n > 0, k >= 0; finite thickness >= 0. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 
@@ -1072,7 +1073,7 @@ Also available as `film_reflectance_f32` with the same inputs and result type.
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | film | _L | index: none; thickness: length | Layer: index and thickness. | Finite index n > 0, k >= 0; finite thickness >= 0. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 
@@ -1114,7 +1115,7 @@ Also available as `film_transmittance_f32` with the same inputs and result type.
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | film | _L | index: none; thickness: length | Layer: index and thickness. | Finite index n > 0, k >= 0; finite thickness >= 0. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 
@@ -1314,12 +1315,12 @@ Also available as `cascade_reflectance_f32` with the same inputs and result type
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| front_reflectance | float | none | Front reflectance. | Finite; 0 <= value <= 1. |
-| front_transmittance | float | none | Front transmittance. | Finite; 0 <= value <= 1. |
-| front_reflectance_back | float | none | Front reflectance back. | Finite; 0 <= value <= 1. |
-| front_transmittance_back | float | none | Front transmittance back. | Finite; 0 <= value <= 1. |
-| back_reflectance | float | none | Back reflectance. | Finite; 0 <= value <= 1. |
-| internal | float | none | Internal. | Finite; 0 <= value <= 1. |
+| front_reflectance | float | none | Front surface reflectance from outside. | Finite; 0 <= value <= 1. |
+| front_transmittance | float | none | Front surface transmittance from outside. | Finite; 0 <= value <= 1. |
+| front_reflectance_back | float | none | Front surface reflectance from inside the layer. | Finite; 0 <= value <= 1. |
+| front_transmittance_back | float | none | Front surface transmittance from inside the layer. | Finite; 0 <= value <= 1. |
+| back_reflectance | float | none | Back surface reflectance from inside the layer. | Finite; 0 <= value <= 1. |
+| internal | float | none | Power fraction that crosses the layer once, without surface losses. | Finite; 0 <= value <= 1. |
 
 **Result:** float; A number: the total reflectance. This is a power fraction with no unit.
 
@@ -1356,11 +1357,11 @@ Also available as `cascade_transmittance_f32` with the same inputs and result ty
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| front_transmittance | float | none | Front transmittance. | Finite; 0 <= value <= 1. |
-| front_reflectance_back | float | none | Front reflectance back. | Finite; 0 <= value <= 1. |
-| back_reflectance | float | none | Back reflectance. | Finite; 0 <= value <= 1. |
-| back_transmittance | float | none | Back transmittance. | Finite; 0 <= value <= 1. |
-| internal | float | none | Internal. | Finite; 0 <= value <= 1. |
+| front_transmittance | float | none | Front surface transmittance from outside. | Finite; 0 <= value <= 1. |
+| front_reflectance_back | float | none | Front surface reflectance from inside the layer. | Finite; 0 <= value <= 1. |
+| back_reflectance | float | none | Back surface reflectance from inside the layer. | Finite; 0 <= value <= 1. |
+| back_transmittance | float | none | Back surface transmittance from inside the layer. | Finite; 0 <= value <= 1. |
+| internal | float | none | Power fraction that crosses the layer once, without surface losses. | Finite; 0 <= value <= 1. |
 
 **Result:** float; A number: the total transmittance. This is a power fraction with no unit.
 
@@ -1392,6 +1393,7 @@ def slab_reflectance(polarization: _Pol, ambient: float, slab: tuple[complex, fl
 ```
 
 Also available as `slab_reflectance_f32` with the same inputs and result type.
+The `slab` argument also accepts `Layer`, as the other overload in the type stubs specifies.
 
 **Inputs:**
 
@@ -1399,7 +1401,7 @@ Also available as `slab_reflectance_f32` with the same inputs and result type.
 |---|---|---|---|---|
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
-| slab | tuple[complex, float] | index: none; thickness: length | Plate: index and thickness. | Finite index n > 0, k >= 0; finite thickness >= 0. |
+| slab | Layer or tuple[complex, float] | index: none; thickness: length | Plate: index and thickness. | Finite index n > 0, k >= 0; finite thickness >= 0. |
 | exit | float | none | Index behind the layers. | Finite and > 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
@@ -1434,6 +1436,7 @@ def slab_transmittance(polarization: _Pol, ambient: float, slab: tuple[complex, 
 ```
 
 Also available as `slab_transmittance_f32` with the same inputs and result type.
+The `slab` argument also accepts `Layer`, as the other overload in the type stubs specifies.
 
 **Inputs:**
 
@@ -1441,7 +1444,7 @@ Also available as `slab_transmittance_f32` with the same inputs and result type.
 |---|---|---|---|---|
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
-| slab | tuple[complex, float] | index: none; thickness: length | Plate: index and thickness. | Finite index n > 0, k >= 0; finite thickness >= 0. |
+| slab | Layer or tuple[complex, float] | index: none; thickness: length | Plate: index and thickness. | Finite index n > 0, k >= 0; finite thickness >= 0. |
 | exit | float | none | Index behind the layers. | Finite and > 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
@@ -1650,7 +1653,7 @@ Also available as `bragg_reflectance_f32` with the same inputs and result type.
 | low | float | none | Index of the second layer in each mirror pair. | Finite and > 0. |
 | pairs | int | none | Number of high/low layer pairs. | Integer; 0 <= pairs <= 4294967295. |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
-| substrate | float | none | Real refractive index. | Finite and > 0. |
+| substrate | float | none | Index of the material under the layers. | Finite and > 0. |
 
 **Result:** float; A number from 0 to 1.
 
@@ -1688,7 +1691,7 @@ Also available as `ideal_ar_index_f32` with the same inputs and result type.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
-| substrate | float | none | Real refractive index. | Finite and > 0. |
+| substrate | float | none | Index of the material under the layers. | Finite and > 0. |
 
 **Result:** float; ideal film refractive index, with no unit.
 
@@ -1727,7 +1730,7 @@ Also available as `quarter_wave_ar_reflectance_f32` with the same inputs and res
 |---|---|---|---|---|
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | film | float | none | Film refractive index. | Finite and > 0. |
-| substrate | float | none | Real refractive index. | Finite and > 0. |
+| substrate | float | none | Index of the material under the layers. | Finite and > 0. |
 
 **Result:** float; reflected power fraction at the design wavelength, with no unit.
 
@@ -1767,7 +1770,7 @@ Also available as `v_coat_thicknesses_f32` with the same inputs and result type.
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | outer | float | none | Index next to the ambient. | Finite and > 0. |
 | inner | float | none | Index next to the substrate. | Finite and > 0. |
-| substrate | float | none | Real refractive index. | Finite and > 0. |
+| substrate | float | none | Index of the material under the layers. | Finite and > 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 
 **Result:** tuple[float, float]; outer and inner thicknesses, in that order, in the wavelength unit.
@@ -1846,7 +1849,7 @@ Also available as `stack_reflection_f32` with the same inputs and result type.
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | layers | Sequence[_L] | index: none; thickness: length | Layers in order, starting at the ambient. | 0 to 64 layers; each index n > 0, k >= 0; thickness >= 0; all finite. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 
@@ -1888,7 +1891,7 @@ Also available as `stack_transmission_f32` with the same inputs and result type.
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | layers | Sequence[_L] | index: none; thickness: length | Layers in order, starting at the ambient. | 0 to 64 layers; each index n > 0, k >= 0; thickness >= 0; all finite. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 
@@ -1930,7 +1933,7 @@ Also available as `stack_reflectance_f32` with the same inputs and result type.
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | layers | Sequence[_L] | index: none; thickness: length | Layers in order, starting at the ambient. | 0 to 64 layers; each index n > 0, k >= 0; thickness >= 0; all finite. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 
@@ -1972,7 +1975,7 @@ Also available as `stack_transmittance_f32` with the same inputs and result type
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | layers | Sequence[_L] | index: none; thickness: length | Layers in order, starting at the ambient. | 0 to 64 layers; each index n > 0, k >= 0; thickness >= 0; all finite. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 
@@ -2014,7 +2017,7 @@ Also available as `stack_absorptance_f32` with the same inputs and result type.
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | layers | Sequence[_L] | index: none; thickness: length | Layers in order, starting at the ambient. | 0 to 64 layers; each index n > 0, k >= 0; thickness >= 0; all finite. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 
@@ -2056,7 +2059,7 @@ Also available as `stack_layer_absorptance_f32` with the same inputs and result 
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | layers | Sequence[_L] | index: none; thickness: length | Layers in order, starting at the ambient. | 0 to 64 layers; each index n > 0, k >= 0; thickness >= 0; all finite. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 | layer | int | none | Position of the layer, starting at 0. | Integer; 0 <= layer < len(layers). |
@@ -2099,7 +2102,7 @@ Also available as `stack_layer_absorptances_f32` with the same inputs and result
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | layers | Sequence[_L] | index: none; thickness: length | Layers in order, starting at the ambient. | 0 to 64 layers; each index n > 0, k >= 0; thickness >= 0; all finite. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 
@@ -2141,7 +2144,7 @@ Also available as `stack_flux_at_f32` with the same inputs and result type.
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | layers | Sequence[_L] | index: none; thickness: length | Layers in order, starting at the ambient. | 0 to 64 layers; each index n > 0, k >= 0; thickness >= 0; all finite. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 | layer | int | none | Position of the layer, starting at 0. | Integer; 0 <= layer < len(layers). |
@@ -2185,7 +2188,7 @@ Also available as `stack_absorption_density_f32` with the same inputs and result
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | layers | Sequence[_L] | index: none; thickness: length | Layers in order, starting at the ambient. | 0 to 64 layers; each index n > 0, k >= 0; thickness >= 0; all finite. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 | layer | int | none | Position of the layer, starting at 0. | Integer; 0 <= layer < len(layers). |
@@ -2306,7 +2309,7 @@ Also available as `stack_ellipsometric_angles_f32` with the same inputs and resu
 |---|---|---|---|---|
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
 | layers | Sequence[_L] | index: none; thickness: length | Layers in order, starting at the ambient. | 0 to 64 layers; each index n > 0, k >= 0; thickness >= 0; all finite. |
-| substrate | _Z | none | Complex refractive index n + i k. | Finite n > 0 and k >= 0. |
+| substrate | _Z | none | Complex index n + i k of the material under the layers. | Finite n > 0 and k >= 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
 

@@ -39,3 +39,4 @@ Gate rerun continues with writable cache and Wine runtime directories; waiting f
 Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.
 Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.
 Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.
+Final: all requested page, metadata and example-test changes are written. The 78 focused checks pass; the full gate passed 10749 Python tests, wheel checks and all stages before the final Wine harness. Wine still requires a read-only /run/user/1000 directory despite the runtime override, so GATE GREEN could not be obtained in this environment. No protected configuration was changed.

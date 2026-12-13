@@ -46,6 +46,23 @@ for my $name (@Math::RiceMath::Thinfilm::EXPORT_OK) {
     like( $document, qr{^\|[^|\n]*`\Q$name\E`[^|\n]*\|}xms, "API documents $name" );
 }
 
+# Given each per-function example, when run, then its output equals the block after it.
+# The example runs through the binding, so it is skipped when the C library is not built.
+my $library_ready = eval { require FFI::Platypus; 1 }
+    && -f ( $ENV{RICEMATH_THINFILM_LIB} // "$Bin/../../target/release/libricemath_thinfilm_capi.so" );
+my @examples = $document =~ m{\*\*Example:\*\*\s+```perl\n(.*?)^```\s+```text\n(.*?)^```}xmsg;
+ok( @examples >= 60, 'The page has an example for each documented function' );
+SKIP: {
+    skip( 'FFI::Platypus or the C library is not available', scalar(@examples) / 2 ) if !$library_ready;
+    while ( my ( $code, $output ) = splice @examples, 0, 2 ) {
+        open my $run, '-|', $EXECUTABLE_NAME, "-I$Bin/../lib", '-e', $code
+            or croak "Cannot run example: $OS_ERROR";
+        my $got = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
+        close $run or croak "Example failed: $code";
+        is( $got, $output, "Example output: " . ( $code =~ m{(\w+)\(}xms )[0] );
+    }
+}
+
 done_testing();
 
 1;

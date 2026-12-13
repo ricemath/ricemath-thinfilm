@@ -29,11 +29,7 @@ For local installation, run `perl Makefile.PL`, `make`, then `make install` from
 `perl/`. After installation, set `RICEMATH_THINFILM_LIB` to the separately built
 library. Tests need Test2::V0. These commands and the gate upload nothing to CPAN.
 
-The import line (nothing is exported by default):
-
-```perl
-use Math::RiceMath::Thinfilm qw(film_reflectance);
-```
+The import line is `use Math::RiceMath::Thinfilm qw(film_reflectance);`. Nothing is exported by default.
 
 ## Quick start
 

@@ -30,7 +30,9 @@ console.log(m.f64.interfaceReflectance(0, {re: 1, im: 0}, {re: 1.5, im: 0}, 0));
 ```
 
 ```text
-PENDING
+0.1.1
+0.982793723247329
+0.04000000000000001
 ```
 
 This complete Node program catches an input error.
@@ -47,7 +49,7 @@ try {
 ```
 
 ```text
-PENDING
+invalid_input incident
 ```
 
 For a browser, use a bundler that resolves the package import.
@@ -62,7 +64,7 @@ console.log(m.f64.brewsterAngle(1, 1.5));
 ```
 
 ```text
-PENDING
+0.982793723247329
 ```
 
 TypeScript uses the same calls. The package supplies these input and result types.
@@ -76,7 +78,7 @@ console.log(angle);
 ```
 
 ```text
-PENDING
+0.982793723247329
 ```
 
 ## Functions
@@ -209,7 +211,7 @@ console.log(m.version);
 ```
 
 ```text
-PENDING
+0.1.1
 ```
 
 **Method:** It compiles and instantiates a WebAssembly module with no imports.
@@ -242,7 +244,7 @@ console.log(JSON.stringify(m.f64.call('brewster_angle', [1, 1.5])));
 ```
 
 ```text
-PENDING
+[0.982793723247329]
 ```
 
 **Method:** It sends flat numeric slots to the numbered module function.
@@ -276,7 +278,8 @@ console.log(JSON.stringify(m.f32.normalIndex({re: 1.5, im: 0}, 0)));
 ```
 
 ```text
-PENDING
+{"re":1.5,"im":0}
+{"re":1.5,"im":0}
 ```
 
 **Method:** It takes the square root of the index squared minus the tangential index squared, and picks the root of the wave that goes forward.
@@ -312,7 +315,8 @@ console.log(JSON.stringify(m.f32.fresnelReflection(0, {re: 1, im: 0}, {re: 1.5, 
 ```
 
 ```text
-PENDING
+{"re":-0.2,"im":0}
+{"re":-0.20000000298023224,"im":0}
 ```
 
 **Method:** It uses the Fresnel formulas with the normal indices of the two media.
@@ -348,7 +352,8 @@ console.log(JSON.stringify(m.f32.fresnelTransmission(0, {re: 1, im: 0}, {re: 1.5
 ```
 
 ```text
-PENDING
+{"re":0.8,"im":0}
+{"re":0.800000011920929,"im":0}
 ```
 
 **Method:** It uses the Fresnel formulas with the normal indices of the two media.
@@ -384,7 +389,8 @@ console.log(JSON.stringify(m.f32.interfaceReflectance(0, {re: 1, im: 0}, {re: 1.
 ```
 
 ```text
-PENDING
+0.04000000000000001
+0.04000000283122063
 ```
 
 **Method:** It takes the square of the size of the Fresnel reflection coefficient.
@@ -420,7 +426,8 @@ console.log(JSON.stringify(m.f32.interfaceTransmittance(0, {re: 1, im: 0}, {re: 
 ```
 
 ```text
-PENDING
+0.9600000000000002
+0.9600000381469727
 ```
 
 **Method:** It takes the square of the size of the Fresnel transmission coefficient, with the correction for the power in the two media.
@@ -454,7 +461,8 @@ console.log(JSON.stringify(m.f32.brewsterAngle(1, 1.5)));
 ```
 
 ```text
-PENDING
+0.982793723247329
+0.9827937483787537
 ```
 
 **Method:** It takes the arctangent of the ratio of the two indices.
@@ -488,7 +496,8 @@ console.log(JSON.stringify(m.f32.criticalAngle(1.5, 1)));
 ```
 
 ```text
-PENDING
+0.7297276562269663
+0.7297276258468628
 ```
 
 **Method:** It takes the arcsine of the ratio of the two indices, in a form that stays exact near 90 degrees.
@@ -523,7 +532,8 @@ console.log(JSON.stringify(m.f32.refractionAngle(1, 1.5, 0.5)));
 ```
 
 ```text
-PENDING
+0.32532528522279924
+0.32532528042793274
 ```
 
 **Method:** It uses Snell's law, which links the two angles and the two indices.
@@ -561,7 +571,8 @@ console.log(JSON.stringify(m.f32.filmReflection(0, 1, {index: {re: 1.38, im: 0},
 ```
 
 ```text
-PENDING
+{"re":-0.14701418991324913,"im":-0.008452123300736173}
+{"re":-0.14701421558856964,"im":-0.008452112786471844}
 ```
 
 **Method:** It adds the reflections inside the film with the Airy formula.
@@ -599,7 +610,8 @@ console.log(JSON.stringify(m.f32.filmTransmission(0, 1, {index: {re: 1.38, im: 0
 ```
 
 ```text
-PENDING
+{"re":0.07306709741744212,"im":0.7737661461115678}
+{"re":0.07306700944900513,"im":0.7737661600112915}
 ```
 
 **Method:** It adds the transmitted waves inside the film with the Airy formula.
@@ -637,7 +649,8 @@ console.log(JSON.stringify(m.f32.filmReflectance(0, 1, {index: {re: 1.38, im: 0}
 ```
 
 ```text
-PENDING
+0.02168461042413973
+0.021684616804122925
 ```
 
 **Method:** It takes the square of the size of the Airy reflection coefficient.
@@ -675,7 +688,8 @@ console.log(JSON.stringify(m.f32.filmTransmittance(0, 1, {index: {re: 1.38, im: 
 ```
 
 ```text
-PENDING
+0.97831538957586
+0.9783153533935547
 ```
 
 **Method:** It takes the square of the size of the Airy transmission coefficient, with the correction for the two media.
@@ -710,7 +724,8 @@ console.log(JSON.stringify(m.f32.internalTransmittance({index: {re: 1.38, im: 0}
 ```
 
 ```text
-PENDING
+1
+1
 ```
 
 **Method:** It takes the exponential of minus the absorption along the path in the layer.
@@ -748,7 +763,8 @@ console.log(JSON.stringify(m.f32.cascadeReflectance(0.04, 0.96, 0.04, 0.96, 0.04
 ```
 
 ```text
-PENDING
+0.06989858857078775
+0.0698985829949379
 ```
 
 **Method:** It adds the power of all bounces between the two surfaces.
@@ -785,7 +801,8 @@ console.log(JSON.stringify(m.f32.cascadeTransmittance(0.96, 0.04, 0.04, 0.96, 0.
 ```
 
 ```text
-PENDING
+0.8305163491885483
+0.8305162787437439
 ```
 
 **Method:** It adds the power of all bounces between the two surfaces.
@@ -823,7 +840,8 @@ console.log(JSON.stringify(m.f32.slabReflectance(0, 1, {index: {re: 1.5, im: 0.0
 ```
 
 ```text
-PENDING
+0.08678369315398543
+0.08678368479013443
 ```
 
 **Method:** It adds the power of all bounces between the two faces of the plate.
@@ -861,7 +879,8 @@ console.log(JSON.stringify(m.f32.slabTransmittance(0, 1, {index: {re: 1.5, im: 0
 ```
 
 ```text
-PENDING
+0.7016444532539104
+0.7016445398330688
 ```
 
 **Method:** It adds the power of all bounces between the two faces of the plate.
@@ -897,7 +916,8 @@ console.log(JSON.stringify(m.f32.pseudoDielectric({re: 0.1, im: 0.05}, {re: -0.2
 ```
 
 ```text
-PENDING
+{"re":0.29239032175795754,"im":0.4137915266417819}
+{"re":0.2923903465270996,"im":0.4137914478778839}
 ```
 
 **Method:** It inverts the two-phase ellipsometry formula for one bare substrate.
@@ -932,7 +952,8 @@ console.log(JSON.stringify(m.f32.quarterWaveThickness(1.38, 550, 0)));
 ```
 
 ```text
-PENDING
+99.6376811594203
+99.63768005371094
 ```
 
 **Method:** It divides the wavelength by four times the normal index.
@@ -969,7 +990,8 @@ console.log(JSON.stringify(m.f32.braggReflectance(2.1, 1.45, 8, 1, 1.5)));
 ```
 
 ```text
-PENDING
+0.9929074271195606
+0.9929074048995972
 ```
 
 **Method:** It uses the closed form of the reflection of a quarter-wave stack, in a form that does not overflow for many pairs.
@@ -1003,7 +1025,8 @@ console.log(JSON.stringify(m.f32.braggBandwidth(2.1, 1.45)));
 ```
 
 ```text
-PENDING
+0.2344510286194974
+0.23445095121860504
 ```
 
 **Method:** It takes four over pi times the arcsine of the index difference over the index sum.
@@ -1037,7 +1060,8 @@ console.log(JSON.stringify(m.f32.ellipsometricAngles({re: 0.1, im: 0.05}, {re: -
 ```
 
 ```text
-PENDING
+[0.5076234328045056,-2.578276392097825]
+[0.5076234340667725,-2.5782763957977295]
 ```
 
 **Method:** It takes the size ratio and the phase difference of `r_p` and `r_s`.
@@ -1070,7 +1094,8 @@ console.log(JSON.stringify(m.f32.chromaticity([20, 30, 10])));
 ```
 
 ```text
-PENDING
+[0.3333333333333333,0.5]
+[0.3333333432674408,0.5]
 ```
 
 **Method:** It divides X and Y by the sum X + Y + Z.
@@ -1104,7 +1129,8 @@ console.log(JSON.stringify(m.f32.cielab([20, 30, 10], [95, 100, 109])));
 ```
 
 ```text
-PENDING
+[61.65422220953167,-37.2723004115833,43.68355235390686]
+[61.65422058105469,-37.27230453491211,43.68355178833008]
 ```
 
 **Method:** It applies the CIE cube-root formula to each value divided by the white value.
@@ -1142,7 +1168,8 @@ console.log(JSON.stringify(m.f32.stackReflection(0, 1, [{index: {re: 1.8, im: 0.
 ```
 
 ```text
-PENDING
+{"re":-0.3750821587617169,"im":-0.07659441531703697}
+{"re":-0.3750821352005005,"im":-0.07659440487623215}
 ```
 
 **Method:** It works from the substrate up, one layer at a time (the Airy recursion).
@@ -1180,7 +1207,8 @@ console.log(JSON.stringify(m.f32.stackTransmission(0, 1, [{index: {re: 1.8, im: 
 ```
 
 ```text
-PENDING
+{"re":-0.2544100202645032,"im":0.6362633625002311}
+{"re":-0.2544100284576416,"im":0.636263370513916}
 ```
 
 **Method:** It works from the substrate up, one layer at a time (the Airy recursion).
@@ -1218,7 +1246,8 @@ console.log(JSON.stringify(m.f32.stackReflectance(0, 1, [{index: {re: 1.8, im: 0
 ```
 
 ```text
-PENDING
+0.14655333027910855
+0.14655330777168274
 ```
 
 **Method:** It takes the square of the size of the stack reflection coefficient.
@@ -1256,7 +1285,8 @@ console.log(JSON.stringify(m.f32.stackTransmittance(0, 1, [{index: {re: 1.8, im:
 ```
 
 ```text
-PENDING
+0.7604854385688249
+0.7604854702949524
 ```
 
 **Method:** It takes the square of the size of the stack transmission coefficient, with the correction for the two media.
@@ -1294,7 +1324,8 @@ console.log(JSON.stringify(m.f32.stackAbsorptance(0, 1, [{index: {re: 1.8, im: 0
 ```
 
 ```text
-PENDING
+0.09296123115206656
+0.09296125173568726
 ```
 
 **Method:** It subtracts the reflected and the transmitted power from the incoming power.
@@ -1330,7 +1361,8 @@ console.log(JSON.stringify(m.f32.tristimulus([0.2, 0.4, 0.3], [1, 2, 1], [1, 3, 
 ```
 
 ```text
-PENDING
+[26,34,26]
+[26,34,26]
 ```
 
 **Method:** It sums the spectrum times each weight list and scales the sums so that a perfect reflector has Y = 100.
@@ -1365,7 +1397,8 @@ console.log(JSON.stringify(m.f32.tirPhaseShifts(1.5, 1, 0.9)));
 ```
 
 ```text
-PENDING
+[-1.1690391258045478,-1.9586010871416537]
+[-1.1690391302108765,-1.9586009979248047]
 ```
 
 **Method:** It takes the arguments of the S and P Fresnel reflection coefficients.
@@ -1400,7 +1433,8 @@ console.log(JSON.stringify(m.f32.tirPhaseDifference(1.5, 1, 0.9)));
 ```
 
 ```text
-PENDING
+-0.7895619613371059
+-0.7895618677139282
 ```
 
 **Method:** It subtracts the S reflection phase from the P reflection phase.
@@ -1436,7 +1470,8 @@ console.log(JSON.stringify(m.f32.penetrationDepth(1.5, 1, 0.9, 550)));
 ```
 
 ```text
-PENDING
+141.88846313511613
+141.88845825195312
 ```
 
 **Method:** It divides the wavelength by 2 pi times the imaginary normal index.
@@ -1470,7 +1505,8 @@ console.log(JSON.stringify(m.f32.xyzFromCielab([50, 20, -30], [95, 100, 109])));
 ```
 
 ```text
-PENDING
+[21.453675596375422,18.418651851244416,40.50892162962813]
+[21.45367431640625,18.418649673461914,40.50892639160156]
 ```
 
 **Method:** It applies the inverse CIE cube-root and linear formulas.
@@ -1503,7 +1539,8 @@ console.log(JSON.stringify(m.f32.cielch([50, 20, -30])));
 ```
 
 ```text
-PENDING
+[50,36.05551275463989,5.3003915839322575]
+[50,36.055511474609375,5.300391674041748]
 ```
 
 **Method:** It uses the length and angle of the a* and b* coordinates.
@@ -1537,7 +1574,8 @@ console.log(JSON.stringify(m.f32.deltaE76([50, 20, -30], [51, 22, -28])));
 ```
 
 ```text
-PENDING
+3
+3
 ```
 
 **Method:** It takes the Euclidean distance between the two CIELAB triples.
@@ -1571,7 +1609,8 @@ console.log(JSON.stringify(m.f32.deltaE2000([50, 20, -30], [51, 22, -28])));
 ```
 
 ```text
-PENDING
+2.393246447171783
+2.393242835998535
 ```
 
 **Method:** It uses CIEDE2000 with all three parametric factors set to 1.
@@ -1608,7 +1647,8 @@ console.log(JSON.stringify(m.f32.stackEllipsometricAngles(1, [{index: {re: 1.8, 
 ```
 
 ```text
-PENDING
+[0.649141166556353,-3.1048052809717537]
+[0.6491411924362183,-3.1048052310943604]
 ```
 
 **Method:** It converts the P and S stack reflection coefficients to ellipsometric angles.
@@ -1642,7 +1682,8 @@ console.log(JSON.stringify(m.f32.rhoFromAngles(0.4, 0.7)));
 ```
 
 ```text
-PENDING
+{"re":0.32337009018874485,"im":0.2723708695552778}
+{"re":0.323370099067688,"im":0.272370845079422}
 ```
 
 **Method:** It evaluates tan(psi) times exp(i delta).
@@ -1676,7 +1717,8 @@ console.log(JSON.stringify(m.f32.ellipsometricNsc(0.4, 0.7)));
 ```
 
 ```text
-PENDING
+[0.6967067093471654,0.5486642016254414,0.4621334818051614]
+[0.6967067122459412,0.5486642122268677,0.4621334671974182]
 ```
 
 **Method:** It evaluates N = cos(2 psi), C = sin(2 psi) cos(delta) and S = sin(2 psi) sin(delta).
@@ -1712,7 +1754,8 @@ console.log(JSON.stringify(m.f32.pseudoDielectricFromAngles(0.4, 0.7, 1, 0.5)));
 ```
 
 ```text
-PENDING
+{"re":0.23762377125386133,"im":-0.018417962885609478}
+{"re":0.23762378096580505,"im":-0.018417963758111}
 ```
 
 **Method:** It converts the angles to rho and inverts the two-phase ellipsometry formula.
@@ -1748,7 +1791,8 @@ console.log(JSON.stringify(m.f32.filmPhaseThickness(1, {index: {re: 1.38, im: 0}
 ```
 
 ```text
-PENDING
+{"re":1.4783129732197213,"im":0}
+{"re":1.4783130884170532,"im":0}
 ```
 
 **Method:** It evaluates beta = 2 pi times thickness times normal index divided by wavelength.
@@ -1785,7 +1829,8 @@ console.log(JSON.stringify(m.f32.filmExtremumWavelength(1, 1.5, 100, 0.5, 2)));
 ```
 
 ```text
-PENDING
+284.2640429554234
+284.2640380859375
 ```
 
 **Method:** It evaluates wavelength = 4 times thickness times normal index divided by order.
@@ -1822,7 +1867,8 @@ console.log(JSON.stringify(m.f32.filmThicknessFromFringes(1, 1.5, 0.5, 600, 400)
 ```
 
 ```text
-PENDING
+422.1427330463237
+422.1427307128906
 ```
 
 **Method:** It divides the product of the wavelengths by twice the normal index times their absolute difference.
@@ -1860,7 +1906,8 @@ console.log(JSON.stringify(m.f32.incoherentStackReflectance(0, 1, [{index: {re: 
 ```
 
 ```text
-PENDING
+0.1765840565170613
+0.17658406496047974
 ```
 
 **Method:** It adds repeated reflections as powers from the exit side of the stack.
@@ -1898,7 +1945,8 @@ console.log(JSON.stringify(m.f32.incoherentStackTransmittance(0, 1, [{index: {re
 ```
 
 ```text
-PENDING
+0.7138442271317195
+0.7138442397117615
 ```
 
 **Method:** It adds repeated reflections as powers from the exit side of the stack.
@@ -1936,7 +1984,8 @@ console.log(JSON.stringify(m.f32.incoherentStackAbsorptance(0, 1, [{index: {re: 
 ```
 
 ```text
-PENDING
+0.1095717163512192
+0.10957169532775879
 ```
 
 **Method:** It adds repeated reflections as powers from the exit side of the stack.
@@ -1970,7 +2019,8 @@ console.log(JSON.stringify(m.f32.idealArIndex(1, 1.5)));
 ```
 
 ```text
-PENDING
+1.224744871391589
+1.2247449159622192
 ```
 
 **Method:** It takes the geometric mean of the ambient and substrate indices.
@@ -2005,7 +2055,8 @@ console.log(JSON.stringify(m.f32.quarterWaveArReflectance(1, 1.38, 1.5)));
 ```
 
 ```text
-PENDING
+0.014110458641778432
+0.014110449701547623
 ```
 
 **Method:** It uses the quarter-wave single-film reflection formula.
@@ -2037,12 +2088,13 @@ Choose inputs that avoid these conditions. See [Errors](#errors) for malformed c
 ```js
 import {load} from '@ricemath/thinfilm';
 const m = await load();
-console.log(JSON.stringify(m.f64.vCoatThicknesses(1, 1.38, 1.7, 1.5, 550)));
-console.log(JSON.stringify(m.f32.vCoatThicknesses(1, 1.38, 1.7, 1.5, 550)));
+console.log(JSON.stringify(m.f64.vCoatThicknesses(1, 2.2, 1.38, 4, 550)));
+console.log(JSON.stringify(m.f32.vCoatThicknesses(1, 2.2, 1.38, 4, 550)));
 ```
 
 ```text
-PENDING
+[38.355937833361644,22.042933613413886]
+[38.355934143066406,22.042930603027344]
 ```
 
 **Method:** It solves the two-layer zero-reflection equations for phases in (0, pi/2].
@@ -2081,7 +2133,8 @@ console.log(JSON.stringify(m.f32.stackLayerAbsorptance(0, 1, [{index: {re: 1.8, 
 ```
 
 ```text
-PENDING
+0.09296123115206634
+0.09296119213104248
 ```
 
 **Method:** It subtracts the flux at the bottom of the layer from the flux at its top.
@@ -2119,7 +2172,8 @@ console.log(JSON.stringify(m.f32.stackLayerAbsorptances(0, 1, [{index: {re: 1.8,
 ```
 
 ```text
-PENDING
+[0.09296123115206634]
+[0.09296119213104248]
 ```
 
 **Method:** It takes the difference of the top and bottom flux for each layer.
@@ -2159,7 +2213,8 @@ console.log(JSON.stringify(m.f32.stackFluxAt(0, 1, [{index: {re: 1.8, im: 0.05},
 ```
 
 ```text
-PENDING
+0.8110358182589472
+0.811035692691803
 ```
 
 **Method:** It evaluates the normal Poynting flux from forward and backward waves.
@@ -2199,7 +2254,8 @@ console.log(JSON.stringify(m.f32.stackAbsorptionDensity(0, 1, [{index: {re: 1.8,
 ```
 
 ```text
-PENDING
+0.0008768162993885315
+0.0008768161642365158
 ```
 
 **Method:** It takes the negative depth derivative of the normalized normal flux.
@@ -2237,7 +2293,8 @@ console.log(JSON.stringify(m.f32.roughReflection(0, {re: 1, im: 0}, {re: 1.5, im
 ```
 
 ```text
-PENDING
+{"re":-0.19968702793702595,"im":0}
+{"re":-0.19968703389167786,"im":0}
 ```
 
 **Method:** It uses the Nevot-Croce reflection factor.
@@ -2275,7 +2332,8 @@ console.log(JSON.stringify(m.f32.debyeWallerReflection(0, {re: 1, im: 0}, {re: 1
 ```
 
 ```text
-PENDING
+{"re":-0.19979129750262892,"im":0}
+{"re":-0.1997912973165512,"im":0}
 ```
 
 **Method:** It uses the Debye-Waller reflection factor.
@@ -2313,7 +2371,8 @@ console.log(JSON.stringify(m.f32.roughTransmission(0, {re: 1, im: 0}, {re: 1.5, 
 ```
 
 ```text
-PENDING
+{"re":0.8000522045695029,"im":0}
+{"re":0.8000521659851074,"im":0}
 ```
 
 **Method:** It uses the Nevot-Croce transmission factor.
@@ -2351,7 +2410,8 @@ console.log(JSON.stringify(m.f32.roughInterfaceReflectance(0, {re: 1, im: 0}, {r
 ```
 
 ```text
-PENDING
+0.03987490912632258
+0.039874911308288574
 ```
 
 **Method:** It uses the squared size of the Nevot-Croce reflection amplitude.

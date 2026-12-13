@@ -9,3 +9,4 @@ Drafted all 59 public binding sections, preserved the existing quick start, and 
 Octave generated all shown results. Fixed the legacy coverage search for the new Call format and added rejection tests for missing sections and changed function output. Started the full gate.
 All four focused document tests pass. Reviewed installation differences, corrected result units and N/C/S order, and separated input meanings from limits. The full gate has passed page, provenance, specification, and initial lint checks so far.
 Strengthened coverage to require one section, an input table, and a marked executable example per function. Added an unmarked-example regression and clarified offline build prerequisites. Waiting for the full gate to reach all binding checks.
+The focused replay is green and each example is checked from the page text. The installed mh_style and mh_lint do not support --ci; reran them with the gate-compatible options after fixing the long line.

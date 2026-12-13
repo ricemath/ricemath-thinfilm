@@ -47,7 +47,7 @@ func TestGoUserPageFunctions(t *testing.T) {
 func TestGoUserPageExamples(t *testing.T) {
 	// Given all executable page blocks, when Go runs them, then their output matches the following text blocks.
 	doc := string(must(os.ReadFile("README.md")))
-	blocks := regexp.MustCompile("(?s)```go\\n(.*?)\\n```\\n\\n```text\\n(.*?)\\n```").FindAllStringSubmatch(doc, -1)
+	blocks := regexp.MustCompile("(?s)```go\\n([^`]*?)\\n```\\n\\n```text\\n([^`]*?)\\n```").FindAllStringSubmatch(doc, -1)
 	if len(blocks) != 60 {
 		t.Fatalf("got %d executable examples, want 60", len(blocks))
 	}

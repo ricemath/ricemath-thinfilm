@@ -15,7 +15,7 @@ No `import` statement is required. Call the full `ricemath.thinfilm` package nam
 
 ### Octave
 
-Octave 8 or later, `mkoctfile`, Cargo, a C compiler and Python 3 for the generated function list are required to build the package. From the repository root, the Linux build commands used by the gate are:
+Octave 8 or later, `mkoctfile`, Cargo, a C compiler and Python 3 for the generated function list are required to build the package. The `--offline` option needs dependencies in the Cargo cache. For a first build, omit that option to fetch the locked dependencies. From the repository root, use these Linux commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-thinfilm-capi
@@ -2363,7 +2363,7 @@ Tests compare every numeric function in both precisions with a native library ru
 The largest binding difference is zero bits. This measures conversion and call accuracy.
 The original 30 functions were also compared with independent 60-digit calculations.
 The largest measured error in that report is 46.499 times machine precision times the input-sensitivity scale, for double film transmittance.
-Its allowed bound is 256 times that scale. These are scaled errors, not relative percentages.
+Its allowed bound is 256 times that scale. The scale includes the result size and its sensitivity to input rounding. These are scaled errors, not relative percentages.
 See the [numeric report](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/validation-report.json).
 The core uses `libm` for transcendental functions.
 

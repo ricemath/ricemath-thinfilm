@@ -37,13 +37,16 @@ function check_sections(document)
     labels = {'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'};
     for k = 1:numel(names)
         pattern = ['### `' names{k} '`\n([\s\S]*?)(?=\n### |\n## |$)'];
-        section = regexp(document, pattern, 'tokens', 'once');
-        assert(~isempty(section), 'Missing function section: %s', names{k});
+        matches = regexp(document, pattern, 'tokens');
+        assert(numel(matches) == 1, 'Missing function section: %s', names{k});
+        section = matches{1};
         for j = 1:numel(labels)
             assert(~isempty(strfind(section{1}, ['**' labels{j} ':**'])), ...
                    'Missing %s for %s', labels{j}, names{k});
         end
-        assert(~isempty(strfind(section{1}, '```matlab')), ...
+        assert(~isempty(strfind(section{1}, '| Name | Type and size | Unit | Meaning | Limits |')), ...
+               'Missing input table for %s', names{k});
+        assert(~isempty(strfind(section{1}, '<!-- run-example -->')), ...
                'Missing executable example for %s', names{k});
     end
 end
@@ -52,6 +55,10 @@ function check_examples(document)
     % CHECK_EXAMPLES Given the page, every marked call must print the shown output.
     pattern = '<!-- run-example -->\s*```matlab\n([\s\S]*?)```\s*```text\n([\s\S]*?)```';
     blocks = regexp(document, pattern, 'tokens');
+    quick = strfind(document, '## Quick start');
+    notes = strfind(document, '## Technical notes');
+    examples = regexp(document(quick:notes - 1), '```matlab\n', 'match');
+    assert(numel(examples), numel(blocks) + 1, 'Unpaired MATLAB example');
     names = ricemath_thinfilm_mex('functions');
     assert(numel(blocks), numel(names) + 2, 'Missing executable examples');
     for k = 1:numel(blocks)
@@ -96,4 +103,17 @@ end
 %!     error('test:missing', 'Changed function output was accepted');
 %! catch err
 %!     assert(~isempty(strfind(err.message, 'output differs')));
+%! end
+
+%!test
+%! % Given an unmarked function example, replay must reject incomplete coverage.
+%! document = fileread('docs/matlab.md');
+%! start = strfind(document, '### `version`');
+%! changed = [document(1:start - 1) ...
+%!            strrep(document(start:end), '<!-- run-example -->', '<!-- omitted -->')];
+%! try
+%!     test_docs(changed);
+%!     error('test:missing', 'Unmarked function example was accepted');
+%! catch err
+%!     assert(~isempty(strfind(err.message, 'Missing executable example for version')));
 %! end

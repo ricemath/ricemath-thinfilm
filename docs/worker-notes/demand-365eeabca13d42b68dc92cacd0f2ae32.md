@@ -8,3 +8,4 @@ Extended test_docs with complete-section checks and extracted example replay. Bu
 Drafted all 59 public binding sections, preserved the existing quick start, and generated 61 new example outputs through Octave. Checking document replay and MATLAB style next.
 Octave generated all shown results. Fixed the legacy coverage search for the new Call format and added rejection tests for missing sections and changed function output. Started the full gate.
 All four focused document tests pass. Reviewed installation differences, corrected result units and N/C/S order, and separated input meanings from limits. The full gate has passed page, provenance, specification, and initial lint checks so far.
+Strengthened coverage to require one section, an input table, and a marked executable example per function. Added an unmarked-example regression and clarified offline build prerequisites. Waiting for the full gate to reach all binding checks.

@@ -20,12 +20,42 @@ function test_docs(document)
         assert(strcmp(got{k}, wanted{k}), ...
                'Example output line %d: expected "%s", got "%s"', k, wanted{k}, got{k});
     end
+    check_sections(document);
+    check_examples(document);
     [status, listed] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status, 0);
     names = strsplit(strtrim(listed));
     for k = 1:numel(names)
         assert(~isempty(strfind(document, ['`ricemath.thinfilm.' names{k} '('])), ...
                'Undocumented function: %s', names{k});
+    end
+end
+
+function check_sections(document)
+    % CHECK_SECTIONS Given the API, each function has a complete user section.
+    names = ricemath_thinfilm_mex('functions');
+    labels = {'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'};
+    for k = 1:numel(names)
+        pattern = ['(?s)### `' names{k} '`\n(.*?)(?=\n### |\n## |$)'];
+        section = regexp(document, pattern, 'tokens', 'once');
+        assert(~isempty(section), 'Missing function section: %s', names{k});
+        for j = 1:numel(labels)
+            assert(~isempty(strfind(section{1}, ['**' labels{j} ':**'])), ...
+                   'Missing %s for %s', labels{j}, names{k});
+        end
+        assert(~isempty(strfind(section{1}, '```matlab')), ...
+               'Missing executable example for %s', names{k});
+    end
+end
+
+function check_examples(document)
+    % CHECK_EXAMPLES Given the page, every marked call must print the shown output.
+    pattern = '<!-- run-example -->\s*```matlab\n(.*?)```\s*```text\n(.*?)```';
+    blocks = regexp(document, pattern, 'tokens');
+    assert(numel(blocks) >= 62, 'Missing executable examples');
+    for k = 1:numel(blocks)
+        actual = evalc(blocks{k}{1});
+        assert(strcmp(actual, blocks{k}{2}), 'Document example %d output differs', k);
     end
 end
 

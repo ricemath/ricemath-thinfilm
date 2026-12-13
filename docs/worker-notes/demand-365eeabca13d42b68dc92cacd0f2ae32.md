@@ -26,3 +26,4 @@ MATLAB generated-file checks, style, lint, metrics, gateway lint, and Octave tes
 Excel metadata, TypeScript, lint, document examples, and replay passed. The gate has reached the Windows XLL build and final checks.
 The XLL Windows cross build passed. Its static analysis is still running without a new failure; the requested MATLAB page and tests are fully validated already.
 The second gate passed XLL static analysis but Wine could not create its server directory under read-only /run/user/1000. Rerunning with a private writable XDG_RUNTIME_DIR as well as writable tool caches; no code or gate configuration changes.
+The third gate is running with private temporary cache and runtime directories. Previous runs passed all code checks through XLL static analysis; the remaining concern is Wine startup in this restricted environment.

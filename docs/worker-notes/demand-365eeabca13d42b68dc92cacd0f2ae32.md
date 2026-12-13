@@ -20,3 +20,4 @@ The writable cache resolved the Go lint failure: staticcheck and golangci-lint p
 Go race tests and benchmark smoke runs passed. The gate is building Go targets for other operating systems and architectures before the remaining binding checks.
 Go cross builds and WebAssembly validation passed, including 10,644 equal-bit replay rows. Python tests reached completion; waiting for Perl, MATLAB/Octave, and Excel checks.
 Python ctypes tests passed: 10,686 passed and three skipped. The gate is compiling and validating the separate PyO3 package before later bindings.
+PyO3 release build, clippy, and its Rust test passed. The remaining full-gate checks are still running; the requested page and document tests remain unchanged.

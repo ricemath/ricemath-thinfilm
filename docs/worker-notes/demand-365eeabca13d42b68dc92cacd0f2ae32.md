@@ -31,3 +31,4 @@ The third gate is running with private temporary cache and runtime directories. 
 The third gate has passed page checks and is repeating core and no_std tests successfully. No repository changes were needed for either environment issue.
 The third gate passed core, no_std, Go, WebAssembly, and Python ctypes validation again. It is progressing through PyO3 and the final bindings with the writable Wine runtime configured.
 PyO3 release, clippy, and Rust validation passed on the third run. Its editable-package build is completing before Perl and MATLAB/Octave are repeated.
+PyO3, wheel replay, and all 301 Perl checks passed again. MATLAB generated files, style, lint, and metrics are green in the final rerun.

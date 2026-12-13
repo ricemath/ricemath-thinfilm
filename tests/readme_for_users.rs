@@ -123,11 +123,26 @@ fn readme_has_a_full_section_for_every_function_in_the_index() {
         .collect();
     assert_eq!(names.len(), 30);
     for name in &names {
-        assert!(functions.contains(&format!("- [`{name}`](#{name}):")), "{name} index");
+        assert!(
+            functions.contains(&format!("- [`{name}`](#{name}):")),
+            "{name} index"
+        );
     }
     for part in functions.split("\n### `").skip(1) {
-        for label in ["**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"] {
-            assert!(part.contains(label), "{} lacks {label}", part.lines().next().unwrap_or(""));
+        for label in [
+            "**In plain words:**",
+            "**Call:**",
+            "**Inputs:**",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+        ] {
+            assert!(
+                part.contains(label),
+                "{} lacks {label}",
+                part.lines().next().unwrap_or("")
+            );
         }
     }
 }

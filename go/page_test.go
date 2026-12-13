@@ -92,3 +92,29 @@ func TestGoUserPageExamples(t *testing.T) {
 		t.Fatalf("page output differs\ngot:\n%swant:\n%s", &stdout, &want)
 	}
 }
+
+func TestGoUserPageLayout(t *testing.T) {
+	// Given the user page, when read in order, then setup precedes functions and the footer ends the page.
+	doc := string(must(os.ReadFile("README.md")))
+	last := -1
+	for _, heading := range []string{"# thinfilm, for Go", "**Languages:**", "Many things have a very thin coating:", "## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes", "<!-- user-page -->"} {
+		at := strings.Index(doc, heading)
+		if at <= last {
+			t.Errorf("missing or misplaced %s", heading)
+		}
+		last = at
+	}
+	if !strings.HasSuffix(strings.TrimSpace(doc), "<!-- user-page -->") {
+		t.Error("footer must end the page")
+	}
+	for _, link := range regexp.MustCompile(`\]\(([^)]+)\)`).FindAllStringSubmatch(doc, -1) {
+		if !strings.HasPrefix(link[1], "https://") && !strings.HasPrefix(link[1], "#") {
+			t.Errorf("relative link: %s", link[1])
+		}
+	}
+	for _, fact := range []string{"go 1.24", "go get", "errors.Is", "errors.As", "justanyone.com", "Copyright (c) 2026 Kevin J. Rice", "MIT licence", "Apache Licence 2.0"} {
+		if !strings.Contains(strings.ToLower(doc), strings.ToLower(fact)) {
+			t.Errorf("missing user fact: %s", fact)
+		}
+	}
+}

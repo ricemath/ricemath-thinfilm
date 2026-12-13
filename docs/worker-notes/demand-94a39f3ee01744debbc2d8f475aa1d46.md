@@ -36,3 +36,4 @@ The final gate rerun is in progress with writable temporary caches and runtime d
 The final gate rerun is in progress with writable temporary caches and runtime directories. No repository configuration was changed to resolve environment restrictions.
 The final gate rerun is in progress with writable temporary caches and runtime directories. No repository configuration was changed to resolve environment restrictions.
 The final gate rerun is in progress with writable temporary caches and runtime directories. No repository configuration was changed to resolve environment restrictions.
+The third gate reached the final Wine UDF harness and exited 1. All preceding checks passed. Inspecting the declared harness command and replaying it directly to diagnose the remaining environment failure.

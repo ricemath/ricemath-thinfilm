@@ -36,7 +36,7 @@ function check_sections(document)
     names = ricemath_thinfilm_mex('functions');
     labels = {'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'};
     for k = 1:numel(names)
-        pattern = ['(?s)### `' names{k} '`\n(.*?)(?=\n### |\n## |$)'];
+        pattern = ['### `' names{k} '`\n([\s\S]*?)(?=\n### |\n## |$)'];
         section = regexp(document, pattern, 'tokens', 'once');
         assert(~isempty(section), 'Missing function section: %s', names{k});
         for j = 1:numel(labels)
@@ -50,7 +50,7 @@ end
 
 function check_examples(document)
     % CHECK_EXAMPLES Given the page, every marked call must print the shown output.
-    pattern = '<!-- run-example -->\s*```matlab\n(.*?)```\s*```text\n(.*?)```';
+    pattern = '<!-- run-example -->\s*```matlab\n([\s\S]*?)```\s*```text\n([\s\S]*?)```';
     blocks = regexp(document, pattern, 'tokens');
     assert(numel(blocks) >= 62, 'Missing executable examples');
     for k = 1:numel(blocks)

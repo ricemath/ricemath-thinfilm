@@ -28,3 +28,4 @@ The XLL Windows cross build passed. Its static analysis is still running without
 The second gate passed XLL static analysis but Wine could not create its server directory under read-only /run/user/1000. Rerunning with a private writable XDG_RUNTIME_DIR as well as writable tool caches; no code or gate configuration changes.
 The third gate is running with private temporary cache and runtime directories. Previous runs passed all code checks through XLL static analysis; the remaining concern is Wine startup in this restricted environment.
 - 2026-12-13T23:47:36Z launcher: no commit for 60 s; 1428 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-365eeabca13d42b68dc92cacd0f2ae32.md, matlab/tests/test_docs.m.
+The third gate has passed page checks and is repeating core and no_std tests successfully. No repository changes were needed for either environment issue.

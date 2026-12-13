@@ -16,3 +16,4 @@ No_std tests passed. All five document regressions and MATLAB lint checks are gr
 The gate passed documentation, embedded targets, C headers/builds, 356 C smoke checks, and C examples. It is now validating Go and later bindings.
 The first gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in writable temporary storage; no repository configuration changes.
 The second gate uses temporary writable caches. The page and tests are complete; no further feature changes are planned while validation runs.
+The writable cache resolved the Go lint failure: staticcheck and golangci-lint passed with zero issues. The gate continues with race tests and the remaining bindings.

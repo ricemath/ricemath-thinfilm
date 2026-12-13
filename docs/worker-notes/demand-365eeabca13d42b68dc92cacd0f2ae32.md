@@ -6,3 +6,4 @@ Read the plan, provenance, binding, page checker, and existing document tests; t
 Extended test_docs with complete-section checks and extracted example replay. Built the native C library to generate printed results through the binding.
 - 2026-12-13T23:27:23Z launcher: no commit for 60 s; 215 s elapsed. Files changed so far: docs/worker-notes/demand-365eeabca13d42b68dc92cacd0f2ae32.md, matlab/tests/test_docs.m.
 Drafted all 59 public binding sections, preserved the existing quick start, and generated 61 new example outputs through Octave. Checking document replay and MATLAB style next.
+Octave generated all shown results. Fixed the legacy coverage search for the new Call format and added rejection tests for missing sections and changed function output. Started the full gate.

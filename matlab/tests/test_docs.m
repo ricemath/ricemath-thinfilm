@@ -26,7 +26,7 @@ function test_docs(document)
     assert(status, 0);
     names = strsplit(strtrim(listed));
     for k = 1:numel(names)
-        assert(~isempty(strfind(document, ['`ricemath.thinfilm.' names{k} '('])), ...
+        assert(~isempty(strfind(document, ['ricemath.thinfilm.' names{k} '('])), ...
                'Undocumented function: %s', names{k});
     end
 end
@@ -73,4 +73,27 @@ end
 %!     error('test:missing', 'Changed example output was accepted');
 %! catch err
 %!     assert(~isempty(strfind(err.message, 'Example output line 1:')));
+%! end
+
+%!test
+%! % Given a missing function section, coverage must reject the document.
+%! document = fileread('docs/matlab.md');
+%! changed = strrep(document, '### `normal_index`', '### `omitted`');
+%! try
+%!     test_docs(changed);
+%!     error('test:missing', 'Missing section was accepted');
+%! catch err
+%!     assert(~isempty(strfind(err.message, 'Missing function section: normal_index')));
+%! end
+
+%!test
+%! % Given changed function output, extraction must detect the changed line.
+%! document = fileread('docs/matlab.md');
+%! start = strfind(document, '### `version`');
+%! changed = [document(1:start - 1) strrep(document(start:end), '0.1.1', 'changed')];
+%! try
+%!     test_docs(changed);
+%!     error('test:missing', 'Changed function output was accepted');
+%! catch err
+%!     assert(~isempty(strfind(err.message, 'output differs')));
 %! end

@@ -42,17 +42,17 @@ This complete program finds the Brewster angle for air and glass.
 package main
 
 import (
- "fmt"
+	"fmt"
 
- thinfilm "github.com/ricemath/ricemath-thinfilm-rust/go"
+	thinfilm "github.com/ricemath/ricemath-thinfilm-rust/go"
 )
 
 func main() {
- angle, err := thinfilm.BrewsterAngle(1.0, 1.5)
- if err != nil {
-  panic(err)
- }
- fmt.Printf("Brewster angle: %.10g rad\n", angle)
+	angle, err := thinfilm.BrewsterAngle(1.0, 1.5)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("Brewster angle: %.10g rad\n", angle)
 }
 ```
 
@@ -66,20 +66,20 @@ This complete program shows how to inspect an error.
 package main
 
 import (
- "errors"
- "fmt"
+	"errors"
+	"fmt"
 
- thinfilm "github.com/ricemath/ricemath-thinfilm-rust/go"
+	thinfilm "github.com/ricemath/ricemath-thinfilm-rust/go"
 )
 
 func main() {
- _, err := thinfilm.NormalIndex(thinfilm.ComplexReal(0.0), 0.5)
- fmt.Printf("Invalid input: %t\n", errors.Is(err, thinfilm.ErrInvalidInput))
- var detail *thinfilm.InvalidInputError
- if errors.As(err, &detail) {
-  fmt.Printf("Argument: %s; reason: %s\n", detail.Name, detail.Reason)
- }
- fmt.Printf("Error: %v\n", err)
+	_, err := thinfilm.NormalIndex(thinfilm.ComplexReal(0.0), 0.5)
+	fmt.Printf("Invalid input: %t\n", errors.Is(err, thinfilm.ErrInvalidInput))
+	var detail *thinfilm.InvalidInputError
+	if errors.As(err, &detail) {
+		fmt.Printf("Argument: %s; reason: %s\n", detail.Name, detail.Reason)
+	}
+	fmt.Printf("Error: %v\n", err)
 }
 ```
 
@@ -188,12 +188,12 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `incident` | `T` | none | real refractive index of the first medium. No unit. A finite number above 0. | As stated in meaning. |
-| `transmitted` | `T` | none | real refractive index of the second medium. No unit. A finite number above 0. | As stated in meaning. |
+| `incident` | `T` | none | real refractive index of the first medium. No unit. | A finite number above 0. |
+| `transmitted` | `T` | none | real refractive index of the second medium. No unit. | A finite number above 0. |
 
 **Result:** `T` plus `error`. The angle in radians, above 0 and below pi/2.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -223,12 +223,12 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `incident` | `T` | none | real refractive index of the first medium. No unit. A finite number above 0. | As stated in meaning. |
-| `transmitted` | `T` | none | real refractive index of the second medium. No unit. A finite number above 0. It must be less than `incident`. | As stated in meaning. |
+| `incident` | `T` | none | real refractive index of the first medium. No unit. | A finite number above 0. |
+| `transmitted` | `T` | none | real refractive index of the second medium. No unit. | Finite and > 0. See Errors when transmitted >= incident. |
 
 **Result:** `T` plus `error`. The angle in radians, above 0 and below pi/2.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. `transmitted` is equal to or more than `incident` (there is no such angle). A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means transmitted >= incident. Use a lower transmitted index if you need total internal reflection. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -258,13 +258,13 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `incident` | `T` | none | real refractive index of the first medium. No unit. A finite number above 0. | As stated in meaning. |
-| `transmitted` | `T` | none | real refractive index of the second medium. No unit. A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated in meaning. |
+| `incident` | `T` | none | real refractive index of the first medium. No unit. | A finite number above 0. |
+| `transmitted` | `T` | none | real refractive index of the second medium. No unit. | A finite number above 0. |
+| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
 
 **Result:** `T` plus `error`. The angle of the bent ray in radians, from the normal.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. The light cannot enter (total internal reflection). A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means total internal reflection. Reduce the angle or change the indices to get a transmitted ray. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -300,7 +300,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `[2]T` plus `error`. [s, p] reflection phases in radians.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means transmitted >= incident or the angle is not above the critical angle. Use incident > transmitted and an angle strictly above the critical angle. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -336,7 +336,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. P phase minus S phase in radians.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means transmitted >= incident or the angle is not above the critical angle. Use incident > transmitted and an angle strictly above the critical angle. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -373,7 +373,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Field decay depth, in the wavelength length unit; the field falls to 1/e at this depth.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means transmitted >= incident or the angle is not above the critical angle. Use incident > transmitted and an angle strictly above the critical angle. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -403,14 +403,14 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `spectrum` | `[]T` | none | reflectance or transmittance at each sample wavelength. No unit. A list that is not empty, with finite numbers. | As stated in meaning. |
-| `xWeights` | `[]T` | none | weights for X at the same wavelengths (colour-matching function times light source times step). A list of the same length, with finite numbers. | As stated in meaning. |
-| `yWeights` | `[]T` | none | the same for Y. | As stated in meaning. |
-| `zWeights` | `[]T` | none | the same for Z. | As stated in meaning. |
+| `spectrum` | `[]T` | none | reflectance or transmittance at each sample wavelength. No unit. | A list that is not empty, with finite numbers. |
+| `xWeights` | `[]T` | none | weights for X at the same wavelengths (colour-matching function times light source times step). | A list of the same length, with finite numbers. |
+| `yWeights` | `[]T` | none | yWeights input. | the same for Y. |
+| `zWeights` | `[]T` | none | zWeights input. | the same for Z. |
 
 **Result:** `[3]T` plus `error`. Three numbers `[X, Y, Z]`. A perfect reflector gives Y = 100.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. A list is empty, a list has a different length or has a number that is not finite. The sum of the Y weights is 0. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the sum of yWeights is zero. Supply weights with a nonzero sum. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -440,11 +440,11 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `xyz` | `[3]T` | none | the three colour values `[X, Y, Z]`. Finite numbers. | As stated in meaning. |
+| `xyz` | `[3]T` | relative XYZ | the three colour values `[X, Y, Z]`. | Finite numbers. |
 
 **Result:** `[2]T` plus `error`. Two numbers `[x, y]`.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. A value is not finite. X + Y + Z is 0. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means X + Y + Z is zero. Supply colour values with a nonzero sum. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -474,12 +474,12 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `xyz` | `[3]T` | none | the colour values `[X, Y, Z]` of the sample. Finite numbers, 0 or more. | As stated in meaning. |
-| `white` | `[3]T` | none | the colour values of the white light. Finite numbers above 0. | As stated in meaning. |
+| `xyz` | `[3]T` | relative XYZ | the colour values `[X, Y, Z]` of the sample. | Finite numbers, 0 or more. |
+| `white` | `[3]T` | relative XYZ | the colour values of the white light. | Finite numbers above 0. |
 
 **Result:** `[3]T` plus `error`. Three numbers `[L*, a*, b*]`: lightness, green-red and blue-yellow.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. `xyz` has a value below 0 or not finite. `white` has a value that is 0 or less. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -514,7 +514,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `[3]T` plus `error`. [X, Y, Z], in the scale of white.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -548,7 +548,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `[3]T` plus `error`. [L*, C*, h]: lightness and chroma have no unit; hue is in [0, 2*pi) radians.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -583,7 +583,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Colour difference with no unit; 0 means the same colour.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -618,7 +618,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. CIEDE2000 colour difference with no unit; all three weighting factors are 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -648,12 +648,12 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rp` | `Complex[T]` | none | complex reflection coefficient for P light. Finite parts. It is not 0. | As stated in meaning. |
-| `rs` | `Complex[T]` | none | complex reflection coefficient for S light. Finite parts. It is not 0. | As stated in meaning. |
+| `rp` | `Complex[T]` | none | complex reflection coefficient for P light. | Finite Re and Im. See Errors for zero coefficients. |
+| `rs` | `Complex[T]` | none | complex reflection coefficient for S light. | Finite Re and Im. See Errors for zero coefficients. |
 
 **Result:** `[2]T` plus `error`. Two numbers `[psi, delta]` in radians. psi is from 0 to pi/2. delta is from -pi to pi.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. A part is not finite. `r_p` or `r_s` is 0. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means rp or rs is zero. Use nonzero reflection coefficients. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -683,14 +683,14 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rp` | `Complex[T]` | none | complex reflection coefficient for P light. Finite parts. | As stated in meaning. |
-| `rs` | `Complex[T]` | none | complex reflection coefficient for S light. Finite parts. It is not 0. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of incidence in radians. Above 0 and less than pi/2. | As stated in meaning. |
+| `rp` | `Complex[T]` | none | complex reflection coefficient for P light. | Finite parts. |
+| `rs` | `Complex[T]` | none | complex reflection coefficient for S light. | Finite parts. It is not 0. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `angle` | `T` | radians | angle of incidence in radians. | Above 0 and less than pi/2. |
 
 **Result:** `Complex[T]` plus `error`. A complex number: the pseudo dielectric function. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. A part is not finite. `r_s` is 0 or `r_p / r_s` is -1. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means rs is zero or rp/rs is -1. Use a nonzero S reflection and a ratio other than -1. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -728,7 +728,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `[2]T` plus `error`. [psi, delta] in radians; psi is in [0, pi/2] and delta is in [-pi, pi].
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means P or S reflection is zero. Change the stack or the angle to get two nonzero reflections. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -763,7 +763,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `Complex[T]` plus `error`. Complex P-to-S reflection ratio, with no unit. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -798,7 +798,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `[3]T` plus `error`. [N, S, C] = [cos(2*psi), sin(2*psi)*cos(delta), sin(2*psi)*sin(delta)], with no unit. Some instruments reverse the sign of S.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for psi outside its limits or nonfinite delta. Correct the named angle.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.
 
 **Example:**
 
@@ -835,7 +835,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `Complex[T]` plus `error`. Complex pseudo dielectric function, with no unit. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means rho is -1. Use angles whose reflection ratio is not -1. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -865,16 +865,16 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `film` | `Layer[T]` | length | Index.Re > 0; Index.Im >= 0; Thickness >= 0. All fields finite. Thickness uses the wavelength length unit. | As stated in meaning. |
-| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `film` | `Layer[T]` | length | Index gives n + i k; Thickness gives the layer thickness. | All fields finite. Index.Re > 0, Index.Im >= 0, Thickness >= 0. |
+| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
+| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
 
 **Result:** `Complex[T]` plus `error`. A complex number: the amplitude reflection coefficient. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -904,16 +904,16 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `film` | `Layer[T]` | length | Index.Re > 0; Index.Im >= 0; Thickness >= 0. All fields finite. Thickness uses the wavelength length unit. | As stated in meaning. |
-| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `film` | `Layer[T]` | length | Index gives n + i k; Thickness gives the layer thickness. | All fields finite. Index.Re > 0, Index.Im >= 0, Thickness >= 0. |
+| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
+| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
 
 **Result:** `Complex[T]` plus `error`. A complex number: the amplitude transmission coefficient. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -943,16 +943,16 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `film` | `Layer[T]` | length | Index.Re > 0; Index.Im >= 0; Thickness >= 0. All fields finite. Thickness uses the wavelength length unit. | As stated in meaning. |
-| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `film` | `Layer[T]` | length | Index gives n + i k; Thickness gives the layer thickness. | All fields finite. Index.Re > 0, Index.Im >= 0, Thickness >= 0. |
+| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
+| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
 
 **Result:** `T` plus `error`. A number from 0 to 1: the share of the light power that is reflected.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -982,16 +982,16 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `film` | `Layer[T]` | length | Index.Re > 0; Index.Im >= 0; Thickness >= 0. All fields finite. Thickness uses the wavelength length unit. | As stated in meaning. |
-| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `film` | `Layer[T]` | length | Index gives n + i k; Thickness gives the layer thickness. | All fields finite. Index.Re > 0, Index.Im >= 0, Thickness >= 0. |
+| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
+| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
 
 **Result:** `T` plus `error`. A number from 0 to 1: the share of the light power that goes through.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. The light power in the ambient is 0 or less. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1028,7 +1028,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `Complex[T]` plus `error`. Complex phase thickness in radians; Re is the phase and Im is the attenuation exponent. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1066,7 +1066,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Extremum wavelength, in the thickness length unit; the type of extremum depends on the boundary indices.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means filmIndex <= ambient*sin(angle). Increase filmIndex or reduce the angle to get a propagating wave. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1104,7 +1104,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Film thickness in the wavelength length unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. Equal wavelengths are invalid; set wavelength2 to a different adjacent fringe. `*NoValueError` (`ErrNoValue`) means filmIndex <= ambient*sin(angle). Increase filmIndex or reduce the angle to get a propagating wave. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1134,13 +1134,13 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `layer` | `Layer[T]` | length | Index.Re > 0; Index.Im >= 0; Thickness >= 0. All fields finite. Thickness uses the wavelength length unit. | As stated in meaning. |
-| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
+| `layer` | `Layer[T]` | length | Index gives n + i k; Thickness gives the layer thickness. | All fields finite. Index.Re > 0, Index.Im >= 0, Thickness >= 0. |
+| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. | A finite number, 0 or more. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
 
 **Result:** `T` plus `error`. A number from 0 to 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1170,16 +1170,16 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `frontReflectance` | `T` | none | reflectance of the front surface from outside. A finite number from 0 to 1. | As stated in meaning. |
-| `frontTransmittance` | `T` | none | transmittance of the front surface from outside. A finite number from 0 to 1. | As stated in meaning. |
-| `frontReflectanceBack` | `T` | none | reflectance of the front surface from inside. A finite number from 0 to 1. | As stated in meaning. |
-| `frontTransmittanceBack` | `T` | none | transmittance of the front surface from inside. A finite number from 0 to 1. | As stated in meaning. |
-| `backReflectance` | `T` | none | reflectance of the back surface from inside. A finite number from 0 to 1. | As stated in meaning. |
-| `internal` | `T` | none | internal transmittance of the layer. A finite number from 0 to 1. | As stated in meaning. |
+| `frontReflectance` | `T` | none | reflectance of the front surface from outside. | A finite number from 0 to 1. |
+| `frontTransmittance` | `T` | none | transmittance of the front surface from outside. | A finite number from 0 to 1. |
+| `frontReflectanceBack` | `T` | none | reflectance of the front surface from inside. | A finite number from 0 to 1. |
+| `frontTransmittanceBack` | `T` | none | transmittance of the front surface from inside. | A finite number from 0 to 1. |
+| `backReflectance` | `T` | none | reflectance of the back surface from inside. | A finite number from 0 to 1. |
+| `internal` | `T` | none | internal transmittance of the layer. | A finite number from 0 to 1. |
 
 **Result:** `T` plus `error`. A number: the total reflectance.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is not finite or is outside 0 to 1. The result is not finite. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the repeated-reflection series does not converge: frontReflectanceBack*backReflectance*internal*internal >= 1. Reduce a reflection or the internal transmittance. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1209,15 +1209,15 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `frontTransmittance` | `T` | none | transmittance of the front surface from outside. A finite number from 0 to 1. | As stated in meaning. |
-| `frontReflectanceBack` | `T` | none | reflectance of the front surface from inside. A finite number from 0 to 1. | As stated in meaning. |
-| `backReflectance` | `T` | none | reflectance of the back surface from inside. A finite number from 0 to 1. | As stated in meaning. |
-| `backTransmittance` | `T` | none | transmittance of the back surface from inside. A finite number from 0 to 1. | As stated in meaning. |
-| `internal` | `T` | none | internal transmittance of the layer. A finite number from 0 to 1. | As stated in meaning. |
+| `frontTransmittance` | `T` | none | transmittance of the front surface from outside. | A finite number from 0 to 1. |
+| `frontReflectanceBack` | `T` | none | reflectance of the front surface from inside. | A finite number from 0 to 1. |
+| `backReflectance` | `T` | none | reflectance of the back surface from inside. | A finite number from 0 to 1. |
+| `backTransmittance` | `T` | none | transmittance of the back surface from inside. | A finite number from 0 to 1. |
+| `internal` | `T` | none | internal transmittance of the layer. | A finite number from 0 to 1. |
 
 **Result:** `T` plus `error`. A number: the total transmittance.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is not finite or is outside 0 to 1. The result is not finite. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the repeated-reflection series does not converge: frontReflectanceBack*backReflectance*internal*internal >= 1. Reduce a reflection or the internal transmittance. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1247,16 +1247,16 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `slab` | `Layer[T]` | length | Index.Re > 0; Index.Im >= 0; Thickness >= 0. All fields finite. Thickness uses the wavelength length unit. | As stated in meaning. |
-| `exit` | `T` | none | refractive index of the medium behind the plate. No unit. A finite number above 0. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `slab` | `Layer[T]` | length | Index gives n + i k; Thickness gives the layer thickness. | All fields finite. Index.Re > 0, Index.Im >= 0, Thickness >= 0. |
+| `exit` | `T` | none | refractive index of the medium behind the plate. No unit. | A finite number above 0. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
+| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
 
 **Result:** `T` plus `error`. A number from 0 to 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce the internal reflection or attenuation factor. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1286,16 +1286,16 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `slab` | `Layer[T]` | length | Index.Re > 0; Index.Im >= 0; Thickness >= 0. All fields finite. Thickness uses the wavelength length unit. | As stated in meaning. |
-| `exit` | `T` | none | refractive index of the medium behind the plate. No unit. A finite number above 0. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `slab` | `Layer[T]` | length | Index gives n + i k; Thickness gives the layer thickness. | All fields finite. Index.Re > 0, Index.Im >= 0, Thickness >= 0. |
+| `exit` | `T` | none | refractive index of the medium behind the plate. No unit. | A finite number above 0. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
+| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
 
 **Result:** `T` plus `error`. A number from 0 to 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce the internal reflection or attenuation factor. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1334,7 +1334,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Total reflectance, a power fraction with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce the internal reflection or attenuation factor. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1373,7 +1373,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Total transmittance, a power fraction with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce the internal reflection or attenuation factor. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1412,7 +1412,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Total absorptance, a power fraction with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce the internal reflection or attenuation factor. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1442,12 +1442,12 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `index` | `Complex[T]` | none | complex refractive index (n + i k). n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated in meaning. |
+| `index` | `Complex[T]` | none | complex refractive index (n + i k). | n is finite and above 0. k is finite and 0 or more. |
+| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. | A finite number, 0 or more. |
 
 **Result:** `Complex[T]` plus `error`. A complex number: the index of the wave along the normal. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. The result is not finite. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1477,14 +1477,14 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `incident` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `transmitted` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `incident` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light comes from. | n is finite and above 0. k is finite and 0 or more. |
+| `transmitted` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light enters. | n is finite and above 0. k is finite and 0 or more. |
+| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. | A finite number, 0 or more. |
 
 **Result:** `Complex[T]` plus `error`. A complex number: the Fresnel amplitude reflection coefficient. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1514,14 +1514,14 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `incident` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `transmitted` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `incident` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light comes from. | n is finite and above 0. k is finite and 0 or more. |
+| `transmitted` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light enters. | n is finite and above 0. k is finite and 0 or more. |
+| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. | A finite number, 0 or more. |
 
 **Result:** `Complex[T]` plus `error`. A complex number: the Fresnel amplitude transmission coefficient. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1551,14 +1551,14 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `incident` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `transmitted` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `incident` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light comes from. | n is finite and above 0. k is finite and 0 or more. |
+| `transmitted` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light enters. | n is finite and above 0. k is finite and 0 or more. |
+| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. | A finite number, 0 or more. |
 
 **Result:** `T` plus `error`. A number from 0 to 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1588,14 +1588,14 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `incident` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `transmitted` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `incident` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light comes from. | n is finite and above 0. k is finite and 0 or more. |
+| `transmitted` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light enters. | n is finite and above 0. k is finite and 0 or more. |
+| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. | A finite number, 0 or more. |
 
 **Result:** `T` plus `error`. A number from 0 to 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. The Fresnel denominator is 0, or the light power in the first medium is 0 or less. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1634,7 +1634,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `Complex[T]` plus `error`. Complex amplitude coefficient, with no unit. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1673,7 +1673,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `Complex[T]` plus `error`. Complex amplitude coefficient, with no unit. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1712,7 +1712,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `Complex[T]` plus `error`. Complex amplitude coefficient, with no unit. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1751,7 +1751,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Power fraction with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1781,13 +1781,13 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `index` | `T` | none | refractive index of the layer. No unit. A finite number above 0. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
-| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`. | As stated in meaning. |
+| `index` | `T` | none | refractive index of the layer. No unit. | A finite number above 0. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
+| `tangentialIndex` | `T` | none | the ambient index times the sine of the angle of incidence. No unit. Use 0 for light that goes straight in. | Finite and >= 0. See Errors when tangentialIndex >= index. |
 
 **Result:** `T` plus `error`. The thickness, in the same length unit as the wavelength.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. `tangential_index` is equal to or more than `index`. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means tangentialIndex >= index. Reduce tangentialIndex below index to obtain a propagating wave. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1817,15 +1817,15 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `high` | `T` | none | index of the high-index layer, next to the ambient. A finite number above 0. | As stated in meaning. |
-| `low` | `T` | none | index of the low-index layer. A finite number above 0. | As stated in meaning. |
-| `pairs` | `uint32` | none | number of high and low layer pairs. A whole number, 0 or more. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `substrate` | `T` | none | real refractive index of the substrate. A finite number above 0. | As stated in meaning. |
+| `high` | `T` | none | index of the high-index layer, next to the ambient. | A finite number above 0. |
+| `low` | `T` | none | index of the low-index layer. | A finite number above 0. |
+| `pairs` | `uint32` | none | pairs input. | number of high and low layer pairs. A whole number, 0 or more. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `substrate` | `T` | none | real refractive index of the substrate. | A finite number above 0. |
 
 **Result:** `T` plus `error`. A number from 0 to 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1860,7 +1860,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Ideal layer index, with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1896,7 +1896,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Reflected power fraction, with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1934,7 +1934,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `[2]T` plus `error`. [outer thickness, inner thickness], in the wavelength length unit; both phase thicknesses are in (0, pi/2].
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means no design exists with both phases in (0, pi/2]. Choose other layer indices. For this branch, (inner - sqrt(ambient*substrate)) and (sqrt(ambient*substrate) - outer) must have the same nonzero sign; substrate - ambient must be nonzero and must not have the opposite sign to outer*sqrt(substrate) - inner*sqrt(ambient). A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1964,12 +1964,12 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `high` | `T` | none | index of the high-index layer. A finite number above 0. | As stated in meaning. |
-| `low` | `T` | none | index of the low-index layer. A finite number above 0. | As stated in meaning. |
+| `high` | `T` | none | index of the high-index layer. | A finite number above 0. |
+| `low` | `T` | none | index of the low-index layer. | A finite number above 0. |
 
 **Result:** `T` plus `error`. The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength).
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1999,16 +1999,16 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. | As stated in meaning. |
-| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). | An empty list means a bare surface. |
+| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
+| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
 
 **Result:** `Complex[T]` plus `error`. A complex number: the amplitude reflection coefficient. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -2038,16 +2038,16 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. | As stated in meaning. |
-| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). | An empty list means a bare surface. |
+| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
+| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
 
 **Result:** `Complex[T]` plus `error`. A complex number: the amplitude transmission coefficient. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -2077,16 +2077,16 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. | As stated in meaning. |
-| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). | An empty list means a bare surface. |
+| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
+| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
 
 **Result:** `T` plus `error`. A number from 0 to 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -2116,16 +2116,16 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. | As stated in meaning. |
-| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). | An empty list means a bare surface. |
+| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
+| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
 
 **Result:** `T` plus `error`. A number from 0 to 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. The light power in the ambient is 0 or less. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A zero Fresnel or multiple-reflection denominator also gives `*NoValueError`. Change the media or angle to avoid that singular case. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -2155,16 +2155,16 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | `Polarization` | none | the way the light wave swings. `PolarizationS` or `PolarizationP`. | As stated in meaning. |
-| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated in meaning. |
-| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. | As stated in meaning. |
-| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more. | As stated in meaning. |
-| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated in meaning. |
-| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated in meaning. |
+| `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
+| `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
+| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). | An empty list means a bare surface. |
+| `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
+| `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
+| `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
 
 **Result:** `T` plus `error`. A number from 0 to 1: one minus the reflectance minus the transmittance.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. An input is outside the limits above. A result that is not a finite number. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -2204,7 +2204,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Absorbed power fraction in the selected layer, with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. The selected layer and depth must also lie in the table ranges. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -2244,7 +2244,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `error` only. No result value; out[j] is the absorbed power fraction in layers[j], with no unit. An error can leave earlier entries written.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. The selected layer and depth must also lie in the table ranges. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -2286,7 +2286,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Net normal energy flux divided by incident flux, with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. The selected layer and depth must also lie in the table ranges. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -2327,7 +2327,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Absorbed power per length divided by incident power, in inverse length units.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) for an input outside the table limits. Correct the field named by `Name`. `*NoValueError` (`ErrNoValue`) when no finite result exists. See the conditions below. Use finite inputs in range; change a singular or unsupported physical case before retrying.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. The selected layer and depth must also lie in the table ranges. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 

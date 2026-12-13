@@ -69,13 +69,19 @@ func TestGoUserPageExamples(t *testing.T) {
 	}
 	source.WriteString("}\n")
 	folder := t.TempDir()
+	module := must(os.Getwd())
+	mod := fmt.Sprintf("module pageexample\n\ngo 1.24\nrequire github.com/ricemath/ricemath-thinfilm-rust/go v0.0.0\nreplace github.com/ricemath/ricemath-thinfilm-rust/go => %q\n", module)
+	if err := os.WriteFile(filepath.Join(folder, "go.mod"), []byte(mod), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	file := filepath.Join(folder, "main.go")
 	if err := os.WriteFile(file, []byte(source.String()), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "go", "run", file)
+	cmd := exec.CommandContext(ctx, "go", "run", "main.go")
+	cmd.Dir = folder
 	cmd.Env = append(os.Environ(), "GOPROXY=off", "GOTOOLCHAIN=local", "GOFLAGS=-p=2")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr

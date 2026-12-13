@@ -193,7 +193,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. The angle in radians, above 0 and below pi/2.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -479,7 +479,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `[3]T` plus `error`. Three numbers `[L*, a*, b*]`: lightness, green-red and blue-yellow.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -514,7 +514,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `[3]T` plus `error`. [X, Y, Z], in the scale of white.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -548,7 +548,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `[3]T` plus `error`. [L*, C*, h]: lightness and chroma have no unit; hue is in [0, 2*pi) radians.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -583,7 +583,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Colour difference with no unit; 0 means the same colour.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -618,7 +618,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. CIEDE2000 colour difference with no unit; all three weighting factors are 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -763,7 +763,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `Complex[T]` plus `error`. Complex P-to-S reflection ratio, with no unit. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1028,7 +1028,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `Complex[T]` plus `error`. Complex phase thickness in radians; Re is the phase and Im is the attenuation exponent. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1140,7 +1140,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. A number from 0 to 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1447,7 +1447,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `Complex[T]` plus `error`. A complex number: the index of the wave along the normal. The fields `Re` and `Im` hold the real and imaginary parts, in the stated unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1825,7 +1825,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. A number from 0 to 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1860,7 +1860,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Ideal layer index, with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1896,7 +1896,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Reflected power fraction, with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1969,7 +1969,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength).
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`.  A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -2406,6 +2406,55 @@ The separate NumPy comparison uses each row's cross-check bound. Neither bound a
 The fixture tables cover complex indices, grazing incidence, thick absorbing layers and long mirrors.
 Products that feed sums use `T(x*y) + z` to prevent fused multiply-add from changing the intended rounding steps.
 The [saved validation report](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/validation-report.json) measures Rust results, not Go results.
+
+### Optional cgo package
+
+The optional package `thinfilmcgo` returns Rust results through the C library.
+Build the static library from the repository root before building Go code:
+
+```sh
+cargo build --release -p ricemath-thinfilm-capi
+```
+
+Import the package with:
+
+```go
+import thinfilmcgo "github.com/ricemath/ricemath-thinfilm-rust/go/cgo"
+```
+
+A C compiler and `CGO_ENABLED=1` are required. The package links the static
+library at `target/release/libricemath_thinfilm_capi.a` and the system libraries
+`dl`, `pthread` and `m`. The supplied link flags target a Unix host with those
+libraries. Cross builds with `CGO_ENABLED=0` build only the package documentation;
+its numerical entry points are unavailable in that mode.
+
+The 30 optical functions exposed by the C header have `float64` entry points
+with the pure Go names and `float32` entry points with the suffix `F32`. Inputs
+and outputs use `thinfilm.Complex`, `thinfilm.Layer`, `thinfilm.Polarization`,
+and fixed arrays. Invalid inputs and missing values return the pure Go typed
+errors, usable with `errors.As` and `errors.Is`. Each call owns its C error
+detail record, so concurrent calls have independent errors. C rejects invalid
+polarization codes and limits a stack to 64 layers (`InvalidInputError` names
+`layers_len` above that limit). Spectrum and weight slices must have equal
+lengths. The package comment lists the optical functions available only in Go.
+
+One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, using the first
+successful fixture row of each function, on Intel(R) Xeon(R) CPU @ 2.80GHz:
+
+| Benchmark | ns/op |
+|---|---:|
+| BrewsterAngleGo | 7536 |
+| BrewsterAngleCgo | 18071 |
+| EllipsometricAnglesGo | 2300 |
+| EllipsometricAnglesCgo | 11668 |
+
+These single-iteration measurements include first-call overhead and are not
+steady-state throughput estimates. Choose pure Go by default for deployment
+without Rust or a C compiler and for cross compilation. Choose cgo when results
+must have the exact Rust bits in the same precision; it adds a language-boundary
+call and does not guarantee the same bits as the pure Go math implementation.
+The agreement test checks both precisions against every generated fixture row
+and reports equal-bit counts alongside the oracle tolerance checks.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

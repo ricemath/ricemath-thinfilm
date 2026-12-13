@@ -52,44 +52,48 @@ func TestGoUserPageExamples(t *testing.T) {
 		t.Fatalf("got %d executable examples, want 60", len(blocks))
 	}
 	var source strings.Builder
-	source.WriteString("package main\nimport (\"fmt\"; \"errors\"; thinfilm \"github.com/ricemath/ricemath-thinfilm-rust/go\")\nfunc main() {\n")
+	source.WriteString("package main\nimport (\"fmt\"; thinfilm \"github.com/ricemath/ricemath-thinfilm-rust/go\")\nfunc main() {\n")
 	var want strings.Builder
+	var programs [][2]string
 	for i, block := range blocks {
 		code := block[1]
 		if strings.HasPrefix(code, "package main\n") {
-			file := must(parser.ParseFile(token.NewFileSet(), "example.go", code, 0))
-			for _, decl := range file.Decls {
-				if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "main" {
-					code = code[int(fn.Body.Lbrace) : int(fn.Body.Rbrace)-1]
-				}
-			}
+			programs = append(programs, [2]string{code, block[2] + "\n"})
+			continue
 		}
 		fmt.Fprintf(&source, "fmt.Println(\"example %d\")\nfunc() {\n%s\n}()\n", i, code)
 		fmt.Fprintf(&want, "example %d\n%s\n", i, block[2])
 	}
 	source.WriteString("}\n")
+	programs = append(programs, [2]string{source.String(), want.String()})
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	for _, program := range programs {
+		runGoPageProgram(t, ctx, program[0], program[1])
+	}
+}
+
+func runGoPageProgram(t *testing.T, ctx context.Context, source, want string) {
+	t.Helper()
 	folder := t.TempDir()
 	module := must(os.Getwd())
 	mod := fmt.Sprintf("module pageexample\n\ngo 1.24\nrequire github.com/ricemath/ricemath-thinfilm-rust/go v0.0.0\nreplace github.com/ricemath/ricemath-thinfilm-rust/go => %q\n", module)
 	if err := os.WriteFile(filepath.Join(folder, "go.mod"), []byte(mod), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	file := filepath.Join(folder, "main.go")
-	if err := os.WriteFile(file, []byte(source.String()), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(folder, "main.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
-	defer cancel()
 	cmd := exec.CommandContext(ctx, "go", "run", "main.go")
 	cmd.Dir = folder
-	cmd.Env = append(os.Environ(), "GOPROXY=off", "GOTOOLCHAIN=local", "GOFLAGS=-p=2")
+	cmd.Env = append(os.Environ(), "GOPROXY=off", "GOTOOLCHAIN=local", "GOWORK=off", "GOFLAGS=-p=2")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatalf("page examples: %v\n%s", err, &stderr)
 	}
-	if stdout.String() != want.String() {
-		t.Fatalf("page output differs\ngot:\n%swant:\n%s", &stdout, &want)
+	if stdout.String() != want {
+		t.Fatalf("page output differs\ngot:\n%swant:\n%s", &stdout, want)
 	}
 }
 

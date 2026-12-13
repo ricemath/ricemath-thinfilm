@@ -24,3 +24,5 @@ PyO3 release build, clippy, and its Rust test passed. The remaining full-gate ch
 PyO3 package tests (93) and wheel replay tests (23) passed. Perl syntax and lint passed; Perl tests are running ahead of MATLAB/Octave validation.
 MATLAB generated-file checks, style, lint, metrics, gateway lint, and Octave tests passed. The complete binding replay checked 10,644 rows with zero differences in 27.658 seconds. Waiting for final gate steps.
 Excel metadata, TypeScript, lint, document examples, and replay passed. The gate has reached the Windows XLL build and final checks.
+The XLL Windows cross build passed. Its static analysis is still running without a new failure; the requested MATLAB page and tests are fully validated already.
+The second gate passed XLL static analysis but Wine could not create its server directory under read-only /run/user/1000. Rerunning with a private writable XDG_RUNTIME_DIR as well as writable tool caches; no code or gate configuration changes.

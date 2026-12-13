@@ -7,3 +7,4 @@ Add executable example checks, preserve accurate content, and validate through t
 The new page tests fail on the old page as expected; the C library builds offline. The shared wording covers 30 functions; the other 28 Python functions need plain explanations based on local API documentation. Generated every displayed output by executing its example.
 Focused README and PyPI tests pass (78 checks); page checker passes. Corrected a generated slab input description and added exact shared-wording/footer checks. Formatting and lint fixes precede the full gate.
 Full gate is running and has passed the user-page checks. Review clarified incident/exit directions, cascade surface directions, the slab Layer overload, and the meaning of quarter-wave optical thickness.
+Wrapped long signatures and calls for readable page examples; all 78 focused checks still pass, and the final page passes check_pages.py. Full gate continues through the core build/test stages.

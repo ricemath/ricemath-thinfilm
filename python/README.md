@@ -305,7 +305,12 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def penetration_depth(incident: float, transmitted: float, angle: float, wavelength: float) -> float: ...
+def penetration_depth(
+    incident: float,
+    transmitted: float,
+    angle: float,
+    wavelength: float,
+) -> float: ...
 ```
 
 Also available as `penetration_depth_f32` with the same inputs and result type.
@@ -319,7 +324,7 @@ Also available as `penetration_depth_f32` with the same inputs and result type.
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. Must be above the critical angle. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 
-**Result:** float; distance where the field falls to 1/e of its surface size, in the wavelength unit.
+**Result:** float; distance where the field falls to 1/e (about 37%) of its surface size, in the wavelength unit.
 
 **Errors:** `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input. `NoValueError` (`ArithmeticError`): Total internal reflection is absent. Use incident > transmitted and an angle above the critical angle. A result may also exceed the chosen number range. Use less extreme inputs or the default double precision.
 
@@ -649,7 +654,12 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def fresnel_reflection(polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float) -> Complex: ...
+def fresnel_reflection(
+    polarization: _Pol,
+    incident: _Z,
+    transmitted: _Z,
+    tangential_index: float,
+) -> Complex: ...
 ```
 
 Also available as `fresnel_reflection_f32` with the same inputs and result type.
@@ -689,7 +699,12 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def fresnel_transmission(polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float) -> Complex: ...
+def fresnel_transmission(
+    polarization: _Pol,
+    incident: _Z,
+    transmitted: _Z,
+    tangential_index: float,
+) -> Complex: ...
 ```
 
 Also available as `fresnel_transmission_f32` with the same inputs and result type.
@@ -729,7 +744,12 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def interface_reflectance(polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float) -> float: ...
+def interface_reflectance(
+    polarization: _Pol,
+    incident: _Z,
+    transmitted: _Z,
+    tangential_index: float,
+) -> float: ...
 ```
 
 Also available as `interface_reflectance_f32` with the same inputs and result type.
@@ -769,7 +789,12 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def interface_transmittance(polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float) -> float: ...
+def interface_transmittance(
+    polarization: _Pol,
+    incident: _Z,
+    transmitted: _Z,
+    tangential_index: float,
+) -> float: ...
 ```
 
 Also available as `interface_transmittance_f32` with the same inputs and result type.
@@ -809,7 +834,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def rough_reflection(polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float, wavelength: float, roughness: float) -> Complex: ...
+def rough_reflection(
+    polarization: _Pol,
+    incident: _Z,
+    transmitted: _Z,
+    tangential_index: float,
+    wavelength: float,
+    roughness: float,
+) -> Complex: ...
 ```
 
 Also available as `rough_reflection_f32` with the same inputs and result type.
@@ -851,7 +883,14 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def debye_waller_reflection(polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float, wavelength: float, roughness: float) -> Complex: ...
+def debye_waller_reflection(
+    polarization: _Pol,
+    incident: _Z,
+    transmitted: _Z,
+    tangential_index: float,
+    wavelength: float,
+    roughness: float,
+) -> Complex: ...
 ```
 
 Also available as `debye_waller_reflection_f32` with the same inputs and result type.
@@ -893,7 +932,14 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def rough_transmission(polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float, wavelength: float, roughness: float) -> Complex: ...
+def rough_transmission(
+    polarization: _Pol,
+    incident: _Z,
+    transmitted: _Z,
+    tangential_index: float,
+    wavelength: float,
+    roughness: float,
+) -> Complex: ...
 ```
 
 Also available as `rough_transmission_f32` with the same inputs and result type.
@@ -935,7 +981,14 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def rough_interface_reflectance(polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float, wavelength: float, roughness: float) -> float: ...
+def rough_interface_reflectance(
+    polarization: _Pol,
+    incident: _Z,
+    transmitted: _Z,
+    tangential_index: float,
+    wavelength: float,
+    roughness: float,
+) -> float: ...
 ```
 
 Also available as `rough_interface_reflectance_f32` with the same inputs and result type.
@@ -977,7 +1030,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def film_reflection(polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float) -> Complex: ...
+def film_reflection(
+    polarization: _Pol,
+    ambient: float,
+    film: _L,
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> Complex: ...
 ```
 
 Also available as `film_reflection_f32` with the same inputs and result type.
@@ -1002,7 +1062,14 @@ Also available as `film_reflection_f32` with the same inputs and result type.
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.film_reflection(tf.Polarization.S, 1.0, tf.Layer(complex(1.38, 0.0), 99.6), complex(1.5, 0.0), 550.0, 0.3)
+result = tf.film_reflection(
+    tf.Polarization.S,
+    1.0,
+    tf.Layer(complex(1.38, 0.0), 99.6),
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+)
 print(tuple(f"{value:.6f}" for value in result))
 ```
 
@@ -1019,7 +1086,14 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def film_transmission(polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float) -> Complex: ...
+def film_transmission(
+    polarization: _Pol,
+    ambient: float,
+    film: _L,
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> Complex: ...
 ```
 
 Also available as `film_transmission_f32` with the same inputs and result type.
@@ -1044,7 +1118,14 @@ Also available as `film_transmission_f32` with the same inputs and result type.
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.film_transmission(tf.Polarization.S, 1.0, tf.Layer(complex(1.38, 0.0), 99.6), complex(1.5, 0.0), 550.0, 0.3)
+result = tf.film_transmission(
+    tf.Polarization.S,
+    1.0,
+    tf.Layer(complex(1.38, 0.0), 99.6),
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+)
 print(tuple(f"{value:.6f}" for value in result))
 ```
 
@@ -1061,7 +1142,14 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def film_reflectance(polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float) -> float: ...
+def film_reflectance(
+    polarization: _Pol,
+    ambient: float,
+    film: _L,
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> float: ...
 ```
 
 Also available as `film_reflectance_f32` with the same inputs and result type.
@@ -1086,7 +1174,14 @@ Also available as `film_reflectance_f32` with the same inputs and result type.
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.film_reflectance(tf.Polarization.S, 1.0, tf.Layer(complex(1.38, 0.0), 99.6), complex(1.5, 0.0), 550.0, 0.3)
+result = tf.film_reflectance(
+    tf.Polarization.S,
+    1.0,
+    tf.Layer(complex(1.38, 0.0), 99.6),
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+)
 print(f"{result:.6f}")
 ```
 
@@ -1103,7 +1198,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def film_transmittance(polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float) -> float: ...
+def film_transmittance(
+    polarization: _Pol,
+    ambient: float,
+    film: _L,
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> float: ...
 ```
 
 Also available as `film_transmittance_f32` with the same inputs and result type.
@@ -1128,7 +1230,14 @@ Also available as `film_transmittance_f32` with the same inputs and result type.
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.film_transmittance(tf.Polarization.S, 1.0, tf.Layer(complex(1.38, 0.0), 99.6), complex(1.5, 0.0), 550.0, 0.3)
+result = tf.film_transmittance(
+    tf.Polarization.S,
+    1.0,
+    tf.Layer(complex(1.38, 0.0), 99.6),
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+)
 print(f"{result:.6f}")
 ```
 
@@ -1145,7 +1254,12 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def film_phase_thickness(ambient: float, film: _L, wavelength: float, angle: float) -> Complex: ...
+def film_phase_thickness(
+    ambient: float,
+    film: _L,
+    wavelength: float,
+    angle: float,
+) -> Complex: ...
 ```
 
 Also available as `film_phase_thickness_f32` with the same inputs and result type.
@@ -1185,7 +1299,13 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def film_extremum_wavelength(ambient: float, film_index: float, thickness: float, angle: float, order: float) -> float: ...
+def film_extremum_wavelength(
+    ambient: float,
+    film_index: float,
+    thickness: float,
+    angle: float,
+    order: float,
+) -> float: ...
 ```
 
 Also available as `film_extremum_wavelength_f32` with the same inputs and result type.
@@ -1226,7 +1346,13 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def film_thickness_from_fringes(ambient: float, film_index: float, angle: float, wavelength_1: float, wavelength_2: float) -> float: ...
+def film_thickness_from_fringes(
+    ambient: float,
+    film_index: float,
+    angle: float,
+    wavelength_1: float,
+    wavelength_2: float,
+) -> float: ...
 ```
 
 Also available as `film_thickness_from_fringes_f32` with the same inputs and result type.
@@ -1306,7 +1432,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def cascade_reflectance(front_reflectance: float, front_transmittance: float, front_reflectance_back: float, front_transmittance_back: float, back_reflectance: float, internal: float) -> float: ...
+def cascade_reflectance(
+    front_reflectance: float,
+    front_transmittance: float,
+    front_reflectance_back: float,
+    front_transmittance_back: float,
+    back_reflectance: float,
+    internal: float,
+) -> float: ...
 ```
 
 Also available as `cascade_reflectance_f32` with the same inputs and result type.
@@ -1348,7 +1481,13 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def cascade_transmittance(front_transmittance: float, front_reflectance_back: float, back_reflectance: float, back_transmittance: float, internal: float) -> float: ...
+def cascade_transmittance(
+    front_transmittance: float,
+    front_reflectance_back: float,
+    back_reflectance: float,
+    back_transmittance: float,
+    internal: float,
+) -> float: ...
 ```
 
 Also available as `cascade_transmittance_f32` with the same inputs and result type.
@@ -1389,7 +1528,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def slab_reflectance(polarization: _Pol, ambient: float, slab: tuple[complex, float], exit: float, wavelength: float, angle: float) -> float: ...
+def slab_reflectance(
+    polarization: _Pol,
+    ambient: float,
+    slab: tuple[complex, float],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
 ```
 
 Also available as `slab_reflectance_f32` with the same inputs and result type.
@@ -1415,7 +1561,14 @@ The `slab` argument also accepts `Layer`, as the other overload in the type stub
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.slab_reflectance(tf.Polarization.S, 1.0, tf.Layer(complex(1.5, 0.0001), 1000000.0), 1.0, 550.0, 0.3)
+result = tf.slab_reflectance(
+    tf.Polarization.S,
+    1.0,
+    tf.Layer(complex(1.5, 0.0001), 1000000.0),
+    1.0,
+    550.0,
+    0.3,
+)
 print(f"{result:.6f}")
 ```
 
@@ -1432,7 +1585,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def slab_transmittance(polarization: _Pol, ambient: float, slab: tuple[complex, float], exit: float, wavelength: float, angle: float) -> float: ...
+def slab_transmittance(
+    polarization: _Pol,
+    ambient: float,
+    slab: tuple[complex, float],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
 ```
 
 Also available as `slab_transmittance_f32` with the same inputs and result type.
@@ -1458,7 +1618,14 @@ The `slab` argument also accepts `Layer`, as the other overload in the type stub
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.slab_transmittance(tf.Polarization.S, 1.0, tf.Layer(complex(1.5, 0.0001), 1000000.0), 1.0, 550.0, 0.3)
+result = tf.slab_transmittance(
+    tf.Polarization.S,
+    1.0,
+    tf.Layer(complex(1.5, 0.0001), 1000000.0),
+    1.0,
+    550.0,
+    0.3,
+)
 print(f"{result:.6f}")
 ```
 
@@ -1475,7 +1642,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def incoherent_stack_reflectance(polarization: _Pol, ambient: float, layers: Sequence[_L], exit: float, wavelength: float, angle: float) -> float: ...
+def incoherent_stack_reflectance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
 ```
 
 Also available as `incoherent_stack_reflectance_f32` with the same inputs and result type.
@@ -1500,7 +1674,14 @@ Also available as `incoherent_stack_reflectance_f32` with the same inputs and re
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.incoherent_stack_reflectance(tf.Polarization.S, 1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], 1.0, 550.0, 0.3)
+result = tf.incoherent_stack_reflectance(
+    tf.Polarization.S,
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    1.0,
+    550.0,
+    0.3,
+)
 print(f"{result:.6f}")
 ```
 
@@ -1517,7 +1698,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def incoherent_stack_transmittance(polarization: _Pol, ambient: float, layers: Sequence[_L], exit: float, wavelength: float, angle: float) -> float: ...
+def incoherent_stack_transmittance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
 ```
 
 Also available as `incoherent_stack_transmittance_f32` with the same inputs and result type.
@@ -1542,7 +1730,14 @@ Also available as `incoherent_stack_transmittance_f32` with the same inputs and 
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.incoherent_stack_transmittance(tf.Polarization.S, 1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], 1.0, 550.0, 0.3)
+result = tf.incoherent_stack_transmittance(
+    tf.Polarization.S,
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    1.0,
+    550.0,
+    0.3,
+)
 print(f"{result:.6f}")
 ```
 
@@ -1559,7 +1754,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def incoherent_stack_absorptance(polarization: _Pol, ambient: float, layers: Sequence[_L], exit: float, wavelength: float, angle: float) -> float: ...
+def incoherent_stack_absorptance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
 ```
 
 Also available as `incoherent_stack_absorptance_f32` with the same inputs and result type.
@@ -1584,7 +1786,14 @@ Also available as `incoherent_stack_absorptance_f32` with the same inputs and re
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.incoherent_stack_absorptance(tf.Polarization.S, 1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], 1.0, 550.0, 0.3)
+result = tf.incoherent_stack_absorptance(
+    tf.Polarization.S,
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    1.0,
+    550.0,
+    0.3,
+)
 print(f"{result:.6f}")
 ```
 
@@ -1601,7 +1810,11 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def quarter_wave_thickness(index: float, wavelength: float, tangential_index: float) -> float: ...
+def quarter_wave_thickness(
+    index: float,
+    wavelength: float,
+    tangential_index: float,
+) -> float: ...
 ```
 
 Also available as `quarter_wave_thickness_f32` with the same inputs and result type.
@@ -1640,7 +1853,13 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def bragg_reflectance(high: float, low: float, pairs: int, ambient: float, substrate: float) -> float: ...
+def bragg_reflectance(
+    high: float,
+    low: float,
+    pairs: int,
+    ambient: float,
+    substrate: float,
+) -> float: ...
 ```
 
 Also available as `bragg_reflectance_f32` with the same inputs and result type.
@@ -1758,7 +1977,13 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def v_coat_thicknesses(ambient: float, outer: float, inner: float, substrate: float, wavelength: float) -> tuple[float, float]: ...
+def v_coat_thicknesses(
+    ambient: float,
+    outer: float,
+    inner: float,
+    substrate: float,
+    wavelength: float,
+) -> tuple[float, float]: ...
 ```
 
 Also available as `v_coat_thicknesses_f32` with the same inputs and result type.
@@ -1837,7 +2062,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def stack_reflection(polarization: _Pol, ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float) -> Complex: ...
+def stack_reflection(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> Complex: ...
 ```
 
 Also available as `stack_reflection_f32` with the same inputs and result type.
@@ -1862,7 +2094,14 @@ Also available as `stack_reflection_f32` with the same inputs and result type.
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.stack_reflection(tf.Polarization.S, 1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], complex(1.5, 0.0), 550.0, 0.3)
+result = tf.stack_reflection(
+    tf.Polarization.S,
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+)
 print(tuple(f"{value:.6f}" for value in result))
 ```
 
@@ -1879,7 +2118,14 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def stack_transmission(polarization: _Pol, ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float) -> Complex: ...
+def stack_transmission(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> Complex: ...
 ```
 
 Also available as `stack_transmission_f32` with the same inputs and result type.
@@ -1904,7 +2150,14 @@ Also available as `stack_transmission_f32` with the same inputs and result type.
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.stack_transmission(tf.Polarization.S, 1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], complex(1.5, 0.0), 550.0, 0.3)
+result = tf.stack_transmission(
+    tf.Polarization.S,
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+)
 print(tuple(f"{value:.6f}" for value in result))
 ```
 
@@ -1921,7 +2174,14 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def stack_reflectance(polarization: _Pol, ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float) -> float: ...
+def stack_reflectance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> float: ...
 ```
 
 Also available as `stack_reflectance_f32` with the same inputs and result type.
@@ -1946,7 +2206,14 @@ Also available as `stack_reflectance_f32` with the same inputs and result type.
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.stack_reflectance(tf.Polarization.S, 1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], complex(1.5, 0.0), 550.0, 0.3)
+result = tf.stack_reflectance(
+    tf.Polarization.S,
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+)
 print(f"{result:.6f}")
 ```
 
@@ -1963,7 +2230,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def stack_transmittance(polarization: _Pol, ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float) -> float: ...
+def stack_transmittance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> float: ...
 ```
 
 Also available as `stack_transmittance_f32` with the same inputs and result type.
@@ -1988,7 +2262,14 @@ Also available as `stack_transmittance_f32` with the same inputs and result type
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.stack_transmittance(tf.Polarization.S, 1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], complex(1.5, 0.0), 550.0, 0.3)
+result = tf.stack_transmittance(
+    tf.Polarization.S,
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+)
 print(f"{result:.6f}")
 ```
 
@@ -2005,7 +2286,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def stack_absorptance(polarization: _Pol, ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float) -> float: ...
+def stack_absorptance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> float: ...
 ```
 
 Also available as `stack_absorptance_f32` with the same inputs and result type.
@@ -2030,7 +2318,14 @@ Also available as `stack_absorptance_f32` with the same inputs and result type.
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.stack_absorptance(tf.Polarization.S, 1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], complex(1.5, 0.0), 550.0, 0.3)
+result = tf.stack_absorptance(
+    tf.Polarization.S,
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+)
 print(f"{result:.6f}")
 ```
 
@@ -2047,7 +2342,15 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def stack_layer_absorptance(polarization: _Pol, ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float, layer: int) -> float: ...
+def stack_layer_absorptance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+    layer: int,
+) -> float: ...
 ```
 
 Also available as `stack_layer_absorptance_f32` with the same inputs and result type.
@@ -2073,7 +2376,15 @@ Also available as `stack_layer_absorptance_f32` with the same inputs and result 
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.stack_layer_absorptance(tf.Polarization.S, 1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], complex(1.5, 0.0), 550.0, 0.3, 0)
+result = tf.stack_layer_absorptance(
+    tf.Polarization.S,
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+    0,
+)
 print(f"{result:.6f}")
 ```
 
@@ -2090,7 +2401,14 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def stack_layer_absorptances(polarization: _Pol, ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float) -> tuple[float, ...]: ...
+def stack_layer_absorptances(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> tuple[float, ...]: ...
 ```
 
 Also available as `stack_layer_absorptances_f32` with the same inputs and result type.
@@ -2115,7 +2433,14 @@ Also available as `stack_layer_absorptances_f32` with the same inputs and result
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.stack_layer_absorptances(tf.Polarization.S, 1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], complex(1.5, 0.0), 550.0, 0.3)
+result = tf.stack_layer_absorptances(
+    tf.Polarization.S,
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+)
 print(tuple(f"{value:.6f}" for value in result))
 ```
 
@@ -2132,7 +2457,16 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def stack_flux_at(polarization: _Pol, ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float, layer: int, depth: float) -> float: ...
+def stack_flux_at(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+    layer: int,
+    depth: float,
+) -> float: ...
 ```
 
 Also available as `stack_flux_at_f32` with the same inputs and result type.
@@ -2159,7 +2493,16 @@ Also available as `stack_flux_at_f32` with the same inputs and result type.
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.stack_flux_at(tf.Polarization.S, 1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], complex(1.5, 0.0), 550.0, 0.3, 0, 50.0)
+result = tf.stack_flux_at(
+    tf.Polarization.S,
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+    0,
+    50.0,
+)
 print(f"{result:.6f}")
 ```
 
@@ -2176,7 +2519,16 @@ print(f"{result:.6f}")
 **Call:**
 
 ```text
-def stack_absorption_density(polarization: _Pol, ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float, layer: int, depth: float) -> float: ...
+def stack_absorption_density(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+    layer: int,
+    depth: float,
+) -> float: ...
 ```
 
 Also available as `stack_absorption_density_f32` with the same inputs and result type.
@@ -2203,7 +2555,16 @@ Also available as `stack_absorption_density_f32` with the same inputs and result
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.stack_absorption_density(tf.Polarization.S, 1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], complex(1.5, 0.0), 550.0, 0.3, 0, 50.0)
+result = tf.stack_absorption_density(
+    tf.Polarization.S,
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+    0,
+    50.0,
+)
 print(f"{result:.6f}")
 ```
 
@@ -2298,7 +2659,13 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def stack_ellipsometric_angles(ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float) -> tuple[float, float]: ...
+def stack_ellipsometric_angles(
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> tuple[float, float]: ...
 ```
 
 Also available as `stack_ellipsometric_angles_f32` with the same inputs and result type.
@@ -2322,7 +2689,13 @@ Also available as `stack_ellipsometric_angles_f32` with the same inputs and resu
 ```python
 import pyrmaththinfilm as tf
 
-result = tf.stack_ellipsometric_angles(1.0, [tf.Layer(complex(1.8, 0.02), 100.0)], complex(1.5, 0.0), 550.0, 0.3)
+result = tf.stack_ellipsometric_angles(
+    1.0,
+    [tf.Layer(complex(1.8, 0.02), 100.0)],
+    complex(1.5, 0.0),
+    550.0,
+    0.3,
+)
 print(tuple(f"{value:.6f}" for value in result))
 ```
 
@@ -2415,7 +2788,12 @@ print(tuple(f"{value:.6f}" for value in result))
 **Call:**
 
 ```text
-def pseudo_dielectric_from_angles(psi: float, delta: float, ambient: float, angle: float) -> Complex: ...
+def pseudo_dielectric_from_angles(
+    psi: float,
+    delta: float,
+    ambient: float,
+    angle: float,
+) -> Complex: ...
 ```
 
 Also available as `pseudo_dielectric_from_angles_f32` with the same inputs and result type.

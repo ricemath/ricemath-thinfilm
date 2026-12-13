@@ -70,6 +70,12 @@ fn readme_and_guide_links_resolve() -> std::io::Result<()> {
     for path in guide_paths()? {
         let is_readme = path.ends_with("README.md");
         let text = std::fs::read_to_string(&path)?;
+        // The Languages line is fixed text of the page check: its pages may be absent here.
+        let text: String = text
+            .lines()
+            .filter(|line| !(is_readme && line.starts_with("**Languages:**")))
+            .collect::<Vec<_>>()
+            .join("\n");
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap_or("");
             let canonical = if is_readme {

@@ -33,3 +33,4 @@ Gate rerun continues with writable cache and Wine runtime directories; waiting f
 Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.
 Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.
 Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.
+Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.

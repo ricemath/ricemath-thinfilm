@@ -33,3 +33,4 @@ The third gate passed core, no_std, Go, WebAssembly, and Python ctypes validatio
 PyO3 release, clippy, and Rust validation passed on the third run. Its editable-package build is completing before Perl and MATLAB/Octave are repeated.
 PyO3, wheel replay, and all 301 Perl checks passed again. MATLAB generated files, style, lint, and metrics are green in the final rerun.
 The third run passed MATLAB/Octave tests and replay: 10,644 rows, zero differences, 29.650 seconds. Only Excel and XLL final checks remain.
+Excel passed again. XLL static analysis is running; the following Wine tests will verify the temporary runtime-directory workaround.

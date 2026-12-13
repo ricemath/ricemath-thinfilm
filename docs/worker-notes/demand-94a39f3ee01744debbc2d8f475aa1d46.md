@@ -13,3 +13,4 @@ Go lint now passes with zero issues. Strengthened the example test to compile bo
 The stronger layout test found that its link regex also matched generic signatures; excluded code spans before checking links. The new subprocess helper needs context first and rooted temporary-file access to satisfy Go lint. Applied both without lint exceptions.
 The final focused page tests pass in about 1.5 seconds total, including separately compiled quick-start programs. Go lint reports zero issues after rooted temporary-file access. The full gate is still compiling Rust tests; no binding or fixture code has changed.
 The declared full gate continues; focused Go tests and lint have passed. Waiting for the remaining cross-language checks before final handoff.
+The declared full gate continues; focused Go tests and lint have passed. Waiting for the remaining cross-language checks before final handoff.

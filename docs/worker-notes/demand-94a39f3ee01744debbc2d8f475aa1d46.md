@@ -14,3 +14,4 @@ The stronger layout test found that its link regex also matched generic signatur
 The final focused page tests pass in about 1.5 seconds total, including separately compiled quick-start programs. Go lint reports zero issues after rooted temporary-file access. The full gate is still compiling Rust tests; no binding or fixture code has changed.
 The declared full gate continues; focused Go tests and lint have passed. Waiting for the remaining cross-language checks before final handoff.
 The declared full gate continues; focused Go tests and lint have passed. Waiting for the remaining cross-language checks before final handoff.
+The first gate passed Rust, no_std and C checks, then stopped because staticcheck could not write its home-directory cache. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable /tmp.

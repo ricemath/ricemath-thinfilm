@@ -1256,7 +1256,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. A number from 0 to 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce the internal reflection or attenuation factor. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce an internal reflection or use a lower internal transmittance. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1295,7 +1295,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. A number from 0 to 1.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce the internal reflection or attenuation factor. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce an internal reflection or use a lower internal transmittance. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1334,7 +1334,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Total reflectance, a power fraction with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce the internal reflection or attenuation factor. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce an internal reflection or use a lower internal transmittance. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1373,7 +1373,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Total transmittance, a power fraction with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce the internal reflection or attenuation factor. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce an internal reflection or use a lower internal transmittance. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -1412,7 +1412,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 
 **Result:** `T` plus `error`. Total absorptance, a power fraction with no unit.
 
-**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce the internal reflection or attenuation factor. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
+**Errors:** `*InvalidInputError` (`ErrInvalidInput`) means an input is outside the table limits. Correct the argument named in `Name`. `*NoValueError` (`ErrNoValue`) means the incident energy flux is not positive. Use media and an angle with positive incident flux. A repeated-reflection series can also fail to converge. Reduce an internal reflection or use a lower internal transmittance. A nonfinite result gives `*NoValueError` (`ErrNoValue`); use less extreme inputs to avoid overflow or a singularity.
 
 **Example:**
 
@@ -2381,6 +2381,8 @@ For `float32`, Go computes these operations in `float64` and converts back.
 Both precisions pass the per-case bounds against reference values calculated with mpmath at 60 decimal digits.
 The tests also compare independent NumPy float64 formulas and check physical properties, such as conservation of energy.
 Each error bound accounts for rounding and for how strongly the result changes with its inputs.
+Machine precision is 2^-52 for float64 and 2^-23 for float32.
+Input sensitivity is the reference size plus the size of the changes predicted from the numeric inputs.
 In the Go replay on this checkout, the largest double-precision error was 46.4994 times machine precision times input sensitivity, for FilmTransmittance; its bound was 256.
 The largest single-precision error was 28.4944 in the same units, also for FilmTransmittance; its bound was 128.
 These are measured errors on the tested inputs, not fixed absolute or relative error guarantees for all inputs.

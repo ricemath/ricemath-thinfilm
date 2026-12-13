@@ -15,27 +15,32 @@ fn guide_paths() -> std::io::Result<Vec<std::path::PathBuf>> {
     Ok(paths)
 }
 
+const README_BASE: &str = "https://github.com/ricemath/ricemath-thinfilm/blob/main/";
+
 #[test]
 fn readme_task_groups_have_indexed_guides() -> std::io::Result<()> {
-    // Given README task groups, when browsing the index, then each has a guide and question map.
+    // Given README guide links, when browsing the index, then each has a guide page in the index.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     let readme = include_str!("../README.md");
+    let marker = format!("]({README_BASE}docs/guide/");
     let tasks = readme
-        .split("## What you can calculate")
+        .split("## Functions")
         .nth(1)
-        .and_then(|section| section.split("## Find a function").next())
+        .and_then(|section| section.split("\n### ").next())
         .unwrap_or("");
     assert_ne!(tasks, "");
-    for link in tasks
-        .lines()
-        .filter(|line| line.starts_with("- ["))
-        .flat_map(|line| line.split("](docs/guide/").skip(1))
-    {
+    let mut count = 0;
+    for link in tasks.split(&marker).skip(1) {
         let page = link.split(')').next().unwrap_or("");
         assert!(root.join("docs/guide").join(page).is_file(), "{page}");
-        assert!(index.contains(page), "guide missing from index: {page}");
+        assert!(
+            page == "index.md" || index.contains(page),
+            "guide missing from index: {page}"
+        );
+        count += 1;
     }
+    assert!(count >= 7, "guide links: {count}");
     let questions = index
         .split("## Which function do I need?")
         .nth(1)
@@ -60,20 +65,34 @@ fn readme_task_groups_have_indexed_guides() -> std::io::Result<()> {
 
 #[test]
 fn readme_and_guide_links_resolve() -> std::io::Result<()> {
-    // Given README and guide links, when resolved relative to each page, then targets are repo files.
+    // Given README and guide links, when resolved, then targets are repository files.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
     for path in guide_paths()? {
+        let is_readme = path.ends_with("README.md");
         let text = std::fs::read_to_string(&path)?;
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap_or("");
-            assert!(!target.contains("://"), "non-repository link: {target}");
-            let file = target.split('#').next().unwrap_or("");
-            let resolved = if file.is_empty() {
-                path.clone()
+            let canonical = if is_readme {
+                // A page link is absolute, or a `#` link inside the page.
+                if target.starts_with('#') {
+                    continue;
+                }
+                if !target.starts_with(README_BASE) {
+                    assert!(target.starts_with("https://"), "relative link: {target}");
+                    continue;
+                }
+                let file = target[README_BASE.len()..].split('#').next().unwrap_or("");
+                root.join(file).canonicalize()?
             } else {
-                path.with_file_name(file)
+                assert!(!target.contains("://"), "non-repository link: {target}");
+                let file = target.split('#').next().unwrap_or("");
+                let resolved = if file.is_empty() {
+                    path.clone()
+                } else {
+                    path.with_file_name(file)
+                };
+                resolved.canonicalize()?
             };
-            let canonical = resolved.canonicalize()?;
             assert!(
                 canonical.starts_with(&root) && canonical.is_file(),
                 "{target}"
@@ -121,33 +140,160 @@ fn guide_rust_blocks_have_executable_tests() -> std::io::Result<()> {
     Ok(())
 }
 
+
+/// One README example: the section, the number of the Rust block in it, the call text and the
+/// output that the call gives.
+type ExampleCase = (&'static str, usize, String, String);
+
+fn readme_cases() -> Vec<ExampleCase> {
+    use ricemath_thinfilm::*;
+    // Each case keeps the call text (from `stringify!`) and the printed result of the same call.
+    macro_rules! case {
+        ($name:literal, $block:literal, $call:expr, |$v:ident| $show:expr) => {
+            ($name, $block, stringify!($call).to_string(), {
+                let $v = $call;
+                $show
+            })
+        };
+    }
+    vec![
+        case!("qs1", 0, film_reflectance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0), |v| format!("Reflectance: {:.4}", v.unwrap())),
+        case!("qs2", 1, brewster_angle(1.0_f64, -1.5), |v| format!("Error: {}", v.unwrap_err())),
+        case!("brewster_angle", 1, brewster_angle(1.0_f64, 1.5), |v| format!("{v:?}")),
+        case!("critical_angle", 1, critical_angle(1.5_f64, 1.0), |v| format!("{v:?}")),
+        case!("refraction_angle", 1, refraction_angle(1.0_f64, 1.5, 0.5), |v| format!("{v:?}")),
+        case!("tristimulus", 1, tristimulus(&[0.5_f64, 0.6, 0.7], &[0.2, 0.5, 0.3], &[0.1, 0.8, 0.1], &[0.9, 0.1, 0.0]), |v| format!("{v:?}")),
+        case!("chromaticity", 1, chromaticity([41.2_f64, 21.3, 1.9]), |v| format!("{v:?}")),
+        case!("cielab", 1, cielab([41.2_f64, 21.3, 1.9], [95.0, 100.0, 108.9]), |v| format!("{v:?}")),
+        case!("ellipsometric_angles", 1, ellipsometric_angles(Complex::new(0.2_f64, 0.05), Complex::new(-0.4, 0.1)), |v| format!("{v:?}")),
+        case!("pseudo_dielectric", 1, pseudo_dielectric(Complex::new(0.2_f64, 0.05), Complex::new(-0.4, 0.1), 1.0, 1.1), |v| format!("{v:?}")),
+        case!("film_reflection", 1, film_reflection(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
+        case!("film_transmission", 1, film_transmission(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
+        case!("film_reflectance", 1, film_reflectance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
+        case!("film_transmittance", 1, film_transmittance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
+        case!("stack_reflection", 1, stack_reflection(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
+        case!("stack_transmission", 1, stack_transmission(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
+        case!("stack_reflectance", 1, stack_reflectance(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
+        case!("stack_transmittance", 1, stack_transmittance(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
+        case!("stack_absorptance", 1, stack_absorptance(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0), |v| format!("{v:?}")),
+        case!("normal_index", 1, normal_index(Complex::real(1.5_f64), 0.5), |v| format!("{v:?}")),
+        case!("fresnel_reflection", 1, fresnel_reflection(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5), |v| format!("{v:?}")),
+        case!("fresnel_transmission", 1, fresnel_transmission(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5), |v| format!("{v:?}")),
+        case!("interface_reflectance", 1, interface_reflectance(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5), |v| format!("{v:?}")),
+        case!("interface_transmittance", 1, interface_transmittance(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5), |v| format!("{v:?}")),
+        case!("internal_transmittance", 1, internal_transmittance(Layer::new(Complex::new(1.5_f64, 0.001), 1000.0), 0.0, 550.0), |v| format!("{v:?}")),
+        case!("cascade_reflectance", 1, cascade_reflectance(0.04_f64, 0.96, 0.04, 0.96, 0.04, 0.9), |v| format!("{v:?}")),
+        case!("cascade_transmittance", 1, cascade_transmittance(0.96_f64, 0.04, 0.04, 0.96, 0.9), |v| format!("{v:?}")),
+        case!("slab_reflectance", 1, slab_reflectance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.5), 1.0e6), 1.0, 550.0, 0.0), |v| format!("{v:?}")),
+        case!("slab_transmittance", 1, slab_transmittance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.5), 1.0e6), 1.0, 550.0, 0.0), |v| format!("{v:?}")),
+        case!("quarter_wave_thickness", 1, quarter_wave_thickness(1.38_f64, 550.0, 0.0), |v| format!("{v:?}")),
+        case!("bragg_reflectance", 1, bragg_reflectance(2.35_f64, 1.38, 4, 1.0, 1.52), |v| format!("{v:?}")),
+        case!("bragg_bandwidth", 1, bragg_bandwidth(2.35_f64, 1.38), |v| format!("{v:?}")),
+    ]
+}
+
+/// The Rust and text blocks of one README section: `(rust, text)` pairs.
+fn example_blocks(section: &str) -> Vec<(String, String)> {
+    let mut pairs = Vec::new();
+    let mut rest = section;
+    while let Some((_, after)) = rest.split_once("```rust\n") {
+        let (code, after_code) = after.split_once("```").unwrap_or((after, ""));
+        let text = after_code
+            .split_once("```text\n")
+            .and_then(|(between, text)| {
+                // The text block must follow the Rust block directly.
+                between.trim().is_empty().then_some(text)
+            })
+            .and_then(|text| text.split_once("```"))
+            .map_or("", |(text, _)| text);
+        pairs.push((code.to_string(), text.trim_end().to_string()));
+        rest = after_code;
+    }
+    pairs
+}
+
+fn readme_section<'a>(readme: &'a str, name: &str) -> &'a str {
+    let heading = if name.starts_with("qs") {
+        "\n## Quick start\n".to_string()
+    } else {
+        format!("\n### `{name}`\n")
+    };
+    let rest = readme.split_once(&heading).map_or("", |(_, rest)| rest);
+    rest.split("\n## ")
+        .next()
+        .unwrap_or("")
+        .split("\n### ")
+        .next()
+        .unwrap_or("")
+}
+
 #[test]
-fn readme_quick_start_block_1() -> Result<(), ricemath_thinfilm::Error> {
-    use ricemath_thinfilm::{Complex, Layer, Polarization, film_reflectance};
-    // All lengths below are in nanometres; the incidence angle is in radians.
-    let ambient = 1.0_f64;
-    let substrate = Complex::real(1.5);
-    let film = Layer::new(Complex::real(1.0), 0.0);
-    let wavelength = 550.0;
-    let angle = 0.0;
-    let reflectance =
-        film_reflectance(Polarization::S, ambient, film, substrate, wavelength, angle)?;
-    assert!((reflectance - 0.04).abs() < 1e-15);
-    Ok(())
+fn readme_examples_run_and_give_the_printed_result() {
+    // Given the README examples, when each block is extracted and its call is run, then the
+    // printed result equals the text block after it.
+    let readme = include_str!("../README.md");
+    let compact = |text: &str| text.split_whitespace().collect::<String>();
+    let mut faults = Vec::new();
+    let cases = readme_cases();
+    assert_eq!(cases.len(), 32);
+    for (name, block, call, output) in cases {
+        let section = readme_section(readme, name);
+        let Some((code, printed)) = example_blocks(section).into_iter().nth(block) else {
+            faults.push(format!("{name}\tno example block"));
+            continue;
+        };
+        if !compact(&code).contains(&compact(&call)) {
+            faults.push(format!("{name}\tthe block does not hold the call: {call}"));
+        }
+        if printed != output {
+            faults.push(format!("{name}\tprinted: {printed}\tactual: {output}"));
+        }
+    }
+    assert!(faults.is_empty(), "{}", faults.join("\n"));
+}
+
+#[test]
+fn readme_has_one_example_in_each_function_section() {
+    // Given the README, when the function sections are read, then each has one Rust example.
+    let readme = include_str!("../README.md");
+    let sections: Vec<&str> = readme
+        .split("\n### `")
+        .skip(1)
+        .map(|s| s.split("\n## ").next().unwrap_or(s))
+        .collect();
+    assert_eq!(sections.len(), 30);
+    for section in sections {
+        let name = section.split('`').next().unwrap_or("");
+        assert_eq!(section.matches("```rust\n").count(), 2, "{name}");
+        assert_eq!(section.matches("```text\n").count(), 1, "{name}");
+        for label in [
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+            "- **In plain words:**",
+        ] {
+            assert!(section.contains(label), "{name}: {label}");
+        }
+    }
 }
 
 #[test]
 fn readme_explains_tasks_inputs_and_validation() {
-    // Given the README, when read in order, then task and API guidance precede validation.
+    // Given the README, when read in order, then the sections follow the page order.
     let readme = include_str!("../README.md");
     let headings = [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function",
-        "## Handle errors and choose input types",
-        "## Check accuracy and validation",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ];
     let mut remaining = readme;
     for heading in headings {
@@ -157,10 +303,9 @@ fn readme_explains_tasks_inputs_and_validation() {
             "missing or misplaced heading: {heading}"
         );
     }
-    assert!(readme.contains("dimensionless"));
+    assert!(readme.contains("no unit"));
     assert!(readme.contains("Error::InvalidInput"));
     assert!(readme.contains("Error::NoValue"));
-    assert!(readme.contains("read: none"));
 }
 
 #[test]

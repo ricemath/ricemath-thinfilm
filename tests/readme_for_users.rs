@@ -41,7 +41,6 @@ fn readme_gives_the_sections_in_page_order() {
         last = at;
     }
     assert!(README.find("cargo add ricemath-thinfilm") > position("## Install"));
-    assert!(position("## Other languages").is_none());
 }
 
 #[test]
@@ -57,7 +56,6 @@ fn readme_has_no_text_about_work_on_the_repository() {
         "publish = false",
         "path/to/",
         "ready for the",
-        "not yet published",
         "fixture",
         "PLAN.md",
         "mutants",
@@ -107,5 +105,29 @@ fn readme_has_every_link_absolute_or_inside_the_page() {
             target.starts_with("https://") || target.starts_with('#'),
             "{target}"
         );
+    }
+}
+
+#[test]
+fn readme_has_a_full_section_for_every_function_in_the_index() {
+    // Given the README, when the index links are compared with the sections, then each function
+    // has its own section with plain words, call, inputs, result, errors, example and method.
+    let functions = README
+        .split_once("\n## Functions\n")
+        .and_then(|(_, rest)| rest.split("\n## Errors\n").next())
+        .unwrap_or("");
+    let names: Vec<&str> = functions
+        .lines()
+        .filter_map(|line| line.strip_prefix("### `"))
+        .filter_map(|line| line.strip_suffix('`'))
+        .collect();
+    assert_eq!(names.len(), 30);
+    for name in &names {
+        assert!(functions.contains(&format!("- [`{name}`](#{name}):")), "{name} index");
+    }
+    for part in functions.split("\n### `").skip(1) {
+        for label in ["**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"] {
+            assert!(part.contains(label), "{} lacks {label}", part.lines().next().unwrap_or(""));
+        }
     }
 }

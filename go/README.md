@@ -2381,8 +2381,9 @@ For `float32`, Go computes these operations in `float64` and converts back.
 Both precisions pass the per-case bounds against reference values calculated with mpmath at 60 decimal digits.
 The tests also compare independent NumPy float64 formulas and check physical properties, such as conservation of energy.
 Each error bound accounts for rounding and for how strongly the result changes with its inputs.
-There is no measured maximum Go error in the saved report. The saved Rust report measures a largest error of 46.499 times machine precision times input sensitivity, for film transmittance in double precision; its bound is 256.
-This is not a fixed absolute or relative error guarantee for Go. See Technical notes for the measurements used by Go tests.
+In the Go replay on this checkout, the largest double-precision error was 46.4994 times machine precision times input sensitivity, for FilmTransmittance; its bound was 256.
+The largest single-precision error was 28.4944 in the same units, also for FilmTransmittance; its bound was 128.
+These are measured errors on the tested inputs, not fixed absolute or relative error guarantees for all inputs.
 
 ## Release notes
 

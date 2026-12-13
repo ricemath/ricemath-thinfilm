@@ -11,3 +11,4 @@ All four focused document tests pass. Reviewed installation differences, correct
 Strengthened coverage to require one section, an input table, and a marked executable example per function. Added an unmarked-example regression and clarified offline build prerequisites. Waiting for the full gate to reach all binding checks.
 The focused replay is green and each example is checked from the page text. The installed mh_style and mh_lint do not support --ci; reran them with the gate-compatible options after fixing the long line.
 Measured full document replay at 0.456 seconds. Fixed the missing-marker regression to mutate only the version example; the prior mutation also removed later examples and therefore reported a different function first. Core tests passed in the full gate.
+All five document tests pass, all three MATLAB style/lint/metric checks pass, and check_pages.py reports pages ok. The full gate is still progressing through no_std validation.

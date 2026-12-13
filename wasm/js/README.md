@@ -265,8 +265,9 @@ console.log(JSON.stringify(m.f64.call('brewster_angle', [1, 1.5])));
 **Result:** `Complex`. A complex number: the index of the wave along the normal. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. The result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The calculated normal index is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -302,8 +303,9 @@ console.log(JSON.stringify(m.f32.normalIndex({re: 1.5, im: 0}, 0)));
 **Result:** `Complex`. A complex number: the Fresnel amplitude reflection coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The Fresnel denominator is zero or the result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -339,8 +341,9 @@ console.log(JSON.stringify(m.f32.fresnelReflection(0, {re: 1, im: 0}, {re: 1.5, 
 **Result:** `Complex`. A complex number: the Fresnel amplitude transmission coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The Fresnel denominator is zero or the result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -376,8 +379,9 @@ console.log(JSON.stringify(m.f32.fresnelTransmission(0, {re: 1, im: 0}, {re: 1.5
 **Result:** `number`. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The Fresnel denominator is zero or the result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -413,8 +417,9 @@ console.log(JSON.stringify(m.f32.interfaceReflectance(0, {re: 1, im: 0}, {re: 1.
 **Result:** `number`. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. The Fresnel denominator is 0, or the light power in the first medium is 0 or less. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The Fresnel denominator is zero, the incident normal power is not positive, or the result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -448,8 +453,9 @@ console.log(JSON.stringify(m.f32.interfaceTransmittance(0, {re: 1, im: 0}, {re: 
 **Result:** `number`. The angle in radians, above 0 and below pi/2.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -483,8 +489,9 @@ console.log(JSON.stringify(m.f32.brewsterAngle(1, 1.5)));
 **Result:** `number`. The angle in radians, above 0 and below pi/2.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. `transmitted` is equal to or more than `incident` (there is no such angle). A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: transmitted >= incident, so there is no critical angle, or the result is not finite. Use a higher incident index.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -519,8 +526,9 @@ console.log(JSON.stringify(m.f32.criticalAngle(1.5, 1)));
 **Result:** `number`. The angle of the bent ray in radians, from the normal.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. The light cannot enter (total internal reflection). A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: Total internal reflection prevents a transmitted ray, or the result is not finite. Reduce the angle or change the indices.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -558,8 +566,9 @@ console.log(JSON.stringify(m.f32.refractionAngle(1, 1.5, 0.5)));
 **Result:** `Complex`. A complex number: the amplitude reflection coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -597,8 +606,9 @@ console.log(JSON.stringify(m.f32.filmReflection(0, 1, {index: {re: 1.38, im: 0},
 **Result:** `Complex`. A complex number: the amplitude transmission coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -636,8 +646,9 @@ console.log(JSON.stringify(m.f32.filmTransmission(0, 1, {index: {re: 1.38, im: 0
 **Result:** `number`. A number from 0 to 1: the share of the light power that is reflected.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -675,8 +686,9 @@ console.log(JSON.stringify(m.f32.filmReflectance(0, 1, {index: {re: 1.38, im: 0}
 **Result:** `number`. A number from 0 to 1: the share of the light power that goes through.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. The light power in the ambient is 0 or less. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The incident normal power is not positive or the result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -711,8 +723,9 @@ console.log(JSON.stringify(m.f32.filmTransmittance(0, 1, {index: {re: 1.38, im: 
 **Result:** `number`. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -750,8 +763,9 @@ console.log(JSON.stringify(m.f32.internalTransmittance({index: {re: 1.38, im: 0}
 **Result:** `number`. A number: the total reflectance.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is not finite or is outside 0 to 1. The result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: 1 - frontReflectanceBack * backReflectance * internal ** 2 <= 0, so the reflection series does not converge, or the result is not finite. Use a convergent set of power shares.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -788,8 +802,9 @@ console.log(JSON.stringify(m.f32.cascadeReflectance(0.04, 0.96, 0.04, 0.96, 0.04
 **Result:** `number`. A number: the total transmittance.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is not finite or is outside 0 to 1. The result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: 1 - frontReflectanceBack * backReflectance * internal ** 2 <= 0, so the reflection series does not converge, or the result is not finite. Use a convergent set of power shares.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -827,8 +842,9 @@ console.log(JSON.stringify(m.f32.cascadeTransmittance(0.96, 0.04, 0.04, 0.96, 0.
 **Result:** `number`. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: An interface has no positive incident power, the reflection series does not converge, or the result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -866,8 +882,9 @@ console.log(JSON.stringify(m.f32.slabReflectance(0, 1, {index: {re: 1.5, im: 0.0
 **Result:** `number`. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: An interface has no positive incident power, the reflection series does not converge, or the result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -900,11 +917,12 @@ console.log(JSON.stringify(m.f32.slabTransmittance(0, 1, {index: {re: 1.5, im: 0
 | ambient | `number` | none | refractive index of the medium that the light comes from. No unit. A finite number above 0. | Finite; > 0 |
 | angle | `number` | rad | angle of incidence in radians. Above 0 and less than pi/2. | Finite; 0 < angle < pi/2 |
 
-**Result:** `Complex`. A complex number: the pseudo dielectric function. Fields: `re: number` is the real part; `im: number` is the imaginary part.
+**Result:** `Complex`. A complex number with no unit: the pseudo dielectric function. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: A part is not finite. `rS` is 0 or `r_p / r_s` is -1. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: rS is zero, rP/rS is -1, or the result is not finite. Use a nonsingular reflection ratio.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -939,8 +957,9 @@ console.log(JSON.stringify(m.f32.pseudoDielectric({re: 0.1, im: 0.05}, {re: -0.2
 **Result:** `number`. The thickness, in the same length unit as the wavelength.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. `tangentialIndex` is equal to or more than `index`. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: tangentialIndex >= index, so no wave propagates along the normal, or the result is not finite. Reduce the tangential index.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -977,8 +996,9 @@ console.log(JSON.stringify(m.f32.quarterWaveThickness(1.38, 550, 0)));
 **Result:** `number`. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1012,8 +1032,9 @@ console.log(JSON.stringify(m.f32.braggReflectance(2.1, 1.45, 8, 1, 1.5)));
 **Result:** `number`. The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength).
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1044,11 +1065,12 @@ console.log(JSON.stringify(m.f32.braggBandwidth(2.1, 1.45)));
 | rP | `Complex` | none | complex reflection coefficient for P light. Finite parts. It is not 0. | Finite re and im; zero limits are in Errors |
 | rS | `Complex` | none | complex reflection coefficient for S light. Finite parts. It is not 0. | Finite re and im; zero limits are in Errors |
 
-**Result:** `EllipsometricAngles`. Two numbers `[psi, delta]` in radians. psi is from 0 to pi/2. delta is from -pi to pi.
+**Result:** `EllipsometricAngles` (a `Pair`). Two numbers `[psi, delta]` in radians. psi is from 0 to pi/2. delta is from -pi to pi.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: A part is not finite. `rP` or `rS` is 0. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: Either reflection coefficient is zero, or the result is not finite. Use nonzero coefficients.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1064,7 +1086,7 @@ console.log(JSON.stringify(m.f32.ellipsometricAngles({re: 0.1, im: 0.05}, {re: -
 [0.5076234340667725,-2.5782763957977295]
 ```
 
-**Method:** It takes the size ratio and the phase difference of `r_p` and `r_s`.
+**Method:** It takes the size ratio and the phase difference of `rP` and `rS`.
 
 ### chromaticity
 
@@ -1078,11 +1100,12 @@ console.log(JSON.stringify(m.f32.ellipsometricAngles({re: 0.1, im: 0.05}, {re: -
 |---|---|---|---|---|
 | xyz | `Triple` | colour coordinates | the three colour values `[X, Y, Z]`. Finite numbers. | Three finite numbers |
 
-**Result:** `Chromaticity`. Two numbers `[x, y]`.
+**Result:** `Chromaticity` (a `Pair`). Two coordinates `[x, y]` with no unit; brightness is removed.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: A value is not finite. X + Y + Z is 0. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: X + Y + Z is zero or the result is not finite. Supply a nonzero colour sum.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1113,11 +1136,12 @@ console.log(JSON.stringify(m.f32.chromaticity([20, 30, 10])));
 | xyz | `Triple` | colour coordinates | the colour values `[X, Y, Z]` of the sample. Finite numbers, 0 or more. | Three finite numbers; each >= 0 |
 | white | `Triple` | colour coordinates | the colour values of the white light. Finite numbers above 0. | Three finite numbers; each > 0 |
 
-**Result:** `Cielab`. Three numbers `[L*, a*, b*]`: lightness, green-red and blue-yellow.
+**Result:** `Cielab` (a `Triple`), with no physical unit. Three numbers `[L*, a*, b*]`: lightness, green-red and blue-yellow.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: `xyz` has a value below 0 or not finite. `white` has a value that is 0 or less. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1155,8 +1179,9 @@ console.log(JSON.stringify(m.f32.cielab([20, 30, 10], [95, 100, 109])));
 **Result:** `Complex`. A complex number: the amplitude reflection coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1194,8 +1219,9 @@ console.log(JSON.stringify(m.f32.stackReflection(0, 1, [{index: {re: 1.8, im: 0.
 **Result:** `Complex`. A complex number: the amplitude transmission coefficient. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1233,8 +1259,9 @@ console.log(JSON.stringify(m.f32.stackTransmission(0, 1, [{index: {re: 1.8, im: 
 **Result:** `number`. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1272,8 +1299,9 @@ console.log(JSON.stringify(m.f32.stackReflectance(0, 1, [{index: {re: 1.8, im: 0
 **Result:** `number`. A number from 0 to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. The light power in the ambient is 0 or less. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The incident normal power is not positive or the result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1311,8 +1339,9 @@ console.log(JSON.stringify(m.f32.stackTransmittance(0, 1, [{index: {re: 1.8, im:
 **Result:** `number`. A number from 0 to 1: one minus the reflectance minus the transmittance.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The incident normal power is not positive or the result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1345,11 +1374,12 @@ console.log(JSON.stringify(m.f32.stackAbsorptance(0, 1, [{index: {re: 1.8, im: 0
 | yWeights | `NumericArray` | none | the same for Y. | Nonempty finite numbers; all four arrays have equal length |
 | zWeights | `NumericArray` | none | the same for Z. | Nonempty finite numbers; all four arrays have equal length |
 
-**Result:** `Tristimulus`. Three numbers `[X, Y, Z]`. A perfect reflector gives Y = 100.
+**Result:** `Tristimulus` (a `Triple`). Colour values `[X, Y, Z]` on a relative scale with no physical unit. A perfect reflector gives Y = 100.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: A list is empty, a list has a different length or has a number that is not finite. The sum of the Y weights is 0. A result that is not a finite number.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The sum of yWeights is zero or a result is not finite. Supply weights with a nonzero Y sum.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1381,11 +1411,12 @@ console.log(JSON.stringify(m.f32.tristimulus([0.2, 0.4, 0.3], [1, 2, 1], [1, 3, 
 | transmitted | `number` | none | Real refractive index of transmitted. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 
-**Result:** `TirPhaseShifts`. Two numbers `[s, p]` in radians, the S and P reflection phases.
+**Result:** `TirPhaseShifts` (a `Pair`). Two numbers `[s, p]` in radians, the S and P reflection phases.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. The transmitted index is not less than the incident index, or the angle is not above the critical angle.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: transmitted >= incident, the angle is not strictly above the critical angle, or the result is not finite. Use a lower transmitted index and an angle above critical.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1420,8 +1451,9 @@ console.log(JSON.stringify(m.f32.tirPhaseShifts(1.5, 1, 0.9)));
 **Result:** `number`. A number in radians: P phase minus S phase.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. The transmitted index is not less than the incident index, or the angle is not above the critical angle.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: transmitted >= incident, the angle is not strictly above the critical angle, or the result is not finite. Use a lower transmitted index and an angle above critical.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1457,8 +1489,9 @@ console.log(JSON.stringify(m.f32.tirPhaseDifference(1.5, 1, 0.9)));
 **Result:** `number`. A length: the distance where the field amplitude falls to 1/e of its surface value.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. The transmitted index is not less than the incident index, or the angle is not above the critical angle.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: transmitted >= incident, the angle is not strictly above the critical angle, or the result is not finite. Use a lower transmitted index and an angle above critical.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1489,11 +1522,12 @@ console.log(JSON.stringify(m.f32.penetrationDepth(1.5, 1, 0.9, 550)));
 | lab | `Triple` | colour coordinates | [L*, a*, b*]. Unit: colour coordinates. Limits: Three finite numbers. | Three finite numbers |
 | white | `Triple` | colour coordinates | [X, Y, Z]. Unit: colour coordinates. Limits: Three finite numbers; each > 0. | Three finite numbers; each > 0 |
 
-**Result:** `Tristimulus`. Three numbers `[X, Y, Z]`, on the scale of the supplied white.
+**Result:** `Tristimulus` (a `Triple`). Three numbers `[X, Y, Z]`, on the scale of the supplied white.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1523,11 +1557,12 @@ console.log(JSON.stringify(m.f32.xyzFromCielab([50, 20, -30], [95, 100, 109])));
 |---|---|---|---|---|
 | lab | `Triple` | colour coordinates | [L*, a*, b*]. Unit: colour coordinates. Limits: Three finite numbers. | Three finite numbers |
 
-**Result:** `Cielch`. Three numbers `[L*, C*, h]`: lightness, chroma and hue; h is in radians from 0 to 2 pi.
+**Result:** `Cielch` (a `Triple`), with L* and C* on the CIELAB scale. Three numbers `[L*, C*, h]`: lightness, chroma and hue; h is in radians from 0 to 2 pi.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1561,8 +1596,9 @@ console.log(JSON.stringify(m.f32.cielch([50, 20, -30])));
 **Result:** `number`. A number with no unit: the CIE 1976 colour difference.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1596,8 +1632,9 @@ console.log(JSON.stringify(m.f32.deltaE76([50, 20, -30], [51, 22, -28])));
 **Result:** `number`. A number with no unit: the CIEDE2000 colour difference.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1631,11 +1668,12 @@ console.log(JSON.stringify(m.f32.deltaE2000([50, 20, -30], [51, 22, -28])));
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 
-**Result:** `EllipsometricAngles`. Two numbers `[psi, delta]` in radians; psi is from 0 to pi/2 and delta is from -pi to pi.
+**Result:** `EllipsometricAngles` (a `Pair`). Two numbers `[psi, delta]` in radians; psi is from 0 to pi/2 and delta is from -pi to pi.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. Either reflection coefficient is zero.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: Either stack reflection coefficient is zero, or the result is not finite. Use a stack and angle with nonzero reflection in both polarizations.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1669,8 +1707,9 @@ console.log(JSON.stringify(m.f32.stackEllipsometricAngles(1, [{index: {re: 1.8, 
 **Result:** `Complex`. A complex number: the ratio rP/rS, with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1701,11 +1740,10 @@ console.log(JSON.stringify(m.f32.rhoFromAngles(0.4, 0.7)));
 | psi | `number` | rad | Ellipsometer amplitude angle. Unit: rad. Limits: Finite; 0 <= psi < pi/2. | Finite; 0 <= psi < pi/2 |
 | delta | `number` | rad | Ellipsometer phase difference. Unit: rad. Limits: Finite. | Finite |
 
-**Result:** `EllipsometricNsc`. Three numbers `[N, C, S]` with no unit; their squared values sum to 1.
+**Result:** `EllipsometricNsc` (a `Triple`). Three numbers `[N, C, S]` with no unit; their squared values sum to 1.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1741,8 +1779,9 @@ console.log(JSON.stringify(m.f32.ellipsometricNsc(0.4, 0.7)));
 **Result:** `Complex`. A complex number: the apparent dielectric function, with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. The incidence angle is zero, or rho is -1.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: rho = tan(psi) exp(i delta) is -1 or the result is not finite. Use a nonsingular reflection ratio.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1778,8 +1817,9 @@ console.log(JSON.stringify(m.f32.pseudoDielectricFromAngles(0.4, 0.7, 1, 0.5)));
 **Result:** `Complex`. A complex number in radians: its real part is phase and its imaginary part gives attenuation. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1816,8 +1856,9 @@ console.log(JSON.stringify(m.f32.filmPhaseThickness(1, {index: {re: 1.38, im: 0}
 **Result:** `number`. A wavelength in the thickness unit; odd and even orders give the two kinds of extrema.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. The thickness is not positive. The film index is not greater than the ambient index times sin(angle).
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: filmIndex <= ambient * sin(angle) or the result is not finite. Use a propagating wave in the film.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1854,8 +1895,10 @@ console.log(JSON.stringify(m.f32.filmExtremumWavelength(1, 1.5, 100, 0.5, 2)));
 **Result:** `number`. A thickness in the wavelength unit, for constant index and orders that differ by 2.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. The wavelengths are equal. The film index is not greater than the ambient index times sin(angle).
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`invalid_input` also occurs when wavelength1 equals wavelength2. Supply two different fringe wavelengths.
+`no_value`: filmIndex <= ambient * sin(angle) or the result is not finite. Use a propagating wave in the film.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1893,8 +1936,9 @@ console.log(JSON.stringify(m.f32.filmThicknessFromFringes(1, 1.5, 0.5, 600, 400)
 **Result:** `number`. A power share with no unit.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. An interface has no positive incident power, or the reflection series does not converge.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: An interface has no positive incident power, the reflection series does not converge, or the result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1932,8 +1976,9 @@ console.log(JSON.stringify(m.f32.incoherentStackReflectance(0, 1, [{index: {re: 
 **Result:** `number`. A power share with no unit.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. An interface has no positive incident power, or the reflection series does not converge.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: An interface has no positive incident power, the reflection series does not converge, or the result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -1971,8 +2016,9 @@ console.log(JSON.stringify(m.f32.incoherentStackTransmittance(0, 1, [{index: {re
 **Result:** `number`. A power share with no unit.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. An interface has no positive incident power, or the reflection series does not converge.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: An interface has no positive incident power, the reflection series does not converge, or the result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -2006,8 +2052,9 @@ console.log(JSON.stringify(m.f32.incoherentStackAbsorptance(0, 1, [{index: {re: 
 **Result:** `number`. A positive refractive index with no unit, for normal incidence.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -2042,8 +2089,9 @@ console.log(JSON.stringify(m.f32.idealArIndex(1, 1.5)));
 **Result:** `number`. A power share with no unit, for normal incidence.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -2077,11 +2125,12 @@ console.log(JSON.stringify(m.f32.quarterWaveArReflectance(1, 1.38, 1.5)));
 | substrate | `number` | none | Real refractive index of substrate. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 
-**Result:** `CoatThicknesses`. Two lengths `[outer, inner]` in the wavelength unit, for normal incidence.
+**Result:** `CoatThicknesses` (a `Pair`). Two lengths `[outer, inner]` in the wavelength unit, for normal incidence.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. No zero-reflection solution has both phases in (0, pi/2].
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: No zero-reflection solution has both phases in (0, pi/2], or a thickness is not finite. Choose another pair of layer indices.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -2120,8 +2169,9 @@ console.log(JSON.stringify(m.f32.vCoatThicknesses(1, 2.2, 1.38, 4, 550)));
 **Result:** `number`. A power share with no unit for the selected layer.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. The incident power is not positive.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The incident normal power is not positive or a calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -2159,8 +2209,9 @@ console.log(JSON.stringify(m.f32.stackLayerAbsorptance(0, 1, [{index: {re: 1.8, 
 **Result:** `readonly number[]`. An array of power shares with no unit, one per layer in input order.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. The incident power is not positive.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The incident normal power is not positive or a calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -2200,8 +2251,9 @@ console.log(JSON.stringify(m.f32.stackLayerAbsorptances(0, 1, [{index: {re: 1.8,
 **Result:** `number`. A number with no unit: net power toward the substrate divided by incident power.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. The incident power is not positive.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The incident normal power is not positive or a calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -2241,8 +2293,9 @@ console.log(JSON.stringify(m.f32.stackFluxAt(0, 1, [{index: {re: 1.8, im: 0.05},
 **Result:** `number`. A number in inverse length units: absorbed power per depth divided by incident power.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite. The incident power is not positive.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: The incident normal power is not positive or a calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -2280,8 +2333,9 @@ console.log(JSON.stringify(m.f32.stackAbsorptionDensity(0, 1, [{index: {re: 1.8,
 **Result:** `Complex`. A complex amplitude coefficient with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -2319,8 +2373,9 @@ console.log(JSON.stringify(m.f32.roughReflection(0, {re: 1, im: 0}, {re: 1.5, im
 **Result:** `Complex`. A complex amplitude coefficient with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -2358,8 +2413,9 @@ console.log(JSON.stringify(m.f32.debyeWallerReflection(0, {re: 1, im: 0}, {re: 1
 **Result:** `Complex`. A complex amplitude coefficient with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 
@@ -2397,8 +2453,9 @@ console.log(JSON.stringify(m.f32.roughTransmission(0, {re: 1, im: 0}, {re: 1.5, 
 **Result:** `number`. A power share with no unit.
 
 **Errors:** `invalid_input` for a value outside the input limits. Correct the named input.
-`no_value` for an undefined or nonfinite result. Conditions: An input is outside the limits above. A result is not finite.
-Choose inputs that avoid these conditions. See [Errors](#errors) for malformed calls.
+`no_value`: A calculated result is not finite.
+For a nonfinite result, use a less extreme input scale.
+See [Errors](#errors) for malformed calls.
 
 **Example:**
 

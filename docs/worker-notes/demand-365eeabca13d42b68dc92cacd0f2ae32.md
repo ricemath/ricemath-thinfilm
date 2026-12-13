@@ -17,3 +17,4 @@ The gate passed documentation, embedded targets, C headers/builds, 356 C smoke c
 The first gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in writable temporary storage; no repository configuration changes.
 The second gate uses temporary writable caches. The page and tests are complete; no further feature changes are planned while validation runs.
 The writable cache resolved the Go lint failure: staticcheck and golangci-lint passed with zero issues. The gate continues with race tests and the remaining bindings.
+Go race tests and benchmark smoke runs passed. The gate is building Go targets for other operating systems and architectures before the remaining binding checks.

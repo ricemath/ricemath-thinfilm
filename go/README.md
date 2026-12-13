@@ -404,9 +404,9 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `spectrum` | `[]T` | none | reflectance or transmittance at each sample wavelength. No unit. | A list that is not empty, with finite numbers. |
-| `xWeights` | `[]T` | none | weights for X at the same wavelengths (colour-matching function times light source times step). | A list of the same length, with finite numbers. |
-| `yWeights` | `[]T` | none | yWeights input. | the same for Y. |
-| `zWeights` | `[]T` | none | zWeights input. | the same for Z. |
+| `xWeights` | `[]T` | caller weight scale | X colour-matching values times light-source values times wavelength step. | Same length as spectrum; all entries finite. |
+| `yWeights` | `[]T` | caller weight scale | Y colour-matching values times light-source values times wavelength step. | Same length as spectrum; all entries finite. |
+| `zWeights` | `[]T` | caller weight scale | Z colour-matching values times light-source values times wavelength step. | Same length as spectrum; all entries finite. |
 
 **Result:** `[3]T` plus `error`. Three numbers `[X, Y, Z]`. A perfect reflector gives Y = 100.
 
@@ -721,7 +721,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `ambient` | `T` | none | Ambient refractive index. | Finite and > 0. |
-| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to exit or substrate. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `substrate` | `Complex[T]` | none | Refractive index n + i k. | Finite Re > 0 and Im >= 0. |
 | `wavelength` | `T` | length | Vacuum wavelength. | Finite and > 0. |
 | `angle` | `T` | radians | Angle of incidence from the normal. | Finite; 0 <= angle < pi/2. |
@@ -1327,7 +1327,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 |---|---|---|---|---|
 | `polarization` | `Polarization` | none | Direction of the electric field. | PolarizationS or PolarizationP. |
 | `ambient` | `T` | none | Ambient refractive index. | Finite and > 0. |
-| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to exit or substrate. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `exit` | `T` | none | Exit medium index. | Finite and > 0. |
 | `wavelength` | `T` | length | Vacuum wavelength. | Finite and > 0. |
 | `angle` | `T` | radians | Angle of incidence from the normal. | Finite; 0 <= angle < pi/2. |
@@ -1366,7 +1366,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 |---|---|---|---|---|
 | `polarization` | `Polarization` | none | Direction of the electric field. | PolarizationS or PolarizationP. |
 | `ambient` | `T` | none | Ambient refractive index. | Finite and > 0. |
-| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to exit or substrate. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `exit` | `T` | none | Exit medium index. | Finite and > 0. |
 | `wavelength` | `T` | length | Vacuum wavelength. | Finite and > 0. |
 | `angle` | `T` | radians | Angle of incidence from the normal. | Finite; 0 <= angle < pi/2. |
@@ -1405,7 +1405,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 |---|---|---|---|---|
 | `polarization` | `Polarization` | none | Direction of the electric field. | PolarizationS or PolarizationP. |
 | `ambient` | `T` | none | Ambient refractive index. | Finite and > 0. |
-| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to exit or substrate. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `exit` | `T` | none | Exit medium index. | Finite and > 0. |
 | `wavelength` | `T` | length | Vacuum wavelength. | Finite and > 0. |
 | `angle` | `T` | radians | Angle of incidence from the normal. | Finite; 0 <= angle < pi/2. |
@@ -1650,7 +1650,7 @@ fmt.Printf("%.10g %+.10gi\n", value.Re, value.Im)
 -0.1996870279 +0i
 ```
 
-**Method:** It multiplies the Fresnel reflection by the Nevot-Croce factor exp(-2*k0*k0*roughness*roughness*qi*qt). Here k0 = 2*pi/wavelength.
+**Method:** It multiplies the Fresnel reflection by the Nevot-Croce factor exp(-2*k0*k0*roughness*roughness*qi*qt), with k0 = 2*pi/wavelength.
 
 ### DebyeWallerReflection
 
@@ -1689,7 +1689,7 @@ fmt.Printf("%.10g %+.10gi\n", value.Re, value.Im)
 -0.1997912975 +0i
 ```
 
-**Method:** It multiplies the Fresnel reflection by exp(-2*k0*k0*roughness*roughness*qi*qi). Here k0 = 2*pi/wavelength.
+**Method:** It multiplies the Fresnel reflection by exp(-2*k0*k0*roughness*roughness*qi*qi), with k0 = 2*pi/wavelength.
 
 ### RoughTransmission
 
@@ -1728,7 +1728,7 @@ fmt.Printf("%.10g %+.10gi\n", value.Re, value.Im)
 0.8000522046 +0i
 ```
 
-**Method:** It multiplies the Fresnel transmission by exp(k0*k0*roughness*roughness*(qi-qt)*(qi-qt)/2). Here k0 = 2*pi/wavelength.
+**Method:** It multiplies the Fresnel transmission by exp(k0*k0*roughness*roughness*(qi-qt)*(qi-qt)/2), with k0 = 2*pi/wavelength.
 
 ### RoughInterfaceReflectance
 
@@ -1767,7 +1767,7 @@ fmt.Printf("%.10g\n", value)
 0.03987490913
 ```
 
-**Method:** It takes the squared size of the Nevot-Croce reflection amplitude. Here k0 = 2*pi/wavelength.
+**Method:** It takes the squared size of the Nevot-Croce reflection amplitude, with k0 = 2*pi/wavelength.
 
 ### QuarterWaveThickness
 
@@ -2001,7 +2001,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 |---|---|---|---|---|
 | `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
 | `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
-| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). | An empty list means a bare surface. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
 | `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
 | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
@@ -2040,7 +2040,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 |---|---|---|---|---|
 | `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
 | `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
-| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). | An empty list means a bare surface. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
 | `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
 | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
@@ -2079,7 +2079,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 |---|---|---|---|---|
 | `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
 | `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
-| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). | An empty list means a bare surface. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
 | `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
 | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
@@ -2118,7 +2118,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 |---|---|---|---|---|
 | `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
 | `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
-| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). | An empty list means a bare surface. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
 | `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
 | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
@@ -2157,7 +2157,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 |---|---|---|---|---|
 | `polarization` | `Polarization` | none | polarization input. | the way the light wave swings. `PolarizationS` or `PolarizationP`. |
 | `ambient` | `T` | none | refractive index of the medium that the light comes from. No unit. | A finite number above 0. |
-| `layers` | `[]Layer[T]` | length | the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). | An empty list means a bare surface. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `substrate` | `Complex[T]` | none | complex refractive index (n + i k) of the material under the layers. No unit. | n is finite and above 0. k is finite and 0 or more. |
 | `wavelength` | `T` | length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). | A finite number above 0. |
 | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface). Radians. | At least 0 and less than pi/2 (90 degrees). |
@@ -2196,7 +2196,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 |---|---|---|---|---|
 | `polarization` | `Polarization` | none | Direction of the electric field. | PolarizationS or PolarizationP. |
 | `ambient` | `T` | none | Ambient refractive index. | Finite and > 0. |
-| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to exit or substrate. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `substrate` | `Complex[T]` | none | Refractive index n + i k. | Finite Re > 0 and Im >= 0. |
 | `wavelength` | `T` | length | Vacuum wavelength. | Finite and > 0. |
 | `angle` | `T` | radians | Angle of incidence from the normal. | Finite; 0 <= angle < pi/2. |
@@ -2236,7 +2236,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 |---|---|---|---|---|
 | `polarization` | `Polarization` | none | Direction of the electric field. | PolarizationS or PolarizationP. |
 | `ambient` | `T` | none | Ambient refractive index. | Finite and > 0. |
-| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to exit or substrate. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `substrate` | `Complex[T]` | none | Refractive index n + i k. | Finite Re > 0 and Im >= 0. |
 | `wavelength` | `T` | length | Vacuum wavelength. | Finite and > 0. |
 | `angle` | `T` | radians | Angle of incidence from the normal. | Finite; 0 <= angle < pi/2. |
@@ -2277,7 +2277,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 |---|---|---|---|---|
 | `polarization` | `Polarization` | none | Direction of the electric field. | PolarizationS or PolarizationP. |
 | `ambient` | `T` | none | Ambient refractive index. | Finite and > 0. |
-| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to exit or substrate. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `substrate` | `Complex[T]` | none | Refractive index n + i k. | Finite Re > 0 and Im >= 0. |
 | `wavelength` | `T` | length | Vacuum wavelength. | Finite and > 0. |
 | `angle` | `T` | radians | Angle of incidence from the normal. | Finite; 0 <= angle < pi/2. |
@@ -2318,7 +2318,7 @@ Use `T = float32` for single precision or `T = float64` for double precision.
 |---|---|---|---|---|
 | `polarization` | `Polarization` | none | Direction of the electric field. | PolarizationS or PolarizationP. |
 | `ambient` | `T` | none | Ambient refractive index. | Finite and > 0. |
-| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to exit or substrate. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
+| `layers` | `[]Layer[T]` | index: none; thickness: length | Layers from ambient to substrate or exit. | Each Index.Re > 0, Index.Im >= 0, Thickness >= 0; all finite. Empty is allowed. |
 | `substrate` | `Complex[T]` | none | Refractive index n + i k. | Finite Re > 0 and Im >= 0. |
 | `wavelength` | `T` | length | Vacuum wavelength. | Finite and > 0. |
 | `angle` | `T` | radians | Angle of incidence from the normal. | Finite; 0 <= angle < pi/2. |

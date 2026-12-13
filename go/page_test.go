@@ -111,7 +111,8 @@ func TestGoUserPageLayout(t *testing.T) {
 	if !strings.HasSuffix(strings.TrimSpace(doc), "<!-- user-page -->") {
 		t.Error("footer must end the page")
 	}
-	for _, link := range regexp.MustCompile(`\]\(([^)]+)\)`).FindAllStringSubmatch(doc, -1) {
+	links := regexp.MustCompile("(?s)```.*?```|`[^`]*`").ReplaceAllString(doc, "")
+	for _, link := range regexp.MustCompile(`\]\(([^)]+)\)`).FindAllStringSubmatch(links, -1) {
 		if !strings.HasPrefix(link[1], "https://") && !strings.HasPrefix(link[1], "#") {
 			t.Errorf("relative link: %s", link[1])
 		}

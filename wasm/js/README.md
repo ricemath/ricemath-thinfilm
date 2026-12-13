@@ -179,9 +179,9 @@ All functions can also reject malformed calls; see [Errors](#errors).
 | [stackLayerAbsorptances](#stacklayerabsorptances) | Tells you how much light each layer in a stack absorbs. |
 | [stackFluxAt](#stackfluxat) | Tells you the net light power at a depth inside a layer. |
 | [stackAbsorptionDensity](#stackabsorptiondensity) | Tells you how much light a small part of a layer absorbs per unit depth. |
-| [roughReflection](#roughreflection) | Tells you how surface roughness changes the reflected at one boundary. |
-| [debyeWallerReflection](#debyewallerreflection) | Tells you how surface roughness changes the reflected at one boundary. |
-| [roughTransmission](#roughtransmission) | Tells you how surface roughness changes the transmitted at one boundary. |
+| [roughReflection](#roughreflection) | Tells you how surface roughness changes the reflected wave at one boundary. |
+| [debyeWallerReflection](#debyewallerreflection) | Tells you how surface roughness changes the reflected wave at one boundary. |
+| [roughTransmission](#roughtransmission) | Tells you how surface roughness changes the transmitted wave at one boundary. |
 | [roughInterfaceReflectance](#roughinterfacereflectance) | Tells you how surface roughness changes the reflected power at one boundary. |
 
 ### load
@@ -1414,8 +1414,8 @@ console.log(JSON.stringify(m.f32.tristimulus([0.2, 0.4, 0.3], [1, 2, 1], [1, 3, 
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| incident | `number` | none | Real refractive index of incident. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
-| transmitted | `number` | none | Real refractive index of transmitted. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| incident | `number` | none | Real refractive index of the incident medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| transmitted | `number` | none | Real refractive index of the transmitted medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 
 **Result:** `TirPhaseShifts` (a `Pair`). Two numbers `[s, p]` in radians, the S and P reflection phases.
@@ -1451,8 +1451,8 @@ console.log(JSON.stringify(m.f32.tirPhaseShifts(1.5, 1, 0.9)));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| incident | `number` | none | Real refractive index of incident. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
-| transmitted | `number` | none | Real refractive index of transmitted. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| incident | `number` | none | Real refractive index of the incident medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| transmitted | `number` | none | Real refractive index of the transmitted medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 
 **Result:** `number`. A number in radians: P phase minus S phase.
@@ -1488,8 +1488,8 @@ console.log(JSON.stringify(m.f32.tirPhaseDifference(1.5, 1, 0.9)));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| incident | `number` | none | Real refractive index of incident. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
-| transmitted | `number` | none | Real refractive index of transmitted. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| incident | `number` | none | Real refractive index of the incident medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| transmitted | `number` | none | Real refractive index of the transmitted medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 
@@ -1669,7 +1669,7 @@ console.log(JSON.stringify(m.f32.deltaE2000([50, 20, -30], [51, 22, -28])));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | layers | `readonly Layer[]` | length for thickness; none for index | Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed. | Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed |
 | substrate | `Complex` | none | Complex refractive index; re = n, im = k. Unit: none. Limits: Finite re > 0; finite im >= 0. | Finite re > 0; finite im >= 0 |
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
@@ -1780,7 +1780,7 @@ console.log(JSON.stringify(m.f32.ellipsometricNsc(0.4, 0.7)));
 |---|---|---|---|---|
 | psi | `number` | rad | Ellipsometer amplitude angle. Unit: rad. Limits: Finite; 0 <= psi < pi/2. | Finite; 0 <= psi < pi/2 |
 | delta | `number` | rad | Ellipsometer phase difference. Unit: rad. Limits: Finite. | Finite |
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 < angle < pi/2 |
 
 **Result:** `Complex`, with no unit. A complex number: the apparent dielectric function, with no unit. Fields: `re: number` is the real part; `im: number` is the imaginary part.
@@ -1816,7 +1816,7 @@ console.log(JSON.stringify(m.f32.pseudoDielectricFromAngles(0.4, 0.7, 1, 0.5)));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | film | `Layer` | length for thickness; none for index | Layer index and thickness. Unit: length for thickness; none for index. Limits: index.re > 0, index.im >= 0, thickness >= 0; all finite. | index.re > 0, index.im >= 0, thickness >= 0; all finite |
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
@@ -1854,8 +1854,8 @@ console.log(JSON.stringify(m.f32.filmPhaseThickness(1, {index: {re: 1.38, im: 0}
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
-| filmIndex | `number` | none | Real refractive index of filmIndex. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| filmIndex | `number` | none | Real refractive index of the film. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | thickness | `number` | length | Film thickness. Unit: length. Limits: Finite; >= 0. | Finite; > 0 |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 | order | `number` | none | Interference order. Unit: none. Limits: Finite whole number; >= 1. | Finite whole number; >= 1; representable as a whole number in the selected precision |
@@ -1893,8 +1893,8 @@ console.log(JSON.stringify(m.f32.filmExtremumWavelength(1, 1.5, 100, 0.5, 2)));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
-| filmIndex | `number` | none | Real refractive index of filmIndex. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| filmIndex | `number` | none | Real refractive index of the film. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 | wavelength1 | `number` | length | Vacuum wavelength | Finite; > 0; same unit as thickness |
 | wavelength2 | `number` | length | Vacuum wavelength | Finite; > 0; same unit as thickness |
@@ -1934,9 +1934,9 @@ console.log(JSON.stringify(m.f32.filmThicknessFromFringes(1, 1.5, 0.5, 600, 400)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | `Polarization` | none | Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p. | 0 for s; 1 for p |
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | layers | `readonly Layer[]` | length for thickness; none for index | Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed. | Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed |
-| exit | `number` | none | Real refractive index of exit. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| exit | `number` | none | Real refractive index of the exit medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 
@@ -1974,9 +1974,9 @@ console.log(JSON.stringify(m.f32.incoherentStackReflectance(0, 1, [{index: {re: 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | `Polarization` | none | Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p. | 0 for s; 1 for p |
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | layers | `readonly Layer[]` | length for thickness; none for index | Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed. | Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed |
-| exit | `number` | none | Real refractive index of exit. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| exit | `number` | none | Real refractive index of the exit medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 
@@ -2014,9 +2014,9 @@ console.log(JSON.stringify(m.f32.incoherentStackTransmittance(0, 1, [{index: {re
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | `Polarization` | none | Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p. | 0 for s; 1 for p |
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | layers | `readonly Layer[]` | length for thickness; none for index | Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed. | Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed |
-| exit | `number` | none | Real refractive index of exit. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| exit | `number` | none | Real refractive index of the exit medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 | angle | `number` | rad | Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2. | Finite; 0 <= angle < pi/2 |
 
@@ -2053,8 +2053,8 @@ console.log(JSON.stringify(m.f32.incoherentStackAbsorptance(0, 1, [{index: {re: 
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
-| substrate | `number` | none | Real refractive index of substrate. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| substrate | `number` | none | Real refractive index of the substrate. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 
 **Result:** `number`, with no unit. A positive refractive index with no unit, for normal incidence.
 
@@ -2089,9 +2089,9 @@ console.log(JSON.stringify(m.f32.idealArIndex(1, 1.5)));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | film | `number` | none | Real refractive index of film. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
-| substrate | `number` | none | Real refractive index of substrate. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| substrate | `number` | none | Real refractive index of the substrate. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 
 **Result:** `number`, with no unit. A power share with no unit, for normal incidence.
 
@@ -2126,10 +2126,10 @@ console.log(JSON.stringify(m.f32.quarterWaveArReflectance(1, 1.38, 1.5)));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
-| outer | `number` | none | Real refractive index of outer. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
-| inner | `number` | none | Real refractive index of inner. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
-| substrate | `number` | none | Real refractive index of substrate. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| outer | `number` | none | Real refractive index of the outer coating layer. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| inner | `number` | none | Real refractive index of the inner coating layer. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| substrate | `number` | none | Real refractive index of the substrate. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
 
 **Result:** `CoatThicknesses` (a `Pair`). Two lengths `[outer, inner]` in the wavelength unit, for normal incidence.
@@ -2166,7 +2166,7 @@ console.log(JSON.stringify(m.f32.vCoatThicknesses(1, 2.2, 1.38, 4, 550)));
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | `Polarization` | none | Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p. | 0 for s; 1 for p |
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | layers | `readonly Layer[]` | length for thickness; none for index | Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed. | Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed |
 | substrate | `Complex` | none | Complex refractive index; re = n, im = k. Unit: none. Limits: Finite re > 0; finite im >= 0. | Finite re > 0; finite im >= 0 |
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
@@ -2207,7 +2207,7 @@ console.log(JSON.stringify(m.f32.stackLayerAbsorptance(0, 1, [{index: {re: 1.8, 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | `Polarization` | none | Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p. | 0 for s; 1 for p |
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | layers | `readonly Layer[]` | length for thickness; none for index | Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed. | Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed |
 | substrate | `Complex` | none | Complex refractive index; re = n, im = k. Unit: none. Limits: Finite re > 0; finite im >= 0. | Finite re > 0; finite im >= 0 |
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
@@ -2247,7 +2247,7 @@ console.log(JSON.stringify(m.f32.stackLayerAbsorptances(0, 1, [{index: {re: 1.8,
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | `Polarization` | none | Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p. | 0 for s; 1 for p |
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | layers | `readonly Layer[]` | length for thickness; none for index | Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed. | Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed |
 | substrate | `Complex` | none | Complex refractive index; re = n, im = k. Unit: none. Limits: Finite re > 0; finite im >= 0. | Finite re > 0; finite im >= 0 |
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
@@ -2289,7 +2289,7 @@ console.log(JSON.stringify(m.f32.stackFluxAt(0, 1, [{index: {re: 1.8, im: 0.05},
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | polarization | `Polarization` | none | Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p. | 0 for s; 1 for p |
-| ambient | `number` | none | Real refractive index of ambient. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
+| ambient | `number` | none | Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0. | Finite; > 0 |
 | layers | `readonly Layer[]` | length for thickness; none for index | Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed. | Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed |
 | substrate | `Complex` | none | Complex refractive index; re = n, im = k. Unit: none. Limits: Finite re > 0; finite im >= 0. | Finite re > 0; finite im >= 0 |
 | wavelength | `number` | length | Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness. | Finite; > 0; same unit as thickness |
@@ -2322,7 +2322,7 @@ console.log(JSON.stringify(m.f32.stackAbsorptionDensity(0, 1, [{index: {re: 1.8,
 
 ### roughReflection
 
-**In plain words:** Tells you how surface roughness changes the reflected at one boundary. You need it to estimate the effect of a surface that is not smooth.
+**In plain words:** Tells you how surface roughness changes the reflected wave at one boundary. You need it to estimate the effect of a surface that is not smooth.
 
 **Call:** `m.f64.roughReflection(polarization, incident, transmitted, tangentialIndex, wavelength, roughness)` or the same call on `m.f32`.
 
@@ -2362,7 +2362,7 @@ console.log(JSON.stringify(m.f32.roughReflection(0, {re: 1, im: 0}, {re: 1.5, im
 
 ### debyeWallerReflection
 
-**In plain words:** Tells you how surface roughness changes the reflected at one boundary. You need it to estimate the effect of a surface that is not smooth.
+**In plain words:** Tells you how surface roughness changes the reflected wave at one boundary. You need it to estimate the effect of a surface that is not smooth.
 
 **Call:** `m.f64.debyeWallerReflection(polarization, incident, transmitted, tangentialIndex, wavelength, roughness)` or the same call on `m.f32`.
 
@@ -2402,7 +2402,7 @@ console.log(JSON.stringify(m.f32.debyeWallerReflection(0, {re: 1, im: 0}, {re: 1
 
 ### roughTransmission
 
-**In plain words:** Tells you how surface roughness changes the transmitted at one boundary. You need it to estimate the effect of a surface that is not smooth.
+**In plain words:** Tells you how surface roughness changes the transmitted wave at one boundary. You need it to estimate the effect of a surface that is not smooth.
 
 **Call:** `m.f64.roughTransmission(polarization, incident, transmitted, tangentialIndex, wavelength, roughness)` or the same call on `m.f32`.
 

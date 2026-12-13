@@ -559,8 +559,8 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **In plain words:** Tells you how total internal reflection changes the phase of S and P light. You need it to design a prism that changes polarization.
 
 **Inputs:**
-- `incident`: Real refractive index of incident. Unit: none. Limits: Finite; > 0.
-- `transmitted`: Real refractive index of transmitted. Unit: none. Limits: Finite; > 0.
+- `incident`: Real refractive index of the incident medium. Unit: none. Limits: Finite; > 0.
+- `transmitted`: Real refractive index of the transmitted medium. Unit: none. Limits: Finite; > 0.
 - `angle`: Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2.
 
 **Result:** Two numbers `[s, p]` in radians, the S and P reflection phases.
@@ -574,8 +574,8 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **In plain words:** Tells you the phase difference between P and S light after total internal reflection. You need it to design a phase retarder.
 
 **Inputs:**
-- `incident`: Real refractive index of incident. Unit: none. Limits: Finite; > 0.
-- `transmitted`: Real refractive index of transmitted. Unit: none. Limits: Finite; > 0.
+- `incident`: Real refractive index of the incident medium. Unit: none. Limits: Finite; > 0.
+- `transmitted`: Real refractive index of the transmitted medium. Unit: none. Limits: Finite; > 0.
 - `angle`: Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2.
 
 **Result:** A number in radians: P phase minus S phase.
@@ -589,8 +589,8 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **In plain words:** Tells you how far the light field reaches past a surface during total internal reflection. You need it to set the sensing depth of a surface sensor.
 
 **Inputs:**
-- `incident`: Real refractive index of incident. Unit: none. Limits: Finite; > 0.
-- `transmitted`: Real refractive index of transmitted. Unit: none. Limits: Finite; > 0.
+- `incident`: Real refractive index of the incident medium. Unit: none. Limits: Finite; > 0.
+- `transmitted`: Real refractive index of the transmitted medium. Unit: none. Limits: Finite; > 0.
 - `angle`: Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2.
 - `wavelength`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
 
@@ -660,7 +660,7 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **In plain words:** Tells you the ellipsometer angles of a stack of layers. You need it to compare a coating design with a measurement.
 
 **Inputs:**
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
 - `layers`: Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed.
 - `substrate`: Complex refractive index; re = n, im = k. Unit: none. Limits: Finite re > 0; finite im >= 0.
 - `wavelength`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
@@ -696,7 +696,7 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **Result:** Three numbers `[N, C, S]` with no unit; their squared values sum to 1.
 
-**It fails when:** An input is outside the limits above. A result is not finite.
+**It fails when:** An input is outside the limits above.
 
 **Method:** It evaluates N = cos(2 psi), C = sin(2 psi) cos(delta) and S = sin(2 psi) sin(delta).
 
@@ -707,8 +707,8 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **Inputs:**
 - `psi`: Ellipsometer amplitude angle. Unit: rad. Limits: Finite; 0 <= psi < pi/2.
 - `delta`: Ellipsometer phase difference. Unit: rad. Limits: Finite.
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
-- `angle`: Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
+- `angle`: Incidence angle from the normal. Unit: rad. Limits: Finite; 0 < angle < pi/2.
 
 **Result:** A complex number: the apparent dielectric function, with no unit.
 
@@ -721,7 +721,7 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **In plain words:** Tells you how much phase a light wave gains in one pass through a film. You need it to find an interference order.
 
 **Inputs:**
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
 - `film`: Layer index and thickness. Unit: length for thickness; none for index. Limits: index.re > 0, index.im >= 0, thickness >= 0; all finite.
 - `wavelength`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
 - `angle`: Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2.
@@ -737,15 +737,15 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **In plain words:** Tells you the wavelength of a film interference maximum or minimum. You need it to place a fringe at a chosen wavelength.
 
 **Inputs:**
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
-- `film_index`: Real refractive index of filmIndex. Unit: none. Limits: Finite; > 0.
-- `thickness`: Film thickness. Unit: length. Limits: Finite; >= 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
+- `film_index`: Real refractive index of the film. Unit: none. Limits: Finite; > 0.
+- `thickness`: Film thickness. Unit: length. Limits: Finite; > 0.
 - `angle`: Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2.
 - `order`: Interference order. Unit: none. Limits: Finite whole number; >= 1.
 
 **Result:** A wavelength in the thickness unit; odd and even orders give the two kinds of extrema.
 
-**It fails when:** An input is outside the limits above. A result is not finite. The thickness is not positive. The film index is not greater than the ambient index times sin(angle).
+**It fails when:** An input is outside the limits above. A result is not finite. The film index is not greater than the ambient index times sin(angle).
 
 **Method:** It evaluates wavelength = 4 times thickness times normal index divided by order.
 
@@ -754,11 +754,11 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **In plain words:** Tells you a film thickness from two adjacent fringes of the same kind. You need it to measure a clear film from its spectrum.
 
 **Inputs:**
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
-- `film_index`: Real refractive index of filmIndex. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
+- `film_index`: Real refractive index of the film. Unit: none. Limits: Finite; > 0.
 - `angle`: Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2.
-- `wavelength1`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
-- `wavelength2`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
+- `wavelength_1`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
+- `wavelength_2`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
 
 **Result:** A thickness in the wavelength unit, for constant index and orders that differ by 2.
 
@@ -772,9 +772,9 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **Inputs:**
 - `polarization`: Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p.
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
 - `layers`: Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed.
-- `exit`: Real refractive index of exit. Unit: none. Limits: Finite; > 0.
+- `exit`: Real refractive index of the exit medium. Unit: none. Limits: Finite; > 0.
 - `wavelength`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
 - `angle`: Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2.
 
@@ -790,9 +790,9 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **Inputs:**
 - `polarization`: Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p.
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
 - `layers`: Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed.
-- `exit`: Real refractive index of exit. Unit: none. Limits: Finite; > 0.
+- `exit`: Real refractive index of the exit medium. Unit: none. Limits: Finite; > 0.
 - `wavelength`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
 - `angle`: Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2.
 
@@ -808,9 +808,9 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **Inputs:**
 - `polarization`: Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p.
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
 - `layers`: Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed.
-- `exit`: Real refractive index of exit. Unit: none. Limits: Finite; > 0.
+- `exit`: Real refractive index of the exit medium. Unit: none. Limits: Finite; > 0.
 - `wavelength`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
 - `angle`: Incidence angle from the normal. Unit: rad. Limits: Finite; 0 <= angle < pi/2.
 
@@ -825,8 +825,8 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **In plain words:** Tells you the ideal index of a single layer that removes reflection. You need it to choose a material for a quarter-wave coating.
 
 **Inputs:**
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
-- `substrate`: Real refractive index of substrate. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
+- `substrate`: Real refractive index of the substrate. Unit: none. Limits: Finite; > 0.
 
 **Result:** A positive refractive index with no unit, for normal incidence.
 
@@ -839,9 +839,9 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **In plain words:** Tells you how much a quarter-wave antireflection film reflects. You need it to check a material at the design wavelength.
 
 **Inputs:**
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
 - `film`: Real refractive index of film. Unit: none. Limits: Finite; > 0.
-- `substrate`: Real refractive index of substrate. Unit: none. Limits: Finite; > 0.
+- `substrate`: Real refractive index of the substrate. Unit: none. Limits: Finite; > 0.
 
 **Result:** A power share with no unit, for normal incidence.
 
@@ -854,10 +854,10 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **In plain words:** Tells you the thicknesses of two layers that remove reflection at one wavelength. You need it to design a two-layer antireflection coating.
 
 **Inputs:**
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
-- `outer`: Real refractive index of outer. Unit: none. Limits: Finite; > 0.
-- `inner`: Real refractive index of inner. Unit: none. Limits: Finite; > 0.
-- `substrate`: Real refractive index of substrate. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
+- `outer`: Real refractive index of the outer coating layer. Unit: none. Limits: Finite; > 0.
+- `inner`: Real refractive index of the inner coating layer. Unit: none. Limits: Finite; > 0.
+- `substrate`: Real refractive index of the substrate. Unit: none. Limits: Finite; > 0.
 - `wavelength`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
 
 **Result:** Two lengths `[outer, inner]` in the wavelength unit, for normal incidence.
@@ -872,7 +872,7 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **Inputs:**
 - `polarization`: Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p.
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
 - `layers`: Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed.
 - `substrate`: Complex refractive index; re = n, im = k. Unit: none. Limits: Finite re > 0; finite im >= 0.
 - `wavelength`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
@@ -891,7 +891,7 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **Inputs:**
 - `polarization`: Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p.
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
 - `layers`: Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed.
 - `substrate`: Complex refractive index; re = n, im = k. Unit: none. Limits: Finite re > 0; finite im >= 0.
 - `wavelength`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
@@ -909,7 +909,7 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **Inputs:**
 - `polarization`: Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p.
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
 - `layers`: Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed.
 - `substrate`: Complex refractive index; re = n, im = k. Unit: none. Limits: Finite re > 0; finite im >= 0.
 - `wavelength`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
@@ -929,7 +929,7 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **Inputs:**
 - `polarization`: Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p.
-- `ambient`: Real refractive index of ambient. Unit: none. Limits: Finite; > 0.
+- `ambient`: Real refractive index of the ambient medium. Unit: none. Limits: Finite; > 0.
 - `layers`: Layers from ambient to exit. Unit: length for thickness; none for index. Limits: Each index.re > 0, index.im >= 0, thickness >= 0; all finite; [] allowed.
 - `substrate`: Complex refractive index; re = n, im = k. Unit: none. Limits: Finite re > 0; finite im >= 0.
 - `wavelength`: Vacuum wavelength. Unit: length. Limits: Finite; > 0; same unit as thickness.
@@ -945,7 +945,7 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 ### rough_reflection
 
-**In plain words:** Tells you how surface roughness changes the reflected at one boundary. You need it to estimate the effect of a surface that is not smooth.
+**In plain words:** Tells you how surface roughness changes the reflected wave at one boundary. You need it to estimate the effect of a surface that is not smooth.
 
 **Inputs:**
 - `polarization`: Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p.
@@ -963,7 +963,7 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 ### debye_waller_reflection
 
-**In plain words:** Tells you how surface roughness changes the reflected at one boundary. You need it to estimate the effect of a surface that is not smooth.
+**In plain words:** Tells you how surface roughness changes the reflected wave at one boundary. You need it to estimate the effect of a surface that is not smooth.
 
 **Inputs:**
 - `polarization`: Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p.
@@ -981,7 +981,7 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 ### rough_transmission
 
-**In plain words:** Tells you how surface roughness changes the transmitted at one boundary. You need it to estimate the effect of a surface that is not smooth.
+**In plain words:** Tells you how surface roughness changes the transmitted wave at one boundary. You need it to estimate the effect of a surface that is not smooth.
 
 **Inputs:**
 - `polarization`: Direction in which the wave swings. Unit: none. Limits: 0 for s; 1 for p.

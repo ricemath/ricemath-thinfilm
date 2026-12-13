@@ -5,3 +5,4 @@ Add executable example checks, preserve accurate content, and validate through t
 - 2026-12-13T23:26:32Z launcher: no commit for 60 s; 187 s elapsed. Files changed so far: docs/worker-notes/demand-b11ac8e2b2a6456cb1c0ed21e143f6ab.md, python/tests/test_readme.py.
 - 2026-12-13T23:27:33Z launcher: no commit for 60 s; 247 s elapsed. Files changed so far: docs/worker-notes/demand-b11ac8e2b2a6456cb1c0ed21e143f6ab.md, python/tests/test_readme.py.
 The new page tests fail on the old page as expected; the C library builds offline. The shared wording covers 30 functions; the other 28 Python functions need plain explanations based on local API documentation. Generated every displayed output by executing its example.
+Focused README and PyPI tests pass (78 checks); page checker passes. Corrected a generated slab input description and added exact shared-wording/footer checks. Formatting and lint fixes precede the full gate.

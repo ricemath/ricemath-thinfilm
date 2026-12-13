@@ -38,10 +38,25 @@ def test_every_python_block_has_output() -> None:
 def test_function_sections() -> None:
     """Given the public API, when sections are read, then every function has all details."""
     names = {name.removesuffix("_f32") for name in thinfilm.__all__ if name[0].islower()}
-    sections = dict(re.findall(r"^### (\w+)\n(.*?)(?=^### |^## |\Z)", README, re.M | re.S))
+    sections = dict(
+        re.findall(r"^### (\w+)\n(.*?)(?=^### |^## |\Z)", README, re.MULTILINE | re.DOTALL)
+    )
     assert names <= sections.keys()
+    checker = runpy.run_path(str(ROOT / "tools/check_pages.py"))
+    shared = (ROOT / "docs/pages/functions.md").read_text()
+    for name, words in checker["plain_words"](shared).items():
+        assert f"**In plain words:** {words}" in sections[name]
+    assert checker["LANGUAGES"] in README
+    assert README.rstrip().endswith(checker["FOOTER"])
     stub = ast.parse((ROOT / "python/pyrmaththinfilm/__init__.pyi").read_text())
-    signatures = {node.name: node for node in stub.body if isinstance(node, ast.FunctionDef)}
+    signatures = {}
+    for node in stub.body:
+        if isinstance(node, ast.FunctionDef):
+            signatures[node.name] = node
+        elif isinstance(node, ast.Assign) and isinstance(node.value, ast.Name):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and node.value.id in signatures:
+                    signatures[target.id] = signatures[node.value.id]
     for name in names:
         section = sections[name]
         assert f"[{name}](#{name})" in README
@@ -49,22 +64,30 @@ def test_function_sections() -> None:
             assert f"**{label}:**" in section, (name, label)
         assert f"{name}_f32" in section
         assert "| Name | Type | Unit | Meaning | Limits |" in section
-        call = re.search(r"```text\n(def .*?)```", section, re.S)
+        call = re.search(r"```text\n(def .*?)```", section, re.DOTALL)
         assert call is not None, name
         node = ast.parse(call[1]).body[0]
         assert isinstance(node, ast.FunctionDef)
         assert node.name == name
         assert ast.dump(node.args) == ast.dump(signatures[name].args)
         assert ast.dump(node.returns) == ast.dump(signatures[name].returns)
+        rows = re.findall(r"^\| (\w+) \|", section, re.MULTILINE)
+        assert rows == ["Name", *(arg.arg for arg in node.args.args)]
         assert "```python" in section
 
 
 def test_section_order_and_footer() -> None:
     """Given the page, when read in order, then setup precedes the API and help ends it."""
     assert README.startswith("# pyrmaththinfilm\n\n**Languages:**")
-    assert re.findall(r"^## (.*)$", README, re.M) == [
-        "Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy",
-        "Release notes", "Help",
+    assert re.findall(r"^## (.*)$", README, re.MULTILINE) == [
+        "Install",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
+        "Accuracy",
+        "Release notes",
+        "Help",
     ]
     assert README.rstrip().endswith("<!-- user-page -->")
     assert "https://justanyone.com" in README
@@ -82,10 +105,12 @@ def test_pyproject_readme() -> None:
     assert project["keywords"]
     assert not any(value.startswith("License ::") for value in project["classifiers"])
     base = "https://github.com/ricemath/ricemath-thinfilm"
-    assert project["urls"] | {} == project["urls"]
     for key, suffix in {
-        "Homepage": "", "Repository": "", "Documentation": "/blob/main/docs/python.md",
-        "Issues": "/issues", "Changelog": "/blob/main/CHANGELOG.md",
+        "Homepage": "",
+        "Repository": "",
+        "Documentation": "/blob/main/docs/python.md",
+        "Issues": "/issues",
+        "Changelog": "/blob/main/CHANGELOG.md",
     }.items():
         assert project["urls"][key] == base + suffix
 
@@ -93,7 +118,10 @@ def test_pyproject_readme() -> None:
 def test_links_are_absolute() -> None:
     """Given page links, when listed, then each is absolute or a valid local anchor."""
     links = re.findall(r"\]\(([^)]*)\)", README)
-    anchors = {heading.lower().replace(" ", "-") for heading in re.findall(r"^#+ (.*)$", README, re.M)}
+    anchors = {
+        heading.lower().replace(" ", "-")
+        for heading in re.findall(r"^#+ (.*)$", README, re.MULTILINE)
+    }
     assert links
     for link in links:
         assert link.startswith("https://") or (link.startswith("#") and link[1:] in anchors)

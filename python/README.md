@@ -1399,7 +1399,7 @@ Also available as `slab_reflectance_f32` with the same inputs and result type.
 |---|---|---|---|---|
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
-| slab | tuple[complex, float] | none | Slab. | Finite; 0 <= value <= 1. |
+| slab | tuple[complex, float] | index: none; thickness: length | Plate: index and thickness. | Finite index n > 0, k >= 0; finite thickness >= 0. |
 | exit | float | none | Index behind the layers. | Finite and > 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |
@@ -1441,7 +1441,7 @@ Also available as `slab_transmittance_f32` with the same inputs and result type.
 |---|---|---|---|---|
 | polarization | _Pol | none | Direction of the light wave swing. | Polarization.S (0) or Polarization.P (1). |
 | ambient | float | none | Index in front of the layers. | Finite and > 0. |
-| slab | tuple[complex, float] | none | Slab. | Finite; 0 <= value <= 1. |
+| slab | tuple[complex, float] | index: none; thickness: length | Plate: index and thickness. | Finite index n > 0, k >= 0; finite thickness >= 0. |
 | exit | float | none | Index behind the layers. | Finite and > 0. |
 | wavelength | float | length | Vacuum wavelength. | Finite and > 0. |
 | angle | float | rad | Incidence angle from the surface normal. | Finite; 0 <= angle < pi/2. |

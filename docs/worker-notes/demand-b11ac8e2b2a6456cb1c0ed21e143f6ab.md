@@ -18,3 +18,4 @@ The full gate stopped at Go staticcheck because its default cache directory is r
 Validation continues with writable tool caches; waiting for the gate result.
 Validation continues with writable tool caches; waiting for the gate result.
 Validation continues with writable tool caches; waiting for the gate result.
+Validation continues with writable tool caches; waiting for the gate result.

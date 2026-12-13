@@ -16,3 +16,4 @@ The declared full gate continues; focused Go tests and lint have passed. Waiting
 The declared full gate continues; focused Go tests and lint have passed. Waiting for the remaining cross-language checks before final handoff.
 The first gate passed Rust, no_std and C checks, then stopped because staticcheck could not write its home-directory cache. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable /tmp.
 The gate rerun uses writable temporary caches; waiting for its remaining checks. All author changes are limited to the Go page, page tests and these required notes.
+The gate rerun uses writable temporary caches; waiting for its remaining checks. All author changes are limited to the Go page, page tests and these required notes.

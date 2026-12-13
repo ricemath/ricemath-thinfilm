@@ -56,7 +56,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+Reflectance: 0.0126
 ```
 
 This program gives an error. A refractive index must be above 0, so the call fails and the program shows why.
@@ -73,7 +73,7 @@ fn main() {
 ```
 
 ```text
-OUTPUT
+Error: invalid input transmitted: must be greater than 0
 ```
 
 ## Functions
@@ -187,7 +187,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.982793723247329)
 ```
 
 - **Method:** It takes the arctangent of the ratio of the two indices.
@@ -226,7 +226,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.7297276562269663)
 ```
 
 - **Method:** It takes the arcsine of the ratio of the two indices, in a form that stays exact near 90 degrees.
@@ -266,7 +266,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.32532528522279924)
 ```
 
 - **Method:** It uses Snell's law, which links the two angles and the two indices.
@@ -311,7 +311,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok([61.0, 60.0, 51.0])
 ```
 
 - **Method:** It sums the spectrum times each weight list and scales the sums so that a perfect reflector has Y = 100.
@@ -352,7 +352,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok([0.639751552795031, 0.3307453416149068])
 ```
 
 - **Method:** It divides X and Y by the sum X + Y + Z.
@@ -395,7 +395,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok([53.27627438998624, 79.86224431347621, 67.56918636929709])
 ```
 
 - **Method:** It applies the CIE cube-root formula to each value divided by the white value.
@@ -439,7 +439,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok([0.4636476090008061, -2.651635327336065])
 ```
 
 - **Method:** It takes the size ratio and the phase difference of `r_p` and `r_s`.
@@ -483,7 +483,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(Complex { re: 8.530457333827375, im: 16.012034821973263 })
 ```
 
 - **Method:** It inverts the two-phase ellipsometry formula for one bare substrate.
@@ -533,7 +533,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(Complex { re: -0.11225327568915834, im: -5.6765772769660785e-5 })
 ```
 
 - **Method:** It adds the reflections inside the film with the Airy formula.
@@ -579,7 +579,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(Complex { re: 0.0004862282911716319, im: 0.805980458624045 })
 ```
 
 - **Method:** It adds the transmitted waves inside the film with the Airy formula.
@@ -622,7 +622,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.012600801125299144)
 ```
 
 - **Method:** It takes the square of the size of the Airy reflection coefficient.
@@ -665,7 +665,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.9873991988747012)
 ```
 
 - **Method:** It takes the square of the size of the Airy transmission coefficient, with the correction for the two media.
@@ -711,7 +711,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(Complex { re: -0.6301632624755599, im: 0.00015024129700662504 })
 ```
 
 - **Method:** It works from the substrate up, one layer at a time (the Airy recursion).
@@ -757,7 +757,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(Complex { re: -0.629794175706934, im: 0.0004936085298832087 })
 ```
 
 - **Method:** It works from the substrate up, one layer at a time (the Airy recursion).
@@ -800,7 +800,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.39710575994628866)
 ```
 
 - **Method:** It takes the square of the size of the stack reflection coefficient.
@@ -843,7 +843,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.602894240053711)
 ```
 
 - **Method:** It takes the square of the size of the stack transmission coefficient, with the correction for the two media.
@@ -886,7 +886,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(4.440892098500626e-16)
 ```
 
 - **Method:** It subtracts the reflected and the transmitted power from the incoming power.
@@ -928,7 +928,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(Complex { re: 1.4142135623730951, im: 0.0 })
 ```
 
 - **Method:** It takes the square root of the index squared minus the tangential index squared, and picks the root of the wave that goes forward.
@@ -972,7 +972,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(Complex { re: 0.15889980034106388, im: 0.0 })
 ```
 
 - **Method:** It uses the Fresnel formulas with the normal indices of the two media.
@@ -1016,7 +1016,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(Complex { re: 0.7725998668940427, im: 0.0 })
 ```
 
 - **Method:** It uses the Fresnel formulas with the normal indices of the two media.
@@ -1057,7 +1057,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.025249146548429965)
 ```
 
 - **Method:** It takes the square of the size of the Fresnel reflection coefficient.
@@ -1098,7 +1098,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.9747508534515704)
 ```
 
 - **Method:** It takes the square of the size of the Fresnel transmission coefficient, with the correction for the power in the two media.
@@ -1138,7 +1138,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.9774110911822652)
 ```
 
 - **Method:** It takes the exponential of minus the absorption along the path in the layer.
@@ -1181,7 +1181,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.06989858857078775)
 ```
 
 - **Method:** It adds the power of all bounces between the two surfaces.
@@ -1223,7 +1223,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.8305163491885483)
 ```
 
 - **Method:** It adds the power of all bounces between the two surfaces.
@@ -1266,7 +1266,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.07692307692307696)
 ```
 
 - **Method:** It adds the power of all bounces between the two faces of the plate.
@@ -1309,7 +1309,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.9230769230769234)
 ```
 
 - **Method:** It adds the power of all bounces between the two faces of the plate.
@@ -1349,7 +1349,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(99.6376811594203)
 ```
 
 - **Method:** It divides the wavelength by four times the normal index.
@@ -1391,7 +1391,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.9634689091545502)
 ```
 
 - **Method:** It uses the closed form of the reflection of a quarter-wave stack, in a form that does not overflow for many pairs.
@@ -1430,7 +1430,7 @@ println!("{result:?}");
 ```
 
 ```text
-OUTPUT
+Ok(0.3349609721628289)
 ```
 
 - **Method:** It takes four over pi times the arcsine of the index difference over the index sum.

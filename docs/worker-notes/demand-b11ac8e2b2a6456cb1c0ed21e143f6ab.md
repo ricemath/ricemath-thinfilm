@@ -17,3 +17,4 @@ Full gate continues; no task changes are needed. Waiting for the remaining valid
 The full gate stopped at Go staticcheck because its default cache directory is read-only. Rerun the unchanged gate with XDG_CACHE_HOME under /tmp so tool caches stay writable.
 Validation continues with writable tool caches; waiting for the gate result.
 Validation continues with writable tool caches; waiting for the gate result.
+Validation continues with writable tool caches; waiting for the gate result.

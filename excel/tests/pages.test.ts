@@ -13,7 +13,8 @@ setEngine(await load(readFileSync(wasm)));
 function examples(doc: string): { line: number; text: string }[] {
   const out: { line: number; text: string }[] = [];
   let fenced = false;
-  doc.split("\n").forEach((text, i): void => {
+  doc.split("\n").forEach((raw, i): void => {
+    const text = raw.trim();
     if (text.startsWith("```")) fenced = !fenced;
     else if (fenced && /^=THINFILM\.[A-Z0-9_]+\(.*\) \| /.test(text))
       out.push({ line: i + 1, text });

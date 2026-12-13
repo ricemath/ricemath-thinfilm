@@ -110,8 +110,9 @@ end
 %! % Given an unmarked function example, replay must reject incomplete coverage.
 %! document = fileread('docs/matlab.md');
 %! start = strfind(document, '### `version`');
-%! changed = [document(1:start - 1) ...
-%!            strrep(document(start:end), '<!-- run-example -->', '<!-- omitted -->')];
+%! markers = strfind(document, '<!-- run-example -->');
+%! at = markers(find(markers > start, 1));
+%! changed = [document(1:at - 1) '<!-- omitted -->' document(at + 20:end)];
 %! try
 %!     test_docs(changed);
 %!     error('test:missing', 'Unmarked function example was accepted');

@@ -32,3 +32,4 @@ The second gate run passed Python (10749 tests), wheel (23 tests), Perl, MATLAB 
 Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.
 Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.
 Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.
+Gate rerun continues with writable cache and Wine runtime directories; waiting for completion.

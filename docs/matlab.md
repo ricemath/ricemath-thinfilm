@@ -25,7 +25,7 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 
 In Octave, from the same directory:
 
-```text
+```octave
 addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 run('matlab/examples/example.m');
@@ -42,7 +42,7 @@ be outside the checkout, including through symlinks. Installation uses Octave's 
 
 ### MATLAB
 
-Build the C static library with Cargo as above. On Linux, run this in MATLAB from the repository root (adapt the native library and system link flags for other platforms):
+Build the C static library with Cargo as above. Create `target/matlab` with the `mkdir` command above. On Linux, run this in MATLAB from the repository root (adapt the native library and system link flags for other platforms):
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -53,7 +53,7 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-MATLAB uses the R2018a MEX interface. MATLAB execution is not checked here. The Octave package builder uses Octave packaging functions; MATLAB users add the helper, generated and MEX directories directly.
+Use MATLAB R2018a or later with a configured C MEX compiler. The Octave package builder uses Octave packaging functions; MATLAB users add the helper, generated and MEX directories directly.
 
 ## Quick start
 
@@ -204,13 +204,13 @@ Colour weights and material indices come from you; the library holds no tables.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `high` | real numeric; scalar or compatible arrays; single or double | no unit | index of the high-index layer. A finite number above 0. | As stated; full real components |
-| `low` | real numeric; scalar or compatible arrays; single or double | no unit | index of the low-index layer. A finite number above 0. | As stated; full real components |
+| `high` | real numeric; scalar or compatible arrays; single or double | no unit | index of the high-index layer. | A finite number above 0. Use full real components. |
+| `low` | real numeric; scalar or compatible arrays; single or double | no unit | index of the low-index layer. | A finite number above 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength).
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength). The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -238,16 +238,16 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `high` | real numeric; scalar or compatible arrays; single or double | no unit | index of the high-index layer, next to the ambient. A finite number above 0. | As stated; full real components |
-| `low` | real numeric; scalar or compatible arrays; single or double | no unit | index of the low-index layer. A finite number above 0. | As stated; full real components |
-| `pairs` | real numeric; scalar or compatible arrays; single or double | no unit | Number of layer pairs. Whole number from 0 to 4294967295. | As stated; full real components |
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `substrate` | real numeric; scalar or compatible arrays; single or double | no unit | Real refractive index. Finite and above 0. | As stated; full real components |
+| `high` | real numeric; scalar or compatible arrays; single or double | no unit | index of the high-index layer, next to the ambient. | A finite number above 0. Use full real components. |
+| `low` | real numeric; scalar or compatible arrays; single or double | no unit | index of the low-index layer. | A finite number above 0. Use full real components. |
+| `pairs` | real numeric; scalar or compatible arrays; single or double | no unit | Number of layer pairs. | Whole number from 0 to 4294967295. Use full real components. |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `substrate` | real numeric; scalar or compatible arrays; single or double | no unit | Real refractive index. | Finite and above 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -275,13 +275,13 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `incident` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the first medium. No unit. A finite number above 0. | As stated; full real components |
-| `transmitted` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the second medium. No unit. A finite number above 0. | As stated; full real components |
+| `incident` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the first medium. | No unit. A finite number above 0. Use full real components. |
+| `transmitted` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the second medium. | No unit. A finite number above 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The angle in radians, above 0 and below pi/2.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The angle in radians, above 0 and below pi/2. Angles and phases are in radians.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -309,19 +309,19 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `front_reflectance` | real numeric; scalar or compatible arrays; single or double | no unit | reflectance of the front surface from outside. A finite number from 0 to 1. | As stated; full real components |
-| `front_transmittance` | real numeric; scalar or compatible arrays; single or double | no unit | transmittance of the front surface from outside. A finite number from 0 to 1. | As stated; full real components |
-| `front_reflectance_back` | real numeric; scalar or compatible arrays; single or double | no unit | reflectance of the front surface from inside. A finite number from 0 to 1. | As stated; full real components |
-| `front_transmittance_back` | real numeric; scalar or compatible arrays; single or double | no unit | transmittance of the front surface from inside. A finite number from 0 to 1. | As stated; full real components |
-| `back_reflectance` | real numeric; scalar or compatible arrays; single or double | no unit | reflectance of the back surface from inside. A finite number from 0 to 1. | As stated; full real components |
-| `internal` | real numeric; scalar or compatible arrays; single or double | no unit | internal transmittance of the layer. A finite number from 0 to 1. | As stated; full real components |
+| `front_reflectance` | real numeric; scalar or compatible arrays; single or double | no unit | reflectance of the front surface from outside. | A finite number from 0 to 1. Use full real components. |
+| `front_transmittance` | real numeric; scalar or compatible arrays; single or double | no unit | transmittance of the front surface from outside. | A finite number from 0 to 1. Use full real components. |
+| `front_reflectance_back` | real numeric; scalar or compatible arrays; single or double | no unit | reflectance of the front surface from inside. | A finite number from 0 to 1. Use full real components. |
+| `front_transmittance_back` | real numeric; scalar or compatible arrays; single or double | no unit | transmittance of the front surface from inside. | A finite number from 0 to 1. Use full real components. |
+| `back_reflectance` | real numeric; scalar or compatible arrays; single or double | no unit | reflectance of the back surface from inside. | A finite number from 0 to 1. Use full real components. |
+| `internal` | real numeric; scalar or compatible arrays; single or double | no unit | internal transmittance of the layer. | A finite number from 0 to 1. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number: the total reflectance.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number: the total reflectance. The result has no unit.
 
-**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is not finite or is outside 0 to 1. The result is not finite. Use the catch or two-output form in [Errors](#errors).
+**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is not finite or is outside 0 to 1. The result is not finite. The bounce series has no value when 1 - front_reflectance_back*back_reflectance*internal^2 <= 0. Use the catch or two-output form in [Errors](#errors).
 
 **Example:**
 
@@ -347,18 +347,18 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `front_transmittance` | real numeric; scalar or compatible arrays; single or double | no unit | transmittance of the front surface from outside. A finite number from 0 to 1. | As stated; full real components |
-| `front_reflectance_back` | real numeric; scalar or compatible arrays; single or double | no unit | reflectance of the front surface from inside. A finite number from 0 to 1. | As stated; full real components |
-| `back_reflectance` | real numeric; scalar or compatible arrays; single or double | no unit | reflectance of the back surface from inside. A finite number from 0 to 1. | As stated; full real components |
-| `back_transmittance` | real numeric; scalar or compatible arrays; single or double | no unit | transmittance of the back surface from inside. A finite number from 0 to 1. | As stated; full real components |
-| `internal` | real numeric; scalar or compatible arrays; single or double | no unit | internal transmittance of the layer. A finite number from 0 to 1. | As stated; full real components |
+| `front_transmittance` | real numeric; scalar or compatible arrays; single or double | no unit | transmittance of the front surface from outside. | A finite number from 0 to 1. Use full real components. |
+| `front_reflectance_back` | real numeric; scalar or compatible arrays; single or double | no unit | reflectance of the front surface from inside. | A finite number from 0 to 1. Use full real components. |
+| `back_reflectance` | real numeric; scalar or compatible arrays; single or double | no unit | reflectance of the back surface from inside. | A finite number from 0 to 1. Use full real components. |
+| `back_transmittance` | real numeric; scalar or compatible arrays; single or double | no unit | transmittance of the back surface from inside. | A finite number from 0 to 1. Use full real components. |
+| `internal` | real numeric; scalar or compatible arrays; single or double | no unit | internal transmittance of the layer. | A finite number from 0 to 1. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number: the total transmittance.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number: the total transmittance. The result has no unit.
 
-**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is not finite or is outside 0 to 1. The result is not finite. Use the catch or two-output form in [Errors](#errors).
+**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is not finite or is outside 0 to 1. The result is not finite. The bounce series has no value when 1 - front_reflectance_back*back_reflectance*internal^2 <= 0. Use the catch or two-output form in [Errors](#errors).
 
 **Example:**
 
@@ -384,12 +384,12 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `xyz` | real 3-element vector; single or double | no unit | the three colour values `[X, Y, Z]`. Finite numbers. | As stated; full real components |
+| `xyz` | real 3-element vector; single or double | no unit | the three colour values `[X, Y, Z]`. | Finite numbers. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. Two numbers `[x, y]`.
+**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. Two numbers `[x, y]`. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. A value is not finite. X + Y + Z is 0. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -417,13 +417,13 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `xyz` | real 3-element vector; single or double | no unit | the colour values `[X, Y, Z]` of the sample. Finite numbers, 0 or more. | As stated; full real components |
-| `white` | real 3-element vector; single or double | no unit | the colour values of the white light. Finite numbers above 0. | As stated; full real components |
+| `xyz` | real 3-element vector; single or double | no unit | the colour values `[X, Y, Z]` of the sample. | Finite numbers, 0 or more. Use full real components. |
+| `white` | real 3-element vector; single or double | no unit | the colour values of the white light. | Finite numbers above 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. Three numbers `[L*, a*, b*]`: lightness, green-red and blue-yellow.
+**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. Three numbers `[L*, a*, b*]`: lightness, green-red and blue-yellow. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. `xyz` has a value below 0 or not finite. `white` has a value that is 0 or less. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -451,12 +451,12 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `lab` | real 3-element vector; single or double | no unit | CIELAB coordinates [L*, a*, b*]. All finite. | As stated; full real components |
+| `lab` | real 3-element vector; single or double | no unit | CIELAB coordinates [L*, a*, b*]. | All finite. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. The components are [L*, C*, h]. C* is colour strength. h is hue in radians, from 0 to 2*pi.
+**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. The components are [L*, C*, h]. C* is colour strength. h is hue in radians, from 0 to 2*pi. L* and C* have no unit; h is in radians.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -484,13 +484,13 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `incident` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the first medium. No unit. A finite number above 0. | As stated; full real components |
-| `transmitted` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the second medium. No unit. A finite number above 0. It must be less than `incident`. | As stated; full real components |
+| `incident` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the first medium. | No unit. A finite number above 0. Use full real components. |
+| `transmitted` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the second medium. | No unit. A finite number above 0. It must be less than `incident`. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The angle in radians, above 0 and below pi/2.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The angle in radians, above 0 and below pi/2. Angles and phases are in radians.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. `transmitted` is equal to or more than `incident` (there is no such angle). A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -518,17 +518,17 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `roughness` | real numeric; scalar or compatible arrays; single or double | caller length | Root mean square surface height. Finite and at least 0. | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. | No unit. A finite number, 0 or more. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `roughness` | real numeric; scalar or compatible arrays; single or double | caller length | Root mean square surface height. | Finite and at least 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. The result is a complex amplitude coefficient, with no unit.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. The result is a complex amplitude coefficient, with no unit. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -555,13 +555,13 @@ re -0.199791297503 im 0
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `lab1` | real 3-element vector; single or double | no unit | First CIELAB colour [L*, a*, b*]. All finite. | As stated; full real components |
-| `lab2` | real 3-element vector; single or double | no unit | Second CIELAB colour [L*, a*, b*]. All finite. | As stated; full real components |
+| `lab1` | real 3-element vector; single or double | no unit | First CIELAB colour [L*, a*, b*]. | All finite. Use full real components. |
+| `lab2` | real 3-element vector; single or double | no unit | Second CIELAB colour [L*, a*, b*]. | All finite. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a colour difference, with no unit.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a colour difference, with no unit. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -589,13 +589,13 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `lab1` | real 3-element vector; single or double | no unit | First CIELAB colour [L*, a*, b*]. All finite. | As stated; full real components |
-| `lab2` | real 3-element vector; single or double | no unit | Second CIELAB colour [L*, a*, b*]. All finite. | As stated; full real components |
+| `lab1` | real 3-element vector; single or double | no unit | First CIELAB colour [L*, a*, b*]. | All finite. Use full real components. |
+| `lab2` | real 3-element vector; single or double | no unit | Second CIELAB colour [L*, a*, b*]. | All finite. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a colour difference, with no unit.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a colour difference, with no unit. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -623,13 +623,13 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `r_p` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | complex reflection coefficient for P light. Finite parts. It is not 0. | As stated; full real components |
-| `r_s` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | complex reflection coefficient for S light. Finite parts. It is not 0. | As stated; full real components |
+| `r_p` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | complex reflection coefficient for P light. | Finite parts. It is not 0. Use full real components. |
+| `r_s` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | complex reflection coefficient for S light. | Finite parts. It is not 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. Two numbers `[psi, delta]` in radians. psi is from 0 to pi/2. delta is from -pi to pi.
+**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. Two numbers `[psi, delta]` in radians. psi is from 0 to pi/2. delta is from -pi to pi. Angles and phases are in radians.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. A part is not finite. `r_p` or `r_s` is 0. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -657,13 +657,13 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `psi` | real numeric; scalar or compatible arrays; single or double | radian | Ellipsometer angle. Finite and in [0, pi/2). | As stated; full real components |
-| `delta` | real numeric; scalar or compatible arrays; single or double | radian | Ellipsometer phase difference. Finite. | As stated; full real components |
+| `psi` | real numeric; scalar or compatible arrays; single or double | radian | Ellipsometer angle. | Finite and in [0, pi/2). Use full real components. |
+| `delta` | real numeric; scalar or compatible arrays; single or double | radian | Ellipsometer phase difference. | Finite. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. The components are [N, C, S], with no unit. Some instruments reverse the sign of S.
+**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. The components are [N, C, S], with no unit. Some instruments reverse the sign of S. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. Use the catch or two-output form in [Errors](#errors).
 
@@ -691,16 +691,16 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `film_index` | real numeric; scalar or compatible arrays; single or double | no unit | Real film index. Finite and above 0. | As stated; full real components |
-| `thickness` | real numeric; scalar or compatible arrays; single or double | caller length | Film thickness. Finite and above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
-| `order` | real numeric; scalar or compatible arrays; single or double | no unit | Interference order. Finite whole number at least 1. | As stated; full real components |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `film_index` | real numeric; scalar or compatible arrays; single or double | no unit | Real film index. | Finite and above 0. Use full real components. |
+| `thickness` | real numeric; scalar or compatible arrays; single or double | caller length | Film thickness. | Finite and above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
+| `order` | real numeric; scalar or compatible arrays; single or double | no unit | Interference order. | Finite whole number at least 1. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a vacuum wavelength, in the thickness unit. Odd and even orders exchange maxima and minima with the index order.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a vacuum wavelength, in the thickness unit. Odd and even orders exchange maxima and minima with the index order. The length unit is the caller length unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. The film index must be above ambient*sin(angle). Use the catch or two-output form in [Errors](#errors).
 
@@ -728,15 +728,15 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `film` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `film` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. The complex phase thickness is in radians.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. The complex phase thickness is in radians. Angles and phases are in radians.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -763,17 +763,17 @@ re 1.51243800658 im 0
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `film` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `film` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1: the share of the light power that is reflected.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1: the share of the light power that is reflected. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -801,17 +801,17 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `film` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `film` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the amplitude reflection coefficient.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the amplitude reflection coefficient. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -838,16 +838,16 @@ re -0.135885943315 im -0.00514937322673
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `film_index` | real numeric; scalar or compatible arrays; single or double | no unit | Real film index. Finite and above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
-| `wavelength_1` | real numeric; scalar or compatible arrays; single or double | caller length | First extremum vacuum wavelength. Finite and above 0. | As stated; full real components |
-| `wavelength_2` | real numeric; scalar or compatible arrays; single or double | caller length | Next extremum of the same kind. Finite and above 0; different from wavelength_1. | As stated; full real components |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `film_index` | real numeric; scalar or compatible arrays; single or double | no unit | Real film index. | Finite and above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
+| `wavelength_1` | real numeric; scalar or compatible arrays; single or double | caller length | First extremum vacuum wavelength. | Finite and above 0. Use full real components. |
+| `wavelength_2` | real numeric; scalar or compatible arrays; single or double | caller length | Next extremum of the same kind. | Finite and above 0; different from wavelength_1. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a thickness, in the wavelength unit. Use adjacent extrema of the same kind and a constant film index.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a thickness, in the wavelength unit. Use adjacent extrema of the same kind and a constant film index. The length unit is the caller length unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. The film index must be above ambient*sin(angle). Use the catch or two-output form in [Errors](#errors).
 
@@ -875,17 +875,17 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `film` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `film` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the amplitude transmission coefficient.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the amplitude transmission coefficient. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -912,17 +912,17 @@ re 0.0468232561884 im 0.7886011136
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `film` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `film` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1: the share of the light power that goes through.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1: the share of the light power that goes through. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. The light power in the ambient is 0 or less. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -950,15 +950,15 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. | No unit. A finite number, 0 or more. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the Fresnel amplitude reflection coefficient.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the Fresnel amplitude reflection coefficient. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -985,15 +985,15 @@ re -0.2 im 0
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. | No unit. A finite number, 0 or more. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the Fresnel amplitude transmission coefficient.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the Fresnel amplitude transmission coefficient. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -1020,13 +1020,13 @@ re 0.8 im 0
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `substrate` | real numeric; scalar or compatible arrays; single or double | no unit | Real refractive index. Finite and above 0. | As stated; full real components |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `substrate` | real numeric; scalar or compatible arrays; single or double | no unit | Real refractive index. | Finite and above 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a real refractive index, with no unit.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a real refractive index, with no unit. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -1054,19 +1054,19 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `exit` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium behind the plate. No unit. A finite number above 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `exit` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium behind the plate. | No unit. A finite number above 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a power fraction, with no unit.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a power fraction, with no unit. The result has no unit.
 
-**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
+**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. A nonpositive incident power flux or a bounce series that does not converge has no value. Use the catch or two-output form in [Errors](#errors).
 
 **Example:**
 
@@ -1092,19 +1092,19 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `exit` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium behind the plate. No unit. A finite number above 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `exit` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium behind the plate. | No unit. A finite number above 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a power fraction, with no unit.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a power fraction, with no unit. The result has no unit.
 
-**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
+**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. A nonpositive incident power flux or a bounce series that does not converge has no value. Use the catch or two-output form in [Errors](#errors).
 
 **Example:**
 
@@ -1130,19 +1130,19 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `exit` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium behind the plate. No unit. A finite number above 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `exit` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium behind the plate. | No unit. A finite number above 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a power fraction, with no unit.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a power fraction, with no unit. The result has no unit.
 
-**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
+**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. A nonpositive incident power flux or a bounce series that does not converge has no value. Use the catch or two-output form in [Errors](#errors).
 
 **Example:**
 
@@ -1168,15 +1168,15 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. | No unit. A finite number, 0 or more. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -1204,15 +1204,15 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. | No unit. A finite number, 0 or more. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. The Fresnel denominator is 0, or the light power in the first medium is 0 or less. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -1240,14 +1240,14 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `layer` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | As stated; full real components |
-| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
+| `layer` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. Use full real components. |
+| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. | No unit. A finite number, 0 or more. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -1275,13 +1275,13 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `index` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated; full real components |
+| `index` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. | No unit. A finite number, 0 or more. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the index of the wave along the normal.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the index of the wave along the normal. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. The result is not finite. Use the catch or two-output form in [Errors](#errors).
 
@@ -1308,15 +1308,15 @@ re 1.5 im 0
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `incident` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the first medium. No unit. A finite number above 0. | As stated; full real components |
-| `transmitted` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the second medium. No unit. A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
+| `incident` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the first medium. | No unit. A finite number above 0. Use full real components. |
+| `transmitted` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the second medium. | No unit. A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is the distance for the field amplitude to fall by a factor of e, in the wavelength unit.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is the distance for the field amplitude to fall by a factor of e, in the wavelength unit. The length unit is the caller length unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. The transmitted index must be below the incident index, and the angle must be above the critical angle. Use the catch or two-output form in [Errors](#errors).
 
@@ -1344,15 +1344,15 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `r_p` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | complex reflection coefficient for P light. Finite parts. | As stated; full real components |
-| `r_s` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | complex reflection coefficient for S light. Finite parts. It is not 0. | As stated; full real components |
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of incidence in radians. Above 0 and less than pi/2. | As stated; full real components |
+| `r_p` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | complex reflection coefficient for P light. | Finite parts. Use full real components. |
+| `r_s` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | complex reflection coefficient for S light. | Finite parts. It is not 0. Use full real components. |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of incidence in radians. | Above 0 and less than pi/2. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the pseudo dielectric function.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the pseudo dielectric function. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. A part is not finite. `r_s` is 0 or `r_p / r_s` is -1. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -1379,17 +1379,17 @@ re 0.330086791529 im 0.135525894519
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `psi` | real numeric; scalar or compatible arrays; single or double | radian | Ellipsometer angle. Finite and in [0, pi/2). | As stated; full real components |
-| `delta` | real numeric; scalar or compatible arrays; single or double | radian | Ellipsometer phase difference. Finite. | As stated; full real components |
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `psi` | real numeric; scalar or compatible arrays; single or double | radian | Ellipsometer angle. | Finite and in [0, pi/2). Use full real components. |
+| `delta` | real numeric; scalar or compatible arrays; single or double | radian | Ellipsometer phase difference. | Finite. Use full real components. |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. The result is the complex pseudo dielectric function, with no unit.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. The result is the complex pseudo dielectric function, with no unit. The result has no unit.
 
-**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
+**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. The inversion has no value when rho is -1. Use the catch or two-output form in [Errors](#errors).
 
 **Example:**
 
@@ -1414,14 +1414,14 @@ re 0.146501915856 im -0.0134916618654
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `film` | real numeric; scalar or compatible arrays; single or double | no unit | Real refractive index. Finite and above 0. | As stated; full real components |
-| `substrate` | real numeric; scalar or compatible arrays; single or double | no unit | Real refractive index. Finite and above 0. | As stated; full real components |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `film` | real numeric; scalar or compatible arrays; single or double | no unit | Real refractive index. | Finite and above 0. Use full real components. |
+| `substrate` | real numeric; scalar or compatible arrays; single or double | no unit | Real refractive index. | Finite and above 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a reflected power fraction, with no unit.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a reflected power fraction, with no unit. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -1449,14 +1449,14 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `index` | real numeric; scalar or compatible arrays; single or double | no unit | Real refractive index. Finite and above 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`. | As stated; full real components |
+| `index` | real numeric; scalar or compatible arrays; single or double | no unit | Real refractive index. | Finite and above 0. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. | No unit. A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The thickness, in the same length unit as the wavelength.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The thickness, in the same length unit as the wavelength. The length unit is the caller length unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. `tangential_index` is equal to or more than `index`. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -1484,14 +1484,14 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `incident` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the first medium. No unit. A finite number above 0. | As stated; full real components |
-| `transmitted` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the second medium. No unit. A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `incident` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the first medium. | No unit. A finite number above 0. Use full real components. |
+| `transmitted` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the second medium. | No unit. A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The angle of the bent ray in radians, from the normal.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The angle of the bent ray in radians, from the normal. Angles and phases are in radians.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. The light cannot enter (total internal reflection). A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -1519,13 +1519,13 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `psi` | real numeric; scalar or compatible arrays; single or double | radian | Ellipsometer angle. Finite and in [0, pi/2). | As stated; full real components |
-| `delta` | real numeric; scalar or compatible arrays; single or double | radian | Ellipsometer phase difference. Finite. | As stated; full real components |
+| `psi` | real numeric; scalar or compatible arrays; single or double | radian | Ellipsometer angle. | Finite and in [0, pi/2). Use full real components. |
+| `delta` | real numeric; scalar or compatible arrays; single or double | radian | Ellipsometer phase difference. | Finite. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. The result is the complex reflection ratio, with no unit.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. The result is the complex reflection ratio, with no unit. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -1552,17 +1552,17 @@ re 0.197956943485 im 0.509175273296
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `roughness` | real numeric; scalar or compatible arrays; single or double | caller length | Root mean square surface height. Finite and at least 0. | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. | No unit. A finite number, 0 or more. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `roughness` | real numeric; scalar or compatible arrays; single or double | caller length | Root mean square surface height. | Finite and at least 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a power fraction, with no unit.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a power fraction, with no unit. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -1590,17 +1590,17 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `roughness` | real numeric; scalar or compatible arrays; single or double | caller length | Root mean square surface height. Finite and at least 0. | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. | No unit. A finite number, 0 or more. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `roughness` | real numeric; scalar or compatible arrays; single or double | caller length | Root mean square surface height. | Finite and at least 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. The result is a complex amplitude coefficient, with no unit.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. The result is a complex amplitude coefficient, with no unit. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -1627,17 +1627,17 @@ re -0.199687027937 im 0
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `roughness` | real numeric; scalar or compatible arrays; single or double | caller length | Root mean square surface height. Finite and at least 0. | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `incident` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `transmitted` | struct: re, im numeric components; scalar or compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `tangential_index` | real numeric; scalar or compatible arrays; single or double | no unit | the ambient index times the sine of the angle of incidence. | No unit. A finite number, 0 or more. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `roughness` | real numeric; scalar or compatible arrays; single or double | caller length | Root mean square surface height. | Finite and at least 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. The result is a complex amplitude coefficient, with no unit.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. The result is a complex amplitude coefficient, with no unit. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -1664,19 +1664,19 @@ re 0.80005220457 im 0
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `slab` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | As stated; full real components |
-| `exit` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium behind the plate. No unit. A finite number above 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `slab` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. Use full real components. |
+| `exit` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium behind the plate. | No unit. A finite number above 0. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1. The result has no unit.
 
-**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
+**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. A nonpositive incident power flux or a bounce series that does not converge has no value. Use the catch or two-output form in [Errors](#errors).
 
 **Example:**
 
@@ -1702,19 +1702,19 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `slab` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | As stated; full real components |
-| `exit` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium behind the plate. No unit. A finite number above 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar or compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `slab` | struct: index, thickness; scalar or compatible arrays; single or double | index: no unit; thickness: caller length | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. | One layer: index.re > 0, index.im >= 0, thickness >= 0, all finite. Use full real components. |
+| `exit` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium behind the plate. | No unit. A finite number above 0. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1. The result has no unit.
 
-**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
+**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. A nonpositive incident power flux or a bounce series that does not converge has no value. Use the catch or two-output form in [Errors](#errors).
 
 **Example:**
 
@@ -1740,17 +1740,17 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1: one minus the reflectance minus the transmittance.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1: one minus the reflectance minus the transmittance. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -1778,19 +1778,19 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
-| `layer` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Zero-based layer index. Whole number from 0 to the number of layers minus 1; at most 63. | As stated; full real components |
-| `depth` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | Depth from the top of the selected layer. Finite, from 0 to that layer thickness. | As stated; full real components |
+| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
+| `layer` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Zero-based layer index. | Whole number from 0 to the number of layers minus 1; at most 63. Use full real components. |
+| `depth` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | Depth from the top of the selected layer. | Finite, from 0 to that layer thickness. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is absorbed power per length divided by incoming power. Its unit is the inverse of the thickness unit.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is absorbed power per length divided by incoming power. Its unit is the inverse of the thickness unit. The unit is inverse caller length.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -1818,18 +1818,18 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. The components are [psi, delta] in radians. psi is in [0, pi/2]; delta is in [-pi, pi].
+**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. The components are [psi, delta] in radians. psi is in [0, pi/2]; delta is in [-pi, pi]. Angles and phases are in radians.
 
-**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
+**Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. The angles have no value if either reflection coefficient is zero. Use the catch or two-output form in [Errors](#errors).
 
 **Example:**
 
@@ -1855,19 +1855,19 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
-| `layer` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Zero-based layer index. Whole number from 0 to the number of layers minus 1; at most 63. | As stated; full real components |
-| `depth` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | Depth from the top of the selected layer. Finite, from 0 to that layer thickness. | As stated; full real components |
+| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
+| `layer` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Zero-based layer index. | Whole number from 0 to the number of layers minus 1; at most 63. Use full real components. |
+| `depth` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | Depth from the top of the selected layer. | Finite, from 0 to that layer thickness. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is the net power flux divided by incoming flux, with no unit.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is the net power flux divided by incoming flux, with no unit. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -1895,18 +1895,18 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
-| `layer` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Zero-based layer index. Whole number from 0 to the number of layers minus 1; at most 63. | As stated; full real components |
+| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
+| `layer` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Zero-based layer index. | Whole number from 0 to the number of layers minus 1; at most 63. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is an absorbed power fraction, with no unit.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is an absorbed power fraction, with no unit. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -1934,17 +1934,17 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A numeric column vector, one value per layer. The numeric class is the selected precision. The result is a column vector with one absorbed power fraction per layer, in ambient-to-substrate order. An empty stack returns a 0-by-1 vector.
+**Result:** A numeric column vector, one value per layer. The numeric class is the selected precision. The result is a column vector with one absorbed power fraction per layer, in ambient-to-substrate order. An empty stack returns a 0-by-1 vector. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 
@@ -1972,17 +1972,17 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -2010,17 +2010,17 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the amplitude reflection coefficient.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the amplitude reflection coefficient. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -2047,17 +2047,17 @@ re 0.207426699598 im -0.012720482606
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the amplitude transmission coefficient.
+**Result:** A struct with numeric `re` and `im` fields for the real and imaginary parts. Both fields have the input shape. The numeric class is the selected precision. A complex number: the amplitude transmission coefficient. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -2084,17 +2084,17 @@ re -0.766877916584 im -0.00731395756842
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. Use numeric 0 for S or 1 for P. | As stated; full real components |
-| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. | As stated; full real components |
-| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. Finite re > 0 and im >= 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `polarization` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | S or P polarization. | Use numeric 0 for S or 1 for P. Use full real components. |
+| `ambient` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `layers` | struct with three matching vectors; single or double | index: no unit; thickness: caller length | Layers in ambient-to-substrate order. | At most 64. Matching vectors; re > 0, im >= 0, thickness >= 0, all finite. Empty vectors are valid. Use full real components. |
+| `substrate` | struct: re, im numeric components; scalar for slice calls, otherwise compatible arrays; single or double | no unit | Complex refractive index. | Finite re > 0 and im >= 0. Use full real components. |
+| `wavelength` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar for slice calls, otherwise compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. A number from 0 to 1. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. An input is outside the limits above. The light power in the ambient is 0 or less. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -2122,14 +2122,14 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `incident` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the first medium. No unit. A finite number above 0. | As stated; full real components |
-| `transmitted` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the second medium. No unit. A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `incident` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the first medium. | No unit. A finite number above 0. Use full real components. |
+| `transmitted` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the second medium. | No unit. A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a phase difference in radians.
+**Result:** A real numeric array with the expanded input shape; a scalar for slice calls. The numeric class is the selected precision. The result is a phase difference in radians. Angles and phases are in radians.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. The transmitted index must be below the incident index, and the angle must be above the critical angle. Use the catch or two-output form in [Errors](#errors).
 
@@ -2157,14 +2157,14 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `incident` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the first medium. No unit. A finite number above 0. | As stated; full real components |
-| `transmitted` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the second medium. No unit. A finite number above 0. | As stated; full real components |
-| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees). | As stated; full real components |
+| `incident` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the first medium. | No unit. A finite number above 0. Use full real components. |
+| `transmitted` | real numeric; scalar or compatible arrays; single or double | no unit | real refractive index of the second medium. | No unit. A finite number above 0. Use full real components. |
+| `angle` | real numeric; scalar or compatible arrays; single or double | radian | angle of the light from the normal (the line at a right angle to the surface). | Radians. At least 0 and less than pi/2 (90 degrees). Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. The components are [s, p] phase shifts in radians.
+**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. The components are [s, p] phase shifts in radians. Angles and phases are in radians.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. The transmitted index must be below the incident index, and the angle must be above the critical angle. Use the catch or two-output form in [Errors](#errors).
 
@@ -2192,15 +2192,15 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `spectrum` | real row or column vector; single or double | no unit | reflectance or transmittance at each sample wavelength. No unit. A list that is not empty, with finite numbers. | As stated; full real components |
-| `x_weights` | real row or column vector; single or double | no unit | weights for X at the same wavelengths (colour-matching function times light source times step). A list of the same length, with finite numbers. | As stated; full real components |
-| `y_weights` | real row or column vector; single or double | no unit | the same for Y. | As stated; full real components |
-| `z_weights` | real row or column vector; single or double | no unit | the same for Z. | As stated; full real components |
+| `spectrum` | real row or column vector; single or double | no unit | reflectance or transmittance at each sample wavelength. | No unit. A list that is not empty, with finite numbers. Use full real components. |
+| `x_weights` | real row or column vector; single or double | no unit | weights for X at the same wavelengths (colour-matching function times light source times step). | A list of the same length, with finite numbers. Use full real components. |
+| `y_weights` | real row or column vector; single or double | no unit | the same for Y. | the same for Y. Use full real components. |
+| `z_weights` | real row or column vector; single or double | no unit | the same for Z. | the same for Z. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Slice calls need vector slices and scalar other inputs.
 
-**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. Three numbers `[X, Y, Z]`. A perfect reflector gives Y = 100.
+**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. Three numbers `[X, Y, Z]`. A perfect reflector gives Y = 100. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. A list is empty, a list has a different length or has a number that is not finite. The sum of the Y weights is 0. A result that is not a finite number. Use the catch or two-output form in [Errors](#errors).
 
@@ -2228,16 +2228,16 @@ fprintf('\n');
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. No unit. A finite number above 0. | As stated; full real components |
-| `outer` | real numeric; scalar or compatible arrays; single or double | no unit | Real index of the layer next to the ambient. Finite and above 0. | As stated; full real components |
-| `inner` | real numeric; scalar or compatible arrays; single or double | no unit | Real index of the layer next to the substrate. Finite and above 0. | As stated; full real components |
-| `substrate` | real numeric; scalar or compatible arrays; single or double | no unit | Real refractive index. Finite and above 0. | As stated; full real components |
-| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0. | As stated; full real components |
+| `ambient` | real numeric; scalar or compatible arrays; single or double | no unit | refractive index of the medium that the light comes from. | No unit. A finite number above 0. Use full real components. |
+| `outer` | real numeric; scalar or compatible arrays; single or double | no unit | Real index of the layer next to the ambient. | Finite and above 0. Use full real components. |
+| `inner` | real numeric; scalar or compatible arrays; single or double | no unit | Real index of the layer next to the substrate. | Finite and above 0. Use full real components. |
+| `substrate` | real numeric; scalar or compatible arrays; single or double | no unit | Real refractive index. | Finite and above 0. Use full real components. |
+| `wavelength` | real numeric; scalar or compatible arrays; single or double | caller length | wavelength of the light in vacuum. | Same length unit as the thicknesses (for example nanometres). A finite number above 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. The components are [outer, inner] thicknesses in the wavelength unit. The outer layer faces the ambient.
+**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. The components are [outer, inner] thicknesses in the wavelength unit. The outer layer faces the ambient. The length unit is the caller length unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. The indices must admit a zero-reflection solution with both phases in (0, pi/2]. Use the catch or two-output form in [Errors](#errors).
 
@@ -2294,13 +2294,13 @@ fprintf('%s\n', out);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `lab` | real 3-element vector; single or double | no unit | CIELAB coordinates [L*, a*, b*]. All finite. | As stated; full real components |
-| `white` | real 3-element vector; single or double | no unit | the colour values of the white light. Finite numbers above 0. | As stated; full real components |
+| `lab` | real 3-element vector; single or double | no unit | CIELAB coordinates [L*, a*, b*]. | All finite. Use full real components. |
+| `white` | real 3-element vector; single or double | no unit | the colour values of the white light. | Finite numbers above 0. Use full real components. |
 
 Numeric inputs use `double` or `single`. Any `single` component selects single precision for the whole call.
 Scalar components expand to compatible array shapes.
 
-**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. The components are [X, Y, Z], in the scale of white.
+**Result:** A numeric array with the listed components along dimension 3. For scalar inputs, use `out(:)` to read them in order. The numeric class is the selected precision. The components are [X, Y, Z], in the scale of white. The result has no unit.
 
 **Errors:** `ricemath:thinfilm:arguments` for a wrong argument count, type or shape; use the input table. `ricemath:thinfilm:invalid_input` for values outside the input limits; correct the named input. `ricemath:thinfilm:no_value` for a nonfinite or undefined result; change the physical inputs. Use the catch or two-output form in [Errors](#errors).
 

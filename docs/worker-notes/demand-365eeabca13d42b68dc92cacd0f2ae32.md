@@ -7,3 +7,4 @@ Extended test_docs with complete-section checks and extracted example replay. Bu
 - 2026-12-13T23:27:23Z launcher: no commit for 60 s; 215 s elapsed. Files changed so far: docs/worker-notes/demand-365eeabca13d42b68dc92cacd0f2ae32.md, matlab/tests/test_docs.m.
 Drafted all 59 public binding sections, preserved the existing quick start, and generated 61 new example outputs through Octave. Checking document replay and MATLAB style next.
 Octave generated all shown results. Fixed the legacy coverage search for the new Call format and added rejection tests for missing sections and changed function output. Started the full gate.
+All four focused document tests pass. Reviewed installation differences, corrected result units and N/C/S order, and separated input meanings from limits. The full gate has passed page, provenance, specification, and initial lint checks so far.

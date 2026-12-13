@@ -6,7 +6,7 @@ import { setEngine } from "../src/engine.ts";
 import { replay } from "./lib/formula.ts";
 
 const root = new URL("../../", import.meta.url);
-const wasm = process.env.RICEMATH_THINFILM_WASM;
+const wasm = process.env.RICEMATH_THINFILM_WASM ?? "target/wasm/thinfilm.wasm";
 assert.ok(wasm, "RICEMATH_THINFILM_WASM is not set");
 setEngine(await load(readFileSync(wasm)));
 

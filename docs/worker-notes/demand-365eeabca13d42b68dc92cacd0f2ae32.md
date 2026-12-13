@@ -13,3 +13,5 @@ The focused replay is green and each example is checked from the page text. The 
 Measured full document replay at 0.456 seconds. Fixed the missing-marker regression to mutate only the version example; the prior mutation also removed later examples and therefore reported a different function first. Core tests passed in the full gate.
 All five document tests pass, all three MATLAB style/lint/metric checks pass, and check_pages.py reports pages ok. The full gate is still progressing through no_std validation.
 No_std tests passed. All five document regressions and MATLAB lint checks are green; the gate has reached documentation builds and subsequent cross-language checks.
+The gate passed documentation, embedded targets, C headers/builds, 356 C smoke checks, and C examples. It is now validating Go and later bindings.
+The first gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in writable temporary storage; no repository configuration changes.

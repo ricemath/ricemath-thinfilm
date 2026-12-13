@@ -33,6 +33,7 @@ test('Given the page, when read in order, then install and quick start precede c
   assert.deepEqual(headings, ['## Install', '## Quick start', '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes']);
   assert.match(readme, /^# @ricemath\/thinfilm, for JavaScript and TypeScript\n\n\*\*Languages:\*\*/);
   assert.ok(readme.trimEnd().endsWith('<!-- user-page -->'));
+  assert.ok(!readme.includes('ricemath-thinfilm-rust'), 'the page must use the current repository name');
   for (const [, target] of readme.matchAll(/\]\(([^)\s]+)\)/g)) {
     assert.ok(target.startsWith('#') || target.startsWith('https://'), target);
   }

@@ -14,3 +14,5 @@ The cargo test stage is slower than expected and remains silent; I am waiting fo
 The Rust unit, integration, C API, wasm, doctest, and validation-report steps passed in the full gate.
 The gate has moved into no_std and then language-specific checks; I will verify it reaches its Perl suite and final status.
 - 2026-12-14T21:06:42Z launcher: no commit for 60 s; 709 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f03ae8d574bb4f2d9e40c9b56b0e22e1.md, perl/t/00-dist.t.
+The no_std Cargo test stage remains active without a failure message; the earlier standard Cargo suite was green.
+I will continue waiting for gate output, then inspect the final changed-file set and append the completion record.

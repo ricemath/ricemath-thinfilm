@@ -35,7 +35,10 @@ impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::LengthMismatch { expected, actual } => {
-                write!(f, "length mismatch: expected {expected} lanes, got {actual}")
+                write!(
+                    f,
+                    "length mismatch: expected {expected} lanes, got {actual}"
+                )
             }
         }
     }

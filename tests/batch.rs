@@ -24,7 +24,11 @@ fn poke<T: Float>(v: &mut [T], bad: usize, which: usize) {
     }
 }
 
-fn same<T: Float, R: Copy>(a: &Result<R, Error>, b: &Result<R, Error>, bits: impl Fn(R) -> [u64; 2]) {
+fn same<T: Float, R: Copy>(
+    a: &Result<R, Error>,
+    b: &Result<R, Error>,
+    bits: impl Fn(R) -> [u64; 2],
+) {
     match (a, b) {
         (Ok(x), Ok(y)) => assert_eq!(bits(*x), bits(*y)),
         (Err(x), Err(y)) => assert_eq!(x, y),
@@ -53,7 +57,8 @@ fn run<T: Float>() {
             if let Some(l) = b.get_mut(bad) {
                 poke(l, 1, which);
             }
-            let mut out = vec![delta_e76(a.first().copied().unwrap_or([T::ONE; 3]), [T::ONE; 3]); n];
+            let mut out =
+                vec![delta_e76(a.first().copied().unwrap_or([T::ONE; 3]), [T::ONE; 3]); n];
             delta_e76_batch(&a, &b, &mut out).unwrap();
             for ((x, y), o) in a.iter().zip(&b).zip(&out) {
                 let bits = |r: T| [r.to_f64().to_bits(), 0];
@@ -89,7 +94,13 @@ fn wrong_lengths_return_error_and_write_nothing() {
     let xyz = [[1.0_f64, 2.0, 3.0]; 3];
     let mut out = [sentinel; 2];
     let e = chromaticity_batch(&xyz, &mut out).unwrap_err();
-    assert_eq!(e, BatchError::LengthMismatch { expected: 3, actual: 2 });
+    assert_eq!(
+        e,
+        BatchError::LengthMismatch {
+            expected: 3,
+            actual: 2
+        }
+    );
     assert!(out.iter().all(|o| *o == sentinel));
 
     let s2 = delta_e76([1.0_f64; 3], [1.0; 3]);

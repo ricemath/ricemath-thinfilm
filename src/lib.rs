@@ -66,8 +66,10 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{Layer, Polarization};
 
-pub use batch::{BatchError, batch_kernel, chromaticity_batch, delta_e76_batch, ideal_ar_index_batch};
 pub use angles::{brewster_angle, critical_angle, refraction_angle};
+pub use batch::{
+    BatchError, batch_kernel, chromaticity_batch, delta_e76_batch, ideal_ar_index_batch,
+};
 pub use color::{chromaticity, cielab, tristimulus};
 pub use ellipsometry::{ellipsometric_angles, pseudo_dielectric};
 pub use film::{film_reflectance, film_reflection, film_transmission, film_transmittance};

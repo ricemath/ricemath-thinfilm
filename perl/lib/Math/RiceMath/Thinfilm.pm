@@ -142,12 +142,12 @@ sub first_library {
 
 sub scan_libraries {
     my ( $names, @directories ) = @_;
-    return first_library(
-        map {
-            my $directory = $_;
-            map { File::Spec->catfile( $directory, $_ ) } @{$names};
-        } grep { !ref } @directories
-    );
+    for my $directory (@directories) {
+        next if ref $directory;
+        my $found = first_library( map { File::Spec->catfile( $directory, $_ ) } @{$names} );
+        return $found if defined $found;
+    }
+    return;
 }
 
 sub library_path {

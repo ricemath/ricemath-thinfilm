@@ -1,9 +1,8 @@
 --  The shared input types of the function modules: complex number, polarization, layer.
+
 generic
    type Real is digits <>;
-package Ricemath_Thinfilm.Types
-  with SPARK_Mode => On
-is
+package Ricemath_Thinfilm.Types with SPARK_Mode => On is
 
    type Complex is record
       Re : Real := 0.0;

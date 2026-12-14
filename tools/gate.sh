@@ -366,6 +366,53 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go mod tidy -diff
 )
 
+step "Ada: alire.toml version equals Cargo.toml"
+test "$(sed -n 's/^version = "\(.*\)"$/\1/p' ada/alire.toml | head -n 1)" = "$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -q -P ada/ricemath_thinfilm.gpr
+else
+  echo "SKIPPED: gprbuild is not installed; Ada build"
+fi
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_thinfilm.gpr
+else
+  echo "SKIPPED: gnatformat is not installed; Ada format check"
+fi
+
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -q -P ada/ricemath_thinfilm.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck is not installed; Ada lint rules"
+fi
+
+step "Ada: gnatprove level 2, silver"
+if command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_thinfilm.gpr --level=2 --mode=silver -j2
+else
+  echo "SKIPPED: gnatprove is not installed; Ada proof"
+fi
+
+step "Ada: AUnit tests (Float and Long_Float)"
+if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/ricemath_thinfilm_tests.gpr >/dev/null 2>&1; then
+  gprbuild -q -P ada/tests/ricemath_thinfilm_tests.gpr
+  out=$(target/ada/bin/test_runner)
+  printf '%s\n' "$out"
+  printf '%s\n' "$out" | grep -q 'Failed Assertions: 0'
+  printf '%s\n' "$out" | grep -q 'Unexpected Errors: 0'
+else
+  echo "SKIPPED: gprbuild or AUnit is not installed; Ada tests"
+fi
+
+test -z "$(git ls-files --others --exclude-standard -- ada)" || fail "the Ada steps left files under ada/"
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-thinfilm-wasm
 mkdir -p target/wasm

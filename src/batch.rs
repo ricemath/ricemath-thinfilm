@@ -3,11 +3,8 @@
 //! Each lane has the bits, or the error, of the scalar function for that element. The input is
 //! cut into chunks of at most 64 lanes. Nothing is allocated.
 //!
-//! Chosen: `chromaticity` (add and divide), `delta_e76` (subtract, multiply, square root) and
-//! `ideal_ar_index` (two square roots and a multiply). Left out: `delta_e2000`, `cielab` and
-//! `cielch` (pow, cbrt, atan2, sin), `bragg_bandwidth` (atan2), the film and stack functions
-//! (complex exp, sin, cos and a loop over layers), and `critical_angle` or `brewster_angle`
-//! (one asin or atan call is most of the work).
+//! Chosen: `chromaticity`, `delta_e76` and `ideal_ar_index` (plain arithmetic and square roots).
+//! The others are mostly pow, cbrt, atan2, sin, cos or a loop over layers.
 
 mod kernel;
 

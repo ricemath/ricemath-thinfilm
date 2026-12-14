@@ -13,14 +13,10 @@ fn val<T: Float>(i: usize, k: usize) -> T {
     T::from_f64(0.25 + f64::from(u32::try_from(i * 7 + k * 3).unwrap()) * 0.173)
 }
 
-/// Lane `bad` gets a NaN, an infinity or a negative value in the first slot.
+/// Slot `bad` gets a NaN, an infinity or a negative value.
 fn poke<T: Float>(v: &mut [T], bad: usize, which: usize) {
     if let Some(x) = v.get_mut(bad) {
-        *x = match which {
-            0 => T::from_f64(f64::NAN),
-            1 => T::from_f64(f64::INFINITY),
-            _ => T::from_f64(-1.0),
-        };
+        *x = T::from_f64([f64::NAN, f64::INFINITY, -1.0][which]);
     }
 }
 
@@ -48,7 +44,7 @@ fn run<T: Float>() {
                 same(o, &chromaticity(*l), bits);
             }
 
-            let a: Vec<[T; 3]> = (0..n).map(|i| [val(i, 0), val(i, 1), val(i, 2)]).collect();
+            let a = xyz.clone();
             let mut b: Vec<[T; 3]> = (0..n).map(|i| [val(i, 3), val(i, 4), val(i, 5)]).collect();
             if let Some(l) = b.get_mut(bad) {
                 poke(l, 1, which);
@@ -103,11 +99,9 @@ fn wrong_lengths_return_error_and_write_nothing() {
     let mut out = [s2; 3];
     assert!(delta_e76_batch(&lab, &lab[..2], &mut out).is_err());
     assert!(delta_e76_batch(&lab, &lab, &mut out[..2]).is_err());
-    assert!(out.iter().all(|o| *o == s2));
-
     let s3 = ideal_ar_index(1.0_f64, 1.0);
-    let mut out = [s3; 3];
-    assert!(ideal_ar_index_batch(&[1.0; 3], &[1.0; 2], &mut out).is_err());
-    assert!(ideal_ar_index_batch(&[1.0; 3], &[1.0; 3], &mut out[..1]).is_err());
-    assert!(out.iter().all(|o| *o == s3));
+    let mut o3 = [s3; 3];
+    assert!(ideal_ar_index_batch(&[1.0; 3], &[1.0; 2], &mut o3).is_err());
+    assert!(ideal_ar_index_batch(&[1.0; 3], &[1.0; 3], &mut o3[..1]).is_err());
+    assert!(out.iter().all(|o| *o == s2) && o3.iter().all(|o| *o == s3));
 }

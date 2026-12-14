@@ -17,3 +17,4 @@ The gate rerun with writable temporary caches has passed the early workflow, lin
 The rerun passed workspace tests, no_std tests, and documentation checks. No code changes were needed after the focused tests; the remaining work is gate completion.
 The writable cache fixed staticcheck and golangci-lint; both passed with zero issues. The gate is running the existing Go race tests and benchmarks.
 Go race tests and benchmarks passed. The gate is continuing through its cross-platform binding builds; no task implementation failure has appeared.
+The rerun passed Go tests and cross builds, then failed because git archive did not produce a tar stream. I am checking whether the executable is a wrapper before changing any gate code.

@@ -11,3 +11,4 @@ The rerun passed core tests in standard and no_std modes, documentation, and C v
 Writable XDG caches resolved Staticcheck's filesystem failure. Go lint, race tests, benchmarks, cross builds, standalone module checks, and WebAssembly validation passed; Python bindings are running.
 Python binding checks remain in progress without a reported failure. The README correction and required worker notes are the only intended tracked changes.
 Python pyo3 and wheel validation passed; the gate is now running Perl tests. Continuing unchanged through Octave and Excel checks.
+Perl validation and MATLAB generated-file/lint checks passed. The gate is running Octave at the stage shown in the reported timeout.

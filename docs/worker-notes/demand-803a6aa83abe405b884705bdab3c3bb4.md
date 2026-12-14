@@ -7,3 +7,4 @@ The first Go test command ran at the repository root and found no module; reran 
 All Go tests passed in 4.186 seconds, including README example validation; whitespace and conflict-marker checks passed. The repository gate has passed documentation checks and Rust clippy and is continuing through C checks.
 The gate has passed C, JavaScript, Python, and shell lint checks and is compiling the Rust workspace tests; no further documentation changes are needed.
 Rust core tests, including all three batch API tests, passed; the gate is continuing through binding tests. The resolved README remains the only task document changed.
+- 2026-12-14T22:34:38Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/go.md, docs/perl.md, docs/worker-notes/demand-803a6aa83abe405b884705bdab3c3bb4.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/readme_test.go.

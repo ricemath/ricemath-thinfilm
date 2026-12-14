@@ -6,3 +6,4 @@ The checkout already has a committed README resolution with both expanded exampl
 Focused Go tests passed in 9.1 seconds. Corrected the README technical note claiming every Rust public function is ported, which contradicted the retained Rust-only batch API note. The gate is still running through C lint.
 The gate has passed the core Rust tests, including f32/f64 batch parity and length-error checks, and is proceeding through binding tests. No code failure has reproduced so far.
 README-focused tests passed after the wording correction. The gate stopped at Staticcheck because its default cache is read-only; rerunning unchanged checks with XDG cache/runtime directories under target/.
+Verified the README keeps the expanded examples and Rust-only batch note and has no conflict markers; git diff --check passes. The gate rerun with writable caches is underway.

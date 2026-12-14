@@ -2,3 +2,4 @@ Resolve the go/README.md merge conflict while preserving both branches' intent.
 Read the project plan and provenance before making changes.
 Investigate the reported gate timeout, run focused validation, then run the gate.
 Leave git metadata unchanged; the launcher will commit the resolved files.
+The checkout already has a committed README resolution with both expanded examples and the Rust-only batch note; no conflict markers remain. Started fresh gate and focused Go tests to reproduce the reported timeout.

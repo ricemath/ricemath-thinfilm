@@ -19,3 +19,4 @@ PyO3 clippy and its Rust test passed; maturin is building the extension for Pyth
 All 93 PyO3 tests and 23 installed-wheel tests passed. Perl syntax, documentation, critic, and formatting checks passed; Perl tests and subsequent MATLAB/Excel validation remain.
 Perl repository tests (438 assertions) and standalone distribution tests passed. MATLAB style, lint, metrics, and MEX C checks passed; Octave tests are running before Excel validation.
 MATLAB replay matched all 10,644 rows; Excel type, lint, formatting, manifest, and 78 Node tests passed. The gate is checking the XLL build next.
+XLL Windows cross-build passed with warnings treated as errors. Its C analysis checks are still running; no further edits are needed for the merge resolution.

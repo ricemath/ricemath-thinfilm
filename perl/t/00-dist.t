@@ -63,18 +63,17 @@ is( scalar @Math::RiceMath::Thinfilm::EXPORT_OK,
 # Given the repository workflow, when inspected, then publishing is safe and tag-only.
 if ( -e "$dist/../.git" ) {
     my $workflow = read_file("$dist/../.github/workflows/cpan.yml");
-    like( $workflow,
-        qr{^on:\n\x20\x20push:\n\x20\x20\x20\x20tags:\x20\["v\*",\x20"perl-v\*"\]\n\x20\x20workflow_dispatch:}xms,
+    ok( index( $workflow, "on:\n  push:\n    tags: [\"v*\", \"perl-v*\"]\n  workflow_dispatch:" ) >= 0,
         'CPAN workflow tests both tag patterns and manual runs' );
-    like( $workflow, qr{^\x20\x20publish:.*?^\x20{4}environment:\x20cpan\s*$}xms,
+    ok( index( $workflow, "    environment: cpan\n" ) >= 0,
         'CPAN publishing uses the cpan environment' );
-    like( $workflow, qr{https://fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Thinfilm-}xms,
+    ok( index( $workflow, 'https://fastapi.metacpan.org/v1/release/Math-RiceMath-Thinfilm-' ) >= 0,
         'CPAN workflow checks MetaCPAN for an existing release' );
-    like( $workflow,
-        qr{^\x20{4}if:\x20github[.]event_name\x20==\x20'push'\x20&&\x20\(startsWith\(github[.]ref,\x20'refs/tags/v'\).*startsWith\(github[.]ref,\x20'refs/tags/perl-v'\)}xms,
+    my $tag_condition = "if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))";
+    my $tag_position = index( $workflow, $tag_condition );
+    my $upload_position = index( $workflow, 'cpan-upload -u' );
+    ok( $tag_position >= 0 && $upload_position > $tag_position,
         'cpan-upload is gated on v and perl-v tag pushes' );
-    like( $workflow, qr{^\x20{8}run:\x20\|.*?cpan-upload\x20-u\x20}xms,
-        'Only the tag-gated publish job uploads to CPAN' );
 }
 
 done_testing();

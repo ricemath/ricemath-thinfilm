@@ -1,8 +1,4 @@
 //! Offline checks for the C release workflow and archive instructions.
-#[cfg(test)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
-
 use core::error::Error;
 use std::fs;
 use std::path::Path;
@@ -20,9 +16,10 @@ fn valid_workflow(text: &str) -> bool {
     let Some((build, release)) = text.split_once("\n  release:\n") else {
         return false;
     };
-    let pins: Vec<_> = text.lines().filter_map(|line| {
-        line.trim().strip_prefix("- uses: ")
-    }).collect();
+    let pins: Vec<_> = text
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("- uses: "))
+        .collect();
     build.contains("tags: ['v*', 'c-v*']")
         && build.contains("  workflow_dispatch:\n")
         && build.contains("permissions:\n  contents: read\n")
@@ -52,13 +49,18 @@ fn valid_workflow(text: &str) -> bool {
 fn tag_release_contract_and_mutations() -> Result<(), Box<dyn Error>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let workflow = fs::read_to_string(root.join(".github/workflows/c-release.yml"))?;
-    assert!(valid_workflow(&workflow), "C release contract is incomplete");
+    assert!(
+        valid_workflow(&workflow),
+        "C release contract is incomplete"
+    );
     for replacement in [
         "    if: startsWith(github.ref, 'refs/tags/v')",
         "    if: github.event_name == 'workflow_dispatch'",
         "    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
     ] {
-        assert!(!valid_workflow(&workflow.replace(RELEASE_GUARD, replacement)));
+        assert!(!valid_workflow(
+            &workflow.replace(RELEASE_GUARD, replacement)
+        ));
     }
     assert!(!valid_workflow(&workflow.replace(
         "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
@@ -69,9 +71,7 @@ fn tag_release_contract_and_mutations() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn archive_instructions_cover_targets_and_verification() -> Result<(), Box<dyn Error>> {
-    let page = fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"),
-    )?;
+    let page = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"))?;
     for required in [
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-thinfilm/releases",
@@ -79,8 +79,14 @@ fn archive_instructions_cover_targets_and_verification() -> Result<(), Box<dyn E
         "sha256sum -c SHA256SUMS.txt",
         ".tar.gz",
         ".zip",
-    ].into_iter().chain(TARGETS) {
-        assert!(page.contains(required), "missing archive instruction: {required}");
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
+        assert!(
+            page.contains(required),
+            "missing archive instruction: {required}"
+        );
     }
     Ok(())
 }

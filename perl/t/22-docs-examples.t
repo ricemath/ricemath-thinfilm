@@ -24,8 +24,12 @@ sub read_file {
 
 # Given each marked example in the page, when it runs, then its output equals the block after it.
 my $document = read_file("$Bin/../../docs/perl.md");
-my @examples = $document =~ m{<!--\sexample:\s([\w-]+)\s-->\n```perl\n(.*?)^```\n\nOutput:\n\n```text\n(.*?)^```}xmsg;
-ok( scalar @examples >= 3 * 31, 'The page has an example for each of 30 functions and the error program' );
+my $marker   = qr{<!--\sexample:\s([\w-]+)\s-->\n}xms;
+my $program  = qr{```perl\n(.*?)^```\n}xms;
+my $output   = qr{\nOutput:\n\n```text\n(.*?)^```}xms;
+my @examples = $document =~ m{$marker$program$output}xmsg;
+ok( scalar @examples >= 3 * 31,
+    'The page has an example for each of 30 functions and the error program' );
 
 while ( my ( $name, $source, $expected ) = splice @examples, 0, 3 ) {
     my ( $handle, $file ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
@@ -48,6 +52,7 @@ my @names = qw(
     slab_reflectance slab_transmittance quarter_wave_thickness bragg_reflectance bragg_bandwidth
     stack_reflection stack_transmission stack_reflectance stack_transmittance stack_absorptance
 );
+
 for my $name (@names) {
     like( $document, qr{^[#]{4}\s`\Q$name\E`\n}xms, "Section for $name" );
 }

@@ -35,7 +35,8 @@ sub modules {
         },
         $lib
     );
-    return sort @found;
+    my @sorted = sort @found;
+    return @sorted;
 }
 
 # Given every .pm file under lib/, when Pod::Checker runs, then it finds 0 errors and 0 warnings.
@@ -93,8 +94,8 @@ subtest(
 subtest(
     'synopsis' => sub {
         my ($section) = $text =~ m{^=head1 \s SYNOPSIS \s*\n (.*?) ^=head1}xmsg;
-        my @code = $section =~ m{^[ ]{4}([^\n]*)\n}xmsg;
-        my $code = join "\n", @code;
+        my @code      = $section =~ m{^[ ]{4}([^\n]*)\n}xmsg;
+        my $code      = join "\n", @code;
         ok( length $code, 'the SYNOPSIS has a code block' );
         unlike( $code, qr{\$VERSION}xms, 'the code does not print the version' );
         like( $code, qr{\b print f? \b}xms, 'the code prints a result' );
@@ -107,7 +108,7 @@ subtest(
         my $file = File::Spec->catfile( $dir, 'synopsis.pl' );
         open my $out, '>', $file or croak "cannot write $file: $OS_ERROR";
         print {$out} "$code\n" or croak "cannot write $file: $OS_ERROR";
-        close $out or croak "cannot close $file: $OS_ERROR";
+        close $out             or croak "cannot close $file: $OS_ERROR";
         open my $pipe, '-|', $^X, "-I$lib", $file or croak "cannot run: $OS_ERROR";
         local $INPUT_RECORD_SEPARATOR = undef;
         my $printed = <$pipe>;
@@ -128,3 +129,5 @@ subtest(
 );
 
 done_testing();
+
+1;

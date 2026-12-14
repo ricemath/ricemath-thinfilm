@@ -97,6 +97,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.brewster_angle(1.0, 1.5)
   print(f"{result:.6f}")
   ```
@@ -127,6 +128,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.critical_angle(1.5, 1.0)
   print(f"{result:.6f}")
   ```
@@ -158,6 +160,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.refraction_angle(1.0, 1.5, 0.5)
   print(f"{result:.6f}")
   ```
@@ -190,6 +193,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.tir_phase_shifts(1.5, 1.0, 0.9)
   print(*(f"{v:.6f}" for v in result))
   ```
@@ -221,6 +225,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.tir_phase_difference(1.5, 1.0, 0.9)
   print(f"{result:.6f}")
   ```
@@ -253,6 +258,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.penetration_depth(1.5, 1.0, 0.9, 550.0)
   print(f"{result:.6f}")
   ```
@@ -286,6 +292,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.normal_index(complex(1.5, 0.0), 0.5)
   print(f"{result.re:.6f} {result.im:.6f}")
   ```
@@ -319,7 +326,10 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
-  result = thinfilm.fresnel_reflection(thinfilm.Polarization.S, complex(1.0, 0.0), complex(1.5, 0.0), 0.0)
+
+  result = thinfilm.fresnel_reflection(
+      thinfilm.Polarization.S, complex(1.0, 0.0), complex(1.5, 0.0), 0.0
+  )
   print(f"{result.re:.6f} {result.im:.6f}")
   ```
 
@@ -351,7 +361,10 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
-  result = thinfilm.fresnel_transmission(thinfilm.Polarization.S, complex(1.0, 0.0), complex(1.5, 0.0), 0.0)
+
+  result = thinfilm.fresnel_transmission(
+      thinfilm.Polarization.S, complex(1.0, 0.0), complex(1.5, 0.0), 0.0
+  )
   print(f"{result.re:.6f} {result.im:.6f}")
   ```
 
@@ -383,7 +396,10 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
-  result = thinfilm.interface_reflectance(thinfilm.Polarization.P, complex(1.0, 0.0), complex(1.5, 0.0), 0.5)
+
+  result = thinfilm.interface_reflectance(
+      thinfilm.Polarization.P, complex(1.0, 0.0), complex(1.5, 0.0), 0.5
+  )
   print(f"{result:.6f}")
   ```
 
@@ -415,7 +431,10 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
-  result = thinfilm.interface_transmittance(thinfilm.Polarization.P, complex(1.0, 0.0), complex(1.5, 0.0), 0.5)
+
+  result = thinfilm.interface_transmittance(
+      thinfilm.Polarization.P, complex(1.0, 0.0), complex(1.5, 0.0), 0.5
+  )
   print(f"{result:.6f}")
   ```
 
@@ -450,7 +469,10 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
-  result = thinfilm.rough_reflection(thinfilm.Polarization.S, complex(1.0, 0.0), complex(1.5, 0.0), 0.0, 550.0, 2.0)
+
+  result = thinfilm.rough_reflection(
+      thinfilm.Polarization.S, complex(1.0, 0.0), complex(1.5, 0.0), 0.0, 550.0, 2.0
+  )
   print(f"{result.re:.6f} {result.im:.6f}")
   ```
 
@@ -483,7 +505,10 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
-  result = thinfilm.debye_waller_reflection(thinfilm.Polarization.S, complex(1.0, 0.0), complex(1.5, 0.0), 0.0, 550.0, 2.0)
+
+  result = thinfilm.debye_waller_reflection(
+      thinfilm.Polarization.S, complex(1.0, 0.0), complex(1.5, 0.0), 0.0, 550.0, 2.0
+  )
   print(f"{result.re:.6f} {result.im:.6f}")
   ```
 
@@ -516,7 +541,10 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
-  result = thinfilm.rough_transmission(thinfilm.Polarization.S, complex(1.0, 0.0), complex(1.5, 0.0), 0.0, 550.0, 2.0)
+
+  result = thinfilm.rough_transmission(
+      thinfilm.Polarization.S, complex(1.0, 0.0), complex(1.5, 0.0), 0.0, 550.0, 2.0
+  )
   print(f"{result.re:.6f} {result.im:.6f}")
   ```
 
@@ -549,7 +577,10 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
-  result = thinfilm.rough_interface_reflectance(thinfilm.Polarization.S, complex(1.0, 0.0), complex(1.5, 0.0), 0.0, 550.0, 2.0)
+
+  result = thinfilm.rough_interface_reflectance(
+      thinfilm.Polarization.S, complex(1.0, 0.0), complex(1.5, 0.0), 0.0, 550.0, 2.0
+  )
   print(f"{result:.6f}")
   ```
 
@@ -586,6 +617,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   film = (1.38, 99.6)
   result = thinfilm.film_reflection(s, 1.0, film, complex(1.5, 0.0), 550.0, 0.3)
@@ -622,6 +654,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   film = (1.38, 99.6)
   result = thinfilm.film_transmission(s, 1.0, film, complex(1.5, 0.0), 550.0, 0.3)
@@ -658,6 +691,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   film = (1.38, 99.6)
   result = thinfilm.film_reflectance(s, 1.0, film, complex(1.5, 0.0), 550.0, 0.3)
@@ -694,6 +728,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   film = (1.38, 99.6)
   result = thinfilm.film_transmittance(s, 1.0, film, complex(1.5, 0.0), 550.0, 0.3)
@@ -727,6 +762,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   film = (1.38, 99.6)
   result = thinfilm.film_phase_thickness(1.0, film, 550.0, 0.3)
   print(f"{result.re:.6f} {result.im:.6f}")
@@ -760,6 +796,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.film_extremum_wavelength(1.0, 1.38, 550.0, 0.0, 2.0)
   print(f"{result:.6f}")
   ```
@@ -792,6 +829,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.film_thickness_from_fringes(1.0, 1.38, 0.0, 600.0, 550.0)
   print(f"{result:.6f}")
   ```
@@ -825,6 +863,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.internal_transmittance((1.5 + 0.0001j, 1.0e6), 0.0, 550.0)
   print(f"{result:.6f}")
   ```
@@ -859,6 +898,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.cascade_reflectance(0.04, 0.96, 0.04, 0.96, 0.04, 0.9)
   print(f"{result:.6f}")
   ```
@@ -892,6 +932,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.cascade_transmittance(0.96, 0.04, 0.04, 0.96, 0.9)
   print(f"{result:.6f}")
   ```
@@ -926,6 +967,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   result = thinfilm.slab_reflectance(s, 1.0, (1.5 + 0.0001j, 1.0e6), 1.0, 550.0, 0.0)
   print(f"{result:.6f}")
@@ -961,6 +1003,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   result = thinfilm.slab_transmittance(s, 1.0, (1.5 + 0.0001j, 1.0e6), 1.0, 550.0, 0.0)
   print(f"{result:.6f}")
@@ -995,8 +1038,11 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
-  result = thinfilm.incoherent_stack_reflectance(s, 1.0, [(1.5, 1.0e6), (1.7, 1.0e6)], 1.0, 550.0, 0.0)
+  result = thinfilm.incoherent_stack_reflectance(
+      s, 1.0, [(1.5, 1.0e6), (1.7, 1.0e6)], 1.0, 550.0, 0.0
+  )
   print(f"{result:.6f}")
   ```
 
@@ -1029,8 +1075,11 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
-  result = thinfilm.incoherent_stack_transmittance(s, 1.0, [(1.5, 1.0e6), (1.7, 1.0e6)], 1.0, 550.0, 0.0)
+  result = thinfilm.incoherent_stack_transmittance(
+      s, 1.0, [(1.5, 1.0e6), (1.7, 1.0e6)], 1.0, 550.0, 0.0
+  )
   print(f"{result:.6f}")
   ```
 
@@ -1063,6 +1112,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   result = thinfilm.incoherent_stack_absorptance(s, 1.0, [(1.5 + 0.0001j, 1.0e6)], 1.0, 550.0, 0.0)
   print(f"{result:.6f}")
@@ -1097,6 +1147,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.quarter_wave_thickness(1.38, 550.0, 0.0)
   print(f"{result:.6f}")
   ```
@@ -1130,6 +1181,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.bragg_reflectance(2.35, 1.46, 8, 1.0, 1.52)
   print(f"{result:.6f}")
   ```
@@ -1160,6 +1212,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.bragg_bandwidth(2.35, 1.46)
   print(f"{result:.6f}")
   ```
@@ -1189,6 +1242,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.ideal_ar_index(1.0, 1.52)
   print(f"{result:.6f}")
   ```
@@ -1219,6 +1273,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.quarter_wave_ar_reflectance(1.0, 1.38, 1.52)
   print(f"{result:.6f}")
   ```
@@ -1252,6 +1307,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.v_coat_thicknesses(1.0, 2.2, 1.38, 4.0, 550.0)
   print(*(f"{v:.6f}" for v in result))
   ```
@@ -1288,6 +1344,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   layers = [(2.35, 60.0), (1.46, 95.0), (2.35, 60.0)]
   result = thinfilm.stack_reflection(s, 1.0, layers, complex(1.52, 0.0), 550.0, 0.0)
@@ -1324,6 +1381,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   layers = [(2.35, 60.0), (1.46, 95.0), (2.35, 60.0)]
   result = thinfilm.stack_transmission(s, 1.0, layers, complex(1.52, 0.0), 550.0, 0.0)
@@ -1360,6 +1418,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   layers = [(2.35, 60.0), (1.46, 95.0), (2.35, 60.0)]
   result = thinfilm.stack_reflectance(s, 1.0, layers, complex(1.52, 0.0), 550.0, 0.0)
@@ -1396,6 +1455,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   layers = [(2.35, 60.0), (1.46, 95.0), (2.35, 60.0)]
   result = thinfilm.stack_transmittance(s, 1.0, layers, complex(1.52, 0.0), 550.0, 0.0)
@@ -1432,6 +1492,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   layers = [(2.35, 60.0), (1.46, 95.0), (2.35, 60.0)]
   result = thinfilm.stack_absorptance(s, 1.0, layers, complex(1.52, 0.0), 550.0, 0.0)
@@ -1468,6 +1529,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   layers = [(2.35 + 0.01j, 60.0), (1.46, 95.0)]
   result = thinfilm.stack_layer_absorptance(s, 1.0, layers, complex(1.52, 0.0), 550.0, 0.0, 0)
@@ -1503,6 +1565,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   layers = [(2.35 + 0.01j, 60.0), (1.46, 95.0)]
   result = thinfilm.stack_layer_absorptances(s, 1.0, layers, complex(1.52, 0.0), 550.0, 0.0)
@@ -1540,6 +1603,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   layers = [(2.35 + 0.01j, 60.0), (1.46, 95.0)]
   result = thinfilm.stack_flux_at(s, 1.0, layers, complex(1.52, 0.0), 550.0, 0.0, 0, 30.0)
@@ -1577,6 +1641,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   s = thinfilm.Polarization.S
   layers = [(2.35 + 0.01j, 60.0), (1.46, 95.0)]
   result = thinfilm.stack_absorption_density(s, 1.0, layers, complex(1.52, 0.0), 550.0, 0.0, 0, 30.0)
@@ -1611,6 +1676,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.ellipsometric_angles(complex(0.1, 0.02), complex(-0.3, 0.05))
   print(*(f"{v:.6f}" for v in result))
   ```
@@ -1643,6 +1709,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.pseudo_dielectric(complex(0.1, 0.02), complex(-0.3, 0.05), 1.0, 1.2)
   print(f"{result.re:.6f} {result.im:.6f}")
   ```
@@ -1675,6 +1742,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   layers = [(2.35, 60.0), (1.46, 95.0), (2.35, 60.0)]
   result = thinfilm.stack_ellipsometric_angles(1.0, layers, complex(1.52, 0.0), 550.0, 1.2)
   print(*(f"{v:.6f}" for v in result))
@@ -1705,6 +1773,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.rho_from_angles(0.5, 1.0)
   print(f"{result.re:.6f} {result.im:.6f}")
   ```
@@ -1734,6 +1803,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.ellipsometric_nsc(0.5, 1.0)
   print(*(f"{v:.6f}" for v in result))
   ```
@@ -1765,6 +1835,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.pseudo_dielectric_from_angles(0.5, 1.0, 1.0, 1.2)
   print(f"{result.re:.6f} {result.im:.6f}")
   ```
@@ -1800,6 +1871,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.tristimulus([0.2, 0.5, 0.8], [0.3, 0.2, 0.1], [0.1, 0.6, 0.1], [0.1, 0.1, 0.2])
   print(*(f"{v:.6f}" for v in result))
   ```
@@ -1830,6 +1902,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.chromaticity([40.0, 50.0, 60.0])
   print(*(f"{v:.6f}" for v in result))
   ```
@@ -1861,6 +1934,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.cielab([40.0, 50.0, 60.0], [95.0, 100.0, 108.0])
   print(*(f"{v:.6f}" for v in result))
   ```
@@ -1890,6 +1964,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.xyz_from_cielab([50.0, 10.0, -5.0], [95.0, 100.0, 108.0])
   print(*(f"{v:.6f}" for v in result))
   ```
@@ -1919,6 +1994,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.cielch([50.0, 10.0, -5.0])
   print(*(f"{v:.6f}" for v in result))
   ```
@@ -1948,6 +2024,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.delta_e76([50.0, 10.0, -5.0], [52.0, 12.0, -3.0])
   print(f"{result:.6f}")
   ```
@@ -1977,6 +2054,7 @@ Each function also has an `_f32` form for single precision. Click a name to read
 
   ```python
   import pyrmaththinfilm as thinfilm
+
   result = thinfilm.delta_e2000([50.0, 10.0, -5.0], [52.0, 12.0, -3.0])
   print(f"{result:.6f}")
   ```

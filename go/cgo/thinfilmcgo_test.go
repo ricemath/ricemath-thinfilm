@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package thinfilmcgo
 
@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	thinfilm "github.com/ricemath/ricemath-thinfilm-rust/go"
-	"github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture"
+	thinfilm "ricemath.com/thinfilm"
+	"ricemath.com/thinfilm/internal/fixture"
 )
 
 var calls = map[string][4]any{
@@ -151,7 +151,7 @@ func errorName(err error) string {
 
 func TestFixtureAgreement(t *testing.T) {
 	for precision, path := range []string{"values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read("../../tests/fixtures/" + path)
+		table, err := fixture.Read("../testdata/fixtures/" + path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -231,7 +231,7 @@ func TestConcurrentCallDetails(t *testing.T) {
 
 func benchmarkArgs(b *testing.B, name string) []float64 {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}

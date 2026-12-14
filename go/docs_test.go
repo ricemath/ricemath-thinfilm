@@ -58,7 +58,7 @@ func checkGoDocExamples(doc, source string) error {
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	// Given the document and examples, when compared, then code and output agree.
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	source := string(must(os.ReadFile("example_test.go")))
 	if err := checkGoDocExamples(doc, source); err != nil {
 		t.Fatal(err)
@@ -75,7 +75,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	// Given the existing port map, when read, then every function has a document entry.
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	file := must(parser.ParseFile(token.NewFileSet(), "ellipsometry_test.go", nil, 0))
 	count := 0
 	for _, decl := range file.Decls {

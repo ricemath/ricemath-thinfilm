@@ -1,4 +1,5 @@
 --  Thin-film optics, Ada port of the Rust crate. An error is a value, not an exception.
+
 package Ricemath_Thinfilm
   with SPARK_Mode => On, Pure
 is
@@ -11,8 +12,10 @@ is
    type Text is private;
 
    function To_Text (S : String) return Text
-     with Pre => S'Length <= Max_Text;
-   function Image (T : Text) return String;
+   with Pre => S'Length <= Max_Text;
+   function Image (T : Text) return String
+   with
+     Post => Image'Result'First = 1 and then Image'Result'Length <= Max_Text;
 
    --  The variants of the Rust Error enum.
    type Error_Kind is (Invalid_Input, No_Value);
@@ -23,15 +26,16 @@ is
       case Kind is
          when Invalid_Input =>
             Name : Text;
+
          when No_Value =>
             null;
       end case;
    end record;
 
    function Invalid (Name, Reason : String) return Error
-     with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
+   with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
    function No_Value_Error (Reason : String) return Error
-     with Pre => Reason'Length <= Max_Text;
+   with Pre => Reason'Length <= Max_Text;
 
    --  The text of the Rust Display of the error.
    function Display (E : Error) return String;
@@ -39,8 +43,11 @@ is
    --  The outcome of a check: either Ok or an error.
    type Status (Ok : Boolean := True) is record
       case Ok is
-         when True  => null;
-         when False => Failure : Error;
+         when True =>
+            null;
+
+         when False =>
+            Failure : Error;
       end case;
    end record;
 

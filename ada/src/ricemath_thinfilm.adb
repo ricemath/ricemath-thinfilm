@@ -17,7 +17,10 @@ is
 
    function Invalid (Name, Reason : String) return Error is
    begin
-      return (Kind => Invalid_Input, Reason => To_Text (Reason), Name => To_Text (Name));
+      return
+        (Kind   => Invalid_Input,
+         Reason => To_Text (Reason),
+         Name   => To_Text (Name));
    end Invalid;
 
    function No_Value_Error (Reason : String) return Error is
@@ -30,7 +33,8 @@ is
       case E.Kind is
          when Invalid_Input =>
             return "invalid input " & Image (E.Name) & ": " & Image (E.Reason);
-         when No_Value =>
+
+         when No_Value      =>
             return "no value: " & Image (E.Reason);
       end case;
    end Display;

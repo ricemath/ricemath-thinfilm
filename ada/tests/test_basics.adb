@@ -23,7 +23,9 @@ package body Test_Basics is
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
-            if Line'Length > 11 and then Line (Line'First .. Line'First + 9) = "version = " then
+            if Line'Length > 11
+              and then Line (Line'First .. Line'First + 9) = "version = "
+            then
                Ada.Text_IO.Close (File);
                return Line (Line'First + 11 .. Line'Last - 1);
             end if;
@@ -42,12 +44,19 @@ package body Test_Basics is
    procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Display (Invalid ("thickness", "must be at least 0"))
-              = "invalid input thickness: must be at least 0", "invalid input text");
-      Assert (Display (Invalid ("n", "must be finite")) = "invalid input n: must be finite",
-              "invalid input text, second");
-      Assert (Display (No_Value_Error ("the result is not a finite value of the type"))
-              = "no value: the result is not a finite value of the type", "no value text");
+      Assert
+        (Display (Invalid ("thickness", "must be at least 0"))
+         = "invalid input thickness: must be at least 0",
+         "invalid input text");
+      Assert
+        (Display (Invalid ("n", "must be finite"))
+         = "invalid input n: must be finite",
+         "invalid input text, second");
+      Assert
+        (Display
+           (No_Value_Error ("the result is not a finite value of the type"))
+         = "no value: the result is not a finite value of the type",
+         "no value text");
       Assert (Invalid ("a", "b").Kind = Invalid_Input, "kind of invalid");
       Assert (No_Value_Error ("b").Kind = No_Value, "kind of no value");
    end Test_Texts;
@@ -58,9 +67,9 @@ package body Test_Basics is
       pragma Unreferenced (T);
       use Ricemath_Thinfilm.Float_Types;
       use Ricemath_Thinfilm.Long_Float_Types;
-      F : constant Ricemath_Thinfilm.Float_Types.Layer :=
+      F  : constant Ricemath_Thinfilm.Float_Types.Layer :=
         (Index => (Re => 1.38, Im => 0.0), Thickness => 99.6);
-      L : constant Ricemath_Thinfilm.Long_Float_Types.Layer :=
+      L  : constant Ricemath_Thinfilm.Long_Float_Types.Layer :=
         (Index => (Re => 1.38, Im => 0.0), Thickness => 99.6);
       FP : constant Ricemath_Thinfilm.Float_Types.Polarization :=
         Ricemath_Thinfilm.Float_Types.Polarization'First;
@@ -69,28 +78,29 @@ package body Test_Basics is
    begin
       Assert (F.Thickness = 99.6, "Float layer thickness");
       Assert (L.Thickness = 99.6, "Long_Float layer thickness");
-      Assert (FP /= Ricemath_Thinfilm.Float_Types.P, "Float polarizations differ");
-      Assert (LP /= Ricemath_Thinfilm.Long_Float_Types.P,
-              "Long_Float polarizations differ");
+      Assert
+        (FP /= Ricemath_Thinfilm.Float_Types.P, "Float polarizations differ");
+      Assert
+        (LP /= Ricemath_Thinfilm.Long_Float_Types.P,
+         "Long_Float polarizations differ");
    end Test_Types;
 
-   overriding function Name (T : Basics_Case) return AUnit.Message_String is
+   overriding
+   function Name (T : Basics_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Basics");
    end Name;
 
-   overriding procedure Register_Tests (T : in out Basics_Case) is
+   overriding
+   procedure Register_Tests (T : in out Basics_Case) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Version'Access,
-         "Version equals Cargo.toml");
+        (T, Test_Version'Access, "Version equals Cargo.toml");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Texts'Access,
-         "Error texts equal Rust Display");
+        (T, Test_Texts'Access, "Error texts equal Rust Display");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Types'Access,
-         "Types for both float types");
+        (T, Test_Types'Access, "Types for both float types");
    end Register_Tests;
 
 end Test_Basics;

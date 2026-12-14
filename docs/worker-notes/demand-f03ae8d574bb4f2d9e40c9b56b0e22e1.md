@@ -20,3 +20,5 @@ I will continue waiting for gate output, then inspect the final changed-file set
 The no_std build still has not returned; the gate's preceding stages have passed and this step uses only local Cargo work.
 I will keep the gate running rather than stop it, since the task requires the final GATE GREEN result.
 - 2026-12-14T21:10:24Z launcher: no commit for 61 s; 931 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f03ae8d574bb4f2d9e40c9b56b0e22e1.md, perl/t/00-dist.t.
+The gate reached Go staticcheck, then stopped because its cache under the read-only home directory could not be written.
+Next I will rerun with XDG_CACHE_HOME under /tmp, then address any remaining gate result.

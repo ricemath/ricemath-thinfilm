@@ -74,6 +74,26 @@ unlike(
     qr{(?:Not\ in\ MANIFEST|No\ such\ file|not\ found)}xms,
     'distcheck finds no unlisted or missing files'
 );
+
+# Given generated metadata, when validated, then meta-spec 2 and release resources are exact.
+run_in( $temp, $make, 'distmeta' );
+require CPAN::Meta;
+require CPAN::Meta::Validator;
+my $meta      = CPAN::Meta->load_file("$temp/META.json");
+my $data      = $meta->as_struct;
+my $validator = CPAN::Meta::Validator->new($data);
+ok( $validator->is_valid, 'META.json validates against its meta-spec' );
+is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+is( $data->{license},              [qw(mit apache_2_0)],                  'dual licence' );
+my $url = 'https://github.com/ricemath/ricemath-thinfilm';
+is( $data->{resources},
+    {   homepage   => "$url/blob/HEAD/docs/perl.md",
+        repository => { type => 'git', url => "$url.git", web => $url },
+        bugtracker => { web  => "$url/issues" },
+    },
+    'release resources'
+);
 run_in( $temp, $make, 'dist' );
 my @archives = glob "$temp/Math-RiceMath-Thinfilm-*.tar.gz";
 is( scalar @archives, 1, 'make dist produces one tarball' );

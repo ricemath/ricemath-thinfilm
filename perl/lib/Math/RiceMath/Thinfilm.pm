@@ -88,34 +88,34 @@ my @TABLE = (
 );
 
 # Discovery is separate from loading so an installed dist needs no native library at import.
-sub _platform_libraries {
+sub platform_libraries {
     my ($platform) = @_;
     return qw(ricemath_thinfilm_capi.dll libricemath_thinfilm_capi.dll) if $platform eq 'MSWin32';
     return 'libricemath_thinfilm_capi.dylib'                            if $platform eq 'darwin';
     return 'libricemath_thinfilm_capi.so';
 }
 
-sub _alien_libraries {
+sub alien_libraries {
     my @libraries;
     eval {
         require Alien::RiceMath;
         @libraries = Alien::RiceMath->dynamic_libs;
         1;
-    };
+    } or return;
     return @libraries;
 }
 
-sub _check_libraries {
+sub check_libraries {
     my @libraries;
     eval {
         require FFI::CheckLib;
         @libraries = FFI::CheckLib::find_lib( lib => 'ricemath_thinfilm_capi' );
         1;
-    };
+    } or return;
     return @libraries;
 }
 
-sub _library_directories {
+sub library_directories {
     my ($platform)  = @_;
     my @variables   = $platform eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     my $separator   = $platform eq 'MSWin32' ? qr/;/xms : qr/:/xms;
@@ -123,54 +123,55 @@ sub _library_directories {
     return ( ( grep {length} @directories ), qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
 }
 
-sub _repository_directory {
+sub repository_directory {
     return File::Spec->catdir( dirname(__FILE__), ('..') x 4, 'target', 'release' );
 }
 
-sub _library_missing {
+sub library_missing {
     my ($given) = @_;
     return Math::RiceMath::Thinfilm::Error::LibraryNotFound->throw(
         message => 'C library not found: RICEMATH_THINFILM_LIB='
             . ( $given // q{(unset)} ) . '; '
-            . join( q{, }, _platform_libraries($^O) )
+            . join( q{, }, platform_libraries($^O) )
             . '; get a prebuilt C archive from https://github.com/ricemath/ricemath-thinfilm/releases',
         reason => 'library not found',
         field  => q{},
     );
 }
 
-sub _first_library {
-    return ( grep { defined && !ref && -f } @_ )[0];
+sub first_library {
+    my @candidates = @_;
+    return ( grep { defined && !ref && -f } @candidates )[0];
 }
 
-sub _scan_libraries {
+sub scan_libraries {
     my ( $names, @directories ) = @_;
     for my $directory (@directories) {
         next if ref $directory;
-        my $found = _first_library( map { File::Spec->catfile( $directory, $_ ) } @{$names} );
+        my $found = first_library( map { File::Spec->catfile( $directory, $_ ) } @{$names} );
         return $found if defined $found;
     }
     return;
 }
 
-sub _library_path {
+sub library_path {
     my $given = $ENV{RICEMATH_THINFILM_LIB};
     if ( defined $given && length $given ) {
         return $given if -f $given;
-        return _library_missing($given);
+        return library_missing($given);
     }
-    my @names = _platform_libraries($^O);
-    my $found = _first_library( _alien_libraries() );
+    my @names = platform_libraries($^O);
+    my $found = first_library( alien_libraries() );
     return $found if defined $found;
-    $found = _scan_libraries( \@names,
+    $found = scan_libraries( \@names,
         map { ref ? () : File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Thinfilm) ) }
             @INC );
     return $found if defined $found;
-    $found = _first_library( _check_libraries() );
+    $found = first_library( check_libraries() );
     return $found if defined $found;
-    $found = _scan_libraries( \@names, _library_directories($^O), _repository_directory() );
+    $found = scan_libraries( \@names, library_directories($^O), repository_directory() );
     return $found if defined $found;
-    return _library_missing($given);
+    return library_missing($given);
 }
 
 my $KEEP;    # the packed layers stay alive while C reads them

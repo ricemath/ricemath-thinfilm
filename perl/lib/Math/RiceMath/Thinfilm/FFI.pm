@@ -62,7 +62,7 @@ my $FFI;
 # Keep discovery available through the existing internal entry point.
 sub library_path {
     require Math::RiceMath::Thinfilm;
-    return Math::RiceMath::Thinfilm::_library_path();
+    return Math::RiceMath::Thinfilm::library_path();
 }
 
 # A callable for one C function: the type list ends with the detail record.

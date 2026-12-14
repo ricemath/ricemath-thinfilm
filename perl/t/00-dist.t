@@ -62,14 +62,14 @@ is( scalar @Math::RiceMath::Thinfilm::EXPORT_OK,
 
 # Given the repository workflow, when inspected, then publishing is safe and tag-only.
 my $workflow = read_file("$dist/../.github/workflows/cpan.yml");
-like( $workflow, qr/^on:\n  push:\n    tags: \["v\*", "perl-v\*"\]\n  workflow_dispatch:/xms,
+like( $workflow, qr/^on:\n  push:\n    tags: \["v\*", "perl-v\*"\]\n  workflow_dispatch:/ms,
     'CPAN workflow tests both tag patterns and manual runs' );
-like( $workflow, qr/^  publish:.*?^    environment: cpan\s*$/xms,
+like( $workflow, qr/^  publish:.*?^    environment: cpan\s*$/ms,
     'CPAN publishing uses the cpan environment' );
 like( $workflow, qr{https://fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Thinfilm-},
     'CPAN workflow checks MetaCPAN for an existing release' );
 like( $workflow,
-    qr/^    if: github[.]event_name == 'push'.*?^\s+run:.*?cpan-upload -u/xms,
+    qr/^    if: github[.]event_name == 'push'.*?^        run:.*?cpan-upload -u/ms,
     'cpan-upload is gated on tag pushes' );
 
 done_testing();

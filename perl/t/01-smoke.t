@@ -22,7 +22,6 @@ for my $module (qw(Thinfilm Thinfilm::FFI Thinfilm::Error)) {
     ok( version::is_strict($value), 'strict CPAN version' );
     is( $value, 'v0.1.1', 'release version' );
 }
-
 for my $case (
     [ linux   => ['libricemath_thinfilm_capi.so'] ],
     [ darwin  => ['libricemath_thinfilm_capi.dylib'] ],
@@ -31,7 +30,6 @@ for my $case (
 {
     is( [ Math::RiceMath::Thinfilm::platform_libraries( $case->[0] ) ], $case->[1], $case->[0] );
 }
-
 {
     local $INC{'Alien/RiceMath.pm'}      = __FILE__;
     local $INC{'FFI/CheckLib.pm'}        = __FILE__;
@@ -50,7 +48,6 @@ for my $case (
         is( [ Math::RiceMath::Thinfilm::check_libraries() ], [], 'CheckLib failure is optional' );
     }
 }
-
 {
     local $ENV{LD_LIBRARY_PATH}   = '/first::/second';
     local $ENV{DYLD_LIBRARY_PATH} = '/third';
@@ -74,50 +71,44 @@ sub touch_library {
     close $handle or croak "Cannot close $path: $OS_ERROR";
     return $path;
 }
-
-subtest(
-    'deterministic discovery' => sub {
-        my $temp = tempdir( CLEANUP => 1 );
-        my ($name) = Math::RiceMath::Thinfilm::platform_libraries($OSNAME);
-        my @paths
-            = map { touch_library( "$temp/$_", $name ) } qw(env alien share check system repo);
-        local $ENV{RICEMATH_THINFILM_LIB} = $paths[0];
-        local @INC = ( "$temp/share", @INC );
-        my $share = touch_library( "$temp/share/auto/share/dist/Math-RiceMath-Thinfilm", $name );
-        local *Math::RiceMath::Thinfilm::alien_libraries      = sub { return $paths[1] };
-        local *Math::RiceMath::Thinfilm::check_libraries      = sub { return $paths[3] };
-        local *Math::RiceMath::Thinfilm::library_directories  = sub { return "$temp/system" };
-        local *Math::RiceMath::Thinfilm::repository_directory = sub { return "$temp/repo" };
-        is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[0], 'environment wins' );
-        local $ENV{RICEMATH_THINFILM_LIB} = q{};
-        is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[1], 'Alien precedes share' );
-        {
-            local *Math::RiceMath::Thinfilm::alien_libraries = sub { return "$temp/missing" };
-            is( Math::RiceMath::Thinfilm::FFI->library_path, $share, 'share precedes CheckLib' );
-            local @INC = ();
-            is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[3], 'CheckLib precedes scan' );
-            local *Math::RiceMath::Thinfilm::check_libraries = sub {return};
-            is( Math::RiceMath::Thinfilm::FFI->library_path,
-                $paths[4], 'system scan precedes repo' );
-            local *Math::RiceMath::Thinfilm::library_directories = sub {return};
-            is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[5], 'repository fallback' );
-            local *Math::RiceMath::Thinfilm::repository_directory = sub { return "$temp/missing" };
-            my $error
-                = eval { Math::RiceMath::Thinfilm::FFI->library_path; 1 } ? undef : $EVAL_ERROR;
-            isa_ok( $error, ['Math::RiceMath::Thinfilm::Error::LibraryNotFound'] );
-            like( "$error", qr/\Q$name\E/xms, 'failure names platform library' );
-        }
-        local $ENV{RICEMATH_THINFILM_LIB} = "$temp/missing";
+{
+    my $temp   = tempdir( CLEANUP => 1 );
+    my ($name) = Math::RiceMath::Thinfilm::platform_libraries($OSNAME);
+    my @paths  = map { touch_library( "$temp/$_", $name ) } qw(env alien share check system repo);
+    local $ENV{RICEMATH_THINFILM_LIB} = $paths[0];
+    local @INC = ( "$temp/share", @INC );
+    my $share = touch_library( "$temp/share/auto/share/dist/Math-RiceMath-Thinfilm", $name );
+    local *Math::RiceMath::Thinfilm::alien_libraries      = sub { return $paths[1] };
+    local *Math::RiceMath::Thinfilm::check_libraries      = sub { return $paths[3] };
+    local *Math::RiceMath::Thinfilm::library_directories  = sub { return "$temp/system" };
+    local *Math::RiceMath::Thinfilm::repository_directory = sub { return "$temp/repo" };
+    is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[0], 'environment wins' );
+    local $ENV{RICEMATH_THINFILM_LIB} = q{};
+    is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[1], 'Alien precedes share' );
+    {
+        local *Math::RiceMath::Thinfilm::alien_libraries = sub { return "$temp/missing" };
+        is( Math::RiceMath::Thinfilm::FFI->library_path, $share, 'share precedes CheckLib' );
+        local @INC = ();
+        is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[3], 'CheckLib precedes scan' );
+        local *Math::RiceMath::Thinfilm::check_libraries = sub {return};
+        is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[4], 'system scan precedes repo' );
+        local *Math::RiceMath::Thinfilm::library_directories = sub {return};
+        is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[5], 'repository fallback' );
+        local *Math::RiceMath::Thinfilm::repository_directory = sub { return "$temp/missing" };
         my $error = eval { Math::RiceMath::Thinfilm::FFI->library_path; 1 } ? undef : $EVAL_ERROR;
         isa_ok( $error, ['Math::RiceMath::Thinfilm::Error::LibraryNotFound'] );
-        like( "$error", qr/RICEMATH_THINFILM_LIB/xms, 'invalid override fails immediately' );
-        like(
-            "$error",
-            qr{https://github[.]com/ricemath/ricemath-thinfilm/releases}xms,
-            'failure gives prebuilt archive location'
-        );
+        like( "$error", qr/\Q$name\E/xms, 'failure names platform library' );
     }
-);
+    local $ENV{RICEMATH_THINFILM_LIB} = "$temp/missing";
+    my $error = eval { Math::RiceMath::Thinfilm::FFI->library_path; 1 } ? undef : $EVAL_ERROR;
+    isa_ok( $error, ['Math::RiceMath::Thinfilm::Error::LibraryNotFound'] );
+    like( "$error", qr/RICEMATH_THINFILM_LIB/xms, 'invalid override fails immediately' );
+    like(
+        "$error",
+        qr{https://github[.]com/ricemath/ricemath-thinfilm/releases}xms,
+        'failure gives prebuilt archive location'
+    );
+}
 
 subtest(
     'native public calls' => sub {

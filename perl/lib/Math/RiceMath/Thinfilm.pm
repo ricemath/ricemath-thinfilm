@@ -96,22 +96,18 @@ sub platform_libraries {
 }
 
 sub alien_libraries {
-    my @libraries;
-    eval {
+    my @libraries = eval {
         require Alien::RiceMath;
-        @libraries = Alien::RiceMath->dynamic_libs;
-        1;
-    } or return;
+        Alien::RiceMath->dynamic_libs;
+    };
     return @libraries;
 }
 
 sub check_libraries {
-    my @libraries;
-    eval {
+    my @libraries = eval {
         require FFI::CheckLib;
-        @libraries = FFI::CheckLib::find_lib( lib => 'ricemath_thinfilm_capi' );
-        1;
-    } or return;
+        FFI::CheckLib::find_lib( lib => 'ricemath_thinfilm_capi' );
+    };
     return @libraries;
 }
 
@@ -146,12 +142,12 @@ sub first_library {
 
 sub scan_libraries {
     my ( $names, @directories ) = @_;
-    for my $directory (@directories) {
-        next if ref $directory;
-        my $found = first_library( map { File::Spec->catfile( $directory, $_ ) } @{$names} );
-        return $found if defined $found;
-    }
-    return;
+    return first_library(
+        map {
+            my $directory = $_;
+            map { File::Spec->catfile( $directory, $_ ) } @{$names};
+        } grep { !ref } @directories
+    );
 }
 
 sub library_path {

@@ -16,8 +16,5 @@ use Math::RiceMath::Thinfilm qw(brewster_angle);
 printf "Brewster angle: %.6f rad\n", brewster_angle(1.0, 1.5);
 ```
 
-Discovery checks the explicit path, optional Alien::RiceMath, installed share
-folders, optional FFI::CheckLib, system paths, and the repository build, in order.
-Builds and tests do not download a native library.
 Read the [Perl API guide](https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/docs/perl.md).
 See `LICENSE` for the MIT OR Apache-2.0 terms and notices.

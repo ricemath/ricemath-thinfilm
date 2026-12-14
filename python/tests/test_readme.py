@@ -12,16 +12,16 @@ ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text()
 
 
+FENCE = "`" * 3
 BLOCK = re.compile(
-    r"^(?P<ind>[ ]*)```python\n(?P<code>.*?)^(?P=ind)```\n\s*^(?P=ind)```text\n(?P<out>.*?)^(?P=ind)```",
+    rf"^(?P<ind>[ ]*){FENCE}python\n(?P<code>(?:(?!{FENCE}).)*?)^(?P=ind){FENCE}\n\s*"
+    rf"^(?P=ind){FENCE}text\n(?P<out>(?:(?!{FENCE}).)*?)^(?P=ind){FENCE}",
     re.DOTALL | re.MULTILINE,
 )
 
 
 def _dedent(text: str, indent: str) -> str:
-    return "".join(
-        line[len(indent) :] if line.startswith(indent) else line for line in text.splitlines(True)
-    )
+    return "".join(line.removeprefix(indent) for line in text.splitlines(keepends=True))
 
 
 def test_example_runs_and_matches(tmp_path: Path) -> None:

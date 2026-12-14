@@ -148,7 +148,12 @@ func replay[T Float](t replaySink, path, function string, f func(string, []T) (T
 		table, e = fixture.Read("testdata/" + path + suffix)
 	} else {
 		// Repository data routes run with a testing.T; capture tests use local fixtures.
-		table, e = fixture.ReadFS(repoDir(t.(*testing.T), "tests"), path+suffix)
+		tt, ok := t.(*testing.T)
+		if !ok {
+			t.Errorf("repository data route %q needs a *testing.T", path)
+			return replayReport{}
+		}
+		table, e = fixture.ReadFS(repoDir(tt, "tests"), path+suffix)
 	}
 	if e != nil {
 		t.Errorf("failed rows: %v", e)

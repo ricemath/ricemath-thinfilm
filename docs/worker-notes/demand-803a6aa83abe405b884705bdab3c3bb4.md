@@ -12,3 +12,4 @@ Writable XDG caches resolved Staticcheck's filesystem failure. Go lint, race tes
 Python binding checks remain in progress without a reported failure. The README correction and required worker notes are the only intended tracked changes.
 Python pyo3 and wheel validation passed; the gate is now running Perl tests. Continuing unchanged through Octave and Excel checks.
 Perl validation and MATLAB generated-file/lint checks passed. The gate is running Octave at the stage shown in the reported timeout.
+Octave completed successfully; the reported timeout did not reproduce. Office.js checks passed, and the final XLL build/lint/harness checks are underway.

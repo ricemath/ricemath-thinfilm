@@ -14,11 +14,11 @@ import (
 )
 
 func TestModulePath(t *testing.T) {
- // Given this module, when its declaration is read, then it uses the owner-selected path.
- data := must(os.ReadFile("go.mod"))
- if !strings.HasPrefix(string(data), "module ricemath.com/thinfilm\n") {
-  t.Fatal("module path must be ricemath.com/thinfilm")
- }
+	// Given this module, when its declaration is read, then it uses the owner-selected path.
+	data := must(os.ReadFile("go.mod"))
+	if !strings.HasPrefix(string(data), "module ricemath.com/thinfilm\n") {
+		t.Fatal("module path must be ricemath.com/thinfilm")
+	}
 }
 
 func TestVersion(t *testing.T) {

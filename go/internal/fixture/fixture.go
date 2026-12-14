@@ -6,7 +6,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
- "io/fs"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -26,20 +26,20 @@ func Read(path string) (*Table, error) {
 	if err != nil {
 		return nil, err
 	}
- return parse(data)
+	return parse(data)
 }
 
 // ReadFS reads a table from a caller-selected filesystem.
 func ReadFS(files fs.FS, name string) (*Table, error) {
- data, err := fs.ReadFile(files, name)
- if err != nil {
-  return nil, err
- }
- return parse(data)
+	data, err := fs.ReadFile(files, name)
+	if err != nil {
+		return nil, err
+	}
+	return parse(data)
 }
 
 func parse(data []byte) (*Table, error) {
- table := &Table{}
+	table := &Table{}
 	scanner := bufio.NewScanner(bytes.NewReader(data))
 	for scanner.Scan() {
 		line := scanner.Text()

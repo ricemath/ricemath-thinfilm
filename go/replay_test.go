@@ -143,13 +143,13 @@ func replay[T Float](t replaySink, path, function string, f func(string, []T) (T
 		suffix = "_f32.tsv"
 	}
 	var table *fixture.Table
- var e error
- if strings.HasPrefix(path, "fixtures/") {
-  table, e = fixture.Read("testdata/" + path + suffix)
- } else {
-  // Repository data routes run with a testing.T; capture tests use local fixtures.
-  table, e = fixture.ReadFS(repoDir(t.(*testing.T), "tests"), path + suffix)
- }
+	var e error
+	if strings.HasPrefix(path, "fixtures/") {
+		table, e = fixture.Read("testdata/" + path + suffix)
+	} else {
+		// Repository data routes run with a testing.T; capture tests use local fixtures.
+		table, e = fixture.ReadFS(repoDir(t.(*testing.T), "tests"), path+suffix)
+	}
 	if e != nil {
 		t.Errorf("failed rows: %v", e)
 		return replayReport{}

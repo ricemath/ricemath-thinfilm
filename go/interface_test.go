@@ -39,7 +39,7 @@ func dataReplay[T Float](t *testing.T, path string, call func(string, string, []
 	if is32[T]() {
 		suffix = "_f32.tsv"
 	}
-	table := must(fixture.ReadFS(repoDir(t, "tests/data"), path + suffix))
+	table := must(fixture.ReadFS(repoDir(t, "tests/data"), path+suffix))
 	r := &replayReport{}
 	for _, row := range table.Rows {
 		name, v, a := row[0], row[1], args[T](row[2])

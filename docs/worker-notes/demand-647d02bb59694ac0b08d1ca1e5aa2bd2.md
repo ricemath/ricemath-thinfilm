@@ -19,3 +19,4 @@ The writable cache fixed staticcheck and golangci-lint; both passed with zero is
 Go race tests and benchmarks passed. The gate is continuing through its cross-platform binding builds; no task implementation failure has appeared.
 The rerun passed Go tests and cross builds, then failed because git archive did not produce a tar stream. I am checking whether the executable is a wrapper before changing any gate code.
 Buffering the wrapper did not fix its pipeline. The system Git executable successfully performs the same read-only archive pipeline; the final gate run uses it only for archive, and keeps the wrapper for every other Git command. No repository gate change is needed.
+The final gate run has passed the early checks and is repeating workspace tests with the two environment workarounds. The workflow, documentation, and Rust check remain unchanged.

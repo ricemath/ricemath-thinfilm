@@ -222,6 +222,8 @@ func TestModuleDocumentLinks(t *testing.T) {
 	links := regexp.MustCompile(`\]\(([^)]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		doc := string(must(os.ReadFile(name)))
+		doc = regexp.MustCompile("(?s)```.*?```").ReplaceAllString(doc, "")
+		doc = regexp.MustCompile("`[^`]*`").ReplaceAllString(doc, "")
 		for _, link := range links.FindAllStringSubmatch(doc, -1) {
 			target := strings.SplitN(link[1], "#", 2)[0]
 			if strings.HasPrefix(target, "https://") {

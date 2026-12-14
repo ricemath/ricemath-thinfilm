@@ -32,7 +32,8 @@ find(
             return if !-f $File::Find::name;
             my $name = $File::Find::name;
             $name =~ s{\A\Q$dist\E/}{}xms;
-            return if $name =~ m{\A(?:META[.](?:yml|json)|MYMETA[.][^/]+|Makefile|pm_to_blib)\z}xms;
+            my $metadata = qr/META[.](?:yml|json)|MYMETA[.][^\/]+/xms;
+            return if $name =~ m{\A(?:$metadata|Makefile|pm_to_blib)\z}xms;
             return if $name =~ m{\Ablib/}xms;
             push @files, $name;
         },

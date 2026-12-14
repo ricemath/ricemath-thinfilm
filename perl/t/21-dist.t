@@ -79,7 +79,7 @@ unlike(
 run_in( $temp, $make, 'distmeta' );
 require CPAN::Meta;
 require CPAN::Meta::Validator;
-my $meta      = CPAN::Meta->load_file("$temp/META.json");
+my $meta      = CPAN::Meta->load_file("$temp/Math-RiceMath-Thinfilm-v0.1.1/META.json");
 my $data      = $meta->as_struct;
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid, 'META.json validates against its meta-spec' );

@@ -112,7 +112,7 @@ subtest(
             if ( !$ENV{RICEMATH_THINFILM_LIB} && ref $error
                 && $error->isa('Math::RiceMath::Thinfilm::Error::LibraryNotFound') )
             {
-                skip( 'no native library on this machine', 2 );
+                SKIP: { skip( 'no native library on this machine', 2 ); }
                 return;
             }
             croak $error;

@@ -334,7 +334,8 @@ Alien::RiceMath and FFI::CheckLib are optional. They are not required dependenci
 
 First install the prebuilt C<ricemath-thinfilm-capi> shared library from
 L<https://github.com/ricemath/ricemath-thinfilm/releases>.
-Alternatively set C<RICEMATH_THINFILM_LIB> to the path of the library file.
+Make the library available to the dynamic linker.
+You can set C<RICEMATH_THINFILM_LIB> to its full path to select it explicitly.
 Then run this command:
 
     cpanm Math::RiceMath::Thinfilm
@@ -352,7 +353,12 @@ Each function has an f64 form and an f32 form with the suffix C<_f32>.
 
 =head1 FUNCTIONS
 
-All lengths are in nanometres. All angles are in radians. Indices and power fractions have no unit.
+Lengths and vacuum wavelength use one caller unit, such as nanometres.
+All angles are in radians. Indices and power fractions have no unit.
+All numeric inputs must be finite. A passive index is C<n + i k>, with C<n E<gt> 0>
+and C<k E<gt>= 0>. A layer has a passive index and a nonnegative thickness.
+Polarization accepts C<s>, C<S>, 0, C<p>, C<P> or 1.
+Array results remain array references in list context.
 Each function takes exactly the number of arguments shown, or it croaks.
 A call dies with an error object when the core rejects the arguments
 (see L</ERRORS>). An invalid domain throws C<InvalidInput>.
@@ -394,6 +400,13 @@ Gives the angle at which light of the p polarization is not reflected.
 Inputs are the two refractive indices. Returns a number (radians).
 Throws C<InvalidInput> or C<NoValue>. Example: C<brewster_angle( 1, 1.5 )> gives 0.982794.
 
+Inputs: C<incident> and C<transmitted> are positive real indices.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<brewster_angle( 1, 1.5 )>.
+
 =head2 critical_angle
 
 Gives the smallest angle of total internal reflection.
@@ -403,6 +416,14 @@ Gives the smallest angle of total internal reflection.
 Returns a number (radians). It throws C<NoValue> when light goes from a thin medium into a dense one:
 C<critical_angle( 1, 1.5 )> throws C<NoValue> with the reason C<no total internal reflection>.
 
+Inputs: C<incident> and C<transmitted> are positive real indices.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means C<transmitted E<gt>= incident>. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<critical_angle( 1.5, 1 )>.
+
 =head2 refraction_angle
 
 Gives the angle of the refracted ray (Snell's law).
@@ -410,6 +431,15 @@ Gives the angle of the refracted ray (Snell's law).
     my $angle = refraction_angle( $incident, $transmitted, $angle );
 
 Returns a number (radians). Throws C<InvalidInput> or C<NoValue>.
+
+Inputs: C<incident> and C<transmitted> are positive real indices. C<angle> is in C<[0, pi/2)>
+from the normal.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means total internal reflection. See L</ERRORS> for library and Perl conversion
+failures.
+
+Example: C<refraction_angle( 1, 1.5, 0.5 )>.
 
 =head2 tir_phase_shifts
 
@@ -419,6 +449,15 @@ Gives the s and p phase shifts of total internal reflection.
 
 Returns an array reference of two numbers. Throws C<InvalidInput> or C<NoValue>.
 
+Inputs: C<incident> and C<transmitted> are positive real indices. C<angle> is in C<[0, pi/2)>
+from the normal. The transmitted index must be lower. The angle must exceed the critical angle.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means total internal reflection does not occur. See L</ERRORS> for library and
+Perl conversion failures.
+
+Example: C<tir_phase_shifts( 1.5, 1, 1 )>.
+
 =head2 tir_phase_difference
 
 Gives the phase difference between the p and s polarizations in total internal reflection.
@@ -427,13 +466,32 @@ Gives the phase difference between the p and s polarizations in total internal r
 
 Returns a number. Throws C<InvalidInput> or C<NoValue>.
 
+Inputs: C<incident> and C<transmitted> are positive real indices. C<angle> is in C<[0, pi/2)>
+from the normal. The transmitted index must be lower. The angle must exceed the critical angle.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means total internal reflection does not occur. See L</ERRORS> for library and
+Perl conversion failures.
+
+Example: C<tir_phase_difference( 1.5, 1, 1 )>.
+
 =head2 penetration_depth
 
 Gives the depth that the evanescent wave reaches in total internal reflection.
 
     my $depth = penetration_depth( $incident, $transmitted, $angle, $wavelength );
 
-Returns a number (nanometres). Throws C<InvalidInput> or C<NoValue>.
+Returns a number in the caller length unit. Throws C<InvalidInput> or C<NoValue>.
+
+Inputs: C<incident> and C<transmitted> are positive real indices. C<angle> is in C<[0, pi/2)>
+from the normal. The transmitted index must be lower. The angle must exceed the critical angle.
+C<wavelength> is positive. The result is the field 1/e decay depth in the wavelength unit.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means total internal reflection does not occur. See L</ERRORS> for library and
+Perl conversion failures.
+
+Example: C<penetration_depth( 1.5, 1, 1, 550 )>.
 
 =head2 tristimulus
 
@@ -443,6 +501,17 @@ Integrates a spectrum with three weight lists to give the tristimulus values.
 
 The four lists must have one length, or the call croaks. Returns an array reference of three numbers.
 
+Inputs: The four arguments are nonempty array references of equal length. All elements are
+finite. The caller supplies colour-matching weights times illuminant times wavelength step. No
+CIE table is included. The result order is C<[X, Y, Z]>, normalized to C<Y = 100> for a perfect
+reflector.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+Unequal lengths croak before the C call. C<NoValue> also means the Y weights sum to zero. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<tristimulus( [1], [2], [4], [1] )>.
+
 =head2 chromaticity
 
 Gives the chromaticity coordinates of an XYZ triple.
@@ -450,6 +519,14 @@ Gives the chromaticity coordinates of an XYZ triple.
     my ( $x, $y ) = @{ chromaticity( [ 20, 30, 50 ] ) };
 
 Returns an array reference of two numbers. The example gives 0.2 and 0.3.
+
+Inputs: C<xyz> is an array reference of three finite numbers, C<[X, Y, Z]>. The result order is
+C<[x, y]>.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means C<X + Y + Z = 0>. See L</ERRORS> for library and Perl conversion failures.
+
+Example: C<chromaticity( [20, 30, 50] )>.
 
 =head2 cielab
 
@@ -459,6 +536,14 @@ Converts an XYZ triple to CIELAB for a white point.
 
 Returns an array reference of three numbers. Throws C<InvalidInput> or C<NoValue>.
 
+Inputs: C<xyz> has three nonnegative numbers. C<white> has three positive numbers in the same
+scale. The result order is C<[L*, a*, b*]>.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<cielab( [20, 30, 50], [95, 100, 109] )>.
+
 =head2 xyz_from_cielab
 
 Converts a CIELAB triple back to XYZ for a white point.
@@ -466,6 +551,14 @@ Converts a CIELAB triple back to XYZ for a white point.
     my ( $x, $y, $z ) = @{ xyz_from_cielab( \@lab, \@white ) };
 
 Returns an array reference of three numbers.
+
+Inputs: C<lab> is a finite C<[L*, a*, b*]> triple. C<white> is a positive XYZ triple. Both are
+array references. The result order is C<[X, Y, Z]>.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<xyz_from_cielab( [50, 0, 0], [95, 100, 109] )>.
 
 =head2 cielch
 
@@ -475,6 +568,14 @@ Converts a CIELAB triple to lightness, chroma and hue.
 
 Returns an array reference of three numbers.
 
+Inputs: C<lab> is an array reference of three finite CIELAB coordinates. The result order is
+C<[L*, C*, h]>. Hue is in radians in C<[0, 2*pi)>; zero chroma has zero hue.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<cielch( [50, 0, 3] )>.
+
 =head2 delta_e76
 
 Gives the CIE 1976 colour difference of two CIELAB triples.
@@ -482,6 +583,14 @@ Gives the CIE 1976 colour difference of two CIELAB triples.
     my $delta = delta_e76( \@lab1, \@lab2 );
 
 Returns a number.
+
+Inputs: Both inputs are array references of three finite CIELAB coordinates. Use the same
+reference white for both colours. The result is a nonnegative colour difference.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<delta_e76( [50, 0, 0], [53, 4, 0] )>.
 
 =head2 delta_e2000
 
@@ -491,6 +600,14 @@ Gives the CIEDE2000 colour difference of two CIELAB triples.
 
 Returns a number.
 
+Inputs: Both inputs are array references of three finite CIELAB coordinates. Use the same
+reference white for both colours. The result is a nonnegative colour difference.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<delta_e2000( [50, 0, 0], [53, 4, 0] )>.
+
 =head2 normal_index
 
 Gives the index of a medium for the normal direction of the light.
@@ -498,6 +615,13 @@ Gives the index of a medium for the normal direction of the light.
     my $n = normal_index( [ 1.5, 0 ], 0 );
 
 Inputs are a complex index and the tangential index. Returns a hash reference with C<re> and C<im>.
+
+Inputs: C<index> is a passive complex index. C<tangential_index> is nonnegative.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<normal_index( [1.5, 0], 0 )>.
 
 =head2 fresnel_reflection
 
@@ -507,6 +631,15 @@ Gives the complex Fresnel reflection coefficient of one boundary.
 
 Returns a hash reference with C<re> and C<im>. Throws C<InvalidInput> or C<NoValue>.
 
+Inputs: C<incident> and C<transmitted> are passive complex indices. C<tangential_index> is
+nonnegative.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means the Fresnel denominator is zero. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<fresnel_reflection( 's', 1, 1.5, 0 )>.
+
 =head2 fresnel_transmission
 
 Gives the complex Fresnel transmission coefficient of one boundary.
@@ -514,6 +647,15 @@ Gives the complex Fresnel transmission coefficient of one boundary.
     my $t = fresnel_transmission( $polarization, $incident, $transmitted, $tangential_index );
 
 Returns a hash reference with C<re> and C<im>.
+
+Inputs: C<incident> and C<transmitted> are passive complex indices. C<tangential_index> is
+nonnegative.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means the Fresnel denominator is zero. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<fresnel_transmission( 's', 1, 1.5, 0 )>.
 
 =head2 interface_reflectance
 
@@ -523,6 +665,15 @@ Gives the power fraction that one boundary reflects.
 
 Returns a number.
 
+Inputs: C<incident> and C<transmitted> are passive complex indices. C<tangential_index> is
+nonnegative.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means the Fresnel denominator is zero. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<interface_reflectance( 's', 1, 1.5, 0 )>.
+
 =head2 interface_transmittance
 
 Gives the power fraction that one boundary transmits.
@@ -530,6 +681,15 @@ Gives the power fraction that one boundary transmits.
     my $T = interface_transmittance( $polarization, $incident, $transmitted, $tangential_index );
 
 Returns a number.
+
+Inputs: C<incident> and C<transmitted> are passive complex indices. C<tangential_index> is
+nonnegative.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means the Fresnel denominator is zero. Nonpositive incident energy flux also
+gives C<NoValue>. See L</ERRORS> for library and Perl conversion failures.
+
+Example: C<interface_transmittance( 's', 1, 1.5, 0 )>.
 
 =head2 rough_reflection
 
@@ -539,6 +699,15 @@ Gives the complex reflection coefficient of a rough boundary.
 
 Returns a hash reference with C<re> and C<im>.
 
+Inputs: C<incident> and C<transmitted> are passive complex indices. C<tangential_index> is
+nonnegative. C<wavelength> is positive. C<roughness> is nonnegative and uses the wavelength
+unit.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<rough_reflection( 's', 1, 1.5, 0, 550, 2 )>.
+
 =head2 debye_waller_reflection
 
 Gives the complex reflection coefficient of a rough boundary with the Debye-Waller factor.
@@ -546,6 +715,15 @@ Gives the complex reflection coefficient of a rough boundary with the Debye-Wall
     my $r = debye_waller_reflection( $pol, $incident, $transmitted, $tangential_index, $wavelength, $roughness );
 
 Returns a hash reference with C<re> and C<im>.
+
+Inputs: C<incident> and C<transmitted> are passive complex indices. C<tangential_index> is
+nonnegative. C<wavelength> is positive. C<roughness> is nonnegative and uses the wavelength
+unit.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<debye_waller_reflection( 's', 1, 1.5, 0, 550, 2 )>.
 
 =head2 rough_transmission
 
@@ -555,6 +733,15 @@ Gives the complex transmission coefficient of a rough boundary.
 
 Returns a hash reference with C<re> and C<im>.
 
+Inputs: C<incident> and C<transmitted> are passive complex indices. C<tangential_index> is
+nonnegative. C<wavelength> is positive. C<roughness> is nonnegative and uses the wavelength
+unit.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<rough_transmission( 's', 1, 1.5, 0, 550, 2 )>.
+
 =head2 rough_interface_reflectance
 
 Gives the power fraction that a rough boundary reflects.
@@ -562,6 +749,15 @@ Gives the power fraction that a rough boundary reflects.
     my $R = rough_interface_reflectance( $pol, $incident, $transmitted, $tangential_index, $wavelength, $roughness );
 
 Returns a number.
+
+Inputs: C<incident> and C<transmitted> are passive complex indices. C<tangential_index> is
+nonnegative. C<wavelength> is positive. C<roughness> is nonnegative and uses the wavelength
+unit.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<rough_interface_reflectance( 's', 1, 1.5, 0, 550, 2 )>.
 
 =head2 film_reflection
 
@@ -571,6 +767,14 @@ Gives the complex reflection coefficient of one film on a substrate.
 
 The film is a layer hash reference. Returns a hash reference with C<re> and C<im>.
 
+Inputs: C<ambient> is a positive real index. C<film> is a layer hash. C<substrate> is a passive
+complex index. C<wavelength> is positive. C<angle> is in C<[0, pi/2)> from the normal.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<film_reflection( 's', 1, { index =E<gt> 1.38, thickness =E<gt> 100 }, 1.52, 550, 0 )>.
+
 =head2 film_transmission
 
 Gives the complex transmission coefficient of one film on a substrate.
@@ -578,6 +782,14 @@ Gives the complex transmission coefficient of one film on a substrate.
     my $t = film_transmission( $polarization, $ambient, $film, $substrate, $wavelength, $angle );
 
 Returns a hash reference with C<re> and C<im>.
+
+Inputs: C<ambient> is a positive real index. C<film> is a layer hash. C<substrate> is a passive
+complex index. C<wavelength> is positive. C<angle> is in C<[0, pi/2)> from the normal.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<film_transmission( 's', 1, { index =E<gt> 1.38, thickness =E<gt> 100 }, 1.52, 550, 0 )>.
 
 =head2 film_reflectance
 
@@ -588,6 +800,14 @@ Gives the power fraction that one film on a substrate reflects.
 
 Returns a number. The example gives 0.012602.
 
+Inputs: C<ambient> is a positive real index. C<film> is a layer hash. C<substrate> is a passive
+complex index. C<wavelength> is positive. C<angle> is in C<[0, pi/2)> from the normal.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<film_reflectance( 's', 1, { index =E<gt> 1.38, thickness =E<gt> 100 }, 1.52, 550, 0 )>.
+
 =head2 film_transmittance
 
 Gives the power fraction that one film on a substrate transmits.
@@ -595,6 +815,15 @@ Gives the power fraction that one film on a substrate transmits.
     my $T = film_transmittance( $polarization, $ambient, $film, $substrate, $wavelength, $angle );
 
 Returns a number.
+
+Inputs: C<ambient> is a positive real index. C<film> is a layer hash. C<substrate> is a passive
+complex index. C<wavelength> is positive. C<angle> is in C<[0, pi/2)> from the normal.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+Nonpositive incident energy flux also gives C<NoValue>. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<film_transmittance( 's', 1, { index =E<gt> 1.38, thickness =E<gt> 100 }, 1.52, 550, 0 )>.
 
 =head2 film_phase_thickness
 
@@ -604,13 +833,30 @@ Gives the complex phase thickness of a film.
 
 Returns a hash reference with C<re> and C<im>.
 
+Inputs: C<ambient> is a positive real index. C<film> is a layer hash. C<wavelength> is positive.
+C<angle> is in C<[0, pi/2)> from the normal.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<film_phase_thickness( 1, { index =E<gt> 2, thickness =E<gt> 137.5 }, 550, 0 )>.
+
 =head2 film_extremum_wavelength
 
 Gives the wavelength of an extremum of the film reflectance for an order.
 
     my $wavelength = film_extremum_wavelength( $ambient, $film_index, $thickness, $angle, $order );
 
-Returns a number (nanometres).
+Returns a number in the caller length unit.
+
+Inputs: C<ambient>, C<film_index> and C<thickness> are positive real numbers. C<angle> is in
+C<[0, pi/2)> from the normal. C<order> is a whole number at least 1. The film has no dispersion.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means the film has no propagating wave. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<film_extremum_wavelength( 1, 2, 275, 0, 4 )>.
 
 =head2 film_thickness_from_fringes
 
@@ -618,7 +864,17 @@ Gives the film thickness from the wavelengths of two neighbouring fringes.
 
     my $thickness = film_thickness_from_fringes( $ambient, $film_index, $angle, $wavelength_1, $wavelength_2 );
 
-Returns a number (nanometres).
+Returns a number in the caller length unit.
+
+Inputs: C<ambient> and C<film_index> are positive real indices. C<angle> is in C<[0, pi/2)> from
+the normal. The wavelengths are positive and distinct. They are adjacent maxima or adjacent
+minima of a transparent film with no dispersion.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+Equal wavelengths give C<InvalidInput>. C<NoValue> also means the film has no propagating wave.
+See L</ERRORS> for library and Perl conversion failures.
+
+Example: C<film_thickness_from_fringes( 1, 2, 0, 400, 600 )>.
 
 =head2 internal_transmittance
 
@@ -627,6 +883,13 @@ Gives the fraction of power that one thick layer lets through on one pass, after
     my $T = internal_transmittance( $layer, $tangential_index, $wavelength );
 
 Returns a number.
+
+Inputs: C<layer> is a layer hash. C<tangential_index> is nonnegative. C<wavelength> is positive.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<internal_transmittance( { index =E<gt> [1.5, 0.01], thickness =E<gt> 100 }, 0, 550 )>.
 
 =head2 cascade_reflectance
 
@@ -637,6 +900,15 @@ Combines the front and back reflectances of a thick layer with its internal tran
 The names are front_reflectance, front_transmittance, front_reflectance_back,
 front_transmittance_back, back_reflectance and internal. Returns a number.
 
+Inputs: Each argument is a finite power fraction in C<[0, 1]>. The front values describe its two
+directions. C<internal> is the single-pass intensity attenuation.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means C<1 - front_reflectance_back * back_reflectance * internal**2 E<lt>= 0>.
+See L</ERRORS> for library and Perl conversion failures.
+
+Example: C<cascade_reflectance( 0.04, 0.96, 0.04, 0.96, 0.04, 1 )>.
+
 =head2 cascade_transmittance
 
 Combines the front and back values of a thick layer to give its transmittance.
@@ -644,6 +916,15 @@ Combines the front and back values of a thick layer to give its transmittance.
     my $T = cascade_transmittance( $ft, $frb, $br, $bt, $internal );
 
 Returns a number.
+
+Inputs: Each argument is a finite power fraction in C<[0, 1]>. The front values describe its two
+directions. C<internal> is the single-pass intensity attenuation.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means C<1 - front_reflectance_back * back_reflectance * internal**2 E<lt>= 0>.
+See L</ERRORS> for library and Perl conversion failures.
+
+Example: C<cascade_transmittance( 0.96, 0.04, 0.04, 0.96, 1 )>.
 
 =head2 slab_reflectance
 
@@ -653,6 +934,15 @@ Gives the incoherent reflectance of a thick slab.
 
 Returns a number.
 
+Inputs: C<ambient> and C<exit> are positive real indices. C<slab> is a layer hash. C<wavelength>
+is positive. C<angle> is in C<[0, pi/2)> from the normal.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means no incident energy flux or a nonconvergent internal reflection series. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<slab_reflectance( 's', 1, { index =E<gt> 1.5, thickness =E<gt> 1000 }, 1, 550, 0 )>.
+
 =head2 slab_transmittance
 
 Gives the incoherent transmittance of a thick slab.
@@ -660,6 +950,15 @@ Gives the incoherent transmittance of a thick slab.
     my $T = slab_transmittance( $polarization, $ambient, $slab, $exit, $wavelength, $angle );
 
 Returns a number.
+
+Inputs: C<ambient> and C<exit> are positive real indices. C<slab> is a layer hash. C<wavelength>
+is positive. C<angle> is in C<[0, pi/2)> from the normal.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means no incident energy flux or a nonconvergent internal reflection series. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<slab_transmittance( 's', 1, { index =E<gt> 1.5, thickness =E<gt> 1000 }, 1, 550, 0 )>.
 
 =head2 incoherent_stack_reflectance
 
@@ -669,6 +968,16 @@ Gives the reflectance of a stack of thick layers.
 
 Returns a number.
 
+Inputs: C<ambient> and C<exit> are positive real indices. C<layers> is an array reference of at
+most 64 layers. An empty list is one interface. C<wavelength> is positive. C<angle> is in C<[0,
+pi/2)> from the normal.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means no incident energy flux or a nonconvergent internal reflection series. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<incoherent_stack_reflectance( 's', 1, [{ index =E<gt> 1.5, thickness =E<gt> 1000 }], 1, 550, 0 )>.
+
 =head2 incoherent_stack_transmittance
 
 Gives the transmittance of a stack of thick layers.
@@ -676,6 +985,16 @@ Gives the transmittance of a stack of thick layers.
     my $T = incoherent_stack_transmittance( $polarization, $ambient, \@layers, $exit, $wavelength, $angle );
 
 Returns a number.
+
+Inputs: C<ambient> and C<exit> are positive real indices. C<layers> is an array reference of at
+most 64 layers. An empty list is one interface. C<wavelength> is positive. C<angle> is in C<[0,
+pi/2)> from the normal.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means no incident energy flux or a nonconvergent internal reflection series. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<incoherent_stack_transmittance( 's', 1, [{ index =E<gt> 1.5, thickness =E<gt> 1000 }], 1, 550, 0 )>.
 
 =head2 incoherent_stack_absorptance
 
@@ -685,14 +1004,33 @@ Gives the absorptance of a stack of thick layers.
 
 Returns a number.
 
+Inputs: C<ambient> and C<exit> are positive real indices. C<layers> is an array reference of at
+most 64 layers. An empty list is one interface. C<wavelength> is positive. C<angle> is in C<[0,
+pi/2)> from the normal.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means no incident energy flux or a nonconvergent internal reflection series. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<incoherent_stack_absorptance( 's', 1, [{ index =E<gt> 1.5, thickness =E<gt> 1000 }], 1, 550, 0 )>.
+
 =head2 quarter_wave_thickness
 
 Gives the thickness of a quarter-wave layer.
 
     my $thickness = quarter_wave_thickness( 1.5, 550, 0 );
 
-Inputs are the index, the wavelength and the tangential index. Returns a number (nanometres).
+Inputs are the index, the wavelength and the tangential index. Returns a number in the caller length unit.
 The example gives 91.666667.
+
+Inputs: C<index> is a positive real index. C<wavelength> is positive. C<tangential_index> is
+nonnegative and must be less than C<index>.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means C<tangential_index E<gt>= index>. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<quarter_wave_thickness( 1.5, 550, 0 )>.
 
 =head2 bragg_reflectance
 
@@ -702,6 +1040,15 @@ Gives the reflectance of a Bragg mirror.
 
 C<pairs> must be a non-negative integer. Returns a number.
 
+Inputs: C<high>, C<low>, C<ambient> and C<substrate> are positive real indices. C<pairs> is a
+whole number in C<[0, 4294967295]>. The high-index layer is first. The result is the
+normal-incidence reflectance at the design wavelength.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<bragg_reflectance( 2, 1.5, 5, 1, 1.52 )>.
+
 =head2 ideal_ar_index
 
 Gives the index of an ideal single-layer anti-reflection coating.
@@ -709,6 +1056,14 @@ Gives the index of an ideal single-layer anti-reflection coating.
     my $n = ideal_ar_index( $ambient, $substrate );
 
 Returns a number.
+
+Inputs: C<ambient> and C<substrate> are positive real indices. The result is their geometric
+mean for normal incidence.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<ideal_ar_index( 1, 1.52 )>.
 
 =head2 quarter_wave_ar_reflectance
 
@@ -718,13 +1073,30 @@ Gives the reflectance of a quarter-wave anti-reflection coating.
 
 Returns a number.
 
+Inputs: C<ambient>, C<film> and C<substrate> are positive real indices. The result is for normal
+incidence at the design wavelength.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<quarter_wave_ar_reflectance( 1, 1.38, 1.52 )>.
+
 =head2 v_coat_thicknesses
 
 Gives the two layer thicknesses of a V-coat.
 
     my ( $outer_nm, $inner_nm ) = @{ v_coat_thicknesses( $ambient, $outer, $inner, $substrate, $wavelength ) };
 
-Returns an array reference of two numbers (nanometres).
+Returns an array reference of two thicknesses in the caller length unit.
+
+Inputs: All four indices and C<wavelength> are positive real numbers. This lossless design uses
+normal incidence. The result order is outer, then inner thickness.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means there is no zero-reflection solution with both phases in C<(0, pi/2]>. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<v_coat_thicknesses( 1, 2.2, 1.38, 4, 550 )>.
 
 =head2 bragg_bandwidth
 
@@ -734,6 +1106,14 @@ Gives the bandwidth of a Bragg mirror.
 
 Returns a number.
 
+Inputs: C<high> and C<low> are positive real indices. The result is the relative frequency width
+C<delta_omega / omega_0>, with no unit.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<bragg_bandwidth( 2, 1.5 )>.
+
 =head2 stack_reflection
 
 Gives the complex reflection coefficient of a multilayer stack.
@@ -741,6 +1121,15 @@ Gives the complex reflection coefficient of a multilayer stack.
     my $r = stack_reflection( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle );
 
 C<layers> is an array reference of layers. Returns a hash reference with C<re> and C<im>.
+
+Inputs: C<ambient> is a positive real index. C<layers> is an array reference of at most 64
+layers, from ambient to substrate. C<substrate> is a passive complex index. C<wavelength> is
+positive. C<angle> is in C<[0, pi/2)> from the normal. An empty stack is one interface.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<stack_reflection( 's', 1, [{ index =E<gt> 1.38, thickness =E<gt> 100 }], 1.52, 550, 0 )>.
 
 =head2 stack_transmission
 
@@ -750,6 +1139,15 @@ Gives the complex transmission coefficient of a multilayer stack.
 
 Returns a hash reference with C<re> and C<im>.
 
+Inputs: C<ambient> is a positive real index. C<layers> is an array reference of at most 64
+layers, from ambient to substrate. C<substrate> is a passive complex index. C<wavelength> is
+positive. C<angle> is in C<[0, pi/2)> from the normal. An empty stack is one interface.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<stack_transmission( 's', 1, [{ index =E<gt> 1.38, thickness =E<gt> 100 }], 1.52, 550, 0 )>.
+
 =head2 stack_reflectance
 
 Gives the power fraction that a multilayer stack reflects.
@@ -757,6 +1155,15 @@ Gives the power fraction that a multilayer stack reflects.
     my $R = stack_reflectance( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle );
 
 Returns a number.
+
+Inputs: C<ambient> is a positive real index. C<layers> is an array reference of at most 64
+layers, from ambient to substrate. C<substrate> is a passive complex index. C<wavelength> is
+positive. C<angle> is in C<[0, pi/2)> from the normal. An empty stack is one interface.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<stack_reflectance( 's', 1, [{ index =E<gt> 1.38, thickness =E<gt> 100 }], 1.52, 550, 0 )>.
 
 =head2 stack_transmittance
 
@@ -766,6 +1173,16 @@ Gives the power fraction that a multilayer stack transmits.
 
 Returns a number.
 
+Inputs: C<ambient> is a positive real index. C<layers> is an array reference of at most 64
+layers, from ambient to substrate. C<substrate> is a passive complex index. C<wavelength> is
+positive. C<angle> is in C<[0, pi/2)> from the normal. An empty stack is one interface.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+Nonpositive incident energy flux also gives C<NoValue>. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<stack_transmittance( 's', 1, [{ index =E<gt> 1.38, thickness =E<gt> 100 }], 1.52, 550, 0 )>.
+
 =head2 stack_absorptance
 
 Gives the power fraction that a multilayer stack absorbs.
@@ -773,6 +1190,16 @@ Gives the power fraction that a multilayer stack absorbs.
     my $A = stack_absorptance( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle );
 
 Returns a number.
+
+Inputs: C<ambient> is a positive real index. C<layers> is an array reference of at most 64
+layers, from ambient to substrate. C<substrate> is a passive complex index. C<wavelength> is
+positive. C<angle> is in C<[0, pi/2)> from the normal. An empty stack is one interface.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+Nonpositive incident energy flux also gives C<NoValue>. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<stack_absorptance( 's', 1, [{ index =E<gt> 1.38, thickness =E<gt> 100 }], 1.52, 550, 0 )>.
 
 =head2 stack_layer_absorptance
 
@@ -782,6 +1209,17 @@ Gives the power fraction that one layer of a stack absorbs.
 
 C<layer> is the zero-based position of the layer. Returns a number.
 
+Inputs: C<ambient> is a positive real index. C<layers> is an array reference of at most 64
+layers, from ambient to substrate. C<substrate> is a passive complex index. C<wavelength> is
+positive. C<angle> is in C<[0, pi/2)> from the normal. An empty stack is one interface. C<layer>
+is a zero-based integer less than the layer count.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+Nonpositive incident energy flux also gives C<NoValue>. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<stack_layer_absorptance( 's', 1, [{ index =E<gt> [1.5, 0.01], thickness =E<gt> 100 }], 1.52, 550, 0, 0 )>.
+
 =head2 stack_layer_absorptances
 
 Gives the absorptance of each layer of a stack.
@@ -790,21 +1228,57 @@ Gives the absorptance of each layer of a stack.
 
 Returns an array reference with one number for each layer. The C library takes at most 64 layers.
 
+Inputs: C<ambient> is a positive real index. C<layers> is an array reference of at most 64
+layers, from ambient to substrate. C<substrate> is a passive complex index. C<wavelength> is
+positive. C<angle> is in C<[0, pi/2)> from the normal. An empty stack is one interface.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+Nonpositive incident energy flux also gives C<NoValue>. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<stack_layer_absorptances( 's', 1, [{ index =E<gt> 1.38, thickness =E<gt> 100 }], 1.52, 550, 0 )>.
+
 =head2 stack_flux_at
 
 Gives the power flux at a depth inside one layer of a stack.
+The result is normalized by incident power and has no unit.
 
     my $flux = stack_flux_at( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle, $layer, $depth );
 
 Returns a number.
 
+Inputs: C<ambient> is a positive real index. C<layers> is an array reference of at most 64
+layers, from ambient to substrate. C<substrate> is a passive complex index. C<wavelength> is
+positive. C<angle> is in C<[0, pi/2)> from the normal. An empty stack is one interface. C<layer>
+is a zero-based integer less than the layer count. C<depth> is from zero to the selected layer
+thickness, measured from its top.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+Nonpositive incident energy flux also gives C<NoValue>. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<stack_flux_at( 's', 1, [{ index =E<gt> [1.5, 0.01], thickness =E<gt> 100 }], 1.52, 550, 0, 0, 50 )>.
+
 =head2 stack_absorption_density
 
 Gives the absorbed power density at a depth inside one layer of a stack.
+The result is per caller length unit, normalized by incident power.
 
     my $density = stack_absorption_density( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle, $layer, $depth );
 
 Returns a number.
+
+Inputs: C<ambient> is a positive real index. C<layers> is an array reference of at most 64
+layers, from ambient to substrate. C<substrate> is a passive complex index. C<wavelength> is
+positive. C<angle> is in C<[0, pi/2)> from the normal. An empty stack is one interface. C<layer>
+is a zero-based integer less than the layer count. C<depth> is from zero to the selected layer
+thickness, measured from its top.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+Nonpositive incident energy flux also gives C<NoValue>. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<stack_absorption_density( 's', 1, [{ index =E<gt> [1.5, 0.01], thickness =E<gt> 100 }], 1.52, 550, 0, 0, 50 )>.
 
 =head2 ellipsometric_angles
 
@@ -814,6 +1288,15 @@ Gives psi and delta from the complex reflection coefficients for p and s.
 
 Returns an array reference of two numbers.
 
+Inputs: C<r_p> and C<r_s> are complex reflection coefficients with finite parts. The result
+order is C<[psi, delta]> in radians.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means either coefficient is zero. See L</ERRORS> for library and Perl conversion
+failures.
+
+Example: C<ellipsometric_angles( 0.1, -0.2 )>.
+
 =head2 pseudo_dielectric
 
 Gives the pseudo dielectric function from the reflection coefficients.
@@ -821,6 +1304,15 @@ Gives the pseudo dielectric function from the reflection coefficients.
     my $epsilon = pseudo_dielectric( $r_p, $r_s, $ambient, $angle );
 
 Returns a hash reference with C<re> and C<im>.
+
+Inputs: C<r_p> and C<r_s> have finite parts. C<ambient> is a positive real index. C<angle> is
+strictly between zero and C<pi/2>.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means C<r_s = 0> or C<r_p / r_s = -1>. See L</ERRORS> for library and Perl
+conversion failures.
+
+Example: C<pseudo_dielectric( 0.1, -0.2, 1, 0.7 )>.
 
 =head2 stack_ellipsometric_angles
 
@@ -830,6 +1322,17 @@ Gives psi and delta of a multilayer stack.
 
 Returns an array reference of two numbers.
 
+Inputs: C<ambient> is a positive real index. C<layers> is an array reference of at most 64
+layers, from ambient to substrate. C<substrate> is a passive complex index. C<wavelength> is
+positive. C<angle> is in C<[0, pi/2)> from the normal. An empty stack is one interface. Both
+reflection coefficients must be nonzero. The result order is C<[psi, delta]> in radians.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. Zero
+reflection coefficients give C<NoValue>. See L</ERRORS> for library and Perl conversion
+failures.
+
+Example: C<stack_ellipsometric_angles( 1, [{ index =E<gt> 1.38, thickness =E<gt> 100 }], 1.52, 550, 0.5 )>.
+
 =head2 rho_from_angles
 
 Gives the complex ratio rho from psi and delta.
@@ -838,13 +1341,28 @@ Gives the complex ratio rho from psi and delta.
 
 Returns a hash reference with C<re> and C<im>.
 
+Inputs: C<psi> is in C<[0, pi/2)> radians. C<delta> is any finite angle in radians.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<rho_from_angles( 0.5, 0 )>.
+
 =head2 ellipsometric_nsc
 
-Gives the three values N, S and C from psi and delta.
+Gives normalized ellipsometric coordinates from psi and delta.
 
-    my ( $n, $s, $c ) = @{ ellipsometric_nsc( $psi, $delta ) };
+    my ( $n, $c, $s ) = @{ ellipsometric_nsc( $psi, $delta ) };
 
-Returns an array reference of three numbers.
+Returns C<[N, C, S]>: C<cos(2*psi)>, C<sin(2*psi)*cos(delta)>,
+and C<sin(2*psi)*sin(delta)>. Some instruments reverse the sign of S.
+
+Inputs: C<psi> is in C<[0, pi/2)> radians. C<delta> is any finite angle in radians.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
+L</ERRORS> for library and Perl conversion failures.
+
+Example: C<ellipsometric_nsc( 0.5, 0 )>.
 
 =head2 pseudo_dielectric_from_angles
 
@@ -854,237 +1372,362 @@ Gives the pseudo dielectric function from psi and delta.
 
 Returns a hash reference with C<re> and C<im>.
 
+Inputs: C<psi> is in C<[0, pi/2)> radians. C<delta> is any finite angle in radians. C<ambient>
+is a positive real index. C<angle> is strictly between zero and C<pi/2>.
+
+Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer.
+C<NoValue> also means the reflection ratio is -1. See L</ERRORS> for library and Perl conversion
+failures.
+
+Example: C<pseudo_dielectric_from_angles( 0.5, 0, 1, 0.7 )>.
+
 =head2 brewster_angle_f32
 
-The f32 form of L</brewster_angle>. It has the same arguments and the same result type.
+The single-precision form of L</brewster_angle>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 critical_angle_f32
 
-The f32 form of L</critical_angle>. It has the same arguments and the same result type.
+The single-precision form of L</critical_angle>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 refraction_angle_f32
 
-The f32 form of L</refraction_angle>. It has the same arguments and the same result type.
+The single-precision form of L</refraction_angle>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 tir_phase_shifts_f32
 
-The f32 form of L</tir_phase_shifts>. It has the same arguments and the same result type.
+The single-precision form of L</tir_phase_shifts>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 tir_phase_difference_f32
 
-The f32 form of L</tir_phase_difference>. It has the same arguments and the same result type.
+The single-precision form of L</tir_phase_difference>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 penetration_depth_f32
 
-The f32 form of L</penetration_depth>. It has the same arguments and the same result type.
+The single-precision form of L</penetration_depth>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 tristimulus_f32
 
-The f32 form of L</tristimulus>. It has the same arguments and the same result type.
+The single-precision form of L</tristimulus>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 chromaticity_f32
 
-The f32 form of L</chromaticity>. It has the same arguments and the same result type.
+The single-precision form of L</chromaticity>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 cielab_f32
 
-The f32 form of L</cielab>. It has the same arguments and the same result type.
+The single-precision form of L</cielab>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 xyz_from_cielab_f32
 
-The f32 form of L</xyz_from_cielab>. It has the same arguments and the same result type.
+The single-precision form of L</xyz_from_cielab>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 cielch_f32
 
-The f32 form of L</cielch>. It has the same arguments and the same result type.
+The single-precision form of L</cielch>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 delta_e76_f32
 
-The f32 form of L</delta_e76>. It has the same arguments and the same result type.
+The single-precision form of L</delta_e76>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 delta_e2000_f32
 
-The f32 form of L</delta_e2000>. It has the same arguments and the same result type.
+The single-precision form of L</delta_e2000>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 normal_index_f32
 
-The f32 form of L</normal_index>. It has the same arguments and the same result type.
+The single-precision form of L</normal_index>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 fresnel_reflection_f32
 
-The f32 form of L</fresnel_reflection>. It has the same arguments and the same result type.
+The single-precision form of L</fresnel_reflection>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 fresnel_transmission_f32
 
-The f32 form of L</fresnel_transmission>. It has the same arguments and the same result type.
+The single-precision form of L</fresnel_transmission>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 interface_reflectance_f32
 
-The f32 form of L</interface_reflectance>. It has the same arguments and the same result type.
+The single-precision form of L</interface_reflectance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 interface_transmittance_f32
 
-The f32 form of L</interface_transmittance>. It has the same arguments and the same result type.
+The single-precision form of L</interface_transmittance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rough_reflection_f32
 
-The f32 form of L</rough_reflection>. It has the same arguments and the same result type.
+The single-precision form of L</rough_reflection>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 debye_waller_reflection_f32
 
-The f32 form of L</debye_waller_reflection>. It has the same arguments and the same result type.
+The single-precision form of L</debye_waller_reflection>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rough_transmission_f32
 
-The f32 form of L</rough_transmission>. It has the same arguments and the same result type.
+The single-precision form of L</rough_transmission>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rough_interface_reflectance_f32
 
-The f32 form of L</rough_interface_reflectance>. It has the same arguments and the same result type.
+The single-precision form of L</rough_interface_reflectance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_reflection_f32
 
-The f32 form of L</film_reflection>. It has the same arguments and the same result type.
+The single-precision form of L</film_reflection>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_transmission_f32
 
-The f32 form of L</film_transmission>. It has the same arguments and the same result type.
+The single-precision form of L</film_transmission>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_reflectance_f32
 
-The f32 form of L</film_reflectance>. It has the same arguments and the same result type.
+The single-precision form of L</film_reflectance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_transmittance_f32
 
-The f32 form of L</film_transmittance>. It has the same arguments and the same result type.
+The single-precision form of L</film_transmittance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_phase_thickness_f32
 
-The f32 form of L</film_phase_thickness>. It has the same arguments and the same result type.
+The single-precision form of L</film_phase_thickness>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_extremum_wavelength_f32
 
-The f32 form of L</film_extremum_wavelength>. It has the same arguments and the same result type.
+The single-precision form of L</film_extremum_wavelength>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_thickness_from_fringes_f32
 
-The f32 form of L</film_thickness_from_fringes>. It has the same arguments and the same result type.
+The single-precision form of L</film_thickness_from_fringes>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 internal_transmittance_f32
 
-The f32 form of L</internal_transmittance>. It has the same arguments and the same result type.
+The single-precision form of L</internal_transmittance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 cascade_reflectance_f32
 
-The f32 form of L</cascade_reflectance>. It has the same arguments and the same result type.
+The single-precision form of L</cascade_reflectance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 cascade_transmittance_f32
 
-The f32 form of L</cascade_transmittance>. It has the same arguments and the same result type.
+The single-precision form of L</cascade_transmittance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 slab_reflectance_f32
 
-The f32 form of L</slab_reflectance>. It has the same arguments and the same result type.
+The single-precision form of L</slab_reflectance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 slab_transmittance_f32
 
-The f32 form of L</slab_transmittance>. It has the same arguments and the same result type.
+The single-precision form of L</slab_transmittance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 incoherent_stack_reflectance_f32
 
-The f32 form of L</incoherent_stack_reflectance>. It has the same arguments and the same result type.
+The single-precision form of L</incoherent_stack_reflectance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 incoherent_stack_transmittance_f32
 
-The f32 form of L</incoherent_stack_transmittance>. It has the same arguments and the same result type.
+The single-precision form of L</incoherent_stack_transmittance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 incoherent_stack_absorptance_f32
 
-The f32 form of L</incoherent_stack_absorptance>. It has the same arguments and the same result type.
+The single-precision form of L</incoherent_stack_absorptance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 quarter_wave_thickness_f32
 
-The f32 form of L</quarter_wave_thickness>. It has the same arguments and the same result type.
+The single-precision form of L</quarter_wave_thickness>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 bragg_reflectance_f32
 
-The f32 form of L</bragg_reflectance>. It has the same arguments and the same result type.
+The single-precision form of L</bragg_reflectance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 ideal_ar_index_f32
 
-The f32 form of L</ideal_ar_index>. It has the same arguments and the same result type.
+The single-precision form of L</ideal_ar_index>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 quarter_wave_ar_reflectance_f32
 
-The f32 form of L</quarter_wave_ar_reflectance>. It has the same arguments and the same result type.
+The single-precision form of L</quarter_wave_ar_reflectance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 v_coat_thicknesses_f32
 
-The f32 form of L</v_coat_thicknesses>. It has the same arguments and the same result type.
+The single-precision form of L</v_coat_thicknesses>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 bragg_bandwidth_f32
 
-The f32 form of L</bragg_bandwidth>. It has the same arguments and the same result type.
+The single-precision form of L</bragg_bandwidth>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_reflection_f32
 
-The f32 form of L</stack_reflection>. It has the same arguments and the same result type.
+The single-precision form of L</stack_reflection>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_transmission_f32
 
-The f32 form of L</stack_transmission>. It has the same arguments and the same result type.
+The single-precision form of L</stack_transmission>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_reflectance_f32
 
-The f32 form of L</stack_reflectance>. It has the same arguments and the same result type.
+The single-precision form of L</stack_reflectance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_transmittance_f32
 
-The f32 form of L</stack_transmittance>. It has the same arguments and the same result type.
+The single-precision form of L</stack_transmittance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_absorptance_f32
 
-The f32 form of L</stack_absorptance>. It has the same arguments and the same result type.
+The single-precision form of L</stack_absorptance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_layer_absorptance_f32
 
-The f32 form of L</stack_layer_absorptance>. It has the same arguments and the same result type.
+The single-precision form of L</stack_layer_absorptance>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_layer_absorptances_f32
 
-The f32 form of L</stack_layer_absorptances>. It has the same arguments and the same result type.
+The single-precision form of L</stack_layer_absorptances>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_flux_at_f32
 
-The f32 form of L</stack_flux_at>. It has the same arguments and the same result type.
+The single-precision form of L</stack_flux_at>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_absorption_density_f32
 
-The f32 form of L</stack_absorption_density>. It has the same arguments and the same result type.
+The single-precision form of L</stack_absorption_density>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 ellipsometric_angles_f32
 
-The f32 form of L</ellipsometric_angles>. It has the same arguments and the same result type.
+The single-precision form of L</ellipsometric_angles>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 pseudo_dielectric_f32
 
-The f32 form of L</pseudo_dielectric>. It has the same arguments and the same result type.
+The single-precision form of L</pseudo_dielectric>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_ellipsometric_angles_f32
 
-The f32 form of L</stack_ellipsometric_angles>. It has the same arguments and the same result type.
+The single-precision form of L</stack_ellipsometric_angles>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rho_from_angles_f32
 
-The f32 form of L</rho_from_angles>. It has the same arguments and the same result type.
+The single-precision form of L</rho_from_angles>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 ellipsometric_nsc_f32
 
-The f32 form of L</ellipsometric_nsc>. It has the same arguments and the same result type.
+The single-precision form of L</ellipsometric_nsc>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 pseudo_dielectric_from_angles_f32
 
-The f32 form of L</pseudo_dielectric_from_angles>. It has the same arguments and the same result type.
+The single-precision form of L</pseudo_dielectric_from_angles>. Its call form, input limits,
+return type, errors and example are the same. Add C<_f32> to the example name.
+Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head1 ERRORS
 
@@ -1122,8 +1765,16 @@ The C library file is missing. This error has a message, a reason and an empty f
 Each error object stringifies to its message. It has these methods: C<message>, C<status>,
 C<kind>, C<kind_name>, C<field>, C<reason>, C<position>, C<set>, C<expected>, C<found>,
 C<index>, C<expected_value> and C<found_value>. The last five return undef when their bit
-is not set in C<set>. A wrong count of arguments, or lists of unequal length, croak with plain text
-before the C call. Catch an error with C<eval>, save C<$@> at once, and test it with C<isa>:
+is not set in C<set>.
+C<status> is the encoded C code. C<kind> is its low byte. C<kind_name> is its text.
+C<field> is the core argument name. C<reason> explains the failure.
+C<position> is the zero-based C argument position, or undef when absent.
+The bits of C<set>, from bit 0 to bit 4, mark C<expected>, C<found>, C<index>,
+C<expected_value> and C<found_value>, in that order.
+C detail fields do not apply to C<LibraryNotFound>.
+A wrong count of arguments, or lists of unequal length, croak with plain text
+before the C call. Malformed Perl structures and FFI conversions can throw ordinary Perl errors.
+The core checks inputs in signature order. Catch an error with C<eval>, save C<$@> at once, and test it with C<isa>:
 
     use Math::RiceMath::Thinfilm qw(critical_angle);
     my $ok = eval { critical_angle( 1, 1.5 ); 1 };
@@ -1140,6 +1791,11 @@ precision, and gives the result as a Perl number. Single precision has about 7 d
 Double precision has about 15. A complex input is a real number, C<[re, im]> or
 C<{ re =E<gt> ..., im =E<gt> ... }>. A complex result is a hash reference with C<re> and C<im>.
 A whole-number argument, such as C<pairs>, must be a non-negative integer.
+C<pairs> is passed as uint32. Layer positions are passed as size_t.
+Use values in the stated domains before conversion. Numeric strings use Perl and
+FFI numeric conversion; there is no separate exact decimal arithmetic or string result.
+C<order> is a floating-point argument that must have a whole-number value.
+Complex parts, spectra and triples follow the selected floating-point precision.
 
 The tests compare the results with mpmath at 60 digits and with numpy.
 Each function has a bound from 16 to 256 units of machine epsilon times a scale of the case.

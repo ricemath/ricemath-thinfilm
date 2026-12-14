@@ -12,16 +12,30 @@ ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text()
 
 
+BLOCK = re.compile(
+    r"^(?P<ind>[ ]*)```python\n(?P<code>.*?)^(?P=ind)```\n\s*^(?P=ind)```text\n(?P<out>.*?)^(?P=ind)```",
+    re.DOTALL | re.MULTILINE,
+)
+
+
+def _dedent(text: str, indent: str) -> str:
+    return "".join(
+        line[len(indent) :] if line.startswith(indent) else line for line in text.splitlines(True)
+    )
+
+
 def test_example_runs_and_matches(tmp_path: Path) -> None:
-    """Given the README, when its example runs, then the output equals the output block."""
-    code = re.search(r"```python\n(.*?)```\s*```text\n(.*?)```", README, re.DOTALL)
-    assert code is not None
-    script = tmp_path / "readme_example.py"
-    script.write_text(code[1])
-    buffer = io.StringIO()
-    with contextlib.redirect_stdout(buffer):
-        runpy.run_path(str(script))
-    assert buffer.getvalue() == code[2]
+    """Given the README, when each example runs, then the output equals the output block."""
+    blocks = list(BLOCK.finditer(README))
+    assert len(blocks) > 60
+    for number, block in enumerate(blocks):
+        indent = block["ind"]
+        script = tmp_path / f"readme_example_{number}.py"
+        script.write_text(_dedent(block["code"], indent))
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            runpy.run_path(str(script))
+        assert buffer.getvalue() == _dedent(block["out"], indent), block["code"]
 
 
 def test_pyproject_readme() -> None:
@@ -30,10 +44,10 @@ def test_pyproject_readme() -> None:
 
 
 def test_links_are_absolute() -> None:
-    """Given the README, when links are listed, then each starts with https://."""
+    """Given the README, when links are listed, then each is absolute or an in-page link."""
     links = re.findall(r"\]\(([^)]*)\)", README)
     assert links
-    assert all(link.startswith("https://") for link in links)
+    assert all(link.startswith(("https://", "#")) for link in links)
 
 
 def test_no_repository_text() -> None:

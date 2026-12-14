@@ -15,3 +15,4 @@ The writable cache fixed staticcheck: Go analysis reported zero issues, and Go r
 Go cross-platform and standalone-module checks passed. WebAssembly compiled, types checked, and all 10,644 fixture rows matched native result bits; the remaining gate checks are running.
 WebAssembly tests passed, followed by 10,686 Python ctypes tests (three skipped); the gate is compiling the separate PyO3 binding checks.
 PyO3 release compilation passed; its clippy and test profiles are compiling. No test failures or additional source changes occurred.
+PyO3 clippy and its Rust test passed; maturin is building the extension for Python-side validation. Continue waiting for the gate result.

@@ -73,6 +73,7 @@ func TestRepoMissing(t *testing.T) {
 		for _, strict := range []string{"0", "1"} {
 			t.Run(mode+strict, func(t *testing.T) {
 				// Given missing repository input, when read, then skip or fail as configured.
+				//nolint:gosec // The test executable runs only the fixed missing-input probe.
 				cmd := exec.Command(os.Args[0], "-test.run=^TestRepoMissing$", "-test.v")
 				cmd.Env = append(os.Environ(), "RICEMATH_MISSING_PROBE="+mode, "RICEMATH_REPO_TESTS="+strict)
 				output, err := cmd.CombinedOutput()
@@ -114,6 +115,7 @@ func TestGateFixtureCopies(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
+		//nolint:gosec // The script is the repository gate check under test.
 		cmd := exec.Command("bash", "-c", script)
 		cmd.Dir = dir
 		output, err := cmd.CombinedOutput()

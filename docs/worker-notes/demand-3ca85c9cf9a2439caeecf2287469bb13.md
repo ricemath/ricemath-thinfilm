@@ -1,1 +1,2 @@
 Plan: fix failing doctest in src/batch/kernel.rs batch_kernel (line 18); run gate.
+- 2026-12-14T23:59:27Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-3ca85c9cf9a2439caeecf2287469bb13.md, src/batch/kernel.rs.

@@ -20,7 +20,7 @@ go get ricemath.com/thinfilm@v0.1.1
 ```
 
 Release tags use `go/v<version>`. The module version uses `v<version>`.
-The Go version number is the Rust crate version number.
+The module version is the Rust crate version.
 
 Import the package with:
 

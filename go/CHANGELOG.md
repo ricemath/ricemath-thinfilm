@@ -1,7 +1,7 @@
 # Changelog
 
 This file uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
-The Go version number is the Rust crate version number.
+The module version is the Rust crate version.
 Each release is the git tag `go/v<version>`.
 
 ## [0.1.1]

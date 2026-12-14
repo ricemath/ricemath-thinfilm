@@ -58,68 +58,79 @@ Indices are dimensionless. Colour weights and index data are caller inputs.
 | `Polarization` | Select `PolarizationS` or `PolarizationP`. |
 | `InvalidInputError` | First invalid argument and reason. |
 | `NoValueError` | Reason no finite result exists. |
-| `BrewsterAngle` | Returns atan(transmitted/incident), in radians. |
-| `CriticalAngle` | Returns asin(transmitted/incident), in radians. |
-| `RefractionAngle` | Returns asin(incident*sin(angle)/transmitted), in radians. |
-| `TirPhaseShifts` | Returns [s,p] phases -2*atan2(w,cos(angle)) and. |
-| `TirPhaseDifference` | Returns p-s in radians, with the errors of TirPhaseShifts. |
-| `PenetrationDepth` | Returns wavelength/(2*pi*incident*sqrt(sin²(angle)-n²)),. |
-| `Tristimulus` | Returns [X,Y,Z]=100*sum(spectrum*weight)/sum(yWeights). |
-| `Chromaticity` | Returns dimensionless [X/(X+Y+Z),Y/(X+Y+Z)]. |
-| `Cielab` | Returns dimensionless [116*f(Y/Yn)-16,500*(f(X/Xn)-f(Y/Yn)),. |
-| `XyzFromCielab` | Inverts Cielab: fy=(L+16)/116, fx=fy+a/500, fz=fy-b/200;. |
-| `Cielch` | Returns [L,hypot(a,b),atan2(b,a)] with hue in [0,2*pi) radians;. |
-| `DeltaE76` | Returns dimensionless hypot(hypot(dL,da),db). |
-| `DeltaE2000` | Returns dimensionless CIEDE2000 with kL=kC=kH=1:. |
-| `EllipsometricAngles` | Returns [atan2(|rp|,|rs|), arg(rp/rs)] in radians. |
-| `PseudoDielectric` | Returns ambient²*sin²(angle)*(1+tan²(angle)*((1-rho)/(1+rho))²),. |
-| `StackEllipsometricAngles` | Returns [psi,delta] from P/S = tan(psi)*exp(i*delta),. |
-| `RhoFromAngles` | Returns dimensionless tan(psi)*exp(i*delta) for angles in radians. |
-| `EllipsometricNsc` | Returns dimensionless [cos(2*psi),sin(2*psi)*cos(delta),. |
-| `PseudoDielectricFromAngles` | Returns PseudoDielectric(tan(psi)*exp(i*delta),1,. |
-| `FilmReflection` | Returns (r01+r12*exp(2i*beta))/(1+r01*r12*exp(2i*beta)), dimensionless. |
-| `FilmTransmission` | Returns t01*t12*exp(i*beta)/(1+r01*r12*exp(2i*beta)), dimensionless. |
-| `FilmReflectance` | Returns |FilmReflection|², dimensionless. |
-| `FilmTransmittance` | Returns |FilmTransmission|²*ft/f0, dimensionless, using normal energy flux. |
-| `FilmPhaseThickness` | Returns beta=2*pi*q*thickness/wavelength in radians. |
-| `FilmExtremumWavelength` | Returns 4*thickness*sqrt(filmIndex²-(ambient*sin(angle))²)/order, in the thickness length unit. |
-| `FilmThicknessFromFringes` | Returns wavelength1*wavelength2/(2*q*abs(wavelength1-wavelength2)), in the shared wavelength length unit. |
-| `InternalTransmittance` | Returns exp(-4*pi*d*Im(q)/wavelength), a dimensionless one-pass flux fraction. |
-| `CascadeReflectance` | Returns Rf+Tf*TfBack*Rb*a^2/(1-RfBack*Rb*a^2), dimensionless. |
-| `CascadeTransmittance` | Returns Tf*Tb*a/(1-RfBack*Rb*a^2), dimensionless. |
-| `SlabReflectance` | Cascades the bare surfaces: Rf+Tf*TfBack*Rb*a^2/(1-RfBack*Rb*a^2). |
-| `SlabTransmittance` | Cascades bare surfaces: Tf*Tb*a/(1-RfBack*Rb*a^2). |
-| `IncoherentStackReflectance` | Returns dimensionless R by cascading intensities from the exit toward the ambient. |
-| `IncoherentStackTransmittance` | Returns dimensionless T by cascading intensities from the exit toward the ambient. |
-| `IncoherentStackAbsorptance` | Returns (1-R)-T, dimensionless, without clamping. |
-| `NormalIndex` | Returns sqrt((index-xi)*(index+xi)), dimensionless, on the forward-wave branch. |
-| `FresnelReflection` | Returns dimensionless r_s=(qi-qt)/(qi+qt) or r_p=(Nt²*qi-Ni²*qt)/(Nt²*qi+Ni²*qt). |
-| `FresnelTransmission` | Returns dimensionless t_s=2*qi/(qi+qt) or t_p=2*Ni*Nt*qi/(Nt²*qi+Ni²*qt). |
-| `InterfaceReflectance` | Returns |r|², dimensionless, for dimensionless indices and xi. |
-| `InterfaceTransmittance` | Returns |t|²*ft/fi, dimensionless, with f=Re(q) for s and Re(N*conj(q)/conj(N)) for p. |
-| `RoughReflection` | Returns dimensionless r*exp(-2*k1*k2*roughness²), k=2*pi*q/wavelength. |
-| `DebyeWallerReflection` | Returns dimensionless r*exp(-2*k1²*roughness²), k1=2*pi*qi/wavelength. |
-| `RoughTransmission` | Returns dimensionless t*exp((k1-k2)²*roughness²/2), k=2*pi*q/wavelength. |
-| `RoughInterfaceReflectance` | Returns |RoughReflection|², dimensionless. |
-| `QuarterWaveThickness` | Returns wavelength/(4*sqrt((index-xi)*(index+xi))). |
-| `BraggReflectance` | Returns tanh(pairs*ln(high/low)+ln(substrate/ambient)/2)^2, the dimensionless design-wavelength reflectance of a quarter-wave mirror. |
-| `IdealArIndex` | Returns sqrt(ambient)*sqrt(substrate), a dimensionless index. |
-| `QuarterWaveArReflectance` | Returns ((ambient*substrate-film^2)/ (ambient*substrate+film^2))^2, dimensionless, using a scaled factored form. |
-| `VCoatThicknesses` | Returns outer and inner thicknesses p/(2*pi*n)*wavelength, where the phases solve zero normal-incidence reflection in (0, pi/2]. |
-| `BraggBandwidth` | Returns (4/pi)*atan2(abs(high-low),2*sqrt(high)*sqrt(low)), the dimensionless fractional stop-band width. |
-| `StackReflection` | Returns the amplitude reflection coefficient r of a coherent stack (Airy recursion), dimensionless. |
-| `StackTransmission` | Returns the amplitude transmission coefficient t of a coherent stack, dimensionless. |
-| `StackReflectance` | Returns R=|r|², dimensionless. |
-| `StackTransmittance` | Returns T=|t|²*fs/f0, dimensionless, where light entering an absorbing substrate counts. |
-| `StackAbsorptance` | Returns A=(1-R)-T, the fraction absorbed in the layers, dimensionless. |
-| `StackLayerAbsorptance` | Returns A_j of layers[layer]: net normal Poynting flux at its top less that at its bottom, over the incident flux, dimensionless. |
-| `StackLayerAbsorptances` | Writes StackLayerAbsorptance of every layer into out, bit for bit, dimensionless. |
-| `StackFluxAt` | Returns the net normal Poynting flux at depth in layers[layer] over the incident flux, dimensionless. |
-| `StackAbsorptionDensity` | Returns the absorbed power per length unit at depth in layers[layer], over the incident flux, in 1/(length unit). |
+| `BrewsterAngle` | Brewster angle for two real indices. |
+| `CriticalAngle` | Critical angle for total internal reflection. |
+| `RefractionAngle` | Refraction angle from Snell's law. |
+| `TirPhaseShifts` | Reflection phases for s and p under total internal reflection. |
+| `TirPhaseDifference` | Difference between the p and s reflection phases. |
+| `PenetrationDepth` | Evanescent-wave penetration depth. |
+| `Tristimulus` | Relative XYZ values from a spectrum and caller weights. |
+| `Chromaticity` | Chromaticity coordinates from XYZ values. |
+| `Cielab` | CIELAB coordinates from XYZ values and a white point. |
+| `XyzFromCielab` | XYZ values from CIELAB coordinates and a white point. |
+| `Cielch` | Lightness, chroma, and hue from CIELAB coordinates. |
+| `DeltaE76` | CIE76 colour difference. |
+| `DeltaE2000` | CIEDE2000 colour difference with unit weighting factors. |
+| `EllipsometricAngles` | Psi and delta from p and s reflection amplitudes. |
+| `PseudoDielectric` | Two-phase pseudo dielectric function from reflection amplitudes. |
+| `StackEllipsometricAngles` | Psi and delta for a coherent stack. |
+| `RhoFromAngles` | Complex reflection ratio from psi and delta. |
+| `EllipsometricNsc` | N, S, and C ellipsometric coordinates. |
+| `PseudoDielectricFromAngles` | Two-phase pseudo dielectric function from psi and delta. |
+| `FilmReflection` | Reflection amplitude of one film. |
+| `FilmTransmission` | Transmission amplitude of one film. |
+| `FilmReflectance` | Reflected power fraction of one film. |
+| `FilmTransmittance` | Transmitted power fraction of one film. |
+| `FilmPhaseThickness` | Complex phase thickness of one film. |
+| `FilmExtremumWavelength` | Wavelength of a film interference extremum. |
+| `FilmThicknessFromFringes` | Film thickness from two adjacent fringe wavelengths. |
+| `InternalTransmittance` | One-pass power fraction through a layer without boundary loss. |
+| `CascadeReflectance` | Reflected power fraction from a cascade of two surfaces. |
+| `CascadeTransmittance` | Transmitted power fraction from a cascade of two surfaces. |
+| `SlabReflectance` | Reflected power fraction of a bare thick slab. |
+| `SlabTransmittance` | Transmitted power fraction of a bare thick slab. |
+| `IncoherentStackReflectance` | Reflected power fraction of an incoherent stack. |
+| `IncoherentStackTransmittance` | Transmitted power fraction of an incoherent stack. |
+| `IncoherentStackAbsorptance` | Absorbed power fraction of an incoherent stack. |
+| `NormalIndex` | Normal index on the forward-wave branch. |
+| `FresnelReflection` | Fresnel reflection amplitude at an interface. |
+| `FresnelTransmission` | Fresnel transmission amplitude at an interface. |
+| `InterfaceReflectance` | Reflected power fraction at an interface. |
+| `InterfaceTransmittance` | Transmitted power fraction at an interface. |
+| `RoughReflection` | Reflection amplitude with the rough-interface correction. |
+| `DebyeWallerReflection` | Reflection amplitude with the Debye-Waller correction. |
+| `RoughTransmission` | Transmission amplitude with the rough-interface correction. |
+| `RoughInterfaceReflectance` | Reflected power fraction at a rough interface. |
+| `QuarterWaveThickness` | Quarter-wave thickness at a wavelength and tangential index. |
+| `BraggReflectance` | Reflectance of a quarter-wave mirror at its design wavelength. |
+| `IdealArIndex` | Ideal index of one antireflection film at normal incidence. |
+| `QuarterWaveArReflectance` | Reflectance of one quarter-wave antireflection film. |
+| `VCoatThicknesses` | Outer and inner thicknesses for a V-coat design. |
+| `BraggBandwidth` | Fractional high-reflectance bandwidth of a quarter-wave mirror. |
+| `StackReflection` | Reflection amplitude of a coherent stack. |
+| `StackTransmission` | Transmission amplitude of a coherent stack. |
+| `StackReflectance` | Reflected power fraction of a coherent stack. |
+| `StackTransmittance` | Transmitted power fraction of a coherent stack. |
+| `StackAbsorptance` | Total absorbed power fraction in a coherent stack. |
+| `StackLayerAbsorptance` | Absorbed power fraction in one stack layer. |
+| `StackLayerAbsorptances` | Absorbed power fractions in a caller output slice. |
+| `StackFluxAt` | Normalized net power flux at a depth in a stack layer. |
+| `StackAbsorptionDensity` | Normalized absorption per length at a depth in a layer. |
+| `Complex.Conj` | Complex conjugate. |
+| `Complex.NormSqr` | Squared complex magnitude. |
+| `Complex.Abs` | Complex magnitude. |
+| `Complex.Scale` | Scale a complex value. |
+| `Complex.Sqrt` | Principal complex square root. |
+| `Complex.Cis` | Complex exponential exp(i*z). |
+| `Complex.IsFinite` | Check that both complex components are finite. |
+| `Complex.Add` | Complex sum. |
+| `Complex.Sub` | Complex difference. |
+| `Complex.Mul` | Complex product. |
+| `Complex.Div` | Complex division. |
+| `Complex.Neg` | Complex negation. |
+| `Polarization.String` | Polarization name. |
 
-The `Complex` methods are `Conj`, `NormSqr`, `Abs`, `Scale`, `Sqrt`, `Cis`,
-`IsFinite`, `Add`, `Sub`, `Mul`, `Div`, and `Neg`.
-`Version` is the library version. `Polarization.String` returns the polarization name.
+`Version` is the library version.
 
 ## Errors
 
@@ -145,7 +156,7 @@ Go uses `math` for transcendental functions. It computes these operations in
 ## Versions
 
 Release tags use `go/vX.Y.Z`, for example `go/v0.1.1`.
-The Go version number is the Rust crate version number.
+The module version is the Rust crate version.
 Version v0 makes no stability promise. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentation

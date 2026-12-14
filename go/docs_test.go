@@ -221,7 +221,7 @@ func TestModuleDocumentLinks(t *testing.T) {
 	// Given module documents, when links are read, then each is HTTPS or a file within the module.
 	links := regexp.MustCompile(`\]\(([^)]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		doc := string(must(os.ReadFile(name)))
+		doc := string(must(fs.ReadFile(os.DirFS("."), name)))
 		doc = regexp.MustCompile("(?s)```.*?```").ReplaceAllString(doc, "")
 		doc = regexp.MustCompile("`[^`]*`").ReplaceAllString(doc, "")
 		for _, link := range links.FindAllStringSubmatch(doc, -1) {
@@ -233,7 +233,7 @@ func TestModuleDocumentLinks(t *testing.T) {
 				t.Errorf("%s: invalid module link %q", name, link[1])
 				continue
 			}
-			if info, err := os.Stat(target); err != nil || info.IsDir() {
+			if info, err := fs.Stat(os.DirFS("."), target); err != nil || info.IsDir() {
 				t.Errorf("%s: missing file for link %q", name, link[1])
 			}
 		}
@@ -256,14 +256,14 @@ func TestModuleHasNoObsoleteInstallPaths(t *testing.T) {
 	// Given module files, when scanned, then no old override or repository path remains.
 	obsolete := regexp.MustCompile(`(?m)replace\s+` + regexp.QuoteMeta("ricemath.com/thinfilm") + `\b`)
 	oldPath := "github.com/ricemath/" + "ricemath-thinfilm-rust/go"
-	err := filepath.WalkDir(".", func(path string, entry fs.DirEntry, err error) error {
+	err := fs.WalkDir(os.DirFS("."), ".", func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		if entry.IsDir() {
 			return nil
 		}
-		data, err := os.ReadFile(path)
+		data, err := fs.ReadFile(os.DirFS("."), path)
 		if err != nil {
 			return err
 		}
@@ -292,5 +292,13 @@ func TestModulePackageComment(t *testing.T) {
 	}
 	if _, err := os.Stat("doc.go"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestDocsGoModuleInstall(t *testing.T) {
+	// Given the repository guide, when read, then it uses the module proxy without overrides.
+	doc := string(repoFile(t, "docs/go.md"))
+	if !strings.Contains(doc, "go get ricemath.com/thinfilm@latest") || strings.Contains(doc, "replace ") {
+		t.Fatal("docs/go.md: want module proxy installation without an override")
 	}
 }

@@ -385,9 +385,786 @@ The groups are:
 
 Each name also exists with the suffix C<_f32>.
 
+=head2 brewster_angle
+
+Gives the angle at which light of the p polarization is not reflected.
+
+    my $angle = brewster_angle( $incident, $transmitted );
+
+Inputs are the two refractive indices. Returns a number (radians).
+Throws C<InvalidInput> or C<NoValue>. Example: C<brewster_angle( 1, 1.5 )> gives 0.982794.
+
+=head2 critical_angle
+
+Gives the smallest angle of total internal reflection.
+
+    my $angle = critical_angle( $incident, $transmitted );
+
+Returns a number (radians). It throws C<NoValue> when light goes from a thin medium into a dense one:
+C<critical_angle( 1, 1.5 )> throws C<NoValue> with the reason C<no total internal reflection>.
+
+=head2 refraction_angle
+
+Gives the angle of the refracted ray (Snell's law).
+
+    my $angle = refraction_angle( $incident, $transmitted, $angle );
+
+Returns a number (radians). Throws C<InvalidInput> or C<NoValue>.
+
+=head2 tir_phase_shifts
+
+Gives the s and p phase shifts of total internal reflection.
+
+    my ( $s, $p ) = @{ tir_phase_shifts( $incident, $transmitted, $angle ) };
+
+Returns an array reference of two numbers. Throws C<InvalidInput> or C<NoValue>.
+
+=head2 tir_phase_difference
+
+Gives the phase difference between the p and s polarizations in total internal reflection.
+
+    my $difference = tir_phase_difference( $incident, $transmitted, $angle );
+
+Returns a number. Throws C<InvalidInput> or C<NoValue>.
+
+=head2 penetration_depth
+
+Gives the depth that the evanescent wave reaches in total internal reflection.
+
+    my $depth = penetration_depth( $incident, $transmitted, $angle, $wavelength );
+
+Returns a number (nanometres). Throws C<InvalidInput> or C<NoValue>.
+
+=head2 tristimulus
+
+Integrates a spectrum with three weight lists to give the tristimulus values.
+
+    my ( $x, $y, $z ) = @{ tristimulus( \@spectrum, \@x_weights, \@y_weights, \@z_weights ) };
+
+The four lists must have one length, or the call croaks. Returns an array reference of three numbers.
+
+=head2 chromaticity
+
+Gives the chromaticity coordinates of an XYZ triple.
+
+    my ( $x, $y ) = @{ chromaticity( [ 20, 30, 50 ] ) };
+
+Returns an array reference of two numbers. The example gives 0.2 and 0.3.
+
+=head2 cielab
+
+Converts an XYZ triple to CIELAB for a white point.
+
+    my ( $l, $a, $b ) = @{ cielab( \@xyz, \@white ) };
+
+Returns an array reference of three numbers. Throws C<InvalidInput> or C<NoValue>.
+
+=head2 xyz_from_cielab
+
+Converts a CIELAB triple back to XYZ for a white point.
+
+    my ( $x, $y, $z ) = @{ xyz_from_cielab( \@lab, \@white ) };
+
+Returns an array reference of three numbers.
+
+=head2 cielch
+
+Converts a CIELAB triple to lightness, chroma and hue.
+
+    my ( $l, $c, $h ) = @{ cielch( \@lab ) };
+
+Returns an array reference of three numbers.
+
+=head2 delta_e76
+
+Gives the CIE 1976 colour difference of two CIELAB triples.
+
+    my $delta = delta_e76( \@lab1, \@lab2 );
+
+Returns a number.
+
+=head2 delta_e2000
+
+Gives the CIEDE2000 colour difference of two CIELAB triples.
+
+    my $delta = delta_e2000( \@lab1, \@lab2 );
+
+Returns a number.
+
+=head2 normal_index
+
+Gives the index of a medium for the normal direction of the light.
+
+    my $n = normal_index( [ 1.5, 0 ], 0 );
+
+Inputs are a complex index and the tangential index. Returns a hash reference with C<re> and C<im>.
+
+=head2 fresnel_reflection
+
+Gives the complex Fresnel reflection coefficient of one boundary.
+
+    my $r = fresnel_reflection( $polarization, $incident, $transmitted, $tangential_index );
+
+Returns a hash reference with C<re> and C<im>. Throws C<InvalidInput> or C<NoValue>.
+
+=head2 fresnel_transmission
+
+Gives the complex Fresnel transmission coefficient of one boundary.
+
+    my $t = fresnel_transmission( $polarization, $incident, $transmitted, $tangential_index );
+
+Returns a hash reference with C<re> and C<im>.
+
+=head2 interface_reflectance
+
+Gives the power fraction that one boundary reflects.
+
+    my $R = interface_reflectance( $polarization, $incident, $transmitted, $tangential_index );
+
+Returns a number.
+
+=head2 interface_transmittance
+
+Gives the power fraction that one boundary transmits.
+
+    my $T = interface_transmittance( $polarization, $incident, $transmitted, $tangential_index );
+
+Returns a number.
+
+=head2 rough_reflection
+
+Gives the complex reflection coefficient of a rough boundary.
+
+    my $r = rough_reflection( $pol, $incident, $transmitted, $tangential_index, $wavelength, $roughness );
+
+Returns a hash reference with C<re> and C<im>.
+
+=head2 debye_waller_reflection
+
+Gives the complex reflection coefficient of a rough boundary with the Debye-Waller factor.
+
+    my $r = debye_waller_reflection( $pol, $incident, $transmitted, $tangential_index, $wavelength, $roughness );
+
+Returns a hash reference with C<re> and C<im>.
+
+=head2 rough_transmission
+
+Gives the complex transmission coefficient of a rough boundary.
+
+    my $t = rough_transmission( $pol, $incident, $transmitted, $tangential_index, $wavelength, $roughness );
+
+Returns a hash reference with C<re> and C<im>.
+
+=head2 rough_interface_reflectance
+
+Gives the power fraction that a rough boundary reflects.
+
+    my $R = rough_interface_reflectance( $pol, $incident, $transmitted, $tangential_index, $wavelength, $roughness );
+
+Returns a number.
+
+=head2 film_reflection
+
+Gives the complex reflection coefficient of one film on a substrate.
+
+    my $r = film_reflection( $polarization, $ambient, $film, $substrate, $wavelength, $angle );
+
+The film is a layer hash reference. Returns a hash reference with C<re> and C<im>.
+
+=head2 film_transmission
+
+Gives the complex transmission coefficient of one film on a substrate.
+
+    my $t = film_transmission( $polarization, $ambient, $film, $substrate, $wavelength, $angle );
+
+Returns a hash reference with C<re> and C<im>.
+
+=head2 film_reflectance
+
+Gives the power fraction that one film on a substrate reflects.
+
+    my $film = { index => 1.38, thickness => 100 };
+    my $R = film_reflectance( 's', 1, $film, 1.52, 550, 0 );
+
+Returns a number. The example gives 0.012602.
+
+=head2 film_transmittance
+
+Gives the power fraction that one film on a substrate transmits.
+
+    my $T = film_transmittance( $polarization, $ambient, $film, $substrate, $wavelength, $angle );
+
+Returns a number.
+
+=head2 film_phase_thickness
+
+Gives the complex phase thickness of a film.
+
+    my $phase = film_phase_thickness( $ambient, $film, $wavelength, $angle );
+
+Returns a hash reference with C<re> and C<im>.
+
+=head2 film_extremum_wavelength
+
+Gives the wavelength of an extremum of the film reflectance for an order.
+
+    my $wavelength = film_extremum_wavelength( $ambient, $film_index, $thickness, $angle, $order );
+
+Returns a number (nanometres).
+
+=head2 film_thickness_from_fringes
+
+Gives the film thickness from the wavelengths of two neighbouring fringes.
+
+    my $thickness = film_thickness_from_fringes( $ambient, $film_index, $angle, $wavelength_1, $wavelength_2 );
+
+Returns a number (nanometres).
+
+=head2 internal_transmittance
+
+Gives the fraction of power that one thick layer lets through on one pass, after absorption.
+
+    my $T = internal_transmittance( $layer, $tangential_index, $wavelength );
+
+Returns a number.
+
+=head2 cascade_reflectance
+
+Combines the front and back reflectances of a thick layer with its internal transmittance.
+
+    my $R = cascade_reflectance( $fr, $ft, $frb, $ftb, $br, $internal );
+
+The names are front_reflectance, front_transmittance, front_reflectance_back,
+front_transmittance_back, back_reflectance and internal. Returns a number.
+
+=head2 cascade_transmittance
+
+Combines the front and back values of a thick layer to give its transmittance.
+
+    my $T = cascade_transmittance( $ft, $frb, $br, $bt, $internal );
+
+Returns a number.
+
+=head2 slab_reflectance
+
+Gives the incoherent reflectance of a thick slab.
+
+    my $R = slab_reflectance( $polarization, $ambient, $slab, $exit, $wavelength, $angle );
+
+Returns a number.
+
+=head2 slab_transmittance
+
+Gives the incoherent transmittance of a thick slab.
+
+    my $T = slab_transmittance( $polarization, $ambient, $slab, $exit, $wavelength, $angle );
+
+Returns a number.
+
+=head2 incoherent_stack_reflectance
+
+Gives the reflectance of a stack of thick layers.
+
+    my $R = incoherent_stack_reflectance( $polarization, $ambient, \@layers, $exit, $wavelength, $angle );
+
+Returns a number.
+
+=head2 incoherent_stack_transmittance
+
+Gives the transmittance of a stack of thick layers.
+
+    my $T = incoherent_stack_transmittance( $polarization, $ambient, \@layers, $exit, $wavelength, $angle );
+
+Returns a number.
+
+=head2 incoherent_stack_absorptance
+
+Gives the absorptance of a stack of thick layers.
+
+    my $A = incoherent_stack_absorptance( $polarization, $ambient, \@layers, $exit, $wavelength, $angle );
+
+Returns a number.
+
+=head2 quarter_wave_thickness
+
+Gives the thickness of a quarter-wave layer.
+
+    my $thickness = quarter_wave_thickness( 1.5, 550, 0 );
+
+Inputs are the index, the wavelength and the tangential index. Returns a number (nanometres).
+The example gives 91.666667.
+
+=head2 bragg_reflectance
+
+Gives the reflectance of a Bragg mirror.
+
+    my $R = bragg_reflectance( $high, $low, $pairs, $ambient, $substrate );
+
+C<pairs> must be a non-negative integer. Returns a number.
+
+=head2 ideal_ar_index
+
+Gives the index of an ideal single-layer anti-reflection coating.
+
+    my $n = ideal_ar_index( $ambient, $substrate );
+
+Returns a number.
+
+=head2 quarter_wave_ar_reflectance
+
+Gives the reflectance of a quarter-wave anti-reflection coating.
+
+    my $R = quarter_wave_ar_reflectance( $ambient, $film, $substrate );
+
+Returns a number.
+
+=head2 v_coat_thicknesses
+
+Gives the two layer thicknesses of a V-coat.
+
+    my ( $outer_nm, $inner_nm ) = @{ v_coat_thicknesses( $ambient, $outer, $inner, $substrate, $wavelength ) };
+
+Returns an array reference of two numbers (nanometres).
+
+=head2 bragg_bandwidth
+
+Gives the bandwidth of a Bragg mirror.
+
+    my $width = bragg_bandwidth( $high, $low );
+
+Returns a number.
+
+=head2 stack_reflection
+
+Gives the complex reflection coefficient of a multilayer stack.
+
+    my $r = stack_reflection( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle );
+
+C<layers> is an array reference of layers. Returns a hash reference with C<re> and C<im>.
+
+=head2 stack_transmission
+
+Gives the complex transmission coefficient of a multilayer stack.
+
+    my $t = stack_transmission( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle );
+
+Returns a hash reference with C<re> and C<im>.
+
+=head2 stack_reflectance
+
+Gives the power fraction that a multilayer stack reflects.
+
+    my $R = stack_reflectance( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle );
+
+Returns a number.
+
+=head2 stack_transmittance
+
+Gives the power fraction that a multilayer stack transmits.
+
+    my $T = stack_transmittance( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle );
+
+Returns a number.
+
+=head2 stack_absorptance
+
+Gives the power fraction that a multilayer stack absorbs.
+
+    my $A = stack_absorptance( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle );
+
+Returns a number.
+
+=head2 stack_layer_absorptance
+
+Gives the power fraction that one layer of a stack absorbs.
+
+    my $A = stack_layer_absorptance( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle, $layer );
+
+C<layer> is the zero-based position of the layer. Returns a number.
+
+=head2 stack_layer_absorptances
+
+Gives the absorptance of each layer of a stack.
+
+    my $list = stack_layer_absorptances( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle );
+
+Returns an array reference with one number for each layer. The C library takes at most 64 layers.
+
+=head2 stack_flux_at
+
+Gives the power flux at a depth inside one layer of a stack.
+
+    my $flux = stack_flux_at( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle, $layer, $depth );
+
+Returns a number.
+
+=head2 stack_absorption_density
+
+Gives the absorbed power density at a depth inside one layer of a stack.
+
+    my $density = stack_absorption_density( $polarization, $ambient, \@layers, $substrate, $wavelength, $angle, $layer, $depth );
+
+Returns a number.
+
+=head2 ellipsometric_angles
+
+Gives psi and delta from the complex reflection coefficients for p and s.
+
+    my ( $psi, $delta ) = @{ ellipsometric_angles( $r_p, $r_s ) };
+
+Returns an array reference of two numbers.
+
+=head2 pseudo_dielectric
+
+Gives the pseudo dielectric function from the reflection coefficients.
+
+    my $epsilon = pseudo_dielectric( $r_p, $r_s, $ambient, $angle );
+
+Returns a hash reference with C<re> and C<im>.
+
+=head2 stack_ellipsometric_angles
+
+Gives psi and delta of a multilayer stack.
+
+    my ( $psi, $delta ) = @{ stack_ellipsometric_angles( $ambient, \@layers, $substrate, $wavelength, $angle ) };
+
+Returns an array reference of two numbers.
+
+=head2 rho_from_angles
+
+Gives the complex ratio rho from psi and delta.
+
+    my $rho = rho_from_angles( $psi, $delta );
+
+Returns a hash reference with C<re> and C<im>.
+
+=head2 ellipsometric_nsc
+
+Gives the three values N, S and C from psi and delta.
+
+    my ( $n, $s, $c ) = @{ ellipsometric_nsc( $psi, $delta ) };
+
+Returns an array reference of three numbers.
+
+=head2 pseudo_dielectric_from_angles
+
+Gives the pseudo dielectric function from psi and delta.
+
+    my $epsilon = pseudo_dielectric_from_angles( $psi, $delta, $ambient, $angle );
+
+Returns a hash reference with C<re> and C<im>.
+
+=head2 brewster_angle_f32
+
+The f32 form of L</brewster_angle>. It has the same arguments and the same result type.
+
+=head2 critical_angle_f32
+
+The f32 form of L</critical_angle>. It has the same arguments and the same result type.
+
+=head2 refraction_angle_f32
+
+The f32 form of L</refraction_angle>. It has the same arguments and the same result type.
+
+=head2 tir_phase_shifts_f32
+
+The f32 form of L</tir_phase_shifts>. It has the same arguments and the same result type.
+
+=head2 tir_phase_difference_f32
+
+The f32 form of L</tir_phase_difference>. It has the same arguments and the same result type.
+
+=head2 penetration_depth_f32
+
+The f32 form of L</penetration_depth>. It has the same arguments and the same result type.
+
+=head2 tristimulus_f32
+
+The f32 form of L</tristimulus>. It has the same arguments and the same result type.
+
+=head2 chromaticity_f32
+
+The f32 form of L</chromaticity>. It has the same arguments and the same result type.
+
+=head2 cielab_f32
+
+The f32 form of L</cielab>. It has the same arguments and the same result type.
+
+=head2 xyz_from_cielab_f32
+
+The f32 form of L</xyz_from_cielab>. It has the same arguments and the same result type.
+
+=head2 cielch_f32
+
+The f32 form of L</cielch>. It has the same arguments and the same result type.
+
+=head2 delta_e76_f32
+
+The f32 form of L</delta_e76>. It has the same arguments and the same result type.
+
+=head2 delta_e2000_f32
+
+The f32 form of L</delta_e2000>. It has the same arguments and the same result type.
+
+=head2 normal_index_f32
+
+The f32 form of L</normal_index>. It has the same arguments and the same result type.
+
+=head2 fresnel_reflection_f32
+
+The f32 form of L</fresnel_reflection>. It has the same arguments and the same result type.
+
+=head2 fresnel_transmission_f32
+
+The f32 form of L</fresnel_transmission>. It has the same arguments and the same result type.
+
+=head2 interface_reflectance_f32
+
+The f32 form of L</interface_reflectance>. It has the same arguments and the same result type.
+
+=head2 interface_transmittance_f32
+
+The f32 form of L</interface_transmittance>. It has the same arguments and the same result type.
+
+=head2 rough_reflection_f32
+
+The f32 form of L</rough_reflection>. It has the same arguments and the same result type.
+
+=head2 debye_waller_reflection_f32
+
+The f32 form of L</debye_waller_reflection>. It has the same arguments and the same result type.
+
+=head2 rough_transmission_f32
+
+The f32 form of L</rough_transmission>. It has the same arguments and the same result type.
+
+=head2 rough_interface_reflectance_f32
+
+The f32 form of L</rough_interface_reflectance>. It has the same arguments and the same result type.
+
+=head2 film_reflection_f32
+
+The f32 form of L</film_reflection>. It has the same arguments and the same result type.
+
+=head2 film_transmission_f32
+
+The f32 form of L</film_transmission>. It has the same arguments and the same result type.
+
+=head2 film_reflectance_f32
+
+The f32 form of L</film_reflectance>. It has the same arguments and the same result type.
+
+=head2 film_transmittance_f32
+
+The f32 form of L</film_transmittance>. It has the same arguments and the same result type.
+
+=head2 film_phase_thickness_f32
+
+The f32 form of L</film_phase_thickness>. It has the same arguments and the same result type.
+
+=head2 film_extremum_wavelength_f32
+
+The f32 form of L</film_extremum_wavelength>. It has the same arguments and the same result type.
+
+=head2 film_thickness_from_fringes_f32
+
+The f32 form of L</film_thickness_from_fringes>. It has the same arguments and the same result type.
+
+=head2 internal_transmittance_f32
+
+The f32 form of L</internal_transmittance>. It has the same arguments and the same result type.
+
+=head2 cascade_reflectance_f32
+
+The f32 form of L</cascade_reflectance>. It has the same arguments and the same result type.
+
+=head2 cascade_transmittance_f32
+
+The f32 form of L</cascade_transmittance>. It has the same arguments and the same result type.
+
+=head2 slab_reflectance_f32
+
+The f32 form of L</slab_reflectance>. It has the same arguments and the same result type.
+
+=head2 slab_transmittance_f32
+
+The f32 form of L</slab_transmittance>. It has the same arguments and the same result type.
+
+=head2 incoherent_stack_reflectance_f32
+
+The f32 form of L</incoherent_stack_reflectance>. It has the same arguments and the same result type.
+
+=head2 incoherent_stack_transmittance_f32
+
+The f32 form of L</incoherent_stack_transmittance>. It has the same arguments and the same result type.
+
+=head2 incoherent_stack_absorptance_f32
+
+The f32 form of L</incoherent_stack_absorptance>. It has the same arguments and the same result type.
+
+=head2 quarter_wave_thickness_f32
+
+The f32 form of L</quarter_wave_thickness>. It has the same arguments and the same result type.
+
+=head2 bragg_reflectance_f32
+
+The f32 form of L</bragg_reflectance>. It has the same arguments and the same result type.
+
+=head2 ideal_ar_index_f32
+
+The f32 form of L</ideal_ar_index>. It has the same arguments and the same result type.
+
+=head2 quarter_wave_ar_reflectance_f32
+
+The f32 form of L</quarter_wave_ar_reflectance>. It has the same arguments and the same result type.
+
+=head2 v_coat_thicknesses_f32
+
+The f32 form of L</v_coat_thicknesses>. It has the same arguments and the same result type.
+
+=head2 bragg_bandwidth_f32
+
+The f32 form of L</bragg_bandwidth>. It has the same arguments and the same result type.
+
+=head2 stack_reflection_f32
+
+The f32 form of L</stack_reflection>. It has the same arguments and the same result type.
+
+=head2 stack_transmission_f32
+
+The f32 form of L</stack_transmission>. It has the same arguments and the same result type.
+
+=head2 stack_reflectance_f32
+
+The f32 form of L</stack_reflectance>. It has the same arguments and the same result type.
+
+=head2 stack_transmittance_f32
+
+The f32 form of L</stack_transmittance>. It has the same arguments and the same result type.
+
+=head2 stack_absorptance_f32
+
+The f32 form of L</stack_absorptance>. It has the same arguments and the same result type.
+
+=head2 stack_layer_absorptance_f32
+
+The f32 form of L</stack_layer_absorptance>. It has the same arguments and the same result type.
+
+=head2 stack_layer_absorptances_f32
+
+The f32 form of L</stack_layer_absorptances>. It has the same arguments and the same result type.
+
+=head2 stack_flux_at_f32
+
+The f32 form of L</stack_flux_at>. It has the same arguments and the same result type.
+
+=head2 stack_absorption_density_f32
+
+The f32 form of L</stack_absorption_density>. It has the same arguments and the same result type.
+
+=head2 ellipsometric_angles_f32
+
+The f32 form of L</ellipsometric_angles>. It has the same arguments and the same result type.
+
+=head2 pseudo_dielectric_f32
+
+The f32 form of L</pseudo_dielectric>. It has the same arguments and the same result type.
+
+=head2 stack_ellipsometric_angles_f32
+
+The f32 form of L</stack_ellipsometric_angles>. It has the same arguments and the same result type.
+
+=head2 rho_from_angles_f32
+
+The f32 form of L</rho_from_angles>. It has the same arguments and the same result type.
+
+=head2 ellipsometric_nsc_f32
+
+The f32 form of L</ellipsometric_nsc>. It has the same arguments and the same result type.
+
+=head2 pseudo_dielectric_from_angles_f32
+
+The f32 form of L</pseudo_dielectric_from_angles>. It has the same arguments and the same result type.
+
 =head1 ERRORS
 
 A non-zero C status throws L<Math::RiceMath::Thinfilm::Error> or the subclass of its kind,
-with the fields of the C error detail. A missing library throws C<LibraryNotFound>.
+with the fields of the C error detail. The classes are:
+
+=over 4
+
+=item C<Math::RiceMath::Thinfilm::Error::InvalidInput>
+
+An argument is outside its domain.
+
+=item C<Math::RiceMath::Thinfilm::Error::NoValue>
+
+The inputs are valid, but no finite defined answer exists.
+
+=item C<Math::RiceMath::Thinfilm::Error::NullPointer>
+
+The C library got a null pointer.
+
+=item C<Math::RiceMath::Thinfilm::Error::Panic>
+
+The Rust core panicked.
+
+=item C<Math::RiceMath::Thinfilm::Error::UnknownError>
+
+The C library gave a status that has no known kind.
+
+=item C<Math::RiceMath::Thinfilm::Error::LibraryNotFound>
+
+The C library file is missing. This error has a message, a reason and an empty field.
+
+=back
+
+Each error object stringifies to its message. It has these methods: C<message>, C<status>,
+C<kind>, C<kind_name>, C<field>, C<reason>, C<position>, C<set>, C<expected>, C<found>,
+C<index>, C<expected_value> and C<found_value>. The last five return undef when their bit
+is not set in C<set>. A wrong count of arguments, or lists of unequal length, croak with plain text
+before the C call. Catch an error with C<eval>, save C<$@> at once, and test it with C<isa>:
+
+    use Math::RiceMath::Thinfilm qw(critical_angle);
+    my $ok = eval { critical_angle( 1, 1.5 ); 1 };
+    if ( !$ok ) {
+        my $error = $@;
+        printf "%s: %s\n", $error->kind_name, $error->reason;
+    }
+
+=head1 NUMBER TYPES AND ACCURACY
+
+A Perl number is a double. A name without a suffix calculates in double precision (f64).
+A name with the suffix C<_f32> rounds the inputs to single precision, calculates in single
+precision, and gives the result as a Perl number. Single precision has about 7 decimal digits.
+Double precision has about 15. A complex input is a real number, C<[re, im]> or
+C<{ re =E<gt> ..., im =E<gt> ... }>. A complex result is a hash reference with C<re> and C<im>.
+A whole-number argument, such as C<pairs>, must be a non-negative integer.
+
+The tests compare the results with mpmath at 60 digits and with numpy.
+Each function has a bound from 16 to 256 units of machine epsilon times a scale of the case.
+The largest measured error is 46.499 units, for C<film_transmittance> in f64.
+This module adds no error: its results have the same bits as the C library.
+
+=head1 SEE ALSO
+
+L<Math::RiceMath::Thinfilm::Error>, L<Math::RiceMath::Thinfilm::FFI>, L<Math::RiceMath>,
+L<https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/docs/perl.md>,
+L<https://ricemath.com/>.
+
+=head1 SUPPORT
+
+Report bugs at L<https://github.com/ricemath/ricemath-thinfilm/issues>.
+Read this documentation at L<https://metacpan.org/pod/Math::RiceMath::Thinfilm>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (c) Kevin J. Rice. All rights reserved.
+This software is licensed under MIT OR Apache-2.0.
+See L<https://justanyone.com>.
 
 =cut

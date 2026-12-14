@@ -2,7 +2,7 @@
 --  gate builds in target/ada and the tree stays clean.
 project Ricemath_Thinfilm is
 
-   Object_Root : constant String := external ("RICEMATH_ADA_OBJ", "../target/ada");
+   Object_Root := external ("RICEMATH_ADA_OBJ", "../target/ada");
 
    for Source_Dirs use ("src");
    for Object_Dir use Object_Root & "/lib";
@@ -15,7 +15,7 @@ project Ricemath_Thinfilm is
         ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
          "-ffp-contract=off", "-O1",
          "-gnaty3", "-gnatya", "-gnatyb", "-gnatyc", "-gnatye", "-gnatyf",
-         "-gnatyh", "-gnatyi", "-gnatyk", "-gnatyl", "-gnatym", "-gnatyn",
+         "-gnatyh", "-gnatyi", "-gnatyk", "-gnatyl", "-gnatyM100", "-gnatyn",
          "-gnatyp", "-gnatyr", "-gnatyt", "-gnatyx");
    end Compiler;
 

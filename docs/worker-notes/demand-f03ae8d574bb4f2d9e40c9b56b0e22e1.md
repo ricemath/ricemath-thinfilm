@@ -8,3 +8,4 @@ I removed that mode and will rerun the focused suite and Perl style checks.
 The repo-only workflow assertions now pass in the packaged-distribution test as well as the checkout.
 I replaced the complex regexes with literal checks and will run Perl lint, the Perl suite, and the full gate.
 - 2026-12-14T21:03:26Z launcher: no commit for 61 s; 513 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f03ae8d574bb4f2d9e40c9b56b0e22e1.md, perl/t/00-dist.t.
+- 2026-12-14T21:04:31Z launcher: no commit for 62 s; 578 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f03ae8d574bb4f2d9e40c9b56b0e22e1.md, perl/t/00-dist.t.

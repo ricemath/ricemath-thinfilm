@@ -39,3 +39,5 @@ The gate passed Perl, Python, MATLAB/Octave and Excel, then Wine failed to creat
 Next I will rerun with XDG_RUNTIME_DIR under /tmp and keep XDG_CACHE_HOME there as well.
 The third gate run has again cleared the early checks and is moving through the cached Cargo suites.
 The runtime directory is now private and writable; I will check whether Wine accepts it at the XLL stage.
+The private XDG runtime directory let the rerun proceed past the XLL cross build, and cached Rust, Go, and wasm checks passed.
+The Python ctypes suite is nearly complete; I will follow the rerun through its PyO3, Perl, and Wine stages.

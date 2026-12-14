@@ -11,6 +11,7 @@ use lib "$Bin/../lib";
 
 require Test2::V0;
 Test2::V0->import;
+skip_all('repository checkout required') if !-e "$Bin/../../.git";
 require Math::RiceMath::Thinfilm;
 
 sub read_file {

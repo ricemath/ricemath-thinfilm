@@ -5,12 +5,14 @@ use warnings;
 
 use Carp                  qw(croak);
 use Exporter              qw(import);
+use File::Basename        qw(dirname);
+use File::Spec            ();
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 
 use Math::RiceMath::Thinfilm::Error ();
 use Math::RiceMath::Thinfilm::FFI   ();
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 our ( @EXPORT_OK, %CODES );
 
 my $NS = 'Math::RiceMath::Thinfilm::FFI';
@@ -84,6 +86,92 @@ my @TABLE = (
     [ 'psi delta',                                 'dd',    '3', 'ellipsometric_nsc' ],
     [ 'psi delta ambient angle',                   'dddd',  'C', 'pseudo_dielectric_from_angles' ],
 );
+
+# Discovery is separate from loading so an installed dist needs no native library at import.
+sub _platform_libraries {
+    my ($platform) = @_;
+    return qw(ricemath_thinfilm_capi.dll libricemath_thinfilm_capi.dll) if $platform eq 'MSWin32';
+    return 'libricemath_thinfilm_capi.dylib'                            if $platform eq 'darwin';
+    return 'libricemath_thinfilm_capi.so';
+}
+
+sub _alien_libraries {
+    my @libraries;
+    eval {
+        require Alien::RiceMath;
+        @libraries = Alien::RiceMath->dynamic_libs;
+        1;
+    };
+    return @libraries;
+}
+
+sub _check_libraries {
+    my @libraries;
+    eval {
+        require FFI::CheckLib;
+        @libraries = FFI::CheckLib::find_lib( lib => 'ricemath_thinfilm_capi' );
+        1;
+    };
+    return @libraries;
+}
+
+sub _library_directories {
+    my ($platform)  = @_;
+    my @variables   = $platform eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my $separator   = $platform eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+    my @directories = map { split $separator, $ENV{$_} // q{} } @variables;
+    return ( ( grep {length} @directories ), qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+}
+
+sub _repository_directory {
+    return File::Spec->catdir( dirname(__FILE__), ('..') x 4, 'target', 'release' );
+}
+
+sub _library_missing {
+    my ($given) = @_;
+    return Math::RiceMath::Thinfilm::Error::LibraryNotFound->throw(
+        message => 'C library not found: RICEMATH_THINFILM_LIB='
+            . ( $given // q{(unset)} ) . '; '
+            . join( q{, }, _platform_libraries($^O) )
+            . '; get a prebuilt C archive from https://github.com/ricemath/ricemath-thinfilm/releases',
+        reason => 'library not found',
+        field  => q{},
+    );
+}
+
+sub _first_library {
+    return ( grep { defined && !ref && -f } @_ )[0];
+}
+
+sub _scan_libraries {
+    my ( $names, @directories ) = @_;
+    for my $directory (@directories) {
+        next if ref $directory;
+        my $found = _first_library( map { File::Spec->catfile( $directory, $_ ) } @{$names} );
+        return $found if defined $found;
+    }
+    return;
+}
+
+sub _library_path {
+    my $given = $ENV{RICEMATH_THINFILM_LIB};
+    if ( defined $given && length $given ) {
+        return $given if -f $given;
+        return _library_missing($given);
+    }
+    my @names = _platform_libraries($^O);
+    my $found = _first_library( _alien_libraries() );
+    return $found if defined $found;
+    $found = _scan_libraries( \@names,
+        map { ref ? () : File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Thinfilm) ) }
+            @INC );
+    return $found if defined $found;
+    $found = _first_library( _check_libraries() );
+    return $found if defined $found;
+    $found = _scan_libraries( \@names, _library_directories($^O), _repository_directory() );
+    return $found if defined $found;
+    return _library_missing($given);
+}
 
 my $KEEP;    # the packed layers stay alive while C reads them
 
@@ -212,7 +300,13 @@ Each function has an f64 form and an f32 form with the suffix C<_f32>. Arguments
 A complex number is a number, C<[re, im]> or C<{re =E<gt> ..., im =E<gt> ...}>; a complex result is
 a hash reference. A layer is C<{ index =E<gt> complex, thickness =E<gt> number }>. A polarization is
 C<s>, C<p>, 0 or 1. Triples and lists are array references.
-The library is C<RICEMATH_THINFILM_LIB>, else the release build under the repository root.
+Set C<RICEMATH_THINFILM_LIB> to the C library file to select it explicitly.
+A missing explicit path throws C<LibraryNotFound>.
+Otherwise the search checks optional Alien::RiceMath, installed share directories,
+optional FFI::CheckLib, system library paths, and the repository release build, in that order.
+Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
+Get prebuilt C archives from L<https://github.com/ricemath/ricemath-thinfilm/releases>.
+Alien::RiceMath and FFI::CheckLib are optional. They are not required dependencies.
 
 =head1 FUNCTIONS
 

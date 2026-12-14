@@ -32,6 +32,8 @@ find(
             return if !-f $File::Find::name;
             my $name = $File::Find::name;
             $name =~ s{\A\Q$dist\E/}{}xms;
+            return if $name =~ m{\A(?:META[.](?:yml|json)|MYMETA[.][^/]+|Makefile|pm_to_blib)\z}xms;
+            return if $name =~ m{\Ablib/}xms;
             push @files, $name;
         },
     },
@@ -46,9 +48,12 @@ for my $name (@manifest) {
 # Given the module, when loaded, then its version matches the Rust package.
 require Math::RiceMath::Thinfilm;
 pass('The module loads');
-my ($version) = read_file("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
-ok( defined $version, 'Cargo.toml declares a version' );
-is( $Math::RiceMath::Thinfilm::VERSION, $version, 'Perl and Rust versions match' );
+if ( -f "$dist/../Cargo.toml" ) {
+    my ($version) = read_file("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
+    ok( defined $version, 'Cargo.toml declares a version' );
+    ( my $perl_version = $Math::RiceMath::Thinfilm::VERSION ) =~ s/\Av//xms;
+    is( $perl_version, $version, 'Perl and Rust versions match' );
+}
 is( scalar @Math::RiceMath::Thinfilm::EXPORT_OK,
     116, 'The binding exports 58 functions and their f32 twins' );
 

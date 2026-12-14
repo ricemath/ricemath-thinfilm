@@ -15,6 +15,7 @@ use Config     qw(config_sh);
 
 require Test2::V0;
 Test2::V0->import;
+skip_all('repository checkout required') if !-e "$Bin/../../.git";
 
 my ($make) = config_sh() =~ m{^make='([^']+)'}xms;
 $make ||= 'make';
@@ -77,6 +78,7 @@ run_in( $temp, $make, 'dist' );
 my @archives = glob "$temp/Math-RiceMath-Thinfilm-*.tar.gz";
 is( scalar @archives, 1, 'make dist produces one tarball' );
 ok( @archives && -s $archives[0], 'The tarball is nonempty' );
+like( $archives[0], qr{/Math-RiceMath-Thinfilm-v0[.]1[.]1[.]tar[.]gz\z}xms, 'strict tarball name' );
 is( files($root), $before, 'Distribution checks leave the source tree unchanged' );
 
 done_testing();

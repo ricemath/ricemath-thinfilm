@@ -6,3 +6,4 @@ No release, tag, push, or network operation will run in this checkout.
 The initial workflow and docs tests failed as expected. The shared fixture helper cannot run under the C crate manifest, so this structural test follows the existing C test convention without that helper.
 Implemented five archives, fixed toolchain, normalized archive metadata, native smoke checks, checksum verification, and tag-only release upload. Used macos-15 because the existing gate rejects retired macos-14 runners.
 Focused workflow tests and strict Clippy passed. The full gate is running; the workflow is picked up by existing pin and runner checks and the Rust workspace tests without a gate edit.
+Workflow YAML and embedded Bash syntax passed. Two runs of the actual Linux packaging script gave identical archive hashes; both extracted static and shared libraries compiled and ran the C example.

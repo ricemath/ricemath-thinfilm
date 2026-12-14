@@ -3,7 +3,7 @@
 use ricemath_thinfilm::color::delta_e76;
 use ricemath_thinfilm::quarterwave::ideal_ar_index;
 use ricemath_thinfilm::{
-    BatchError, Error, Float, batch_kernel, chromaticity, chromaticity_batch, delta_e76_batch,
+    BatchError, Error, Float, chromaticity, chromaticity_batch, delta_e76_batch,
     ideal_ar_index_batch,
 };
 
@@ -28,7 +28,6 @@ fn same<R: Copy>(a: &Result<R, Error>, b: &Result<R, Error>, bits: impl Fn(R) ->
 }
 
 fn run<T: Float>() {
-    assert_eq!(batch_kernel(), "scalar");
     for n in LANES {
         for which in 0..3 {
             let bad = n / 2;

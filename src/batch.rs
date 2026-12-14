@@ -2,7 +2,6 @@
 //!
 //! Each lane has the bits, or the error, of the scalar function for that element. The input is
 //! cut into chunks of at most 64 lanes. Nothing is allocated.
-//!
 
 mod kernel;
 

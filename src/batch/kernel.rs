@@ -1,12 +1,10 @@
-//! Lane kernels of the batch functions. Each lane runs the scalar function, so each result has
-//! the same bits as the scalar call.
+//! Lane kernels: each lane runs the scalar function, so the bits are the same.
 
 use crate::color::{chromaticity, delta_e76};
 use crate::error::Error;
 use crate::float::Float;
 use crate::quarterwave::ideal_ar_index;
 
-/// The most lanes a kernel gets in one call.
 pub(super) const CHUNK: usize = 64;
 
 /// The name of the kernel in use.

@@ -83,9 +83,9 @@ my $meta      = CPAN::Meta->load_file("$temp/Math-RiceMath-Thinfilm-v0.1.1/META.
 my $data      = $meta->as_struct;
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid, 'META.json validates against its meta-spec' );
-is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
-is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-is( $data->{license},              [qw(mit apache_2_0)],                  'dual licence' );
+is( $data->{'meta-spec'}{version}, 2,                                         'meta-spec 2' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'],     'author' );
+is( { map { $_ => 1 } @{ $data->{license} } }, { mit => 1, apache_2_0 => 1 }, 'dual licence' );
 my $url = 'https://github.com/ricemath/ricemath-thinfilm';
 is( $data->{resources},
     {   homepage   => "$url/blob/HEAD/docs/perl.md",

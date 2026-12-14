@@ -23,8 +23,9 @@ func readmeBlocks(doc string) []readmeBlock {
 		doc = doc[:i]
 	}
 	re := regexp.MustCompile("(?s)\n( *)```go\n([^`]*?)\n *```\n\n *(?:Its output|Printed result):\n\n *```text\n([^`]*?)\n *```")
-	var blocks []readmeBlock
-	for _, m := range re.FindAllStringSubmatch(doc, -1) {
+	all := re.FindAllStringSubmatch(doc, -1)
+	blocks := make([]readmeBlock, 0, len(all))
+	for _, m := range all {
 		undent := func(s string) string {
 			lines := strings.Split(s, "\n")
 			for i, l := range lines {
@@ -50,43 +51,38 @@ func runGo(t *testing.T, dir string) string {
 	return strings.TrimSuffix(string(out), "\n")
 }
 
-func TestReadmeExamplesRun(t *testing.T) {
-	// Given the Go page, when each example runs, then its output equals the block after it.
-	if _, err := exec.LookPath("go"); err != nil {
-		t.Skip("go tool not found")
-	}
-	doc := string(must(os.ReadFile("README.md")))
-	blocks := readmeBlocks(doc)
-	if len(blocks) < 32 {
-		t.Fatalf("found %d example blocks, want at least 32", len(blocks))
-	}
+func writeModule(t *testing.T, dir, name, code string) {
+	t.Helper()
 	root := must(filepath.Abs("."))
-	gomod := func(name string) string {
-		return "module " + name + "\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-thinfilm-rust/go v0.0.0\n\n" +
-			"replace github.com/ricemath/ricemath-thinfilm-rust/go => " + root + "\n"
+	gomod := "module " + name + "\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-thinfilm-rust/go v0.0.0\n\n" +
+		"replace github.com/ricemath/ricemath-thinfilm-rust/go => " + root + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600); err != nil {
+		t.Fatal(err)
 	}
-	// All example bodies go in one program. Each program block has its own folder.
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// bodyProgram joins all example bodies into one program.
+func bodyProgram(bodies []readmeBlock) string {
 	var prog strings.Builder
 	prog.WriteString("package main\n\nimport (\n\t\"fmt\"\n\n\tthinfilm \"github.com/ricemath/ricemath-thinfilm-rust/go\"\n)\n\nvar _ = thinfilm.Version\n\n")
-	var bodies []readmeBlock
-	for _, b := range blocks {
-		if !b.program {
-			fmt.Fprintf(&prog, "func ex%d() {\n\t%s\n}\n\n", len(bodies), strings.ReplaceAll(b.code, "\n", "\n\t"))
-			bodies = append(bodies, b)
-		}
+	for i, b := range bodies {
+		fmt.Fprintf(&prog, "func ex%d() {\n\t%s\n}\n\n", i, strings.ReplaceAll(b.code, "\n", "\n\t"))
 	}
 	prog.WriteString("func main() {\n")
 	for i := range bodies {
 		fmt.Fprintf(&prog, "\tfmt.Println(\"=== %d\")\n\tex%d()\n", i, i)
 	}
 	prog.WriteString("}\n")
+	return prog.String()
+}
+
+func checkBodies(t *testing.T, bodies []readmeBlock) {
+	t.Helper()
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(prog.String()), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod("examples")), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	writeModule(t, dir, "examples", bodyProgram(bodies))
 	got := runGo(t, dir)
 	for i, b := range bodies {
 		start := fmt.Sprintf("=== %d\n", i)
@@ -102,21 +98,30 @@ func TestReadmeExamplesRun(t *testing.T) {
 			t.Errorf("README.md example %d (%q): got %q, want %q", i, strings.SplitN(b.code, "\n", 2)[0], rest, b.want)
 		}
 	}
+}
+
+func TestReadmeExamplesRun(t *testing.T) {
+	// Given the Go page, when each example runs, then its output equals the block after it.
+	if _, err := exec.LookPath("go"); err != nil {
+		t.Skip("go tool not found")
+	}
+	blocks := readmeBlocks(string(must(os.ReadFile("README.md"))))
+	if len(blocks) < 32 {
+		t.Fatalf("found %d example blocks, want at least 32", len(blocks))
+	}
+	var bodies []readmeBlock
 	for i, b := range blocks {
 		if !b.program {
+			bodies = append(bodies, b)
 			continue
 		}
 		pdir := t.TempDir()
-		if err := os.WriteFile(filepath.Join(pdir, "main.go"), []byte(b.code+"\n"), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(pdir, "go.mod"), []byte(gomod("quickstart")), 0o600); err != nil {
-			t.Fatal(err)
-		}
+		writeModule(t, pdir, "quickstart", b.code+"\n")
 		if out := runGo(t, pdir); out != b.want {
 			t.Errorf("README.md program %d: got %q, want %q", i, out, b.want)
 		}
 	}
+	checkBodies(t, bodies)
 }
 
 func TestReadmeHasASectionForEachRootFunction(t *testing.T) {

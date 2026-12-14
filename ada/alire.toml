@@ -1,0 +1,8 @@
+name = "ricemath_thinfilm"
+version = "0.1.1"
+description = "Thin-film optics: Fresnel coefficients, Airy films, multilayer reflectance, ellipsometry and CIELAB color."
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_thinfilm.gpr"]
+
+[configuration]
+disabled = true

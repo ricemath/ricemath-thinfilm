@@ -24,3 +24,4 @@ The final gate run has passed the early checks and is repeating workspace tests 
 The final gate run again passed the workspace, C documentation, no_std, and C smoke checks. It has reached the Go and other language binding checks.
 The standalone Go module check passed with the system Git archive workaround. The gate is now checking WebAssembly and the remaining bindings.
 WebAssembly type checks and all 10,644 fixture rows passed. The gate is running the existing Python binding tests; no failure has been reported.
+The gate completed the ctypes tests and is compiling the existing PyO3 binding from cached dependencies. This is validation only; no release action has run.

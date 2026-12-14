@@ -3,10 +3,11 @@ package main;
 use strict;
 use warnings;
 
-use Carp       qw(croak);
-use English    qw( -no_match_vars );
-use File::Find qw(find);
-use FindBin    qw($Bin);
+use Carp               qw(croak);
+use English            qw( -no_match_vars );
+use ExtUtils::Manifest qw(maniread);
+use File::Find         qw(find);
+use FindBin            qw($Bin);
 use lib "$Bin/../lib";
 
 # Load the test framework at runtime so perl -c works without optional test dependencies.
@@ -32,12 +33,16 @@ find(
             return if !-f $File::Find::name;
             my $name = $File::Find::name;
             $name =~ s{\A\Q$dist\E/}{}xms;
+            my $metadata = qr/META[.](?:yml|json)|MYMETA[.][^\/]+/xms;
+            return if $name =~ m{\A(?:$metadata|Makefile|pm_to_blib)\z}xms;
+            return if $name =~ m{\Ablib/}xms;
             push @files, $name;
         },
     },
     $dist
 );
-my @manifest = split /\n/xms, read_file("$dist/MANIFEST");
+my @manifest = grep { !m{\AMETA[.](?:yml|json)\z}xms }
+    keys %{ maniread("$dist/MANIFEST") };
 is( [ sort @manifest ], [ sort @files ], 'MANIFEST lists every dist file exactly once' );
 for my $name (@manifest) {
     ok( -f "$dist/$name", "Manifest entry exists: $name" );
@@ -46,9 +51,12 @@ for my $name (@manifest) {
 # Given the module, when loaded, then its version matches the Rust package.
 require Math::RiceMath::Thinfilm;
 pass('The module loads');
-my ($version) = read_file("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
-ok( defined $version, 'Cargo.toml declares a version' );
-is( $Math::RiceMath::Thinfilm::VERSION, $version, 'Perl and Rust versions match' );
+if ( -f "$dist/../Cargo.toml" ) {
+    my ($version) = read_file("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
+    ok( defined $version, 'Cargo.toml declares a version' );
+    ( my $perl_version = $Math::RiceMath::Thinfilm::VERSION ) =~ s/\Av//xms;
+    is( $perl_version, $version, 'Perl and Rust versions match' );
+}
 is( scalar @Math::RiceMath::Thinfilm::EXPORT_OK,
     116, 'The binding exports 58 functions and their f32 twins' );
 

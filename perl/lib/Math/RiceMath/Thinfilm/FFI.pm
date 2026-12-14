@@ -3,13 +3,11 @@ package Math::RiceMath::Thinfilm::FFI;
 use strict;
 use warnings;
 
-use File::Basename qw(dirname);
-use File::Spec     ();
 use FFI::Platypus 2.00;
 
 use Math::RiceMath::Thinfilm::Error ();
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 
 ## no critic (Modules::ProhibitMultiplePackages) -- one record class per C struct, as FFI::Platypus::Record needs
 {
@@ -61,21 +59,10 @@ our $VERSION = '0.1.1';
 
 my $FFI;
 
-# The library path: RICEMATH_THINFILM_LIB, else the release build under the repository root.
+# Keep discovery available through the existing internal entry point.
 sub library_path {
-    my $extension = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $built     = File::Spec->catfile( dirname(__FILE__), ('..') x 5,
-        'target', 'release', "libricemath_thinfilm_capi.$extension" );
-    my $given = $ENV{RICEMATH_THINFILM_LIB};
-    return $given if defined $given  && -f $given;
-    return $built if !defined $given && -f $built;
-    return Math::RiceMath::Thinfilm::Error::LibraryNotFound->throw(
-        message => 'C library not found: RICEMATH_THINFILM_LIB='
-            . ( $given // q{(unset)} )
-            . "; $built",
-        reason => 'library not found',
-        field  => q{},
-    );
+    require Math::RiceMath::Thinfilm;
+    return Math::RiceMath::Thinfilm::library_path();
 }
 
 # A callable for one C function: the type list ends with the detail record.
@@ -107,8 +94,8 @@ Math::RiceMath::Thinfilm::FFI - Internal FFI::Platypus plumbing for Math::RiceMa
 
 =head1 DESCRIPTION
 
-Internal. C<library_path> returns C<RICEMATH_THINFILM_LIB>, else the release build
-under the repository root, or throws C<LibraryNotFound> naming both places.
+Internal. C<library_path> uses the discovery order in C<Math::RiceMath::Thinfilm>.
+It returns an existing library file or throws C<LibraryNotFound>.
 C<function> gives a callable for a C name and type list; C<detail_hash> gives a detail record as a hash.
 
 =cut

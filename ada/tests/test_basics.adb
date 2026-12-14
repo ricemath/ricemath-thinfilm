@@ -2,8 +2,6 @@ with Ada.Environment_Variables;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Thinfilm;
-with Ricemath_Thinfilm.Float_Types;
-with Ricemath_Thinfilm.Long_Float_Types;
 
 package body Test_Basics is
 

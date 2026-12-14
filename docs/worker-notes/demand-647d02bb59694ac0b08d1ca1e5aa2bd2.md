@@ -11,3 +11,4 @@ Linux archive reproducibility and extraction checks passed. The gate has reached
 Workspace tests reached the C documentation examples. The new workflow contract tests passed inside the gate; platform runner execution remains delegated to Actions, with no remote operation performed here.
 All workspace tests passed, including C documentation examples and workflow mutation checks. The full gate is now checking no_std and language bindings.
 The no_std checks, 356 C smoke checks, and documented static/shared example passed. The unchanged gate is now running the language binding checks.
+The gate stopped at staticcheck because its default cache is read-only. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in writable temporary directories.

@@ -1395,7 +1395,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the Go release contents.
 
 ## Technical notes
 
-`go/` is a pure Go port of every public function in the Rust crate. Package `thinfilm` supports `float32` and `float64` and uses the standard library only. It has no cgo dependency and is not published.
+`go/` is a pure Go port of 58 optical functions from the Rust crate. Package `thinfilm` supports `float32` and `float64` and uses the standard library only. It has no cgo dependency and is not published.
 
 ### Status
 

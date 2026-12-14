@@ -43,6 +43,7 @@ use Math::RiceMath::Thinfilm qw(film_reflectance brewster_angle);
 This program gets five results and then catches one error. The first block is the program.
 The second block is its output.
 
+<!-- program: perl/examples/example.pl -->
 ```perl
 package main;
 

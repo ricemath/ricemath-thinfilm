@@ -10,7 +10,7 @@ use ricemath_thinfilm::{
 const LANES: [usize; 6] = [0, 1, 63, 64, 65, 200];
 
 fn val<T: Float>(i: usize, k: usize) -> T {
-    T::from_f64(0.25 + (i * 7 + k * 3) as f64 * 0.173)
+    T::from_f64(0.25 + f64::from(u32::try_from(i * 7 + k * 3).unwrap()) * 0.173)
 }
 
 /// Lane `bad` gets a NaN, an infinity or a negative value in the first slot.
@@ -24,11 +24,7 @@ fn poke<T: Float>(v: &mut [T], bad: usize, which: usize) {
     }
 }
 
-fn same<T: Float, R: Copy>(
-    a: &Result<R, Error>,
-    b: &Result<R, Error>,
-    bits: impl Fn(R) -> [u64; 2],
-) {
+fn same<R: Copy>(a: &Result<R, Error>, b: &Result<R, Error>, bits: impl Fn(R) -> [u64; 2]) {
     match (a, b) {
         (Ok(x), Ok(y)) => assert_eq!(bits(*x), bits(*y)),
         (Err(x), Err(y)) => assert_eq!(x, y),
@@ -49,7 +45,7 @@ fn run<T: Float>() {
             chromaticity_batch(&xyz, &mut out).unwrap();
             for (l, o) in xyz.iter().zip(&out) {
                 let bits = |r: [T; 2]| [r[0].to_f64().to_bits(), r[1].to_f64().to_bits()];
-                same::<T, _>(o, &chromaticity(*l), bits);
+                same(o, &chromaticity(*l), bits);
             }
 
             let a: Vec<[T; 3]> = (0..n).map(|i| [val(i, 0), val(i, 1), val(i, 2)]).collect();
@@ -62,7 +58,7 @@ fn run<T: Float>() {
             delta_e76_batch(&a, &b, &mut out).unwrap();
             for ((x, y), o) in a.iter().zip(&b).zip(&out) {
                 let bits = |r: T| [r.to_f64().to_bits(), 0];
-                same::<T, _>(o, &delta_e76(*x, *y), bits);
+                same(o, &delta_e76(*x, *y), bits);
             }
 
             let amb: Vec<T> = (0..n).map(|i| val(i, 0)).collect();
@@ -72,7 +68,7 @@ fn run<T: Float>() {
             ideal_ar_index_batch(&amb, &sub, &mut out).unwrap();
             for ((x, y), o) in amb.iter().zip(&sub).zip(&out) {
                 let bits = |r: T| [r.to_f64().to_bits(), 0];
-                same::<T, _>(o, &ideal_ar_index(*x, *y), bits);
+                same(o, &ideal_ar_index(*x, *y), bits);
             }
         }
     }

@@ -11,3 +11,4 @@ The writable cache resolved staticcheck's sandbox failure. Go lint reports zero 
 WebAssembly documentation tests and 10,686 Python ctypes tests passed. PyO3 build and lint passed; continuing toward Perl, Octave, and Excel checks to verify the previously reported timeout.
 PyO3's 93 tests and the wheel's 23 tests passed; Perl syntax, lint, and formatting passed. Awaiting Perl runtime tests, Octave, and Excel. The only reproduced gate failure was the cache location, corrected through the environment.
 Perl runtime and standalone-package tests passed, followed by MATLAB lint and MEX build. Octave reached the same package documentation warning shown in the prior timeout report; waiting for its result before deciding whether any fix is needed.
+Octave completed successfully: 10,644 replay rows with zero differences in 26.907 seconds. Excel checks passed; final XLL checks remain. The earlier timeout did not reproduce, so no product-code workaround is justified.

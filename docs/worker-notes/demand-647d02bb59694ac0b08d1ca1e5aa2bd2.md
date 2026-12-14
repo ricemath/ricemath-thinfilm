@@ -30,3 +30,4 @@ PyO3 lint checks passed. The full gate is still running the unchanged binding va
 - 2026-12-14T18:54:08Z launcher: no commit for 60 s; 1307 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-647d02bb59694ac0b08d1ca1e5aa2bd2.md.
 The PyO3 installed-package tests passed (93 tests), and the wheel built successfully. The gate is validating the installed wheel and continuing to the remaining bindings.
 The wheel validation and Perl checks passed. MATLAB generated-file, style, lint, and metric checks passed; the gate is now checking the MEX gateway and examples.
+MATLAB/Octave fixture replay passed all 10,644 rows with zero differences. The gate is proceeding to Excel and XLL validation.

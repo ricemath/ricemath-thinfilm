@@ -9,3 +9,4 @@ Focused workflow tests and strict Clippy passed. The full gate is running; the w
 Workflow YAML and embedded Bash syntax passed. Two runs of the actual Linux packaging script gave identical archive hashes; both extracted static and shared libraries compiled and ran the C example.
 Linux archive reproducibility and extraction checks passed. The gate has reached workspace tests; no source, fixture, dependency, or gate configuration changes were needed.
 Workspace tests reached the C documentation examples. The new workflow contract tests passed inside the gate; platform runner execution remains delegated to Actions, with no remote operation performed here.
+All workspace tests passed, including C documentation examples and workflow mutation checks. The full gate is now checking no_std and language bindings.

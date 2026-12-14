@@ -43,7 +43,7 @@ func runGo(t *testing.T, dir string) string {
 	t.Helper()
 	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off", "GOWORK=off")
+	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=readonly", "GOPROXY=off", "GOWORK="+filepath.Join(dir, "go.work"))
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("go run failed: %v\n%s", err, out)
@@ -54,8 +54,11 @@ func runGo(t *testing.T, dir string) string {
 func writeModule(t *testing.T, dir, name, code string) {
 	t.Helper()
 	root := must(filepath.Abs("."))
-	gomod := "module " + name + "\n\ngo 1.24\n\nrequire ricemath.com/thinfilm v0.0.0\n\n" +
-		"replace ricemath.com/thinfilm => " + root + "\n"
+	gomod := "module " + name + "\n\ngo 1.24\n"
+	workspace := fmt.Sprintf("go 1.24\n\nuse (\n\t.\n\t%q\n)\n", root)
+	if err := os.WriteFile(filepath.Join(dir, "go.work"), []byte(workspace), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600); err != nil {
 		t.Fatal(err)
 	}

@@ -51,6 +51,28 @@ is
       end case;
    end record;
 
+   --  The shared input types of the function modules: complex number, polarization, layer.
+   generic
+      type Real is digits <>;
+   package Types with SPARK_Mode => On is
+
+      type Complex is record
+         Re : Real := 0.0;
+         Im : Real := 0.0;
+      end record;
+
+      type Polarization is (S, P);
+
+      type Layer is record
+         Index     : Complex;
+         Thickness : Real := 0.0;
+      end record;
+
+   end Types;
+
+   package Float_Types is new Types (Float);
+   package Long_Float_Types is new Types (Long_Float);
+
 private
 
    type Text is record

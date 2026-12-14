@@ -8,17 +8,30 @@ The Perl module `Math::RiceMath::Thinfilm` calls the same compiled library as th
 
 ## Install
 
-The module is in this repository. It is not on CPAN. Do these steps from a checkout:
+Install a prebuilt C library from the
+[releases page](https://github.com/ricemath/ricemath-thinfilm/releases).
+Set `RICEMATH_THINFILM_LIB` to its full path. You can also install the C library
+on your system and make it available to the dynamic linker.
 
-1. Install Perl 5.20 or later. Linux and macOS work. Windows is not supported.
-2. Install the Perl module FFI::Platypus 2.00 or later, for example `cpanm FFI::Platypus`.
-3. Build the C library with Rust:
+Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Thinfilm):
+
+```sh
+cpanm Math::RiceMath::Thinfilm
+```
+
+The module needs Perl 5.20 or later and FFI::Platypus 2.00 or later.
+Linux and macOS work. Windows is not supported.
+
+To build from source, use a checkout:
+
+1. Install Perl 5.20 or later and FFI::Platypus 2.00 or later, for example `cpanm FFI::Platypus`.
+2. Build the C library with Rust:
 
 ```sh
 cargo build --release -p ricemath-thinfilm-capi
 ```
 
-4. Run a program with the module folder on the Perl path:
+3. Run a program with the module folder on the Perl path:
 
 ```sh
 perl -Iperl/lib perl/examples/example.pl

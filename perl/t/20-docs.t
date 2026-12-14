@@ -24,7 +24,7 @@ sub read_file {
 # Given the example, when run, then the document has its source and each output line.
 my $document = read_file("$Bin/../../docs/perl.md");
 my $script   = read_file("$Bin/../examples/example.pl");
-my $program = '<!-- program: perl/examples/example.pl -->';
+my $program  = '<!-- program: perl/examples/example.pl -->';
 my ($source) = $document =~ m{\Q$program\E\s*```perl\n(.*?)^```}xms;
 is( $source, $script, 'The documented Perl block equals the example script' );
 my $marker = '<!-- expected output of perl/examples/example.pl -->';

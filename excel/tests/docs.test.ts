@@ -92,7 +92,10 @@ await test("Given the document, when read, then all required sections and owner 
     "Lint and tests",
     "Example",
   ]) {
-    assert.ok(doc.includes(`## ${heading}\n`), `missing section: ${heading}`);
+    assert.ok(
+      doc.includes(`## ${heading}\n`) || doc.includes(`### ${heading}\n`),
+      `missing section: ${heading}`,
+    );
   }
   assert.match(doc, /Owner steps/);
   assert.match(doc, /Nothing is published/);

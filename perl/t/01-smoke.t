@@ -17,65 +17,54 @@ Test2::V0->import;
 require Math::RiceMath::Thinfilm;
 
 # Given the release, when parsed, then all module versions are strict dotted versions.
-for my $value (
-    $Math::RiceMath::Thinfilm::VERSION,
-    $Math::RiceMath::Thinfilm::FFI::VERSION,
-    $Math::RiceMath::Thinfilm::Error::VERSION
-    )
-{
+for my $module (qw(Thinfilm Thinfilm::FFI Thinfilm::Error)) {
+    my $value = "Math::RiceMath::$module"->VERSION;
     ok( version::is_strict($value), 'strict CPAN version' );
     is( $value, 'v0.1.1', 'release version' );
 }
 
-subtest(
-    'platform filenames' => sub {
-        is( [ Math::RiceMath::Thinfilm::platform_libraries('linux') ],
-            ['libricemath_thinfilm_capi.so'], 'Linux' );
-        is( [ Math::RiceMath::Thinfilm::platform_libraries('darwin') ],
-            ['libricemath_thinfilm_capi.dylib'], 'macOS' );
-        is( [ Math::RiceMath::Thinfilm::platform_libraries('MSWin32') ],
-            [qw(ricemath_thinfilm_capi.dll libricemath_thinfilm_capi.dll)], 'Windows' );
-    }
-);
+for my $case (
+    [ linux   => ['libricemath_thinfilm_capi.so'] ],
+    [ darwin  => ['libricemath_thinfilm_capi.dylib'] ],
+    [ MSWin32 => [qw(ricemath_thinfilm_capi.dll libricemath_thinfilm_capi.dll)] ]
+    )
+{
+    is( [ Math::RiceMath::Thinfilm::platform_libraries( $case->[0] ) ], $case->[1], $case->[0] );
+}
 
-subtest(
-    'optional discovery providers' => sub {
-        local $INC{'Alien/RiceMath.pm'}      = __FILE__;
-        local $INC{'FFI/CheckLib.pm'}        = __FILE__;
-        local *Alien::RiceMath::dynamic_libs = sub { return qw(first second) };
-        local *FFI::CheckLib::find_lib       = sub {
-            is( [@_], [ lib => 'ricemath_thinfilm_capi' ], 'CheckLib library name' );
-            return 'checked';
-        };
-        is( [ Math::RiceMath::Thinfilm::alien_libraries() ],
-            [qw(first second)], 'Alien dynamic libraries' );
-        is( [ Math::RiceMath::Thinfilm::check_libraries() ], ['checked'], 'CheckLib result' );
-        {
-            local *Alien::RiceMath::dynamic_libs = sub { croak 'Alien is unavailable' };
-            local *FFI::CheckLib::find_lib       = sub { croak 'CheckLib is unavailable' };
-            is( [ Math::RiceMath::Thinfilm::alien_libraries() ], [], 'Alien failure is optional' );
-            is( [ Math::RiceMath::Thinfilm::check_libraries() ],
-                [], 'CheckLib failure is optional' );
-        }
+{
+    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { return qw(first second) };
+    local *FFI::CheckLib::find_lib       = sub {
+        is( [@_], [ lib => 'ricemath_thinfilm_capi' ], 'CheckLib library name' );
+        return 'checked';
+    };
+    is( [ Math::RiceMath::Thinfilm::alien_libraries() ],
+        [qw(first second)], 'Alien dynamic libraries' );
+    is( [ Math::RiceMath::Thinfilm::check_libraries() ], ['checked'], 'CheckLib result' );
+    {
+        local *Alien::RiceMath::dynamic_libs = sub { croak 'Alien is unavailable' };
+        local *FFI::CheckLib::find_lib       = sub { croak 'CheckLib is unavailable' };
+        is( [ Math::RiceMath::Thinfilm::alien_libraries() ], [], 'Alien failure is optional' );
+        is( [ Math::RiceMath::Thinfilm::check_libraries() ], [], 'CheckLib failure is optional' );
     }
-);
+}
 
-subtest(
-    'environment library directories' => sub {
-        local $ENV{LD_LIBRARY_PATH}   = '/first::/second';
-        local $ENV{DYLD_LIBRARY_PATH} = '/third';
-        local $ENV{PATH}              = 'C:/first;;C:/second';
-        my @standard = qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
-        is( [ Math::RiceMath::Thinfilm::library_directories('linux') ],
-            [ qw(/first /second /third), @standard ],
-            'Unix path order and empty entries'
-        );
-        is( [ Math::RiceMath::Thinfilm::library_directories('MSWin32') ],
-            [ 'C:/first', 'C:/second', @standard ],
-            'Windows path separator'
-        );
-    }
-);
+{
+    local $ENV{LD_LIBRARY_PATH}   = '/first::/second';
+    local $ENV{DYLD_LIBRARY_PATH} = '/third';
+    local $ENV{PATH}              = 'C:/first;;C:/second';
+    my @standard = qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
+    is( [ Math::RiceMath::Thinfilm::library_directories('linux') ],
+        [ qw(/first /second /third), @standard ],
+        'Unix path order and empty entries'
+    );
+    is( [ Math::RiceMath::Thinfilm::library_directories('MSWin32') ],
+        [ 'C:/first', 'C:/second', @standard ],
+        'Windows path separator'
+    );
+}
 
 sub touch_library {
     my ( $directory, $name ) = @_;

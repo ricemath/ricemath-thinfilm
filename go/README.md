@@ -1578,23 +1578,23 @@ Run the repository gate from the root:
 tools/gate.sh
 ```
 
-The Go steps use the following commands (from the root unless `cd go` is shown). Optional tools run when installed; the race detector requires a C compiler. The gate disables network module lookup with `GOPROXY=off` and uses the local Go toolchain. The library has no `require` directive and no `go.sum`.
+The Go steps use the following commands (from the root unless `cd go` is shown). The gate requires the listed tools. The race detector requires a C compiler. The gate disables network module lookup with `GOPROXY=off` and uses the local Go toolchain. The library has no `require` directive and no `go.sum`.
 
 ```sh
 gofumpt -l go
 goimports -l go
-(cd go && go build ./... && go vet ./...)
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...) # reads go/.golangci.yml
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./...)
-(cd go && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && go build ./... && CGO_ENABLED=1 go vet -tags ricemath_capi ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...) # reads go/.golangci.yml
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 ```
 
-The last target checks big-endian support. Cross builds check compilation; they do not execute tests on those targets. Without a C compiler the gate uses `CGO_ENABLED=0 go test -count=1 ./...` and the same benchmark command without cgo. A successful full gate ends with `GATE GREEN`.
+The last target checks big-endian support. Cross builds check compilation; they do not execute tests on those targets. The gate requires a C compiler. A successful run ends with `GATE GREEN`.
 
 ### Example
 

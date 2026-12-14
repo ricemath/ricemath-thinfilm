@@ -1387,16 +1387,8 @@ Other functions of the Go package, with the same error rules: `Cielch`, `DebyeWa
 - Colour values and weights are arrays `[3]T` or slices `[]T`.
 - The `float32` results use `float64` for sine, cosine and similar functions, and are then rounded. The results can differ from the Rust library in the last bits.
 
-
-<<<<<<< HEAD
-## Accuracy
-
-The tests compare each result with values from an independent high-precision calculation (mpmath, 60 digits). They also check properties, for example that reflectance plus transmittance is 1 for layers without absorption. The allowed error is a small multiple of machine epsilon: 2^-52 for `float64` and 2^-23 for `float32`. The Go tests use the same bounds as the Rust tests. In the validation report, the column `largest_o_error` holds the largest error of each function in units of its allowed bound. The largest value in the report is 46.499, so every tested result is inside its bound. Read the [validation report](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/validation-report.json) for each function.
-
 Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
 
-=======
->>>>>>> origin/dev-001
 ## Release notes
 
 See [CHANGELOG.md](CHANGELOG.md) for the Go release contents.

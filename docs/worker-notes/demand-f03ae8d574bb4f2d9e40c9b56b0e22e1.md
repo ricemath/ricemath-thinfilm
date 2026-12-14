@@ -1,3 +1,5 @@
 I will inspect the Perl distribution workflow checks, current install docs, and tag conventions.
 I will add the CPAN workflow, update the Perl and README install text, and test the workflow contract.
 I will keep changes within the assigned paths and run focused Perl checks plus the repository gate if possible.
+The workflow and docs are in place; the first focused Perl run failed because FFI::Platypus was not on this shell's include path.
+Next I will use the gate's PERL5LIB setting, fix any test or lint findings, then run the gate.

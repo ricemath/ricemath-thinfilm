@@ -13,3 +13,4 @@ The cache-adjusted gate rerun has repeated the Rust workspace checks successfull
 The writable cache fixed staticcheck: Go analysis reported zero issues, and Go race tests and benchmarks passed. The gate is checking cross-platform builds and remaining bindings.
 - 2026-12-14T22:37:41Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/go.md, docs/perl.md, docs/worker-notes/demand-803a6aa83abe405b884705bdab3c3bb4.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/readme_test.go.
 Go cross-platform and standalone-module checks passed. WebAssembly compiled, types checked, and all 10,644 fixture rows matched native result bits; the remaining gate checks are running.
+WebAssembly tests passed, followed by 10,686 Python ctypes tests (three skipped); the gate is compiling the separate PyO3 binding checks.

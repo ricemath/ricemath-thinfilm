@@ -53,8 +53,7 @@ fn run<T: Float>() {
             if let Some(l) = b.get_mut(bad) {
                 poke(l, 1, which);
             }
-            let mut out =
-                vec![delta_e76(a.first().copied().unwrap_or([T::ONE; 3]), [T::ONE; 3]); n];
+            let mut out = vec![delta_e76([T::ONE; 3], [T::ONE; 3]); n];
             delta_e76_batch(&a, &b, &mut out).unwrap();
             for ((x, y), o) in a.iter().zip(&b).zip(&out) {
                 let bits = |r: T| [r.to_f64().to_bits(), 0];

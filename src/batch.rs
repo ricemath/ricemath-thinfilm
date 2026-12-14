@@ -47,11 +47,9 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 fn same_len(expected: usize, actual: usize) -> Result<(), BatchError> {
-    if expected == actual {
-        Ok(())
-    } else {
-        Err(BatchError::LengthMismatch { expected, actual })
-    }
+    (expected == actual)
+        .then_some(())
+        .ok_or(BatchError::LengthMismatch { expected, actual })
 }
 
 /// [`chromaticity`](crate::color::chromaticity) of each lane of `xyz`, written to `out`.
@@ -122,11 +120,8 @@ pub fn delta_e76_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same_len(lab1.len(), lab2.len())?;
     same_len(lab1.len(), out.len())?;
-    for ((a, b), o) in lab1
-        .chunks(kernel::CHUNK)
-        .zip(lab2.chunks(kernel::CHUNK))
-        .zip(out.chunks_mut(kernel::CHUNK))
-    {
+    let c = kernel::CHUNK;
+    for ((a, b), o) in lab1.chunks(c).zip(lab2.chunks(c)).zip(out.chunks_mut(c)) {
         kernel::delta_e76_lanes(a, b, o);
     }
     Ok(())
@@ -162,10 +157,11 @@ pub fn ideal_ar_index_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same_len(ambient.len(), substrate.len())?;
     same_len(ambient.len(), out.len())?;
+    let c = kernel::CHUNK;
     for ((a, s), o) in ambient
-        .chunks(kernel::CHUNK)
-        .zip(substrate.chunks(kernel::CHUNK))
-        .zip(out.chunks_mut(kernel::CHUNK))
+        .chunks(c)
+        .zip(substrate.chunks(c))
+        .zip(out.chunks_mut(c))
     {
         kernel::ideal_ar_index_lanes(a, s, o);
     }

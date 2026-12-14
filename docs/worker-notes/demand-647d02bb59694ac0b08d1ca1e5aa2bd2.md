@@ -10,3 +10,4 @@ Workflow YAML and embedded Bash syntax passed. Two runs of the actual Linux pack
 Linux archive reproducibility and extraction checks passed. The gate has reached workspace tests; no source, fixture, dependency, or gate configuration changes were needed.
 Workspace tests reached the C documentation examples. The new workflow contract tests passed inside the gate; platform runner execution remains delegated to Actions, with no remote operation performed here.
 All workspace tests passed, including C documentation examples and workflow mutation checks. The full gate is now checking no_std and language bindings.
+The no_std checks, 356 C smoke checks, and documented static/shared example passed. The unchanged gate is now running the language binding checks.

@@ -52,6 +52,7 @@ mod float;
 mod types;
 
 pub mod angles;
+pub mod batch;
 pub mod color;
 pub mod ellipsometry;
 pub mod film;
@@ -65,6 +66,7 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{Layer, Polarization};
 
+pub use batch::{BatchError, batch_kernel, chromaticity_batch, delta_e76_batch, ideal_ar_index_batch};
 pub use angles::{brewster_angle, critical_angle, refraction_angle};
 pub use color::{chromaticity, cielab, tristimulus};
 pub use ellipsometry::{ellipsometric_angles, pseudo_dielectric};

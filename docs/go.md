@@ -18,13 +18,15 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `ricemath.com/thinfilm`; the package name is `thinfilm`. Until publication, use a local clone. In your application's `go.mod`, require the module and replace it with the clone's `go/` directory (change the path):
+Use Go 1.24 or later. The module path is `ricemath.com/thinfilm`.
+The package name is `thinfilm`. Install it from the module proxy:
 
-```go.mod
-require ricemath.com/thinfilm v0.0.0
-
-replace ricemath.com/thinfilm => /path/to/ricemath-thinfilm-rust/go
+```sh
+go get ricemath.com/thinfilm@latest
 ```
+
+See the [Go module README](https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/go/README.md)
+for a complete program and installation details.
 
 Import it with:
 

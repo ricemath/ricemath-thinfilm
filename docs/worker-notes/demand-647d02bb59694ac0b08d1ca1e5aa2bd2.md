@@ -20,3 +20,4 @@ Go race tests and benchmarks passed. The gate is continuing through its cross-pl
 The rerun passed Go tests and cross builds, then failed because git archive did not produce a tar stream. I am checking whether the executable is a wrapper before changing any gate code.
 Buffering the wrapper did not fix its pipeline. The system Git executable successfully performs the same read-only archive pipeline; the final gate run uses it only for archive, and keeps the wrapper for every other Git command. No repository gate change is needed.
 The final gate run has passed the early checks and is repeating workspace tests with the two environment workarounds. The workflow, documentation, and Rust check remain unchanged.
+- 2026-12-14T18:48:32Z launcher: no commit for 60 s; 972 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-647d02bb59694ac0b08d1ca1e5aa2bd2.md.

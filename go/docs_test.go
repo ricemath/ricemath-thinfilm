@@ -142,7 +142,7 @@ func checkModuleExample(doc, code, output string) error {
 	var body string
 	for _, decl := range file.Decls {
 		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "main" {
-			body = program[int(fn.Body.Lbrace):int(fn.Body.Rbrace)-1]
+			body = program[int(fn.Body.Lbrace) : int(fn.Body.Rbrace)-1]
 		}
 	}
 	body = strings.TrimSuffix(strings.TrimPrefix(body, "\n"), "\n")

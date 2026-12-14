@@ -37,3 +37,5 @@ The gate is now checking the Python wheel flow before the remaining language gat
 - 2026-12-14T21:20:38Z launcher: no commit for 60 s; 1545 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f03ae8d574bb4f2d9e40c9b56b0e22e1.md, perl/t/00-dist.t.
 The gate passed Perl, Python, MATLAB/Octave and Excel, then Wine failed to create a server socket in read-only /run/user/1000.
 Next I will rerun with XDG_RUNTIME_DIR under /tmp and keep XDG_CACHE_HOME there as well.
+The third gate run has again cleared the early checks and is moving through the cached Cargo suites.
+The runtime directory is now private and writable; I will check whether Wine accepts it at the XLL stage.

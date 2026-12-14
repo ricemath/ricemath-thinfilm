@@ -10,18 +10,14 @@ Keep the Go module on the standard library only.
 ## Tests
 
 Run `go test ./...` from `go/`.
-Repository-only tests need a clone. Module-only tests also run from the module cache.
 See [INSTALL.md](INSTALL.md) for optional cgo tests.
 Run `tools/gate.sh` from the repository root for all project checks.
-The gate disables network module lookup with `GOPROXY=off`.
-A successful run ends with `GATE GREEN`.
 
 ## Format and lint
 
 The gate uses `gofumpt -l go` and `goimports -l go` from the root.
 Both checks must print no file names.
 It runs `go vet`, `staticcheck`, and `golangci-lint` in `go/` with `./...`.
-It also checks tagged cgo code, the race detector, and cross builds.
 The lint rules are in [.golangci.yml](.golangci.yml).
 Use a lint exception only as `//nolint:<linter> // reason`.
 

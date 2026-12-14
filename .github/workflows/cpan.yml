@@ -18,7 +18,7 @@ jobs:
         run: |
           set -euo pipefail
           cargo build --locked --release -p ricemath-thinfilm-capi
-          cpanm --notest FFI::Platypus Test2::V0
+          sudo cpanm --notest FFI::Platypus Test2::V0
           cd perl
           perl Makefile.PL
           make distcheck
@@ -91,5 +91,5 @@ jobs:
           PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
         run: |
           set -euo pipefail
-          cpanm --notest CPAN::Uploader
+          sudo cpanm --notest CPAN::Uploader
           cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Thinfilm-*.tar.gz

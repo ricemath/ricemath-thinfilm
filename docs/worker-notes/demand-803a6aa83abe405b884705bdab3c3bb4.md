@@ -6,3 +6,4 @@ Resolved the conflict by keeping the base's earlier accuracy section and the bra
 The first Go test command ran at the repository root and found no module; reran it in go/ and started the required gate.
 All Go tests passed in 4.186 seconds, including README example validation; whitespace and conflict-marker checks passed. The repository gate has passed documentation checks and Rust clippy and is continuing through C checks.
 The gate has passed C, JavaScript, Python, and shell lint checks and is compiling the Rust workspace tests; no further documentation changes are needed.
+Rust core tests, including all three batch API tests, passed; the gate is continuing through binding tests. The resolved README remains the only task document changed.

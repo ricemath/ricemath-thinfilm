@@ -278,6 +278,10 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "cargo test and clippy with the feature simd (AVX2 kernels)"
+cargo test --offline --locked $J -p ricemath-thinfilm --features simd
+cargo clippy --offline --locked $J -p ricemath-thinfilm --all-targets --features simd -- -D warnings
+
 step "validation report is current"
 cargo run --offline --locked -j 2 --example validation_report | diff - docs/validation-report.json
 

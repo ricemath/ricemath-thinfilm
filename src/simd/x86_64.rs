@@ -3,9 +3,9 @@
 //! given to the scalar function, so the errors are the same too.
 
 use core::arch::x86_64::{
-    _mm256_add_pd, _mm256_add_ps, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd,
-    _mm256_loadu_ps, _mm256_mul_pd, _mm256_mul_ps, _mm256_sqrt_pd, _mm256_sqrt_ps,
-    _mm256_storeu_pd, _mm256_storeu_ps,
+    _mm256_add_pd, _mm256_add_ps, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps,
+    _mm256_mul_pd, _mm256_mul_ps, _mm256_sqrt_pd, _mm256_sqrt_ps, _mm256_storeu_pd,
+    _mm256_storeu_ps,
 };
 
 use crate::color::chromaticity as chromaticity_scalar;
@@ -73,7 +73,9 @@ macro_rules! kernels {
                     let r = rx.get(k).zip(ry.get(k));
                     *slot = match r {
                         Some((a, b))
-                            if l.iter().all(|v| v.is_finite()) && a.is_finite() && b.is_finite() =>
+                            if l.iter().all(|v| v.is_finite())
+                                && a.is_finite()
+                                && b.is_finite() =>
                         {
                             Ok([
                                 T::from_f64(<$t as Float>::to_f64(*a)),
@@ -95,7 +97,8 @@ macro_rules! kernels {
             for ((ia, ib), o) in groups.zip(out.chunks_exact_mut($w)) {
                 let conv = |s: &[T]| -> [$t; $w] {
                     core::array::from_fn(|k| {
-                        s.get(k).map_or(1.0, |v| <$t as Float>::from_f64(v.to_f64()))
+                        s.get(k)
+                            .map_or(1.0, |v| <$t as Float>::from_f64(v.to_f64()))
                     })
                 };
                 // SAFETY: the caller checked `available()`, so the processor has AVX2.
@@ -103,7 +106,10 @@ macro_rules! kernels {
                 for (k, ((x, y), slot)) in ia.iter().zip(ib).zip(o.iter_mut()).enumerate() {
                     *slot = match r.get(k) {
                         Some(v)
-                            if *x > T::ZERO && *y > T::ZERO && x.is_finite() && y.is_finite()
+                            if *x > T::ZERO
+                                && *y > T::ZERO
+                                && x.is_finite()
+                                && y.is_finite()
                                 && v.is_finite() =>
                         {
                             Ok(T::from_f64(<$t as Float>::to_f64(*v)))
@@ -121,12 +127,32 @@ macro_rules! kernels {
 }
 
 kernels!(
-    f64, 4, chroma4, ideal4, chroma_lanes_f64, ideal_lanes_f64, _mm256_loadu_pd, _mm256_storeu_pd,
-    _mm256_add_pd, _mm256_div_pd, _mm256_mul_pd, _mm256_sqrt_pd
+    f64,
+    4,
+    chroma4,
+    ideal4,
+    chroma_lanes_f64,
+    ideal_lanes_f64,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd,
+    _mm256_add_pd,
+    _mm256_div_pd,
+    _mm256_mul_pd,
+    _mm256_sqrt_pd
 );
 kernels!(
-    f32, 8, chroma8, ideal8, chroma_lanes_f32, ideal_lanes_f32, _mm256_loadu_ps, _mm256_storeu_ps,
-    _mm256_add_ps, _mm256_div_ps, _mm256_mul_ps, _mm256_sqrt_ps
+    f32,
+    8,
+    chroma8,
+    ideal8,
+    chroma_lanes_f32,
+    ideal_lanes_f32,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps,
+    _mm256_add_ps,
+    _mm256_div_ps,
+    _mm256_mul_ps,
+    _mm256_sqrt_ps
 );
 
 /// `chromaticity` of each lane. Uses the scalar function when the processor has no AVX2.

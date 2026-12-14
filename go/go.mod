@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-thinfilm-rust/go
+module ricemath.com/thinfilm
 
 go 1.24

@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package thinfilmcgo
 
@@ -15,7 +15,7 @@ import (
 	"strings"
 	"unsafe"
 
-	thinfilm "github.com/ricemath/ricemath-thinfilm-rust/go"
+	thinfilm "ricemath.com/thinfilm"
 )
 
 // boundaryPointer reinterprets pointer-free numeric Go storage only during a C call.

@@ -10,20 +10,20 @@ Go is not released yet. `go get` does not work for this library. Build it from a
 
 - Supported Go version: 1.24 or newer.
 - Supported platforms: the code is pure Go and uses only the standard library. It builds for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
-- The module path is `github.com/ricemath/ricemath-thinfilm-rust/go`. The package name is `thinfilm`.
+- The module path is `ricemath.com/thinfilm`. The package name is `thinfilm`.
 
 Clone the repository. In the `go.mod` of your program, require the module and point it to the `go/` folder of the clone (change the path):
 
 ```text
-require github.com/ricemath/ricemath-thinfilm-rust/go v0.0.0
+require ricemath.com/thinfilm v0.0.0
 
-replace github.com/ricemath/ricemath-thinfilm-rust/go => /path/to/ricemath-thinfilm/go
+replace ricemath.com/thinfilm => /path/to/ricemath-thinfilm/go
 ```
 
 Import line:
 
 ```go
-import thinfilm "github.com/ricemath/ricemath-thinfilm-rust/go"
+import thinfilm "ricemath.com/thinfilm"
 ```
 
 ## Quick start
@@ -36,7 +36,7 @@ package main
 import (
 	"fmt"
 
-	thinfilm "github.com/ricemath/ricemath-thinfilm-rust/go"
+	thinfilm "ricemath.com/thinfilm"
 )
 
 func main() {
@@ -67,7 +67,7 @@ import (
 	"errors"
 	"fmt"
 
-	thinfilm "github.com/ricemath/ricemath-thinfilm-rust/go"
+	thinfilm "ricemath.com/thinfilm"
 )
 
 func main() {
@@ -1323,18 +1323,18 @@ This part is for maintainers. It holds the text of `docs/go.md`.
 
 ### Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-thinfilm-rust/go`; the package name is `thinfilm`. Until publication, use a local clone. In your application's `go.mod`, require the module and replace it with the clone's `go/` directory (change the path):
+Use Go 1.24 or newer. The module path is `ricemath.com/thinfilm`; the package name is `thinfilm`. Until publication, use a local clone. In your application's `go.mod`, require the module and replace it with the clone's `go/` directory (change the path):
 
 ```go.mod
-require github.com/ricemath/ricemath-thinfilm-rust/go v0.0.0
+require ricemath.com/thinfilm v0.0.0
 
-replace github.com/ricemath/ricemath-thinfilm-rust/go => /path/to/ricemath-thinfilm-rust/go
+replace ricemath.com/thinfilm => /path/to/ricemath-thinfilm-rust/go
 ```
 
 Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-thinfilm-rust/go"
+import "ricemath.com/thinfilm"
 ```
 
 The example bodies below belong in a function, with `fmt` and, for the error example, `errors` imported from the standard library.
@@ -1515,7 +1515,7 @@ cargo build --release -p ricemath-thinfilm-capi
 Import the package with:
 
 ```go
-import thinfilmcgo "github.com/ricemath/ricemath-thinfilm-rust/go/cgo"
+import thinfilmcgo "ricemath.com/thinfilm/cgo"
 ```
 
 A C compiler and `CGO_ENABLED=1` are required. The package links the static

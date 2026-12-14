@@ -54,8 +54,8 @@ func runGo(t *testing.T, dir string) string {
 func writeModule(t *testing.T, dir, name, code string) {
 	t.Helper()
 	root := must(filepath.Abs("."))
-	gomod := "module " + name + "\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-thinfilm-rust/go v0.0.0\n\n" +
-		"replace github.com/ricemath/ricemath-thinfilm-rust/go => " + root + "\n"
+	gomod := "module " + name + "\n\ngo 1.24\n\nrequire ricemath.com/thinfilm v0.0.0\n\n" +
+		"replace ricemath.com/thinfilm => " + root + "\n"
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +67,7 @@ func writeModule(t *testing.T, dir, name, code string) {
 // bodyProgram joins all example bodies into one program.
 func bodyProgram(bodies []readmeBlock) string {
 	var prog strings.Builder
-	prog.WriteString("package main\n\nimport (\n\t\"fmt\"\n\n\tthinfilm \"github.com/ricemath/ricemath-thinfilm-rust/go\"\n)\n\nvar _ = thinfilm.Version\n\n")
+	prog.WriteString("package main\n\nimport (\n\t\"fmt\"\n\n\tthinfilm \"ricemath.com/thinfilm\"\n)\n\nvar _ = thinfilm.Version\n\n")
 	for i, b := range bodies {
 		fmt.Fprintf(&prog, "func ex%d() {\n\t%s\n}\n\n", i, strings.ReplaceAll(b.code, "\n", "\n\t"))
 	}

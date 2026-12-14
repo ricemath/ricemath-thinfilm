@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture"
+	"ricemath.com/thinfilm/internal/fixture"
 )
 
 func TestModulePath(t *testing.T) {
@@ -22,10 +22,7 @@ func TestModulePath(t *testing.T) {
 }
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(data), "version = \""+Version+"\"") {
 		t.Fatal("version differs from Cargo.toml")
 	}
@@ -64,7 +61,7 @@ func TestFixtures(t *testing.T) {
 		name string
 		rows int
 	}{{"values.tsv", 3523}, {"values_f32.tsv", 3435}} {
-		table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", tc.name))
+		table, err := fixture.Read(filepath.Join("testdata", "fixtures", tc.name))
 		if err != nil {
 			t.Fatal(err)
 		}

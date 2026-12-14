@@ -3,13 +3,11 @@ package thinfilm
 import (
 	"errors"
 	"math"
-	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture"
+	"ricemath.com/thinfilm/internal/fixture"
 )
 
 func ellipsometryValuesReplay[T Float](t *testing.T) {
@@ -57,11 +55,11 @@ func ellips2Call[T Float](name string, a []T) ([]T, error) {
 
 func ellips2Replay[T Float](t *testing.T) {
 	t.Helper()
-	path := "../tests/data/ellips2.tsv"
+	path := "tests/data/ellips2.tsv"
 	if is32[T]() {
-		path = "../tests/data/ellips2_f32.tsv"
+		path = "tests/data/ellips2_f32.tsv"
 	}
-	table := must(fixture.Read(path))
+	table := must(fixture.ReadFS(repoDir(t, "tests/data"), strings.TrimPrefix(path, "tests/data/")))
 	r := replayReport{}
 	for _, row := range table.Rows {
 		r.Rows++
@@ -252,7 +250,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"angles", "color", "ellipsometry", "film", "incoherent", "interface", "quarterwave", "stack"} {
-		source := must(os.ReadFile(filepath.Clean("../src/" + module + ".rs")))
+		source := repoFile(t, "src/" + module + ".rs")
 		sourceText := strings.SplitN(string(source), "#[cfg(test)]", 2)[0]
 		for _, match := range pattern.FindAllStringSubmatch(sourceText, -1) {
 			name := match[1]

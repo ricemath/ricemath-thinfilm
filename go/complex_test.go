@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture"
+	"ricemath.com/thinfilm/internal/fixture"
 )
 
 func sameComplex(t *testing.T, z Complex[float64], re, im float64) {
@@ -63,7 +63,7 @@ func TestComplexPhaseFactor(t *testing.T) {
 // The normal-index rows exercise the factored complex square root used by Rust.
 func replayComplex[T Float](t *testing.T, name string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/" + name)
+	table, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

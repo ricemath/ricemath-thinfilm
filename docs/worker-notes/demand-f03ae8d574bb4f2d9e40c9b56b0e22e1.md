@@ -26,3 +26,5 @@ Next I will rerun with XDG_CACHE_HOME under /tmp, then address any remaining gat
 With XDG_CACHE_HOME under /tmp, Go staticcheck passed with 0 issues and the gate continued past C, Rust, and Go lint steps.
 I am waiting through the language suites for the Perl verification and final GATE GREEN marker.
 - 2026-12-14T21:14:01Z launcher: no commit for 60 s; 1148 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f03ae8d574bb4f2d9e40c9b56b0e22e1.md, perl/t/00-dist.t.
+Go vet, lint, race tests, benchmarks, cross builds, standalone-module tests, and wasm fixture replay all passed on the rerun.
+The gate is now running the Python suite; I will monitor it through the Perl checks and final marker.

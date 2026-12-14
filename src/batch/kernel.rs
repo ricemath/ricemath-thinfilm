@@ -65,6 +65,10 @@ fn avx2() -> bool {
 }
 
 pub(super) fn chromaticity_lanes<T: Float>(input: &[[T; 3]], out: &mut [Result<[T; 2], Error>]) {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if avx2() {
+        return crate::simd::x86_64::chromaticity_lanes(input, out);
+    }
     for (o, i) in out.iter_mut().zip(input) {
         *o = chromaticity(*i);
     }
@@ -81,6 +85,10 @@ pub(super) fn ideal_ar_index_lanes<T: Float>(
     substrate: &[T],
     out: &mut [Result<T, Error>],
 ) {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if avx2() {
+        return crate::simd::x86_64::ideal_ar_index_lanes(ambient, substrate, out);
+    }
     for ((o, x), y) in out.iter_mut().zip(ambient).zip(substrate) {
         *o = ideal_ar_index(*x, *y);
     }

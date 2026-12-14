@@ -44,11 +44,14 @@
 //! assert!((r + t - 1.0).abs() < 1e-15 && r > 0.09 && r < 0.10);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod complex;
 mod error;
 mod float;
+#[cfg(all(feature = "simd", feature = "std"))]
+mod simd;
 mod types;
 
 pub mod angles;

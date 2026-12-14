@@ -103,3 +103,21 @@ fn wrong_lengths_return_error_and_write_nothing() {
     assert!(ideal_ar_index_batch(&[1.0; 3], &[1.0; 3], &mut o3[..1]).is_err());
     assert!(out.iter().all(|o| *o == s2) && o3.iter().all(|o| *o == s3));
 }
+
+#[cfg(feature = "simd")]
+#[test]
+fn simd_and_forced_scalar_kernels_match_scalar() {
+    use ricemath_thinfilm::batch::force_scalar_kernel;
+    force_scalar_kernel(false);
+    let name = ricemath_thinfilm::batch_kernel();
+    #[cfg(target_arch = "x86_64")]
+    assert_eq!(name == "avx2", std::is_x86_feature_detected!("avx2"));
+    assert!(name == "avx2" || name == "scalar");
+    run::<f64>();
+    run::<f32>();
+    force_scalar_kernel(true);
+    assert_eq!(ricemath_thinfilm::batch_kernel(), "scalar");
+    run::<f64>();
+    run::<f32>();
+    force_scalar_kernel(false);
+}

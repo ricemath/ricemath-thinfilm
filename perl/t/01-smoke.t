@@ -1,0 +1,102 @@
+package main;
+
+use strict;
+use warnings;
+
+use Carp       qw(croak);
+use English    qw( -no_match_vars );
+use File::Path qw(make_path);
+use File::Spec ();
+use File::Temp qw(tempdir);
+use FindBin    qw($Bin);
+use lib "$Bin/../lib";
+use version ();
+
+require Test2::V0;
+Test2::V0->import;
+require Math::RiceMath::Thinfilm;
+
+# Given the release, when parsed, then all module versions are strict dotted versions.
+for my $value ( $Math::RiceMath::Thinfilm::VERSION, $Math::RiceMath::Thinfilm::FFI::VERSION,
+    $Math::RiceMath::Thinfilm::Error::VERSION ) {
+    ok( version::is_strict($value), 'strict CPAN version' );
+    is( $value, 'v0.1.1', 'release version' );
+}
+
+subtest(
+    'platform filenames' => sub {
+        is( [ Math::RiceMath::Thinfilm::_platform_libraries('linux') ],
+            ['libricemath_thinfilm_capi.so'], 'Linux' );
+        is( [ Math::RiceMath::Thinfilm::_platform_libraries('darwin') ],
+            ['libricemath_thinfilm_capi.dylib'], 'macOS' );
+        is( [ Math::RiceMath::Thinfilm::_platform_libraries('MSWin32') ],
+            [qw(ricemath_thinfilm_capi.dll libricemath_thinfilm_capi.dll)], 'Windows' );
+    }
+);
+
+sub touch_library {
+    my ( $directory, $name ) = @_;
+    make_path($directory);
+    my $path = File::Spec->catfile( $directory, $name );
+    open my $handle, '>', $path or croak "Cannot create $path: $OS_ERROR";
+    close $handle or croak "Cannot close $path: $OS_ERROR";
+    return $path;
+}
+
+subtest(
+    'deterministic discovery' => sub {
+        my $temp = tempdir( CLEANUP => 1 );
+        my ($name) = Math::RiceMath::Thinfilm::_platform_libraries($OSNAME);
+        my @paths = map { touch_library( "$temp/$_", $name ) } qw(env alien share check system repo);
+        local $ENV{RICEMATH_THINFILM_LIB} = $paths[0];
+        local @INC = ( "$temp/share", @INC );
+        my $share = touch_library( "$temp/share/auto/share/dist/Math-RiceMath-Thinfilm", $name );
+        local *Math::RiceMath::Thinfilm::_alien_libraries = sub { return $paths[1] };
+        local *Math::RiceMath::Thinfilm::_check_libraries = sub { return $paths[3] };
+        local *Math::RiceMath::Thinfilm::_library_directories = sub { return "$temp/system" };
+        local *Math::RiceMath::Thinfilm::_repository_directory = sub { return "$temp/repo" };
+        is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[0], 'environment wins' );
+        $ENV{RICEMATH_THINFILM_LIB} = q{};
+        is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[1], 'Alien precedes share' );
+        {
+            local *Math::RiceMath::Thinfilm::_alien_libraries = sub { return "$temp/missing" };
+            is( Math::RiceMath::Thinfilm::FFI->library_path, $share, 'share precedes CheckLib' );
+            local @INC = ();
+            is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[3], 'CheckLib precedes scan' );
+            local *Math::RiceMath::Thinfilm::_check_libraries = sub { return };
+            is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[4], 'system scan precedes repo' );
+            local *Math::RiceMath::Thinfilm::_library_directories = sub { return };
+            is( Math::RiceMath::Thinfilm::FFI->library_path, $paths[5], 'repository fallback' );
+            local *Math::RiceMath::Thinfilm::_repository_directory = sub { return "$temp/missing" };
+            my $error = eval { Math::RiceMath::Thinfilm::FFI->library_path; 1 } ? undef : $EVAL_ERROR;
+            isa_ok( $error, ['Math::RiceMath::Thinfilm::Error::LibraryNotFound'] );
+            like( "$error", qr/\Q$name\E/xms, 'failure names platform library' );
+        }
+        $ENV{RICEMATH_THINFILM_LIB} = "$temp/missing";
+        my $error = eval { Math::RiceMath::Thinfilm::FFI->library_path; 1 } ? undef : $EVAL_ERROR;
+        isa_ok( $error, ['Math::RiceMath::Thinfilm::Error::LibraryNotFound'] );
+        like( "$error", qr/RICEMATH_THINFILM_LIB/xms, 'invalid override fails immediately' );
+        like( "$error", qr{https://github[.]com/ricemath/ricemath-thinfilm/releases}xms,
+            'failure gives prebuilt archive location' );
+    }
+);
+
+subtest(
+    'native public calls' => sub {
+        my $path = eval { Math::RiceMath::Thinfilm::FFI->library_path };
+        if ( !$path ) {
+            diag("No native library installed: $EVAL_ERROR");
+            skip_all('native library is not installed');
+        }
+        my $angle = Math::RiceMath::Thinfilm::brewster_angle( 1, 1 );
+        ok( abs( $angle - atan2( 1, 1 ) ) < 1e-14, 'Brewster angle for equal indices' );
+        is( Math::RiceMath::Thinfilm::quarter_wave_thickness( 2, 800, 0 ), 100,
+            'quarter-wave thickness' );
+        is( Math::RiceMath::Thinfilm::interface_reflectance( 's', 1, 1, 0 ), 0,
+            'equal indices have zero reflectance' );
+    }
+);
+
+done_testing();
+
+1;

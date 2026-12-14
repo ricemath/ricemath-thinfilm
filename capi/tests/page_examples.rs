@@ -22,12 +22,20 @@ mod tests {
                 if trimmed == "```" {
                     out.push(block);
                 } else {
-                    block.body.push_str(line.get(cut.min(indent)..).unwrap_or(""));
+                    block
+                        .body
+                        .push_str(line.get(cut.min(indent)..).unwrap_or(""));
                     block.body.push('\n');
                     open = Some((cut, block));
                 }
             } else if let Some(lang) = trimmed.strip_prefix("```") {
-                open = Some((indent, Block { lang: lang.to_string(), body: String::new() }));
+                open = Some((
+                    indent,
+                    Block {
+                        lang: lang.to_string(),
+                        body: String::new(),
+                    },
+                ));
             }
         }
         out
@@ -41,7 +49,13 @@ mod tests {
         let lib = root().join("target/release/libricemath_thinfilm_capi.a");
         if !lib.is_file() {
             let status = Command::new("cargo")
-                .args(["build", "--offline", "--release", "-p", "ricemath-thinfilm-capi"])
+                .args([
+                    "build",
+                    "--offline",
+                    "--release",
+                    "-p",
+                    "ricemath-thinfilm-capi",
+                ])
                 .current_dir(root())
                 .status()?;
             assert!(status.success(), "the C library did not build");
@@ -49,7 +63,12 @@ mod tests {
         Ok(lib)
     }
 
-    fn run_block(dir: &Path, number: usize, code: &str, lib: &Path) -> Result<String, Box<dyn Error>> {
+    fn run_block(
+        dir: &Path,
+        number: usize,
+        code: &str,
+        lib: &Path,
+    ) -> Result<String, Box<dyn Error>> {
         let source = if code.contains("int main") {
             code.to_string()
         } else {
@@ -68,7 +87,11 @@ mod tests {
             .args(["-ldl", "-lpthread", "-lm", "-o"])
             .arg(&exe)
             .output()?;
-        assert!(build.status.success(), "example {number} did not compile: {}\n{code}", String::from_utf8_lossy(&build.stderr));
+        assert!(
+            build.status.success(),
+            "example {number} did not compile: {}\n{code}",
+            String::from_utf8_lossy(&build.stderr)
+        );
         let run = Command::new(&exe).output()?;
         Ok(String::from_utf8(run.stdout)?)
     }
@@ -86,7 +109,12 @@ mod tests {
             if let [code, shown] = pair {
                 if code.lang == "c" && shown.lang == "text" && code.body.contains("printf") {
                     let got = run_block(&dir, checked, &code.body, &lib)?;
-                    assert_eq!(got.trim_end(), shown.body.trim_end(), "example {checked}:\n{}", code.body);
+                    assert_eq!(
+                        got.trim_end(),
+                        shown.body.trim_end(),
+                        "example {checked}:\n{}",
+                        code.body
+                    );
                     checked += 1;
                 }
             }
@@ -104,12 +132,19 @@ mod tests {
         let page = fs::read_to_string(root().join("docs/c-api.md"))?;
         let mut count = 0_usize;
         for line in header.lines() {
-            let Some(rest) = line.strip_prefix("int32_t rm_thinfilm_") else { continue };
-            let Some((name, _)) = rest.split_once('(') else { continue };
+            let Some(rest) = line.strip_prefix("int32_t rm_thinfilm_") else {
+                continue;
+            };
+            let Some((name, _)) = rest.split_once('(') else {
+                continue;
+            };
             if name.ends_with("_f32") || name.starts_with("error_kind") {
                 continue;
             }
-            assert!(page.contains(&format!("\n### `{name}`\n")), "no section for {name}");
+            assert!(
+                page.contains(&format!("\n### `{name}`\n")),
+                "no section for {name}"
+            );
             count += 1;
         }
         assert_eq!(count, 58);

@@ -22,3 +22,4 @@ Buffering the wrapper did not fix its pipeline. The system Git executable succes
 The final gate run has passed the early checks and is repeating workspace tests with the two environment workarounds. The workflow, documentation, and Rust check remain unchanged.
 - 2026-12-14T18:48:32Z launcher: no commit for 60 s; 972 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-647d02bb59694ac0b08d1ca1e5aa2bd2.md.
 The final gate run again passed the workspace, C documentation, no_std, and C smoke checks. It has reached the Go and other language binding checks.
+The standalone Go module check passed with the system Git archive workaround. The gate is now checking WebAssembly and the remaining bindings.

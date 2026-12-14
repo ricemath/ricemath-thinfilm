@@ -58,6 +58,10 @@ fn same_len(expected: usize, actual: usize) -> Result<(), BatchError> {
 /// [`BatchError::LengthMismatch`] when `out` and `xyz` differ in length. Then `out` is not
 /// written. A bad lane gets the [`Error`] of the scalar function in its `out` element.
 ///
+/// # Usage
+///
+/// Convert many XYZ triples to `[x, y]` in one call.
+///
 /// # Examples
 ///
 /// ```
@@ -68,6 +72,10 @@ fn same_len(expected: usize, actual: usize) -> Result<(), BatchError> {
 /// assert_eq!(out[0], chromaticity(xyz[0]));
 /// assert!(out[1].is_err());
 /// ```
+///
+/// # See also
+///
+/// [`delta_e76_batch`].
 pub fn chromaticity_batch<T: Float>(
     xyz: &[[T; 3]],
     out: &mut [Result<[T; 2], Error>],
@@ -87,6 +95,10 @@ pub fn chromaticity_batch<T: Float>(
 /// [`BatchError::LengthMismatch`] when the three slices differ in length. Then `out` is not
 /// written. A bad lane gets the [`Error`] of the scalar function in its `out` element.
 ///
+/// # Usage
+///
+/// Compare many pairs of CIELAB colours in one call.
+///
 /// # Examples
 ///
 /// ```
@@ -96,6 +108,10 @@ pub fn chromaticity_batch<T: Float>(
 /// delta_e76_batch(&a, &b, &mut out).unwrap();
 /// assert_eq!(out[0], delta_e76(a[0], b[0]));
 /// ```
+///
+/// # See also
+///
+/// [`chromaticity_batch`].
 pub fn delta_e76_batch<T: Float>(
     lab1: &[[T; 3]],
     lab2: &[[T; 3]],
@@ -120,6 +136,10 @@ pub fn delta_e76_batch<T: Float>(
 /// [`BatchError::LengthMismatch`] when the three slices differ in length. Then `out` is not
 /// written. A bad lane gets the [`Error`] of the scalar function in its `out` element.
 ///
+/// # Usage
+///
+/// Find the ideal coating index for many ambient and substrate pairs.
+///
 /// # Examples
 ///
 /// ```
@@ -128,6 +148,10 @@ pub fn delta_e76_batch<T: Float>(
 /// ideal_ar_index_batch(&[1.0], &[2.25], &mut out).unwrap();
 /// assert_eq!(out[0], ideal_ar_index(1.0_f64, 2.25));
 /// ```
+///
+/// # See also
+///
+/// [`chromaticity_batch`].
 pub fn ideal_ar_index_batch<T: Float>(
     ambient: &[T],
     substrate: &[T],

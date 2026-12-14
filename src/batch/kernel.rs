@@ -11,12 +11,20 @@ pub(super) const CHUNK: usize = 64;
 
 /// The name of the kernel in use.
 ///
+/// # Usage
+///
+/// Read which kernel the batch functions use.
+///
 /// # Examples
 ///
 /// ```
 /// assert_eq!(ricemath_thinfilm::batch_kernel(), "scalar");
 /// ```
 #[must_use]
+///
+/// # See also
+///
+/// [`chromaticity_batch`](crate::chromaticity_batch).
 pub fn batch_kernel() -> &'static str {
     "scalar"
 }

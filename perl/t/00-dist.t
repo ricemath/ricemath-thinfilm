@@ -60,6 +60,18 @@ if ( -f "$dist/../Cargo.toml" ) {
 is( scalar @Math::RiceMath::Thinfilm::EXPORT_OK,
     116, 'The binding exports 58 functions and their f32 twins' );
 
+# Given the repository workflow, when inspected, then publishing is safe and tag-only.
+my $workflow = read_file("$dist/../.github/workflows/cpan.yml");
+like( $workflow, qr/^on:\n  push:\n    tags: \["v\*", "perl-v\*"\]\n  workflow_dispatch:/xms,
+    'CPAN workflow tests both tag patterns and manual runs' );
+like( $workflow, qr/^  publish:.*?^    environment: cpan\s*$/xms,
+    'CPAN publishing uses the cpan environment' );
+like( $workflow, qr{https://fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Thinfilm-},
+    'CPAN workflow checks MetaCPAN for an existing release' );
+like( $workflow,
+    qr/^    if: github[.]event_name == 'push'.*?^\s+run:.*?cpan-upload -u/xms,
+    'cpan-upload is gated on tag pushes' );
+
 done_testing();
 
 1;

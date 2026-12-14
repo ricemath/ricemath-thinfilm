@@ -240,39 +240,6 @@ Error: invalid input index: must be greater than 0
 
 The Go package has 58 optical functions. This page has a section for each of the 30 functions of the Rust crate root. The last paragraph of this part names the other 28. Each function has a `float64` and a `float32` version.
 
-| Function | What it does |
-|---|---|
-| [`BrewsterAngle`](README.md#brewsterangle) | Tells you at which angle the light of one polarization (P) does not reflect at all from a boundary. |
-| [`CriticalAngle`](README.md#criticalangle) | Tells you at which angle the light stays fully inside a dense material and does not come out. |
-| [`RefractionAngle`](README.md#refractionangle) | Tells you in which direction the light goes after it crosses a boundary. |
-| [`Chromaticity`](README.md#chromaticity) | Tells you the colour of a light apart from its brightness. |
-| [`Cielab`](README.md#cielab) | Tells you a colour in the CIELAB system, where the distance between two colours is close to what the eye sees. |
-| [`Tristimulus`](README.md#tristimulus) | Tells you the three colour values (X, Y and Z) of a film from its spectrum. |
-| [`EllipsometricAngles`](README.md#ellipsometricangles) | Tells you the two ellipsometer angles, psi and delta, from the reflection of the two polarizations. |
-| [`PseudoDielectric`](README.md#pseudodielectric) | Tells you the one material property that would give the measured reflection if the sample was one bare, flat material. |
-| [`FilmReflectance`](README.md#filmreflectance) | Tells you how much of the light one film reflects. |
-| [`FilmReflection`](README.md#filmreflection) | Tells you the size and phase of the reflected light wave from one film on a substrate. |
-| [`FilmTransmission`](README.md#filmtransmission) | Tells you the size and phase of the light wave that goes through one film into the substrate. |
-| [`FilmTransmittance`](README.md#filmtransmittance) | Tells you how much of the light goes through one film into the substrate. |
-| [`CascadeReflectance`](README.md#cascadereflectance) | Tells you the total reflection of a thick layer when you know the values of its two surfaces. |
-| [`CascadeTransmittance`](README.md#cascadetransmittance) | Tells you the total light that goes through a thick layer when you know the values of its two surfaces. |
-| [`InternalTransmittance`](README.md#internaltransmittance) | Tells you what share of the light power crosses a layer once, with no boundary loss. |
-| [`SlabReflectance`](README.md#slabreflectance) | Tells you how much light a thick plate reflects, with no fringes. |
-| [`SlabTransmittance`](README.md#slabtransmittance) | Tells you how much light goes through a thick plate, with no fringes. |
-| [`BraggBandwidth`](README.md#braggbandwidth) | Tells you how wide the band of high reflection of a quarter-wave mirror is. |
-| [`BraggReflectance`](README.md#braggreflectance) | Tells you how much light a quarter-wave mirror reflects at its design wavelength. |
-| [`QuarterWaveThickness`](README.md#quarterwavethickness) | Tells you how thick a layer must be for a quarter-wave coating at your wavelength. |
-| [`StackAbsorptance`](README.md#stackabsorptance) | Tells you how much of the light the layers absorb. |
-| [`StackReflectance`](README.md#stackreflectance) | Tells you how much of the light a stack of layers reflects. |
-| [`StackReflection`](README.md#stackreflection) | Tells you the size and phase of the reflected light wave from a stack of layers. |
-| [`StackTransmission`](README.md#stacktransmission) | Tells you the size and phase of the light wave that goes through a stack of layers. |
-| [`StackTransmittance`](README.md#stacktransmittance) | Tells you how much of the light goes through a stack of layers. |
-| [`FresnelReflection`](README.md#fresnelreflection) | Tells you the size and phase of the reflected wave at one boundary. |
-| [`FresnelTransmission`](README.md#fresneltransmission) | Tells you the size and phase of the wave that crosses one boundary. |
-| [`InterfaceReflectance`](README.md#interfacereflectance) | Tells you how much of the light one boundary reflects. |
-| [`InterfaceTransmittance`](README.md#interfacetransmittance) | Tells you how much of the light goes through one boundary. |
-| [`NormalIndex`](README.md#normalindex) | Tells you how fast a light wave moves toward a boundary in a material, at a given angle. |
-
 In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` from your arguments. A bare number such as `1.0` has type `float64`. To use `float32`, give `float32` values or write the type, for example `thinfilm.BrewsterAngle[float32](1, 1.5)`. Angles are in radians. Thickness and wavelength use one length unit that you choose, for example nanometres.
 
 ### `BrewsterAngle`

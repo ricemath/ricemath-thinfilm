@@ -288,11 +288,36 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::Thinfilm - Thin-film optics through the RiceMath C library
+Math::RiceMath::Thinfilm - Thin-film optics, colour and ellipsometry calculations from a verified Rust core
+
+=head1 VERSION
+
+This document describes version v0.1.1.
+
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Thinfilm qw(film_reflectance brewster_angle quarter_wave_thickness);
+
+    # Lengths are nanometres. Angles are radians.
+    my $film = { index => 1.38, thickness => 100 };
+    printf "film S: %.6f\n",      film_reflectance( 's', 1, $film, 1.52, 550, 0 );
+    printf "Brewster: %.6f rad\n", brewster_angle( 1, 1.5 );
+    printf "quarter wave: %.6f nm\n", quarter_wave_thickness( 1.5, 550, 0 );
+
+This program prints C<film S: 0.012602>, C<Brewster: 0.982794 rad>
+and C<quarter wave: 91.666667 nm>.
 
 =head1 DESCRIPTION
 
-Perl bindings to the RiceMath thin-film optics C library with FFI::Platypus.
+This module calculates thin-film optics. It covers boundaries (Fresnel), single films,
+multilayer stacks, thick layers, quarter-wave designs, colour and ellipsometry.
+It calls the verified Rust core through the C<ricemath-thinfilm-capi> C shared library
+with L<FFI::Platypus>. Get prebuilt binaries from
+L<https://github.com/ricemath/ricemath-thinfilm/releases>,
+or set C<RICEMATH_THINFILM_LIB> to the library file.
+
 Each function has an f64 form and an f32 form with the suffix C<_f32>. Arguments follow the Rust core.
 A complex number is a number, C<[re, im]> or C<{re =E<gt> ..., im =E<gt> ...}>; a complex result is
 a hash reference. A layer is C<{ index =E<gt> complex, thickness =E<gt> number }>. A polarization is
@@ -305,7 +330,38 @@ Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
 Get prebuilt C archives from L<https://github.com/ricemath/ricemath-thinfilm/releases>.
 Alien::RiceMath and FFI::CheckLib are optional. They are not required dependencies.
 
+=head1 INSTALLATION
+
+First install the prebuilt C<ricemath-thinfilm-capi> shared library from
+L<https://github.com/ricemath/ricemath-thinfilm/releases>.
+Alternatively set C<RICEMATH_THINFILM_LIB> to the path of the library file.
+Then run this command:
+
+    cpanm Math::RiceMath::Thinfilm
+
+The module needs Perl 5.20 or later and L<FFI::Platypus> 2.00 or later.
+
+=head1 EXPORTS
+
+The module exports nothing by default. Name each function that you need in the C<use> line.
+Every public function is in C<@EXPORT_OK>:
+
+    use Math::RiceMath::Thinfilm qw(film_reflectance film_reflectance_f32);
+
+Each function has an f64 form and an f32 form with the suffix C<_f32>.
+
 =head1 FUNCTIONS
+
+All lengths are in nanometres. All angles are in radians. Indices and power fractions have no unit.
+Each function takes exactly the number of arguments shown, or it croaks.
+A call dies with an error object when the core rejects the arguments
+(see L</ERRORS>). An invalid domain throws C<InvalidInput>.
+A valid input with no finite answer throws C<NoValue>.
+A complex input is a number, C<[re, im]> or C<{ re =E<gt> ..., im =E<gt> ... }>.
+A layer is C<{ index =E<gt> complex, thickness =E<gt> number }>.
+A polarization is C<s>, C<p>, 0 or 1.
+
+The groups are:
 
 =over 4
 

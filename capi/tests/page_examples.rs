@@ -1,7 +1,7 @@
 //! The C examples of docs/c-api.md: each C block with a `printf` is compiled, run, and its output compared with the text block after it.
 #[cfg(test)]
 mod tests {
-    use std::error::Error;
+    use core::error::Error;
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::process::Command;

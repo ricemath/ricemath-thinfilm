@@ -32,3 +32,4 @@ The gate is now running the Python suite; I will monitor it through the Perl che
 - 2026-12-14T21:17:04Z launcher: no commit for 60 s; 1331 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f03ae8d574bb4f2d9e40c9b56b0e22e1.md, perl/t/00-dist.t.
 The Python ctypes suite passed 10,686 tests (3 skipped), and the PyO3 suite passed 93 tests after a clean build.
 The gate is now checking the Python wheel flow before the remaining language gates, including Perl.
+- 2026-12-14T21:18:35Z launcher: no commit for 60 s; 1422 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f03ae8d574bb4f2d9e40c9b56b0e22e1.md, perl/t/00-dist.t.

@@ -34,7 +34,7 @@ function check_example_blocks(document, count)
     % CHECK_EXAMPLE_BLOCKS Run each Example block and compare its output with the next block.
     pattern = '\*\*(?:Example|Error example):\*\*\s*```matlab\n([^`]+)```\s*```text\n([^`]+)```';
     blocks = regexp(document, pattern, 'tokens');
-    assert(numel(blocks), count + 1, 'Each function needs one example, and the quick start one more');
+    assert(numel(blocks) == count + 1, 'Each function needs one example, and the quick start one more');
     for k = 1:numel(blocks)
         code = regexprep(blocks{k}{1}, '(^|\n)  ', '$1');
         actual = strtrim(evalc(code));

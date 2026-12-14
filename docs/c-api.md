@@ -241,10 +241,10 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `index` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `index` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is forward normal index q. A complex number: the index of the wave along the normal.
 - **Errors:**
@@ -288,12 +288,12 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `incident` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light comes from | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `transmitted` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light enters | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `incident` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light comes from | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `transmitted` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light enters | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is amplitude r. A complex number: the Fresnel amplitude reflection coefficient.
 - **Errors:**
@@ -339,12 +339,12 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `incident` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light comes from | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `transmitted` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light enters | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `incident` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light comes from | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `transmitted` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light enters | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is amplitude t. A complex number: the Fresnel amplitude transmission coefficient.
 - **Errors:**
@@ -390,12 +390,12 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `incident` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light comes from | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `transmitted` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light enters | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `incident` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light comes from | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `transmitted` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light enters | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is power R. A number from 0 to 1.
 - **Errors:**
@@ -441,12 +441,12 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `incident` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light comes from | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `transmitted` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light enters | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `incident` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light comes from | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `transmitted` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the medium that the light enters | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is power T. A number from 0 to 1.
 - **Errors:**
@@ -492,14 +492,14 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `incident` | `const rm_thinfilm_complex *` | none | real refractive index of the first medium | Finite and above 0. Not NULL. |
-| `transmitted` | `const rm_thinfilm_complex *` | none | real refractive index of the second medium | Finite and above 0. Not NULL. |
-| `tangential_index` | `double` | none | tangential index n0 sin(theta0) | Finite. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `roughness` | `double` | caller length unit | root-mean-square roughness of the boundary | Finite and 0 or more. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `incident` | `const rm_thinfilm_complex *` | none | real refractive index of the first medium | Finite and above 0. Not NULL. |
+  | `transmitted` | `const rm_thinfilm_complex *` | none | real refractive index of the second medium | Finite and above 0. Not NULL. |
+  | `tangential_index` | `double` | none | tangential index n0 sin(theta0) | Finite. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `roughness` | `double` | caller length unit | root-mean-square roughness of the boundary | Finite and 0 or more. |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is rough amplitude r.
 - **Errors:**
@@ -545,14 +545,14 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `incident` | `const rm_thinfilm_complex *` | none | real refractive index of the first medium | Finite and above 0. Not NULL. |
-| `transmitted` | `const rm_thinfilm_complex *` | none | real refractive index of the second medium | Finite and above 0. Not NULL. |
-| `tangential_index` | `double` | none | tangential index n0 sin(theta0) | Finite. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `roughness` | `double` | caller length unit | root-mean-square roughness of the boundary | Finite and 0 or more. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `incident` | `const rm_thinfilm_complex *` | none | real refractive index of the first medium | Finite and above 0. Not NULL. |
+  | `transmitted` | `const rm_thinfilm_complex *` | none | real refractive index of the second medium | Finite and above 0. Not NULL. |
+  | `tangential_index` | `double` | none | tangential index n0 sin(theta0) | Finite. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `roughness` | `double` | caller length unit | root-mean-square roughness of the boundary | Finite and 0 or more. |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is Debye-Waller amplitude r.
 - **Errors:**
@@ -598,14 +598,14 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `incident` | `const rm_thinfilm_complex *` | none | real refractive index of the first medium | Finite and above 0. Not NULL. |
-| `transmitted` | `const rm_thinfilm_complex *` | none | real refractive index of the second medium | Finite and above 0. Not NULL. |
-| `tangential_index` | `double` | none | tangential index n0 sin(theta0) | Finite. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `roughness` | `double` | caller length unit | root-mean-square roughness of the boundary | Finite and 0 or more. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `incident` | `const rm_thinfilm_complex *` | none | real refractive index of the first medium | Finite and above 0. Not NULL. |
+  | `transmitted` | `const rm_thinfilm_complex *` | none | real refractive index of the second medium | Finite and above 0. Not NULL. |
+  | `tangential_index` | `double` | none | tangential index n0 sin(theta0) | Finite. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `roughness` | `double` | caller length unit | root-mean-square roughness of the boundary | Finite and 0 or more. |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is rough amplitude t.
 - **Errors:**
@@ -651,14 +651,14 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `incident` | `const rm_thinfilm_complex *` | none | real refractive index of the first medium | Finite and above 0. Not NULL. |
-| `transmitted` | `const rm_thinfilm_complex *` | none | real refractive index of the second medium | Finite and above 0. Not NULL. |
-| `tangential_index` | `double` | none | tangential index n0 sin(theta0) | Finite. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `roughness` | `double` | caller length unit | root-mean-square roughness of the boundary | Finite and 0 or more. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `incident` | `const rm_thinfilm_complex *` | none | real refractive index of the first medium | Finite and above 0. Not NULL. |
+  | `transmitted` | `const rm_thinfilm_complex *` | none | real refractive index of the second medium | Finite and above 0. Not NULL. |
+  | `tangential_index` | `double` | none | tangential index n0 sin(theta0) | Finite. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `roughness` | `double` | caller length unit | root-mean-square roughness of the boundary | Finite and 0 or more. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is rough power R.
 - **Errors:**
@@ -704,14 +704,14 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `film` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | n finite and above 0, k finite and 0 or more, thickness finite and 0 or more. Not NULL. |
-| `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
-| `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `film` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | n finite and above 0, k finite and 0 or more, thickness finite and 0 or more. Not NULL. |
+  | `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is amplitude r. A complex number: the amplitude reflection coefficient.
 - **Errors:**
@@ -757,14 +757,14 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `film` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | n finite and above 0, k finite and 0 or more, thickness finite and 0 or more. Not NULL. |
-| `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
-| `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `film` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | n finite and above 0, k finite and 0 or more, thickness finite and 0 or more. Not NULL. |
+  | `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is amplitude t. A complex number: the amplitude transmission coefficient.
 - **Errors:**
@@ -810,14 +810,14 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `film` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | n finite and above 0, k finite and 0 or more, thickness finite and 0 or more. Not NULL. |
-| `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
-| `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `film` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | n finite and above 0, k finite and 0 or more, thickness finite and 0 or more. Not NULL. |
+  | `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is power R. A number from 0 to 1: the share of the light power that is reflected.
 - **Errors:**
@@ -863,14 +863,14 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `film` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | n finite and above 0, k finite and 0 or more, thickness finite and 0 or more. Not NULL. |
-| `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
-| `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `film` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | n finite and above 0, k finite and 0 or more, thickness finite and 0 or more. Not NULL. |
+  | `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is power T. A number from 0 to 1: the share of the light power that goes through.
 - **Errors:**
@@ -916,12 +916,12 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `film` | `const rm_thinfilm_layer *` | thickness in caller length unit | real refractive index of the film | Finite and above 0. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `film` | `const rm_thinfilm_layer *` | thickness in caller length unit | real refractive index of the film | Finite and above 0. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is complex phase thickness.
 - **Errors:**
@@ -965,13 +965,13 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `film_index` | `double` | none | real refractive index of the film | Finite and above 0. |
-| `thickness` | `double` | caller length unit | film thickness | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
-| `order` | `double` | none | interference order | Finite. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `film_index` | `double` | none | real refractive index of the film | Finite and above 0. |
+  | `thickness` | `double` | caller length unit | film thickness | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | `order` | `double` | none | interference order | Finite. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is extremum wavelength (film length unit).
 - **Errors:**
@@ -1014,13 +1014,13 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `film_index` | `double` | none | real refractive index of the film | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
-| `wavelength_1` | `double` | caller length unit | first fringe wavelength | Finite and above 0. |
-| `wavelength_2` | `double` | caller length unit | second fringe wavelength | Finite, above 0 and not equal to `wavelength_1`. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `film_index` | `double` | none | real refractive index of the film | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | `wavelength_1` | `double` | caller length unit | first fringe wavelength | Finite and above 0. |
+  | `wavelength_2` | `double` | caller length unit | second fringe wavelength | Finite, above 0 and not equal to `wavelength_1`. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is thickness (wavelength unit).
 - **Errors:**
@@ -1063,15 +1063,15 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
-| `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is amplitude r. A complex number: the amplitude reflection coefficient.
 - **Errors:**
@@ -1117,15 +1117,15 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
-| `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is amplitude t. A complex number: the amplitude transmission coefficient.
 - **Errors:**
@@ -1171,15 +1171,15 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
-| `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is power R. A number from 0 to 1.
 - **Errors:**
@@ -1225,15 +1225,15 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
-| `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is power T. A number from 0 to 1.
 - **Errors:**
@@ -1279,15 +1279,15 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
-| `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `substrate` | `const rm_thinfilm_complex *` | none | complex refractive index (n + i k) of the material under the layers | n is finite and above 0. k is finite and 0 or more. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is total A = 1 - R - T. A number from 0 to 1: one minus the reflectance minus the transmittance.
 - **Errors:**
@@ -1333,16 +1333,16 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `substrate` | `const rm_thinfilm_complex *` | none | real refractive index of the substrate | Finite and above 0. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
-| `layer` | `size_t` | count (zero-based) | zero-based number of one layer | Less than `layers_len`. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `substrate` | `const rm_thinfilm_complex *` | none | real refractive index of the substrate | Finite and above 0. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | `layer` | `size_t` | count (zero-based) | zero-based number of one layer | Less than `layers_len`. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is absorptance of one layer.
 - **Errors:**
@@ -1388,15 +1388,15 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `substrate` | `const rm_thinfilm_complex *` | none | real refractive index of the substrate | Finite and above 0. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `substrate` | `const rm_thinfilm_complex *` | none | real refractive index of the substrate | Finite and above 0. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is `layers_len` values, absorptance of each layer.
 - **Errors:**
@@ -1442,17 +1442,17 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `substrate` | `const rm_thinfilm_complex *` | none | real refractive index of the substrate | Finite and above 0. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
-| `layer` | `size_t` | count (zero-based) | zero-based number of one layer | Less than `layers_len`. |
-| `depth` | `double` | caller length unit | depth inside the layer, from its top | From 0 to the layer thickness. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `substrate` | `const rm_thinfilm_complex *` | none | real refractive index of the substrate | Finite and above 0. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | `layer` | `size_t` | count (zero-based) | zero-based number of one layer | Less than `layers_len`. |
+  | `depth` | `double` | caller length unit | depth inside the layer, from its top | From 0 to the layer thickness. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is net power flux at a depth in a layer.
 - **Errors:**
@@ -1498,17 +1498,17 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `substrate` | `const rm_thinfilm_complex *` | none | real refractive index of the substrate | Finite and above 0. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
-| `layer` | `size_t` | count (zero-based) | zero-based number of one layer | Less than `layers_len`. |
-| `depth` | `double` | caller length unit | depth inside the layer, from its top | From 0 to the layer thickness. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `substrate` | `const rm_thinfilm_complex *` | none | real refractive index of the substrate | Finite and above 0. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | `layer` | `size_t` | count (zero-based) | zero-based number of one layer | Less than `layers_len`. |
+  | `depth` | `double` | caller length unit | depth inside the layer, from its top | From 0 to the layer thickness. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is absorbed power per length at a depth in a layer.
 - **Errors:**
@@ -1554,11 +1554,11 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `layer` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | Less than `layers_len`. Not NULL. |
-| `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `layer` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | Less than `layers_len`. Not NULL. |
+  | `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is single-pass intensity attenuation. A number from 0 to 1.
 - **Errors:**
@@ -1602,14 +1602,14 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `front_reflectance` | `double` | none | reflectance of the front surface from outside | A finite number from 0 to 1. |
-| `front_transmittance` | `double` | none | transmittance of the front surface from outside | A finite number from 0 to 1. |
-| `front_reflectance_back` | `double` | none | reflectance of the front surface from inside | A finite number from 0 to 1. |
-| `front_transmittance_back` | `double` | none | transmittance of the front surface from inside | A finite number from 0 to 1. |
-| `back_reflectance` | `double` | none | reflectance of the back surface from inside | A finite number from 0 to 1. |
-| `internal` | `double` | none | internal transmittance of the layer | A finite number from 0 to 1. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `front_reflectance` | `double` | none | reflectance of the front surface from outside | A finite number from 0 to 1. |
+  | `front_transmittance` | `double` | none | transmittance of the front surface from outside | A finite number from 0 to 1. |
+  | `front_reflectance_back` | `double` | none | reflectance of the front surface from inside | A finite number from 0 to 1. |
+  | `front_transmittance_back` | `double` | none | transmittance of the front surface from inside | A finite number from 0 to 1. |
+  | `back_reflectance` | `double` | none | reflectance of the back surface from inside | A finite number from 0 to 1. |
+  | `internal` | `double` | none | internal transmittance of the layer | A finite number from 0 to 1. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is incoherent power R. A number: the total reflectance.
 - **Errors:**
@@ -1652,13 +1652,13 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `front_transmittance` | `double` | none | transmittance of the front surface from outside | A finite number from 0 to 1. |
-| `front_reflectance_back` | `double` | none | reflectance of the front surface from inside | A finite number from 0 to 1. |
-| `back_reflectance` | `double` | none | reflectance of the back surface from inside | A finite number from 0 to 1. |
-| `back_transmittance` | `double` | none | transmittance of the back surface from inside | A finite number from 0 to 1. |
-| `internal` | `double` | none | internal transmittance of the layer | A finite number from 0 to 1. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `front_transmittance` | `double` | none | transmittance of the front surface from outside | A finite number from 0 to 1. |
+  | `front_reflectance_back` | `double` | none | reflectance of the front surface from inside | A finite number from 0 to 1. |
+  | `back_reflectance` | `double` | none | reflectance of the back surface from inside | A finite number from 0 to 1. |
+  | `back_transmittance` | `double` | none | transmittance of the back surface from inside | A finite number from 0 to 1. |
+  | `internal` | `double` | none | internal transmittance of the layer | A finite number from 0 to 1. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is incoherent power T. A number: the total transmittance.
 - **Errors:**
@@ -1701,14 +1701,14 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `slab` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | Not NULL. |
-| `exit` | `double` | none | refractive index of the medium behind the plate | A finite number above 0. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
-| `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `slab` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | Not NULL. |
+  | `exit` | `double` | none | refractive index of the medium behind the plate | A finite number above 0. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is incoherent power R. A number from 0 to 1.
 - **Errors:**
@@ -1753,14 +1753,14 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `slab` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | Not NULL. |
-| `exit` | `double` | none | refractive index of the medium behind the plate | A finite number above 0. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
-| `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `slab` | `const rm_thinfilm_layer *` | thickness in caller length unit | one layer: complex index, then thickness | Not NULL. |
+  | `exit` | `double` | none | refractive index of the medium behind the plate | A finite number above 0. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is incoherent power T. A number from 0 to 1.
 - **Errors:**
@@ -1805,15 +1805,15 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `exit` | `double` | none | real refractive index of the medium after the last layer | Finite and above 0. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `exit` | `double` | none | real refractive index of the medium after the last layer | Finite and above 0. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is incoherent power R.
 - **Errors:**
@@ -1858,15 +1858,15 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `exit` | `double` | none | real refractive index of the medium after the last layer | Finite and above 0. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `exit` | `double` | none | real refractive index of the medium after the last layer | Finite and above 0. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is incoherent power T.
 - **Errors:**
@@ -1911,15 +1911,15 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `exit` | `double` | none | real refractive index of the medium after the last layer | Finite and above 0. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `polarization` | `int32_t` | none | light polarization code | 0 (`RM_THINFILM_POLARIZATION_S`) or 1 (`RM_THINFILM_POLARIZATION_P`). |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `exit` | `double` | none | real refractive index of the medium after the last layer | Finite and above 0. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is incoherent absorptance 1 - R - T.
 - **Errors:**
@@ -1964,10 +1964,10 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r_p` | `const rm_thinfilm_complex *` | none | complex reflection coefficient for P light | Finite parts. It is not 0. Not NULL. |
-| `r_s` | `const rm_thinfilm_complex *` | none | complex reflection coefficient for S light | Finite parts. It is not 0. Not NULL. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `r_p` | `const rm_thinfilm_complex *` | none | complex reflection coefficient for P light | Finite parts. It is not 0. Not NULL. |
+  | `r_s` | `const rm_thinfilm_complex *` | none | complex reflection coefficient for S light | Finite parts. It is not 0. Not NULL. |
 
 - **Result:** written to `out` (`double[2]`) only when the return code is 0. It is [psi, delta] (rad). Two numbers `[psi, delta]` in radians. psi is from 0 to pi/2. delta is from -pi to pi.
 - **Errors:**
@@ -2012,12 +2012,12 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r_p` | `const rm_thinfilm_complex *` | none | complex reflection coefficient for P light | Finite parts. Not NULL. |
-| `r_s` | `const rm_thinfilm_complex *` | none | complex reflection coefficient for S light | Finite parts. It is not 0. Not NULL. |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `angle` | `double` | radians | angle of incidence in radians | Above 0 and less than pi/2. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `r_p` | `const rm_thinfilm_complex *` | none | complex reflection coefficient for P light | Finite parts. Not NULL. |
+  | `r_s` | `const rm_thinfilm_complex *` | none | complex reflection coefficient for S light | Finite parts. It is not 0. Not NULL. |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `angle` | `double` | radians | angle of incidence in radians | Above 0 and less than pi/2. |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is pseudo dielectric function. A complex number: the pseudo dielectric function.
 - **Errors:**
@@ -2062,14 +2062,14 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
-| `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
-| `substrate` | `const rm_thinfilm_complex *` | none | real refractive index of the substrate | Finite and above 0. Not NULL. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `layers` | `const rm_thinfilm_layer *` | thickness in caller length unit | array of layers, from the ambient side | `layers_len` entries; not NULL. Not NULL. |
+  | `layers_len` | `size_t` | count | number of layers in `layers` | At most `RM_THINFILM_MAX_LAYERS` (64). |
+  | `substrate` | `const rm_thinfilm_complex *` | none | real refractive index of the substrate | Finite and above 0. Not NULL. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is [psi, delta] (rad) of a stack.
 - **Errors:**
@@ -2114,10 +2114,10 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `psi` | `double` | radians | ellipsometer angle psi | Finite. |
-| `delta` | `double` | radians | ellipsometer angle delta | Finite. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `psi` | `double` | radians | ellipsometer angle psi | Finite. |
+  | `delta` | `double` | radians | ellipsometer angle delta | Finite. |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is ratio rho = tan(psi) exp(i delta).
 - **Errors:**
@@ -2160,10 +2160,10 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `psi` | `double` | radians | ellipsometer angle psi | Finite. |
-| `delta` | `double` | radians | ellipsometer angle delta | Finite. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `psi` | `double` | radians | ellipsometer angle psi | Finite. |
+  | `delta` | `double` | radians | ellipsometer angle delta | Finite. |
 
 - **Result:** written to `out` (`double[3]`) only when the return code is 0. It is [N, S, C] = [cos 2psi, sin 2psi cos delta, sin 2psi sin delta].
 - **Errors:**
@@ -2206,12 +2206,12 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `psi` | `double` | radians | ellipsometer angle psi | Finite. |
-| `delta` | `double` | radians | ellipsometer angle delta | Finite. |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `psi` | `double` | radians | ellipsometer angle psi | Finite. |
+  | `delta` | `double` | radians | ellipsometer angle delta | Finite. |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
 
 - **Result:** written to `out` (`rm_thinfilm_complex *`) only when the return code is 0. It is pseudo dielectric function from psi and delta.
 - **Errors:**
@@ -2254,10 +2254,10 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `incident` | `double` | none | real refractive index of the first medium | A finite number above 0. |
-| `transmitted` | `double` | none | real refractive index of the second medium | A finite number above 0. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `incident` | `double` | none | real refractive index of the first medium | A finite number above 0. |
+  | `transmitted` | `double` | none | real refractive index of the second medium | A finite number above 0. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is Brewster angle (rad). The angle in radians, above 0 and below pi/2.
 - **Errors:**
@@ -2300,10 +2300,10 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `incident` | `double` | none | real refractive index of the first medium | A finite number above 0. |
-| `transmitted` | `double` | none | real refractive index of the second medium | A finite number above 0. It must be less than `incident`. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `incident` | `double` | none | real refractive index of the first medium | A finite number above 0. |
+  | `transmitted` | `double` | none | real refractive index of the second medium | A finite number above 0. It must be less than `incident`. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is critical angle (rad). The angle in radians, above 0 and below pi/2.
 - **Errors:**
@@ -2346,11 +2346,11 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `incident` | `double` | none | real refractive index of the first medium | A finite number above 0. |
-| `transmitted` | `double` | none | real refractive index of the second medium | A finite number above 0. |
-| `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `incident` | `double` | none | real refractive index of the first medium | A finite number above 0. |
+  | `transmitted` | `double` | none | real refractive index of the second medium | A finite number above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is refraction angle (rad). The angle of the bent ray in radians, from the normal.
 - **Errors:**
@@ -2393,11 +2393,11 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `incident` | `double` | none | real refractive index of the first medium | Finite and above 0. |
-| `transmitted` | `double` | none | real refractive index of the second medium | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `incident` | `double` | none | real refractive index of the first medium | Finite and above 0. |
+  | `transmitted` | `double` | none | real refractive index of the second medium | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
 
 - **Result:** written to `out` (`double[2]`) only when the return code is 0. It is [s, p] phase shifts (rad).
 - **Errors:**
@@ -2440,11 +2440,11 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `incident` | `double` | none | real refractive index of the first medium | Finite and above 0. |
-| `transmitted` | `double` | none | real refractive index of the second medium | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `incident` | `double` | none | real refractive index of the first medium | Finite and above 0. |
+  | `transmitted` | `double` | none | real refractive index of the second medium | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is p minus s phase shift (rad).
 - **Errors:**
@@ -2487,12 +2487,12 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `incident` | `double` | none | real refractive index of the first medium | Finite and above 0. |
-| `transmitted` | `double` | none | real refractive index of the second medium | Finite and above 0. |
-| `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `incident` | `double` | none | real refractive index of the first medium | Finite and above 0. |
+  | `transmitted` | `double` | none | real refractive index of the second medium | Finite and above 0. |
+  | `angle` | `double` | radians | angle of the light from the normal | At least 0 and less than pi/2. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is evanescent depth (wavelength unit).
 - **Errors:**
@@ -2535,13 +2535,13 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `spectrum` | `const double *` | none | reflectance or transmittance at each sample wavelength | A list that is not empty, with finite numbers. Not NULL. |
-| `x_weights` | `const double *` | none | weights for X at the same wavelengths (colour-matching function times light source times step) | A list of the same length, with finite numbers. Not NULL. |
-| `y_weights` | `const double *` | none | the same for Y | Not NULL. |
-| `z_weights` | `const double *` | none | the same for Z | Not NULL. |
-| `len` | `size_t` | count | number of values in each list | 1 or more. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `spectrum` | `const double *` | none | reflectance or transmittance at each sample wavelength | A list that is not empty, with finite numbers. Not NULL. |
+  | `x_weights` | `const double *` | none | weights for X at the same wavelengths (colour-matching function times light source times step) | A list of the same length, with finite numbers. Not NULL. |
+  | `y_weights` | `const double *` | none | the same for Y | Not NULL. |
+  | `z_weights` | `const double *` | none | the same for Z | Not NULL. |
+  | `len` | `size_t` | count | number of values in each list | 1 or more. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is [X, Y, Z], perfect reflector Y = 100. Three numbers `[X, Y, Z]`. A perfect reflector gives Y = 100.
 - **Errors:**
@@ -2588,9 +2588,9 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `xyz` | `const double[3]` | none | the three colour values `[X, Y, Z]` | Finite numbers. Not NULL. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `xyz` | `const double[3]` | none | the three colour values `[X, Y, Z]` | Finite numbers. Not NULL. |
 
 - **Result:** written to `out` (`double[2]`) only when the return code is 0. It is [x, y]. Two numbers `[x, y]`.
 - **Errors:**
@@ -2634,10 +2634,10 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `xyz` | `const double[3]` | none | the colour values `[X, Y, Z]` of the sample | Finite numbers, 0 or more. Not NULL. |
-| `white` | `const double[3]` | none | the colour values of the white light | Finite numbers above 0. Not NULL. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `xyz` | `const double[3]` | none | the colour values `[X, Y, Z]` of the sample | Finite numbers, 0 or more. Not NULL. |
+  | `white` | `const double[3]` | none | the colour values of the white light | Finite numbers above 0. Not NULL. |
 
 - **Result:** written to `out` (`double[3]`) only when the return code is 0. It is [L*, a*, b*]. Three numbers `[L*, a*, b*]`: lightness, green-red and blue-yellow.
 - **Errors:**
@@ -2682,10 +2682,10 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lab` | `const double[3]` | none | colour values [L*, a*, b*] | 3 finite values. Not NULL. |
-| `white` | `const double[3]` | none | white point [X, Y, Z] | 3 finite values; Y above 0. Not NULL. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lab` | `const double[3]` | none | colour values [L*, a*, b*] | 3 finite values. Not NULL. |
+  | `white` | `const double[3]` | none | white point [X, Y, Z] | 3 finite values; Y above 0. Not NULL. |
 
 - **Result:** written to `out` (`double[3]`) only when the return code is 0. It is [X, Y, Z].
 - **Errors:**
@@ -2730,9 +2730,9 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lab` | `const double[3]` | none | colour values [L*, a*, b*] | 3 finite values. Not NULL. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lab` | `const double[3]` | none | colour values [L*, a*, b*] | 3 finite values. Not NULL. |
 
 - **Result:** written to `out` (`double[3]`) only when the return code is 0. It is [L*, C*, h].
 - **Errors:**
@@ -2776,10 +2776,10 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lab1` | `const double[3]` | none | first colour [L*, a*, b*] | 3 finite values. Not NULL. |
-| `lab2` | `const double[3]` | none | second colour [L*, a*, b*] | 3 finite values. Not NULL. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lab1` | `const double[3]` | none | first colour [L*, a*, b*] | 3 finite values. Not NULL. |
+  | `lab2` | `const double[3]` | none | second colour [L*, a*, b*] | 3 finite values. Not NULL. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is CIE 1976 colour difference.
 - **Errors:**
@@ -2824,10 +2824,10 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lab1` | `const double[3]` | none | first colour [L*, a*, b*] | 3 finite values. Not NULL. |
-| `lab2` | `const double[3]` | none | second colour [L*, a*, b*] | 3 finite values. Not NULL. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lab1` | `const double[3]` | none | first colour [L*, a*, b*] | 3 finite values. Not NULL. |
+  | `lab2` | `const double[3]` | none | second colour [L*, a*, b*] | 3 finite values. Not NULL. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is CIEDE2000 colour difference.
 - **Errors:**
@@ -2872,11 +2872,11 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `index` | `double` | none | refractive index of the layer | A finite number above 0. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
-| `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `index` | `double` | none | refractive index of the layer | A finite number above 0. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | A finite number above 0. |
+  | `tangential_index` | `double` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is thickness (wavelength unit). The thickness, in the same length unit as the wavelength.
 - **Errors:**
@@ -2919,13 +2919,13 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `high` | `double` | none | index of the high-index layer, next to the ambient | A finite number above 0. |
-| `low` | `double` | none | index of the low-index layer | A finite number above 0. |
-| `pairs` | `uint32_t` | count | number of high and low layer pairs | A whole number, 0 or more. |
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
-| `substrate` | `double` | none | real refractive index of the substrate | A finite number above 0. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `high` | `double` | none | index of the high-index layer, next to the ambient | A finite number above 0. |
+  | `low` | `double` | none | index of the low-index layer | A finite number above 0. |
+  | `pairs` | `uint32_t` | count | number of high and low layer pairs | A whole number, 0 or more. |
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | A finite number above 0. |
+  | `substrate` | `double` | none | real refractive index of the substrate | A finite number above 0. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is design-wavelength power R. A number from 0 to 1.
 - **Errors:**
@@ -2968,10 +2968,10 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `high` | `double` | none | index of the high-index layer | A finite number above 0. |
-| `low` | `double` | none | index of the low-index layer | A finite number above 0. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `high` | `double` | none | index of the high-index layer | A finite number above 0. |
+  | `low` | `double` | none | index of the low-index layer | A finite number above 0. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is fractional band width in lambda0/lambda. The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength).
 - **Errors:**
@@ -3014,10 +3014,10 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `substrate` | `double` | none | real refractive index of the substrate | Finite and above 0. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `substrate` | `double` | none | real refractive index of the substrate | Finite and above 0. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is ideal single-layer index sqrt(ambient substrate).
 - **Errors:**
@@ -3060,11 +3060,11 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `film` | `double` | none | real refractive index of the film | Finite and above 0. |
-| `substrate` | `double` | none | real refractive index of the substrate | Finite and above 0. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `film` | `double` | none | real refractive index of the film | Finite and above 0. |
+  | `substrate` | `double` | none | real refractive index of the substrate | Finite and above 0. |
 
 - **Result:** written to `out` (`double *`) only when the return code is 0. It is reflectance of a quarter-wave film.
 - **Errors:**
@@ -3107,13 +3107,13 @@ The library has 58 functions. The tables list them by group. Names omit `rm_thin
 
 - **Inputs:** `detail` is the last argument. It is a caller-owned `rm_thinfilm_error_detail *` and may be NULL. `out` comes just before it.
 
-| Name | C type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
-| `outer` | `double` | none | real refractive index of the outer layer | Finite and above 0. |
-| `inner` | `double` | none | real refractive index of the inner layer | Finite and above 0. |
-| `substrate` | `double` | none | real refractive index of the substrate | Finite and above 0. |
-| `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ambient` | `double` | none | refractive index of the medium that the light comes from | Finite and above 0. |
+  | `outer` | `double` | none | real refractive index of the outer layer | Finite and above 0. |
+  | `inner` | `double` | none | real refractive index of the inner layer | Finite and above 0. |
+  | `substrate` | `double` | none | real refractive index of the substrate | Finite and above 0. |
+  | `wavelength` | `double` | caller length unit | wavelength of the light in vacuum | Finite and above 0. |
 
 - **Result:** written to `out` (`double[2]`) only when the return code is 0. It is [outer, inner] thickness (wavelength unit).
 - **Errors:**

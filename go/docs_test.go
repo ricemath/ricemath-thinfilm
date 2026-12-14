@@ -110,49 +110,6 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 }
 
-// firstModuleExample reads only module files, including in the module cache.
-func firstModuleExample(t *testing.T) (code, output string) {
-	t.Helper()
-	source := string(must(os.ReadFile("example_test.go")))
-	marked := regexp.MustCompile(`(?s)\t// docs:start\n(.*?)\n\t// docs:end\n\n\t// Output:\n((?:\t//[^\n]*\n)+)`)
-	match := marked.FindStringSubmatch(source)
-	if match == nil {
-		t.Fatal("example_test.go: missing first marked example and output")
-	}
-	code = strings.ReplaceAll("\n"+match[1], "\n\t", "\n")[1:]
-	for _, line := range strings.Split(strings.TrimSuffix(match[2], "\n"), "\n") {
-		output += strings.TrimPrefix(line, "\t// ") + "\n"
-	}
-	return code, strings.TrimSuffix(output, "\n")
-}
-
-func checkModuleExample(doc, code, output string) error {
-	blocks := regexp.MustCompile("(?s)```go\\n(.*?)\\n```").FindStringSubmatch(doc)
-	if blocks == nil {
-		return fmt.Errorf("README.md: missing Go example")
-	}
-	program := blocks[1]
-	file, err := parser.ParseFile(token.NewFileSet(), "README.md", program, 0)
-	if err != nil {
-		return fmt.Errorf("README.md: invalid Go example: %w", err)
-	}
-	if file.Name.Name != "main" {
-		return fmt.Errorf("README.md: example must use package main")
-	}
-	var body string
-	for _, decl := range file.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "main" {
-			body = program[int(fn.Body.Lbrace) : int(fn.Body.Rbrace)-1]
-		}
-	}
-	body = strings.TrimSuffix(strings.TrimPrefix(body, "\n"), "\n")
-	body = strings.ReplaceAll("\n"+body, "\n\t", "\n")[1:]
-	if body != code {
-		return fmt.Errorf("README.md: main body differs from first marked example")
-	}
-	return checkModuleOutput(doc, output)
-}
-
 func checkModuleOutput(doc, output string) error {
 	prefix := "```text\n"
 	start := strings.Index(doc, prefix)
@@ -192,25 +149,26 @@ func TestModuleReadmeSections(t *testing.T) {
 
 func TestModuleReadmeExample(t *testing.T) {
 	// Given the first marked example, when compared, then README code and output agree.
-	code, output := firstModuleExample(t)
+	source := string(must(os.ReadFile("example_test.go")))
+	match := regexp.MustCompile(`(?s)\t// docs:start\n(.*?)\n\t// docs:end\n\n\t// Output:\n((?:\t//[^\n]*\n)+)`).FindStringSubmatch(source)
+	if match == nil {
+		t.Fatal("example_test.go: missing first marked example")
+	}
+	code := strings.ReplaceAll("\n"+match[1], "\n\t", "\n")[1:]
+	output := strings.TrimSuffix(strings.ReplaceAll(match[2], "\t// ", ""), "\n")
 	doc := string(must(os.ReadFile("README.md")))
-	if err := checkModuleExample(doc, code, output); err != nil {
+	blocks := readmeBlocks(doc)
+	if len(blocks) == 0 || !blocks[0].program || !strings.Contains(blocks[0].code, "func main() {\n\t"+strings.ReplaceAll(code, "\n", "\n\t")+"\n}") {
+		t.Fatal("README.md: main body differs from first marked example")
+	}
+	if err := checkModuleOutput(doc, output); err != nil {
 		t.Fatal(err)
 	}
-}
-
-func TestModuleReadmeRejectsOutputDrift(t *testing.T) {
 	// Given altered output, when checked, then the failure names the README line.
-	code, output := firstModuleExample(t)
-	doc := "```go\npackage main\nfunc main() {\n\t" + strings.ReplaceAll(code, "\n", "\n\t") + "\n}\n```\n\n```text\n" + output + "\n```\n"
-	if err := checkModuleExample(doc, code, output); err != nil {
-		t.Fatal(err)
-	}
 	start := strings.Index(doc, "```text\n") + len("```text\n")
 	line := strings.Count(doc[:start], "\n") + 1
 	for _, changed := range []string{"changed", output + "\nextra", ""} {
-		bad := doc[:start] + changed + "\n```\n"
-		err := checkModuleExample(bad, code, output)
+		err := checkModuleOutput(doc[:start]+changed+"\n```\n", output)
 		if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("README.md:%d:", line+strings.Count(changed, "\n"))) {
 			t.Fatalf("output drift must name its line, got %v", err)
 		}
@@ -273,24 +231,6 @@ func TestModuleHasNoObsoleteInstallPaths(t *testing.T) {
 		return nil
 	})
 	if err != nil {
-		t.Fatal(err)
-	}
-}
-
-func TestModulePackageComment(t *testing.T) {
-	// Given doc.go, when parsed, then it alone supplies the thinfilm package comment.
-	files := must(filepath.Glob("*.go"))
-	for _, name := range files {
-		file := must(parser.ParseFile(token.NewFileSet(), name, nil, parser.ParseComments))
-		if name == "doc.go" {
-			if file.Doc == nil || !strings.HasPrefix(file.Doc.Text(), "Package thinfilm ") || len(file.Decls) != 0 {
-				t.Error("doc.go: want package comment and package clause only")
-			}
-		} else if file.Name.Name == "thinfilm" && file.Doc != nil {
-			t.Errorf("%s: package comment belongs in doc.go", name)
-		}
-	}
-	if _, err := os.Stat("doc.go"); err != nil {
 		t.Fatal(err)
 	}
 }

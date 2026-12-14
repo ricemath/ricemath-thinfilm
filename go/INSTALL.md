@@ -3,7 +3,7 @@
 ## Requirements
 
 Use Go 1.24 or later. The pure Go package needs no C compiler.
-It uses the standard library only. It needs no other module.
+It uses the standard library only.
 
 ## Add the module
 
@@ -13,20 +13,9 @@ Run this command in your application's module:
 go get ricemath.com/thinfilm@latest
 ```
 
-For version 0.1.1, use a fixed version:
-
-```sh
-go get ricemath.com/thinfilm@v0.1.1
-```
-
-Release tags use `go/v<version>`. The module version uses `v<version>`.
-The module version is the Rust crate version.
-
-Import the package with:
-
-```go
-import "ricemath.com/thinfilm"
-```
+For a fixed version, use `go get ricemath.com/thinfilm@v0.1.1`.
+Import it with `import "ricemath.com/thinfilm"`.
+See [README.md](README.md) for the API and error rules.
 
 ## Check the installation
 
@@ -45,26 +34,15 @@ func main() {
 }
 ```
 
-Run `go run .`. The output is:
+Run `go run .`. It prints `Brewster angle: 0.9827937232 rad`.
 
-```text
-Brewster angle: 0.9827937232 rad
-```
-
-See [README.md](README.md) for the API and error rules.
-
-## Direct access
+## Direct access and offline builds
 
 With `GOPROXY=direct`, use Go 1.25 or later.
 The `ricemath.com` go-import page names the repository's `go/` folder.
 Go reads that folder field from version 1.25.
-
-## Offline builds
-
-While online, add the module to your application.
-Run `go mod vendor` in your application.
-Keep its `vendor/` directory with your application.
-For an offline build, run `GOPROXY=off go build -mod=vendor ./...`.
+For offline builds, first run `go mod vendor` in your application while online.
+Keep its `vendor/` directory. Build with `GOPROXY=off go build -mod=vendor ./...`.
 
 ## Work from a clone
 
@@ -80,19 +58,8 @@ Module-only tests also run from the module cache.
 ## Maintainers: cgo
 
 The optional `cgo/` package calls the Rust C library.
-It is for tests in a clone. It does not work from the module cache.
-It needs a C compiler and `CGO_ENABLED=1`.
-From the repository root, build the static library:
-
-```sh
-cargo build --release -p ricemath-thinfilm-capi
-```
-
-Then run the tagged tests from `go/`:
-
-```sh
-CGO_ENABLED=1 go test -tags ricemath_capi ./cgo/...
-```
-
+It needs a clone, a C compiler, and `CGO_ENABLED=1`.
+Build with `cargo build --release -p ricemath-thinfilm-capi` from the repository root.
+Then run `CGO_ENABLED=1 go test -tags ricemath_capi ./cgo/...` from `go/`.
 The tag `ricemath_capi` enables the C bindings.
 See [cgo/doc.go](cgo/doc.go) for the build requirements.

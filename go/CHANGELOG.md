@@ -9,15 +9,9 @@ Each release is the git tag `go/v<version>`.
 ### Added
 
 - First Go release.
-- The 58 optical functions of the Rust crate, for `float32` and `float64`.
-- Interface and rough-surface reflection and transmission.
-- Single films, coherent stacks, layer absorption, and depth profiles.
-- Thick slabs and incoherent stacks.
-- Refraction, Brewster and critical angles, and total internal reflection.
-- Ellipsometric angles and pseudo dielectric functions.
-- Colour values, colour differences, and quarter-wave coating designs.
-- Complex and layer types, typed errors, and checked examples.
-- An optional cgo package for tests in a clone.
+- The 58 optical functions for `float32` and `float64`: interfaces, rough surfaces,
+  films, coherent stacks, layer absorption, depth profiles, and incoherent stacks.
+- Refraction, total internal reflection, ellipsometry, colour, and quarter-wave designs.
+- Complex and layer types, typed errors, checked examples, and optional cgo tests.
 
-The release tag is `go/v0.1.1`.
-See [README.md](README.md) for the complete function table.
+The release tag is `go/v0.1.1`. See [README.md](README.md) for the function table.

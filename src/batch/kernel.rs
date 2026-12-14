@@ -16,7 +16,8 @@ pub(super) const CHUNK: usize = 64;
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_thinfilm::batch_kernel(), "scalar");
+/// let name = ricemath_thinfilm::batch_kernel();
+/// assert!(name == "scalar" || name == "avx2");
 /// ```
 ///
 /// # See also

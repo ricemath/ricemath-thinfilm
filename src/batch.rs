@@ -3,8 +3,6 @@
 //! Each lane has the bits, or the error, of the scalar function for that element. The input is
 //! cut into chunks of at most 64 lanes. Nothing is allocated.
 //!
-//! Chosen: `chromaticity`, `delta_e76` and `ideal_ar_index` (plain arithmetic and square roots).
-//! The others are mostly pow, cbrt, atan2, sin, cos or a loop over layers.
 
 mod kernel;
 

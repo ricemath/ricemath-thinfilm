@@ -13,7 +13,6 @@ fn val<T: Float>(i: usize, k: usize) -> T {
     T::from_f64(0.25 + f64::from(u32::try_from(i * 7 + k * 3).unwrap()) * 0.173)
 }
 
-/// Slot `bad` gets a NaN, an infinity or a negative value.
 fn poke<T: Float>(v: &mut [T], bad: usize, which: usize) {
     if let Some(x) = v.get_mut(bad) {
         *x = T::from_f64([f64::NAN, f64::INFINITY, -1.0][which]);
@@ -24,7 +23,7 @@ fn same<R: Copy>(a: &Result<R, Error>, b: &Result<R, Error>, bits: impl Fn(R) ->
     match (a, b) {
         (Ok(x), Ok(y)) => assert_eq!(bits(*x), bits(*y)),
         (Err(x), Err(y)) => assert_eq!(x, y),
-        _ => panic!("one lane is Ok and the other is Err"),
+        _ => panic!("Ok and Err differ"),
     }
 }
 

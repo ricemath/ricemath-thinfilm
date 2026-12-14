@@ -8,7 +8,7 @@ code-signed. The build has no signing step or certificate placeholder.
 
 ## Which route
 
-Use the [Office.js add-in](excel.md) where supported on Excel for the web,
+Use the [Office.js add-in](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/excel.md) where supported on Excel for the web,
 Mac and Windows. It uses the WebAssembly wrapper and a web server.
 The XLL calls the C static library on Windows desktop, needs no web server,
 and is intended to be faster on large sheets by avoiding that wrapper.

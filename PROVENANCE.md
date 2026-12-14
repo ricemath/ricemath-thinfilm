@@ -25,3 +25,19 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of `tmm` while writing this repository. Nothing was downloaded.
+
+## Citations
+
+The specifications in `spec/` record these citations. The Read column is the `read` value of each
+citation. `none` means that no source text was read. Every locator is `missing`.
+
+| Source | Used for | Specification | Read | Locator |
+|---|---|---|---|---|
+| M. Born and E. Wolf, *Principles of Optics* | Fresnel coefficients and stratified media | `spec/interface.yaml` | none | missing |
+| F. Abeles, matrix method of stratified media; S. J. Byrnes, multilayer notes and `tmm` | the multilayer recursion (the package was not read, installed or run) | `spec/stack.yaml` | none | missing |
+| R. M. A. Azzam and N. M. Bashara, *Ellipsometry and Polarized Light* | two-phase inversion | `spec/ellipsometry.yaml` | none | missing |
+| H. A. Macleod, *Thin-Film Optical Filters* | quarter-wave stacks and band width | `spec/quarterwave.yaml` | none | missing |
+| CIE 15 colorimetry | tristimulus sums and CIELAB (no CIE table is included) | `spec/color.yaml` | none | missing |
+| mpmath 1.4.1 (BSD-3-Clause) | the oracle calculator, documentation only | the oracle routes | none | "routes O and S of the generator; documentation only" |
+
+Licence of the crate: MIT OR Apache-2.0, as declared in `Cargo.toml`. See `NOTICE`.

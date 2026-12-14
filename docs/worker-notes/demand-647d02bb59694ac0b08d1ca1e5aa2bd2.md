@@ -25,3 +25,5 @@ The final gate run again passed the workspace, C documentation, no_std, and C sm
 The standalone Go module check passed with the system Git archive workaround. The gate is now checking WebAssembly and the remaining bindings.
 WebAssembly type checks and all 10,644 fixture rows passed. The gate is running the existing Python binding tests; no failure has been reported.
 The gate completed the ctypes tests and is compiling the existing PyO3 binding from cached dependencies. This is validation only; no release action has run.
+- 2026-12-14T18:53:07Z launcher: no commit for 60 s; 1246 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-647d02bb59694ac0b08d1ca1e5aa2bd2.md.
+PyO3 lint checks passed. The full gate is still running the unchanged binding validation; the task checks and local archive reproducibility check remain green.

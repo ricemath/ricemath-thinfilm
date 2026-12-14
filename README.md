@@ -41,6 +41,15 @@ ricemath-thinfilm = { version = "0.1", default-features = false }
 use ricemath_thinfilm::{Complex, Error, Layer, Polarization, film_reflectance};
 ```
 
+### Go
+
+```sh
+go get ricemath.com/thinfilm@latest
+```
+
+See the [Go reference](https://pkg.go.dev/ricemath.com/thinfilm)
+and the [Go module README](https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/go/README.md).
+
 ## Quick start
 
 This program calculates the power reflectance of a thin film at normal incidence.

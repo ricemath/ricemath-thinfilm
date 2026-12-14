@@ -140,7 +140,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `incident` | `T` | No unit | real refractive index of the first medium. | A finite number above 0. |
   | `transmitted` | `T` | No unit | real refractive index of the second medium. | A finite number above 0. |
 
-- **Result:** type `(T, error)`. The angle in radians, above 0 and below pi/2. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. The angle in radians, above 0 and below pi/2. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -174,7 +174,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `incident` | `T` | No unit | real refractive index of the first medium. | A finite number above 0. |
   | `transmitted` | `T` | No unit | real refractive index of the second medium. | A finite number above 0. It must be less than `incident`. |
 
-- **Result:** type `(T, error)`. The angle in radians, above 0 and below pi/2. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. The angle in radians, above 0 and below pi/2. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): `transmitted` is equal to or more than `incident` (there is no such angle). The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -210,7 +210,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `transmitted` | `T` | No unit | real refractive index of the second medium. | A finite number above 0. |
   | `angle` | `T` | Radians | angle of the light from the normal (the line at a right angle to the surface). | At least 0 and less than pi/2 (90 degrees). |
 
-- **Result:** type `(T, error)`. The angle of the bent ray in radians, from the normal. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. The angle of the bent ray in radians, from the normal. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): The light cannot enter (total internal reflection). The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -244,7 +244,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   |---|---|---|---|---|
   | `xyz` | `[3]T` | none | the three colour values `[X, Y, Z]`. | Finite numbers. |
 
-- **Result:** type `([2]T, error)`. Two numbers `[x, y]`. The Go call returns the value first and an `error` second.
+- **Result:** type `[2]T`. Two numbers `[x, y]`. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): A value is not finite. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): X + Y + Z is 0. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -279,7 +279,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `xyz` | `[3]T` | none | the colour values `[X, Y, Z]` of the sample. | Finite numbers, 0 or more. |
   | `white` | `[3]T` | none | the colour values of the white light. | Finite numbers above 0. |
 
-- **Result:** type `([3]T, error)`. Three numbers `[L*, a*, b*]`: lightness, green-red and blue-yellow. The Go call returns the value first and an `error` second.
+- **Result:** type `[3]T`. Three numbers `[L*, a*, b*]`: lightness, green-red and blue-yellow. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): `xyz` has a value below 0 or not finite. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): `white` has a value that is 0 or less. The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -312,11 +312,11 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | Name | Go type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `spectrum` | `[]T` | No unit | reflectance or transmittance at each sample wavelength. | A list that is not empty, with finite numbers. |
-  | `xWeights` | `[]T` | length unit of the wavelength | weights for X at the same wavelengths (colour-matching function times light source times step). | A list of the same length, with finite numbers. |
+  | `xWeights` | `[]T` | none | weights for X at the same wavelengths (colour-matching function times light source times step). | A list of the same length, with finite numbers. |
   | `yWeights` | `[]T` | none | the same for Y. | see meaning |
   | `zWeights` | `[]T` | none | the same for Z. | see meaning |
 
-- **Result:** type `([3]T, error)`. Three numbers `[X, Y, Z]`. A perfect reflector gives Y = 100. The Go call returns the value first and an `error` second.
+- **Result:** type `[3]T`. Three numbers `[X, Y, Z]`. A perfect reflector gives Y = 100. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): A list is empty, a list has a different length or has a number that is not finite. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): The sum of the Y weights is 0. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -356,7 +356,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `rp` | `Complex[T]` | none | complex reflection coefficient for P light. | Finite parts. It is not 0. |
   | `rs` | `Complex[T]` | none | complex reflection coefficient for S light. | Finite parts. It is not 0. |
 
-- **Result:** type `([2]T, error)`. Two numbers `[psi, delta]` in radians. psi is from 0 to pi/2. delta is from -pi to pi. The Go call returns the value first and an `error` second.
+- **Result:** type `[2]T`. Two numbers `[psi, delta]` in radians. psi is from 0 to pi/2. delta is from -pi to pi. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): A part is not finite. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): `r_p` or `r_s` is 0. The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -394,7 +394,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
   | `angle` | `T` | none | angle of incidence in radians. | Above 0 and less than pi/2. |
 
-- **Result:** type `(Complex[T], error)`. A complex number: the pseudo dielectric function. The Go call returns the value first and an `error` second.
+- **Result:** type `Complex[T]`. A complex number: the pseudo dielectric function. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): A part is not finite. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): `r_s` is 0 or `r_p / r_s` is -1. The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -429,12 +429,12 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   |---|---|---|---|---|
   | `polarization` | `Polarization` | none | the way the light wave swings. | `S` or `P`. |
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
-  | `film` | `Layer[T]` | length unit of the wavelength | one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. | The thickness is finite and 0 or more, in the same length unit as the wavelength. |
+  | `film` | `Layer[T]` | none | one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. | The thickness is finite and 0 or more, in the same length unit as the wavelength. |
   | `substrate` | `Complex[T]` | No unit. n is finite and above 0. k is finite and 0 or more | complex refractive index (n + i k) of the material under the layers. | see meaning |
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
   | `angle` | `T` | Radians | angle of the light from the normal (the line at a right angle to the surface). | At least 0 and less than pi/2 (90 degrees). |
 
-- **Result:** type `(T, error)`. A number from 0 to 1: the share of the light power that is reflected. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number from 0 to 1: the share of the light power that is reflected. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -469,12 +469,12 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   |---|---|---|---|---|
   | `polarization` | `Polarization` | none | the way the light wave swings. | `S` or `P`. |
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
-  | `film` | `Layer[T]` | length unit of the wavelength | one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. | The thickness is finite and 0 or more, in the same length unit as the wavelength. |
+  | `film` | `Layer[T]` | none | one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. | The thickness is finite and 0 or more, in the same length unit as the wavelength. |
   | `substrate` | `Complex[T]` | No unit. n is finite and above 0. k is finite and 0 or more | complex refractive index (n + i k) of the material under the layers. | see meaning |
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
   | `angle` | `T` | Radians | angle of the light from the normal (the line at a right angle to the surface). | At least 0 and less than pi/2 (90 degrees). |
 
-- **Result:** type `(Complex[T], error)`. A complex number: the amplitude reflection coefficient. The Go call returns the value first and an `error` second.
+- **Result:** type `Complex[T]`. A complex number: the amplitude reflection coefficient. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -509,12 +509,12 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   |---|---|---|---|---|
   | `polarization` | `Polarization` | none | the way the light wave swings. | `S` or `P`. |
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
-  | `film` | `Layer[T]` | length unit of the wavelength | one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. | The thickness is finite and 0 or more, in the same length unit as the wavelength. |
+  | `film` | `Layer[T]` | none | one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. | The thickness is finite and 0 or more, in the same length unit as the wavelength. |
   | `substrate` | `Complex[T]` | No unit. n is finite and above 0. k is finite and 0 or more | complex refractive index (n + i k) of the material under the layers. | see meaning |
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
   | `angle` | `T` | Radians | angle of the light from the normal (the line at a right angle to the surface). | At least 0 and less than pi/2 (90 degrees). |
 
-- **Result:** type `(Complex[T], error)`. A complex number: the amplitude transmission coefficient. The Go call returns the value first and an `error` second.
+- **Result:** type `Complex[T]`. A complex number: the amplitude transmission coefficient. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -549,12 +549,12 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   |---|---|---|---|---|
   | `polarization` | `Polarization` | none | the way the light wave swings. | `S` or `P`. |
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
-  | `film` | `Layer[T]` | length unit of the wavelength | one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. | The thickness is finite and 0 or more, in the same length unit as the wavelength. |
+  | `film` | `Layer[T]` | none | one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. | The thickness is finite and 0 or more, in the same length unit as the wavelength. |
   | `substrate` | `Complex[T]` | No unit. n is finite and above 0. k is finite and 0 or more | complex refractive index (n + i k) of the material under the layers. | see meaning |
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
   | `angle` | `T` | Radians | angle of the light from the normal (the line at a right angle to the surface). | At least 0 and less than pi/2 (90 degrees). |
 
-- **Result:** type `(T, error)`. A number from 0 to 1: the share of the light power that goes through. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number from 0 to 1: the share of the light power that goes through. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): The light power in the ambient is 0 or less. The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -595,7 +595,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `backReflectance` | `T` | none | reflectance of the back surface from inside. | A finite number from 0 to 1. |
   | `internal` | `T` | none | internal transmittance of the layer. | A finite number from 0 to 1. |
 
-- **Result:** type `(T, error)`. A number: the total reflectance. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number: the total reflectance. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is not finite or is outside 0 to 1. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): The result is not finite. The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -632,7 +632,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `backTransmittance` | `T` | none | transmittance of the back surface from inside. | A finite number from 0 to 1. |
   | `internal` | `T` | none | internal transmittance of the layer. | A finite number from 0 to 1. |
 
-- **Result:** type `(T, error)`. A number: the total transmittance. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number: the total transmittance. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is not finite or is outside 0 to 1. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): The result is not finite. The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -663,11 +663,11 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
 
   | Name | Go type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `layer` | `Layer[T]` | length unit of the wavelength | a layer with a complex index and a thickness (limits as for a film). | see meaning |
+  | `layer` | `Layer[T]` | none | a layer with a complex index and a thickness (limits as for a film). | see meaning |
   | `tangentialIndex` | `T` | No unit | the ambient index times the sine of the angle of incidence. | A finite number, 0 or more. |
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
 
-- **Result:** type `(T, error)`. A number from 0 to 1. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number from 0 to 1. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -701,12 +701,12 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   |---|---|---|---|---|
   | `polarization` | `Polarization` | none | the way the light wave swings. | `S` or `P`. |
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
-  | `slab` | `Layer[T]` | length unit of the wavelength | the plate, with a complex index and a thickness (limits as for a film). | see meaning |
+  | `slab` | `Layer[T]` | none | the plate, with a complex index and a thickness (limits as for a film). | see meaning |
   | `exit` | `T` | No unit | refractive index of the medium behind the plate. | A finite number above 0. |
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
   | `angle` | `T` | Radians | angle of the light from the normal (the line at a right angle to the surface). | At least 0 and less than pi/2 (90 degrees). |
 
-- **Result:** type `(T, error)`. A number from 0 to 1. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number from 0 to 1. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -740,12 +740,12 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   |---|---|---|---|---|
   | `polarization` | `Polarization` | none | the way the light wave swings. | `S` or `P`. |
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
-  | `slab` | `Layer[T]` | length unit of the wavelength | the plate, with a complex index and a thickness (limits as for a film). | see meaning |
+  | `slab` | `Layer[T]` | none | the plate, with a complex index and a thickness (limits as for a film). | see meaning |
   | `exit` | `T` | No unit | refractive index of the medium behind the plate. | A finite number above 0. |
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
   | `angle` | `T` | Radians | angle of the light from the normal (the line at a right angle to the surface). | At least 0 and less than pi/2 (90 degrees). |
 
-- **Result:** type `(T, error)`. A number from 0 to 1. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number from 0 to 1. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -780,7 +780,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `high` | `T` | none | index of the high-index layer. | A finite number above 0. |
   | `low` | `T` | none | index of the low-index layer. | A finite number above 0. |
 
-- **Result:** type `(T, error)`. The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength). The Go call returns the value first and an `error` second.
+- **Result:** type `T`. The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength). The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -817,7 +817,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
   | `substrate` | `T` | none | real refractive index of the substrate. | A finite number above 0. |
 
-- **Result:** type `(T, error)`. A number from 0 to 1. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number from 0 to 1. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -852,7 +852,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
   | `tangentialIndex` | `T` | No unit | the ambient index times the sine of the angle of incidence. | A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`. |
 
-- **Result:** type `(T, error)`. The thickness, in the same length unit as the wavelength. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. The thickness, in the same length unit as the wavelength. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): `tangential_index` is equal to or more than `index`. The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -886,12 +886,12 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   |---|---|---|---|---|
   | `polarization` | `Polarization` | none | the way the light wave swings. | `S` or `P`. |
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
-  | `layers` | `[]Layer[T]` | length unit of the wavelength | the list of layers, from the ambient side to the substrate side. | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
+  | `layers` | `[]Layer[T]` | none | the list of layers, from the ambient side to the substrate side. | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
   | `substrate` | `Complex[T]` | No unit. n is finite and above 0. k is finite and 0 or more | complex refractive index (n + i k) of the material under the layers. | see meaning |
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
   | `angle` | `T` | Radians | angle of the light from the normal (the line at a right angle to the surface). | At least 0 and less than pi/2 (90 degrees). |
 
-- **Result:** type `(T, error)`. A number from 0 to 1: one minus the reflectance minus the transmittance. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number from 0 to 1: one minus the reflectance minus the transmittance. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -926,12 +926,12 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   |---|---|---|---|---|
   | `polarization` | `Polarization` | none | the way the light wave swings. | `S` or `P`. |
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
-  | `layers` | `[]Layer[T]` | length unit of the wavelength | the list of layers, from the ambient side to the substrate side. | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
+  | `layers` | `[]Layer[T]` | none | the list of layers, from the ambient side to the substrate side. | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
   | `substrate` | `Complex[T]` | No unit. n is finite and above 0. k is finite and 0 or more | complex refractive index (n + i k) of the material under the layers. | see meaning |
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
   | `angle` | `T` | Radians | angle of the light from the normal (the line at a right angle to the surface). | At least 0 and less than pi/2 (90 degrees). |
 
-- **Result:** type `(T, error)`. A number from 0 to 1. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number from 0 to 1. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -966,12 +966,12 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   |---|---|---|---|---|
   | `polarization` | `Polarization` | none | the way the light wave swings. | `S` or `P`. |
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
-  | `layers` | `[]Layer[T]` | length unit of the wavelength | the list of layers, from the ambient side to the substrate side. | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
+  | `layers` | `[]Layer[T]` | none | the list of layers, from the ambient side to the substrate side. | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
   | `substrate` | `Complex[T]` | No unit. n is finite and above 0. k is finite and 0 or more | complex refractive index (n + i k) of the material under the layers. | see meaning |
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
   | `angle` | `T` | Radians | angle of the light from the normal (the line at a right angle to the surface). | At least 0 and less than pi/2 (90 degrees). |
 
-- **Result:** type `(Complex[T], error)`. A complex number: the amplitude reflection coefficient. The Go call returns the value first and an `error` second.
+- **Result:** type `Complex[T]`. A complex number: the amplitude reflection coefficient. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -1006,12 +1006,12 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   |---|---|---|---|---|
   | `polarization` | `Polarization` | none | the way the light wave swings. | `S` or `P`. |
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
-  | `layers` | `[]Layer[T]` | length unit of the wavelength | the list of layers, from the ambient side to the substrate side. | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
+  | `layers` | `[]Layer[T]` | none | the list of layers, from the ambient side to the substrate side. | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
   | `substrate` | `Complex[T]` | No unit. n is finite and above 0. k is finite and 0 or more | complex refractive index (n + i k) of the material under the layers. | see meaning |
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
   | `angle` | `T` | Radians | angle of the light from the normal (the line at a right angle to the surface). | At least 0 and less than pi/2 (90 degrees). |
 
-- **Result:** type `(Complex[T], error)`. A complex number: the amplitude transmission coefficient. The Go call returns the value first and an `error` second.
+- **Result:** type `Complex[T]`. A complex number: the amplitude transmission coefficient. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrNoValue` (`*thinfilm.NoValueError`): A result that is not a finite number. The inputs are valid but have no finite result. Change the inputs, for example the angle or the weights.
@@ -1046,12 +1046,12 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   |---|---|---|---|---|
   | `polarization` | `Polarization` | none | the way the light wave swings. | `S` or `P`. |
   | `ambient` | `T` | No unit | refractive index of the medium that the light comes from. | A finite number above 0. |
-  | `layers` | `[]Layer[T]` | length unit of the wavelength | the list of layers, from the ambient side to the substrate side. | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
+  | `layers` | `[]Layer[T]` | none | the list of layers, from the ambient side to the substrate side. | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
   | `substrate` | `Complex[T]` | No unit. n is finite and above 0. k is finite and 0 or more | complex refractive index (n + i k) of the material under the layers. | see meaning |
   | `wavelength` | `T` | Same length unit as the thicknesses (for example nanometres) | wavelength of the light in vacuum. | A finite number above 0. |
   | `angle` | `T` | Radians | angle of the light from the normal (the line at a right angle to the surface). | At least 0 and less than pi/2 (90 degrees). |
 
-- **Result:** type `(T, error)`. A number from 0 to 1. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number from 0 to 1. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): The light power in the ambient is 0 or less. The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -1090,7 +1090,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `transmitted` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. | see meaning |
   | `tangentialIndex` | `T` | No unit | the ambient index times the sine of the angle of incidence. | A finite number, 0 or more. |
 
-- **Result:** type `(Complex[T], error)`. A complex number: the Fresnel amplitude reflection coefficient. The Go call returns the value first and an `error` second.
+- **Result:** type `Complex[T]`. A complex number: the Fresnel amplitude reflection coefficient. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): The Fresnel denominator is 0. The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -1128,7 +1128,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `transmitted` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. | see meaning |
   | `tangentialIndex` | `T` | No unit | the ambient index times the sine of the angle of incidence. | A finite number, 0 or more. |
 
-- **Result:** type `(Complex[T], error)`. A complex number: the Fresnel amplitude transmission coefficient. The Go call returns the value first and an `error` second.
+- **Result:** type `Complex[T]`. A complex number: the Fresnel amplitude transmission coefficient. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): The Fresnel denominator is 0. The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -1166,7 +1166,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `transmitted` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. | see meaning |
   | `tangentialIndex` | `T` | No unit | the ambient index times the sine of the angle of incidence. | A finite number, 0 or more. |
 
-- **Result:** type `(T, error)`. A number from 0 to 1. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number from 0 to 1. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): The Fresnel denominator is 0. The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -1204,7 +1204,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `transmitted` | `Complex[T]` | none | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. | see meaning |
   | `tangentialIndex` | `T` | No unit | the ambient index times the sine of the angle of incidence. | A finite number, 0 or more. |
 
-- **Result:** type `(T, error)`. A number from 0 to 1. The Go call returns the value first and an `error` second.
+- **Result:** type `T`. A number from 0 to 1. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): The Fresnel denominator is 0, or the light power in the first medium is 0 or less. The `Name` field says which argument. Correct that argument to the limits in the table.
@@ -1240,7 +1240,7 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
   | `index` | `Complex[T]` | none | complex refractive index (n + i k). n is finite and above 0. k is finite and 0 or more. | see meaning |
   | `tangentialIndex` | `T` | No unit | the ambient index times the sine of the angle of incidence. | A finite number, 0 or more. |
 
-- **Result:** type `(Complex[T], error)`. A complex number: the index of the wave along the normal. The Go call returns the value first and an `error` second.
+- **Result:** type `Complex[T]`. A complex number: the index of the wave along the normal. The Go call returns the value first and an `error` second.
 - **Errors:**
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): An input is outside the limits above. The `Name` field says which argument. Correct that argument to the limits in the table.
   - `ErrInvalidInput` (`*thinfilm.InvalidInputError`): The result is not finite. The `Name` field says which argument. Correct that argument to the limits in the table.

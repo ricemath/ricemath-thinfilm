@@ -3,10 +3,11 @@ package main;
 use strict;
 use warnings;
 
-use Carp       qw(croak);
-use English    qw( -no_match_vars );
-use File::Find qw(find);
-use FindBin    qw($Bin);
+use Carp               qw(croak);
+use English            qw( -no_match_vars );
+use ExtUtils::Manifest qw(maniread);
+use File::Find         qw(find);
+use FindBin            qw($Bin);
 use lib "$Bin/../lib";
 
 # Load the test framework at runtime so perl -c works without optional test dependencies.
@@ -40,7 +41,8 @@ find(
     },
     $dist
 );
-my @manifest = split /\n/xms, read_file("$dist/MANIFEST");
+my @manifest = grep { !m{\AMETA[.](?:yml|json)\z}xms }
+    keys %{ maniread("$dist/MANIFEST") };
 is( [ sort @manifest ], [ sort @files ], 'MANIFEST lists every dist file exactly once' );
 for my $name (@manifest) {
     ok( -f "$dist/$name", "Manifest entry exists: $name" );

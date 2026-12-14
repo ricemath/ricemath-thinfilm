@@ -2,9 +2,9 @@
 // It ports this repository's Rust crate ricemath-thinfilm.
 // It calculates interface and film reflection, coherent and incoherent stacks,
 // ellipsometric angles, refraction, colour, and quarter-wave coating designs.
-// It is pure Go and uses only the standard library. It does not need cgo.
-// Thickness and wavelength share a caller-chosen length unit. Angles are in
-// radians. Refractive indices are dimensionless.
+// It is pure Go and uses only the standard library.
+// Thickness and wavelength share a length unit. Angles are in radians.
+// Refractive indices are dimensionless.
 //
 // # Types
 //

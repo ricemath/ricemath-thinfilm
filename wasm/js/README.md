@@ -1844,6 +1844,8 @@ The largest error of `f32` is 28.494 units (`filmTransmittance`, limit 128).
 The numbers are rounded measurements. They are not a limit for every input.
 The full table is in the [validation report](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/validation-report.json).
 
+Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-thinfilm/blob/main/CHANGELOG.md).

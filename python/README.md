@@ -2119,6 +2119,8 @@ True
 - The validation report has 6958 compared cases. The largest error is 46.499 units of the tolerance scale. The bound is 256 units.
 - See the [validation report](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/validation-report.json).
 
+Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
+
 ## Release notes
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-thinfilm/blob/main/CHANGELOG.md) has every change.

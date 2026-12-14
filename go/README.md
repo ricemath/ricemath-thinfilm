@@ -1387,6 +1387,7 @@ Other functions of the Go package, with the same error rules: `Cielch`, `DebyeWa
 - Colour values and weights are arrays `[3]T` or slices `[]T`.
 - The `float32` results use `float64` for sine, cosine and similar functions, and are then rounded. The results can differ from the Rust library in the last bits.
 
+Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
 
 ## Release notes
 
@@ -1394,7 +1395,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the Go release contents.
 
 ## Technical notes
 
-`go/` is a pure Go port of every public function in the Rust crate. Package `thinfilm` supports `float32` and `float64` and uses the standard library only. It has no cgo dependency and is not published.
+`go/` is a pure Go port of 58 optical functions from the Rust crate. Package `thinfilm` supports `float32` and `float64` and uses the standard library only. It has no cgo dependency and is not published.
 
 ### Status
 

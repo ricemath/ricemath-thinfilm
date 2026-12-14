@@ -126,6 +126,66 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 
 **Method:** It applies the CIE cube-root formula to each value divided by the white value.
 
+## Batch
+
+These functions run one scalar function for many inputs in one call. Each result has the same bits as the scalar function. A wrong length gives a length error and nothing is written. These functions are in the Rust library only.
+
+### chromaticity_batch
+
+**In plain words:** Does `chromaticity` for a list of colours in one call. You need it to place many colours on a chart.
+
+**Inputs:**
+- `xyz`: a list of `[X, Y, Z]`. Finite numbers.
+- `out`: a list of the same length for the results.
+
+**Result:** One result for each colour. A bad colour gives its own error.
+
+**It fails when:** The two lists have different lengths.
+
+**Method:** It runs `chromaticity` on each colour, in chunks of at most 64.
+
+### delta_e76_batch
+
+**In plain words:** Does `delta_e76` for lists of colour pairs in one call. You need it to compare many colours with a target.
+
+**Inputs:**
+- `lab1`: a list of `[L*, a*, b*]`. Finite numbers.
+- `lab2`: a list of the same length.
+- `out`: a list of the same length for the results.
+
+**Result:** One distance for each pair. A bad pair gives its own error.
+
+**It fails when:** The three lists have different lengths.
+
+**Method:** It runs `delta_e76` on each pair, in chunks of at most 64.
+
+### ideal_ar_index_batch
+
+**In plain words:** Does `ideal_ar_index` for lists of media in one call. You need it to size coatings for many glasses.
+
+**Inputs:**
+- `ambient`: a list of indices. Finite numbers greater than 0.
+- `substrate`: a list of the same length.
+- `out`: a list of the same length for the results.
+
+**Result:** One index for each pair. A bad pair gives its own error.
+
+**It fails when:** The three lists have different lengths.
+
+**Method:** It runs `ideal_ar_index` on each pair, in chunks of at most 64.
+
+### batch_kernel
+
+**In plain words:** Tells you which kernel the batch functions use. You need it to know if a faster kernel is on.
+
+**Inputs:** None.
+
+**Result:** The text `scalar`.
+
+**It fails when:** It does not fail.
+
+**Method:** It returns the name of the kernel.
+
 ## Ellipsometry
 
 Ellipsometry measures a film by the change in polarization of the light that it reflects. These functions link the measured angles to the reflection values.

@@ -22,7 +22,7 @@ func readmeBlocks(doc string) []readmeBlock {
 	if i := strings.Index(doc, "\n## Technical notes"); i >= 0 {
 		doc = doc[:i]
 	}
-	re := regexp.MustCompile("(?s)\n( *)```go\n(.*?)\n *```\n\n *(?:Its output|Printed result):\n\n *```text\n(.*?)\n *```")
+	re := regexp.MustCompile("(?s)\n( *)```go\n([^`]*?)\n *```\n\n *(?:Its output|Printed result):\n\n *```text\n([^`]*?)\n *```")
 	var blocks []readmeBlock
 	for _, m := range re.FindAllStringSubmatch(doc, -1) {
 		undent := func(s string) string {

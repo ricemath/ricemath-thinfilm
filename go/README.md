@@ -1,30 +1,176 @@
-# ricemath-thinfilm, for Go
+# thinfilm
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-thinfilm/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-thinfilm/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-thinfilm/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-thinfilm/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#vb)
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/thinfilm.svg)](https://pkg.go.dev/ricemath.com/thinfilm)
 
-Many things have a very thin coating: camera lenses, eyeglasses, solar panels and mirrors. Light that hits a coating bounces between its surfaces. The light waves then add up or cancel out. This library calculates that effect. You give it the materials, the thickness of each layer, the colour of the light and the angle. It tells you how much light the coating reflects, how much goes through and how much the coating absorbs. Engineers and scientists use it to design coatings and to read measurements. For example, you can find the layer thickness that makes a lens reflect almost no green light.
+This package calculates thin-film reflection, transmission, absorption, ellipsometry,
+refraction, colour, and quarter-wave coating designs. It is a pure Go port of the
+Rust crate in this repository.
 
 ## Install
 
-Go is not released yet. `go get` does not work for this library. Build it from a checkout of the repository.
-
-- Supported Go version: 1.24 or newer.
-- Supported platforms: the code is pure Go and uses only the standard library. It builds for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
-- The module path is `ricemath.com/thinfilm`. The package name is `thinfilm`.
-
-Clone the repository. In the `go.mod` of your program, require the module and point it to the `go/` folder of the clone (change the path):
-
-```text
-require ricemath.com/thinfilm v0.0.0
-
-replace ricemath.com/thinfilm => /path/to/ricemath-thinfilm/go
+```sh
+go get ricemath.com/thinfilm@latest
 ```
 
-Import line:
+Use Go 1.24 or later. The package needs no cgo and no other module.
+See [INSTALL.md](INSTALL.md) for fixed versions and offline builds.
+
+## Example
 
 ```go
-import thinfilm "ricemath.com/thinfilm"
+package main
+
+import (
+	"fmt"
+
+	thinfilm "ricemath.com/thinfilm"
+)
+
+func main() {
+	angle, err := thinfilm.BrewsterAngle(1.0, 1.5)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("Brewster angle: %.10g rad\n", angle)
+}
 ```
+
+Its output:
+
+```text
+Brewster angle: 0.9827937232 rad
+```
+
+## Functions
+
+The package has 58 optical functions. They accept `float32` and `float64`.
+Angles are in radians. Thickness and wavelength share a caller-chosen length unit.
+Indices are dimensionless. Colour weights and index data are caller inputs.
+
+| Function or type | Purpose |
+|---|---|
+| `Float` | Type set `~float32 \| ~float64`. |
+| `Complex[T]` | Real and imaginary components. |
+| `NewComplex` | Construct a complex value. |
+| `ComplexReal` | Construct a real complex value. |
+| `Layer[T]` | Complex index and thickness. |
+| `NewLayer` | Construct a layer without validation. |
+| `Polarization` | Select `PolarizationS` or `PolarizationP`. |
+| `InvalidInputError` | First invalid argument and reason. |
+| `NoValueError` | Reason no finite result exists. |
+| `BrewsterAngle` | Brewster angle for two real indices. |
+| `CriticalAngle` | Critical angle for total internal reflection. |
+| `RefractionAngle` | Refraction angle from Snell's law. |
+| `TirPhaseShifts` | Reflection phases for s and p under total internal reflection. |
+| `TirPhaseDifference` | Difference between the p and s reflection phases. |
+| `PenetrationDepth` | Evanescent-wave penetration depth. |
+| `Tristimulus` | Relative XYZ values from a spectrum and caller weights. |
+| `Chromaticity` | Chromaticity coordinates from XYZ values. |
+| `Cielab` | CIELAB coordinates from XYZ values and a white point. |
+| `XyzFromCielab` | XYZ values from CIELAB coordinates and a white point. |
+| `Cielch` | Lightness, chroma, and hue from CIELAB coordinates. |
+| `DeltaE76` | CIE76 colour difference. |
+| `DeltaE2000` | CIEDE2000 colour difference with unit weighting factors. |
+| `EllipsometricAngles` | Psi and delta from p and s reflection amplitudes. |
+| `PseudoDielectric` | Two-phase pseudo dielectric function from reflection amplitudes. |
+| `StackEllipsometricAngles` | Psi and delta for a coherent stack. |
+| `RhoFromAngles` | Complex reflection ratio from psi and delta. |
+| `EllipsometricNsc` | N, S, and C ellipsometric coordinates. |
+| `PseudoDielectricFromAngles` | Two-phase pseudo dielectric function from psi and delta. |
+| `FilmReflection` | Reflection amplitude of one film. |
+| `FilmTransmission` | Transmission amplitude of one film. |
+| `FilmReflectance` | Reflected power fraction of one film. |
+| `FilmTransmittance` | Transmitted power fraction of one film. |
+| `FilmPhaseThickness` | Complex phase thickness of one film. |
+| `FilmExtremumWavelength` | Wavelength of a film interference extremum. |
+| `FilmThicknessFromFringes` | Film thickness from two adjacent fringe wavelengths. |
+| `InternalTransmittance` | One-pass power fraction through a layer without boundary loss. |
+| `CascadeReflectance` | Reflected power fraction from a cascade of two surfaces. |
+| `CascadeTransmittance` | Transmitted power fraction from a cascade of two surfaces. |
+| `SlabReflectance` | Reflected power fraction of a bare thick slab. |
+| `SlabTransmittance` | Transmitted power fraction of a bare thick slab. |
+| `IncoherentStackReflectance` | Reflected power fraction of an incoherent stack. |
+| `IncoherentStackTransmittance` | Transmitted power fraction of an incoherent stack. |
+| `IncoherentStackAbsorptance` | Absorbed power fraction of an incoherent stack. |
+| `NormalIndex` | Normal index on the forward-wave branch. |
+| `FresnelReflection` | Fresnel reflection amplitude at an interface. |
+| `FresnelTransmission` | Fresnel transmission amplitude at an interface. |
+| `InterfaceReflectance` | Reflected power fraction at an interface. |
+| `InterfaceTransmittance` | Transmitted power fraction at an interface. |
+| `RoughReflection` | Reflection amplitude with the rough-interface correction. |
+| `DebyeWallerReflection` | Reflection amplitude with the Debye-Waller correction. |
+| `RoughTransmission` | Transmission amplitude with the rough-interface correction. |
+| `RoughInterfaceReflectance` | Reflected power fraction at a rough interface. |
+| `QuarterWaveThickness` | Quarter-wave thickness at a wavelength and tangential index. |
+| `BraggReflectance` | Reflectance of a quarter-wave mirror at its design wavelength. |
+| `IdealArIndex` | Ideal index of one antireflection film at normal incidence. |
+| `QuarterWaveArReflectance` | Reflectance of one quarter-wave antireflection film. |
+| `VCoatThicknesses` | Outer and inner thicknesses for a V-coat design. |
+| `BraggBandwidth` | Fractional high-reflectance bandwidth of a quarter-wave mirror. |
+| `StackReflection` | Reflection amplitude of a coherent stack. |
+| `StackTransmission` | Transmission amplitude of a coherent stack. |
+| `StackReflectance` | Reflected power fraction of a coherent stack. |
+| `StackTransmittance` | Transmitted power fraction of a coherent stack. |
+| `StackAbsorptance` | Total absorbed power fraction in a coherent stack. |
+| `StackLayerAbsorptance` | Absorbed power fraction in one stack layer. |
+| `StackLayerAbsorptances` | Absorbed power fractions in a caller output slice. |
+| `StackFluxAt` | Normalized net power flux at a depth in a stack layer. |
+| `StackAbsorptionDensity` | Normalized absorption per length at a depth in a layer. |
+| `Complex.Conj` | Complex conjugate. |
+| `Complex.NormSqr` | Squared complex magnitude. |
+| `Complex.Abs` | Complex magnitude. |
+| `Complex.Scale` | Scale a complex value. |
+| `Complex.Sqrt` | Principal complex square root. |
+| `Complex.Cis` | Complex exponential exp(i*z). |
+| `Complex.IsFinite` | Check that both complex components are finite. |
+| `Complex.Add` | Complex sum. |
+| `Complex.Sub` | Complex difference. |
+| `Complex.Mul` | Complex product. |
+| `Complex.Div` | Complex division. |
+| `Complex.Neg` | Complex negation. |
+| `Polarization.String` | Polarization name. |
+
+`Version` is the library version.
+
+## Errors
+
+A nil error means success. Check the error before using the result.
+
+| Error | Meaning |
+|---|---|
+| `ErrInvalidInput`, `*InvalidInputError` | An argument is invalid. `Name` and `Reason` give the details. |
+| `ErrNoValue`, `*NoValueError` | Valid inputs have no finite result. `Reason` gives the details. |
+
+Use `errors.Is` to classify errors. Use `errors.As` to read typed details.
+Inputs are checked in argument order. Argument names use snake_case.
+
+## Accuracy
+
+The Go tests use the same bounds as the Rust tests.
+They compare results with independent reference values and check optical properties.
+The bound for each reference row is `abs(result - oracle) <= k * eps * scale`.
+Here, `eps` is `2^-52` for `float64` and `2^-23` for `float32`.
+Go uses `math` for transcendental functions. It computes these operations in
+`float64` before conversion to `float32`. Results can differ from Rust in the last bits.
+
+## Versions
+
+Release tags use `go/vX.Y.Z`, for example `go/v0.1.1`.
+The module version is the Rust crate version.
+Version v0 makes no stability promise. See [CHANGELOG.md](CHANGELOG.md).
+
+## Documentation
+
+- [Go reference](https://pkg.go.dev/ricemath.com/thinfilm)
+- [Go API and validation](https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/docs/go.md)
+- [Contribution guide](CONTRIBUTING.md)
+
+## Licence
+
+MIT OR Apache-2.0. Choose [LICENSE-MIT](LICENSE-MIT) or
+[LICENSE-APACHE](LICENSE-APACHE).
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-thinfilm/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-thinfilm/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-thinfilm/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-thinfilm/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#vb)
 
 ## Quick start
 
@@ -90,42 +236,9 @@ Argument: index; reason: must be greater than 0
 Error: invalid input index: must be greater than 0
 ```
 
-## Functions
+## Function examples
 
 The Go package has 58 optical functions. This page has a section for each of the 30 functions of the Rust crate root. The last paragraph of this part names the other 28. Each function has a `float64` and a `float32` version.
-
-| Function | What it does |
-|---|---|
-| [`BrewsterAngle`](#brewsterangle) | Tells you at which angle the light of one polarization (P) does not reflect at all from a boundary. |
-| [`CriticalAngle`](#criticalangle) | Tells you at which angle the light stays fully inside a dense material and does not come out. |
-| [`RefractionAngle`](#refractionangle) | Tells you in which direction the light goes after it crosses a boundary. |
-| [`Chromaticity`](#chromaticity) | Tells you the colour of a light apart from its brightness. |
-| [`Cielab`](#cielab) | Tells you a colour in the CIELAB system, where the distance between two colours is close to what the eye sees. |
-| [`Tristimulus`](#tristimulus) | Tells you the three colour values (X, Y and Z) of a film from its spectrum. |
-| [`EllipsometricAngles`](#ellipsometricangles) | Tells you the two ellipsometer angles, psi and delta, from the reflection of the two polarizations. |
-| [`PseudoDielectric`](#pseudodielectric) | Tells you the one material property that would give the measured reflection if the sample was one bare, flat material. |
-| [`FilmReflectance`](#filmreflectance) | Tells you how much of the light one film reflects. |
-| [`FilmReflection`](#filmreflection) | Tells you the size and phase of the reflected light wave from one film on a substrate. |
-| [`FilmTransmission`](#filmtransmission) | Tells you the size and phase of the light wave that goes through one film into the substrate. |
-| [`FilmTransmittance`](#filmtransmittance) | Tells you how much of the light goes through one film into the substrate. |
-| [`CascadeReflectance`](#cascadereflectance) | Tells you the total reflection of a thick layer when you know the values of its two surfaces. |
-| [`CascadeTransmittance`](#cascadetransmittance) | Tells you the total light that goes through a thick layer when you know the values of its two surfaces. |
-| [`InternalTransmittance`](#internaltransmittance) | Tells you what share of the light power crosses a layer once, with no boundary loss. |
-| [`SlabReflectance`](#slabreflectance) | Tells you how much light a thick plate reflects, with no fringes. |
-| [`SlabTransmittance`](#slabtransmittance) | Tells you how much light goes through a thick plate, with no fringes. |
-| [`BraggBandwidth`](#braggbandwidth) | Tells you how wide the band of high reflection of a quarter-wave mirror is. |
-| [`BraggReflectance`](#braggreflectance) | Tells you how much light a quarter-wave mirror reflects at its design wavelength. |
-| [`QuarterWaveThickness`](#quarterwavethickness) | Tells you how thick a layer must be for a quarter-wave coating at your wavelength. |
-| [`StackAbsorptance`](#stackabsorptance) | Tells you how much of the light the layers absorb. |
-| [`StackReflectance`](#stackreflectance) | Tells you how much of the light a stack of layers reflects. |
-| [`StackReflection`](#stackreflection) | Tells you the size and phase of the reflected light wave from a stack of layers. |
-| [`StackTransmission`](#stacktransmission) | Tells you the size and phase of the light wave that goes through a stack of layers. |
-| [`StackTransmittance`](#stacktransmittance) | Tells you how much of the light goes through a stack of layers. |
-| [`FresnelReflection`](#fresnelreflection) | Tells you the size and phase of the reflected wave at one boundary. |
-| [`FresnelTransmission`](#fresneltransmission) | Tells you the size and phase of the wave that crosses one boundary. |
-| [`InterfaceReflectance`](#interfacereflectance) | Tells you how much of the light one boundary reflects. |
-| [`InterfaceTransmittance`](#interfacetransmittance) | Tells you how much of the light goes through one boundary. |
-| [`NormalIndex`](#normalindex) | Tells you how fast a light wave moves toward a boundary in a material, at a given angle. |
 
 In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` from your arguments. A bare number such as `1.0` has type `float64`. To use `float32`, give `float32` values or write the type, for example `thinfilm.BrewsterAngle[float32](1, 1.5)`. Angles are in radians. Thickness and wavelength use one length unit that you choose, for example nanometres.
 
@@ -1265,15 +1378,6 @@ In all sections, `T` means `float64` or `float32`. The Go compiler picks `T` fro
 
 Other functions of the Go package, with the same error rules: `Cielch`, `DebyeWallerReflection`, `DeltaE2000`, `DeltaE76`, `EllipsometricNsc`, `FilmExtremumWavelength`, `FilmPhaseThickness`, `FilmThicknessFromFringes`, `IdealArIndex`, `IncoherentStackAbsorptance`, `IncoherentStackReflectance`, `IncoherentStackTransmittance`, `NewLayer`, `PenetrationDepth`, `PseudoDielectricFromAngles`, `QuarterWaveArReflectance`, `RhoFromAngles`, `RoughInterfaceReflectance`, `RoughReflection`, `RoughTransmission`, `StackAbsorptionDensity`, `StackEllipsometricAngles`, `StackFluxAt`, `StackLayerAbsorptance`, `StackLayerAbsorptances`, `TirPhaseDifference`, `TirPhaseShifts`, `VCoatThicknesses`, `XyzFromCielab`. Their signatures are in the Go documentation of the package (`go doc`).
 
-## Errors
-
-A function gives an `error` as its last result. A `nil` error means success. Check the error before you use the result.
-
-- `thinfilm.ErrInvalidInput`: an input is outside its limits. The error value is `*thinfilm.InvalidInputError`. It has the fields `Name` (the first bad argument, in snake_case spelling) and `Reason`.
-- `thinfilm.ErrNoValue`: the inputs are valid, but the result does not exist or is not finite. The error value is `*thinfilm.NoValueError`. It has the field `Reason`.
-
-Test the kind with `errors.Is(err, thinfilm.ErrInvalidInput)` or `errors.Is(err, thinfilm.ErrNoValue)`. Read the details with `errors.As` and a `*thinfilm.InvalidInputError` or `*thinfilm.NoValueError` variable. The library checks the inputs in argument order, so the first bad argument gives the name. The second program in "Quick start" shows both tests. The error text has the form `invalid input <name>: <reason>` or `no value: <reason>`. Do not parse the text. Use `errors.Is` and `errors.As`.
-
 ## Number types
 
 - Every function is generic. `T` is `float64` or `float32`, or a defined type with one of these underlying types.
@@ -1284,28 +1388,20 @@ Test the kind with `errors.Is(err, thinfilm.ErrInvalidInput)` or `errors.Is(err,
 - The `float32` results use `float64` for sine, cosine and similar functions, and are then rounded. The results can differ from the Rust library in the last bits.
 
 
+<<<<<<< HEAD
 ## Accuracy
 
 The tests compare each result with values from an independent high-precision calculation (mpmath, 60 digits). They also check properties, for example that reflectance plus transmittance is 1 for layers without absorption. The allowed error is a small multiple of machine epsilon: 2^-52 for `float64` and 2^-23 for `float32`. The Go tests use the same bounds as the Rust tests. In the validation report, the column `largest_o_error` holds the largest error of each function in units of its allowed bound. The largest value in the report is 46.499, so every tested result is inside its bound. Read the [validation report](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/validation-report.json) for each function.
 
 Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
 
+=======
+>>>>>>> origin/dev-001
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-thinfilm/blob/main/CHANGELOG.md).
-
-- Unreleased: nothing yet.
-- 0.1.1 (2026-12-09): the Go package `thinfilm` has every function in `float64` and `float32`. It is not released. `go get` does not work yet. Build it from a checkout, as the Install section shows.
-- 0.1.0 (2026-12-08): first release of the Rust crate. It has no Go package.
-
-## Help
-
-Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-thinfilm/issues).
-
+See [CHANGELOG.md](CHANGELOG.md) for the Go release contents.
 
 ## Technical notes
-
-This part is for maintainers. It holds the text of `docs/go.md`.
 
 `go/` is a pure Go port of every public function in the Rust crate. Package `thinfilm` supports `float32` and `float64` and uses the standard library only. It has no cgo dependency and is not published.
 
@@ -1325,13 +1421,15 @@ This part is for maintainers. It holds the text of `docs/go.md`.
 
 ### Use
 
-Use Go 1.24 or newer. The module path is `ricemath.com/thinfilm`; the package name is `thinfilm`. Until publication, use a local clone. In your application's `go.mod`, require the module and replace it with the clone's `go/` directory (change the path):
+Use Go 1.24 or later. The module path is `ricemath.com/thinfilm`.
+The package name is `thinfilm`. Install it from the module proxy:
 
-```go.mod
-require ricemath.com/thinfilm v0.0.0
-
-replace ricemath.com/thinfilm => /path/to/ricemath-thinfilm-rust/go
+```sh
+go get ricemath.com/thinfilm@latest
 ```
+
+See the [Go module README](https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/go/README.md)
+for a complete program and installation details.
 
 Import it with:
 
@@ -1456,25 +1554,25 @@ Run the repository gate from the root:
 tools/gate.sh
 ```
 
-The Go steps use the following commands (from the root unless `cd go` is shown). Optional tools run when installed; the race detector requires a C compiler. The gate disables network module lookup with `GOPROXY=off` and uses the local Go toolchain. The library has no `require` directive and no `go.sum`.
+The Go steps use the following commands (from the root unless `cd go` is shown). The gate requires the listed tools. The race detector requires a C compiler. The gate disables network module lookup with `GOPROXY=off` and uses the local Go toolchain. The library has no `require` directive and no `go.sum`.
 
 ```sh
 gofumpt -l go
 goimports -l go
-(cd go && go build ./... && go vet ./...)
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...) # reads go/.golangci.yml
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./...)
-(cd go && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && go build ./... && CGO_ENABLED=1 go vet -tags ricemath_capi ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...) # reads go/.golangci.yml
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 ```
 
-The last target checks big-endian support. Cross builds check compilation; they do not execute tests on those targets. Without a C compiler the gate uses `CGO_ENABLED=0 go test -count=1 ./...` and the same benchmark command without cgo. A successful full gate ends with `GATE GREEN`.
+The last target checks big-endian support. Cross builds check compilation; they do not execute tests on those targets. The gate requires a C compiler. A successful run ends with `GATE GREEN`.
 
-### Package examples
+### Example
 
 These bodies are copied from the marked regions of `go/example_test.go`. The four successful examples use the first good row for their function in `tests/fixtures/values.tsv`; the error example uses the first `normal_index` `InvalidInput:index` row. Numbers print to 10 significant digits.
 

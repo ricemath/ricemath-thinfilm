@@ -12,6 +12,9 @@ Many things have a very thin coating: camera lenses, eyeglasses, solar panels an
 
 ## Install
 
+For Perl, install the module with `cpanm Math::RiceMath::Thinfilm` and follow the
+[Perl install guide](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/perl.md).
+
 Run this command:
 
 ```sh
@@ -37,6 +40,15 @@ ricemath-thinfilm = { version = "0.1", default-features = false }
 ```rust
 use ricemath_thinfilm::{Complex, Error, Layer, Polarization, film_reflectance};
 ```
+
+### Go
+
+```sh
+go get ricemath.com/thinfilm@latest
+```
+
+See the [Go reference](https://pkg.go.dev/ricemath.com/thinfilm)
+and the [Go module README](https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/go/README.md).
 
 ## Quick start
 

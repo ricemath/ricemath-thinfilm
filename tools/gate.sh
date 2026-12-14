@@ -354,7 +354,8 @@ step "Go: the module alone (a copy of go/ outside the repository)"
 (
   tmp=$(mktemp -d)
   trap 'find "$tmp" -depth -delete' EXIT
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  git archive --format=tar --output="$tmp/go.tar" HEAD go
+  tar -xf "$tmp/go.tar" -C "$tmp"
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
   export CGO_ENABLED=0
@@ -468,6 +469,34 @@ cargo build --offline --locked $J --release -p ricemath-thinfilm-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" RICEMATH_THINFILM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball smoke test"
+python3 -I - <<'PY_PERL_DIST'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+root = Path.cwd()
+names = ("libricemath_thinfilm_capi.so", "libricemath_thinfilm_capi.dylib",
+         "ricemath_thinfilm_capi.dll", "libricemath_thinfilm_capi.dll")
+library = next(path for name in names if (path := root / "target/release" / name).is_file())
+env = {key: value for key, value in os.environ.items()
+       if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
+env["RICEMATH_THINFILM_LIB"] = str(library)
+with tempfile.TemporaryDirectory(prefix="thinfilm-cpan-build-") as build_temp, \
+     tempfile.TemporaryDirectory(prefix="thinfilm-cpan-test-") as test_temp:
+    build = Path(build_temp) / "dist"
+    shutil.copytree(root / "perl", build)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=build, env=env, check=True)
+    archive = build / "Math-RiceMath-Thinfilm-v0.1.1.tar.gz"
+    subprocess.run(["tar", "-xzf", str(archive), "-C", test_temp], check=True)
+    unpacked = Path(test_temp) / "Math-RiceMath-Thinfilm-v0.1.1"
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=unpacked, env=env, check=True)
+PY_PERL_DIST
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

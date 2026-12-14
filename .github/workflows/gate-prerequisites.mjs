@@ -304,3 +304,29 @@ test('release workflow: tag trigger, OIDC only in publish-crate, pinned actions,
   assert.ok(publish.includes(`crates-io-auth-action@${'3268eb413133e2960fa4ae0e963ca76380c54cd9'} # v1.0.6\n        id: auth\n        ${gated}\n`));
   assert.ok(publish.includes(`- ${gated}\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \${{ steps.auth.outputs.token }}\n`));
 });
+
+// Each tool that the gate uses must be installed by the setup script or be part of the runner image.
+const setupText = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+const setupMarks = {
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@v',
+  goimports: 'cmd/goimports@v', 'golangci-lint': 'golangci-lint@v', staticcheck: 'cmd/staticcheck@v',
+  mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==', mkoctfile: 'octave-dev',
+  octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', ruff: 'ruff==',
+  tsc: 'typescript@', eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==',
+  pytest: 'pytest==',
+};
+const runnerImage = new Set(['c++', 'cargo', 'cc', 'g++', 'gcc', 'go', 'node', 'perl', 'prove',
+  'python3', 'rustup']);
+for (const tool of [...tools, 'maturin', 'pytest']) {
+  test(`setup installs ${tool} or the runner image has it`, () => {
+    if (runnerImage.has(tool)) return;
+    assert.ok(setupMarks[tool], `no setup rule for tool ${tool}`);
+    assert.ok(setupText.includes(setupMarks[tool]), `setup does not install tool ${tool}`);
+  });
+}
+test('setup fetches the Cargo.lock of python/pyo3', () => {
+  assert.ok(setupText.includes('--manifest-path python/pyo3/Cargo.toml'), 'setup does not fetch python/pyo3');
+});
+test('gate requires maturin', () => {
+  assert.match(source, /command -v maturin/);
+});

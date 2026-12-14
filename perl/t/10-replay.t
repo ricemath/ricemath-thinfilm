@@ -13,6 +13,9 @@ use lib "$Bin/../lib", "$Bin/lib";
 require Test2::V0;
 Test2::V0->import;
 
+skip_all('repository checkout required for fixture replay')
+    if !-e "$Bin/../../.git" && !$ENV{RICEMATH_THINFILM_RESULTS};
+
 my $path = $ENV{RICEMATH_THINFILM_RESULTS}
     or croak "RICEMATH_THINFILM_RESULTS must name the Rust fixture results file";
 

@@ -36,6 +36,43 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_thinfilm_capi -l
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-thinfilm/releases).
+Each archive contains the C99 header in `include/` and the libraries in `lib/`.
+It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+
+The archive name is `ricemath-thinfilm-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-thinfilm-capi-<version>-<target>.zip`.
+
+| Target | Libraries |
+|---|---|
+| `x86_64-unknown-linux-gnu` | Shared `.so` and static `.a` |
+| `aarch64-unknown-linux-gnu` | Shared `.so` and static `.a` |
+| `x86_64-apple-darwin` | Shared `.dylib` and static `.a` |
+| `aarch64-apple-darwin` | Shared `.dylib` and static `.a` |
+| `x86_64-pc-windows-msvc` | Shared `.dll`, import `.dll.lib`, and static `.lib` when produced |
+
+Download all five archives and `SHA256SUMS.txt` from the same release.
+Put them in one directory.
+Run this command in that directory before you extract an archive:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+For one archive, check only its line in `SHA256SUMS.txt`.
+Use a SHA-256 tool on Windows if `sha256sum` is not available.
+Extract the archive for your target.
+Use the header and libraries from the same version.
+The Linux archives need glibc from Ubuntu 24.04 or a compatible system.
+
+Tag pushes with `v<version>` or `c-v<version>` attach the archives to a release.
+The tag version must match the C library and root package versions.
+A manual workflow run builds artifacts only.
+It does not create or update a release.
+
 ## Quick start
 
 This program gets a result. It finds the Brewster angle, the angle where P light does not reflect, for a boundary from air (index 1.0) to glass (index 1.5).

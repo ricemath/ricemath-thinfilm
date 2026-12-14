@@ -172,7 +172,8 @@ subtest(
         local $ENV{RICEMATH_THINFILM_LIB} = '/nonexistent/libricemath_thinfilm_capi.so';
         my $error = eval { Math::RiceMath::Thinfilm::FFI->library_path; 1 } ? undef : $EVAL_ERROR;
         isa_ok( $error, ['Math::RiceMath::Thinfilm::Error::LibraryNotFound'] );
-        like( "$error", qr{ /nonexistent/ .* target/release }xms, 'names both places' );
+        like( "$error", qr{ /nonexistent/ .* releases }xms,
+            'names override and download location' );
     }
 );
 

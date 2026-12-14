@@ -24,7 +24,44 @@ pub(super) const CHUNK: usize = 64;
 /// [`chromaticity_batch`](crate::chromaticity_batch).
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    "scalar"
+    if avx2() { "avx2" } else { "scalar" }
+}
+
+#[cfg(feature = "simd")]
+static FORCE_SCALAR: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
+
+/// Force the scalar kernel (`true`) or allow the run-time choice again (`false`).
+///
+/// This is a test hook. Both kernels give the same bits.
+///
+/// # Usage
+///
+/// Compare the scalar kernel with the SIMD kernel in a test.
+///
+/// # Examples
+///
+/// ```
+/// ricemath_thinfilm::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_thinfilm::batch_kernel(), "scalar");
+/// ricemath_thinfilm::batch::force_scalar_kernel(false);
+/// ```
+///
+/// # See also
+///
+/// [`batch_kernel`].
+#[cfg(feature = "simd")]
+pub fn force_scalar_kernel(force: bool) {
+    FORCE_SCALAR.store(force, core::sync::atomic::Ordering::Relaxed);
+}
+
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+fn avx2() -> bool {
+    !FORCE_SCALAR.load(core::sync::atomic::Ordering::Relaxed) && crate::simd::x86_64::available()
+}
+
+#[cfg(not(all(feature = "simd", feature = "std", target_arch = "x86_64")))]
+fn avx2() -> bool {
+    false
 }
 
 pub(super) fn chromaticity_lanes<T: Float>(input: &[[T; 3]], out: &mut [Result<[T; 2], Error>]) {

@@ -80,12 +80,16 @@ subtest(
     'coverage' => sub {
         require lib;
         lib->import($lib);
-        skip_all('FFI::Platypus is not installed') if !eval { require Math::RiceMath::Thinfilm; 1 };
+        require Math::RiceMath::Thinfilm;
         my @exported = @Math::RiceMath::Thinfilm::EXPORT_OK;
         ok( scalar @exported, 'names are exported' );
         for my $name (@exported) {
             my ($body) = $text =~ m{^=head2 \s+ \Q$name\E \s* \n (.*?) (?=^=head[12] | ^=cut)}xmsg;
             ok( defined $body && $body =~ m{\S}xms, "documentation of $name" );
+            next if $name =~ m{_f32\z}xms;
+            for my $topic (qw(Inputs Errors Example)) {
+                like( $body // q{}, qr{\b \Q$topic\E :}xms, "$topic for $name" );
+            }
         }
     }
 );
@@ -103,7 +107,16 @@ subtest(
             require Math::RiceMath::Thinfilm;
             Math::RiceMath::Thinfilm::library_path();
         };
-        skip_all('no native library on this machine') if !$found;
+        if ( !$found ) {
+            my $error = $EVAL_ERROR;
+            if ( !$ENV{RICEMATH_THINFILM_LIB} && ref $error
+                && $error->isa('Math::RiceMath::Thinfilm::Error::LibraryNotFound') )
+            {
+                skip( 'no native library on this machine', 2 );
+                return;
+            }
+            croak $error;
+        }
         my $dir  = tempdir( CLEANUP => 1 );
         my $file = File::Spec->catfile( $dir, 'synopsis.pl' );
         open my $out, '>', $file or croak "cannot write $file: $OS_ERROR";

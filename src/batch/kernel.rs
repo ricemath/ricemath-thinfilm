@@ -20,11 +20,11 @@ pub(super) const CHUNK: usize = 64;
 /// ```
 /// assert_eq!(ricemath_thinfilm::batch_kernel(), "scalar");
 /// ```
-#[must_use]
 ///
 /// # See also
 ///
 /// [`chromaticity_batch`](crate::chromaticity_batch).
+#[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
 }

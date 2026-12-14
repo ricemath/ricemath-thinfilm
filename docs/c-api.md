@@ -3288,6 +3288,8 @@ The validation report records 30 functions. It compares each result with a calcu
 
 The report shows measurements of its own rows. It is not a bound for every input. The [validation report](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/validation-report.json) has the numbers for each function.
 
+Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
+
 ## Release notes
 
 ### Unreleased

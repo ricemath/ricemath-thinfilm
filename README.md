@@ -1516,6 +1516,8 @@ The table shows rounded measurements. It is not a limit for every input. We clai
 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-thinfilm/blob/main/PROVENANCE.md) gives the sources, the methods and the table of citations in detail.
 
+Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
+
 ## Release notes
 
 

@@ -1992,6 +1992,8 @@ The MATLAB code does no optics: it converts the inputs and calls the Rust core. 
 
 The Rust core was checked against independent high-precision calculations. The largest measured error of `f64` is 46.499 and of `f32` is 28.494, in units of the machine epsilon times a scale of the case (limits 256 and 128). The worst case is `film_transmittance`.
 
+Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
+
 ## Release notes
 
 The newest release is first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-thinfilm/blob/main/CHANGELOG.md).

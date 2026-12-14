@@ -15,7 +15,7 @@ project Ricemath_Thinfilm_Tests is
    package Compiler is
       for Default_Switches ("Ada") use
         ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
-         "-ffp-contract=off", "-O1", "-gnaty3", "-gnatyb", "-gnatyt", "-gnatyM100");
+         "-ffp-contract=off", "-O1", "-gnaty3", "-gnatyb", "-gnatyt", "-gnatyM100", "-gnatw_A");
    end Compiler;
 
 end Ricemath_Thinfilm_Tests;

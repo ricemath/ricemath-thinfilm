@@ -1359,8 +1359,8 @@ and C<sin(2*psi)*sin(delta)>. Some instruments reverse the sign of S.
 
 Inputs: C<psi> is in C<[0, pi/2)> radians. C<delta> is any finite angle in radians.
 
-Errors: C<InvalidInput> for inputs outside these limits. C<NoValue> for a nonfinite answer. See
-L</ERRORS> for library and Perl conversion failures.
+Errors: C<InvalidInput> for inputs outside these limits. See L</ERRORS> for library
+and Perl conversion failures.
 
 Example: C<ellipsometric_nsc( 0.5, 0 )>.
 
@@ -1385,349 +1385,349 @@ Example: C<pseudo_dielectric_from_angles( 0.5, 0, 1, 0.7 )>.
 
 The single-precision form of L</brewster_angle>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 critical_angle_f32
 
 The single-precision form of L</critical_angle>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 refraction_angle_f32
 
 The single-precision form of L</refraction_angle>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 tir_phase_shifts_f32
 
 The single-precision form of L</tir_phase_shifts>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 tir_phase_difference_f32
 
 The single-precision form of L</tir_phase_difference>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 penetration_depth_f32
 
 The single-precision form of L</penetration_depth>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 tristimulus_f32
 
 The single-precision form of L</tristimulus>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 chromaticity_f32
 
 The single-precision form of L</chromaticity>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 cielab_f32
 
 The single-precision form of L</cielab>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 xyz_from_cielab_f32
 
 The single-precision form of L</xyz_from_cielab>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 cielch_f32
 
 The single-precision form of L</cielch>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 delta_e76_f32
 
 The single-precision form of L</delta_e76>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 delta_e2000_f32
 
 The single-precision form of L</delta_e2000>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 normal_index_f32
 
 The single-precision form of L</normal_index>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 fresnel_reflection_f32
 
 The single-precision form of L</fresnel_reflection>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 fresnel_transmission_f32
 
 The single-precision form of L</fresnel_transmission>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 interface_reflectance_f32
 
 The single-precision form of L</interface_reflectance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 interface_transmittance_f32
 
 The single-precision form of L</interface_transmittance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rough_reflection_f32
 
 The single-precision form of L</rough_reflection>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 debye_waller_reflection_f32
 
 The single-precision form of L</debye_waller_reflection>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rough_transmission_f32
 
 The single-precision form of L</rough_transmission>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rough_interface_reflectance_f32
 
 The single-precision form of L</rough_interface_reflectance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_reflection_f32
 
 The single-precision form of L</film_reflection>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_transmission_f32
 
 The single-precision form of L</film_transmission>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_reflectance_f32
 
 The single-precision form of L</film_reflectance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_transmittance_f32
 
 The single-precision form of L</film_transmittance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_phase_thickness_f32
 
 The single-precision form of L</film_phase_thickness>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_extremum_wavelength_f32
 
 The single-precision form of L</film_extremum_wavelength>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 film_thickness_from_fringes_f32
 
 The single-precision form of L</film_thickness_from_fringes>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 internal_transmittance_f32
 
 The single-precision form of L</internal_transmittance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 cascade_reflectance_f32
 
 The single-precision form of L</cascade_reflectance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 cascade_transmittance_f32
 
 The single-precision form of L</cascade_transmittance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 slab_reflectance_f32
 
 The single-precision form of L</slab_reflectance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 slab_transmittance_f32
 
 The single-precision form of L</slab_transmittance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 incoherent_stack_reflectance_f32
 
 The single-precision form of L</incoherent_stack_reflectance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 incoherent_stack_transmittance_f32
 
 The single-precision form of L</incoherent_stack_transmittance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 incoherent_stack_absorptance_f32
 
 The single-precision form of L</incoherent_stack_absorptance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 quarter_wave_thickness_f32
 
 The single-precision form of L</quarter_wave_thickness>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 bragg_reflectance_f32
 
 The single-precision form of L</bragg_reflectance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 ideal_ar_index_f32
 
 The single-precision form of L</ideal_ar_index>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 quarter_wave_ar_reflectance_f32
 
 The single-precision form of L</quarter_wave_ar_reflectance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 v_coat_thicknesses_f32
 
 The single-precision form of L</v_coat_thicknesses>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 bragg_bandwidth_f32
 
 The single-precision form of L</bragg_bandwidth>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_reflection_f32
 
 The single-precision form of L</stack_reflection>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_transmission_f32
 
 The single-precision form of L</stack_transmission>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_reflectance_f32
 
 The single-precision form of L</stack_reflectance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_transmittance_f32
 
 The single-precision form of L</stack_transmittance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_absorptance_f32
 
 The single-precision form of L</stack_absorptance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_layer_absorptance_f32
 
 The single-precision form of L</stack_layer_absorptance>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_layer_absorptances_f32
 
 The single-precision form of L</stack_layer_absorptances>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_flux_at_f32
 
 The single-precision form of L</stack_flux_at>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_absorption_density_f32
 
 The single-precision form of L</stack_absorption_density>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 ellipsometric_angles_f32
 
 The single-precision form of L</ellipsometric_angles>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 pseudo_dielectric_f32
 
 The single-precision form of L</pseudo_dielectric>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 stack_ellipsometric_angles_f32
 
 The single-precision form of L</stack_ellipsometric_angles>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rho_from_angles_f32
 
 The single-precision form of L</rho_from_angles>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 ellipsometric_nsc_f32
 
 The single-precision form of L</ellipsometric_nsc>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head2 pseudo_dielectric_from_angles_f32
 
 The single-precision form of L</pseudo_dielectric_from_angles>. Its call form, input limits,
 return type, errors and example are the same. Add C<_f32> to the example name.
-Inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
+Real inputs and arithmetic use f32; see L</NUMBER TYPES AND ACCURACY>.
 
 =head1 ERRORS
 

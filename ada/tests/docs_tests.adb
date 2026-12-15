@@ -1,3 +1,4 @@
+with Ada.Characters.Handling;
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Environment_Variables;
 with Ada.Strings.Fixed;
@@ -114,11 +115,13 @@ package body Docs_Tests is
             Call := Call or else L = "**Ada call:**";
             Types := Types or else Starts (L, "**Ada types:**");
             Example := Example or else L = "**Example:**";
-            Units := Units or else Ada.Strings.Fixed.Index (L, "unit") > 0
+            Units := Units or else Ada.Strings.Fixed.Index
+                (Ada.Characters.Handling.To_Lower (L), "unit") > 0
               or else Ada.Strings.Fixed.Index (L, "radian") > 0
-              or else Ada.Strings.Fixed.Index (L, "dimensionless") > 0;
+              or else Ada.Strings.Fixed.Index
+                (Ada.Characters.Handling.To_Lower (L), "dimensionless") > 0;
             Errors := Errors or else Starts (L, "**It fails when:**")
-              or else Ada.Strings.Fixed.Index (L, "Errors:") > 0;
+              or else Ada.Strings.Fixed.Index (L, "Errors") > 0;
          end if;
       end loop;
       Assert (Active, Doc_Path & " has no section for " & Name);

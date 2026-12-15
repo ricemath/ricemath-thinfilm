@@ -230,6 +230,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 **It fails when:** A value is not finite. X + Y + Z is 0. A result that is not a finite number.
 
+**Units:** The input XYZ values share one scale. The output x and y have no unit.
+
 **Ada call:**
 
 ```ada
@@ -259,6 +261,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 **It fails when:** `xyz` has a value below 0 or not finite. `white` has a value that is 0 or less. A result that is not a finite number.
 
+**Units:** XYZ and white use the same scale. The output Lab values have no unit.
+
 **Ada call:**
 
 ```ada
@@ -279,6 +283,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 ### Xyz_From_Cielab
 
 The inverse of Cielab: fy = (L* + 16) / 116, fx = fy + a* / 500, fz = fy - b* / 200. Errors: Invalid_Input "lab" (not finite), "white" (not finite or not above 0); No_Value when a result is not finite.
+
+**Units:** Lab has no unit. The output XYZ values use the scale of White.
 
 **Ada call:**
 
@@ -447,7 +453,9 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 ### Rho_From_Angles
 
-rho = tan(psi) exp(i delta). Invalid_Input: psi outside finite [0,pi/2), then nonfinite delta. No_Value: nonfinite result.
+rho = tan(psi) exp(i delta). Errors: Invalid_Input: psi outside finite [0,pi/2), then nonfinite delta. No_Value: nonfinite result.
+
+**Units:** Psi and Phase are in radians. The complex result has no unit.
 
 **Ada call:**
 
@@ -468,7 +476,7 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 ### Ellipsometric_Nsc
 
-[cos(2 psi), sin(2 psi) cos(delta), sin(2 psi) sin(delta)]. Invalid_Input checks as Rho_From_Angles. Dimensionless output.
+[cos(2 psi), sin(2 psi) cos(delta), sin(2 psi) sin(delta)]. Errors: Invalid_Input checks as Rho_From_Angles. Dimensionless output.
 
 **Ada call:**
 
@@ -490,6 +498,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 ### Pseudo_Dielectric_From_Angles
 
 Pseudo_Dielectric (tan(psi) exp(i delta), 1, ambient, angle). Errors propagate from Rho_From_Angles then Pseudo_Dielectric.
+
+**Units:** Psi, Phase and Angle are in radians. Ambient and the complex result have no unit.
 
 **Ada call:**
 
@@ -688,6 +698,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 Debye-Waller form: r exp (-2 k1^2 sigma^2). Errors as Rough_Reflection.
 
+**Units:** Wavelength and Roughness share one length unit. Indices, Xi and the result have no unit.
+
 **Ada call:**
 
 ```ada
@@ -709,6 +721,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 Rough transmission: t exp ((k1 - k2)^2 sigma^2 / 2). Errors as Rough_Reflection.
 
+**Units:** Wavelength and Roughness share one length unit. Indices, Xi and the result have no unit.
+
 **Ada call:**
 
 ```ada
@@ -729,6 +743,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 ### Rough_Interface_Reflectance
 
 Rough reflectance |rough_reflection|^2. Errors as Rough_Reflection.
+
+**Units:** Wavelength and Roughness share one length unit. Indices, Xi and the result have no unit.
 
 **Ada call:**
 
@@ -885,6 +901,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 Complex phase thickness beta = 2 pi d q1 / wavelength. Errors: "ambient", "film", "wavelength", "angle" (this order); No_Value for a non-finite result.
 
+**Units:** Film.Thickness and Wavelength share one length unit. Angle and the complex phase are in radians.
+
 **Ada call:**
 
 ```ada
@@ -906,6 +924,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 Wavelength of the extremum of an order: 4 d q / order, q = sqrt (n^2 - xi^2), xi = ambient sin (angle). Errors: Invalid_Input "ambient", "film_index", "thickness", "angle", "order" (a whole number >= 1); No_Value when n^2 - xi^2 <= 0.
 
+**Units:** Thickness and the output wavelength share one length unit. Angle is in radians. Indices and Order have no unit.
+
 **Ada call:**
 
 ```ada
@@ -926,6 +946,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 ### Film_Thickness_From_Fringes
 
 Thickness from two adjacent extrema: l1 l2 / (2 q |l1 - l2|). Errors: Invalid_Input "ambient", "film_index", "angle", "wavelength_1", "wavelength_2" (also when equal to wavelength_1); No_Value when n^2 - xi^2 <= 0.
+
+**Units:** The two wavelengths and the output thickness share one length unit. Angle is in radians. Indices have no unit.
 
 **Ada call:**
 
@@ -1113,7 +1135,9 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 ### Stack_Layer_Absorptance
 
-A_j = (flux_top - flux_bottom) / incoming. Also Invalid_Input "layer".
+The result is the fraction of incoming power absorbed in one layer. Errors: as Stack_Absorptance, then Invalid_Input "layer". Selected is a zero-based offset and must be less than the layer count.
+
+**Units:** Thickness and Wavelength share one length unit. Angle is in radians. Indices and the result have no unit.
 
 **Ada call:**
 
@@ -1134,7 +1158,9 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 ### Stack_Flux_At
 
-Net Poynting flux / incoming at Depth. Also Invalid_Input "layer", "depth".
+The result is the net power flow at Depth, divided by incoming power. Errors: as Stack_Layer_Absorptance, then Invalid_Input "depth". Depth must be finite and between zero and the selected layer thickness.
+
+**Units:** Thickness, Depth and Wavelength share one length unit. Angle is in radians. Indices and the result have no unit.
 
 **Ada call:**
 
@@ -1157,6 +1183,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 -d(flux / incoming)/d(depth), in inverse length. Errors as Stack_Flux_At.
 
+**Units:** Thickness, Depth and Wavelength share one length unit. Angle is in radians. The result is per length unit.
+
 **Ada call:**
 
 ```ada
@@ -1176,7 +1204,7 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 ### Stack_Layer_Absorptances
 
-Each output equals Stack_Layer_Absorptance by bits. Units and errors as above. Invalid_Input "out" for unequal lengths; outputs may be partly written on No_Value.
+Each output equals Stack_Layer_Absorptance by bits. Units and Errors: as Stack_Layer_Absorptance. Invalid_Input "out" for unequal lengths; outputs may be partly written on No_Value.
 
 **Ada call:**
 
@@ -1243,6 +1271,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 **It fails when:** An input is not finite or is outside 0 to 1. The result is not finite.
 
+**Units:** All inputs and the result are power fractions with no unit.
+
 **Ada call:**
 
 ```ada
@@ -1274,6 +1304,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 **Result:** A number: the total transmittance.
 
 **It fails when:** An input is not finite or is outside 0 to 1. The result is not finite.
+
+**Units:** All inputs and the result are power fractions with no unit.
 
 **Ada call:**
 
@@ -1362,6 +1394,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 Reflectance of incoherent layers, from the exit back to the ambient. Errors: "ambient", "layers" (each layer: index, then thickness), "exit", "wavelength", "angle".
 
+**Units:** Thickness and Wavelength share one length unit. Angle is in radians. Indices and the result have no unit.
+
 **Ada call:**
 
 ```ada
@@ -1383,6 +1417,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 Transmittance of incoherent layers. Errors as Incoherent_Stack_Reflectance.
 
+**Units:** Thickness and Wavelength share one length unit. Angle is in radians. Indices and the result have no unit.
+
 **Ada call:**
 
 ```ada
@@ -1403,6 +1439,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 ### Incoherent_Stack_Absorptance
 
 A = 1 - R - T. Errors as Incoherent_Stack_Reflectance.
+
+**Units:** Thickness and Wavelength share one length unit. Angle is in radians. Indices and the result have no unit.
 
 **Ada call:**
 
@@ -1489,6 +1527,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 
 n = sqrt (ambient) sqrt (substrate), the index of a single-layer anti-reflection film. Errors: Invalid_Input "ambient", "substrate"; No_Value for a non-finite result.
 
+**Units:** All inputs and the result are refractive indices with no unit. Each input must be finite and above zero.
+
 **Ada call:**
 
 ```ada
@@ -1509,6 +1549,8 @@ Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read 
 ### Quarter_Wave_Ar_Reflectance
 
 R = ((m - film) / h) ((m + film) / h) squared, m = sqrt (ambient) sqrt (substrate), h = hypot (m, film). Errors: Invalid_Input "ambient", "film", "substrate".
+
+**Units:** All inputs are refractive indices with no unit. Each must be finite and above zero. The result is a power fraction with no unit.
 
 **Ada call:**
 

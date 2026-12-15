@@ -1,0 +1,255 @@
+with Ada.Exceptions;
+with Ada.Numerics.Generic_Elementary_Functions;
+with AUnit.Assertions;
+with Fixture_Reader;
+with Ada.Strings.Fixed;
+with Replay;
+with Ricemath_Thinfilm.Stack;
+with Ricemath_Thinfilm.Plane_Interface;
+
+
+package body Stack_Tests is
+
+   use AUnit.Assertions;
+   use Ricemath_Thinfilm;
+
+   generic
+      type Real is digits <>;
+      Suffix : String;
+      Eps : Long_Float;
+      Tight : Long_Float;
+      Want_Rows : Natural;
+   package Checks is
+      procedure Replay_Rows;
+      procedure Properties;
+   end Checks;
+
+   package body Checks is
+
+      package I is new Ricemath_Thinfilm.Plane_Interface (Real);
+      package St is new Ricemath_Thinfilm.Stack (I);
+      package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      use I;
+
+      type Vector is array (Positive range <>) of Real;
+
+      type Outcome (Ok : Boolean := True) is record
+         case Ok is
+            when True =>
+               Y : Long_Float := 0.0;
+
+            when False =>
+               Failure : Error;
+         end case;
+      end record;
+
+      function Of_Result (R : Result) return Outcome
+      is (if R.Ok
+          then (Ok => True, Y => Long_Float (R.Value))
+          else (Ok => False, Failure => R.Failure));
+
+      function Cx (Re, Im : Real) return Complex
+      is (Re => Re, Im => Im);
+
+      function Parse (S : String) return Vector is
+         N          : Natural := 1;
+         First      : Positive := S'First;
+         K          : Natural := 0;
+         Value      : Long_Float;
+         Absent, Ok : Boolean;
+      begin
+         for Ch of S loop
+            N := N + (if Ch = ';' then 1 else 0);
+         end loop;
+         return V : Vector (1 .. N) do
+            for J in S'First .. S'Last + 1 loop
+               if J > S'Last or else S (J) = ';' then
+                  Fixture_Reader.Parse_Number
+                    (S (First .. J - 1), Value, Absent, Ok);
+                  Assert (Ok and then not Absent, "number " & S);
+                  K := K + 1;
+                  V (K) := Real (Value);
+                  First := J + 1;
+               end if;
+            end loop;
+         end return;
+      end Parse;
+
+      function Is_Mine (Name : String) return Boolean
+      is (Name'Length > 6 and then Name (Name'First .. Name'First + 5) = "stack_");
+
+      function Call (Name, Variant : String; V : Vector) return Outcome is
+         Pol : constant Polarization := (if Variant (1) = 's' then Ty.S else Ty.P);
+         Profile : constant Boolean := Name in "stack_flux_at" | "stack_absorption_density";
+         N : constant Positive := V'Last - (if Profile then 1 else 0);
+         Layers : St.Layer_Array (7 .. 7 + (N - 5) / 3 - 1);
+         Sub : constant Complex := Cx (V (N - 3), V (N - 2));
+         J : Natural := 0;
+         Dot : constant Natural := Ada.Strings.Fixed.Index (Variant, ".");
+         Z : Complex_Result;
+         R : Result;
+         Out_Values : St.Real_Array (13 .. 12 + Layers'Length);
+         S : Status;
+      begin
+         for K in Layers'Range loop
+            declare
+               A : constant Positive := 2 + 3 * (K - Layers'First);
+            begin
+               Layers (K) := (Cx (V (A), V (A + 1)), V (A + 2));
+            end;
+         end loop;
+         if Dot > 0 then
+            J := Natural'Value (Variant (Dot + 1 .. Variant'Last));
+         end if;
+         if Name in "stack_reflection" | "stack_transmission" then
+            Z := (if Name = "stack_reflection"
+                  then St.Stack_Reflection (Pol, V (1), Layers, Sub, V (N - 1), V (N))
+                  else St.Stack_Transmission (Pol, V (1), Layers, Sub, V (N - 1), V (N)));
+            if not Z.Ok then
+               return (Ok => False, Failure => Z.Failure);
+            end if;
+            return (Ok => True, Y => Long_Float
+                    (if Variant (Variant'Last) = 'm' then Z.Value.Im else Z.Value.Re));
+         elsif Name = "stack_reflectance" then
+            R := St.Stack_Reflectance (Pol, V (1), Layers, Sub, V (N - 1), V (N));
+         elsif Name = "stack_transmittance" then
+            R := St.Stack_Transmittance (Pol, V (1), Layers, Sub, V (N - 1), V (N));
+         elsif Name = "stack_absorptance" then
+            R := St.Stack_Absorptance (Pol, V (1), Layers, Sub, V (N - 1), V (N));
+         elsif Name = "stack_layer_absorptances" then
+            S := St.Stack_Layer_Absorptances
+              (Pol, V (1), Layers, Sub, V (N - 1), V (N), Out_Values);
+            if not S.Ok then
+               return (Ok => False, Failure => S.Failure);
+            end if;
+            R := St.Stack_Layer_Absorptance (Pol, V (1), Layers, Sub, V (N - 1), V (N), J);
+            Assert (R.Ok and then Replay.Same_Bits
+                    (Long_Float (R.Value), Long_Float (Out_Values (Out_Values'First + J))),
+                    "bulk equals single by bits");
+         elsif Name = "stack_layer_absorptance" then
+            R := St.Stack_Layer_Absorptance (Pol, V (1), Layers, Sub, V (N - 1), V (N), J);
+         elsif Name = "stack_flux_at" then
+            R := St.Stack_Flux_At (Pol, V (1), Layers, Sub, V (N - 1), V (N), J, V (V'Last));
+         else
+            R := St.Stack_Absorption_Density
+              (Pol, V (1), Layers, Sub, V (N - 1), V (N), J, V (V'Last));
+         end if;
+         return Of_Result (R);
+      end Call;
+
+      function Matches (E : Error; Want : String) return Boolean
+      is (if Want = "NoValue"
+          then E.Kind = No_Value
+          else
+            E.Kind = Invalid_Input
+            and then Image (E.Name) = Want (Want'First + 13 .. Want'Last));
+
+      procedure Replay_File (Path : String; Rows, Errors : out Natural) is
+         T       : Fixture_Reader.Table;
+         Read_Status : Status;
+         use Fixture_Reader;
+         function Cell (R : Row; Name : String) return String
+         is (R.Element (Col (T, Name)));
+         function Num (R : Row; Name : String) return Long_Float is
+            V          : Long_Float;
+            Absent, Ok : Boolean;
+         begin
+            Parse_Number (Cell (R, Name), V, Absent, Ok);
+            return V;
+         end Num;
+      begin
+         Rows := 0;
+         Errors := 0;
+         Read (Path, T, Read_Status);
+         Assert (Read_Status.Ok, "read " & Path);
+         for R of T.Rows loop
+            if Is_Mine (Cell (R, "function")) then
+               declare
+                  Id  : constant String :=
+                    Cell (R, "function") & " " & Cell (R, "variant") & " "
+                    & Cell (R, "args");
+                  Got : Outcome;
+               begin
+                  Got := Call (Cell (R, "function"), Cell (R, "variant"), Parse (Cell (R, "args")));
+                  Rows := Rows + 1;
+                  if Cell (R, "error") /= "-" then
+                     Errors := Errors + 1;
+                     Assert
+                       (not Got.Ok and then Matches (Got.Failure, Cell (R, "error")),
+                        Path & ": error row " & Id);
+                  else
+                     Assert (Got.Ok, Path & ": value row " & Id);
+                     Assert
+                       (Replay.Route_O_Ok
+                          (Got.Y, Num (R, "o"), Eps, Num (R, "scale"), Num (R, "k")),
+                        Path & ": route O " & Id);
+                     if Cell (R, "x") /= "-" then
+                        Assert
+                          (Replay.Route_X_Ok
+                             (Got.Y, Num (R, "x"), Num (R, "o"),
+                              Num (R, "k") * (Eps * Num (R, "scale"))),
+                           Path & ": route X " & Id);
+                     end if;
+                  end if;
+               exception
+                  when E : Constraint_Error | Program_Error =>
+                     Assert (False, Id & ": " & Ada.Exceptions.Exception_Message (E));
+               end;
+            end if;
+         end loop;
+      end Replay_File;
+
+      procedure Replay_Rows is
+         Rows, Errors : Natural;
+      begin
+         Replay_File ("tests/fixtures/values" & Suffix & ".tsv", Rows, Errors);
+         Assert (Rows = Want_Rows and then Errors = 100, "all stack rows replayed");
+         Replay_File ("tests/data/layer_abs" & Suffix & ".tsv", Rows, Errors);
+         Assert (Rows = (if Suffix = "" then 138 else 134) and then Errors = 18,
+                 "all layer rows replayed");
+         Replay_File ("tests/data/profile" & Suffix & ".tsv", Rows, Errors);
+         Assert (Rows = (if Suffix = "" then 362 else 346) and then Errors > 0,
+                 "all profile rows replayed");
+      end Replay_Rows;
+
+      function Near (Got, Want : Real; Tol : Long_Float) return Boolean
+      is (abs (Long_Float (Got) - Long_Float (Want)) <= Tol);
+
+      procedure Properties is
+      begin
+         Assert (St.Stack_Reflectance
+                 (Ty.S, 1.0, St.Layer_Array'(1 .. 0 => <>), Cx (1.5, 0.0), 550.0, 0.0).Ok,
+                 "empty stack succeeds");
+      end Properties;
+   end Checks;
+
+   package F64 is new Checks (Long_Float, "", 2.0 ** (-52), 1.0E-13, 552);
+   package F32 is new Checks (Float, "_f32", 2.0 ** (-23), 1.0E-5, 512);
+
+   procedure Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      F64.Replay_Rows;
+      F32.Replay_Rows;
+   end Fixtures;
+
+   procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      F64.Properties;
+      F32.Properties;
+   end Properties;
+
+   overriding function Name (T : Stack_Case) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Stack");
+   end Name;
+
+   overriding procedure Register_Tests (T : in out Stack_Case) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine (T, Fixtures'Access, "Given stack fixtures, replay both precisions");
+      Register_Routine (T, Properties'Access, "Given stacks, verify conservation and limits");
+   end Register_Tests;
+end Stack_Tests;

@@ -28,12 +28,12 @@ is
    --  the name of the first argument not finite and in [0, 1]; No_Value when the
    --  denominator is <= 0 or the result is not finite.
    function Cascade_Reflectance
-     (Front_Reflectance          : Real;
-      Front_Transmittance        : Real;
-      Front_Reflectance_Back     : Real;
-      Front_Transmittance_Back   : Real;
-      Back_Reflectance           : Real;
-      Internal                   : Real) return Result;
+     (Front_Reflectance        : Real;
+      Front_Transmittance      : Real;
+      Front_Reflectance_Back   : Real;
+      Front_Transmittance_Back : Real;
+      Back_Reflectance         : Real;
+      Internal                 : Real) return Result;
 
    --  T = Tf Tb a / (1 - Rf' Rb a^2), dimensionless. Errors as Cascade_Reflectance.
    function Cascade_Transmittance

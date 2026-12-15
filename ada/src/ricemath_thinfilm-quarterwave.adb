@@ -17,9 +17,9 @@ is
 
    --  Square root of the sum of squares without overflow.
    function Hypot (X, Y : Real) return Real is
-      A : constant Real := abs X;
-      B : constant Real := abs Y;
-      Big : constant Real := Real'Max (A, B);
+      A     : constant Real := abs X;
+      B     : constant Real := abs Y;
+      Big   : constant Real := Real'Max (A, B);
       Small : constant Real := Real'Min (A, B);
    begin
       if Big = 0.0 or else Big - Big /= 0.0 then
@@ -69,8 +69,8 @@ is
    end Quarter_Wave_Thickness;
 
    function Bragg_Reflectance
-     (High, Low : Real;
-      Pairs     : Interfaces.Unsigned_32;
+     (High, Low          : Real;
+      Pairs              : Interfaces.Unsigned_32;
       Ambient, Substrate : Real) return Result
    is
       S : Status := Check_Positive ("high", High);
@@ -100,7 +100,8 @@ is
       end if;
       declare
          G : constant Real :=
-           Real (Pairs) * Fn.Log (High / Low)
+           Real (Pairs)
+           * Fn.Log (High / Low)
            + 0.5 * Fn.Log (Substrate / Ambient);
          R : constant Real := Tanh (G);
       begin
@@ -179,14 +180,14 @@ is
          end;
       end if;
       declare
-         Root0  : constant Real := Fn.Sqrt (Ambient);
-         Root_S : constant Real := Fn.Sqrt (Substrate);
-         M      : constant Real := Root0 * Root_S;
-         A      : constant Real := Substrate - Ambient;
-         B      : constant Real := Inner - M;
-         C      : constant Real := M - Outer;
-         E      : constant Real := Outer * Root_S - Inner * Root0;
-         Same_Bc : constant Boolean :=
+         Root0       : constant Real := Fn.Sqrt (Ambient);
+         Root_S      : constant Real := Fn.Sqrt (Substrate);
+         M           : constant Real := Root0 * Root_S;
+         A           : constant Real := Substrate - Ambient;
+         B           : constant Real := Inner - M;
+         C           : constant Real := M - Outer;
+         E           : constant Real := Outer * Root_S - Inner * Root0;
+         Same_Bc     : constant Boolean :=
            (B > 0.0 and then C > 0.0) or else (B < 0.0 and then C < 0.0);
          Opposite_Ae : constant Boolean :=
            (A > 0.0 and then E < 0.0) or else (A < 0.0 and then E > 0.0);
@@ -194,22 +195,20 @@ is
          if not Same_Bc or else Opposite_Ae or else abs A <= 0.0 then
             return
               Bad
-                (No_Value_Error
-                   ("no solution with both phases in (0, pi/2]"));
+                (No_Value_Error ("no solution with both phases in (0, pi/2]"));
          end if;
          declare
-            Sa : constant Real := Fn.Sqrt (abs A);
-            Sb : constant Real := Fn.Sqrt (abs B) * Fn.Sqrt (Inner + M);
-            Sc : constant Real := Fn.Sqrt (abs C) * Fn.Sqrt (M + Outer);
-            Se : constant Real :=
-              Fn.Sqrt (abs E)
-              * Fn.Sqrt (Outer * Root_S + Inner * Root0);
+            Sa     : constant Real := Fn.Sqrt (abs A);
+            Sb     : constant Real := Fn.Sqrt (abs B) * Fn.Sqrt (Inner + M);
+            Sc     : constant Real := Fn.Sqrt (abs C) * Fn.Sqrt (M + Outer);
+            Se     : constant Real :=
+              Fn.Sqrt (abs E) * Fn.Sqrt (Outer * Root_S + Inner * Root0);
             Two_Pi : constant Real := 2.0 * Pi;
-            P1 : constant Real := Fn.Arctan (Outer * (Sa * Sb), Se * Sc);
-            P2 : constant Real := Fn.Arctan (Inner * (Sa * Sc), Se * Sb);
-            T1 : constant Result :=
+            P1     : constant Real := Fn.Arctan (Outer * (Sa * Sb), Se * Sc);
+            P2     : constant Real := Fn.Arctan (Inner * (Sa * Sc), Se * Sb);
+            T1     : constant Result :=
               Real_Value (P1 / (Two_Pi * Outer) * Wavelength);
-            T2 : constant Result :=
+            T2     : constant Result :=
               Real_Value (P2 / (Two_Pi * Inner) * Wavelength);
          begin
             if not T1.Ok then

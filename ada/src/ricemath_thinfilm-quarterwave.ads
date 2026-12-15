@@ -34,8 +34,8 @@ is
    --  bare interface ((a - s) / (a + s))^2. Errors: Invalid_Input "high", "low", "ambient",
    --  "substrate" (> 0); No_Value for a non-finite result.
    function Bragg_Reflectance
-     (High, Low : Real;
-      Pairs     : Interfaces.Unsigned_32;
+     (High, Low          : Real;
+      Pairs              : Interfaces.Unsigned_32;
       Ambient, Substrate : Real) return Result;
 
    --  n = sqrt (ambient) sqrt (substrate), the index of a single-layer anti-reflection film.

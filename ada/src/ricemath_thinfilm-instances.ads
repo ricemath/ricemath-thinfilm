@@ -23,7 +23,8 @@ is
    package Incoherent_Float is new Ricemath_Thinfilm.Incoherent (Plane_Float);
    package Incoherent_Long_Float is new
      Ricemath_Thinfilm.Incoherent (Plane_Long_Float);
-   package Quarterwave_Float is new Ricemath_Thinfilm.Quarterwave (Plane_Float);
+   package Quarterwave_Float is new
+     Ricemath_Thinfilm.Quarterwave (Plane_Float);
    package Quarterwave_Long_Float is new
      Ricemath_Thinfilm.Quarterwave (Plane_Long_Float);
 

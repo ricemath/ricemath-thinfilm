@@ -11,7 +11,8 @@ is
 
    Pi : constant Real := Real (Long_Float'(Ada.Numerics.Pi));
 
-   Not_Converging : constant String := "the reflection series does not converge";
+   Not_Converging : constant String :=
+     "the reflection series does not converge";
 
    Ok_Status : constant Status := (Ok => True);
 
@@ -42,9 +43,7 @@ is
    is ((Ok => False, Failure => S.Failure));
 
    function Check_Common
-     (Exit_Index : Real;
-      Wavelength : Real;
-      Angle      : Real) return Status
+     (Exit_Index : Real; Wavelength : Real; Angle : Real) return Status
    is
       S : Status := Check_Positive ("exit", Exit_Index);
    begin
@@ -57,7 +56,8 @@ is
       return S;
    end Check_Common;
 
-   function Internal_Of (Index : Complex; D, Xi, Wavelength : Real) return Result
+   function Internal_Of
+     (Index : Complex; D, Xi, Wavelength : Real) return Result
    is
       Q : constant Complex := Q_Of (Index, Xi);
       X : constant Real := ((Pi * (2.0 * 2.0)) * (D / Wavelength)) * Q.Im;
@@ -100,7 +100,8 @@ is
    is
       R  : constant Real := Norm_Sqr (Coefficients (Pol, Ni, Nt, Xi).R);
       Tr : constant Result :=
-        Power_Transmittance (Pol, Coefficients (Pol, Ni, Nt, Xi).T, Ni, Nt, Xi);
+        Power_Transmittance
+          (Pol, Coefficients (Pol, Ni, Nt, Xi).T, Ni, Nt, Xi);
    begin
       if not Tr.Ok then
          return (Ok => False, Failure => Tr.Failure);
@@ -143,7 +144,8 @@ is
          A : constant Result :=
            Internal_Of (Slab.Index, Slab.Thickness, Xi, Wavelength);
          C : constant Result :=
-           (if not A.Ok then A
+           (if not A.Ok
+            then A
             elsif Want_R
             then Cascade_R_Of (F.R, F.T, Fb.R, Fb.T, B.R, A.Value)
             else Cascade_T_Of (F.T, Fb.R, B.R, B.T, A.Value));
@@ -205,12 +207,12 @@ is
    end Internal_Transmittance;
 
    function Cascade_Reflectance
-     (Front_Reflectance          : Real;
-      Front_Transmittance        : Real;
-      Front_Reflectance_Back     : Real;
-      Front_Transmittance_Back   : Real;
-      Back_Reflectance           : Real;
-      Internal                   : Real) return Result
+     (Front_Reflectance        : Real;
+      Front_Transmittance      : Real;
+      Front_Reflectance_Back   : Real;
+      Front_Transmittance_Back : Real;
+      Back_Reflectance         : Real;
+      Internal                 : Real) return Result
    is
       S : Status := Check_Unit ("front_reflectance", Front_Reflectance);
    begin
@@ -221,7 +223,8 @@ is
          S := Check_Unit ("front_reflectance_back", Front_Reflectance_Back);
       end if;
       if S.Ok then
-         S := Check_Unit ("front_transmittance_back", Front_Transmittance_Back);
+         S :=
+           Check_Unit ("front_transmittance_back", Front_Transmittance_Back);
       end if;
       if S.Ok then
          S := Check_Unit ("back_reflectance", Back_Reflectance);
@@ -234,8 +237,12 @@ is
       end if;
       return
         Cascade_R_Of
-          (Front_Reflectance, Front_Transmittance, Front_Reflectance_Back,
-           Front_Transmittance_Back, Back_Reflectance, Internal);
+          (Front_Reflectance,
+           Front_Transmittance,
+           Front_Reflectance_Back,
+           Front_Transmittance_Back,
+           Back_Reflectance,
+           Internal);
    end Cascade_Reflectance;
 
    function Cascade_Transmittance
@@ -264,8 +271,11 @@ is
       end if;
       return
         Cascade_T_Of
-          (Front_Transmittance, Front_Reflectance_Back, Back_Reflectance,
-           Back_Transmittance, Internal);
+          (Front_Transmittance,
+           Front_Reflectance_Back,
+           Back_Reflectance,
+           Back_Transmittance,
+           Internal);
    end Cascade_Transmittance;
 
    function Slab_Reflectance
@@ -327,9 +337,12 @@ is
                Above : constant Complex :=
                  (if I = Layers'First then N0 else Layers (I - 1).Index);
                Lay   : constant Layer := Layers (I);
-               F     : constant Pair := Bare_Interface (Pol, Above, Lay.Index, Xi);
+               F     : constant Pair :=
+                 Bare_Interface (Pol, Above, Lay.Index, Xi);
                Fb    : constant Pair :=
-                 (if F.Ok then Bare_Interface (Pol, Lay.Index, Above, Xi) else F);
+                 (if F.Ok
+                  then Bare_Interface (Pol, Lay.Index, Above, Xi)
+                  else F);
             begin
                if not Fb.Ok then
                   return (Ok => False, Failure => Fb.Failure);

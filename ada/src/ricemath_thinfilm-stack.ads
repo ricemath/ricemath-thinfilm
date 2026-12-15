@@ -5,16 +5,11 @@
 --  result or absent incident flux. Layer numbers are offsets from the first element.
 --  Empty arrays give the bare interface.
 with Ricemath_Thinfilm.Plane_Interface;
-generic
-   with package P is new Ricemath_Thinfilm.Plane_Interface (<>);
+generic with package P is new Ricemath_Thinfilm.Plane_Interface (<>);
 package Ricemath_Thinfilm.Stack with
     SPARK_Mode => Off  --  float arithmetic and elementary functions
-is
-   subtype Real is P.Real_Type;
-   subtype Complex is P.Complex;
-   subtype Layer is P.Ty.Layer;
-   subtype Result is P.Result;
-   subtype Complex_Result is P.Complex_Result;
+is subtype Real is P.Real_Type; subtype Complex is P.Complex; subtype Layer is P.Ty.Layer;
+   subtype Result is P.Result; subtype Complex_Result is P.Complex_Result;
    type Layer_Array is array (Integer range <>) of Layer;
    type Real_Array is array (Integer range <>) of Real;
    --  r = (rj + g e1^2) / (1 + rj g e1^2), Airy recursion.
@@ -34,8 +29,7 @@ is
       Substrate : Complex; Wavelength, Angle : Real) return Result;
    --  A_j = (flux_top - flux_bottom) / incoming. Also Invalid_Input "layer".
    function Stack_Layer_Absorptance (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
-      Substrate : Complex; Wavelength, Angle : Real;
-      Selected          : Natural) return Result;
+      Substrate : Complex; Wavelength, Angle : Real; Selected          : Natural) return Result;
    --  Net Poynting flux / incoming at Depth. Also Invalid_Input "layer", "depth".
    function Stack_Flux_At (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
       Substrate : Complex; Wavelength, Angle : Real;
@@ -48,5 +42,4 @@ is
    --  Invalid_Input "out" for unequal lengths; outputs may be partly written on No_Value.
    function Stack_Layer_Absorptances (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
       Substrate : Complex; Wavelength, Angle : Real;
-      Output            : in out Real_Array) return Status;
-end Ricemath_Thinfilm.Stack;
+      Output            : in out Real_Array) return Status; end Ricemath_Thinfilm.Stack;

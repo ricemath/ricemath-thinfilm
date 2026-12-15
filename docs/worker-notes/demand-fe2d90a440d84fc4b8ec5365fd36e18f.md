@@ -10,3 +10,4 @@ Start: gate fails at ada docs_tests.adb:67; inspect and fix.
 - 2026-12-15T10:57:39Z launcher: no commit for 60 s; 694 s elapsed. Files changed so far: docs/ada.md, docs/worker-notes/demand-fe2d90a440d84fc4b8ec5365fd36e18f.md.
 - 2026-12-15T10:58:39Z launcher: no commit for 60 s; 755 s elapsed. Files changed so far: docs/ada.md, docs/worker-notes/demand-fe2d90a440d84fc4b8ec5365fd36e18f.md.
 - 2026-12-15T10:59:40Z launcher: no commit for 60 s; 815 s elapsed. Files changed so far: docs/ada.md, docs/worker-notes/demand-fe2d90a440d84fc4b8ec5365fd36e18f.md.
+Fixed stale example source/output in docs/ada.md; gate green.

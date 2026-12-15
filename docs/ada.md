@@ -29,7 +29,7 @@ with Ricemath_Thinfilm.Instances;
 package Angles renames Ricemath_Thinfilm.Instances.Angles_Long_Float;
 ```
 
-Every function returns a record with the discriminant `Ok`. When `Ok` is true, the field `Value` has the answer. When `Ok` is false, the field `Failure` says why. The library never raises an exception for bad input. `Ricemath_Thinfilm.Display (Failure)` gives the text of the error. `Failure.Kind` is `Invalid_Input` (with `Failure.Name`, the name of the argument) or `No_Value` (the result is not a finite number).
+Each optical function returns a record with the discriminant `Ok`. When `Ok` is true, the field `Value` has the answer. `Stack_Layer_Absorptances` returns `Ricemath_Thinfilm.Status` and writes its answers to the caller's output array. When `Ok` is false, the field `Failure` says why. The library never raises an exception for bad input. `Ricemath_Thinfilm.Display (Failure)` gives the text of the error. `Failure.Kind` is `Invalid_Input` (with `Failure.Name`, the name of the argument) or `No_Value` (the result is not a finite number).
 
 Angles are in radians. Thickness, depth and wavelength use one length unit that you choose. Refractive indices, reflectance, transmittance and absorptance have no unit. A complex index is `n + i k` with `n > 0` and `k >= 0`. The complex type has the fields `Re` and `Im`. A layer has the fields `Index` and `Thickness`. The polarization is `S` or `P`. The argument lists below follow the Rust crate. Each section shows the exact Ada call.
 
@@ -1189,11 +1189,11 @@ function Stack_Layer_Absorptances (Pol : P.Polarization; Ambient : Real; Layers 
 **Example:**
 
 ```ada
-Answer : constant Stack.Status := Stack.Stack_Layer_Absorptances
+Answer : constant Ricemath_Thinfilm.Status := Stack.Stack_Layer_Absorptances
   (Pol => My_Pol, Ambient => My_Ambient, Layers => My_Layers, Substrate => My_Substrate, Wavelength => My_Wavelength, Angle => My_Angle, Output => My_Output);
 ```
 
-Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read `Answer.Failure`.
+Check `Answer.Ok`. When it is true, read `My_Output`. When it is false, read `Answer.Failure`. A failed call can leave some output elements written.
 
 ## Thick layers (incoherent)
 

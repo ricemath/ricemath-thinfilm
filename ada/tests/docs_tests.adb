@@ -46,12 +46,14 @@ package body Docs_Tests is
          Index := Index + 1;
       end loop;
       Assert (Index + 1 <= Natural (Doc.Length), Doc_Path & " has no " & Marker);
+      Assert (Starts (Doc (Index + 1), "```"), Doc_Path & ": missing code fence");
       First := Index + 2;
       Index := First;
-      while Doc (Index) /= "```" loop
+      while Index <= Natural (Doc.Length) and then Doc (Index) /= "```" loop
          Found.Append (Doc (Index));
          Index := Index + 1;
       end loop;
+      Assert (Index <= Natural (Doc.Length), Doc_Path & ": unclosed code block");
    end Block;
 
    procedure Same (What : String; Marker : String; Expected : Lines) is
@@ -99,6 +101,25 @@ package body Docs_Tests is
      & " Interface_Transmittance Rough_Reflection Debye_Waller_Reflection"
      & " Rough_Transmission Rough_Interface_Reflectance ";
 
+   procedure Check_Section (Doc : Lines; Name : String) is
+      Active : Boolean := False;
+      Call, Types, Example : Boolean := False;
+   begin
+      for L of Doc loop
+         if L = "### " & Name then
+            Active := True;
+         elsif Active and then Starts (L, "##") then
+            exit;
+         elsif Active then
+            Call := Call or else L = "**Ada call:**";
+            Types := Types or else Starts (L, "**Ada types:**");
+            Example := Example or else L = "**Example:**";
+         end if;
+      end loop;
+      Assert (Active, Doc_Path & " has no section for " & Name);
+      Assert (Call and Types and Example, Doc_Path & ": incomplete section for " & Name);
+   end Check_Section;
+
    --  Every public function of one spec has a section in the page. Returns how many it found.
    function Check_Spec (Doc : Lines; Unit : String) return Natural is
       Prefix : constant String := "   function ";
@@ -118,9 +139,7 @@ package body Docs_Tests is
                          > 0
                then
                   Count := Count + 1;
-                  Assert
-                    (Has_Line (Doc, "### " & Rest (Rest'First .. Stop - 1)),
-                     Doc_Path & " has no section for " & Rest (Rest'First .. Stop - 1));
+                  Check_Section (Doc, Rest (Rest'First .. Stop - 1));
                end if;
             end;
          end if;
@@ -138,6 +157,10 @@ package body Docs_Tests is
         + Check_Spec (Doc, "stack");
    begin
       Assert (Count >= 58, "too few public functions found:" & Natural'Image (Count));
+      Assert
+        (Has_Line (Doc,
+         "Answer : constant Ricemath_Thinfilm.Status := Stack.Stack_Layer_Absorptances"),
+         "bulk layer absorptance returns the root Status type");
    end Test_Functions;
 
    function Has_Key (Toml : Lines; Key : String) return Boolean is

@@ -28,6 +28,7 @@ package body Plane_Film_Tests is
       package F is new Ricemath_Thinfilm.Film (I);
       package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
       use I;
+      use type Ty.Complex;
 
       type Vector is array (Positive range <>) of Real;
 

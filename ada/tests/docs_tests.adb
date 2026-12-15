@@ -103,7 +103,7 @@ package body Docs_Tests is
 
    procedure Check_Section (Doc : Lines; Name : String) is
       Active : Boolean := False;
-      Call, Types, Example : Boolean := False;
+      Call, Types, Example, Units, Errors : Boolean := False;
    begin
       for L of Doc loop
          if L = "### " & Name then
@@ -114,10 +114,17 @@ package body Docs_Tests is
             Call := Call or else L = "**Ada call:**";
             Types := Types or else Starts (L, "**Ada types:**");
             Example := Example or else L = "**Example:**";
+            Units := Units or else Ada.Strings.Fixed.Index (L, "unit") > 0
+              or else Ada.Strings.Fixed.Index (L, "radian") > 0
+              or else Ada.Strings.Fixed.Index (L, "dimensionless") > 0;
+            Errors := Errors or else Starts (L, "**It fails when:**")
+              or else Ada.Strings.Fixed.Index (L, "Errors:") > 0;
          end if;
       end loop;
       Assert (Active, Doc_Path & " has no section for " & Name);
       Assert (Call and Types and Example, Doc_Path & ": incomplete section for " & Name);
+      Assert (Units, Doc_Path & ": missing units for " & Name);
+      Assert (Errors, Doc_Path & ": missing errors for " & Name);
    end Check_Section;
 
    --  Every public function of one spec has a section in the page. Returns how many it found.

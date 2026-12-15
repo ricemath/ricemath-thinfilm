@@ -16,14 +16,12 @@ is
        else (Ok => False, Failure => Invalid (Name, "must be finite")));
 
    function Check_All
-     (Pol               : P.Polarization;
-      Ambient           : Real;
+     (Ambient           : Real;
       Layers            : Layer_Array;
       Substrate         : Complex;
       Wavelength, Angle : Real) return Status
    is
       S : Status := Check_Positive ("ambient", Ambient);
-      pragma Unreferenced (Pol);
    begin
       if not S.Ok then
          return S;
@@ -69,7 +67,7 @@ is
       Selected          : Natural := Natural'Last) return Wave
    is
       S            : constant Status :=
-        Check_All (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
+        Check_All (Ambient, Layers, Substrate, Wavelength, Angle);
       W            : Wave;
       Incident     : constant Complex := (Ambient, 0.0);
       Last, Before : Complex := Incident;

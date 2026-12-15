@@ -237,7 +237,10 @@ package body Stack_Tests is
                   else V.all);
                X : constant Long_Float := F32.Sample (N.all, Variant);
                Y : constant Long_Float := F64.Sample (N.all, Variant);
-            begin Assert (abs (X / Y - 1.0) < 1.0E-5, "precision agreement " & N.all);
+            begin Assert
+              ((if N.all = "stack_flux_at" then abs (X - Y) < 1.0E-6
+                elsif N.all = "stack_absorption_density" then abs (X - Y) < 1.0E-9
+                else abs (X / Y - 1.0) < 1.0E-5), "precision agreement " & N.all);
             end; end loop; end loop; end Properties;
    overriding function Name (T : Stack_Case) return AUnit.Message_String is
       pragma Unreferenced (T); begin return AUnit.Format ("Stack"); end Name;

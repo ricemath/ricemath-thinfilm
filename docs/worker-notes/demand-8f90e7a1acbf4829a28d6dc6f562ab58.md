@@ -27,3 +27,4 @@ WebAssembly matched 10644 fixture rows bit for bit. Python ctypes passed 10686 t
 PyO3 release build passed and its clippy check is running. Cargo reported a nonfatal cache database warning but continued; no repository changes were required.
 PyO3 clippy, its Rust test and all 93 Python binding tests passed. The gate built the distributable wheel locally and is checking installation and fixture replay; nothing was published.
 - 2026-12-15T02:01:46Z launcher: no commit for 60 s; 1434 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-8f90e7a1acbf4829a28d6dc6f562ab58.md.
+Wheel validation passed. Perl passed 444 repository tests and its standalone smoke test; MATLAB style/lint/metric checks passed and Octave tests are running.

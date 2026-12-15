@@ -1,6 +1,5 @@
---  Coherent stacks (src/stack.rs), from ambient to substrate; indices are dimensionless.
---  Power fractions are dimensionless; angle is in radians.
---  Thickness, depth and wavelength share one caller length unit.
+--  Coherent stacks (src/stack.rs), ambient to substrate. Indices and powers are dimensionless.
+--  Angle is in radians. Thickness, depth and wavelength share one caller length unit.
 --  Checks: ambient, each layer index and thickness, substrate, wavelength, angle.
 --  Invalid_Input names the first invalid argument. No_Value reports a nonfinite
 --  result or absent incident flux. Layer numbers are offsets from the first element.

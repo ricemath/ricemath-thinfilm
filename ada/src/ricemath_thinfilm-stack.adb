@@ -1,5 +1,4 @@
-with Ada.Numerics;
-with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Numerics, Ada.Numerics.Generic_Elementary_Functions;
 
 package body Ricemath_Thinfilm.Stack
   with SPARK_Mode => Off  --  float arithmetic and elementary functions

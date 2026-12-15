@@ -11,3 +11,4 @@ Fixture and property replays pass; explicit precision checks now exercise comple
 Explicit cross-precision checks pass. Reviewed error precedence and moved depth range validation before profile arithmetic. The compiler and formatter remain strict; no fixture, gate or dependency changes.
 All 2,044 generated stack/layer/profile rows pass across both precisions. The profile precision test now uses the Rust inputs and absolute bounds. Simplified internal error storage to reduce repetition within the row limit.
 The full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/cache; all completed Rust, C and no_std checks passed.
+Latest strict Ada build and all 18 AUnit tests pass after the final validation-order review. The gate rerun is still in progress with writable tool caches.

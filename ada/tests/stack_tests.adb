@@ -89,8 +89,7 @@ package body Stack_Tests is
             V          : Long_Float; Absent, Ok : Boolean;
          begin Parse_Number (Cell (R, Name), V, Absent, Ok);
             return V; end Num;
-      begin Rows := 0;
-         Errors := 0; Read (Path, T, Read_Status);
+      begin Rows := 0; Errors := 0; Read (Path, T, Read_Status);
          Assert (Read_Status.Ok, "read " & Path);
          for R of T.Rows loop
             if Cell (R, "function")'Length > 6

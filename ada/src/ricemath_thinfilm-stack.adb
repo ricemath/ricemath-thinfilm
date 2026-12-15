@@ -188,14 +188,13 @@ is
    end Net_Flux;
    type Field_Kind is (Layer_Absorbed, Flux_Value, Density);
    function Profile
-     (Pol               : P.Polarization;
-      Ambient           : Real;
-      Layers            : Layer_Array;
-      Substrate         : Complex;
-      Wavelength, Angle : Real;
-      Selected          : Natural;
-      Depth             : Real;
-      Mode              : Field_Kind) return Result
+     (Pol                      : P.Polarization;
+      Ambient                  : Real;
+      Layers                   : Layer_Array;
+      Substrate                : Complex;
+      Wavelength, Angle, Depth : Real;
+      Selected                 : Natural;
+      Mode                     : Field_Kind) return Result
    is
       S : Status;
       W : constant Wave :=
@@ -282,8 +281,8 @@ is
           Substrate,
           Wavelength,
           Angle,
-          Selected,
           0.0,
+          Selected,
           Layer_Absorbed));
    function Stack_Layer_Absorptances
      (Pol               : P.Polarization;
@@ -340,8 +339,8 @@ is
           Substrate,
           Wavelength,
           Angle,
-          Selected,
           Depth,
+          Selected,
           Flux_Value));
    function Stack_Absorption_Density
      (Pol               : P.Polarization;
@@ -358,7 +357,7 @@ is
           Substrate,
           Wavelength,
           Angle,
-          Selected,
           Depth,
+          Selected,
           Density));
 end Ricemath_Thinfilm.Stack;

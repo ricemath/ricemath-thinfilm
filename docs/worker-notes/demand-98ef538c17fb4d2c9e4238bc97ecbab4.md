@@ -9,3 +9,5 @@ First execution found two test harness faults: complex variants were parsed as l
 All 18 AUnit tests pass, including both precision replays with unchanged bounds and layer/profile conservation. Full gate is progressing. Adding explicit cross-precision agreement while reducing redundant test result wrappers.
 Fixture and property replays pass; explicit precision checks now exercise complex amplitudes, power fractions, flux and density. Compacting test support to respect the row budget; the library remains formatter-clean.
 Explicit cross-precision checks pass. Reviewed error precedence and moved depth range validation before profile arithmetic. The compiler and formatter remain strict; no fixture, gate or dependency changes.
+All 2,044 generated stack/layer/profile rows pass across both precisions. The profile precision test now uses the Rust inputs and absolute bounds. Simplified internal error storage to reduce repetition within the row limit.
+The full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/cache; all completed Rust, C and no_std checks passed.

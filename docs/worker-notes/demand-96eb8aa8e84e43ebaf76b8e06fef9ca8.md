@@ -10,3 +10,4 @@ Final SIMD clippy passed. The gate passed default Rust tests and doctests and is
 The gate passed SIMD tests, benchmark documentation checks, and ARM64 NEON tests under emulation. It is continuing with no_std and binding checks.
 The gate stopped at Go staticcheck because its default cache is read-only. Rust, ARM64, no_std and C checks passed. I will rerun with XDG_CACHE_HOME in a writable temporary directory.
 The gate rerun is in progress with a temporary writable cache; the benchmark and documentation changes are complete.
+The gate rerun continues without a code failure. I am waiting for all binding checks to finish before handing in the benchmark work.

@@ -5,6 +5,8 @@ package body Ricemath_Thinfilm.Plane_Interface
   with SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
 
+   use type Ty.Polarization;
+
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
    Pi_64    : constant Long_Float := Ada.Numerics.Pi;
@@ -188,8 +190,11 @@ is
       end;
    end Coefficients;
 
-   function Flux (Pol : Polarization; N, Q : Complex) return Real
-   is (if Pol = Ty.S then Q.Re else ((N * Conj (Q)) / Conj (N)).Re);
+   function Flux (Pol : Polarization; N, Q : Complex) return Real is
+      Z : constant Complex := (N * Conj (Q)) / Conj (N);
+   begin
+      return (if Pol = Ty.S then Q.Re else Z.Re);
+   end Flux;
 
    function Power_Transmittance
      (Pol : Polarization; T, Ni, Nt : Complex; Xi : Real) return Result

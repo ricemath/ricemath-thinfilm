@@ -31,10 +31,12 @@ is subtype Real is P.Real_Type; subtype Complex is P.Complex; subtype Layer is P
       Substrate : Complex; Wavelength, Angle : Real; Selected : Natural) return Result;
    --  Net Poynting flux / incoming at Depth. Also Invalid_Input "layer", "depth".
    function Stack_Flux_At (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
-      Substrate : Complex; Wavelength, Angle : Real; Selected : Natural; Depth : Real) return Result;
+      Substrate : Complex; Wavelength, Angle : Real; Selected : Natural; Depth : Real)
+      return Result;
    --  -d(flux / incoming)/d(depth), in inverse length. Errors as Stack_Flux_At.
    function Stack_Absorption_Density (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
-      Substrate : Complex; Wavelength, Angle : Real; Selected : Natural; Depth : Real) return Result;
+      Substrate : Complex; Wavelength, Angle : Real; Selected : Natural; Depth : Real)
+      return Result;
    --  Each output equals Stack_Layer_Absorptance by bits. Units and errors as above.
    --  Invalid_Input "out" for unequal lengths; outputs may be partly written on No_Value.
    function Stack_Layer_Absorptances (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;

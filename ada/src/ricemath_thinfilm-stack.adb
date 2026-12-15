@@ -50,7 +50,8 @@ is use P; use type P.Polarization;
             Carried : constant Complex := W.R * Round_Trip;
             Den : constant Complex := Complex'(1.0, 0.0) + Pair.R * Carried;
             Offset : constant Natural := J - Layers'First;
-         begin if Offset = Selected then
+         begin
+            if Offset = Selected then
                W.Carried := Carried; W.Below := W.R; W.Phase := Phase; W.Top := Pair.T / Den;
             elsif Offset < Selected then W.Top := W.Top * ((Pair.T * Phase) / Den);
             end if;
@@ -73,7 +74,8 @@ is use P; use type P.Polarization;
       Substrate : Complex; Wavelength, Angle : Real; Kind : Power_Kind) return Result
    is T : Result;
       W : constant Wave := Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
-   begin if not W.State.Ok then return (Ok => False, Failure => W.State.Failure);
+   begin
+      if not W.State.Ok then return (Ok => False, Failure => W.State.Failure);
       elsif Kind = Reflected then return Real_Value (Norm_Sqr (W.R));
       end if;
       T := Power_Transmittance (Pol, W.T, (Ambient, 0.0), Substrate, W.Xi);
@@ -118,7 +120,8 @@ is use P; use type P.Polarization;
          F : constant Real := Flux (Pol, (Ambient, 0.0), Q_Of ((Ambient, 0.0), W.Xi));
          Q, K, Bottom : Complex;
          Forward, Backward, Weight, Product : Complex; Interference, Base, Enters, Leaves : Real;
-      begin if F <= 0.0 then
+      begin
+         if F <= 0.0 then
             return (Ok => False, Failure =>
                       No_Value_Error ("no energy flux in the incident medium"));
          end if;

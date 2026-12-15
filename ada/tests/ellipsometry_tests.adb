@@ -81,6 +81,7 @@ package body Ellipsometry_Tests is use AUnit.Assertions; use Ricemath_Thinfilm; 
       --  Given coefficients and measured angles, when converted, then Rust route P holds.
       procedure Properties is Pi : constant Real := Real (Long_Float'(Ada.Numerics.Pi));
          Tol : constant Real := Real (256.0 * Eps);
+         type Angles is array (Positive range <>) of Real;
          type Samples is array (Positive range <>) of Complex;
          Rp : constant Complex := (0.25, -0.5); Rs : constant Complex := (-0.75, 0.25);
          Base : constant E.Pair := E.Ellipsometric_Angles (Rp, Rs).Value;
@@ -93,7 +94,7 @@ package body Ellipsometry_Tests is use AUnit.Assertions; use Ricemath_Thinfilm; 
          end loop; for F of Samples'[(2.0, 0.0), (0.5, -0.5), (-1.25, 0.75), (0.0, 3.0)] loop
             A := E.Ellipsometric_Angles (Rp * F, Rs * F).Value;
             Close (A (1), Base (1)); Close (A (2), Base (2)); end loop;
-         for Psi of E.Triple'[0.1, 0.7, 1.5] loop for Phase of E.Triple'[-Pi, 0.0, Pi] loop
+         for Psi of E.Triple'[0.1, 0.7, 1.5] loop for Phase of Angles'[-Pi, -1.0, 0.0, 1.0, Pi] loop
                N := E.Ellipsometric_Nsc (Psi, Phase).Value;
                Close (N (1) * N (1) + N (2) * N (2) + N (3) * N (3), 1.0);
                A := E.Ellipsometric_Angles (E.Rho_From_Angles (Psi, Phase).Value, (1.0, 0.0)).Value;
@@ -109,6 +110,13 @@ package body Ellipsometry_Tests is use AUnit.Assertions; use Ricemath_Thinfilm; 
                Z := E.Pseudo_Dielectric_From_Angles (A (1), A (2), 1.0, Angle).Value;
                Close (Z.Re, P.Re, Tol * abs P.Re); Close (Z.Im, P.Im, Tol * (1.0 + abs P.Im));
             end loop; end loop;
+         A := E.Ellipsometric_Angles ((Real'Last, Real'Last), (Real'Last, Real'Last)).Value;
+         Close (A (1), Pi * 0.25); Close (A (2), 0.0);
+         A := E.Ellipsometric_Angles ((1.0, -0.0), (-1.0, -0.0)).Value;
+         Close (A (2), Pi);
+         Assert (Image (E.Rho_From_Angles (-1.0, 0.0).Failure.Name) = "psi", "psi first");
+         Assert (E.Pseudo_Dielectric ((-1.0, 0.0), (1.0, 0.0), 1.0, 0.5).Failure.Kind
+                 = No_Value, "singular rho");
          Assert (E.Ellipsometric_Angles ((0.0, 0.0), Rs).Failure.Kind = No_Value, "zero rp");
          Assert (Image (E.Pseudo_Dielectric (Rp, Rs, 1.0, 0.0).Failure.Name) = "angle",
                  "zero angle"); end Properties; function Sample (K : Positive) return Long_Float is

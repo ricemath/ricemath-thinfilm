@@ -12,3 +12,4 @@ The refactored stack builds with all warnings as errors and all 18 tests pass. C
 The four stack source/test files now total 400 lines, retaining all nine APIs. The focused build and all 18 AUnit tests pass; the full gate is running.
 Gate stopped at Go staticcheck because its default cache is read-only. I will rerun unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
 Final focused AUnit run passes all 18 tests, including every stack fixture in both precisions. The cache-adjusted gate rerun is in progress; source and fixtures remain within scope.
+The redirected cache resolved staticcheck: Go lint reports 0 issues, race tests and cross builds pass. The gate has reached Ada validation.

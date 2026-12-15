@@ -341,7 +341,7 @@ package body Incoherent_Quarter_Tests is
          declare
             V : constant Qw.Pair_Result := Qw.V_Coat_Thicknesses (1.0, 1.0, 1.0, 1.0, 550.0);
          begin
-            Assert (V.Ok and then Near (V.Outer, 68.75, Tight * 1.0E3) and then V.Outer = V.Inner,
+            Assert (V.Ok and then Near (V.Outer, 137.5, Tight * 1.0E3) and then V.Outer = V.Inner,
                     "v coat equal indices");
          end;
       end Properties;

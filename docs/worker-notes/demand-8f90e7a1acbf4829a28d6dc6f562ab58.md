@@ -17,3 +17,4 @@ The no_std test build continues without new output or failures. Keeping the impl
 - 2026-12-15T01:51:15Z launcher: no commit for 61 s; 802 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-8f90e7a1acbf4829a28d6dc6f562ab58.md.
 The no_std build completed and its tests are passing. Waiting for the remainder of that suite and the cross-target and binding gate checks.
 - 2026-12-15T01:52:22Z launcher: no commit for 62 s; 870 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-8f90e7a1acbf4829a28d6dc6f562ab58.md.
+The gate passed Rust/no_std, docs, embedded builds and C checks, then staticcheck failed because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE pointing under /tmp; no repository configuration changes.

@@ -285,27 +285,47 @@ test('CI runs setup, prerequisite tests, and the gate in order with pinned actio
   }
 });
 
-test('release workflow: tag trigger, OIDC only in publish-crate, pinned actions, no secrets', (t) => {
-  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
-  const result = checkWorkflow(t, workflow);
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
+const releaseText = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+const releaseTokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+function assertReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
   const [, check, publish] = workflow.split(/^ {2}(?:check|publish-crate):\n/m);
   assert.ok(check && publish, 'jobs check and publish-crate must exist');
-  assert.doesNotMatch(check, /id-token/);
-  assert.equal(workflow.match(/id-token: write/g).length, 1);
   assert.match(publish, /^ {4}needs: check\n/);
   assert.match(publish, /^ {4}environment: crates-io$/m);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /- run: cargo publish --dry-run --locked/);
   const gated = "if: steps.exists.outputs.found == 'false'";
   assert.match(publish, /id: exists/);
-  assert.ok(publish.includes(`crates-io-auth-action@${'3268eb413133e2960fa4ae0e963ca76380c54cd9'} # v1.0.6\n        id: auth\n        ${gated}\n`));
-  assert.ok(publish.includes(`- ${gated}\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \${{ steps.auth.outputs.token }}\n`));
+  assert.ok(publish.includes(`- ${gated}\n        run: cargo publish --locked\n${releaseTokenEnv}`),
+    'organisation token must be in the conditional cargo publish step env');
+}
+
+test('release workflow: tag trigger, token only in publish step, pinned actions', (t) => {
+  assertReleaseWorkflow(releaseText);
+  const result = checkWorkflow(t, releaseText);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+for (const [name, misplaced] of [
+  ['job level', '    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n'],
+  ['second step', '      - run: echo misplaced-token\n' + releaseTokenEnv],
+]) {
+  test(`release workflow: token at ${name} fails`, () => {
+    assertReleaseWorkflow(releaseText);
+    const withoutToken = releaseText.replace(releaseTokenEnv, '');
+    const workflow = name === 'job level'
+      ? withoutToken.replace('    needs: check\n', `    needs: check\n${misplaced}`)
+      : withoutToken + misplaced;
+    assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
+    assert.throws(() => assertReleaseWorkflow(workflow),
+      /organisation token must be in the conditional cargo publish step env/);
+  });
+}
 
 // Each tool that the gate uses must be installed by the setup script or be part of the runner image.
 const setupText = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');

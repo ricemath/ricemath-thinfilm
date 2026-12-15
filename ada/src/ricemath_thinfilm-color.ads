@@ -5,8 +5,8 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Thinfilm.Color
-  with SPARK_Mode => Off  --  float arithmetic and elementary functions
+package Ricemath_Thinfilm.Color with
+    SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
 
    type Vector is array (Positive range <>) of Real;
@@ -48,8 +48,7 @@ is
    --  Errors: Invalid_Input "spectrum" (empty or not finite), then "x_weights", "y_weights",
    --  "z_weights" (length differs or not finite); No_Value when sum (y(i)) is 0.
    function Tristimulus
-     (Spectrum, X_Weights, Y_Weights, Z_Weights : Vector)
-      return Triple_Result;
+     (Spectrum, X_Weights, Y_Weights, Z_Weights : Vector) return Triple_Result;
 
    --  x = X / (X + Y + Z), y = Y / (X + Y + Z). Errors: Invalid_Input "xyz" (not finite);
    --  No_Value when X + Y + Z is 0.

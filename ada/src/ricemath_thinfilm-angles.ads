@@ -5,8 +5,8 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Thinfilm.Angles
-  with SPARK_Mode => Off  --  float arithmetic and elementary functions
+package Ricemath_Thinfilm.Angles with
+    SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
 
    --  A value or the error that explains why there is none.
@@ -44,7 +44,8 @@ is
    --  Angle of refraction asin (incident sin (angle) / transmitted), in radians.
    --  Errors: Invalid_Input "incident", "transmitted", "angle" (not finite, or not in
    --  [0, pi/2)); No_Value when incident sin (angle) / transmitted > 1.
-   function Refraction_Angle (Incident, Transmitted, Angle : Real) return Result;
+   function Refraction_Angle
+     (Incident, Transmitted, Angle : Real) return Result;
 
    --  Total-internal-reflection phase shifts [s, p], in radians. Needs
    --  transmitted < incident and an angle beyond the critical angle.

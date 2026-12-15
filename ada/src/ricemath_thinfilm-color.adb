@@ -13,7 +13,8 @@ is
 
    Pi       : constant Real := Real (Ada.Numerics.Pi);
    Not_Fin  : constant String := "must be finite";
-   Not_Real : constant String := "the result is not a finite value of the type";
+   Not_Real : constant String :=
+     "the result is not a finite value of the type";
 
    function Finite (V : Real) return Boolean
    is (V - V = 0.0);
@@ -77,7 +78,8 @@ is
    is (if All_Finite (V) then (Ok => True, Value => V) else Fail (Bad_Value));
 
    function Not_Positive (Name : String; V : Real) return Error
-   is (Invalid (Name, (if Finite (V) then "must be greater than 0" else Not_Fin)));
+   is (Invalid
+         (Name, (if Finite (V) then "must be greater than 0" else Not_Fin)));
 
    function Check_Lab (Name : String; Lab : Triple) return Status
    is (if All_Finite (Lab)
@@ -95,11 +97,12 @@ is
    end Check_White;
 
    --  Spectrum-like slice: nonempty is checked by the caller; same length, all finite.
-   function Check_Weights (Name : String; V : Vector; N : Natural) return Status is
+   function Check_Weights
+     (Name : String; V : Vector; N : Natural) return Status is
    begin
       if V'Length /= N then
          return
-           (Ok => False,
+           (Ok      => False,
             Failure =>
               Invalid (Name, "must have the same length as the spectrum"));
       end if;
@@ -112,8 +115,7 @@ is
    end Check_Weights;
 
    function Tristimulus
-     (Spectrum, X_Weights, Y_Weights, Z_Weights : Vector)
-      return Triple_Result
+     (Spectrum, X_Weights, Y_Weights, Z_Weights : Vector) return Triple_Result
    is
       N      : constant Natural := Spectrum'Length;
       Sx, Sy : Real := 0.0;
@@ -210,11 +212,15 @@ is
          Ty    : constant Real := XYZ (2) / White (2);
          Tz    : constant Real := XYZ (3) / White (3);
          L_Str : constant Real :=
-           (if Ty <= D3 then Ty * Kappa else C64 (116.0) * Cbrt (Ty) - C64 (16.0));
+           (if Ty <= D3
+            then Ty * Kappa
+            else C64 (116.0) * Cbrt (Ty) - C64 (16.0));
       begin
          return
            Triple_Value
-             ([L_Str, C64 (500.0) * Diff (Tx, Ty), C64 (200.0) * Diff (Ty, Tz)]);
+             ([L_Str,
+               C64 (500.0) * Diff (Tx, Ty),
+               C64 (200.0) * Diff (Ty, Tz)]);
       end;
    end Cielab;
 
@@ -238,7 +244,9 @@ is
       begin
          return
            Triple_Value
-             ([White (1) * Inv (Fx), White (2) * Inv (Fy), White (3) * Inv (Fz)]);
+             ([White (1) * Inv (Fx),
+               White (2) * Inv (Fy),
+               White (3) * Inv (Fz)]);
       end;
    end Xyz_From_Cielab;
 
@@ -248,7 +256,9 @@ is
       if not S.Ok then
          return Fail (S.Failure);
       end if;
-      return Triple_Value ([Lab (1), Hypot (Lab (2), Lab (3)), Hue (Lab (3), Lab (2))]);
+      return
+        Triple_Value
+          ([Lab (1), Hypot (Lab (2), Lab (3)), Hue (Lab (3), Lab (2))]);
    end Cielch;
 
    --  The error of the first bad colour, lab1 first, or Ok.
@@ -301,50 +311,50 @@ is
          return Fail (S.Failure);
       end if;
       declare
-         Two_Pi  : constant Real := 2.0 * Pi;
-         Deg     : constant Real := C64 (Long_Float (Ada.Numerics.Pi) / 180.0);
-         P25     : constant Real := C64 (6_103_515_625.0);  --  25^7
-         L1      : constant Real := Lab1 (1);
-         L2      : constant Real := Lab2 (1);
-         Cm7     : constant Real :=
-           Pow7 ((Hypot (Lab1 (2), Lab1 (3)) + Hypot (Lab2 (2), Lab2 (3))) * 0.5);
-         G       : constant Real := (1.0 - Fn.Sqrt (Cm7 / (Cm7 + P25))) * 0.5;
-         Ap1     : constant Real := Lab1 (2) * (1.0 + G);
-         Ap2     : constant Real := Lab2 (2) * (1.0 + G);
-         Cp1     : constant Real := Hypot (Ap1, Lab1 (3));
-         Cp2     : constant Real := Hypot (Ap2, Lab2 (3));
-         H1      : constant Real := Hue (Lab1 (3), Ap1);
-         H2      : constant Real := Hue (Lab2 (3), Ap2);
-         Prod    : constant Real := Cp1 * Cp2;
-         Zero    : constant Boolean := abs Prod <= 0.0;
-         Dh0     : constant Real := H2 - H1;
-         Dh1     : constant Real :=
+         Two_Pi : constant Real := 2.0 * Pi;
+         Deg    : constant Real := C64 (Long_Float (Ada.Numerics.Pi) / 180.0);
+         P25    : constant Real := C64 (6_103_515_625.0);  --  25^7
+         L1     : constant Real := Lab1 (1);
+         L2     : constant Real := Lab2 (1);
+         Cm7    : constant Real :=
+           Pow7
+             ((Hypot (Lab1 (2), Lab1 (3)) + Hypot (Lab2 (2), Lab2 (3))) * 0.5);
+         G      : constant Real := (1.0 - Fn.Sqrt (Cm7 / (Cm7 + P25))) * 0.5;
+         Ap1    : constant Real := Lab1 (2) * (1.0 + G);
+         Ap2    : constant Real := Lab2 (2) * (1.0 + G);
+         Cp1    : constant Real := Hypot (Ap1, Lab1 (3));
+         Cp2    : constant Real := Hypot (Ap2, Lab2 (3));
+         H1     : constant Real := Hue (Lab1 (3), Ap1);
+         H2     : constant Real := Hue (Lab2 (3), Ap2);
+         Prod   : constant Real := Cp1 * Cp2;
+         Zero   : constant Boolean := abs Prod <= 0.0;
+         Dh0    : constant Real := H2 - H1;
+         Dh1    : constant Real :=
            (if Dh0 > Pi
             then Dh0 - Two_Pi
             elsif Dh0 < -Pi
             then Dh0 + Two_Pi
             else Dh0);
-         Dh      : constant Real := (if Zero then 0.0 else Dh1);
-         Big_Dh  : constant Real := 2.0 * Fn.Sqrt (Prod) * Fn.Sin (Dh * 0.5);
-         Lm      : constant Real := (L1 + L2) * 0.5;
-         Cmp     : constant Real := (Cp1 + Cp2) * 0.5;
-         Hm      : constant Real := Mean_Hue (H1, H2, Zero);
-         Tt      : constant Real := Weight_T (Hm, Deg);
-         Z       : constant Real := (Hm / Deg - C64 (275.0)) / C64 (25.0);
-         Dtheta  : constant Real :=
-           C64 (30.0) * Deg * Fn.Exp (-(Z * Z));
-         Cp7     : constant Real := Pow7 (Cmp);
-         Rc      : constant Real := 2.0 * Fn.Sqrt (Cp7 / (Cp7 + P25));
-         L50     : constant Real := (Lm - C64 (50.0)) * (Lm - C64 (50.0));
-         Sl      : constant Real :=
+         Dh     : constant Real := (if Zero then 0.0 else Dh1);
+         Big_Dh : constant Real := 2.0 * Fn.Sqrt (Prod) * Fn.Sin (Dh * 0.5);
+         Lm     : constant Real := (L1 + L2) * 0.5;
+         Cmp    : constant Real := (Cp1 + Cp2) * 0.5;
+         Hm     : constant Real := Mean_Hue (H1, H2, Zero);
+         Tt     : constant Real := Weight_T (Hm, Deg);
+         Z      : constant Real := (Hm / Deg - C64 (275.0)) / C64 (25.0);
+         Dtheta : constant Real := C64 (30.0) * Deg * Fn.Exp (-(Z * Z));
+         Cp7    : constant Real := Pow7 (Cmp);
+         Rc     : constant Real := 2.0 * Fn.Sqrt (Cp7 / (Cp7 + P25));
+         L50    : constant Real := (Lm - C64 (50.0)) * (Lm - C64 (50.0));
+         Sl     : constant Real :=
            1.0 + C64 (0.015) * L50 / Fn.Sqrt (C64 (20.0) + L50);
-         Sc      : constant Real := 1.0 + C64 (0.045) * Cmp;
-         Sh      : constant Real := 1.0 + C64 (0.015) * Cmp * Tt;
-         Rt      : constant Real := -Fn.Sin (2.0 * Dtheta) * Rc;
-         X       : constant Real := (L2 - L1) / Sl;
-         Y       : constant Real := (Cp2 - Cp1) / Sc;
-         W       : constant Real := Big_Dh / Sh;
-         Radic   : constant Real := X * X + Y * Y + W * W + Rt * Y * W;
+         Sc     : constant Real := 1.0 + C64 (0.045) * Cmp;
+         Sh     : constant Real := 1.0 + C64 (0.015) * Cmp * Tt;
+         Rt     : constant Real := -Fn.Sin (2.0 * Dtheta) * Rc;
+         X      : constant Real := (L2 - L1) / Sl;
+         Y      : constant Real := (Cp2 - Cp1) / Sc;
+         W      : constant Real := Big_Dh / Sh;
+         Radic  : constant Real := X * X + Y * Y + W * W + Rt * Y * W;
       begin
          if not Finite (Radic) then
             return Fail (Bad_Value);

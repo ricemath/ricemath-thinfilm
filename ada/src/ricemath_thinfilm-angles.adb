@@ -9,7 +9,8 @@ is
 
    Pi       : constant Real := Real (Ada.Numerics.Pi);
    Not_Fin  : constant String := "must be finite";
-   Not_Real : constant String := "the result is not a finite value of the type";
+   Not_Real : constant String :=
+     "the result is not a finite value of the type";
 
    function Finite (V : Real) return Boolean
    is (V - V = 0.0);
@@ -40,7 +41,7 @@ is
        elsif Angle >= 0.0 and then Angle < Pi * 0.5
        then (Ok => True)
        else
-         (Ok => False,
+         (Ok      => False,
           Failure =>
             Invalid ("angle", "must be at least 0 and less than pi/2")));
 
@@ -91,7 +92,8 @@ is
       end;
    end Critical_Angle;
 
-   function Refraction_Angle (Incident, Transmitted, Angle : Real) return Result
+   function Refraction_Angle
+     (Incident, Transmitted, Angle : Real) return Result
    is
       S : constant Status := Check_Three (Incident, Transmitted, Angle);
    begin
@@ -132,7 +134,8 @@ is
                 (No_Value_Error ("angle is not beyond the critical angle"));
          end if;
          W := Fn.Sqrt (W2);
-         Phi := [-(Fn.Arctan (W, Cs) * 2.0), -(Fn.Arctan (W, N * N * Cs) * 2.0)];
+         Phi :=
+           [-(Fn.Arctan (W, Cs) * 2.0), -(Fn.Arctan (W, N * N * Cs) * 2.0)];
          for V of Phi loop
             if not Finite (V) then
                return Pair_Fail (No_Value_Error (Not_Real));

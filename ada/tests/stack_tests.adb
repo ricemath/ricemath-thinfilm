@@ -143,14 +143,14 @@ package body Stack_Tests is
          Sub : constant Complex := Cx (1.52, 0.0);
          Base : constant St.Layer_Array (1 .. 3) :=
            [(Cx (1.7, 0.0), 80.0), (Cx (1.45, 0.02), 40.0), (Cx (2.1, 0.0), 25.0)];
-         Lossless : St.Layer_Array (1 .. 10);
-         Ns : constant Vector := [1.38, 1.46, 1.55, 1.7, 1.8, 1.9, 2.0, 2.05, 2.2, 2.3];
-         Ds : constant Vector := [30.0, 45.0, 60.0, 20.0, 80.0, 50.0, 40.0, 70.0, 25.0, 55.0];
+         Lossless : constant St.Layer_Array (1 .. 10) :=
+           [((1.38, 0.0), 30.0), ((1.46, 0.0), 45.0), ((1.55, 0.0), 60.0),
+            ((1.7, 0.0), 20.0), ((1.8, 0.0), 80.0), ((1.9, 0.0), 50.0),
+            ((2.0, 0.0), 40.0), ((2.05, 0.0), 70.0), ((2.2, 0.0), 25.0), ((2.3, 0.0), 55.0)];
          Changed : St.Layer_Array (1 .. 4); Mirror : St.Layer_Array (1 .. 16);
          None : St.Layer_Array (1 .. 0); Values : St.Real_Array (1 .. 10);
          Empty : St.Real_Array (1 .. 0); S : Status; R, Tr, A, Original : Real;
-      begin for J in Lossless'Range loop
-            Lossless (J) := (Cx (Ns (J), 0.0), Ds (J)); end loop;
+      begin
          for J in Mirror'Range loop
             Mirror (J) := (Cx ((if J mod 2 = 1 then 2.3 else 1.38), 0.0),
                            550.0 / (4.0 * (if J mod 2 = 1 then 2.3 else 1.38))); end loop;

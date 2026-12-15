@@ -1,5 +1,0 @@
-THINFILM-ADA-3: Ada angles and color packages
-
-Generic packages Ricemath_Thinfilm.Angles and .Color with instances for Float and Long_Float.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

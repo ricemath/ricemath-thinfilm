@@ -1,0 +1,21 @@
+--  The AUnit tests. They build in the same external object folder as the library.
+with "aunit";
+with "../ricemath_thinfilm.gpr";
+
+project Ricemath_Thinfilm_Tests is
+
+   Object_Root := external ("RICEMATH_ADA_OBJ", "../../target/ada");
+
+   for Source_Dirs use (".");
+   for Object_Dir use Object_Root & "/tests";
+   for Exec_Dir use Object_Root & "/bin";
+   for Main use ("test_runner.adb");
+   for Create_Missing_Dirs use "True";
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1", "-gnaty3", "-gnatyb", "-gnatyt", "-gnatyM100", "-gnatw_A");
+   end Compiler;
+
+end Ricemath_Thinfilm_Tests;

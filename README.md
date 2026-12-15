@@ -195,15 +195,16 @@ For more worked examples, read the guides:
 - **Call:**
 
 ```rust
-pub fn brewster_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
+pub fn brewster_angle<T: Float>(
+    incident: T,
+    transmitted: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `incident` | `T` | none (index) | real refractive index of the first medium | A finite number above 0. |
-  | `transmitted` | `T` | none (index) | real refractive index of the second medium | A finite number above 0. |
+  - `incident` (`T`, unit none (index)): real refractive index of the first medium. Limits: A finite number above 0.
+  - `transmitted` (`T`, unit none (index)): real refractive index of the second medium. Limits: A finite number above 0.
 
 - **Result:** On success, `Ok` holds `T`. Unit: radians. The angle in radians, above 0 and below pi/2.
 
@@ -234,15 +235,16 @@ Ok(0.982793723247329)
 - **Call:**
 
 ```rust
-pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
+pub fn critical_angle<T: Float>(
+    incident: T,
+    transmitted: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `incident` | `T` | none (index) | real refractive index of the first medium | A finite number above 0. |
-  | `transmitted` | `T` | none (index) | real refractive index of the second medium | A finite number above 0. It must be less than `incident`. |
+  - `incident` (`T`, unit none (index)): real refractive index of the first medium. Limits: A finite number above 0.
+  - `transmitted` (`T`, unit none (index)): real refractive index of the second medium. Limits: A finite number above 0. It must be less than `incident`.
 
 - **Result:** On success, `Ok` holds `T`. Unit: radians. The angle in radians, above 0 and below pi/2.
 
@@ -273,16 +275,18 @@ Ok(0.7297276562269663)
 - **Call:**
 
 ```rust
-pub fn refraction_angle<T: Float>(incident: T, transmitted: T, angle: T) -> Result<T, Error>
+pub fn refraction_angle<T: Float>(
+    incident: T,
+    transmitted: T,
+    angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `incident` | `T` | none (index) | real refractive index of the first medium | A finite number above 0. |
-  | `transmitted` | `T` | none (index) | real refractive index of the second medium | A finite number above 0. |
-  | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  - `incident` (`T`, unit none (index)): real refractive index of the first medium. Limits: A finite number above 0.
+  - `transmitted` (`T`, unit none (index)): real refractive index of the second medium. Limits: A finite number above 0.
+  - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
 - **Result:** On success, `Ok` holds `T`. Unit: radians. The angle of the bent ray in radians, from the normal.
 
@@ -313,17 +317,20 @@ Ok(0.32532528522279924)
 - **Call:**
 
 ```rust
-pub fn tristimulus<T: Float>(spectrum: &[T], x_weights: &[T], y_weights: &[T], z_weights: &[T]) -> Result<[T; 3], Error>
+pub fn tristimulus<T: Float>(
+    spectrum: &[T],
+    x_weights: &[T],
+    y_weights: &[T],
+    z_weights: &[T],
+) -> Result<[T; 3], Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `spectrum` | `&[T]` | none | reflectance or transmittance at each sample wavelength | A list that is not empty, with finite numbers. |
-  | `x_weights` | `&[T]` | common weight unit | weights for X at the same wavelengths (colour-matching function times light source times step) | A list of the same length, with finite numbers. |
-  | `y_weights` | `&[T]` | common weight unit | the same for Y | See the meaning. |
-  | `z_weights` | `&[T]` | common weight unit | the same for Z | See the meaning. |
+  - `spectrum` (`&[T]`, no unit): reflectance or transmittance at each sample wavelength. Limits: A list that is not empty, with finite numbers.
+  - `x_weights` (`&[T]`, unit common weight unit): weights for X at the same wavelengths (colour-matching function times light source times step). Limits: A list of the same length, with finite numbers.
+  - `y_weights` (`&[T]`, unit common weight unit): the same for Y. Limits: See the meaning.
+  - `z_weights` (`&[T]`, unit common weight unit): the same for Z. Limits: See the meaning.
 
 - **Result:** On success, `Ok` holds `[T; 3]`. Unit: relative units (perfect reflector: Y = 100). Three numbers `[X, Y, Z]`. A perfect reflector gives Y = 100.
 
@@ -363,9 +370,7 @@ pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error>
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `xyz` | `[T; 3]` | relative tristimulus units | the three colour values `[X, Y, Z]` | Finite numbers. |
+  - `xyz` (`[T; 3]`, unit relative tristimulus units): the three colour values `[X, Y, Z]`. Limits: Finite numbers.
 
 - **Result:** On success, `Ok` holds `[T; 2]`. Unit: none (dimensionless). Two numbers `[x, y]`.
 
@@ -399,15 +404,16 @@ Ok([0.639751552795031, 0.3307453416149068])
 - **Call:**
 
 ```rust
-pub fn cielab<T: Float>(xyz: [T; 3], white: [T; 3]) -> Result<[T; 3], Error>
+pub fn cielab<T: Float>(
+    xyz: [T; 3],
+    white: [T; 3],
+) -> Result<[T; 3], Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `xyz` | `[T; 3]` | relative tristimulus units | the colour values `[X, Y, Z]` of the sample | Finite numbers, 0 or more. |
-  | `white` | `[T; 3]` | same as `xyz` | the colour values of the white light | Finite numbers above 0. |
+  - `xyz` (`[T; 3]`, unit relative tristimulus units): the colour values `[X, Y, Z]` of the sample. Limits: Finite numbers, 0 or more.
+  - `white` (`[T; 3]`, unit same as `xyz`): the colour values of the white light. Limits: Finite numbers above 0.
 
 - **Result:** On success, `Ok` holds `[T; 3]`. Unit: none (dimensionless). Three numbers `[L*, a*, b*]`: lightness, green-red and blue-yellow.
 
@@ -442,15 +448,16 @@ Ok([53.27627438998624, 79.86224431347621, 67.56918636929709])
 - **Call:**
 
 ```rust
-pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Result<[T; 2], Error>
+pub fn ellipsometric_angles<T: Float>(
+    r_p: Complex<T>,
+    r_s: Complex<T>,
+) -> Result<[T; 2], Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r_p` | `Complex<T>` | none | complex reflection coefficient for P light | Finite parts. It is not 0. |
-  | `r_s` | `Complex<T>` | none | complex reflection coefficient for S light | Finite parts. It is not 0. |
+  - `r_p` (`Complex<T>`, no unit): complex reflection coefficient for P light. Limits: Finite parts. It is not 0.
+  - `r_s` (`Complex<T>`, no unit): complex reflection coefficient for S light. Limits: Finite parts. It is not 0.
 
   `Complex<T>` has two public fields: `re` (the real part) and `im` (the imaginary part), both of type `T`. Build it with `Complex::new(re, im)`, or with `Complex::real(re)` when `im` is 0. A refractive index `n + i k` has `re = n` and `im = k`.
 
@@ -486,17 +493,20 @@ Ok([0.4636476090008061, -2.651635327336065])
 - **Call:**
 
 ```rust
-pub fn pseudo_dielectric<T: Float>(r_p: Complex<T>, r_s: Complex<T>, ambient: T, angle: T) -> Result<Complex<T>, Error>
+pub fn pseudo_dielectric<T: Float>(
+    r_p: Complex<T>,
+    r_s: Complex<T>,
+    ambient: T,
+    angle: T,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r_p` | `Complex<T>` | none | complex reflection coefficient for P light | Finite parts. |
-  | `r_s` | `Complex<T>` | none | complex reflection coefficient for S light | Finite parts. It is not 0. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `angle` | `T` | radians | angle of incidence in radians | Above 0 and less than pi/2. |
+  - `r_p` (`Complex<T>`, no unit): complex reflection coefficient for P light. Limits: Finite parts.
+  - `r_s` (`Complex<T>`, no unit): complex reflection coefficient for S light. Limits: Finite parts. It is not 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `angle` (`T`, unit radians): angle of incidence in radians. Limits: Above 0 and less than pi/2.
 
 - **Result:** On success, `Ok` holds `Complex<T>`. Unit: none (dimensionless). A complex number: the pseudo dielectric function.
 
@@ -530,19 +540,24 @@ Ok(Complex { re: 8.530457333827375, im: 16.012034821973263 })
 - **Call:**
 
 ```rust
-pub fn film_reflection<T: Float>(polarization: Polarization, ambient: T, film: Layer<T>, substrate: Complex<T>, wavelength: T, angle: T) -> Result<Complex<T>, Error>
+pub fn film_reflection<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    film: Layer<T>,
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `film` | `Layer<T>` | index: none; thickness: length | one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more | The thickness is finite and 0 or more, in the same length unit as the wavelength. |
-  | `substrate` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the material under the layers | No unit. n is finite and above 0. k is finite and 0 or more. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
-  | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `film` (`Layer<T>`, unit index: none; thickness: length): one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. Limits: The thickness is finite and 0 or more, in the same length unit as the wavelength.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
+  - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
   `Polarization` is an enum with two values. `Polarization::S` is light with the electric field across the plane of incidence. `Polarization::P` is light with the electric field in that plane.
 
@@ -580,19 +595,24 @@ Ok(Complex { re: -0.11225327568915834, im: -5.6765772769660785e-5 })
 - **Call:**
 
 ```rust
-pub fn film_transmission<T: Float>(polarization: Polarization, ambient: T, film: Layer<T>, substrate: Complex<T>, wavelength: T, angle: T) -> Result<Complex<T>, Error>
+pub fn film_transmission<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    film: Layer<T>,
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `film` | `Layer<T>` | index: none; thickness: length | one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more | The thickness is finite and 0 or more, in the same length unit as the wavelength. |
-  | `substrate` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the material under the layers | No unit. n is finite and above 0. k is finite and 0 or more. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
-  | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `film` (`Layer<T>`, unit index: none; thickness: length): one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. Limits: The thickness is finite and 0 or more, in the same length unit as the wavelength.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
+  - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
 - **Result:** On success, `Ok` holds `Complex<T>`. Unit: none (dimensionless). A complex number: the amplitude transmission coefficient.
 
@@ -626,19 +646,24 @@ Ok(Complex { re: 0.0004862282911716319, im: 0.805980458624045 })
 - **Call:**
 
 ```rust
-pub fn film_reflectance<T: Float>(polarization: Polarization, ambient: T, film: Layer<T>, substrate: Complex<T>, wavelength: T, angle: T) -> Result<T, Error>
+pub fn film_reflectance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    film: Layer<T>,
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `film` | `Layer<T>` | index: none; thickness: length | one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more | The thickness is finite and 0 or more, in the same length unit as the wavelength. |
-  | `substrate` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the material under the layers | No unit. n is finite and above 0. k is finite and 0 or more. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
-  | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `film` (`Layer<T>`, unit index: none; thickness: length): one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. Limits: The thickness is finite and 0 or more, in the same length unit as the wavelength.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
+  - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1: the share of the light power that is reflected.
 
@@ -669,19 +694,24 @@ Ok(0.012600801125299144)
 - **Call:**
 
 ```rust
-pub fn film_transmittance<T: Float>(polarization: Polarization, ambient: T, film: Layer<T>, substrate: Complex<T>, wavelength: T, angle: T) -> Result<T, Error>
+pub fn film_transmittance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    film: Layer<T>,
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `film` | `Layer<T>` | index: none; thickness: length | one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more | The thickness is finite and 0 or more, in the same length unit as the wavelength. |
-  | `substrate` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the material under the layers | No unit. n is finite and above 0. k is finite and 0 or more. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
-  | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `film` (`Layer<T>`, unit index: none; thickness: length): one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. Limits: The thickness is finite and 0 or more, in the same length unit as the wavelength.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
+  - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1: the share of the light power that goes through.
 
@@ -712,19 +742,24 @@ Ok(0.9873991988747012)
 - **Call:**
 
 ```rust
-pub fn stack_reflection<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelength: T, angle: T) -> Result<Complex<T>, Error>
+pub fn stack_reflection<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    layers: &[Layer<T>],
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `layers` | `&[Layer<T>]` | index: none; thickness: length | the list of layers, from the ambient side to the substrate side | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
-  | `substrate` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the material under the layers | No unit. n is finite and above 0. k is finite and 0 or more. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
-  | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `layers` (`&[Layer<T>]`, unit index: none; thickness: length): the list of layers, from the ambient side to the substrate side. Limits: Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
+  - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
 - **Result:** On success, `Ok` holds `Complex<T>`. Unit: none (dimensionless). A complex number: the amplitude reflection coefficient.
 
@@ -758,19 +793,24 @@ Ok(Complex { re: -0.6301632624755599, im: 0.00015024129700662504 })
 - **Call:**
 
 ```rust
-pub fn stack_transmission<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelength: T, angle: T) -> Result<Complex<T>, Error>
+pub fn stack_transmission<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    layers: &[Layer<T>],
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `layers` | `&[Layer<T>]` | index: none; thickness: length | the list of layers, from the ambient side to the substrate side | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
-  | `substrate` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the material under the layers | No unit. n is finite and above 0. k is finite and 0 or more. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
-  | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `layers` (`&[Layer<T>]`, unit index: none; thickness: length): the list of layers, from the ambient side to the substrate side. Limits: Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
+  - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
 - **Result:** On success, `Ok` holds `Complex<T>`. Unit: none (dimensionless). A complex number: the amplitude transmission coefficient.
 
@@ -804,19 +844,24 @@ Ok(Complex { re: -0.629794175706934, im: 0.0004936085298832087 })
 - **Call:**
 
 ```rust
-pub fn stack_reflectance<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelength: T, angle: T) -> Result<T, Error>
+pub fn stack_reflectance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    layers: &[Layer<T>],
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `layers` | `&[Layer<T>]` | index: none; thickness: length | the list of layers, from the ambient side to the substrate side | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
-  | `substrate` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the material under the layers | No unit. n is finite and above 0. k is finite and 0 or more. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
-  | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `layers` (`&[Layer<T>]`, unit index: none; thickness: length): the list of layers, from the ambient side to the substrate side. Limits: Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
+  - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1.
 
@@ -847,19 +892,24 @@ Ok(0.39710575994628866)
 - **Call:**
 
 ```rust
-pub fn stack_transmittance<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelength: T, angle: T) -> Result<T, Error>
+pub fn stack_transmittance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    layers: &[Layer<T>],
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `layers` | `&[Layer<T>]` | index: none; thickness: length | the list of layers, from the ambient side to the substrate side | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
-  | `substrate` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the material under the layers | No unit. n is finite and above 0. k is finite and 0 or more. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
-  | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `layers` (`&[Layer<T>]`, unit index: none; thickness: length): the list of layers, from the ambient side to the substrate side. Limits: Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
+  - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1.
 
@@ -890,19 +940,24 @@ Ok(0.602894240053711)
 - **Call:**
 
 ```rust
-pub fn stack_absorptance<T: Float>(polarization: Polarization, ambient: T, layers: &[Layer<T>], substrate: Complex<T>, wavelength: T, angle: T) -> Result<T, Error>
+pub fn stack_absorptance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    layers: &[Layer<T>],
+    substrate: Complex<T>,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `layers` | `&[Layer<T>]` | index: none; thickness: length | the list of layers, from the ambient side to the substrate side | Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface. |
-  | `substrate` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the material under the layers | No unit. n is finite and above 0. k is finite and 0 or more. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
-  | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `layers` (`&[Layer<T>]`, unit index: none; thickness: length): the list of layers, from the ambient side to the substrate side. Limits: Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
+  - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1: one minus the reflectance minus the transmittance.
 
@@ -933,15 +988,16 @@ Ok(4.440892098500626e-16)
 - **Call:**
 
 ```rust
-pub fn normal_index<T: Float>(index: Complex<T>, tangential_index: T) -> Result<Complex<T>, Error>
+pub fn normal_index<T: Float>(
+    index: Complex<T>,
+    tangential_index: T,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `index` | `Complex<T>` | none (index) | complex refractive index (n + i k). n is finite and above 0. k is finite and 0 or more | See the meaning. |
-  | `tangential_index` | `T` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
+  - `index` (`Complex<T>`, unit none (index)): complex refractive index (n + i k). n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more.
 
 - **Result:** On success, `Ok` holds `Complex<T>`. Unit: none (dimensionless). A complex number: the index of the wave along the normal.
 
@@ -975,17 +1031,20 @@ Ok(Complex { re: 1.4142135623730951, im: 0.0 })
 - **Call:**
 
 ```rust
-pub fn fresnel_reflection<T: Float>(polarization: Polarization, incident: Complex<T>, transmitted: Complex<T>, tangential_index: T) -> Result<Complex<T>, Error>
+pub fn fresnel_reflection<T: Float>(
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    tangential_index: T,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `incident` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more | See the meaning. |
-  | `transmitted` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more | See the meaning. |
-  | `tangential_index` | `T` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `incident` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `transmitted` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more.
 
 - **Result:** On success, `Ok` holds `Complex<T>`. Unit: none (dimensionless). A complex number: the Fresnel amplitude reflection coefficient.
 
@@ -1019,17 +1078,20 @@ Ok(Complex { re: 0.15889980034106388, im: 0.0 })
 - **Call:**
 
 ```rust
-pub fn fresnel_transmission<T: Float>(polarization: Polarization, incident: Complex<T>, transmitted: Complex<T>, tangential_index: T) -> Result<Complex<T>, Error>
+pub fn fresnel_transmission<T: Float>(
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    tangential_index: T,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `incident` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more | See the meaning. |
-  | `transmitted` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more | See the meaning. |
-  | `tangential_index` | `T` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `incident` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `transmitted` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more.
 
 - **Result:** On success, `Ok` holds `Complex<T>`. Unit: none (dimensionless). A complex number: the Fresnel amplitude transmission coefficient.
 
@@ -1063,17 +1125,20 @@ Ok(Complex { re: 0.7725998668940427, im: 0.0 })
 - **Call:**
 
 ```rust
-pub fn interface_reflectance<T: Float>(polarization: Polarization, incident: Complex<T>, transmitted: Complex<T>, tangential_index: T) -> Result<T, Error>
+pub fn interface_reflectance<T: Float>(
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    tangential_index: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `incident` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more | See the meaning. |
-  | `transmitted` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more | See the meaning. |
-  | `tangential_index` | `T` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `incident` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `transmitted` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1.
 
@@ -1104,17 +1169,20 @@ Ok(0.025249146548429965)
 - **Call:**
 
 ```rust
-pub fn interface_transmittance<T: Float>(polarization: Polarization, incident: Complex<T>, transmitted: Complex<T>, tangential_index: T) -> Result<T, Error>
+pub fn interface_transmittance<T: Float>(
+    polarization: Polarization,
+    incident: Complex<T>,
+    transmitted: Complex<T>,
+    tangential_index: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `incident` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more | See the meaning. |
-  | `transmitted` | `Complex<T>` | none (index) | complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more | See the meaning. |
-  | `tangential_index` | `T` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `incident` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `transmitted` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1.
 
@@ -1145,16 +1213,18 @@ Ok(0.9747508534515704)
 - **Call:**
 
 ```rust
-pub fn internal_transmittance<T: Float>(layer: Layer<T>, tangential_index: T, wavelength: T) -> Result<T, Error>
+pub fn internal_transmittance<T: Float>(
+    layer: Layer<T>,
+    tangential_index: T,
+    wavelength: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `layer` | `Layer<T>` | index: none; thickness: length | a layer with a complex index and a thickness (limits as for a film) | See the meaning. |
-  | `tangential_index` | `T` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
+  - `layer` (`Layer<T>`, unit index: none; thickness: length): a layer with a complex index and a thickness (limits as for a film). Limits: See the meaning.
+  - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1.
 
@@ -1185,19 +1255,24 @@ Ok(0.9774110911822652)
 - **Call:**
 
 ```rust
-pub fn cascade_reflectance<T: Float>(front_reflectance: T, front_transmittance: T, front_reflectance_back: T, front_transmittance_back: T, back_reflectance: T, internal: T) -> Result<T, Error>
+pub fn cascade_reflectance<T: Float>(
+    front_reflectance: T,
+    front_transmittance: T,
+    front_reflectance_back: T,
+    front_transmittance_back: T,
+    back_reflectance: T,
+    internal: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `front_reflectance` | `T` | none (fraction) | reflectance of the front surface from outside | A finite number from 0 to 1. |
-  | `front_transmittance` | `T` | none (fraction) | transmittance of the front surface from outside | A finite number from 0 to 1. |
-  | `front_reflectance_back` | `T` | none (fraction) | reflectance of the front surface from inside | A finite number from 0 to 1. |
-  | `front_transmittance_back` | `T` | none (fraction) | transmittance of the front surface from inside | A finite number from 0 to 1. |
-  | `back_reflectance` | `T` | none (fraction) | reflectance of the back surface from inside | A finite number from 0 to 1. |
-  | `internal` | `T` | none (fraction) | internal transmittance of the layer | A finite number from 0 to 1. |
+  - `front_reflectance` (`T`, unit none (fraction)): reflectance of the front surface from outside. Limits: A finite number from 0 to 1.
+  - `front_transmittance` (`T`, unit none (fraction)): transmittance of the front surface from outside. Limits: A finite number from 0 to 1.
+  - `front_reflectance_back` (`T`, unit none (fraction)): reflectance of the front surface from inside. Limits: A finite number from 0 to 1.
+  - `front_transmittance_back` (`T`, unit none (fraction)): transmittance of the front surface from inside. Limits: A finite number from 0 to 1.
+  - `back_reflectance` (`T`, unit none (fraction)): reflectance of the back surface from inside. Limits: A finite number from 0 to 1.
+  - `internal` (`T`, unit none (fraction)): internal transmittance of the layer. Limits: A finite number from 0 to 1.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number: the total reflectance.
 
@@ -1228,18 +1303,22 @@ Ok(0.06989858857078775)
 - **Call:**
 
 ```rust
-pub fn cascade_transmittance<T: Float>(front_transmittance: T, front_reflectance_back: T, back_reflectance: T, back_transmittance: T, internal: T) -> Result<T, Error>
+pub fn cascade_transmittance<T: Float>(
+    front_transmittance: T,
+    front_reflectance_back: T,
+    back_reflectance: T,
+    back_transmittance: T,
+    internal: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `front_transmittance` | `T` | none (fraction) | transmittance of the front surface from outside | A finite number from 0 to 1. |
-  | `front_reflectance_back` | `T` | none (fraction) | reflectance of the front surface from inside | A finite number from 0 to 1. |
-  | `back_reflectance` | `T` | none (fraction) | reflectance of the back surface from inside | A finite number from 0 to 1. |
-  | `back_transmittance` | `T` | none (fraction) | transmittance of the back surface from inside | A finite number from 0 to 1. |
-  | `internal` | `T` | none (fraction) | internal transmittance of the layer | A finite number from 0 to 1. |
+  - `front_transmittance` (`T`, unit none (fraction)): transmittance of the front surface from outside. Limits: A finite number from 0 to 1.
+  - `front_reflectance_back` (`T`, unit none (fraction)): reflectance of the front surface from inside. Limits: A finite number from 0 to 1.
+  - `back_reflectance` (`T`, unit none (fraction)): reflectance of the back surface from inside. Limits: A finite number from 0 to 1.
+  - `back_transmittance` (`T`, unit none (fraction)): transmittance of the back surface from inside. Limits: A finite number from 0 to 1.
+  - `internal` (`T`, unit none (fraction)): internal transmittance of the layer. Limits: A finite number from 0 to 1.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number: the total transmittance.
 
@@ -1270,19 +1349,24 @@ Ok(0.8305163491885483)
 - **Call:**
 
 ```rust
-pub fn slab_reflectance<T: Float>(polarization: Polarization, ambient: T, slab: Layer<T>, exit: T, wavelength: T, angle: T) -> Result<T, Error>
+pub fn slab_reflectance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    slab: Layer<T>,
+    exit: T,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `slab` | `Layer<T>` | index: none; thickness: length | the plate, with a complex index and a thickness (limits as for a film) | See the meaning. |
-  | `exit` | `T` | none (index) | refractive index of the medium behind the plate | A finite number above 0. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
-  | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `slab` (`Layer<T>`, unit index: none; thickness: length): the plate, with a complex index and a thickness (limits as for a film). Limits: See the meaning.
+  - `exit` (`T`, unit none (index)): refractive index of the medium behind the plate. Limits: A finite number above 0.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
+  - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1.
 
@@ -1313,19 +1397,24 @@ Ok(0.07692307692307696)
 - **Call:**
 
 ```rust
-pub fn slab_transmittance<T: Float>(polarization: Polarization, ambient: T, slab: Layer<T>, exit: T, wavelength: T, angle: T) -> Result<T, Error>
+pub fn slab_transmittance<T: Float>(
+    polarization: Polarization,
+    ambient: T,
+    slab: Layer<T>,
+    exit: T,
+    wavelength: T,
+    angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `polarization` | `Polarization` | none | the way the light wave swings | `S` or `P`. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `slab` | `Layer<T>` | index: none; thickness: length | the plate, with a complex index and a thickness (limits as for a film) | See the meaning. |
-  | `exit` | `T` | none (index) | refractive index of the medium behind the plate | A finite number above 0. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
-  | `angle` | `T` | radians | angle of the light from the normal (the line at a right angle to the surface) | At least 0 and less than pi/2 (90 degrees). |
+  - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `slab` (`Layer<T>`, unit index: none; thickness: length): the plate, with a complex index and a thickness (limits as for a film). Limits: See the meaning.
+  - `exit` (`T`, unit none (index)): refractive index of the medium behind the plate. Limits: A finite number above 0.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
+  - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1.
 
@@ -1356,16 +1445,18 @@ Ok(0.9230769230769234)
 - **Call:**
 
 ```rust
-pub fn quarter_wave_thickness<T: Float>(index: T, wavelength: T, tangential_index: T) -> Result<T, Error>
+pub fn quarter_wave_thickness<T: Float>(
+    index: T,
+    wavelength: T,
+    tangential_index: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `index` | `T` | none (index) | refractive index of the layer | A finite number above 0. |
-  | `wavelength` | `T` | length (one unit for all lengths) | wavelength of the light in vacuum | Same length unit as the thicknesses (for example nanometres). A finite number above 0. |
-  | `tangential_index` | `T` | none | the ambient index times the sine of the angle of incidence | A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`. |
+  - `index` (`T`, unit none (index)): refractive index of the layer. Limits: A finite number above 0.
+  - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
+  - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`.
 
 - **Result:** On success, `Ok` holds `T`. Unit: length, the unit of `wavelength`. The thickness, in the same length unit as the wavelength.
 
@@ -1396,18 +1487,22 @@ Ok(99.6376811594203)
 - **Call:**
 
 ```rust
-pub fn bragg_reflectance<T: Float>(high: T, low: T, pairs: u32, ambient: T, substrate: T) -> Result<T, Error>
+pub fn bragg_reflectance<T: Float>(
+    high: T,
+    low: T,
+    pairs: u32,
+    ambient: T,
+    substrate: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `high` | `T` | none (index) | index of the high-index layer, next to the ambient | A finite number above 0. |
-  | `low` | `T` | none (index) | index of the low-index layer | A finite number above 0. |
-  | `pairs` | `u32` | count | number of high and low layer pairs | A whole number, 0 or more. |
-  | `ambient` | `T` | none (index) | refractive index of the medium that the light comes from | A finite number above 0. |
-  | `substrate` | `T` | none (index) | real refractive index of the substrate | A finite number above 0. |
+  - `high` (`T`, unit none (index)): index of the high-index layer, next to the ambient. Limits: A finite number above 0.
+  - `low` (`T`, unit none (index)): index of the low-index layer. Limits: A finite number above 0.
+  - `pairs` (`u32`, unit count): number of high and low layer pairs. Limits: A whole number, 0 or more.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `substrate` (`T`, unit none (index)): real refractive index of the substrate. Limits: A finite number above 0.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1.
 
@@ -1443,10 +1538,8 @@ pub fn bragg_bandwidth<T: Float>(high: T, low: T) -> Result<T, Error>
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `high` | `T` | none (index) | index of the high-index layer | A finite number above 0. |
-  | `low` | `T` | none (index) | index of the low-index layer | A finite number above 0. |
+  - `high` (`T`, unit none (index)): index of the high-index layer. Limits: A finite number above 0.
+  - `low` (`T`, unit none (index)): index of the low-index layer. Limits: A finite number above 0.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (design wavelength divided by wavelength). The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength).
 

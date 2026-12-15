@@ -107,26 +107,26 @@ is
    --  Wavelength and roughness share a length unit. Errors: the checks of
    --  Fresnel_Reflection, then Invalid_Input "wavelength" (> 0), "roughness" (>= 0).
    function Rough_Reflection
-     (Pol                           : Polarization;
-      Incident, Transmitted         : Complex;
-      Xi, Wavelength, Roughness     : Real) return Complex_Result;
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Complex;
+      Xi, Wavelength, Roughness : Real) return Complex_Result;
 
    --  Debye-Waller form: r exp (-2 k1^2 sigma^2). Errors as Rough_Reflection.
    function Debye_Waller_Reflection
-     (Pol                           : Polarization;
-      Incident, Transmitted         : Complex;
-      Xi, Wavelength, Roughness     : Real) return Complex_Result;
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Complex;
+      Xi, Wavelength, Roughness : Real) return Complex_Result;
 
    --  Rough transmission: t exp ((k1 - k2)^2 sigma^2 / 2). Errors as Rough_Reflection.
    function Rough_Transmission
-     (Pol                           : Polarization;
-      Incident, Transmitted         : Complex;
-      Xi, Wavelength, Roughness     : Real) return Complex_Result;
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Complex;
+      Xi, Wavelength, Roughness : Real) return Complex_Result;
 
    --  Rough reflectance |rough_reflection|^2. Errors as Rough_Reflection.
    function Rough_Interface_Reflectance
-     (Pol                           : Polarization;
-      Incident, Transmitted         : Complex;
-      Xi, Wavelength, Roughness     : Real) return Result;
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Complex;
+      Xi, Wavelength, Roughness : Real) return Result;
 
 end Ricemath_Thinfilm.Plane_Interface;

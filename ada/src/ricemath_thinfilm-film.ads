@@ -62,10 +62,8 @@ is
    --  Complex phase thickness beta = 2 pi d q1 / wavelength. Errors: "ambient", "film",
    --  "wavelength", "angle" (this order); No_Value for a non-finite result.
    function Film_Phase_Thickness
-     (Ambient    : Real;
-      Film       : Layer;
-      Wavelength : Real;
-      Angle      : Real) return Complex_Result;
+     (Ambient : Real; Film : Layer; Wavelength : Real; Angle : Real)
+      return Complex_Result;
 
    --  Wavelength of the extremum of an order: 4 d q / order, q = sqrt (n^2 - xi^2),
    --  xi = ambient sin (angle). Errors: Invalid_Input "ambient", "film_index", "thickness",

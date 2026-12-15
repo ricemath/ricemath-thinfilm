@@ -26,11 +26,11 @@ is
 
    --  The first failing check, in argument order; Ok when all pass.
    function Check_All
-     (Ambient    : Real;
-      Film       : Layer;
-      Substrate  : Complex;
-      Wavelength : Real;
-      Angle      : Real;
+     (Ambient       : Real;
+      Film          : Layer;
+      Substrate     : Complex;
+      Wavelength    : Real;
+      Angle         : Real;
       Use_Substrate : Boolean) return Status
    is
       S : Status := Check_Positive ("ambient", Ambient);
@@ -57,11 +57,9 @@ is
       end case;
    end record;
 
-   function Beta
-     (Film : Layer; Xi, Wavelength : Real) return Complex
+   function Beta (Film : Layer; Xi, Wavelength : Real) return Complex
    is (Scale
-         (Q_Of (Film.Index, Xi),
-          (Pi * 2.0) * (Film.Thickness / Wavelength)));
+         (Q_Of (Film.Index, Xi), (Pi * 2.0) * (Film.Thickness / Wavelength)));
 
    function Get_Amplitudes
      (Pol        : P.Polarization;
@@ -80,7 +78,8 @@ is
       declare
          Xi  : constant Real := Ambient * Fn.Sin (Angle);
          N0  : constant Complex := (Re => Ambient, Im => 0.0);
-         C01 : constant Coefficient_Pair := Coefficients (Pol, N0, Film.Index, Xi);
+         C01 : constant Coefficient_Pair :=
+           Coefficients (Pol, N0, Film.Index, Xi);
          C12 : constant Coefficient_Pair :=
            Coefficients (Pol, Film.Index, Substrate, Xi);
          E1  : constant Complex := Cis (Beta (Film, Xi, Wavelength));
@@ -107,7 +106,8 @@ is
         Get_Amplitudes (Pol, Ambient, Film, Substrate, Wavelength, Angle);
    begin
       return
-        (if A.Ok then Complex_Value (A.R)
+        (if A.Ok
+         then Complex_Value (A.R)
          else (Ok => False, Failure => A.Failure));
    end Film_Reflection;
 
@@ -123,7 +123,8 @@ is
         Get_Amplitudes (Pol, Ambient, Film, Substrate, Wavelength, Angle);
    begin
       return
-        (if A.Ok then Complex_Value (A.T)
+        (if A.Ok
+         then Complex_Value (A.T)
          else (Ok => False, Failure => A.Failure));
    end Film_Transmission;
 
@@ -139,7 +140,8 @@ is
         Get_Amplitudes (Pol, Ambient, Film, Substrate, Wavelength, Angle);
    begin
       return
-        (if A.Ok then Real_Value (Norm_Sqr (A.R))
+        (if A.Ok
+         then Real_Value (Norm_Sqr (A.R))
          else (Ok => False, Failure => A.Failure));
    end Film_Reflectance;
 
@@ -167,10 +169,8 @@ is
    end Film_Transmittance;
 
    function Film_Phase_Thickness
-     (Ambient    : Real;
-      Film       : Layer;
-      Wavelength : Real;
-      Angle      : Real) return Complex_Result
+     (Ambient : Real; Film : Layer; Wavelength : Real; Angle : Real)
+      return Complex_Result
    is
       S : constant Status :=
         Check_All
@@ -179,8 +179,7 @@ is
       if not S.Ok then
          return (Ok => False, Failure => S.Failure);
       end if;
-      return
-        Complex_Value (Beta (Film, Ambient * Fn.Sin (Angle), Wavelength));
+      return Complex_Value (Beta (Film, Ambient * Fn.Sin (Angle), Wavelength));
    end Film_Phase_Thickness;
 
    --  q = sqrt (n^2 - xi^2) of a real film index; No_Value when n^2 - xi^2 <= 0.

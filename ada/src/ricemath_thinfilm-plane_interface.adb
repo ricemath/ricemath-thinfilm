@@ -128,7 +128,8 @@ is
       if not S.Ok or else V > 0.0 then
          return S;
       end if;
-      return (Ok => False, Failure => Invalid (Name, "must be greater than 0"));
+      return
+        (Ok => False, Failure => Invalid (Name, "must be greater than 0"));
    end Check_Positive;
 
    function Check_Non_Negative (Name : String; V : Real) return Status is
@@ -185,8 +186,7 @@ is
          V   : constant Complex := (Ni * Ni) * Qt;
          Den : constant Complex := U + V;
       begin
-         return
-           (R => (U - V) / Den, T => Scale ((Ni * Nt) * Qi, 2.0) / Den);
+         return (R => (U - V) / Den, T => Scale ((Ni * Nt) * Qi, 2.0) / Den);
       end;
    end Coefficients;
 
@@ -202,7 +202,8 @@ is
       Fi : constant Real := Flux (Pol, Ni, Q_Of (Ni, Xi));
    begin
       if Fi > 0.0 then
-         return Real_Value (Norm_Sqr (T) * (Flux (Pol, Nt, Q_Of (Nt, Xi)) / Fi));
+         return
+           Real_Value (Norm_Sqr (T) * (Flux (Pol, Nt, Q_Of (Nt, Xi)) / Fi));
       end if;
       return
         (Ok      => False,
@@ -329,9 +330,11 @@ is
               (case Kind is
                  when Reflection   => Scale (K1 * K2, -2.0 * Sigma2),
                  when Debye_Waller => Scale (K1 * K1, -2.0 * Sigma2),
-                 when Transmission => Scale ((K1 - K2) * (K1 - K2), Sigma2 * 0.5));
+                 when Transmission =>
+                   Scale ((K1 - K2) * (K1 - K2), Sigma2 * 0.5));
          begin
-            return Complex_Value (Base * Cis ((Re => Expo.Im, Im => -Expo.Re)));
+            return
+              Complex_Value (Base * Cis ((Re => Expo.Im, Im => -Expo.Re)));
          end;
       end;
    end Rough_Amplitude;
@@ -348,14 +351,26 @@ is
       Incident, Transmitted     : Complex;
       Xi, Wavelength, Roughness : Real) return Complex_Result
    is (Rough_Amplitude
-         (Pol, Incident, Transmitted, Xi, Wavelength, Roughness, Debye_Waller));
+         (Pol,
+          Incident,
+          Transmitted,
+          Xi,
+          Wavelength,
+          Roughness,
+          Debye_Waller));
 
    function Rough_Transmission
      (Pol                       : Polarization;
       Incident, Transmitted     : Complex;
       Xi, Wavelength, Roughness : Real) return Complex_Result
    is (Rough_Amplitude
-         (Pol, Incident, Transmitted, Xi, Wavelength, Roughness, Transmission));
+         (Pol,
+          Incident,
+          Transmitted,
+          Xi,
+          Wavelength,
+          Roughness,
+          Transmission));
 
    function Rough_Interface_Reflectance
      (Pol                       : Polarization;
@@ -363,10 +378,12 @@ is
       Xi, Wavelength, Roughness : Real) return Result
    is
       Z : constant Complex_Result :=
-        Rough_Reflection (Pol, Incident, Transmitted, Xi, Wavelength, Roughness);
+        Rough_Reflection
+          (Pol, Incident, Transmitted, Xi, Wavelength, Roughness);
    begin
       return
-        (if Z.Ok then Real_Value (Norm_Sqr (Z.Value))
+        (if Z.Ok
+         then Real_Value (Norm_Sqr (Z.Value))
          else (Ok => False, Failure => Z.Failure));
    end Rough_Interface_Reflectance;
 

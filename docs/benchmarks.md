@@ -34,29 +34,29 @@ The sizes include both full chunks and a partial final chunk.
 
 | Function | Type | Elements | Scalar loop | Scalar batch | Selected batch |
 |---|---|---:|---:|---:|---:|
-| `chromaticity_batch` | f32 | 64 | 14.522 | 16.503 | 17.399 |
-| `delta_e76_batch` | f32 | 64 | 37.037 | 34.547 | 35.022 |
-| `ideal_ar_index_batch` | f32 | 64 | 8.608 | 9.750 | 11.952 |
-| `chromaticity_batch` | f64 | 64 | 14.002 | 11.803 | 21.350 |
-| `delta_e76_batch` | f64 | 64 | 63.376 | 62.012 | 62.230 |
-| `ideal_ar_index_batch` | f64 | 64 | 9.539 | 10.774 | 17.892 |
-| `chromaticity_batch` | f32 | 1000 | 13.014 | 12.939 | 16.768 |
-| `delta_e76_batch` | f32 | 1000 | 36.579 | 34.092 | 34.212 |
-| `ideal_ar_index_batch` | f32 | 1000 | 7.803 | 9.056 | 10.494 |
-| `chromaticity_batch` | f64 | 1000 | 13.142 | 10.705 | 19.996 |
-| `delta_e76_batch` | f64 | 1000 | 61.339 | 59.675 | 59.553 |
-| `ideal_ar_index_batch` | f64 | 1000 | 8.465 | 11.597 | 19.299 |
-| `chromaticity_batch` | f32 | 100000 | 14.950 | 15.543 | 18.968 |
-| `delta_e76_batch` | f32 | 100000 | 37.550 | 35.303 | 36.152 |
-| `ideal_ar_index_batch` | f32 | 100000 | 8.530 | 11.030 | 12.734 |
-| `chromaticity_batch` | f64 | 100000 | 16.777 | 11.692 | 25.407 |
-| `delta_e76_batch` | f64 | 100000 | 66.285 | 60.508 | 61.900 |
-| `ideal_ar_index_batch` | f64 | 100000 | 8.071 | 9.448 | 20.977 |
+| `chromaticity_batch` | f32 | 64 | 19.182 | 12.482 | 16.889 |
+| `delta_e76_batch` | f32 | 64 | 29.022 | 29.041 | 28.578 |
+| `ideal_ar_index_batch` | f32 | 64 | 6.382 | 6.272 | 12.683 |
+| `chromaticity_batch` | f64 | 64 | 16.388 | 14.931 | 21.742 |
+| `delta_e76_batch` | f64 | 64 | 57.522 | 56.899 | 56.261 |
+| `ideal_ar_index_batch` | f64 | 64 | 8.971 | 7.269 | 20.911 |
+| `chromaticity_batch` | f32 | 1000 | 16.076 | 15.177 | 19.438 |
+| `delta_e76_batch` | f32 | 1000 | 30.536 | 30.229 | 34.321 |
+| `ideal_ar_index_batch` | f32 | 1000 | 8.624 | 6.411 | 13.123 |
+| `chromaticity_batch` | f64 | 1000 | 14.312 | 9.475 | 19.752 |
+| `delta_e76_batch` | f64 | 1000 | 50.224 | 61.248 | 63.394 |
+| `ideal_ar_index_batch` | f64 | 1000 | 9.370 | 11.002 | 20.686 |
+| `chromaticity_batch` | f32 | 100000 | 16.338 | 13.056 | 17.258 |
+| `delta_e76_batch` | f32 | 100000 | 28.769 | 32.941 | 32.783 |
+| `ideal_ar_index_batch` | f32 | 100000 | 8.236 | 8.809 | 12.560 |
+| `chromaticity_batch` | f64 | 100000 | 12.923 | 12.055 | 25.433 |
+| `delta_e76_batch` | f64 | 100000 | 64.472 | 68.781 | 74.539 |
+| `ideal_ar_index_batch` | f64 | 100000 | 10.134 | 11.138 | 21.325 |
 
 These results show no SIMD speed gain for this workload on this processor family.
 The selected SIMD paths were slower than the scalar batch at every size and type.
-For 100,000 `f64` elements, the selected chromaticity path took about 2.17 times as long.
-The selected ideal AR index path took about 2.22 times as long.
+For 100,000 `f64` elements, the selected chromaticity path took about 2.11 times as long.
+The selected ideal AR index path took about 1.91 times as long.
 The delta E path used the same scalar code; its timing differences show run variation.
 A second run also showed slower SIMD paths and some large timing variation.
 These are elapsed times from a shared environment. They are not fixed performance limits.

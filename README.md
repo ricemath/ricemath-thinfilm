@@ -6,7 +6,7 @@ Many things have a very thin coating: camera lenses, eyeglasses, solar panels an
 
 - It works with `f32` and `f64`.
 - It works in `no_std` and does not allocate memory.
-- It has no unsafe code.
+- The default build has no unsafe code.
 - It gives the same bits on every platform, because `libm` does the transcendental math.
 - It has no built-in tables of refractive index, light source or colour matching. You give them.
 
@@ -40,6 +40,25 @@ ricemath-thinfilm = { version = "0.1", default-features = false }
 ```rust
 use ricemath_thinfilm::{Complex, Error, Layer, Polarization, film_reflectance};
 ```
+
+### Batch SIMD
+
+The optional `simd` feature enables SIMD kernels for `chromaticity_batch` and `ideal_ar_index_batch`.
+It is off by default. Turn it on with this dependency line:
+
+```toml
+ricemath-thinfilm = { version = "0.1", features = ["simd"] }
+```
+
+With `std`, the batch calls select AVX2 on supported x86-64 processors or NEON on ARM64.
+Other targets and builds without `std` use the scalar kernel.
+`delta_e76_batch` uses the scalar kernel in all builds.
+Each result has the same bits as the scalar function for that element.
+Bad inputs give the same errors. SIMD does not change the order of arithmetic operations.
+The feature permits unsafe code only in the SIMD module.
+The measured SIMD paths were slower than the scalar batch paths.
+Measure your workload before you enable this feature for speed.
+See the [measured batch timings](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/benchmarks.md).
 
 ### Go
 

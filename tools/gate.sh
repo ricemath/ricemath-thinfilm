@@ -282,6 +282,9 @@ step "cargo test and clippy with the feature simd"
 cargo test --offline --locked $J -p ricemath-thinfilm --features simd
 cargo clippy --offline --locked $J -p ricemath-thinfilm --all-targets --features simd -- -D warnings
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J -p ricemath-thinfilm --bench batch --features simd
+
 step "ARM64 NEON clippy and batch tests"
 if rustup target list --installed | grep -qx aarch64-unknown-linux-gnu; then
   cargo clippy --offline --locked $J -p ricemath-thinfilm --all-targets \

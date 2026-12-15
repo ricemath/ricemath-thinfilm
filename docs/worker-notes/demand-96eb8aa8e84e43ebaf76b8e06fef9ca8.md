@@ -24,3 +24,4 @@ Excel lint, Node tests, fixture replay, and add-in build passed. The gate is che
 The XLL lint step is still running with no blocking error reported. I am waiting for the gate result and keeping the benchmark changes unchanged.
 XLL lint passed, but Wine could not write its runtime socket directory under /run/user/1000. I will rerun the unchanged gate with XDG_RUNTIME_DIR in a writable temporary directory as well.
 A direct Wine harness retry still selects the read-only /run/user/1000 directory despite XDG_RUNTIME_DIR. All implementation and documentation tests are complete; the final Wine harness requires a writable runtime directory on the validation host.
+Finished: measurements refreshed, README slowdown disclosure covered by a red/green test, focused checks and SIMD lint passed. Full gate reached its final Wine harness but cannot print GATE GREEN because Wine requires a read-only runtime directory in this sandbox. No gate checks were weakened.

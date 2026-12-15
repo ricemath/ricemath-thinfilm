@@ -18,3 +18,4 @@ WebAssembly fixture replay passed with equal bits for 10,644 rows. Remaining bin
 Python ctypes checks passed: 10,686 tests and three skips. PyO3 compilation and checks are in progress as part of the unchanged project gate.
 PyO3 lint and its Rust unit test passed. The gate is building its local test package; no new failure has appeared.
 PyO3 package tests and installed-wheel replay passed. The gate has reached Perl checks and continues toward MATLAB and Excel validation.
+Perl replay and standalone package tests passed. MATLAB lint passed; the gate is running Octave validation, then Excel checks.

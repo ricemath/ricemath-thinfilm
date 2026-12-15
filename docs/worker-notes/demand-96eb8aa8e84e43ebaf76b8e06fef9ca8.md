@@ -14,3 +14,4 @@ The gate rerun continues without a code failure. I am waiting for all binding ch
 The temporary cache resolved Go staticcheck; Go lint reports zero issues. The full gate is proceeding through binding tests.
 Go race tests and benchmark smoke runs passed. The gate is checking cross builds; no further source changes are needed.
 Go cross builds and standalone module tests passed. Ada proofs and tests passed; the gate skipped unavailable gnatcheck. WebAssembly checks are running next.
+WebAssembly fixture replay passed with equal bits for 10,644 rows. Remaining binding checks are running without a reported failure.

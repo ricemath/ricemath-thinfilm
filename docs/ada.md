@@ -12,10 +12,10 @@ With Alire, add the crate to your project:
 alr with ricemath_thinfilm
 ```
 
-From a clone of the repository, put the file `ada/ricemath_thinfilm.gpr` in the `with` clause of your project file:
+From a clone named `ricemath-thinfilm`, put the library project in the `with` clause of your project file:
 
 ```ada
-with "ricemath_thinfilm/ada/ricemath_thinfilm.gpr";
+with "ricemath-thinfilm/ada/ricemath_thinfilm.gpr";
 ```
 
 You need GNAT with Ada 2022 support. The library builds with `gprbuild -P ada/ricemath_thinfilm.gpr`.

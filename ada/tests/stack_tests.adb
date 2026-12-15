@@ -29,12 +29,12 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
          Profile : constant Boolean := Op in Flux_At | Absorption_Density;
          N : constant Positive := V'Last - (if Profile then 1 else 0);
          Layers : St.Layer_Array (7 .. 6 + (N - 5) / 3);
-         Sub : constant Complex := Cx (V (N - 3), V (N - 2)); J : Natural := 0;
+         Sub : constant Complex := (V (N - 3), V (N - 2)); J : Natural := 0;
          Dot : constant Natural := Ada.Strings.Fixed.Index (Variant, ".");
          Z : Complex_Result; R : Result;
          Out_Values : St.Real_Array (13 .. 12 + Layers'Length); S : Status;
       begin for K in Layers'Range loop declare A : constant Positive := 2 + 3 * (K - Layers'First);
-            begin Layers (K) := (Cx (V (A), V (A + 1)), V (A + 2)); end; end loop;
+            begin Layers (K) := ((V (A), V (A + 1)), V (A + 2)); end; end loop;
          if Op in Layer_Absorptance | Layer_Absorptances | Flux_At | Absorption_Density then
             J := Natural'Value (Variant (Dot + 1 .. Variant'Last)); end if;
          if Op in Reflection | Transmission then Z := (if Op = Reflection
@@ -55,7 +55,7 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
             if not S.Ok then return (Ok => False, Failure => S.Failure); end if;
             Assert (R.Ok and then Replay.Same_Bits
                     (Wide (R.Value), Wide (Out_Values (Out_Values'First + J))),
-                    "bulk equals single by bits"); end if; elsif Op = Flux_At then
+                    "bulk bits"); end if; elsif Op = Flux_At then
             R := St.Stack_Flux_At (Pol, V (1), Layers, Sub, V (N - 1), V (N), J, V (V'Last));
          else R := St.Stack_Absorption_Density
               (Pol, V (1), Layers, Sub, V (N - 1), V (N), J, V (V'Last)); end if;
@@ -65,37 +65,33 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
             and then Image (E.Name) = Want (Want'First + 13 .. Want'Last));
       procedure Replay_File (Path : String; Rows, Errors : out Natural) is
          T       : Fixture_Reader.Table; Read_Status : Status; use Fixture_Reader;
-         function Cell (R : Row; Name : String) return String is (R.Element (Col (T, Name)));
-         function Num (R : Row; Name : String) return Wide is
-            V          : Wide; Absent, Ok : Boolean;
-         begin Parse_Number (Cell (R, Name), V, Absent, Ok); return V; end Num;
+         function C (R : Row; Name : String) return String is (R.Element (Col (T, Name)));
+         function N (R : Row; Name : String) return Wide is V          : Wide; Absent, Ok : Boolean;
+         begin Parse_Number (C (R, Name), V, Absent, Ok); return V; end N;
       begin Rows := 0; Errors := 0; Read (Path, T, Read_Status);
          Assert (Read_Status.Ok, "read " & Path); for R of T.Rows loop
-            if Cell (R, "function")'Length > 6
-              and then Cell (R, "function") (1 .. 6) = "stack_" then declare
-                  Id : constant String := Cell (R, "variant") & ": " & Cell (R, "args");
+            if C (R, "function")'Length > 6
+              and then C (R, "function") (1 .. 6) = "stack_" then declare
+                  Id : constant String := C (R, "variant") & ": " & C (R, "args");
                   Got : constant Result := Call
-                    (Operation'Value (Cell (R, "function") (7 .. Cell (R, "function")'Last)),
-                     Cell (R, "variant"), Parse (Cell (R, "args"))); begin
-                  Rows := Rows + 1; if Cell (R, "error") /= "-" then Errors := Errors + 1; Assert
-                       (not Got.Ok and then Matches (Got.Failure, Cell (R, "error")),
-                        Path & ": error row " & Id);
-                  else Assert (Got.Ok, Path & ": value row " & Id); Assert (Replay.Route_O_Ok
-                          (Wide (Got.Value), Num (R, "o"), Eps, Num (R, "scale"),
-                            Num (R, "k")), Path & ": route O " & Id); if Cell (R, "x") /= "-" then
-                        Assert (Replay.Route_X_Ok (Wide (Got.Value), Num (R, "x"), Num (R, "o"),
-                              Num (R, "k") * (Eps * Num (R, "scale"))),
-                           Path & ": route X " & Id); end if; end if;
+                    (Operation'Value (C (R, "function") (7 .. C (R, "function")'Last)),
+                     C (R, "variant"), Parse (C (R, "args"))); begin
+                  Rows := Rows + 1; if C (R, "error") /= "-" then Errors := Errors + 1; Assert
+                       (not Got.Ok and then Matches (Got.Failure, C (R, "error")), Id);
+                  else Assert (Got.Ok, Id); Assert (Replay.Route_O_Ok
+                          (Wide (Got.Value), N (R, "o"), Eps, N (R, "scale"),
+                            N (R, "k")), "O " & Id); if C (R, "x") /= "-" then
+                        Assert (Replay.Route_X_Ok (Wide (Got.Value), N (R, "x"), N (R, "o"),
+                              N (R, "k") * (Eps * N (R, "scale"))), "X " & Id); end if; end if;
                end; end if; end loop; end Replay_File;
       procedure Replay_Rows is Rows, Errors : Natural;
       begin Replay_File ("tests/fixtures/values" & Suffix & ".tsv", Rows, Errors);
-         Assert (Rows = Want_Rows and then Errors = 100, "all stack rows replayed");
+         Assert (Rows = Want_Rows and then Errors = 100, "stack rows");
          Replay_File ("tests/data/layer_abs" & Suffix & ".tsv", Rows, Errors);
-         Assert (Rows = (if Suffix = "" then 138 else 134) and then Errors = 18,
-                 "all layer rows replayed");
+         Assert (Rows = (if Suffix = "" then 138 else 134) and then Errors = 18, "layer rows");
          Replay_File ("tests/data/profile" & Suffix & ".tsv", Rows, Errors);
          Assert (Rows = (if Suffix = "" then 362 else 346) and then Errors > 0,
-                 "all profile rows replayed"); end Replay_Rows;
+                 "profile rows"); end Replay_Rows;
       procedure Close (Got, Want : Real; Text : String; Tol : Wide := Tight) is
       begin Assert (abs (Wide (Got) - Wide (Want)) <= Tol, Text); end Close;
       function Sample (Op : Operation; Variant : String) return Wide is V : constant Vector := Parse
@@ -113,7 +109,7 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
          Changed : St.Layer_Array (1 .. 4); Mirror : St.Layer_Array (1 .. 16);
          None : St.Layer_Array (1 .. 0); Values : St.Real_Array (1 .. 10);
          Empty : St.Real_Array (1 .. 0); S : Status; R, Tr, A, Original : Real; begin
-         for J in Mirror'Range loop Mirror (J) := (Cx ((if J mod 2 = 1 then 2.3 else 1.38), 0.0),
+         for J in Mirror'Range loop Mirror (J) := (((if J mod 2 = 1 then 2.3 else 1.38), 0.0),
                            550.0 / (4.0 * (if J mod 2 = 1 then 2.3 else 1.38))); end loop;
          for Pol in Ty.Polarization loop for Angle of Vector'[0.0, 0.5, 1.2] loop
                R := St.Stack_Reflectance (Pol, 1.0, None, Sub, 550.0, Angle).Value;
@@ -128,7 +124,7 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
                Close (R + Tr, 1.0, "energy"); Close (A, 0.0, "absorption");
                S := St.Stack_Layer_Absorptances (Pol, 1.5, Lossless, Sub, 550.0, Angle, Values);
                Assert (S.Ok, "all lossless layers"); for V of Values loop
-                  Close (V, 0.0, "lossless layer, also evanescent"); end loop;
+                  Close (V, 0.0, "lossless and evanescent"); end loop;
             end loop; Original := St.Stack_Reflectance (Pol, 1.0, Base, Sub, 500.0, 0.6).Value;
             for At_Pos in 1 .. 4 loop for J in Changed'Range loop
                   Changed (J) := (if J = At_Pos then ((1.9, 0.01), 0.0)
@@ -137,7 +133,7 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
                              Original, "zero thickness anywhere"); end loop;
             R := (2.3 / 1.38) ** 16 * 1.52;
             Close (St.Stack_Reflectance (Pol, 1.0, Mirror, Sub, 550.0, 0.0).Value,
-                          ((1.0 - R) / (1.0 + R)) ** 2, "quarter wave closed form");
+                          ((1.0 - R) / (1.0 + R)) ** 2, "quarter wave");
          end loop; S := St.Stack_Layer_Absorptances (Ty.S, 1.0, Base, Sub, 550.0, 0.0, Empty);
          Assert (not S.Ok and then Image (S.Failure.Name) = "out", "output length");
          S := St.Stack_Layer_Absorptances (Ty.S, 1.0, None, Sub, 550.0, 0.0, Empty);
@@ -156,7 +152,8 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
                   Sum := Sum + St.Stack_Absorption_Density
                     (Pol, 1.0, Layers, Sub, 550.0, 0.5, J, D * Real (K) / 64.0).Value
                     * (if K in 0 | 64 then 1.0 elsif K mod 2 = 0 then 2.0 else 4.0); end loop;
-               Close (Sum * D / 192.0, A, "integrated density", Wide'Max (Tight, 1.0E-8)); end loop; Close (Total, St.Stack_Absorptance
+               Close (Sum * D / 192.0, A, "integrated density", Wide'Max (Tight, 1.0E-8));
+         end loop; Close (Total, St.Stack_Absorptance
                     (Pol, 1.0, Layers, Sub, 550.0, 0.5).Value, "sum of layer A"); end loop;
          F := St.Stack_Layer_Absorptance (Ty.S, 1.0, Layers, Sub, 550.0, 0.5, 2);
          Assert (not F.Ok and then Image (F.Failure.Name) = "layer", "layer offset"); end Profiles;

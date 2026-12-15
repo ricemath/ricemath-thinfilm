@@ -1,8 +1,7 @@
 with Ada.Numerics, Ada.Numerics.Generic_Elementary_Functions;
 package body Ricemath_Thinfilm.Stack
   with SPARK_Mode => Off  --  float arithmetic and elementary functions
-is
-   use P; use type P.Polarization;
+is use P; use type P.Polarization;
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    Pi : constant Real := Real (Long_Float'(Ada.Numerics.Pi));
    function Check_Finite (Name : String; V : Real) return Status
@@ -51,8 +50,7 @@ is
             Carried : constant Complex := W.R * Round_Trip;
             Den : constant Complex := Complex'(1.0, 0.0) + Pair.R * Carried;
             Offset : constant Natural := J - Layers'First;
-         begin
-            if Offset = Selected then
+         begin if Offset = Selected then
                W.Carried := Carried; W.Below := W.R; W.Phase := Phase; W.Top := Pair.T / Den;
             elsif Offset < Selected then W.Top := W.Top * ((Pair.T * Phase) / Den);
             end if;
@@ -75,8 +73,7 @@ is
       Substrate : Complex; Wavelength, Angle : Real; Kind : Power_Kind) return Result
    is T : Result;
       W : constant Wave := Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
-   begin
-      if not W.State.Ok then return (Ok => False, Failure => W.State.Failure);
+   begin if not W.State.Ok then return (Ok => False, Failure => W.State.Failure);
       elsif Kind = Reflected then return Real_Value (Norm_Sqr (W.R));
       end if;
       T := Power_Transmittance (Pol, W.T, (Ambient, 0.0), Substrate, W.Xi);
@@ -95,8 +92,7 @@ is
    function Net_Flux (Pol : P.Polarization; N, Q, F, B : Complex) return Real is
       Waves : constant Real := Norm_Sqr (F) - Norm_Sqr (B);
       Product : constant Complex := B * Conj (F); W : constant Complex := (N * Conj (Q)) / Conj (N);
-   begin
-      return (if Pol = Ty.S then Q.Re * Waves + 2.0 * (Q.Im * Product.Im)
+   begin return (if Pol = Ty.S then Q.Re * Waves + 2.0 * (Q.Im * Product.Im)
               else W.Re * Waves - 2.0 * (W.Im * Product.Im));
    end Net_Flux;
    type Field_Kind is (Layer_Absorbed, Flux_Value, Density);
@@ -119,12 +115,12 @@ is
       end if;
       declare
          L : constant Layer := Layers (Layers'First + Selected);
-         N : constant Complex := (Ambient, 0.0);
-         F : constant Real := Flux (Pol, N, Q_Of (N, W.Xi)); Q, K, Bottom : Complex;
+         F : constant Real := Flux (Pol, (Ambient, 0.0), Q_Of ((Ambient, 0.0), W.Xi));
+         Q, K, Bottom : Complex;
          Forward, Backward, Weight, Product : Complex; Interference, Base, Enters, Leaves : Real;
-      begin
-         if F <= 0.0 then
-            return (Ok => False, Failure => No_Value_Error ("no energy flux in the incident medium"));
+      begin if F <= 0.0 then
+            return (Ok => False, Failure =>
+                      No_Value_Error ("no energy flux in the incident medium"));
          end if;
          Q := Q_Of (L.Index, W.Xi);
          if Mode = Layer_Absorbed then
@@ -159,8 +155,7 @@ is
          declare
             R : constant Result := Stack_Layer_Absorptance
               (Pol, Ambient, Layers, Substrate, Wavelength, Angle, J - Output'First);
-         begin
-            if not R.Ok then return (Ok => False, Failure => R.Failure); end if;
+         begin if not R.Ok then return (Ok => False, Failure => R.Failure); end if;
             Output (J) := R.Value;
          end;
       end loop;

@@ -1,9 +1,8 @@
 --  Coherent stacks (src/stack.rs), ambient to substrate. Indices and powers are dimensionless.
 --  Angle is in radians. Thickness, depth and wavelength share one caller length unit.
---  Checks: ambient, each layer index and thickness, substrate, wavelength, angle.
---  Invalid_Input names the first invalid argument. No_Value reports a nonfinite
---  result or absent incident flux. Layer numbers are offsets from the first element.
---  Empty arrays give the bare interface.
+--  Checks in order: ambient, layers, substrate, wavelength, angle. Invalid_Input names
+--  the first invalid argument; No_Value reports nonfinite results or absent incident flux.
+--  Layer numbers are offsets. Empty arrays give the bare interface.
 with Ricemath_Thinfilm.Plane_Interface;
 generic with package P is new Ricemath_Thinfilm.Plane_Interface (<>);
 package Ricemath_Thinfilm.Stack with
@@ -29,18 +28,15 @@ is subtype Real is P.Real_Type; subtype Complex is P.Complex; subtype Layer is P
       Substrate : Complex; Wavelength, Angle : Real) return Result;
    --  A_j = (flux_top - flux_bottom) / incoming. Also Invalid_Input "layer".
    function Stack_Layer_Absorptance (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
-      Substrate : Complex; Wavelength, Angle : Real; Selected          : Natural) return Result;
+      Substrate : Complex; Wavelength, Angle : Real; Selected : Natural) return Result;
    --  Net Poynting flux / incoming at Depth. Also Invalid_Input "layer", "depth".
    function Stack_Flux_At (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
-      Substrate : Complex; Wavelength, Angle : Real;
-      Selected : Natural; Depth : Real) return Result;
+      Substrate : Complex; Wavelength, Angle : Real; Selected : Natural; Depth : Real) return Result;
    --  -d(flux / incoming)/d(depth), in inverse length. Errors as Stack_Flux_At.
    function Stack_Absorption_Density (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
-      Substrate : Complex; Wavelength, Angle : Real;
-      Selected : Natural; Depth : Real) return Result;
+      Substrate : Complex; Wavelength, Angle : Real; Selected : Natural; Depth : Real) return Result;
    --  Each output equals Stack_Layer_Absorptance by bits. Units and errors as above.
    --  Invalid_Input "out" for unequal lengths; outputs may be partly written on No_Value.
    function Stack_Layer_Absorptances (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
-      Substrate : Complex; Wavelength, Angle : Real;
-      Output            : in out Real_Array) return Status;
+      Substrate : Complex; Wavelength, Angle : Real; Output : in out Real_Array) return Status;
 end Ricemath_Thinfilm.Stack;

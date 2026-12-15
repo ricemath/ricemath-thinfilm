@@ -113,7 +113,7 @@ fn simd_and_forced_scalar_kernels_match_scalar() {
     use ricemath_thinfilm::batch::force_scalar_kernel;
     force_scalar_kernel(false);
     let name = ricemath_thinfilm::batch_kernel();
-    #[cfg(target_arch = "x86_64")]
+    #[cfg(all(target_arch = "x86_64", feature = "std"))]
     assert_eq!(name == "avx2", std::is_x86_feature_detected!("avx2"));
     #[cfg(all(target_arch = "aarch64", feature = "std"))]
     assert_eq!(name, "neon");

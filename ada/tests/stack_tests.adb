@@ -58,7 +58,8 @@ package body Stack_Tests is
                A : constant Positive := 2 + 3 * (K - Layers'First);
             begin Layers (K) := (Cx (V (A), V (A + 1)), V (A + 2));
             end; end loop;
-         if Dot > 0 and then Name not in "stack_reflection" | "stack_transmission" then
+         if Name in "stack_layer_absorptance" | "stack_layer_absorptances"
+           | "stack_flux_at" | "stack_absorption_density" then
             J := Natural'Value (Variant (Dot + 1 .. Variant'Last)); end if;
          if Name in "stack_reflection" | "stack_transmission" then
             Z := (if Name = "stack_reflection"

@@ -26,16 +26,14 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
                   First := J + 1; end if; end loop; end return; end Parse;
       function Call (Op : Operation; Tag : String; V : Vector) return Result is
          Pol : constant Polarization := (if Tag (Tag'First) = 's' then Ty.S else Ty.P);
-         Profile : constant Boolean := Op in Flux_At | Absorption_Density;
-         N : constant Positive := V'Last - (if Profile then 1 else 0);
+         N : constant Positive := V'Last - (if Op in Flux_At | Absorption_Density then 1 else 0);
          L : St.Layer_Array (7 .. 6 + (N - 5) / 3);
          Sub : constant Complex := (V (N - 3), V (N - 2)); J : Natural := 0;
-         Dot : constant Natural := Ada.Strings.Fixed.Index (Tag, ".");
          Z : Complex_Result; R : Result; Output : St.Real_Array (13 .. 12 + L'Length); S : Status;
       begin for K in L'Range loop declare A : constant Positive := 2 + 3 * (K - L'First);
             begin L (K) := ((V (A), V (A + 1)), V (A + 2)); end; end loop;
          if Op in Layer_Absorptance | Layer_Absorptances | Flux_At | Absorption_Density then
-            J := Natural'Value (Tag (Dot + 1 .. Tag'Last)); end if;
+            J := Natural'Value (Tag (Tag'First + 2 .. Tag'Last)); end if;
          if Op in Reflection | Transmission then Z := (if Op = Reflection
                   then St.Stack_Reflection (Pol, V (1), L, Sub, V (N - 1), V (N))
                   else St.Stack_Transmission (Pol, V (1), L, Sub, V (N - 1), V (N)));
@@ -60,7 +58,8 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
       function Matches (E : Error; Want : String) return Boolean is (if Want = "NoValue"
           then E.Kind = No_Value else E.Kind = Invalid_Input
             and then Image (E.Name) = Want (Want'First + 13 .. Want'Last));
-      procedure Replay_File (Path : String; Rows, Errs : out Natural) is
+      procedure Replay_File (Path : String; Expected, Expected_Errs : Integer) is
+         Rows, Errs : Natural := 0;
          T       : Fixture_Reader.Table; State : Status; use Fixture_Reader;
          function C (R : Row; Name : String) return String is (R.Element (Col (T, Name)));
          function N (R : Row; Name : String) return Wide is V          : Wide; Absent, Ok : Boolean;
@@ -79,15 +78,14 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
                             N (R, "k")), "O " & Id); if C (R, "x") /= "-" then
                         Assert (Replay.Route_X_Ok (Wide (Got.Value), N (R, "x"), N (R, "o"),
                               N (R, "k") * (Eps * N (R, "scale"))), "X " & Id); end if; end if;
-               end; end if; end loop; end Replay_File;
-      procedure Replay_Rows is Rows, Errs : Natural;
-      begin Replay_File ("tests/fixtures/values" & Suffix & ".tsv", Rows, Errs);
-         Assert (Rows = Expected and then Errs = 100, "stack rows");
-         Replay_File ("tests/data/layer_abs" & Suffix & ".tsv", Rows, Errs);
-         Assert (Rows = (if Suffix = "" then 138 else 134) and then Errs = 18, "layer rows");
-         Replay_File ("tests/data/profile" & Suffix & ".tsv", Rows, Errs);
-         Assert (Rows = (if Suffix = "" then 362 else 346) and then Errs > 0,
-                 "profile rows"); end Replay_Rows;
+               end; end if; end loop; Assert (Rows = Expected and then
+                 (if Expected_Errs < 0 then Errs > 0 else Errs = Expected_Errs), Path & " counts");
+      end Replay_File;
+      procedure Replay_Rows is
+      begin Replay_File ("tests/fixtures/values" & Suffix & ".tsv", Expected, 100);
+         Replay_File ("tests/data/layer_abs" & Suffix & ".tsv", (if Suffix = "" then 138 else 134), 18);
+         Replay_File ("tests/data/profile" & Suffix & ".tsv", (if Suffix = "" then 362 else 346), -1);
+      end Replay_Rows;
       procedure Close (Got, Want : Real; Text : String; Tol : Wide := Tight) is
       begin Assert (abs (Wide (Got) - Wide (Want)) <= Tol, Text); end Close;
       function Sample (Op : Operation; Tag : String) return Wide is V : constant Vector := Parse

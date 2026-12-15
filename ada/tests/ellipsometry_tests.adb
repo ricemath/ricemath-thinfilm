@@ -115,6 +115,8 @@ package body Ellipsometry_Tests is use AUnit.Assertions; use Ricemath_Thinfilm; 
          Close (A (1), Pi * 0.25); Close (A (2), 0.0);
          A := E.Ellipsometric_Angles ((1.0, -0.0), (-1.0, -0.0)).Value;
          Close (A (2), Pi);
+         A := E.Ellipsometric_Angles ((1.0, 0.0), (-1.0, 0.0)).Value;
+         Close (A (2), -Pi);
          Assert (Image (E.Rho_From_Angles (-1.0, 0.0).Failure.Name) = "psi", "psi first");
          Assert (E.Pseudo_Dielectric ((-1.0, 0.0), (1.0, 0.0), 1.0, 0.5).Failure.Kind
                  = No_Value, "singular rho");

@@ -262,13 +262,14 @@ is
          N              : constant Complex :=
            Layers (Layers'First + Selected).Index;
          F              : constant Result := Incoming (Pol, Ambient, W.Xi);
-         Q              : constant Complex := Q_Of (N, W.Xi);
-         Bottom         : constant Complex := W.Top * W.Phase;
+         Q, Bottom      : Complex;
          Enters, Leaves : Real;
       begin
          if not F.Ok then
             return F;
          end if;
+         Q := Q_Of (N, W.Xi);
+         Bottom := W.Top * W.Phase;
          Enters := Net_Flux (Pol, N, Q, W.Top, W.Carried * W.Top) / F.Value;
          Leaves := Net_Flux (Pol, N, Q, Bottom, W.Below * Bottom) / F.Value;
          return Real_Value (Enters - Leaves);
@@ -351,16 +352,15 @@ is
            Layers (Layers'First + Selected);
          F                                  : constant Result :=
            Incoming (Pol, Ambient, W.Xi);
-         Q                                  : constant Complex :=
-           Q_Of (L.Index, W.Xi);
-         K                                  : constant Complex :=
-           Scale (Q, (Pi * 2.0) / Wavelength);
+         Q, K                               : Complex;
          Forward, Backward, Weight, Product : Complex;
          Cross, Interference, Base          : Real;
       begin
          if not F.Ok then
             return F;
          end if;
+         Q := Q_Of (L.Index, W.Xi);
+         K := Scale (Q, (Pi * 2.0) / Wavelength);
          Forward := W.Top * Cis (Scale (K, Depth));
          Backward :=
            (W.Below * (W.Top * W.Phase))

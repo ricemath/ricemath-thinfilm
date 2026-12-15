@@ -16,8 +16,7 @@ package body Stack_Tests is
       package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
       use I;
       type Vector is array (Positive range <>) of Real;
-      function Cx (Re, Im : Real) return Complex
-      is (Re => Re, Im => Im);
+      function Cx (Re, Im : Real) return Complex is (Re => Re, Im => Im);
       function Parse (S : String) return Vector is
          N          : Natural := 1; First      : Positive := S'First;
          K          : Natural := 0; Value      : Long_Float; Absent, Ok : Boolean;
@@ -76,8 +75,8 @@ package body Stack_Tests is
          else R := St.Stack_Absorption_Density
               (Pol, V (1), Layers, Sub, V (N - 1), V (N), J, V (V'Last)); end if;
          return R; end Call;
-      function Matches (E : Error; Want : String) return Boolean
-      is (if Want = "NoValue"
+      function Matches (E : Error; Want : String) return Boolean is
+        (if Want = "NoValue"
           then E.Kind = No_Value
           else E.Kind = Invalid_Input
             and then Image (E.Name) = Want (Want'First + 13 .. Want'Last));
@@ -95,12 +94,11 @@ package body Stack_Tests is
             if Cell (R, "function")'Length > 6
               and then Cell (R, "function") (1 .. 6) = "stack_" then
                declare
-                  Id  : constant String :=
-                    Cell (R, "function") & " " & Cell (R, "variant") & " "
-                    & Cell (R, "args");
-                  Got : Result;
+                  Id : constant String := Cell (R, "function") & " "
+                    & Cell (R, "variant") & " " & Cell (R, "args");
+                  Got : constant Result := Call
+                    (Cell (R, "function"), Cell (R, "variant"), Parse (Cell (R, "args")));
                begin
-                  Got := Call (Cell (R, "function"), Cell (R, "variant"), Parse (Cell (R, "args")));
                   Rows := Rows + 1;
                   if Cell (R, "error") /= "-" then
                      Errors := Errors + 1;

@@ -4,6 +4,7 @@ with Fixture_Reader;
 package body Replay is
 
    use type Interfaces.Unsigned_32;
+   use type Interfaces.Unsigned_64;
 
    function To_Bits_32 is new
      Ada.Unchecked_Conversion (Float, Interfaces.Unsigned_32);

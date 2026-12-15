@@ -1,3 +1,4 @@
+with Ada.Containers;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixture_Reader;
@@ -8,7 +9,6 @@ package body Fixture_Tests is
 
    use AUnit.Assertions;
    use type Ada.Containers.Count_Type;
-   use type Fixture_Reader.Row_Vectors.Vector;
 
    Ours : constant String := "tests/fixtures/";
    Go_Copy : constant String := "go/testdata/fixtures/";

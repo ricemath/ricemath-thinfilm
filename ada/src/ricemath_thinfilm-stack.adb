@@ -55,7 +55,6 @@ is
       R, T                       : Complex := Zero;
       Xi                         : Real := 0.0;
       Carried, Below, Phase, Top : Complex := Zero;
-      N, Q                       : Complex := Zero;
    end record;
 
    function Recursion
@@ -118,6 +117,38 @@ is
       return W;
    end Recursion;
 
+   function Stack_Reflection
+     (Pol               : P.Polarization;
+      Ambient           : Real;
+      Layers            : Layer_Array;
+      Substrate         : Complex;
+      Wavelength, Angle : Real) return Complex_Result
+   is
+      W : constant Wave :=
+        Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
+   begin
+      if not W.State.Ok then
+         return (Ok => False, Failure => W.State.Failure);
+      end if;
+      return Complex_Value (W.R);
+   end Stack_Reflection;
+
+   function Stack_Transmission
+     (Pol               : P.Polarization;
+      Ambient           : Real;
+      Layers            : Layer_Array;
+      Substrate         : Complex;
+      Wavelength, Angle : Real) return Complex_Result
+   is
+      W : constant Wave :=
+        Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
+   begin
+      if not W.State.Ok then
+         return (Ok => False, Failure => W.State.Failure);
+      end if;
+      return Complex_Value (W.T);
+   end Stack_Transmission;
+
    type Power_Kind is (Reflected, Transmitted, Absorbed);
    function Power
      (Pol               : P.Polarization;
@@ -142,36 +173,6 @@ is
          then T
          else Real_Value ((1.0 - Norm_Sqr (W.R)) - T.Value));
    end Power;
-   function Stack_Reflection
-     (Pol               : P.Polarization;
-      Ambient           : Real;
-      Layers            : Layer_Array;
-      Substrate         : Complex;
-      Wavelength, Angle : Real) return Complex_Result
-   is
-      W : constant Wave :=
-        Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
-   begin
-      return
-        (if W.State.Ok
-         then Complex_Value (W.R)
-         else (Ok => False, Failure => W.State.Failure));
-   end Stack_Reflection;
-   function Stack_Transmission
-     (Pol               : P.Polarization;
-      Ambient           : Real;
-      Layers            : Layer_Array;
-      Substrate         : Complex;
-      Wavelength, Angle : Real) return Complex_Result
-   is
-      W : constant Wave :=
-        Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
-   begin
-      return
-        (if W.State.Ok
-         then Complex_Value (W.T)
-         else (Ok => False, Failure => W.State.Failure));
-   end Stack_Transmission;
    function Stack_Reflectance
      (Pol               : P.Polarization;
       Ambient           : Real;
@@ -207,34 +208,6 @@ is
          else W.Re * Waves - 2.0 * (W.Im * Cross));
    end Net_Flux;
 
-   function Layer_State
-     (Pol               : P.Polarization;
-      Ambient           : Real;
-      Layers            : Layer_Array;
-      Substrate         : Complex;
-      Wavelength, Angle : Real;
-      Selected          : Natural) return Wave
-   is
-      W : Wave :=
-        Recursion
-          (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected);
-   begin
-      if not W.State.Ok then
-         return W;
-      elsif Selected >= Layers'Length then
-         W.State :=
-           (Ok      => False,
-            Failure =>
-              Invalid ("layer", "must be less than the number of layers"));
-      else
-         W.N := Layers (Layers'First + Selected).Index;
-
-      end if;
-      if W.State.Ok then
-         W.Q := Q_Of (W.N, W.Xi);
-      end if;
-      return W;
-   end Layer_State;
    function Incoming (Pol : P.Polarization; Ambient, Xi : Real) return Result
    is
       N : constant Complex := (Ambient, 0.0);
@@ -248,6 +221,16 @@ is
               No_Value_Error ("no energy flux in the incident medium"))
          else (Ok => True, Value => V));
    end Incoming;
+
+   function Check_Layer
+     (Selected : Natural; Layers : Layer_Array) return Status
+   is (if Selected < Layers'Length
+       then (Ok => True)
+       else
+         (Ok      => False,
+          Failure =>
+            Invalid ("layer", "must be less than the number of layers")));
+
    function Stack_Layer_Absorptance
      (Pol               : P.Polarization;
       Ambient           : Real;
@@ -257,26 +240,29 @@ is
       Selected          : Natural) return Result
    is
       W : constant Wave :=
-        Layer_State
+        Recursion
           (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected);
+      S : constant Status := Check_Layer (Selected, Layers);
    begin
       if not W.State.Ok then
          return (Ok => False, Failure => W.State.Failure);
-
+      elsif not S.Ok then
+         return (Ok => False, Failure => S.Failure);
       end if;
       declare
+         N              : constant Complex :=
+           Layers (Layers'First + Selected).Index;
          F              : constant Result := Incoming (Pol, Ambient, W.Xi);
-         Bottom         : Complex;
+         Q, Bottom      : Complex;
          Enters, Leaves : Real;
       begin
          if not F.Ok then
             return F;
          end if;
+         Q := Q_Of (N, W.Xi);
          Bottom := W.Top * W.Phase;
-         Enters :=
-           Net_Flux (Pol, W.N, W.Q, W.Top, W.Carried * W.Top) / F.Value;
-         Leaves :=
-           Net_Flux (Pol, W.N, W.Q, Bottom, W.Below * Bottom) / F.Value;
+         Enters := Net_Flux (Pol, N, Q, W.Top, W.Carried * W.Top) / F.Value;
+         Leaves := Net_Flux (Pol, N, Q, Bottom, W.Below * Bottom) / F.Value;
          return Real_Value (Enters - Leaves);
       end;
    end Stack_Layer_Absorptance;
@@ -333,13 +319,14 @@ is
       Density           : Boolean) return Result
    is
       W : constant Wave :=
-        Layer_State
+        Recursion
           (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected);
-      S : Status;
+      S : Status := Check_Layer (Selected, Layers);
    begin
       if not W.State.Ok then
          return (Ok => False, Failure => W.State.Failure);
-
+      elsif not S.Ok then
+         return (Ok => False, Failure => S.Failure);
       end if;
       S := Check_Finite ("depth", Depth);
       if not S.Ok then

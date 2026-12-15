@@ -310,6 +310,15 @@ is
       if not S.Ok then
          return Fail (S.Failure);
       end if;
+      --  An overflowing seventh power makes the Rust ratio nonfinite. Return its
+      --  value error before passing that ratio to an elementary function.
+      if not Finite
+               (Pow7
+                  ((Hypot (Lab1 (2), Lab1 (3)) + Hypot (Lab2 (2), Lab2 (3)))
+                   * 0.5))
+      then
+         return Fail (Bad_Value);
+      end if;
       declare
          Two_Pi : constant Real := 2.0 * Pi;
          Deg    : constant Real := C64 (Long_Float (Ada.Numerics.Pi) / 180.0);

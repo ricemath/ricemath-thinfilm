@@ -2,6 +2,8 @@
 
 with Ricemath_Thinfilm.Angles;
 with Ricemath_Thinfilm.Color;
+with Ricemath_Thinfilm.Film;
+with Ricemath_Thinfilm.Plane_Interface;
 
 package Ricemath_Thinfilm.Instances
   with SPARK_Mode => Off  --  the generic packages use float arithmetic
@@ -11,5 +13,10 @@ is
    package Angles_Long_Float is new Ricemath_Thinfilm.Angles (Long_Float);
    package Color_Float is new Ricemath_Thinfilm.Color (Float);
    package Color_Long_Float is new Ricemath_Thinfilm.Color (Long_Float);
+   package Plane_Float is new Ricemath_Thinfilm.Plane_Interface (Float);
+   package Plane_Long_Float is new
+     Ricemath_Thinfilm.Plane_Interface (Long_Float);
+   package Film_Float is new Ricemath_Thinfilm.Film (Plane_Float);
+   package Film_Long_Float is new Ricemath_Thinfilm.Film (Plane_Long_Float);
 
 end Ricemath_Thinfilm.Instances;

@@ -1,0 +1,390 @@
+with Ada.Numerics;
+with Ada.Numerics.Generic_Elementary_Functions;
+
+package body Ricemath_Thinfilm.Plane_Interface
+  with SPARK_Mode => Off  --  float arithmetic and elementary functions
+is
+
+   use type Ty.Polarization;
+
+   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+
+   Pi_64    : constant Long_Float := Ada.Numerics.Pi;
+   Pi       : constant Real := Real (Pi_64);
+   Not_Fin  : constant String := "must be finite";
+   Not_Real : constant String :=
+     "the result is not a finite value of the type";
+
+   function Finite (V : Real) return Boolean
+   is (V - V = 0.0);
+
+   function Is_Finite (A : Complex) return Boolean
+   is (Finite (A.Re) and then Finite (A.Im));
+
+   function "+" (A, B : Complex) return Complex
+   is (Re => A.Re + B.Re, Im => A.Im + B.Im);
+
+   function "-" (A, B : Complex) return Complex
+   is (Re => A.Re - B.Re, Im => A.Im - B.Im);
+
+   function "-" (A : Complex) return Complex
+   is (Re => -A.Re, Im => -A.Im);
+
+   function "*" (A, B : Complex) return Complex
+   is (Re => (A.Re * B.Re) - (A.Im * B.Im),
+       Im => (A.Re * B.Im) + (A.Im * B.Re));
+
+   --  Smith division, as the Rust Complex::div.
+   function "/" (A, B : Complex) return Complex is
+   begin
+      if abs B.Re >= abs B.Im then
+         declare
+            R   : constant Real := B.Im / B.Re;
+            Den : constant Real := B.Re + (B.Im * R);
+         begin
+            return
+              (Re => (A.Re + (A.Im * R)) / Den,
+               Im => (A.Im - (A.Re * R)) / Den);
+         end;
+      end if;
+      declare
+         R   : constant Real := B.Re / B.Im;
+         Den : constant Real := (B.Re * R) + B.Im;
+      begin
+         return
+           (Re => ((A.Re * R) + A.Im) / Den, Im => ((A.Im * R) - A.Re) / Den);
+      end;
+   end "/";
+
+   function Scale (A : Complex; S : Real) return Complex
+   is (Re => A.Re * S, Im => A.Im * S);
+
+   function Conj (A : Complex) return Complex
+   is (Re => A.Re, Im => -A.Im);
+
+   function Norm_Sqr (A : Complex) return Real
+   is ((A.Re * A.Re) + (A.Im * A.Im));
+
+   --  sqrt (x^2 + y^2) without early overflow.
+   function Hypot (X, Y : Real) return Real is
+      Big   : constant Real := Real'Max (abs X, abs Y);
+      Small : constant Real := Real'Min (abs X, abs Y);
+   begin
+      if Big = 0.0 or else not Finite (Big) then
+         return Big;
+      end if;
+      declare
+         R : constant Real := Small / Big;
+      begin
+         return Big * Fn.Sqrt (1.0 + (R * R));
+      end;
+   end Hypot;
+
+   --  Principal square root; the sign of Im follows the sign of the input Im.
+   function Csqrt (A : Complex) return Complex is
+      X : constant Real := A.Re;
+      Y : constant Real := A.Im;
+   begin
+      if X = 0.0 and then Y = 0.0 then
+         return (Re => 0.0, Im => Y);
+      end if;
+      declare
+         M : constant Real := Hypot (X, Y);
+      begin
+         if X >= 0.0 then
+            declare
+               T : constant Real := Fn.Sqrt ((M + X) * 0.5);
+            begin
+               return (Re => T, Im => Y / (T * 2.0));
+            end;
+         end if;
+         declare
+            T  : constant Real := Fn.Sqrt ((M - X) * 0.5);
+            Im : constant Real :=
+              (if Y < 0.0 or else (Y = 0.0 and then 1.0 / Y < 0.0)
+               then -T
+               else T);
+         begin
+            return (Re => (abs Y) / (T * 2.0), Im => Im);
+         end;
+      end;
+   end Csqrt;
+
+   --  exp (i z) = exp (-Im) (cos Re + i sin Re).
+   function Cis (A : Complex) return Complex is
+      E : constant Real := Fn.Exp (-A.Im);
+   begin
+      return (Re => E * Fn.Cos (A.Re), Im => E * Fn.Sin (A.Re));
+   end Cis;
+
+   function Check_Finite (Name : String; V : Real) return Status
+   is (if Finite (V)
+       then (Ok => True)
+       else (Ok => False, Failure => Invalid (Name, Not_Fin)));
+
+   function Check_Positive (Name : String; V : Real) return Status is
+      S : constant Status := Check_Finite (Name, V);
+   begin
+      if not S.Ok or else V > 0.0 then
+         return S;
+      end if;
+      return
+        (Ok => False, Failure => Invalid (Name, "must be greater than 0"));
+   end Check_Positive;
+
+   function Check_Non_Negative (Name : String; V : Real) return Status is
+      S : constant Status := Check_Finite (Name, V);
+   begin
+      if not S.Ok or else V >= 0.0 then
+         return S;
+      end if;
+      return (Ok => False, Failure => Invalid (Name, "must be at least 0"));
+   end Check_Non_Negative;
+
+   function Check_Index (Name : String; V : Complex) return Status is
+      S : constant Status := Check_Positive (Name, V.Re);
+   begin
+      return (if S.Ok then Check_Non_Negative (Name, V.Im) else S);
+   end Check_Index;
+
+   function Real_Value (V : Real) return Result
+   is (if Finite (V)
+       then (Ok => True, Value => V)
+       else (Ok => False, Failure => No_Value_Error (Not_Real)));
+
+   function Complex_Value (Z : Complex) return Complex_Result
+   is (if Is_Finite (Z)
+       then (Ok => True, Value => Z)
+       else (Ok => False, Failure => No_Value_Error (Not_Real)));
+
+   function Q_Of (N : Complex; Xi : Real) return Complex is
+      A : constant Complex := (Re => N.Re - Xi, Im => N.Im);
+      B : constant Complex := (Re => N.Re + Xi, Im => N.Im);
+      Q : constant Complex := Csqrt (A * B);
+   begin
+      if Q.Im < 0.0 or else (Q.Im /= 0.0 and then Q.Re < 0.0) then
+         return -Q;
+      end if;
+      return Q;
+   end Q_Of;
+
+   function Coefficients
+     (Pol : Polarization; Ni, Nt : Complex; Xi : Real) return Coefficient_Pair
+   is
+      Qi : constant Complex := Q_Of (Ni, Xi);
+      Qt : constant Complex := Q_Of (Nt, Xi);
+   begin
+      if Pol = Ty.S then
+         declare
+            Den : constant Complex := Qi + Qt;
+         begin
+            return (R => (Qi - Qt) / Den, T => Scale (Qi, 2.0) / Den);
+         end;
+      end if;
+      declare
+         U   : constant Complex := (Nt * Nt) * Qi;
+         V   : constant Complex := (Ni * Ni) * Qt;
+         Den : constant Complex := U + V;
+      begin
+         return (R => (U - V) / Den, T => Scale ((Ni * Nt) * Qi, 2.0) / Den);
+      end;
+   end Coefficients;
+
+   function Flux (Pol : Polarization; N, Q : Complex) return Real is
+      Z : constant Complex := (N * Conj (Q)) / Conj (N);
+   begin
+      return (if Pol = Ty.S then Q.Re else Z.Re);
+   end Flux;
+
+   function Power_Transmittance
+     (Pol : Polarization; T, Ni, Nt : Complex; Xi : Real) return Result
+   is
+      Fi : constant Real := Flux (Pol, Ni, Q_Of (Ni, Xi));
+   begin
+      if Fi > 0.0 then
+         return
+           Real_Value (Norm_Sqr (T) * (Flux (Pol, Nt, Q_Of (Nt, Xi)) / Fi));
+      end if;
+      return
+        (Ok      => False,
+         Failure => No_Value_Error ("no energy flux in the incident medium"));
+   end Power_Transmittance;
+
+   function Check_Interface
+     (Incident, Transmitted : Complex; Xi : Real) return Status
+   is
+      S : Status := Check_Index ("incident", Incident);
+   begin
+      if S.Ok then
+         S := Check_Index ("transmitted", Transmitted);
+      end if;
+      if S.Ok then
+         S := Check_Non_Negative ("tangential_index", Xi);
+      end if;
+      return S;
+   end Check_Interface;
+
+   function Fail (S : Status) return Complex_Result
+   is (Ok => False, Failure => S.Failure);
+
+   function Fail (S : Status) return Result
+   is (Ok => False, Failure => S.Failure);
+
+   function Normal_Index (Index : Complex; Xi : Real) return Complex_Result is
+      S : Status := Check_Index ("index", Index);
+   begin
+      if S.Ok then
+         S := Check_Non_Negative ("tangential_index", Xi);
+      end if;
+      return (if S.Ok then Complex_Value (Q_Of (Index, Xi)) else Fail (S));
+   end Normal_Index;
+
+   function Fresnel_Reflection
+     (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
+      return Complex_Result
+   is
+      S : constant Status := Check_Interface (Incident, Transmitted, Xi);
+   begin
+      if not S.Ok then
+         return Fail (S);
+      end if;
+      return Complex_Value (Coefficients (Pol, Incident, Transmitted, Xi).R);
+   end Fresnel_Reflection;
+
+   function Fresnel_Transmission
+     (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
+      return Complex_Result
+   is
+      S : constant Status := Check_Interface (Incident, Transmitted, Xi);
+   begin
+      if not S.Ok then
+         return Fail (S);
+      end if;
+      return Complex_Value (Coefficients (Pol, Incident, Transmitted, Xi).T);
+   end Fresnel_Transmission;
+
+   function Interface_Reflectance
+     (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
+      return Result
+   is
+      S : constant Status := Check_Interface (Incident, Transmitted, Xi);
+   begin
+      if not S.Ok then
+         return Fail (S);
+      end if;
+      return
+        Real_Value
+          (Norm_Sqr (Coefficients (Pol, Incident, Transmitted, Xi).R));
+   end Interface_Reflectance;
+
+   function Interface_Transmittance
+     (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
+      return Result
+   is
+      S : constant Status := Check_Interface (Incident, Transmitted, Xi);
+   begin
+      if not S.Ok then
+         return Fail (S);
+      end if;
+      return
+        Power_Transmittance
+          (Pol,
+           Coefficients (Pol, Incident, Transmitted, Xi).T,
+           Incident,
+           Transmitted,
+           Xi);
+   end Interface_Transmittance;
+
+   type Rough_Kind is (Reflection, Debye_Waller, Transmission);
+
+   function Rough_Amplitude
+     (Pol                       : Polarization;
+      Ni, Nt                    : Complex;
+      Xi, Wavelength, Roughness : Real;
+      Kind                      : Rough_Kind) return Complex_Result
+   is
+      S : Status := Check_Interface (Ni, Nt, Xi);
+   begin
+      if S.Ok then
+         S := Check_Positive ("wavelength", Wavelength);
+      end if;
+      if S.Ok then
+         S := Check_Non_Negative ("roughness", Roughness);
+      end if;
+      if not S.Ok then
+         return Fail (S);
+      end if;
+      declare
+         C    : constant Coefficient_Pair := Coefficients (Pol, Ni, Nt, Xi);
+         Base : constant Complex := (if Kind = Transmission then C.T else C.R);
+      begin
+         if Roughness = 0.0 then
+            return Complex_Value (Base);
+         end if;
+         declare
+            Factor : constant Real := (2.0 * Pi) / Wavelength;
+            K1     : constant Complex := Scale (Q_Of (Ni, Xi), Factor);
+            K2     : constant Complex := Scale (Q_Of (Nt, Xi), Factor);
+            Sigma2 : constant Real := Roughness * Roughness;
+            Expo   : constant Complex :=
+              (case Kind is
+                 when Reflection   => Scale (K1 * K2, -2.0 * Sigma2),
+                 when Debye_Waller => Scale (K1 * K1, -2.0 * Sigma2),
+                 when Transmission =>
+                   Scale ((K1 - K2) * (K1 - K2), Sigma2 * 0.5));
+         begin
+            return
+              Complex_Value (Base * Cis ((Re => Expo.Im, Im => -Expo.Re)));
+         end;
+      end;
+   end Rough_Amplitude;
+
+   function Rough_Reflection
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Complex;
+      Xi, Wavelength, Roughness : Real) return Complex_Result
+   is (Rough_Amplitude
+         (Pol, Incident, Transmitted, Xi, Wavelength, Roughness, Reflection));
+
+   function Debye_Waller_Reflection
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Complex;
+      Xi, Wavelength, Roughness : Real) return Complex_Result
+   is (Rough_Amplitude
+         (Pol,
+          Incident,
+          Transmitted,
+          Xi,
+          Wavelength,
+          Roughness,
+          Debye_Waller));
+
+   function Rough_Transmission
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Complex;
+      Xi, Wavelength, Roughness : Real) return Complex_Result
+   is (Rough_Amplitude
+         (Pol,
+          Incident,
+          Transmitted,
+          Xi,
+          Wavelength,
+          Roughness,
+          Transmission));
+
+   function Rough_Interface_Reflectance
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Complex;
+      Xi, Wavelength, Roughness : Real) return Result
+   is
+      Z : constant Complex_Result :=
+        Rough_Reflection
+          (Pol, Incident, Transmitted, Xi, Wavelength, Roughness);
+   begin
+      return
+        (if Z.Ok
+         then Real_Value (Norm_Sqr (Z.Value))
+         else (Ok => False, Failure => Z.Failure));
+   end Rough_Interface_Reflectance;
+
+end Ricemath_Thinfilm.Plane_Interface;

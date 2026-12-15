@@ -46,7 +46,11 @@ is
    --  Ada rejects (0,0); Rust atan2 retains the signs of both zeros.
    function Atan2 (Y, X : Real) return Real is
    begin
-      if Y = 0.0 and then X = 0.0 then
+      if Y > Real'Last then
+         return (if X > Real'Last then Pi * 0.25 else Pi * 0.5);
+      elsif X > Real'Last then
+         return 0.0;
+      elsif Y = 0.0 and then X = 0.0 then
          if 1.0 / X < 0.0 then
             return (if 1.0 / Y < 0.0 then -Pi else Pi);
          end if;

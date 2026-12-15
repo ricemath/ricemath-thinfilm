@@ -42,4 +42,5 @@ is subtype Real is P.Real_Type; subtype Complex is P.Complex; subtype Layer is P
    --  Invalid_Input "out" for unequal lengths; outputs may be partly written on No_Value.
    function Stack_Layer_Absorptances (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
       Substrate : Complex; Wavelength, Angle : Real;
-      Output            : in out Real_Array) return Status; end Ricemath_Thinfilm.Stack;
+      Output            : in out Real_Array) return Status;
+end Ricemath_Thinfilm.Stack;

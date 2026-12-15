@@ -111,7 +111,8 @@ package body Ellipsometry_Tests is
                         begin
                            Assert (Got.Count = O'Length, "component count " & Id);
                            for J in O'Range loop
-                              Assert (Replay.Within (abs (Got.Values (J) - O (J)), Bound), "O " & Id);
+                              Assert (Replay.Within (abs (Got.Values (J) - O (J)), Bound),
+                                      "O " & Id);
                               Assert (Replay.Route_X_Ok (Got.Values (J), X (J), O (J), Bound),
                                       "X " & Id);
                            end loop;
@@ -129,7 +130,45 @@ package body Ellipsometry_Tests is
                       (if Suffix = "" then 13 else 15));
          Replay_File ("tests/data/ellips2" & Suffix & ".tsv", 25, 7);
       end Fixtures;
-      procedure Properties is begin null; end Properties;
+      --  Given coefficients and measured angles, when converted, then Rust route P holds.
+      procedure Properties is
+         Pi : constant Real := Real (Long_Float'(Ada.Numerics.Pi));
+         Tol : constant Real := Real (256.0 * Eps);
+         type Samples is array (Positive range <>) of Complex;
+         Rp : constant Complex := (0.25, -0.5); Rs : constant Complex := (-0.75, 0.25);
+         Base : constant E.Pair := E.Ellipsometric_Angles (Rp, Rs).Value;
+         A : E.Pair; Z, P, S : Complex; N : E.Triple; None : E.St.Layer_Array (1 .. 0);
+         procedure Close (X, Y : Real; Bound : Real := Tol) is
+         begin Assert (abs (X - Y) <= Bound, "route P"); end Close;
+      begin
+         for C of Samples'[(0.5, -0.25), (-0.5, 0.25), (0.0, 0.75), (-1.0, 0.0), (2.0, -1.0)] loop
+            A := E.Ellipsometric_Angles (C, C).Value;
+            Close (A (1), Pi * 0.25, Real (5.0 * Eps)); Close (A (2), 0.0, Real (5.0 * Eps));
+         end loop;
+         for F of Samples'[(2.0, 0.0), (0.5, -0.5), (-1.25, 0.75), (0.0, 3.0)] loop
+            A := E.Ellipsometric_Angles (Rp * F, Rs * F).Value;
+            Close (A (1), Base (1)); Close (A (2), Base (2)); end loop;
+         for Psi of E.Triple'[0.1, 0.7, 1.5] loop
+            for Phase of E.Triple'[-Pi, 0.0, Pi] loop
+               N := E.Ellipsometric_Nsc (Psi, Phase).Value;
+               Close (N (1) * N (1) + N (2) * N (2) + N (3) * N (3), 1.0);
+               A := E.Ellipsometric_Angles (E.Rho_From_Angles (Psi, Phase).Value, (1.0, 0.0)).Value;
+               Close (A (1), Psi); Close (Fn.Sin (A (2) - Phase), 0.0);
+               Assert (Fn.Cos (A (2) - Phase) > 0.0, "phase branch"); end loop; end loop;
+         for Sub of Samples'[(4.15, 0.044), (1.5, 0.0), (0.97, 1.87)] loop
+            for Angle of E.Triple'[Pi / 6.0, Pi / 4.0, Pi / 3.0] loop
+               P := Fresnel_Reflection (Ty.P, (1.0, 0.0), Sub, Fn.Sin (Angle)).Value;
+               S := Fresnel_Reflection (Ty.S, (1.0, 0.0), Sub, Fn.Sin (Angle)).Value;
+               Z := E.Pseudo_Dielectric (P, S, 1.0, Angle).Value; P := Sub * Sub;
+               Close (Z.Re, P.Re, Tol * abs P.Re); Close (Z.Im, P.Im, Tol * (1.0 + abs P.Im));
+               A := E.Stack_Ellipsometric_Angles (1.0, None, Sub, 633.0, Angle).Value;
+               Z := E.Pseudo_Dielectric_From_Angles (A (1), A (2), 1.0, Angle).Value;
+               Close (Z.Re, P.Re, Tol * abs P.Re); Close (Z.Im, P.Im, Tol * (1.0 + abs P.Im));
+            end loop; end loop;
+         Assert (E.Ellipsometric_Angles ((0.0, 0.0), Rs).Failure.Kind = No_Value, "zero rp");
+         Assert (Image (E.Pseudo_Dielectric (Rp, Rs, 1.0, 0.0).Failure.Name) = "angle",
+                 "zero angle");
+      end Properties;
       function Sample (K : Positive) return Long_Float is
          A : constant E.Pair_Result := E.Ellipsometric_Angles ((0.25, 0.5), (-0.75, 0.25));
          Z : constant Complex_Result := E.Pseudo_Dielectric ((0.25, 0.5), (-0.75, 0.25), 1.5, 0.5);

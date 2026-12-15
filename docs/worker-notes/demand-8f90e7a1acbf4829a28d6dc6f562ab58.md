@@ -34,3 +34,4 @@ XLL lint passed, but Wine could not create its server directory under read-only 
 - 2026-12-15T02:05:23Z launcher: no commit for 60 s; 1651 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-8f90e7a1acbf4829a28d6dc6f562ab58.md.
 The final gate rerun is passing cached Rust checks with temporary cache/runtime paths. Only the release workflow, its regression tests and this required worker record were changed.
 The gate rerun passed Rust, C, Go, Ada and WebAssembly checks again and reached Python. Temporary runtime/cache settings remain shell-only; no additional files were changed.
+Python ctypes passed again with 10686 tests and three skips; PyO3 build and clippy also passed. Continuing through package checks toward the Wine harness with the temporary runtime directory.

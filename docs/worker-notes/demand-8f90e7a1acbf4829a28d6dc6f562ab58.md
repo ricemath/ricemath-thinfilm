@@ -38,3 +38,5 @@ Python ctypes passed again with 10686 tests and three skips; PyO3 build and clip
 All 93 PyO3 tests and 23 wheel validation tests passed again. The gate is now in Perl checks; continuing toward MATLAB, Excel and XLL.
 Perl and MATLAB checks passed again, including MATLAB replay with zero differences. The final rerun reached Excel; XLL and Wine follow.
 - 2026-12-15T02:11:11Z launcher: no commit for 60 s; 1999 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-8f90e7a1acbf4829a28d6dc6f562ab58.md.
+Excel tests and the XLL cross build passed again. XLL static analysis is finishing; Wine will use the writable runtime directory on this run.
+Wine still uses /run/user/1000 despite XDG_RUNTIME_DIR, so the gate remains blocked at its UDF harness. Inspecting the generated Wine runtime paths only to determine whether a temporary environment workaround is possible; release tests are complete.

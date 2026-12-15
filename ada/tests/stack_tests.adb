@@ -23,6 +23,7 @@ package body Stack_Tests is
       procedure Replay_Rows;
       procedure Properties;
       procedure Profiles;
+      function Sample (Name, Variant : String) return Long_Float;
    end Checks;
 
    package body Checks is
@@ -33,21 +34,6 @@ package body Stack_Tests is
       use I;
 
       type Vector is array (Positive range <>) of Real;
-
-      type Outcome (Ok : Boolean := True) is record
-         case Ok is
-            when True =>
-               Y : Long_Float := 0.0;
-
-            when False =>
-               Failure : Error;
-         end case;
-      end record;
-
-      function Of_Result (R : Result) return Outcome
-      is (if R.Ok
-          then (Ok => True, Y => Long_Float (R.Value))
-          else (Ok => False, Failure => R.Failure));
 
       function Cx (Re, Im : Real) return Complex
       is (Re => Re, Im => Im);
@@ -79,7 +65,7 @@ package body Stack_Tests is
       function Is_Mine (Name : String) return Boolean
       is (Name'Length > 6 and then Name (Name'First .. Name'First + 5) = "stack_");
 
-      function Call (Name, Variant : String; V : Vector) return Outcome is
+      function Call (Name, Variant : String; V : Vector) return Result is
          Pol : constant Polarization := (if Variant (Variant'First) = 's' then Ty.S else Ty.P);
          Profile : constant Boolean := Name in "stack_flux_at" | "stack_absorption_density";
          N : constant Positive := V'Last - (if Profile then 1 else 0);
@@ -109,8 +95,8 @@ package body Stack_Tests is
             if not Z.Ok then
                return (Ok => False, Failure => Z.Failure);
             end if;
-            return (Ok => True, Y => Long_Float
-                    (if Variant (Variant'Last) = 'm' then Z.Value.Im else Z.Value.Re));
+            return Real_Value
+              (if Variant (Variant'Last) = 'm' then Z.Value.Im else Z.Value.Re);
          elsif Name = "stack_reflectance" then
             R := St.Stack_Reflectance (Pol, V (1), Layers, Sub, V (N - 1), V (N));
          elsif Name = "stack_transmittance" then
@@ -135,7 +121,7 @@ package body Stack_Tests is
             R := St.Stack_Absorption_Density
               (Pol, V (1), Layers, Sub, V (N - 1), V (N), J, V (V'Last));
          end if;
-         return Of_Result (R);
+         return R;
       end Call;
 
       function Matches (E : Error; Want : String) return Boolean
@@ -169,7 +155,7 @@ package body Stack_Tests is
                   Id  : constant String :=
                     Cell (R, "function") & " " & Cell (R, "variant") & " "
                     & Cell (R, "args");
-                  Got : Outcome;
+                  Got : Result;
                begin
                   Got := Call (Cell (R, "function"), Cell (R, "variant"), Parse (Cell (R, "args")));
                   Rows := Rows + 1;
@@ -182,12 +168,12 @@ package body Stack_Tests is
                      Assert (Got.Ok, Path & ": value row " & Id);
                      Assert
                        (Replay.Route_O_Ok
-                          (Got.Y, Num (R, "o"), Eps, Num (R, "scale"), Num (R, "k")),
+                          (Long_Float (Got.Value), Num (R, "o"), Eps, Num (R, "scale"), Num (R, "k")),
                         Path & ": route O " & Id);
                      if Cell (R, "x") /= "-" then
                         Assert
                           (Replay.Route_X_Ok
-                             (Got.Y, Num (R, "x"), Num (R, "o"),
+                             (Long_Float (Got.Value), Num (R, "x"), Num (R, "o"),
                               Num (R, "k") * (Eps * Num (R, "scale"))),
                            Path & ": route X " & Id);
                      end if;
@@ -215,6 +201,14 @@ package body Stack_Tests is
 
       function Near (Got, Want : Real; Tol : Long_Float) return Boolean
       is (abs (Long_Float (Got) - Long_Float (Want)) <= Tol);
+
+      function Sample (Name, Variant : String) return Long_Float is
+         V : constant Vector := Parse
+           ("1;2.25;0.5;40;1.5;0;80;1.5;0.25;500;0.5"
+            & (if Name in "stack_flux_at" | "stack_absorption_density" then ";33" else ""));
+      begin
+         return Long_Float (Call (Name, Variant, V).Value);
+      end Sample;
 
       --  Given lossless or absorbing stacks, when evaluated, then Rust route P holds.
       procedure Properties is
@@ -321,6 +315,8 @@ package body Stack_Tests is
       F32.Replay_Rows;
    end Fixtures;
 
+   type Names is array (Positive range <>) of access constant String;
+
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -328,6 +324,23 @@ package body Stack_Tests is
       F32.Properties;
       F64.Profiles;
       F32.Profiles;
+      for N of Names'[new String'("stack_reflection"), new String'("stack_transmission"),
+                 new String'("stack_reflectance"), new String'("stack_transmittance"),
+                 new String'("stack_absorptance"), new String'("stack_flux_at"),
+                 new String'("stack_absorption_density")] loop
+         for V of Names'[new String'("s.re"), new String'("p.re"),
+                    new String'("s.im"), new String'("p.im")] loop
+            declare
+               Variant : constant String :=
+                 (if N.all in "stack_flux_at" | "stack_absorption_density" then V (1) & ".0"
+                  else V.all);
+               X : constant Long_Float := F32.Sample (N.all, Variant);
+               Y : constant Long_Float := F64.Sample (N.all, Variant);
+            begin
+               Assert (abs (X / Y - 1.0) < 1.0E-5, "precision agreement " & N.all);
+            end;
+         end loop;
+      end loop;
    end Properties;
 
    overriding function Name (T : Stack_Case) return AUnit.Message_String is

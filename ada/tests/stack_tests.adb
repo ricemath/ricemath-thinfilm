@@ -1,21 +1,14 @@
-with Ada.Exceptions;
-with Ada.Numerics.Generic_Elementary_Functions;
-with AUnit.Assertions;
-with Fixture_Reader;
-with Ada.Strings.Fixed;
-with Replay;
-with Ricemath_Thinfilm.Stack;
-with Ricemath_Thinfilm.Plane_Interface;
+--  Replays and route P ports of tests/stack.rs, layer_abs.rs and profile.rs.
+with Ada.Exceptions, Ada.Numerics.Generic_Elementary_Functions, Ada.Strings.Fixed;
+with AUnit.Assertions, Fixture_Reader, Replay;
+with Ricemath_Thinfilm.Stack, Ricemath_Thinfilm.Plane_Interface;
 package body Stack_Tests is
-   use AUnit.Assertions;
-   use Ricemath_Thinfilm;
+   use AUnit.Assertions; use Ricemath_Thinfilm;
    generic
       type Real is digits <>;
       Suffix : String; Eps : Long_Float; Tight : Long_Float; Want_Rows : Natural;
    package Checks is
-      procedure Replay_Rows;
-      procedure Properties;
-      procedure Profiles;
+      procedure Replay_Rows; procedure Properties; procedure Profiles;
       function Sample (Name, Variant : String) return Long_Float; end Checks;
    package body Checks is
       package I is new Ricemath_Thinfilm.Plane_Interface (Real);
@@ -26,10 +19,8 @@ package body Stack_Tests is
       function Cx (Re, Im : Real) return Complex
       is (Re => Re, Im => Im);
       function Parse (S : String) return Vector is
-         N          : Natural := 1;
-         First      : Positive := S'First;
-         K          : Natural := 0;
-         Value      : Long_Float; Absent, Ok : Boolean;
+         N          : Natural := 1; First      : Positive := S'First;
+         K          : Natural := 0; Value      : Long_Float; Absent, Ok : Boolean;
       begin for Ch of S loop
             N := N + (if Ch = ';' then 1 else 0); end loop;
          return V : Vector (1 .. N) do
@@ -37,8 +28,7 @@ package body Stack_Tests is
                if J > S'Last or else S (J) = ';' then
                   Fixture_Reader.Parse_Number
                     (S (First .. J - 1), Value, Absent, Ok);
-                  Assert (Ok and then not Absent, "number " & S);
-                  K := K + 1;
+                  Assert (Ok and then not Absent, "number " & S); K := K + 1;
                   V (K) := Real (Value);
                   First := J + 1; end if; end loop; end return; end Parse;
       function Call (Name, Variant : String; V : Vector) return Result is
@@ -46,8 +36,7 @@ package body Stack_Tests is
          Profile : constant Boolean := Name in "stack_flux_at" | "stack_absorption_density";
          N : constant Positive := V'Last - (if Profile then 1 else 0);
          Layers : St.Layer_Array (7 .. 7 + (N - 5) / 3 - 1);
-         Sub : constant Complex := Cx (V (N - 3), V (N - 2));
-         J : Natural := 0;
+         Sub : constant Complex := Cx (V (N - 3), V (N - 2)); J : Natural := 0;
          Dot : constant Natural := Ada.Strings.Fixed.Index (Variant, ".");
          Z : Complex_Result; R : Result;
          Out_Values : St.Real_Array (13 .. 12 + Layers'Length); S : Status;
@@ -93,8 +82,7 @@ package body Stack_Tests is
           else E.Kind = Invalid_Input
             and then Image (E.Name) = Want (Want'First + 13 .. Want'Last));
       procedure Replay_File (Path : String; Rows, Errors : out Natural) is
-         T       : Fixture_Reader.Table; Read_Status : Status;
-         use Fixture_Reader;
+         T       : Fixture_Reader.Table; Read_Status : Status; use Fixture_Reader;
          function Cell (R : Row; Name : String) return String
          is (R.Element (Col (T, Name)));
          function Num (R : Row; Name : String) return Long_Float is
@@ -102,8 +90,7 @@ package body Stack_Tests is
          begin Parse_Number (Cell (R, Name), V, Absent, Ok);
             return V; end Num;
       begin Rows := 0;
-         Errors := 0;
-         Read (Path, T, Read_Status);
+         Errors := 0; Read (Path, T, Read_Status);
          Assert (Read_Status.Ok, "read " & Path);
          for R of T.Rows loop
             if Cell (R, "function")'Length > 6
@@ -151,8 +138,9 @@ package body Stack_Tests is
       is (abs (Long_Float (Got) - Long_Float (Want)) <= Tol);
       function Sample (Name, Variant : String) return Long_Float is
          V : constant Vector := Parse
-           ("1;2.25;0.5;40;1.5;0;80;1.5;0.25;500;0.5"
-            & (if Name in "stack_flux_at" | "stack_absorption_density" then ";33" else ""));
+           (if Name in "stack_flux_at" | "stack_absorption_density"
+            then "1;1.7;0.02;100;1.5;0;550;0.5;33"
+            else "1;2.25;0.5;40;1.5;0;80;1.5;0.25;500;0.5");
       begin return Long_Float (Call (Name, Variant, V).Value); end Sample;
       --  Given lossless or absorbing stacks, when evaluated, then Rust route P holds.
       procedure Properties is
@@ -207,8 +195,7 @@ package body Stack_Tests is
       procedure Profiles is
          Layers : constant St.Layer_Array (1 .. 2) :=
            [(Cx (1.46, 0.0), 80.0), (Cx (0.97, 1.87), 20.0)];
-         Sub : constant Complex := Cx (1.5, 0.0);
-         Sum, A, D, Total : Real; F : Result;
+         Sub : constant Complex := Cx (1.5, 0.0); Sum, A, D, Total : Real; F : Result;
       begin for Pol in Ty.Polarization loop
             Total := 0.0;
             for J in 0 .. 1 loop
@@ -237,8 +224,7 @@ package body Stack_Tests is
    type Names is array (Positive range <>) of access constant String;
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T); begin F64.Properties; F32.Properties;
-      F64.Profiles;
-      F32.Profiles;
+      F64.Profiles; F32.Profiles;
       for N of Names'[new String'("stack_reflection"), new String'("stack_transmission"),
                  new String'("stack_reflectance"), new String'("stack_transmittance"),
                  new String'("stack_absorptance"), new String'("stack_flux_at"),

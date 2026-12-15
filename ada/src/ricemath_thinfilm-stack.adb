@@ -53,16 +53,11 @@ is
       return S;
    end Check_All;
 
-   type Wave (Ok : Boolean := True) is record
-      case Ok is
-         when True =>
-            R, T                       : Complex := Zero;
-            Xi                         : Real := 0.0;
-            Carried, Below, Phase, Top : Complex := Zero;
-
-         when False =>
-            Failure : Error;
-      end case;
+   type Wave is record
+      State                      : Status := (Ok => True);
+      R, T                       : Complex := Zero;
+      Xi                         : Real := 0.0;
+      Carried, Below, Phase, Top : Complex := Zero;
    end record;
 
    function Recursion
@@ -81,7 +76,7 @@ is
       C            : Coefficient_Pair;
    begin
       if not S.Ok then
-         return (Ok => False, Failure => S.Failure);
+         return (State => S, others => <>);
       end if;
       W.Xi := Ambient * Fn.Sin (Angle);
       if Layers'Length > 0 then
@@ -135,8 +130,8 @@ is
       W : constant Wave :=
         Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
    begin
-      if not W.Ok then
-         return (Ok => False, Failure => W.Failure);
+      if not W.State.Ok then
+         return (Ok => False, Failure => W.State.Failure);
       end if;
       return Complex_Value (W.R);
    end Stack_Reflection;
@@ -151,8 +146,8 @@ is
       W : constant Wave :=
         Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
    begin
-      if not W.Ok then
-         return (Ok => False, Failure => W.Failure);
+      if not W.State.Ok then
+         return (Ok => False, Failure => W.State.Failure);
       end if;
       return Complex_Value (W.T);
    end Stack_Transmission;
@@ -167,8 +162,8 @@ is
       W : constant Wave :=
         Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
    begin
-      if not W.Ok then
-         return (Ok => False, Failure => W.Failure);
+      if not W.State.Ok then
+         return (Ok => False, Failure => W.State.Failure);
       end if;
       return Real_Value (Norm_Sqr (W.R));
    end Stack_Reflectance;
@@ -183,8 +178,8 @@ is
       W : constant Wave :=
         Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
    begin
-      if not W.Ok then
-         return (Ok => False, Failure => W.Failure);
+      if not W.State.Ok then
+         return (Ok => False, Failure => W.State.Failure);
       end if;
       return Power_Transmittance (Pol, W.T, (Ambient, 0.0), Substrate, W.Xi);
    end Stack_Transmittance;
@@ -199,8 +194,8 @@ is
       W : constant Wave :=
         Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
    begin
-      if not W.Ok then
-         return (Ok => False, Failure => W.Failure);
+      if not W.State.Ok then
+         return (Ok => False, Failure => W.State.Failure);
       end if;
       declare
          T : constant Result :=
@@ -260,8 +255,8 @@ is
           (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected);
       S : constant Status := Check_Layer (Selected, Layers);
    begin
-      if not W.Ok then
-         return (Ok => False, Failure => W.Failure);
+      if not W.State.Ok then
+         return (Ok => False, Failure => W.State.Failure);
       elsif not S.Ok then
          return (Ok => False, Failure => S.Failure);
       end if;
@@ -293,8 +288,8 @@ is
       W : constant Wave :=
         Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
    begin
-      if not W.Ok then
-         return (Ok => False, Failure => W.Failure);
+      if not W.State.Ok then
+         return (Ok => False, Failure => W.State.Failure);
       end if;
       if Output'Length /= Layers'Length then
          return
@@ -338,8 +333,8 @@ is
           (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected);
       S : Status := Check_Layer (Selected, Layers);
    begin
-      if not W.Ok then
-         return (Ok => False, Failure => W.Failure);
+      if not W.State.Ok then
+         return (Ok => False, Failure => W.State.Failure);
       elsif not S.Ok then
          return (Ok => False, Failure => S.Failure);
       end if;

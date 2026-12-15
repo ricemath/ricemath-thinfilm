@@ -35,14 +35,7 @@ procedure Example is
       end if;
    end Show;
 
-   procedure Show (Label : String; Answer : Film.Result) is
-   begin
-      if Answer.Ok then
-         Ada.Text_IO.Put_Line (Label & ": " & Fmt (Answer.Value));
-      else
-         Ada.Text_IO.Put_Line (Label & ": " & Ricemath_Thinfilm.Display (Answer.Failure));
-      end if;
-   end Show;
+
 begin
    Show ("Film reflectance at 550 nm",
          Film.Film_Reflectance

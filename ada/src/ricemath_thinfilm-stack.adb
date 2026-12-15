@@ -55,7 +55,7 @@ is
       R, T                       : Complex := Zero;
       Xi                         : Real := 0.0;
       Carried, Below, Phase, Top : Complex := Zero;
-      N, Q : Complex := Zero;
+      N, Q                       : Complex := Zero;
    end record;
 
    function Recursion
@@ -125,9 +125,10 @@ is
       Layers            : Layer_Array;
       Substrate         : Complex;
       Wavelength, Angle : Real;
-      Kind : Power_Kind) return Result
+      Kind              : Power_Kind) return Result
    is
-      W : constant Wave := Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
+      W : constant Wave :=
+        Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
       T : Result;
    begin
       if not W.State.Ok then
@@ -136,8 +137,10 @@ is
          return Real_Value (Norm_Sqr (W.R));
       end if;
       T := Power_Transmittance (Pol, W.T, (Ambient, 0.0), Substrate, W.Xi);
-      return (if not T.Ok or else Kind = Transmitted then T
-              else Real_Value ((1.0 - Norm_Sqr (W.R)) - T.Value));
+      return
+        (if not T.Ok or else Kind = Transmitted
+         then T
+         else Real_Value ((1.0 - Norm_Sqr (W.R)) - T.Value));
    end Power;
    function Stack_Reflection
      (Pol               : P.Polarization;
@@ -146,10 +149,13 @@ is
       Substrate         : Complex;
       Wavelength, Angle : Real) return Complex_Result
    is
-      W : constant Wave := Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
+      W : constant Wave :=
+        Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
    begin
-      return (if W.State.Ok then Complex_Value (W.R)
-              else (Ok => False, Failure => W.State.Failure));
+      return
+        (if W.State.Ok
+         then Complex_Value (W.R)
+         else (Ok => False, Failure => W.State.Failure));
    end Stack_Reflection;
    function Stack_Transmission
      (Pol               : P.Polarization;
@@ -158,10 +164,13 @@ is
       Substrate         : Complex;
       Wavelength, Angle : Real) return Complex_Result
    is
-      W : constant Wave := Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
+      W : constant Wave :=
+        Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
    begin
-      return (if W.State.Ok then Complex_Value (W.T)
-              else (Ok => False, Failure => W.State.Failure));
+      return
+        (if W.State.Ok
+         then Complex_Value (W.T)
+         else (Ok => False, Failure => W.State.Failure));
    end Stack_Transmission;
    function Stack_Reflectance
      (Pol               : P.Polarization;
@@ -176,7 +185,8 @@ is
       Layers            : Layer_Array;
       Substrate         : Complex;
       Wavelength, Angle : Real) return Result
-   is (Power (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Transmitted));
+   is (Power
+         (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Transmitted));
    function Stack_Absorptance
      (Pol               : P.Polarization;
       Ambient           : Real;
@@ -198,16 +208,24 @@ is
    end Net_Flux;
 
    function Layer_State
-     (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
-      Substrate : Complex; Wavelength, Angle : Real; Selected : Natural) return Wave
+     (Pol               : P.Polarization;
+      Ambient           : Real;
+      Layers            : Layer_Array;
+      Substrate         : Complex;
+      Wavelength, Angle : Real;
+      Selected          : Natural) return Wave
    is
-      W : Wave := Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected);
+      W : Wave :=
+        Recursion
+          (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected);
    begin
       if not W.State.Ok then
          return W;
       elsif Selected >= Layers'Length then
-         W.State := (Ok => False, Failure =>
-           Invalid ("layer", "must be less than the number of layers"));
+         W.State :=
+           (Ok      => False,
+            Failure =>
+              Invalid ("layer", "must be less than the number of layers"));
       else
          W.N := Layers (Layers'First + Selected).Index;
 
@@ -222,9 +240,13 @@ is
       N : constant Complex := (Ambient, 0.0);
       V : constant Real := Flux (Pol, N, Q_Of (N, Xi));
    begin
-      return (if V <= 0.0 then
-        (Ok => False, Failure => No_Value_Error ("no energy flux in the incident medium"))
-        else (Ok => True, Value => V));
+      return
+        (if V <= 0.0
+         then
+           (Ok      => False,
+            Failure =>
+              No_Value_Error ("no energy flux in the incident medium"))
+         else (Ok => True, Value => V));
    end Incoming;
    function Stack_Layer_Absorptance
      (Pol               : P.Polarization;
@@ -235,7 +257,8 @@ is
       Selected          : Natural) return Result
    is
       W : constant Wave :=
-        Layer_State (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected);
+        Layer_State
+          (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected);
    begin
       if not W.State.Ok then
          return (Ok => False, Failure => W.State.Failure);
@@ -243,15 +266,17 @@ is
       end if;
       declare
          F              : constant Result := Incoming (Pol, Ambient, W.Xi);
-         Bottom : Complex;
+         Bottom         : Complex;
          Enters, Leaves : Real;
       begin
          if not F.Ok then
             return F;
          end if;
          Bottom := W.Top * W.Phase;
-         Enters := Net_Flux (Pol, W.N, W.Q, W.Top, W.Carried * W.Top) / F.Value;
-         Leaves := Net_Flux (Pol, W.N, W.Q, Bottom, W.Below * Bottom) / F.Value;
+         Enters :=
+           Net_Flux (Pol, W.N, W.Q, W.Top, W.Carried * W.Top) / F.Value;
+         Leaves :=
+           Net_Flux (Pol, W.N, W.Q, Bottom, W.Below * Bottom) / F.Value;
          return Real_Value (Enters - Leaves);
       end;
    end Stack_Layer_Absorptance;
@@ -308,7 +333,8 @@ is
       Density           : Boolean) return Result
    is
       W : constant Wave :=
-        Layer_State (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected);
+        Layer_State
+          (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected);
       S : Status;
    begin
       if not W.State.Ok then
@@ -339,5 +365,62 @@ is
          end if;
          Q := Q_Of (L.Index, W.Xi);
          K := Scale (Q, (Pi * 2.0) / Wavelength);
-    
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1806 bytes)
+         Forward := W.Top * Cis (Scale (K, Depth));
+         Backward :=
+           (W.Below * (W.Top * W.Phase))
+           * Cis (Scale (K, L.Thickness - Depth));
+         Weight :=
+           (if Pol = Ty.S then Q else (L.Index * Conj (Q)) / Conj (L.Index));
+         Product := Backward * Conj (Forward);
+         Cross := Product.Re;
+         Interference := (2.0 * 2.0) * K.Re * Weight.Im * Cross;
+         Base :=
+           2.0 * K.Im * Weight.Re * (Norm_Sqr (Forward) + Norm_Sqr (Backward));
+         return
+           Real_Value
+             (if Density
+              then
+                (if Pol = Ty.S
+                 then Base + Interference
+                 else Base - Interference)
+                / F.Value
+              else Net_Flux (Pol, L.Index, Q, Forward, Backward) / F.Value);
+      end;
+   end Profile;
+   function Stack_Flux_At
+     (Pol               : P.Polarization;
+      Ambient           : Real;
+      Layers            : Layer_Array;
+      Substrate         : Complex;
+      Wavelength, Angle : Real;
+      Selected          : Natural;
+      Depth             : Real) return Result
+   is (Profile
+         (Pol,
+          Ambient,
+          Layers,
+          Substrate,
+          Wavelength,
+          Angle,
+          Selected,
+          Depth,
+          False));
+   function Stack_Absorption_Density
+     (Pol               : P.Polarization;
+      Ambient           : Real;
+      Layers            : Layer_Array;
+      Substrate         : Complex;
+      Wavelength, Angle : Real;
+      Selected          : Natural;
+      Depth             : Real) return Result
+   is (Profile
+         (Pol,
+          Ambient,
+          Layers,
+          Substrate,
+          Wavelength,
+          Angle,
+          Selected,
+          Depth,
+          True));
+end Ricemath_Thinfilm.Stack;

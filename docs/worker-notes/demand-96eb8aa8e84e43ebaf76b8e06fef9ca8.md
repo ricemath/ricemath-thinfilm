@@ -12,3 +12,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. Rust,
 The gate rerun is in progress with a temporary writable cache; the benchmark and documentation changes are complete.
 The gate rerun continues without a code failure. I am waiting for all binding checks to finish before handing in the benchmark work.
 The temporary cache resolved Go staticcheck; Go lint reports zero issues. The full gate is proceeding through binding tests.
+Go race tests and benchmark smoke runs passed. The gate is checking cross builds; no further source changes are needed.

@@ -1,0 +1,416 @@
+with Ada.Numerics;
+with Ada.Numerics.Generic_Elementary_Functions;
+
+package body Ricemath_Thinfilm.Incoherent
+  with SPARK_Mode => Off  --  float arithmetic and elementary functions
+is
+
+   use P;
+
+   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+
+   Pi : constant Real := Real (Long_Float'(Ada.Numerics.Pi));
+
+   Not_Converging : constant String := "the reflection series does not converge";
+
+   Ok_Status : constant Status := (Ok => True);
+
+   function Check_Layer (Name : String; L : Layer) return Status is
+      S : constant Status := Check_Index (Name, L.Index);
+   begin
+      return (if S.Ok then Check_Non_Negative (Name, L.Thickness) else S);
+   end Check_Layer;
+
+   function Check_Angle (Angle : Real) return Status
+   is (if Angle - Angle /= 0.0
+       then (Ok => False, Failure => Invalid ("angle", "must be finite"))
+       elsif Angle >= 0.0 and then Angle < Pi * 0.5
+       then Ok_Status
+       else
+         (Ok      => False,
+          Failure =>
+            Invalid ("angle", "must be at least 0 and less than pi/2")));
+
+   function Check_Unit (Name : String; V : Real) return Status
+   is (if V - V /= 0.0
+       then (Ok => False, Failure => Invalid (Name, "must be finite"))
+       elsif V >= 0.0 and then V <= 1.0
+       then Ok_Status
+       else (Ok => False, Failure => Invalid (Name, "must be in [0, 1]")));
+
+   function Failed (S : Status) return Result
+   is ((Ok => False, Failure => S.Failure));
+
+   function Check_Common
+     (Ambient    : Real;
+      Exit_Index : Real;
+      Wavelength : Real;
+      Angle      : Real) return Status
+   is
+      S : Status := Check_Positive ("exit", Exit_Index);
+   begin
+      if S.Ok then
+         S := Check_Positive ("wavelength", Wavelength);
+      end if;
+      if S.Ok then
+         S := Check_Angle (Angle);
+      end if;
+      pragma Unreferenced (Ambient);
+      return S;
+   end Check_Common;
+
+   function Internal_Of (Index : Complex; D, Xi, Wavelength : Real) return Result
+   is
+      Q : constant Complex := Q_Of (Index, Xi);
+      X : constant Real := ((Pi * (2.0 * 2.0)) * (D / Wavelength)) * Q.Im;
+   begin
+      return Real_Value (Fn.Exp (-X));
+   end Internal_Of;
+
+   function Cascade_R_Of (Rf, Tf, Rfb, Tfb, Rb, A : Real) return Result is
+      A2  : constant Real := A * A;
+      Den : constant Real := 1.0 - (Rfb * Rb) * A2;
+   begin
+      if Den > 0.0 then
+         return Real_Value (Rf + ((Tf * Tfb) * (Rb * A2)) / Den);
+      end if;
+      return (Ok => False, Failure => No_Value_Error (Not_Converging));
+   end Cascade_R_Of;
+
+   function Cascade_T_Of (Tf, Rfb, Rb, Tb, A : Real) return Result is
+      Den : constant Real := 1.0 - (Rfb * Rb) * (A * A);
+   begin
+      if Den > 0.0 then
+         return Real_Value (((Tf * Tb) * A) / Den);
+      end if;
+      return (Ok => False, Failure => No_Value_Error (Not_Converging));
+   end Cascade_T_Of;
+
+   type Pair (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            R, T : Real;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   --  (R, T) of one bare interface; coefficients are computed twice as in the Rust code.
+   function Bare_Interface
+     (Pol : Polarization; Ni, Nt : Complex; Xi : Real) return Pair
+   is
+      R  : constant Real := Norm_Sqr (Coefficients (Pol, Ni, Nt, Xi).R);
+      Tr : constant Result :=
+        Power_Transmittance (Pol, Coefficients (Pol, Ni, Nt, Xi).T, Ni, Nt, Xi);
+   begin
+      if not Tr.Ok then
+         return (Ok => False, Failure => Tr.Failure);
+      end if;
+      return (Ok => True, R => R, T => Tr.Value);
+   end Bare_Interface;
+
+   type Slab_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            R, T : Real;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   function Slab_Terms
+     (Pol        : Polarization;
+      Ambient    : Real;
+      Slab       : Layer;
+      Exit_Index : Real;
+      Wavelength : Real;
+      Angle      : Real;
+      Want_R     : Boolean) return Slab_Result
+   is
+      Xi : constant Real := Ambient * Fn.Sin (Angle);
+      N0 : constant Complex := (Re => Ambient, Im => 0.0);
+      Ne : constant Complex := (Re => Exit_Index, Im => 0.0);
+      F  : constant Pair := Bare_Interface (Pol, N0, Slab.Index, Xi);
+      Fb : constant Pair :=
+        (if F.Ok then Bare_Interface (Pol, Slab.Index, N0, Xi) else F);
+      B  : constant Pair :=
+        (if Fb.Ok then Bare_Interface (Pol, Slab.Index, Ne, Xi) else Fb);
+   begin
+      if not B.Ok then
+         return (Ok => False, Failure => B.Failure);
+      end if;
+      declare
+         A : constant Result :=
+           Internal_Of (Slab.Index, Slab.Thickness, Xi, Wavelength);
+         C : constant Result :=
+           (if not A.Ok then A
+            elsif Want_R
+            then Cascade_R_Of (F.R, F.T, Fb.R, Fb.T, B.R, A.Value)
+            else Cascade_T_Of (F.T, Fb.R, B.R, B.T, A.Value));
+      begin
+         if not C.Ok then
+            return (Ok => False, Failure => C.Failure);
+         end if;
+         return (Ok => True, R => C.Value, T => C.Value);
+      end;
+   end Slab_Terms;
+
+   function Slab_Value
+     (Pol        : Polarization;
+      Ambient    : Real;
+      Slab       : Layer;
+      Exit_Index : Real;
+      Wavelength : Real;
+      Angle      : Real;
+      Want_R     : Boolean) return Result
+   is
+      S : Status := Check_Positive ("ambient", Ambient);
+   begin
+      if S.Ok then
+         S := Check_Layer ("slab", Slab);
+      end if;
+      if S.Ok then
+         S := Check_Common (Ambient, Exit_Index, Wavelength, Angle);
+      end if;
+      if not S.Ok then
+         return Failed (S);
+      end if;
+      declare
+         T : constant Slab_Result :=
+           Slab_Terms
+             (Pol, Ambient, Slab, Exit_Index, Wavelength, Angle, Want_R);
+      begin
+         return
+           (if T.Ok
+            then (Ok => True, Value => T.R)
+            else (Ok => False, Failure => T.Failure));
+      end;
+   end Slab_Value;
+
+   function Internal_Transmittance
+     (L : Layer; Tangential_Index, Wavelength : Real) return Result
+   is
+      S : Status := Check_Layer ("layer", L);
+   begin
+      if S.Ok then
+         S := Check_Non_Negative ("tangential_index", Tangential_Index);
+      end if;
+      if S.Ok then
+         S := Check_Positive ("wavelength", Wavelength);
+      end if;
+      if not S.Ok then
+         return Failed (S);
+      end if;
+      return Internal_Of (L.Index, L.Thickness, Tangential_Index, Wavelength);
+   end Internal_Transmittance;
+
+   function Cascade_Reflectance
+     (Front_Reflectance          : Real;
+      Front_Transmittance        : Real;
+      Front_Reflectance_Back     : Real;
+      Front_Transmittance_Back   : Real;
+      Back_Reflectance           : Real;
+      Internal                   : Real) return Result
+   is
+      Names  : constant array (1 .. 6) of access constant String := [others => null];
+      pragma Unreferenced (Names);
+      S : Status := Check_Unit ("front_reflectance", Front_Reflectance);
+   begin
+      if S.Ok then
+         S := Check_Unit ("front_transmittance", Front_Transmittance);
+      end if;
+      if S.Ok then
+         S := Check_Unit ("front_reflectance_back", Front_Reflectance_Back);
+      end if;
+      if S.Ok then
+         S := Check_Unit ("front_transmittance_back", Front_Transmittance_Back);
+      end if;
+      if S.Ok then
+         S := Check_Unit ("back_reflectance", Back_Reflectance);
+      end if;
+      if S.Ok then
+         S := Check_Unit ("internal", Internal);
+      end if;
+      if not S.Ok then
+         return Failed (S);
+      end if;
+      return
+        Cascade_R_Of
+          (Front_Reflectance, Front_Transmittance, Front_Reflectance_Back,
+           Front_Transmittance_Back, Back_Reflectance, Internal);
+   end Cascade_Reflectance;
+
+   function Cascade_Transmittance
+     (Front_Transmittance    : Real;
+      Front_Reflectance_Back : Real;
+      Back_Reflectance       : Real;
+      Back_Transmittance     : Real;
+      Internal               : Real) return Result
+   is
+      S : Status := Check_Unit ("front_transmittance", Front_Transmittance);
+   begin
+      if S.Ok then
+         S := Check_Unit ("front_reflectance_back", Front_Reflectance_Back);
+      end if;
+      if S.Ok then
+         S := Check_Unit ("back_reflectance", Back_Reflectance);
+      end if;
+      if S.Ok then
+         S := Check_Unit ("back_transmittance", Back_Transmittance);
+      end if;
+      if S.Ok then
+         S := Check_Unit ("internal", Internal);
+      end if;
+      if not S.Ok then
+         return Failed (S);
+      end if;
+      return
+        Cascade_T_Of
+          (Front_Transmittance, Front_Reflectance_Back, Back_Reflectance,
+           Back_Transmittance, Internal);
+   end Cascade_Transmittance;
+
+   function Slab_Reflectance
+     (Pol        : P.Polarization;
+      Ambient    : Real;
+      Slab       : Layer;
+      Exit_Index : Real;
+      Wavelength : Real;
+      Angle      : Real) return Result
+   is (Slab_Value (Pol, Ambient, Slab, Exit_Index, Wavelength, Angle, True));
+
+   function Slab_Transmittance
+     (Pol        : P.Polarization;
+      Ambient    : Real;
+      Slab       : Layer;
+      Exit_Index : Real;
+      Wavelength : Real;
+      Angle      : Real) return Result
+   is (Slab_Value (Pol, Ambient, Slab, Exit_Index, Wavelength, Angle, False));
+
+   function Stack_Terms
+     (Pol        : Polarization;
+      Ambient    : Real;
+      Layers     : Layer_Array;
+      Exit_Index : Real;
+      Wavelength : Real;
+      Angle      : Real) return Slab_Result
+   is
+      S : Status := Check_Positive ("ambient", Ambient);
+   begin
+      for L of Layers loop
+         if S.Ok then
+            S := Check_Layer ("layers", L);
+         end if;
+      end loop;
+      if S.Ok then
+         S := Check_Common (Ambient, Exit_Index, Wavelength, Angle);
+      end if;
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Xi   : constant Real := Ambient * Fn.Sin (Angle);
+         N0   : constant Complex := (Re => Ambient, Im => 0.0);
+         Last : constant Complex :=
+           (if Layers'Length = 0 then N0 else Layers (Layers'Last).Index);
+         Bk   : constant Pair :=
+           Bare_Interface (Pol, Last, (Re => Exit_Index, Im => 0.0), Xi);
+         Rb   : Real;
+         Tb   : Real;
+      begin
+         if not Bk.Ok then
+            return (Ok => False, Failure => Bk.Failure);
+         end if;
+         Rb := Bk.R;
+         Tb := Bk.T;
+         for I in reverse Layers'Range loop
+            declare
+               Above : constant Complex :=
+                 (if I = Layers'First then N0 else Layers (I - 1).Index);
+               Lay   : constant Layer := Layers (I);
+               F     : constant Pair := Bare_Interface (Pol, Above, Lay.Index, Xi);
+               Fb    : constant Pair :=
+                 (if F.Ok then Bare_Interface (Pol, Lay.Index, Above, Xi) else F);
+            begin
+               if not Fb.Ok then
+                  return (Ok => False, Failure => Fb.Failure);
+               end if;
+               declare
+                  A : constant Result :=
+                    Internal_Of (Lay.Index, Lay.Thickness, Xi, Wavelength);
+                  R : constant Result :=
+                    (if A.Ok
+                     then Cascade_R_Of (F.R, F.T, Fb.R, Fb.T, Rb, A.Value)
+                     else A);
+                  T : constant Result :=
+                    (if R.Ok
+                     then Cascade_T_Of (F.T, Fb.R, Rb, Tb, A.Value)
+                     else R);
+               begin
+                  if not T.Ok then
+                     return (Ok => False, Failure => T.Failure);
+                  end if;
+                  Tb := T.Value;
+                  Rb := R.Value;
+               end;
+            end;
+         end loop;
+         return (Ok => True, R => Rb, T => Tb);
+      end;
+   end Stack_Terms;
+
+   function Incoherent_Stack_Reflectance
+     (Pol        : P.Polarization;
+      Ambient    : Real;
+      Layers     : Layer_Array;
+      Exit_Index : Real;
+      Wavelength : Real;
+      Angle      : Real) return Result
+   is
+      T : constant Slab_Result :=
+        Stack_Terms (Pol, Ambient, Layers, Exit_Index, Wavelength, Angle);
+   begin
+      return
+        (if T.Ok
+         then (Ok => True, Value => T.R)
+         else (Ok => False, Failure => T.Failure));
+   end Incoherent_Stack_Reflectance;
+
+   function Incoherent_Stack_Transmittance
+     (Pol        : P.Polarization;
+      Ambient    : Real;
+      Layers     : Layer_Array;
+      Exit_Index : Real;
+      Wavelength : Real;
+      Angle      : Real) return Result
+   is
+      T : constant Slab_Result :=
+        Stack_Terms (Pol, Ambient, Layers, Exit_Index, Wavelength, Angle);
+   begin
+      return
+        (if T.Ok
+         then (Ok => True, Value => T.T)
+         else (Ok => False, Failure => T.Failure));
+   end Incoherent_Stack_Transmittance;
+
+   function Incoherent_Stack_Absorptance
+     (Pol        : P.Polarization;
+      Ambient    : Real;
+      Layers     : Layer_Array;
+      Exit_Index : Real;
+      Wavelength : Real;
+      Angle      : Real) return Result
+   is
+      T : constant Slab_Result :=
+        Stack_Terms (Pol, Ambient, Layers, Exit_Index, Wavelength, Angle);
+   begin
+      return
+        (if T.Ok
+         then Real_Value (1.0 - T.R - T.T)
+         else (Ok => False, Failure => T.Failure));
+   end Incoherent_Stack_Absorptance;
+
+end Ricemath_Thinfilm.Incoherent;

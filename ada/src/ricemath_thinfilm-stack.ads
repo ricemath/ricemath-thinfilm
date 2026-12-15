@@ -19,34 +19,46 @@ is
    type Layer_Array is array (Integer range <>) of Layer;
    type Real_Array is array (Integer range <>) of Real;
 
-   --  Airy amplitudes r or t. Units and errors are those stated above.
-   generic
-      Reflection : Boolean;
-   function Amplitude
+   --  r = (rj + g e1^2) / (1 + rj g e1^2), Airy recursion.
+   function Stack_Reflection
      (Pol               : P.Polarization;
       Ambient           : Real;
       Layers            : Layer_Array;
       Substrate         : Complex;
       Wavelength, Angle : Real) return Complex_Result;
-   --  r = (rj + g e1^2) / (1 + rj g e1^2).
-   function Stack_Reflection is new Amplitude (True);
-   --  t = tj t_below e1 / (1 + rj g e1^2).
-   function Stack_Transmission is new Amplitude (False);
-   type Power_Kind is (Reflected, Transmitted, Absorbed);
-   generic
-      Kind : Power_Kind;
-   function Power
+
+   --  t = tj t_below e1 / (1 + rj g e1^2), e1 = exp (i 2 pi d q / wavelength).
+   function Stack_Transmission
+     (Pol               : P.Polarization;
+      Ambient           : Real;
+      Layers            : Layer_Array;
+      Substrate         : Complex;
+      Wavelength, Angle : Real) return Complex_Result;
+
+   --  R = |r|^2.
+   function Stack_Reflectance
      (Pol               : P.Polarization;
       Ambient           : Real;
       Layers            : Layer_Array;
       Substrate         : Complex;
       Wavelength, Angle : Real) return Result;
-   --  R = |r|^2. Units and errors are those stated above.
-   function Stack_Reflectance is new Power (Reflected);
-   --  T = |t|^2 f_s / f_0. Includes flux entering the substrate.
-   function Stack_Transmittance is new Power (Transmitted);
-   --  A = (1 - R) - T. Absorbed only in the layers.
-   function Stack_Absorptance is new Power (Absorbed);
+
+   --  T = |t|^2 f_s / f_0, including flux entering the substrate.
+   function Stack_Transmittance
+     (Pol               : P.Polarization;
+      Ambient           : Real;
+      Layers            : Layer_Array;
+      Substrate         : Complex;
+      Wavelength, Angle : Real) return Result;
+
+   --  A = (1 - R) - T, absorbed only in the layers.
+   function Stack_Absorptance
+     (Pol               : P.Polarization;
+      Ambient           : Real;
+      Layers            : Layer_Array;
+      Substrate         : Complex;
+      Wavelength, Angle : Real) return Result;
+
    --  A_j = (flux_top - flux_bottom) / incoming. Also Invalid_Input "layer".
    function Stack_Layer_Absorptance
      (Pol               : P.Polarization;
@@ -56,10 +68,8 @@ is
       Wavelength, Angle : Real;
       Selected          : Natural) return Result;
 
-   --  Profile units and errors as above; also Invalid_Input "layer", "depth".
-   generic
-      Density : Boolean;
-   function Profile
+   --  Net Poynting flux / incoming at Depth. Also Invalid_Input "layer", "depth".
+   function Stack_Flux_At
      (Pol               : P.Polarization;
       Ambient           : Real;
       Layers            : Layer_Array;
@@ -67,10 +77,17 @@ is
       Wavelength, Angle : Real;
       Selected          : Natural;
       Depth             : Real) return Result;
-   --  Net Poynting flux / incoming at Depth, dimensionless.
-   function Stack_Flux_At is new Profile (False);
-   --  -d(flux / incoming)/d(depth), in inverse length.
-   function Stack_Absorption_Density is new Profile (True);
+
+   --  -d(flux / incoming)/d(depth), in inverse length. Errors as Stack_Flux_At.
+   function Stack_Absorption_Density
+     (Pol               : P.Polarization;
+      Ambient           : Real;
+      Layers            : Layer_Array;
+      Substrate         : Complex;
+      Wavelength, Angle : Real;
+      Selected          : Natural;
+      Depth             : Real) return Result;
+
    --  Each output equals Stack_Layer_Absorptance by bits. Units and errors as above.
    --  Invalid_Input "out" for unequal lengths; outputs may be partly written on No_Value.
    function Stack_Layer_Absorptances

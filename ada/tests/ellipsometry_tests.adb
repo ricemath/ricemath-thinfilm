@@ -86,8 +86,7 @@ package body Ellipsometry_Tests is use AUnit.Assertions; use Ricemath_Thinfilm; 
          Rp : constant Complex := (0.25, -0.5); Rs : constant Complex := (-0.75, 0.25);
          Base : constant E.Pair := E.Ellipsometric_Angles (Rp, Rs).Value;
          A : E.Pair; Z, P, S : Complex; N : E.Triple; None : E.St.Layer_Array (1 .. 0);
-         procedure Close (X, Y : Real; Bound : Real := Tol) is
-         begin Assert (abs (X - Y) <= Bound,
+         procedure Close (X, Y : Real; Bound : Real := Tol) is begin Assert (abs (X - Y) <= Bound,
            "route P" & Real'Image (X) & " expected" & Real'Image (Y)); end Close; begin
          for C of Samples'[(0.5, -0.25), (-0.5, 0.25), (0.0, 0.75), (-1.0, 0.0), (2.0, -1.0)] loop
             A := E.Ellipsometric_Angles (C, C).Value;
@@ -113,10 +112,8 @@ package body Ellipsometry_Tests is use AUnit.Assertions; use Ricemath_Thinfilm; 
             end loop; end loop;
          A := E.Ellipsometric_Angles ((Real'Last, Real'Last), (Real'Last, Real'Last)).Value;
          Close (A (1), Pi * 0.25); Close (A (2), 0.0);
-         A := E.Ellipsometric_Angles ((1.0, -0.0), (-1.0, -0.0)).Value;
-         Close (A (2), Pi);
-         A := E.Ellipsometric_Angles ((1.0, 0.0), (-1.0, 0.0)).Value;
-         Close (A (2), -Pi);
+         A := E.Ellipsometric_Angles ((1.0, -0.0), (-1.0, -0.0)).Value; Close (A (2), Pi);
+         A := E.Ellipsometric_Angles ((1.0, 0.0), (-1.0, 0.0)).Value; Close (A (2), -Pi);
          Assert (Image (E.Rho_From_Angles (-1.0, 0.0).Failure.Name) = "psi", "psi first");
          Assert (E.Pseudo_Dielectric ((-1.0, 0.0), (1.0, 0.0), 1.0, 0.5).Failure.Kind
                  = No_Value, "singular rho");

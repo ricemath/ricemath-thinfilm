@@ -347,6 +347,12 @@ is
       if not S.Ok then
          return (Ok => False, Failure => S.Failure);
       end if;
+      if Depth < 0.0 or else Depth > Layers (Layers'First + Selected).Thickness
+      then
+         return
+           (Ok      => False,
+            Failure => Invalid ("depth", "must lie within the layer"));
+      end if;
       declare
          L                                  : constant Layer :=
            Layers (Layers'First + Selected);
@@ -359,11 +365,7 @@ is
          Forward, Backward, Weight, Product : Complex;
          Cross, Interference, Base          : Real;
       begin
-         if Depth < 0.0 or else Depth > L.Thickness then
-            return
-              (Ok      => False,
-               Failure => Invalid ("depth", "must lie within the layer"));
-         elsif not F.Ok then
+         if not F.Ok then
             return F;
          end if;
          Forward := W.Top * Cis (Scale (K, Depth));

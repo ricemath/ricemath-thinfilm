@@ -41,8 +41,6 @@ package body Stack_Tests is
                   K := K + 1;
                   V (K) := Real (Value);
                   First := J + 1; end if; end loop; end return; end Parse;
-      function Is_Mine (Name : String) return Boolean
-      is (Name'Length > 6 and then Name (Name'First .. Name'First + 5) = "stack_");
       function Call (Name, Variant : String; V : Vector) return Result is
          Pol : constant Polarization := (if Variant (Variant'First) = 's' then Ty.S else Ty.P);
          Profile : constant Boolean := Name in "stack_flux_at" | "stack_absorption_density";
@@ -108,7 +106,8 @@ package body Stack_Tests is
          Read (Path, T, Read_Status);
          Assert (Read_Status.Ok, "read " & Path);
          for R of T.Rows loop
-            if Is_Mine (Cell (R, "function")) then
+            if Cell (R, "function")'Length > 6
+              and then Cell (R, "function") (1 .. 6) = "stack_" then
                declare
                   Id  : constant String :=
                     Cell (R, "function") & " " & Cell (R, "variant") & " "

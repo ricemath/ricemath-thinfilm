@@ -559,7 +559,11 @@ fn readme_examples_run_and_give_the_printed_result() {
     // Given the README examples, when each block is extracted and its call is run, then the
     // printed result equals the text block after it.
     let readme = include_str!("../README.md");
-    let compact = |text: &str| text.split_whitespace().collect::<String>();
+    // A call that is split over lines gets a trailing comma, which is not part of the call.
+    let compact = |text: &str| {
+        let joined = text.split_whitespace().collect::<String>();
+        joined.replace(",)", ")").replace(",]", "]")
+    };
     let mut faults = Vec::new();
     let cases = readme_cases();
     assert_eq!(cases.len(), 32);

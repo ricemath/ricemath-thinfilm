@@ -38,7 +38,9 @@ ricemath-thinfilm = { version = "0.1", default-features = false }
 - Import what you need at the top of your file:
 
 ```rust
-use ricemath_thinfilm::{Complex, Error, Layer, Polarization, film_reflectance};
+use ricemath_thinfilm::{
+    Complex, Error, Layer, Polarization, film_reflectance,
+};
 ```
 
 ### Batch SIMD
@@ -81,10 +83,19 @@ It lies on glass with an index of 1.52, in air, and the light has a wavelength o
 All lengths use nanometres. The angle uses radians.
 
 ```rust
-use ricemath_thinfilm::{Complex, Error, Layer, Polarization, film_reflectance};
+use ricemath_thinfilm::{
+    Complex, Error, Layer, Polarization, film_reflectance,
+};
 
 fn main() -> Result<(), Error> {
-    let reflectance = film_reflectance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0)?;
+    let reflectance = film_reflectance(
+        Polarization::S,
+        1.0_f64,
+        Layer::new(Complex::real(1.38), 99.6),
+        Complex::real(1.52),
+        550.0,
+        0.0,
+    )?;
     println!("Reflectance: {reflectance:.4}");
     Ok(())
 }
@@ -348,7 +359,12 @@ pub fn tristimulus<T: Float>(
 ```rust
 use ricemath_thinfilm::{tristimulus};
 
-let result = tristimulus(&[0.5_f64, 0.6, 0.7], &[0.2, 0.5, 0.3], &[0.1, 0.8, 0.1], &[0.9, 0.1, 0.0]);
+let result = tristimulus(
+    &[0.5_f64, 0.6, 0.7],
+    &[0.2, 0.5, 0.3],
+    &[0.1, 0.8, 0.1],
+    &[0.9, 0.1, 0.0],
+);
 println!("{result:?}");
 ```
 
@@ -476,7 +492,10 @@ pub fn ellipsometric_angles<T: Float>(
 ```rust
 use ricemath_thinfilm::{Complex, ellipsometric_angles};
 
-let result = ellipsometric_angles(Complex::new(0.2_f64, 0.05), Complex::new(-0.4, 0.1));
+let result = ellipsometric_angles(
+    Complex::new(0.2_f64, 0.05),
+    Complex::new(-0.4, 0.1),
+);
 println!("{result:?}");
 ```
 
@@ -523,7 +542,12 @@ pub fn pseudo_dielectric<T: Float>(
 ```rust
 use ricemath_thinfilm::{Complex, pseudo_dielectric};
 
-let result = pseudo_dielectric(Complex::new(0.2_f64, 0.05), Complex::new(-0.4, 0.1), 1.0, 1.1);
+let result = pseudo_dielectric(
+    Complex::new(0.2_f64, 0.05),
+    Complex::new(-0.4, 0.1),
+    1.0,
+    1.1,
+);
 println!("{result:?}");
 ```
 
@@ -576,9 +600,18 @@ pub fn film_reflection<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, film_reflection};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, film_reflection,
+};
 
-let result = film_reflection(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0);
+let result = film_reflection(
+    Polarization::S,
+    1.0_f64,
+    Layer::new(Complex::real(1.38), 99.6),
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -627,9 +660,18 @@ pub fn film_transmission<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, film_transmission};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, film_transmission,
+};
 
-let result = film_transmission(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0);
+let result = film_transmission(
+    Polarization::S,
+    1.0_f64,
+    Layer::new(Complex::real(1.38), 99.6),
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -675,9 +717,18 @@ pub fn film_reflectance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, film_reflectance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, film_reflectance,
+};
 
-let result = film_reflectance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0);
+let result = film_reflectance(
+    Polarization::S,
+    1.0_f64,
+    Layer::new(Complex::real(1.38), 99.6),
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -723,9 +774,18 @@ pub fn film_transmittance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, film_transmittance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, film_transmittance,
+};
 
-let result = film_transmittance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0);
+let result = film_transmittance(
+    Polarization::S,
+    1.0_f64,
+    Layer::new(Complex::real(1.38), 99.6),
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -774,9 +834,21 @@ pub fn stack_reflection<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, stack_reflection};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, stack_reflection,
+};
 
-let result = stack_reflection(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0);
+let result = stack_reflection(
+    Polarization::S,
+    1.0_f64,
+    &[
+        Layer::new(Complex::real(2.35), 58.5),
+        Layer::new(Complex::real(1.38), 99.6),
+    ],
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -825,9 +897,21 @@ pub fn stack_transmission<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, stack_transmission};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, stack_transmission,
+};
 
-let result = stack_transmission(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0);
+let result = stack_transmission(
+    Polarization::S,
+    1.0_f64,
+    &[
+        Layer::new(Complex::real(2.35), 58.5),
+        Layer::new(Complex::real(1.38), 99.6),
+    ],
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -873,9 +957,21 @@ pub fn stack_reflectance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, stack_reflectance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, stack_reflectance,
+};
 
-let result = stack_reflectance(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0);
+let result = stack_reflectance(
+    Polarization::S,
+    1.0_f64,
+    &[
+        Layer::new(Complex::real(2.35), 58.5),
+        Layer::new(Complex::real(1.38), 99.6),
+    ],
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -921,9 +1017,21 @@ pub fn stack_transmittance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, stack_transmittance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, stack_transmittance,
+};
 
-let result = stack_transmittance(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0);
+let result = stack_transmittance(
+    Polarization::S,
+    1.0_f64,
+    &[
+        Layer::new(Complex::real(2.35), 58.5),
+        Layer::new(Complex::real(1.38), 99.6),
+    ],
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -969,9 +1077,21 @@ pub fn stack_absorptance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, stack_absorptance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, stack_absorptance,
+};
 
-let result = stack_absorptance(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0);
+let result = stack_absorptance(
+    Polarization::S,
+    1.0_f64,
+    &[
+        Layer::new(Complex::real(2.35), 58.5),
+        Layer::new(Complex::real(1.38), 99.6),
+    ],
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -1061,7 +1181,12 @@ pub fn fresnel_reflection<T: Float>(
 ```rust
 use ricemath_thinfilm::{Complex, Polarization, fresnel_reflection};
 
-let result = fresnel_reflection(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5);
+let result = fresnel_reflection(
+    Polarization::P,
+    Complex::real(1.0_f64),
+    Complex::real(1.5),
+    0.5,
+);
 println!("{result:?}");
 ```
 
@@ -1108,7 +1233,12 @@ pub fn fresnel_transmission<T: Float>(
 ```rust
 use ricemath_thinfilm::{Complex, Polarization, fresnel_transmission};
 
-let result = fresnel_transmission(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5);
+let result = fresnel_transmission(
+    Polarization::P,
+    Complex::real(1.0_f64),
+    Complex::real(1.5),
+    0.5,
+);
 println!("{result:?}");
 ```
 
@@ -1152,7 +1282,12 @@ pub fn interface_reflectance<T: Float>(
 ```rust
 use ricemath_thinfilm::{Complex, Polarization, interface_reflectance};
 
-let result = interface_reflectance(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5);
+let result = interface_reflectance(
+    Polarization::P,
+    Complex::real(1.0_f64),
+    Complex::real(1.5),
+    0.5,
+);
 println!("{result:?}");
 ```
 
@@ -1194,9 +1329,16 @@ pub fn interface_transmittance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Polarization, interface_transmittance};
+use ricemath_thinfilm::{
+    Complex, Polarization, interface_transmittance,
+};
 
-let result = interface_transmittance(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5);
+let result = interface_transmittance(
+    Polarization::P,
+    Complex::real(1.0_f64),
+    Complex::real(1.5),
+    0.5,
+);
 println!("{result:?}");
 ```
 
@@ -1238,7 +1380,11 @@ pub fn internal_transmittance<T: Float>(
 ```rust
 use ricemath_thinfilm::{Complex, Layer, internal_transmittance};
 
-let result = internal_transmittance(Layer::new(Complex::new(1.5_f64, 0.001), 1000.0), 0.0, 550.0);
+let result = internal_transmittance(
+    Layer::new(Complex::new(1.5_f64, 0.001), 1000.0),
+    0.0,
+    550.0,
+);
 println!("{result:?}");
 ```
 
@@ -1378,9 +1524,18 @@ pub fn slab_reflectance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, slab_reflectance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, slab_reflectance,
+};
 
-let result = slab_reflectance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.5), 1.0e6), 1.0, 550.0, 0.0);
+let result = slab_reflectance(
+    Polarization::S,
+    1.0_f64,
+    Layer::new(Complex::real(1.5), 1.0e6),
+    1.0,
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -1426,9 +1581,18 @@ pub fn slab_transmittance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, slab_transmittance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, slab_transmittance,
+};
 
-let result = slab_transmittance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.5), 1.0e6), 1.0, 550.0, 0.0);
+let result = slab_transmittance(
+    Polarization::S,
+    1.0_f64,
+    Layer::new(Complex::real(1.5), 1.0e6),
+    1.0,
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -1602,38 +1766,36 @@ The table gives the largest measured error and the limit k, in units of eps * sc
 The largest error of `f64` is 46.499 (`film_transmittance`, limit 256). The largest error of `f32` is 28.494 (`film_transmittance`, limit 128).
 The table shows rounded measurements. It is not a limit for every input. We claim no speed measurement.
 
-| Function | Result (unit) | Main inputs (unit) | `f64` error / limit | `f32` error / limit |
-|---|---|---|---|---|
-| `bragg_bandwidth` | Fractional high-reflectance bandwidth (dimensionless) | high, low indices (dimensionless) | 0.500 / 16 | 0.796 / 16 |
-| `bragg_reflectance` | Design-wavelength mirror reflectance (dimensionless) | high, low, ambient, substrate indices; pair count (dimensionless) | 0.363 / 16 | 0.433 / 16 |
-| `brewster_angle` | Brewster angle (radians) (rad) | n1, n2 (dimensionless) | 0.361 / 16 | 0.156 / 16 |
-| `cascade_reflectance` | Two-surface incoherent reflectance R (dimensionless) | Rf, Tf, reverse Rf, reverse Tf, Rb, attenuation (dimensionless) | 0.072 / 16 | 0.053 / 16 |
-| `cascade_transmittance` | Two-surface incoherent transmittance T (dimensionless) | Tf, reverse Rf, Rb, Tb, attenuation (dimensionless) | 0.135 / 16 | 0.104 / 16 |
-| `chromaticity` | Chromaticity x and y (dimensionless) | XYZ (relative tristimulus units) | 0.337 / 16 | 0.335 / 16 |
-| `cielab` | CIELAB L*, a*, b* (dimensionless CIELAB coordinates) | XYZ and white point (same relative units) | 0.259 / 16 | 0.360 / 16 |
-| `critical_angle` | Critical angle (radians) (rad) | n1, n2 (dimensionless) | 0.169 / 16 | 0.318 / 16 |
-| `ellipsometric_angles` | Ellipsometric psi and delta (radians) (rad) | r_p, r_s (dimensionless complex amplitudes) | 0.276 / 16 | 0.223 / 16 |
-| `film_reflectance` | Film power reflectance R (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 2.000 / 16 | 1.273 / 16 |
-| `film_reflection` | Film reflection amplitude r (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 1.005 / 16 | 0.982 / 16 |
-| `film_transmission` | Film transmission amplitude t (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 1.250 / 16 | 1.370 / 16 |
-| `film_transmittance` | Film power transmittance T (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 46.499 / 256 | 28.494 / 128 |
-| `fresnel_reflection` | Interface reflection amplitude r (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 5.066 / 32 | 1.209 / 16 |
-| `fresnel_transmission` | Interface transmission amplitude t (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 0.328 / 16 | 0.545 / 16 |
-| `interface_reflectance` | Interface power reflectance R (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 5.066 / 32 | 1.500 / 16 |
-| `interface_transmittance` | Interface power transmittance T (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 1.392 / 16 | 1.678 / 16 |
-| `internal_transmittance` | Internal intensity attenuation (dimensionless) | layer N (dimensionless), d and lambda (length); xi (dimensionless) | 0.199 / 16 | 0.242 / 16 |
-| `normal_index` | Forward normal index q (dimensionless) | N, xi (dimensionless) | 0.478 / 16 | 0.320 / 16 |
-| `pseudo_dielectric` | Two-phase pseudo dielectric function (dimensionless) | r_p, r_s, ambient index (dimensionless); theta (rad) | 0.215 / 16 | 0.211 / 16 |
-| `quarter_wave_thickness` | Quarter-wave layer thickness (same length unit as lambda) | index, xi (dimensionless); lambda (length) | 0.222 / 16 | 0.171 / 16 |
-| `refraction_angle` | Refraction angle (radians) (rad) | n1, n2 (dimensionless); theta (rad) | 0.226 / 16 | 0.275 / 16 |
-| `slab_reflectance` | Bare thick-slab reflectance R (dimensionless) | slab N (dimensionless), d and lambda (length); theta (rad) | 1.018 / 16 | 0.753 / 16 |
-| `slab_transmittance` | Bare thick-slab transmittance T (dimensionless) | slab N (dimensionless), d and lambda (length); theta (rad) | 2.823 / 16 | 0.977 / 16 |
-| `stack_absorptance` | Stack total absorptance A = 1 - R - T (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.250 / 16 | 1.500 / 16 |
-| `stack_reflectance` | Stack power reflectance R (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.000 / 16 | 1.000 / 16 |
-| `stack_reflection` | Stack reflection amplitude r (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 1.673 / 16 | 0.948 / 16 |
-| `stack_transmission` | Stack transmission amplitude t (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.866 / 16 | 1.595 / 16 |
-| `stack_transmittance` | Stack power transmittance T (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.532 / 16 | 2.438 / 16 |
-| `tristimulus` | Weighted spectrum XYZ (relative units, perfect reflector Y = 100) | spectrum (dimensionless), x/y/z weights (common unit) | 0.649 / 16 | 0.552 / 16 |
+- `bragg_bandwidth`: returns Fractional high-reflectance bandwidth (dimensionless); inputs high, low indices (dimensionless). `f64` error / limit: 0.500 / 16; `f32` error / limit: 0.796 / 16.
+- `bragg_reflectance`: returns Design-wavelength mirror reflectance (dimensionless); inputs high, low, ambient, substrate indices; pair count (dimensionless). `f64` error / limit: 0.363 / 16; `f32` error / limit: 0.433 / 16.
+- `brewster_angle`: returns Brewster angle (radians) (rad); inputs n1, n2 (dimensionless). `f64` error / limit: 0.361 / 16; `f32` error / limit: 0.156 / 16.
+- `cascade_reflectance`: returns Two-surface incoherent reflectance R (dimensionless); inputs Rf, Tf, reverse Rf, reverse Tf, Rb, attenuation (dimensionless). `f64` error / limit: 0.072 / 16; `f32` error / limit: 0.053 / 16.
+- `cascade_transmittance`: returns Two-surface incoherent transmittance T (dimensionless); inputs Tf, reverse Rf, Rb, Tb, attenuation (dimensionless). `f64` error / limit: 0.135 / 16; `f32` error / limit: 0.104 / 16.
+- `chromaticity`: returns Chromaticity x and y (dimensionless); inputs XYZ (relative tristimulus units). `f64` error / limit: 0.337 / 16; `f32` error / limit: 0.335 / 16.
+- `cielab`: returns CIELAB L*, a*, b* (dimensionless CIELAB coordinates); inputs XYZ and white point (same relative units). `f64` error / limit: 0.259 / 16; `f32` error / limit: 0.360 / 16.
+- `critical_angle`: returns Critical angle (radians) (rad); inputs n1, n2 (dimensionless). `f64` error / limit: 0.169 / 16; `f32` error / limit: 0.318 / 16.
+- `ellipsometric_angles`: returns Ellipsometric psi and delta (radians) (rad); inputs r_p, r_s (dimensionless complex amplitudes). `f64` error / limit: 0.276 / 16; `f32` error / limit: 0.223 / 16.
+- `film_reflectance`: returns Film power reflectance R (dimensionless); inputs N (dimensionless), d and lambda (length); theta (rad). `f64` error / limit: 2.000 / 16; `f32` error / limit: 1.273 / 16.
+- `film_reflection`: returns Film reflection amplitude r (dimensionless); inputs N (dimensionless), d and lambda (length); theta (rad). `f64` error / limit: 1.005 / 16; `f32` error / limit: 0.982 / 16.
+- `film_transmission`: returns Film transmission amplitude t (dimensionless); inputs N (dimensionless), d and lambda (length); theta (rad). `f64` error / limit: 1.250 / 16; `f32` error / limit: 1.370 / 16.
+- `film_transmittance`: returns Film power transmittance T (dimensionless); inputs N (dimensionless), d and lambda (length); theta (rad). `f64` error / limit: 46.499 / 256; `f32` error / limit: 28.494 / 128.
+- `fresnel_reflection`: returns Interface reflection amplitude r (dimensionless); inputs polarization; incident N, transmitted N, xi (dimensionless). `f64` error / limit: 5.066 / 32; `f32` error / limit: 1.209 / 16.
+- `fresnel_transmission`: returns Interface transmission amplitude t (dimensionless); inputs polarization; incident N, transmitted N, xi (dimensionless). `f64` error / limit: 0.328 / 16; `f32` error / limit: 0.545 / 16.
+- `interface_reflectance`: returns Interface power reflectance R (dimensionless); inputs polarization; incident N, transmitted N, xi (dimensionless). `f64` error / limit: 5.066 / 32; `f32` error / limit: 1.500 / 16.
+- `interface_transmittance`: returns Interface power transmittance T (dimensionless); inputs polarization; incident N, transmitted N, xi (dimensionless). `f64` error / limit: 1.392 / 16; `f32` error / limit: 1.678 / 16.
+- `internal_transmittance`: returns Internal intensity attenuation (dimensionless); inputs layer N (dimensionless), d and lambda (length); xi (dimensionless). `f64` error / limit: 0.199 / 16; `f32` error / limit: 0.242 / 16.
+- `normal_index`: returns Forward normal index q (dimensionless); inputs N, xi (dimensionless). `f64` error / limit: 0.478 / 16; `f32` error / limit: 0.320 / 16.
+- `pseudo_dielectric`: returns Two-phase pseudo dielectric function (dimensionless); inputs r_p, r_s, ambient index (dimensionless); theta (rad). `f64` error / limit: 0.215 / 16; `f32` error / limit: 0.211 / 16.
+- `quarter_wave_thickness`: returns Quarter-wave layer thickness (same length unit as lambda); inputs index, xi (dimensionless); lambda (length). `f64` error / limit: 0.222 / 16; `f32` error / limit: 0.171 / 16.
+- `refraction_angle`: returns Refraction angle (radians) (rad); inputs n1, n2 (dimensionless); theta (rad). `f64` error / limit: 0.226 / 16; `f32` error / limit: 0.275 / 16.
+- `slab_reflectance`: returns Bare thick-slab reflectance R (dimensionless); inputs slab N (dimensionless), d and lambda (length); theta (rad). `f64` error / limit: 1.018 / 16; `f32` error / limit: 0.753 / 16.
+- `slab_transmittance`: returns Bare thick-slab transmittance T (dimensionless); inputs slab N (dimensionless), d and lambda (length); theta (rad). `f64` error / limit: 2.823 / 16; `f32` error / limit: 0.977 / 16.
+- `stack_absorptance`: returns Stack total absorptance A = 1 - R - T (dimensionless); inputs layer slice: N (dimensionless), d (length); lambda (length), theta (rad). `f64` error / limit: 2.250 / 16; `f32` error / limit: 1.500 / 16.
+- `stack_reflectance`: returns Stack power reflectance R (dimensionless); inputs layer slice: N (dimensionless), d (length); lambda (length), theta (rad). `f64` error / limit: 2.000 / 16; `f32` error / limit: 1.000 / 16.
+- `stack_reflection`: returns Stack reflection amplitude r (dimensionless); inputs layer slice: N (dimensionless), d (length); lambda (length), theta (rad). `f64` error / limit: 1.673 / 16; `f32` error / limit: 0.948 / 16.
+- `stack_transmission`: returns Stack transmission amplitude t (dimensionless); inputs layer slice: N (dimensionless), d (length); lambda (length), theta (rad). `f64` error / limit: 2.866 / 16; `f32` error / limit: 1.595 / 16.
+- `stack_transmittance`: returns Stack power transmittance T (dimensionless); inputs layer slice: N (dimensionless), d (length); lambda (length), theta (rad). `f64` error / limit: 2.532 / 16; `f32` error / limit: 2.438 / 16.
+- `tristimulus`: returns Weighted spectrum XYZ (relative units, perfect reflector Y = 100); inputs spectrum (dimensionless), x/y/z weights (common unit). `f64` error / limit: 0.649 / 16; `f32` error / limit: 0.552 / 16.
 
 ## Sources
 

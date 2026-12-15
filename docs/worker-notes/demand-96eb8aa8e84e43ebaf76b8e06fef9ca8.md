@@ -21,3 +21,5 @@ PyO3 package tests and installed-wheel replay passed. The gate has reached Perl 
 Perl replay and standalone package tests passed. MATLAB lint passed; the gate is running Octave validation, then Excel checks.
 MATLAB replay passed with zero differences across 10,644 rows. Excel checks are now running; the benchmark, README, and table remain verified.
 Excel lint, Node tests, fixture replay, and add-in build passed. The gate is checking the Windows XLL cross build and C lint.
+The XLL lint step is still running with no blocking error reported. I am waiting for the gate result and keeping the benchmark changes unchanged.
+XLL lint passed, but Wine could not write its runtime socket directory under /run/user/1000. I will rerun the unchanged gate with XDG_RUNTIME_DIR in a writable temporary directory as well.

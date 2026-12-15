@@ -99,7 +99,7 @@ package body Stack_Tests is
                Layers (K) := (Cx (V (A), V (A + 1)), V (A + 2));
             end;
          end loop;
-         if Dot > 0 then
+         if Dot > 0 and then Name not in "stack_reflection" | "stack_transmission" then
             J := Natural'Value (Variant (Dot + 1 .. Variant'Last));
          end if;
          if Name in "stack_reflection" | "stack_transmission" then
@@ -219,7 +219,7 @@ package body Stack_Tests is
       --  Given lossless or absorbing stacks, when evaluated, then Rust route P holds.
       procedure Properties is
          Sub : constant Complex := Cx (1.52, 0.0);
-         Base : constant St.Layer_Array :=
+         Base : constant St.Layer_Array (1 .. 3) :=
            [(Cx (1.7, 0.0), 80.0), (Cx (1.45, 0.02), 40.0), (Cx (2.1, 0.0), 25.0)];
          Lossless : St.Layer_Array (1 .. 10);
          Ns : constant Vector := [1.38, 1.46, 1.55, 1.7, 1.8, 1.9, 2.0, 2.05, 2.2, 2.3];
@@ -279,7 +279,7 @@ package body Stack_Tests is
 
       --  Given profiles, their flux difference and integrated density equal absorption.
       procedure Profiles is
-         Layers : constant St.Layer_Array := [(Cx (1.46, 0.0), 80.0), (Cx (0.97, 1.87), 20.0)];
+         Layers : constant St.Layer_Array (1 .. 2) := [(Cx (1.46, 0.0), 80.0), (Cx (0.97, 1.87), 20.0)];
          Sub : constant Complex := Cx (1.5, 0.0);
          Sum, A, D, Total : Real;
          F : Result;

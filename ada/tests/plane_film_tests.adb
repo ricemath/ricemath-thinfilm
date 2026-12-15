@@ -335,8 +335,14 @@ package body Plane_Film_Tests is
            (F.Film_Phase_Thickness (1.0, (Index => Cx (2.0, 0.0), Thickness => 137.5), 550.0, 0.0)
               .Value.Re in 3.1415 .. 3.1417,
             "phase thickness");
-         Assert (Near (F.Film_Extremum_Wavelength (1.0, 2.0, 275.0, 0.0, 4.0).Value, 550.0, Tight * 100.0), "extremum");
-         Assert (Near (F.Film_Thickness_From_Fringes (1.0, 2.0, 0.0, 400.0, 600.0).Value, 300.0, Tight * 100.0), "fringes");
+         Assert
+           (Near (F.Film_Extremum_Wavelength (1.0, 2.0, 275.0, 0.0, 4.0).Value,
+                     550.0, Tight * 100.0),
+            "extremum");
+         Assert
+           (Near (F.Film_Thickness_From_Fringes (1.0, 2.0, 0.0, 400.0, 600.0).Value,
+                     300.0, Tight * 100.0),
+            "fringes");
          --  Invalid thickness and angle name the argument.
          Assert
            (Image (F.Film_Reflectance (Ty.S, 1.0, (Index => Glass, Thickness => -1.0),
@@ -346,9 +352,16 @@ package body Plane_Film_Tests is
            (Image (F.Film_Reflectance (Ty.S, 1.0, (Index => Glass, Thickness => 1.0),
                                        Glass, 550.0, 1.6).Failure.Name) = "angle",
             "angle");
-         Assert (F.Film_Extremum_Wavelength (1.0, 2.0, 275.0, 0.0, 1.5).Failure.Kind = Invalid_Input, "order");
-         Assert (F.Film_Thickness_From_Fringes (1.0, 2.0, 0.0, 400.0, 400.0).Failure.Kind = Invalid_Input, "equal");
-         Assert (F.Film_Extremum_Wavelength (1.0, 1.0, 275.0, 1.0, 1.0).Failure.Kind = No_Value, "no q");
+         Assert
+           (F.Film_Extremum_Wavelength (1.0, 2.0, 275.0, 0.0, 1.5).Failure.Kind = Invalid_Input,
+            "order");
+         Assert
+           (F.Film_Thickness_From_Fringes (1.0, 2.0, 0.0, 400.0, 400.0).Failure.Kind
+            = Invalid_Input,
+            "equal");
+         Assert
+           (F.Film_Extremum_Wavelength (1.0, 1.0, 275.0, 1.0, 1.0).Failure.Kind = No_Value,
+            "no q");
       end Properties;
 
    end Checks;

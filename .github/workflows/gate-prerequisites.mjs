@@ -93,15 +93,16 @@ for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
   });
 }
 
-test('only repository-file skip paths remain', () => {
+test('only repository-file and optional cross-target skip paths remain', () => {
   assert.doesNotMatch(source, /\bhave(?:_go)?\b|CGO_ENABLED=0 go test/);
   const skips = source.split('\n').filter((line) => line.includes('SKIPPED:'));
   assert.ok(skips.length > 0);
   const fileSkip = /SKIPPED: (?:no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml|target\/wasm\/thinfilm\.wasm)/;
   // The Windows cross compiler and its Rust target are outside the prerequisite list.
+  // ARM64 NEON checks also depend on an optional Rust target and cross-runner tools.
   // The Python wheel step also skips when setuptools or wheel is not installed.
   // The Ada steps print one SKIPPED line when their tool is missing.
-  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed|setuptools or wheel is not installed|(?:gprbuild|gnatformat|gnatcheck|gnatprove)[^;]* is not installed|gprbuild or AUnit is not installed)/;
+  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed|setuptools or wheel is not installed|ARM64 batch tests need qemu-aarch64 and aarch64-linux-gnu-gcc|ARM64 NEON checks need the aarch64-unknown-linux-gnu Rust target|(?:gprbuild|gnatformat|gnatcheck|gnatprove)[^;]* is not installed|gprbuild or AUnit is not installed)/;
   for (const line of skips) {
     assert.ok(fileSkip.test(line) || crossSkip.test(line), line);
     if (fileSkip.test(line)) assert.doesNotMatch(line, /installed|\bor tsc\b/);

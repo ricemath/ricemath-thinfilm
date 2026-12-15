@@ -1,0 +1,132 @@
+--  One plane interface: normal index, Fresnel coefficients, reflectance and transmittance.
+--  Port of src/interface.rs (the word interface is reserved in Ada). Time factor
+--  exp (-i omega t); a medium has the index N = n + i k with n > 0 and k >= 0. The tangential
+--  index xi = n0 sin (theta0) is dimensionless. The p convention gives r_p = -r_s at normal
+--  incidence. Every function checks its inputs first, in the order of its arguments.
+
+generic
+   type Real is digits <>;
+package Ricemath_Thinfilm.Plane_Interface with
+    SPARK_Mode => Off  --  float arithmetic and elementary functions
+is
+
+   subtype Real_Type is Real;
+
+   package Ty is new Ricemath_Thinfilm.Types (Real);
+
+   subtype Complex is Ty.Complex;
+   subtype Polarization is Ty.Polarization;
+
+   type Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Value : Real := 0.0;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   type Complex_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Value : Complex;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   --  Complex operations of the Rust type Complex (Smith division, same operation order).
+   function "+" (A, B : Complex) return Complex;
+   function "-" (A, B : Complex) return Complex;
+   function "-" (A : Complex) return Complex;
+   function "*" (A, B : Complex) return Complex;
+   function "/" (A, B : Complex) return Complex;
+   function Scale (A : Complex; S : Real) return Complex;
+   function Conj (A : Complex) return Complex;
+   function Norm_Sqr (A : Complex) return Real;
+   function Csqrt (A : Complex) return Complex;
+   function Cis (A : Complex) return Complex;
+   function Is_Finite (A : Complex) return Boolean;
+
+   --  Input checks of the crate (src/error.rs), one Status each, in Rust order.
+   function Check_Positive (Name : String; V : Real) return Status;
+   function Check_Non_Negative (Name : String; V : Real) return Status;
+   function Check_Index (Name : String; V : Complex) return Status;
+   function Real_Value (V : Real) return Result;
+   function Complex_Value (Z : Complex) return Complex_Result;
+
+   --  Crate-internal helpers (no input check).
+   --  Q_Of: q = sqrt ((N - xi) (N + xi)) with Im q > 0, or Re q >= 0 when Im q = 0.
+   function Q_Of (N : Complex; Xi : Real) return Complex;
+
+   type Coefficient_Pair is record
+      R, T : Complex;
+   end record;
+
+   --  Fresnel (r, t) from medium Ni into Nt at xi; a zero denominator gives non-finite parts.
+   function Coefficients
+     (Pol : Polarization; Ni, Nt : Complex; Xi : Real) return Coefficient_Pair;
+
+   --  Flux factor of the normal energy flux: Re q (s) or Re (N conj (q) / conj (N)) (p).
+   function Flux (Pol : Polarization; N, Q : Complex) return Real;
+
+   --  T = |t|^2 f_t / f_i. No_Value when f_i <= 0 or the result is not finite.
+   function Power_Transmittance
+     (Pol : Polarization; T, Ni, Nt : Complex; Xi : Real) return Result;
+
+   --  Normal index q = sqrt (N^2 - xi^2), forward wave. Index = n + i k (n > 0, k >= 0),
+   --  Xi >= 0, both dimensionless. Errors: Invalid_Input "index", "tangential_index";
+   --  No_Value when q is not finite.
+   function Normal_Index (Index : Complex; Xi : Real) return Complex_Result;
+
+   --  Amplitude reflection coefficient r. Dimensionless. Errors: Invalid_Input "incident",
+   --  "transmitted", "tangential_index" (in that order); No_Value for a non-finite result.
+   function Fresnel_Reflection
+     (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
+      return Complex_Result;
+
+   --  Amplitude transmission coefficient t. Errors as Fresnel_Reflection.
+   function Fresnel_Transmission
+     (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
+      return Complex_Result;
+
+   --  Reflectance R = |r|^2, dimensionless. Errors as Fresnel_Reflection.
+   function Interface_Reflectance
+     (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
+      return Result;
+
+   --  Transmittance T = |t|^2 f_t / f_i, dimensionless. Errors as Fresnel_Reflection;
+   --  No_Value also when the incident normal flux is <= 0.
+   function Interface_Transmittance
+     (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
+      return Result;
+
+   --  Rough interface: r exp (-2 k1 k2 sigma^2), with kj = 2 pi qj / wavelength.
+   --  Wavelength and roughness share a length unit. Errors: the checks of
+   --  Fresnel_Reflection, then Invalid_Input "wavelength" (> 0), "roughness" (>= 0).
+   function Rough_Reflection
+     (Pol                           : Polarization;
+      Incident, Transmitted         : Complex;
+      Xi, Wavelength, Roughness     : Real) return Complex_Result;
+
+   --  Debye-Waller form: r exp (-2 k1^2 sigma^2). Errors as Rough_Reflection.
+   function Debye_Waller_Reflection
+     (Pol                           : Polarization;
+      Incident, Transmitted         : Complex;
+      Xi, Wavelength, Roughness     : Real) return Complex_Result;
+
+   --  Rough transmission: t exp ((k1 - k2)^2 sigma^2 / 2). Errors as Rough_Reflection.
+   function Rough_Transmission
+     (Pol                           : Polarization;
+      Incident, Transmitted         : Complex;
+      Xi, Wavelength, Roughness     : Real) return Complex_Result;
+
+   --  Rough reflectance |rough_reflection|^2. Errors as Rough_Reflection.
+   function Rough_Interface_Reflectance
+     (Pol                           : Polarization;
+      Incident, Transmitted         : Complex;
+      Xi, Wavelength, Roughness     : Real) return Result;
+
+end Ricemath_Thinfilm.Plane_Interface;

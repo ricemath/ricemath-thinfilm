@@ -20,3 +20,4 @@ PyO3 lint and its Rust unit test passed. The gate is building its local test pac
 PyO3 package tests and installed-wheel replay passed. The gate has reached Perl checks and continues toward MATLAB and Excel validation.
 Perl replay and standalone package tests passed. MATLAB lint passed; the gate is running Octave validation, then Excel checks.
 MATLAB replay passed with zero differences across 10,644 rows. Excel checks are now running; the benchmark, README, and table remain verified.
+Excel lint, Node tests, fixture replay, and add-in build passed. The gate is checking the Windows XLL cross build and C lint.

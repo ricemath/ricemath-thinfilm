@@ -153,6 +153,11 @@ package body Angles_Color_Tests is
          use Fixture_Reader;
          function Cell (R : Row; Name : String) return String
          is (R.Element (Col (T, Name)));
+         function Variant (R : Row) return Character is
+            Text : constant String := Cell (R, "variant");
+         begin
+            return Text (Text'First);
+         end Variant;
          function Num (R : Row; Name : String) return Long_Float is
             V          : Long_Float;
             Absent, Ok : Boolean;
@@ -168,7 +173,7 @@ package body Angles_Color_Tests is
          for R of T.Rows loop
             Call
               (Cell (R, "function"),
-               Cell (R, "variant") (1),
+               Variant (R),
                Parse (Cell (R, "args")),
                Known,
                Got);

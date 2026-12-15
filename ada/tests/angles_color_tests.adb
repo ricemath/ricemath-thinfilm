@@ -234,7 +234,8 @@ package body Angles_Color_Tests is
       --  Ports of the route P tests of tests/color.rs and tests/color2.rs.
       procedure Properties_Color is
          White : constant C.Triple := [95.047, 100.0, 108.883];
-         Lab   : constant C.Triple_Result := C.Cielab ([41.24, 21.26, 1.93], White);
+         Xyz   : constant C.Triple := [41.24, 21.26, 1.93];
+         Lab   : constant C.Triple_Result := C.Cielab (Xyz, White);
          Back  : constant C.Triple_Result := C.Xyz_From_Cielab (Lab.Value, White);
          Same  : constant C.Triple_Result := C.Cielab (White, White);
          Ts    : constant C.Triple_Result := C.Tristimulus ([1.0], [2.0], [4.0], [1.0]);
@@ -249,7 +250,7 @@ package body Angles_Color_Tests is
          Assert (Same.Ok and then Same.Value = [100.0, 0.0, 0.0], "white maps to L 100");
          Assert (Lab.Ok and then Back.Ok, "round trip values");
          for I in 1 .. 3 loop
-            Assert (abs (Long_Float (Back.Value (I)) - Long_Float ([41.24, 21.26, 1.93] (I))) <= Loose * 100.0, "round trip");
+            Assert (abs (Long_Float (Back.Value (I)) - Long_Float (Xyz (I))) <= Loose * 100.0, "round trip");
          end loop;
          Assert (Lch.Ok and then abs (Long_Float (Lch.Value (2)) - 3.0) < Loose and then abs (Long_Float (Lch.Value (3) - Half_Pi)) < Loose, "LCh");
          Assert (D76.Ok and then abs (Long_Float (D76.Value) - 5.0) < Loose, "delta E 76");

@@ -43,7 +43,7 @@ use ricemath_thinfilm::{Complex, Error, Layer, Polarization, film_reflectance};
 
 ### Batch SIMD
 
-The optional `simd` feature can speed up `chromaticity_batch` and `ideal_ar_index_batch`.
+The optional `simd` feature enables SIMD kernels for `chromaticity_batch` and `ideal_ar_index_batch`.
 It is off by default. Turn it on with this dependency line:
 
 ```toml

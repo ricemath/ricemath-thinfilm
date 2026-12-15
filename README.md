@@ -56,6 +56,8 @@ Other targets and builds without `std` use the scalar kernel.
 Each result has the same bits as the scalar function for that element.
 Bad inputs give the same errors. SIMD does not change the order of arithmetic operations.
 The feature permits unsafe code only in the SIMD module.
+The measured SIMD paths were slower than the scalar batch paths.
+Measure your workload before you enable this feature for speed.
 See the [measured batch timings](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/benchmarks.md).
 
 ### Go

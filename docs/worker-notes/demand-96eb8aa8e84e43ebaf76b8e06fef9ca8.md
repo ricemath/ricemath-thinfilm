@@ -3,3 +3,4 @@ I will complete the repeatable measurements and verify the documented SIMD behav
 I will keep changes within the benchmark task and run focused checks and the project gate.
 The merged work already supplies the benchmark and table checks. I started focused tests and strict clippy to find any remaining defects before running the gate.
 Focused document checks and SIMD clippy passed. The full gate is running. I added a README regression assertion so the measured slowdown is visible beside feature activation.
+The new README slowdown assertion failed as intended, then passed after adding the measured result and workload advice. I am also running the documented release timing command.

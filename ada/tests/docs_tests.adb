@@ -66,7 +66,7 @@ package body Docs_Tests is
             Doc_Path & " line" & Integer'Image (First + I - 1) & ": the " & What
             & " differs: expected " & Expected (I));
       end loop;
-      Assert (Found.Length = Expected.Length, Doc_Path & ": the " & What & " has a wrong length");
+      Assert (Natural (Found.Length) = Natural (Expected.Length),Doc_Path & ": the " & What & " has a wrong length");
    end Same;
 
    function Object_Root return String is
@@ -91,65 +91,69 @@ package body Docs_Tests is
       Same ("example output", "<!-- example output -->", Read_Lines (Output));
    end Test_Example;
 
-   procedure Test_Functions (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      Doc    : constant Lines := Read_Lines (Doc_Path);
-      Specs  : constant array (1 .. 8) of String (1 .. 15) :=
-        ["angles         ", "color          ", "ellipsometry   ", "film           ",
-         "incoherent     ", "plane_interface", "quarterwave    ", "stack          "];
-      Plane  : constant String :=
-        " Normal_Index Fresnel_Reflection Fresnel_Transmission Interface_Reflectance"
-        & " Interface_Transmittance Rough_Reflection Debye_Waller_Reflection"
-        & " Rough_Transmission Rough_Interface_Reflectance ";
+   Plane : constant String :=
+     " Normal_Index Fresnel_Reflection Fresnel_Transmission Interface_Reflectance"
+     & " Interface_Transmittance Rough_Reflection Debye_Waller_Reflection"
+     & " Rough_Transmission Rough_Interface_Reflectance ";
+
+   --  Every public function of one spec has a section in the page. Returns how many it found.
+   function Check_Spec (Doc : Lines; Unit : String) return Natural is
       Prefix : constant String := "   function ";
       Count  : Natural := 0;
    begin
-      for S of Specs loop
-         for L of Read_Lines
-           ("ada/src/ricemath_thinfilm-" & Ada.Strings.Fixed.Trim (S, Ada.Strings.Both) & ".ads")
-         loop
-            if Starts (L, Prefix) and then L (L'First + Prefix'Length) in 'A' .. 'Z' then
-               declare
-                  Rest : constant String := L (L'First + Prefix'Length .. L'Last);
-                  Stop : Natural := Rest'First;
-               begin
-                  while Stop <= Rest'Last and then Rest (Stop) not in ' ' | '(' loop
-                     Stop := Stop + 1;
-                  end loop;
-                  if Ada.Strings.Fixed.Trim (S, Ada.Strings.Both) /= "plane_interface"
-                    or else Ada.Strings.Fixed.Index
-                      (Plane, " " & Rest (Rest'First .. Stop - 1) & " ") > 0
-                  then
-                     Count := Count + 1;
-                     Assert
-                       (Has_Line (Doc, "### " & Rest (Rest'First .. Stop - 1)),
-                        Doc_Path & " has no section for " & Rest (Rest'First .. Stop - 1));
-                  end if;
-               end;
-            end if;
-         end loop;
+      for L of Read_Lines ("ada/src/ricemath_thinfilm-" & Unit & ".ads") loop
+         if Starts (L, Prefix) and then L (L'First + Prefix'Length) in 'A' .. 'Z' then
+            declare
+               Rest : constant String := L (L'First + Prefix'Length .. L'Last);
+               Stop : Natural := Rest'First;
+            begin
+               while Stop <= Rest'Last and then Rest (Stop) not in ' ' | '(' loop
+                  Stop := Stop + 1;
+               end loop;
+               if Unit /= "plane_interface"
+                 or else Ada.Strings.Fixed.Index (Plane, " " & Rest (Rest'First .. Stop - 1) & " ")
+                         > 0
+               then
+                  Count := Count + 1;
+                  Assert
+                    (Has_Line (Doc, "### " & Rest (Rest'First .. Stop - 1)),
+                     Doc_Path & " has no section for " & Rest (Rest'First .. Stop - 1));
+               end if;
+            end;
+         end if;
       end loop;
+      return Count;
+   end Check_Spec;
+
+   procedure Test_Functions (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Doc   : constant Lines := Read_Lines (Doc_Path);
+      Count : constant Natural :=
+        Check_Spec (Doc, "angles") + Check_Spec (Doc, "color") + Check_Spec (Doc, "ellipsometry")
+        + Check_Spec (Doc, "film") + Check_Spec (Doc, "incoherent")
+        + Check_Spec (Doc, "plane_interface") + Check_Spec (Doc, "quarterwave")
+        + Check_Spec (Doc, "stack");
+   begin
       Assert (Count >= 58, "too few public functions found:" & Natural'Image (Count));
    end Test_Functions;
+
+   function Has_Key (Toml : Lines; Key : String) return Boolean is
+   begin
+      return (for some L of Toml => Starts (L, Key));
+   end Has_Key;
 
    procedure Test_Alire (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Toml : constant Lines := Read_Lines ("ada/alire.toml");
-      Want : constant array (1 .. 8) of String (1 .. 20) :=
-        ["description = ""    ", "long-description = ", "website = ""        ",
-         "authors = [""Kevin J", "maintainers = [""Kev", "maintainers-logins =", "licenses = ""       ",
-         "tags = [""           "];
    begin
-      for W of Want loop
-         declare
-            Key : constant String := Ada.Strings.Fixed.Trim (W, Ada.Strings.Right);
-         begin
-            Assert (for some L of Toml => Starts (L, Key), "ada/alire.toml has no " & Key);
-         end;
-      end loop;
+      Assert (Has_Key (Toml, "description = """), "ada/alire.toml has no description");
+      Assert (Has_Key (Toml, "long-description = """), "ada/alire.toml has no long-description");
+      Assert (Has_Key (Toml, "website = """), "ada/alire.toml has no website");
+      Assert (Has_Key (Toml, "licenses = """), "ada/alire.toml has no licenses");
+      Assert (Has_Key (Toml, "tags = ["), "ada/alire.toml has no tags");
       for L of Toml loop
          if Starts (L, "description = """) then
-            Assert (L'Length - 17 <= 72, "the description has more than 72 characters");
+            Assert (L'Length - 16 <= 72, "the description has more than 72 characters");
          end if;
       end loop;
       Assert (Has_Line (Toml, "maintainers-logins = [""justanyone""]"), "maintainers-logins");
@@ -157,6 +161,7 @@ package body Docs_Tests is
         (Has_Line (Toml, "maintainers = [""Kevin J. Rice <info@ricemath.com>""]"), "maintainers");
       Assert (Has_Line (Toml, "authors = [""Kevin J. Rice""]"), "authors");
    end Test_Alire;
+
 
    overriding
    function Name (T : Docs_Case) return AUnit.Message_String is

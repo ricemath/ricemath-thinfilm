@@ -18,10 +18,9 @@ package body Stack_Tests is
       type Vector is array (Positive range <>) of Real;
       function Cx (Re, Im : Real) return Complex is (Re => Re, Im => Im);
       function Parse (S : String) return Vector is
-         N          : Natural := 1; First      : Positive := S'First;
+         N : constant Positive := 1 + Ada.Strings.Fixed.Count (S, ";"); First      : Positive := S'First;
          K          : Natural := 0; Value      : Long_Float; Absent, Ok : Boolean;
-      begin for Ch of S loop
-            N := N + (if Ch = ';' then 1 else 0); end loop;
+      begin
          return V : Vector (1 .. N) do
             for J in S'First .. S'Last + 1 loop
                if J > S'Last or else S (J) = ';' then
@@ -94,8 +93,7 @@ package body Stack_Tests is
             if Cell (R, "function")'Length > 6
               and then Cell (R, "function") (1 .. 6) = "stack_" then
                declare
-                  Id : constant String := Cell (R, "function") & " "
-                    & Cell (R, "variant") & " " & Cell (R, "args");
+                  Id : constant String := Cell (R, "variant") & ": " & Cell (R, "args");
                   Got : constant Result := Call
                     (Cell (R, "function"), Cell (R, "variant"), Parse (Cell (R, "args")));
                begin

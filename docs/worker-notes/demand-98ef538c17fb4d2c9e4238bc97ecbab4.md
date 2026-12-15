@@ -14,3 +14,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only. 
 Latest strict Ada build and all 18 AUnit tests pass after the final validation-order review. The gate rerun is still in progress with writable tool caches.
 The writable-cache gate has passed Rust, C, Go formatting and Go lint checks; Go race tests are running. Final Ada arithmetic review preserves validation before normal-index/profile calculations.
 Gate passes Go race tests, cross builds and isolated-module tests, plus the Ada strict build and format check. Ada proof is running; gnatcheck is unavailable and the gate reports its skip.
+Ada proof passed all 25 enabled checks and all 18 AUnit tests passed in the gate. WebAssembly replay and 10,686 ctypes tests passed; the remaining binding checks continue.

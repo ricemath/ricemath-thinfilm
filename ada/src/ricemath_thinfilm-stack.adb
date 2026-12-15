@@ -118,19 +118,29 @@ is
    end Recursion;
 
    function Amplitude
-     (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
-      Substrate : Complex; Wavelength, Angle : Real) return Complex_Result
+     (Pol               : P.Polarization;
+      Ambient           : Real;
+      Layers            : Layer_Array;
+      Substrate         : Complex;
+      Wavelength, Angle : Real) return Complex_Result
    is
-      W : constant Wave := Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
+      W : constant Wave :=
+        Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
    begin
-      return (if W.State.Ok then Complex_Value (if Reflection then W.R else W.T)
-              else (Ok => False, Failure => W.State.Failure));
+      return
+        (if W.State.Ok
+         then Complex_Value (if Reflection then W.R else W.T)
+         else (Ok => False, Failure => W.State.Failure));
    end Amplitude;
    function Power
-     (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
-      Substrate : Complex; Wavelength, Angle : Real) return Result
+     (Pol               : P.Polarization;
+      Ambient           : Real;
+      Layers            : Layer_Array;
+      Substrate         : Complex;
+      Wavelength, Angle : Real) return Result
    is
-      W : constant Wave := Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
+      W : constant Wave :=
+        Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
       T : Result;
    begin
       if not W.State.Ok then
@@ -139,8 +149,10 @@ is
          return Real_Value (Norm_Sqr (W.R));
       end if;
       T := Power_Transmittance (Pol, W.T, (Ambient, 0.0), Substrate, W.Xi);
-      return (if not T.Ok or else Kind = Transmitted then T
-              else Real_Value ((1.0 - Norm_Sqr (W.R)) - T.Value));
+      return
+        (if not T.Ok or else Kind = Transmitted
+         then T
+         else Real_Value ((1.0 - Norm_Sqr (W.R)) - T.Value));
    end Power;
    function Net_Flux (Pol : P.Polarization; N, Q, F, B : Complex) return Real
    is

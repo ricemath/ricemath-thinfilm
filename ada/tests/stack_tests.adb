@@ -78,13 +78,16 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
                             N (R, "k")), "O " & Id); if C (R, "x") /= "-" then
                         Assert (Replay.Route_X_Ok (Wide (Got.Value), N (R, "x"), N (R, "o"),
                               N (R, "k") * (Eps * N (R, "scale"))), "X " & Id); end if; end if;
-               end; end if; end loop; Assert (Rows = Expected and then
+               end; end if; end loop;
+         Assert (Rows = Expected and then
                  (if Expected_Errs < 0 then Errs > 0 else Errs = Expected_Errs), Path & " counts");
       end Replay_File;
       procedure Replay_Rows is
       begin Replay_File ("tests/fixtures/values" & Suffix & ".tsv", Expected, 100);
-         Replay_File ("tests/data/layer_abs" & Suffix & ".tsv", (if Suffix = "" then 138 else 134), 18);
-         Replay_File ("tests/data/profile" & Suffix & ".tsv", (if Suffix = "" then 362 else 346), -1);
+         Replay_File ("tests/data/layer_abs" & Suffix & ".tsv", (if Suffix = "" then 138 else 134),
+         18);
+         Replay_File ("tests/data/profile" & Suffix & ".tsv", (if Suffix = "" then 362 else 346),
+         -1);
       end Replay_Rows;
       procedure Close (Got, Want : Real; Text : String; Tol : Wide := Tight) is
       begin Assert (abs (Wide (Got) - Wide (Want)) <= Tol, Text); end Close;

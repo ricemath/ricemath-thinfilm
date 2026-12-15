@@ -1,8 +1,7 @@
 --  Coherent stacks (src/stack.rs), ambient to substrate. Indices and powers are dimensionless.
 --  Angle is in radians. Thickness, depth and wavelength share one caller length unit.
---  Checks in order: ambient, layers, substrate, wavelength, angle. Invalid_Input names
---  the first invalid argument; No_Value reports nonfinite results or absent incident flux.
---  Layer numbers are offsets. Empty arrays give the bare interface.
+--  Checks: ambient, layers, substrate, wavelength, angle. Invalid_Input names the first failure.
+--  No_Value: nonfinite results or absent flux. Layer numbers are offsets. Empty gives an interface.
 with Ricemath_Thinfilm.Plane_Interface;
 generic with package P is new Ricemath_Thinfilm.Plane_Interface (<>);
 package Ricemath_Thinfilm.Stack with

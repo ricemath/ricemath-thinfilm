@@ -8,3 +8,4 @@ Added route P tests for empty interfaces, zero-thickness insertions, energy cons
 First execution found two test harness faults: complex variants were parsed as layer numbers, and Integer-indexed aggregate bounds needed explicit ranges. Fixed both; full gate started while focused tests rebuild.
 All 18 AUnit tests pass, including both precision replays with unchanged bounds and layer/profile conservation. Full gate is progressing. Adding explicit cross-precision agreement while reducing redundant test result wrappers.
 Fixture and property replays pass; explicit precision checks now exercise complex amplitudes, power fractions, flux and density. Compacting test support to respect the row budget; the library remains formatter-clean.
+Explicit cross-precision checks pass. Reviewed error precedence and moved depth range validation before profile arithmetic. The compiler and formatter remain strict; no fixture, gate or dependency changes.

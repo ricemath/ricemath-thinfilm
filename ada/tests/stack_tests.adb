@@ -168,7 +168,8 @@ package body Stack_Tests is
                      Assert (Got.Ok, Path & ": value row " & Id);
                      Assert
                        (Replay.Route_O_Ok
-                          (Long_Float (Got.Value), Num (R, "o"), Eps, Num (R, "scale"), Num (R, "k")),
+                          (Long_Float (Got.Value), Num (R, "o"), Eps, Num (R, "scale"),
+                            Num (R, "k")),
                         Path & ": route O " & Id);
                      if Cell (R, "x") /= "-" then
                         Assert

@@ -112,9 +112,9 @@ mod tests {
         let report = include_str!("../docs/validation-report.json");
         // Each accuracy item is "- `name`: ...; `f64` error / limit: a / b; `f32` ...".
         let rows = || {
-            readme.lines().filter(|line| {
-                line.starts_with("- `") && line.contains("`f64` error / limit: ")
-            })
+            readme
+                .lines()
+                .filter(|line| line.starts_with("- `") && line.contains("`f64` error / limit: "))
         };
         assert_eq!(rows().count(), 30);
         // Given the report, each README row must retain both measured errors and bounds.

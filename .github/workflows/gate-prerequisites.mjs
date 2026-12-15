@@ -318,7 +318,7 @@ for (const [name, misplaced] of [
     assertReleaseWorkflow(releaseText);
     const withoutToken = releaseText.replace(releaseTokenEnv, '');
     const workflow = name === 'job level'
-      ? withoutToken.replace('  publish-crate:\n', `  publish-crate:\n${misplaced}`)
+      ? withoutToken.replace('    needs: check\n', `    needs: check\n${misplaced}`)
       : withoutToken + misplaced;
     assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
     assert.throws(() => assertReleaseWorkflow(workflow),

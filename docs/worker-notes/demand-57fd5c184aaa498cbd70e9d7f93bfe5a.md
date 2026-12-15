@@ -1,0 +1,3 @@
+- Plan: add Ada generic packages Plane_Interface (src/interface.rs, with complex ops) and Film (src/film.rs) under ada/src, instances, AUnit replay + ports.
+- Name Interface is an Ada reserved word, so the package is Plane_Interface. Film takes a formal package of it.
+- Fixtures: tests/fixtures/values.tsv rows normal_index, fresnel_*, interface_*, film_*; rough_* have no fixture rows.

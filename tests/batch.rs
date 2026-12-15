@@ -120,6 +120,7 @@ fn simd_and_forced_scalar_kernels_match_scalar() {
     assert!(matches!(name, "avx2" | "neon" | "scalar"));
     run::<f64>();
     run::<f32>();
+    exceptional_lanes_match_scalar();
     force_scalar_kernel(true);
     assert_eq!(ricemath_thinfilm::batch_kernel(), "scalar");
     run::<f64>();
@@ -139,6 +140,9 @@ fn exceptional_lanes_match_scalar() {
             f64::MIN_POSITIVE,
             f64::from_bits(1),
             f64::MAX,
+            f64::from(f32::MIN_POSITIVE),
+            f64::from(f32::from_bits(1)),
+            f64::from(f32::MAX),
             f64::NAN,
             f64::INFINITY,
             f64::NEG_INFINITY,

@@ -6,6 +6,7 @@ with Ricemath_Thinfilm.Film;
 with Ricemath_Thinfilm.Incoherent;
 with Ricemath_Thinfilm.Plane_Interface;
 with Ricemath_Thinfilm.Quarterwave;
+with Ricemath_Thinfilm.Stack;
 
 package Ricemath_Thinfilm.Instances
   with SPARK_Mode => Off  --  the generic packages use float arithmetic
@@ -27,5 +28,8 @@ is
      Ricemath_Thinfilm.Quarterwave (Plane_Float);
    package Quarterwave_Long_Float is new
      Ricemath_Thinfilm.Quarterwave (Plane_Long_Float);
+
+   package Stack_Float is new Ricemath_Thinfilm.Stack (Plane_Float);
+   package Stack_Long_Float is new Ricemath_Thinfilm.Stack (Plane_Long_Float);
 
 end Ricemath_Thinfilm.Instances;

@@ -9,3 +9,5 @@ Shared helper refactor is in place. Restored the full profile implementation aft
 Kept the public API and original layer arithmetic; consolidated only the three power functions. The total row remains above 400 lines, so the bloat finding is not resolved yet.
 Focused validation has been rerun after the final shared-power refactor. Waiting for the full gate before recording the remaining budget work and handing off.
 AUnit reports 18 successful tests and no failures; the Ada format check passes. The row remains 774 added Ada lines, including registration and instances. Further reduction to 400 is unfinished; gnatcheck remains unavailable.
+The library build also passes with warnings as errors. Final status is partial: the requested 400-line reduction is not achieved, and the full gate has not reported completion.
+Handoff: the full gate exited 1, so GATE GREEN was not achieved. All 18 AUnit tests and Ada formatting pass. Shared power handling reduces 784 Ada lines to 774; the 400-line budget finding still needs repair.

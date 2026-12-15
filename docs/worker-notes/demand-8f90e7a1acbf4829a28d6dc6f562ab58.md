@@ -25,3 +25,4 @@ Go race tests, benchmark checks and cross builds passed. The gate is checking th
 Isolated Go checks and Ada tests passed; Ada proved all 25 checks. The gate skipped unavailable gnatcheck according to its existing behavior and is now checking WebAssembly types and fixtures.
 WebAssembly matched 10644 fixture rows bit for bit. Python ctypes passed 10686 tests with three existing skips; the gate is compiling PyO3 next.
 PyO3 release build passed and its clippy check is running. Cargo reported a nonfatal cache database warning but continued; no repository changes were required.
+PyO3 clippy, its Rust test and all 93 Python binding tests passed. The gate built the distributable wheel locally and is checking installation and fixture replay; nothing was published.

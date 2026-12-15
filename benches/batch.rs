@@ -52,6 +52,7 @@ fn readme_explains_feature_and_same_bits() {
 #[cfg(feature = "simd")]
 mod timing {
     use core::hint::black_box;
+    use core::time::Duration;
     use ricemath_thinfilm::batch::force_scalar_kernel;
     use ricemath_thinfilm::color::delta_e76;
     use ricemath_thinfilm::quarterwave::ideal_ar_index;
@@ -59,7 +60,10 @@ mod timing {
         BatchError, Float, batch_kernel, chromaticity, chromaticity_batch, delta_e76_batch,
         ideal_ar_index_batch,
     };
-    use std::time::{Duration, Instant};
+    use std::io::Write;
+    use std::time::Instant;
+
+    type RunResult = Result<(), Box<dyn core::error::Error>>;
 
     fn measure(n: u32, mut run: impl FnMut() -> Result<(), BatchError>) -> Result<f64, BatchError> {
         run()?;
@@ -86,18 +90,21 @@ mod timing {
         n: u32,
         scalar: impl FnMut() -> Result<(), BatchError>,
         mut batch: impl FnMut() -> Result<(), BatchError>,
-    ) -> Result<(), BatchError> {
+    ) -> RunResult {
         let direct = measure(n, scalar)?;
         force_scalar_kernel(true);
         let scalar_batch = measure(n, &mut batch);
         force_scalar_kernel(false);
         let scalar_batch = scalar_batch?;
         let selected = measure(n, batch)?;
-        println!("| `{name}` | {kind} | {n} | {direct:.3} | {scalar_batch:.3} | {selected:.3} |");
+        writeln!(
+            std::io::stdout(),
+            "| `{name}` | {kind} | {n} | {direct:.3} | {scalar_batch:.3} | {selected:.3} |"
+        )?;
         Ok(())
     }
 
-    fn run<T: Float>(kind: &str, n: u32) -> Result<(), BatchError> {
+    fn run<T: Float>(kind: &str, n: u32) -> RunResult {
         let value = |i: u32, offset: u32| T::from_f64(0.25 + f64::from((i + offset) % 251) / 127.0);
         let a: Vec<_> = (0..n)
             .map(|i| [value(i, 0), value(i, 7), value(i, 13)])
@@ -177,7 +184,7 @@ mod timing {
 
     #[test]
     #[ignore = "manual timing run; use the command in docs/benchmarks.md"]
-    fn measure_batches() -> Result<(), BatchError> {
+    fn measure_batches() -> RunResult {
         force_scalar_kernel(false);
         println!("Selected kernel: {}", batch_kernel());
         println!("{}", super::HEADER);

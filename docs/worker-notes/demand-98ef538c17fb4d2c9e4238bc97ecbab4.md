@@ -21,3 +21,5 @@ The formatted shared profile is now 80 lines, meeting the per-subprogram limit. 
 The gate passed Ada formatting and all 18 AUnit tests, then reached binding tests. The formatted footprint is 636 lines, reduced from 767 but still above the requested 400-line budget.
 - 2026-12-15T07:52:42Z launcher: no commit for 60 s; 1181 s elapsed. Files changed so far: ada/src/ricemath_thinfilm-instances.ads, ada/src/ricemath_thinfilm-stack.adb, ada/src/ricemath_thinfilm-stack.ads, ada/tests/stack_tests.adb, ada/tests/stack_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-98ef538c17fb4d2c9e4238bc97ecbab4.md.
 Python and Perl checks passed; the gate is checking MATLAB/Octave and Excel. All stack code and tests are written and formatter-clean, but further budget reduction is unfinished.
+MATLAB replay passed 10644 rows and Excel passed 78 tests. The gate is running the last XLL checks; the only task-specific remainder is the 400-line budget.
+The gate stopped at Wine because /run/user/1000 is read-only. I will rerun with XDG_RUNTIME_DIR under target/runtime, without changing gate or service configuration.

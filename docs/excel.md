@@ -1560,6 +1560,8 @@ Excel gives the library numbers of double precision (`f64`, about 15 to 16 digit
 
 The results of the library were compared with the mpmath library at 60 digits, and with numpy. For `f64`, the largest error that was found is 46.499 units of `eps * scale`, where `eps` is 2^-52. The allowed limit is 16 units. The Excel add-in passes the numbers through unchanged, so it gives the same results. A test of this page replays each example through the add-in code and compares the printed values. The [validation report](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/validation-report.json) lists every function.
 
+Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
+
 ## Release notes
 
 - **Unreleased:** a plain-language section for each function (this page).

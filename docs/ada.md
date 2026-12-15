@@ -1685,6 +1685,7 @@ Output:
 
 <!-- example output -->
 ```text
+Film reflectance at 550 nm: 0.012601
 Brewster angle, air to glass (radians): 0.982794
 Quarter-wave thickness of MgF2 at 550 nm (nm): 99.637681
 Bragg mirror of 4 pairs, reflectance: 0.963469

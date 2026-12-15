@@ -313,7 +313,9 @@ package body Incoherent_Quarter_Tests is
             Ratio : constant Real := (1.0 - 1.52) / (1.0 + 1.52);
          begin
             for Pairs in 0 .. 40 loop
-               R := Qw.Bragg_Reflectance (2.4, 1.46, Interfaces.Unsigned_32 (Pairs), 1.0, 1.52).Value;
+               R :=
+                 Qw.Bragg_Reflectance
+                   (2.4, 1.46, Interfaces.Unsigned_32 (Pairs), 1.0, 1.52).Value;
                Assert (R <= 1.0 and then (Pairs = 0 or else R >= Prev), "rises");
                Prev := R;
             end loop;
@@ -379,8 +381,10 @@ package body Incoherent_Quarter_Tests is
    procedure Register_Tests (T : in out Incoherent_Quarter_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Test_Replay_F64'Access, "Replay of incoherent and quarter-wave rows, f64");
-      Register_Routine (T, Test_Replay_F32'Access, "Replay of incoherent and quarter-wave rows, f32");
+      Register_Routine
+        (T, Test_Replay_F64'Access, "Replay of incoherent rows, f64");
+      Register_Routine
+        (T, Test_Replay_F32'Access, "Replay of incoherent rows, f32");
       Register_Routine (T, Test_Properties'Access, "Ports of the Rust tests");
    end Register_Tests;
 

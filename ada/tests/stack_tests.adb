@@ -34,7 +34,7 @@ package body Stack_Tests is
          Pol : constant Polarization := (if Variant (Variant'First) = 's' then Ty.S else Ty.P);
          Profile : constant Boolean := Name in "stack_flux_at" | "stack_absorption_density";
          N : constant Positive := V'Last - (if Profile then 1 else 0);
-         Layers : St.Layer_Array (7 .. 7 + (N - 5) / 3 - 1);
+         Layers : St.Layer_Array (7 .. 6 + (N - 5) / 3);
          Sub : constant Complex := Cx (V (N - 3), V (N - 2)); J : Natural := 0;
          Dot : constant Natural := Ada.Strings.Fixed.Index (Variant, ".");
          Z : Complex_Result; R : Result;

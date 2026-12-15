@@ -87,7 +87,8 @@ package body Ellipsometry_Tests is use AUnit.Assertions; use Ricemath_Thinfilm; 
          Base : constant E.Pair := E.Ellipsometric_Angles (Rp, Rs).Value;
          A : E.Pair; Z, P, S : Complex; N : E.Triple; None : E.St.Layer_Array (1 .. 0);
          procedure Close (X, Y : Real; Bound : Real := Tol) is
-         begin Assert (abs (X - Y) <= Bound, "route P"); end Close; begin
+         begin Assert (abs (X - Y) <= Bound,
+           "route P" & Real'Image (X) & " expected" & Real'Image (Y)); end Close; begin
          for C of Samples'[(0.5, -0.25), (-0.5, 0.25), (0.0, 0.75), (-1.0, 0.0), (2.0, -1.0)] loop
             A := E.Ellipsometric_Angles (C, C).Value;
             Close (A (1), Pi * 0.25, Real (5.0 * Eps)); Close (A (2), 0.0, Real (5.0 * Eps));

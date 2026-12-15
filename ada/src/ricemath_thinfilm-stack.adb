@@ -78,7 +78,8 @@ is
    function Power (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
       Substrate : Complex; Wavelength, Angle : Real; Kind : Power_Kind) return Result
    is
-      W : constant Wave := Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle); T : Result;
+      W : constant Wave := Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
+      T : Result;
    begin
       if not W.State.Ok then return (Ok => False, Failure => W.State.Failure);
       elsif Kind = Reflected then return Real_Value (Norm_Sqr (W.R));

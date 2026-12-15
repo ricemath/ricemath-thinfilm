@@ -3,29 +3,31 @@ with Ada.Exceptions, Ada.Numerics.Generic_Elementary_Functions, Ada.Strings.Fixe
 with AUnit.Assertions, Fixture_Reader, Replay;
 with Ricemath_Thinfilm.Stack, Ricemath_Thinfilm.Plane_Interface;
 package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
+   type Operation is (Reflection, Transmission, Reflectance, Transmittance, Absorptance,
+                      Layer_Absorptance, Layer_Absorptances, Flux_At, Absorption_Density);
    generic type Real is digits <>;
       Suffix : String; Eps : Long_Float; Tight : Long_Float; Want_Rows : Natural;
    package Checks is
       procedure Replay_Rows; procedure Properties; procedure Profiles;
-      function Sample (Name, Variant : String) return Long_Float; end Checks;
+      function Sample (Op : Operation; Variant : String) return Long_Float; end Checks;
    package body Checks is
       package I is new Ricemath_Thinfilm.Plane_Interface (Real);
       package St is new Ricemath_Thinfilm.Stack (I);
       package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real); use I;
-      type Vector is array (Positive range <>) of Real;
+      subtype Wide is Long_Float; type Vector is array (Positive range <>) of Real;
       function Cx (Re, Im : Real) return Complex is (Re => Re, Im => Im);
       function Parse (S : String) return Vector is
          N : constant Positive := 1 + Ada.Strings.Fixed.Count (S, ";");
          First      : Positive := S'First;
-         K          : Natural := 0; Value      : Long_Float; Absent, Ok : Boolean; begin
+         K          : Natural := 0; Value      : Wide; Absent, Ok : Boolean; begin
          return V : Vector (1 .. N) do for J in S'First .. S'Last + 1 loop
                if J > S'Last or else S (J) = ';' then Fixture_Reader.Parse_Number
                     (S (First .. J - 1), Value, Absent, Ok);
                   Assert (Ok and then not Absent, "number " & S); K := K + 1; V (K) := Real (Value);
                   First := J + 1; end if; end loop; end return; end Parse;
-      function Call (Name, Variant : String; V : Vector) return Result is
+      function Call (Op : Operation; Variant : String; V : Vector) return Result is
          Pol : constant Polarization := (if Variant (Variant'First) = 's' then Ty.S else Ty.P);
-         Profile : constant Boolean := Name in "stack_flux_at" | "stack_absorption_density";
+         Profile : constant Boolean := Op in Flux_At | Absorption_Density;
          N : constant Positive := V'Last - (if Profile then 1 else 0);
          Layers : St.Layer_Array (7 .. 6 + (N - 5) / 3);
          Sub : constant Complex := Cx (V (N - 3), V (N - 2)); J : Natural := 0;
@@ -34,30 +36,28 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
          Out_Values : St.Real_Array (13 .. 12 + Layers'Length); S : Status;
       begin for K in Layers'Range loop declare A : constant Positive := 2 + 3 * (K - Layers'First);
             begin Layers (K) := (Cx (V (A), V (A + 1)), V (A + 2)); end; end loop;
-         if Name in "stack_layer_absorptance" | "stack_layer_absorptances"
-           | "stack_flux_at" | "stack_absorption_density" then
+         if Op in Layer_Absorptance | Layer_Absorptances | Flux_At | Absorption_Density then
             J := Natural'Value (Variant (Dot + 1 .. Variant'Last)); end if;
-         if Name in "stack_reflection" | "stack_transmission" then
-            Z := (if Name = "stack_reflection"
+         if Op in Reflection | Transmission then Z := (if Op = Reflection
                   then St.Stack_Reflection (Pol, V (1), Layers, Sub, V (N - 1), V (N))
                   else St.Stack_Transmission (Pol, V (1), Layers, Sub, V (N - 1), V (N)));
             if not Z.Ok then return (Ok => False, Failure => Z.Failure); end if; return Real_Value
               (if Variant (Variant'Last) = 'm' then Z.Value.Im else Z.Value.Re);
-         elsif Name = "stack_reflectance" then
+         elsif Op = Reflectance then
             R := St.Stack_Reflectance (Pol, V (1), Layers, Sub, V (N - 1), V (N));
-         elsif Name = "stack_transmittance" then
+         elsif Op = Transmittance then
             R := St.Stack_Transmittance (Pol, V (1), Layers, Sub, V (N - 1), V (N));
-         elsif Name = "stack_absorptance" then
+         elsif Op = Absorptance then
             R := St.Stack_Absorptance (Pol, V (1), Layers, Sub, V (N - 1), V (N));
-         elsif Name = "stack_layer_absorptances" then S := St.Stack_Layer_Absorptances
+         elsif Op = Layer_Absorptances then S := St.Stack_Layer_Absorptances
               (Pol, V (1), Layers, Sub, V (N - 1), V (N), Out_Values);
             if not S.Ok then return (Ok => False, Failure => S.Failure); end if;
             R := St.Stack_Layer_Absorptance (Pol, V (1), Layers, Sub, V (N - 1), V (N), J);
             Assert (R.Ok and then Replay.Same_Bits
-                    (Long_Float (R.Value), Long_Float (Out_Values (Out_Values'First + J))),
-                    "bulk equals single by bits"); elsif Name = "stack_layer_absorptance" then
+                    (Wide (R.Value), Wide (Out_Values (Out_Values'First + J))),
+                    "bulk equals single by bits"); elsif Op = Layer_Absorptance then
             R := St.Stack_Layer_Absorptance (Pol, V (1), Layers, Sub, V (N - 1), V (N), J);
-         elsif Name = "stack_flux_at" then
+         elsif Op = Flux_At then
             R := St.Stack_Flux_At (Pol, V (1), Layers, Sub, V (N - 1), V (N), J, V (V'Last));
          else R := St.Stack_Absorption_Density
               (Pol, V (1), Layers, Sub, V (N - 1), V (N), J, V (V'Last)); end if;
@@ -68,8 +68,8 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
       procedure Replay_File (Path : String; Rows, Errors : out Natural) is
          T       : Fixture_Reader.Table; Read_Status : Status; use Fixture_Reader;
          function Cell (R : Row; Name : String) return String is (R.Element (Col (T, Name)));
-         function Num (R : Row; Name : String) return Long_Float is
-            V          : Long_Float; Absent, Ok : Boolean;
+         function Num (R : Row; Name : String) return Wide is
+            V          : Wide; Absent, Ok : Boolean;
          begin Parse_Number (Cell (R, Name), V, Absent, Ok); return V; end Num;
       begin Rows := 0; Errors := 0; Read (Path, T, Read_Status);
          Assert (Read_Status.Ok, "read " & Path); for R of T.Rows loop
@@ -77,15 +77,15 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
               and then Cell (R, "function") (1 .. 6) = "stack_" then declare
                   Id : constant String := Cell (R, "variant") & ": " & Cell (R, "args");
                   Got : constant Result := Call
-                    (Cell (R, "function"), Cell (R, "variant"), Parse (Cell (R, "args"))); begin
+                    (Operation'Value (Cell (R, "function") (7 .. Cell (R, "function")'Last)),
+                     Cell (R, "variant"), Parse (Cell (R, "args"))); begin
                   Rows := Rows + 1; if Cell (R, "error") /= "-" then Errors := Errors + 1; Assert
                        (not Got.Ok and then Matches (Got.Failure, Cell (R, "error")),
                         Path & ": error row " & Id);
                   else Assert (Got.Ok, Path & ": value row " & Id); Assert (Replay.Route_O_Ok
-                          (Long_Float (Got.Value), Num (R, "o"), Eps, Num (R, "scale"),
+                          (Wide (Got.Value), Num (R, "o"), Eps, Num (R, "scale"),
                             Num (R, "k")), Path & ": route O " & Id); if Cell (R, "x") /= "-" then
-                        Assert (Replay.Route_X_Ok
-                             (Long_Float (Got.Value), Num (R, "x"), Num (R, "o"),
+                        Assert (Replay.Route_X_Ok (Wide (Got.Value), Num (R, "x"), Num (R, "o"),
                               Num (R, "k") * (Eps * Num (R, "scale"))),
                            Path & ": route X " & Id); end if; end if; exception
                   when E : Constraint_Error | Program_Error =>
@@ -100,12 +100,12 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
          Replay_File ("tests/data/profile" & Suffix & ".tsv", Rows, Errors);
          Assert (Rows = (if Suffix = "" then 362 else 346) and then Errors > 0,
                  "all profile rows replayed"); end Replay_Rows;
-      function Near (Got, Want : Real; Tol : Long_Float) return Boolean
-      is (abs (Long_Float (Got) - Long_Float (Want)) <= Tol);
-      function Sample (Name, Variant : String) return Long_Float is V : constant Vector := Parse
-           (if Name in "stack_flux_at" | "stack_absorption_density"
+      function Near (Got, Want : Real; Tol : Wide) return Boolean
+      is (abs (Wide (Got) - Wide (Want)) <= Tol);
+      function Sample (Op : Operation; Variant : String) return Wide is V : constant Vector := Parse
+           (if Op in Flux_At | Absorption_Density
             then "1;1.7;0.02;100;1.5;0;550;0.5;33" else "1;2.25;0.5;40;1.5;0;80;1.5;0.25;500;0.5");
-      begin return Long_Float (Call (Name, Variant, V).Value); end Sample;
+      begin return Wide (Call (Op, Variant, V).Value); end Sample;
       --  Given lossless or absorbing stacks, when evaluated, then Rust route P holds.
       procedure Properties is Sub : constant Complex := Cx (1.52, 0.0);
          Base : constant St.Layer_Array (1 .. 3) :=
@@ -160,7 +160,7 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
                   Sum := Sum + St.Stack_Absorption_Density
                     (Pol, 1.0, Layers, Sub, 550.0, 0.5, J, D * Real (K) / 64.0).Value
                     * (if K in 0 | 64 then 1.0 elsif K mod 2 = 0 then 2.0 else 4.0); end loop;
-               Assert (Near (Sum * D / 192.0, A, Long_Float'Max (Tight, 1.0E-8)),
+               Assert (Near (Sum * D / 192.0, A, Wide'Max (Tight, 1.0E-8)),
                        "integrated density"); end loop; Assert (Near (Total, St.Stack_Absorptance
                     (Pol, 1.0, Layers, Sub, 550.0, 0.5).Value, Tight), "sum of layer A"); end loop;
          F := St.Stack_Layer_Absorptance (Ty.S, 1.0, Layers, Sub, 550.0, 0.5, 2);
@@ -170,23 +170,18 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
    package F32 is new Checks (Float, "_f32", 2.0 ** (-23), 1.0E-5, 512);
    procedure Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T); begin F64.Replay_Rows; F32.Replay_Rows; end Fixtures;
-   type Names is array (Positive range <>) of access constant String;
-   procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T); begin F64.Properties; F32.Properties; F64.Profiles; F32.Profiles;
-      for N of Names'[new String'("stack_reflection"), new String'("stack_transmission"),
-                 new String'("stack_reflectance"), new String'("stack_transmittance"),
-                 new String'("stack_absorptance"), new String'("stack_flux_at"),
-                 new String'("stack_absorption_density")] loop
-         for V of Names'[new String'("s.re"), new String'("p.re"),
-                    new String'("s.im"), new String'("p.im")] loop declare
-               Variant : constant String :=
-                 (if N.all in "stack_flux_at" | "stack_absorption_density" then V (1) & ".0"
-                  else V.all); X : constant Long_Float := F32.Sample (N.all, Variant);
-               Y : constant Long_Float := F64.Sample (N.all, Variant); begin Assert
-              ((if N.all = "stack_flux_at" then abs (X - Y) < 1.0E-6
-                elsif N.all = "stack_absorption_density" then abs (X - Y) < 1.0E-9
-                else abs (X / Y - 1.0) < 1.0E-5), "precision agreement " & N.all);
-            end; end loop; end loop; end Properties;
+   procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is pragma Unreferenced (T);
+   begin F64.Properties; F32.Properties; F64.Profiles; F32.Profiles; for Op in Operation loop
+         if Op not in Layer_Absorptance | Layer_Absorptances then for Pol of String'("sp") loop
+               for Part of String'("rm") loop declare Variant : constant String := Pol & "." &
+                       (if Op in Flux_At | Absorption_Density then "0"
+                        elsif Part = 'r' then "re" else "im");
+                     X : constant Long_Float := F32.Sample (Op, Variant);
+                     Y : constant Long_Float := F64.Sample (Op, Variant); begin
+                     Assert ((if Op = Flux_At then abs (X - Y) < 1.0E-6
+                              elsif Op = Absorption_Density then abs (X - Y) < 1.0E-9
+                              else abs (X / Y - 1.0) < 1.0E-5), "precision " & Op'Image); end;
+               end loop; end loop; end if; end loop; end Properties;
    overriding function Name (T : Stack_Case) return AUnit.Message_String is
       pragma Unreferenced (T); begin return AUnit.Format ("Stack"); end Name;
    overriding procedure Register_Tests (T : in out Stack_Case) is use AUnit.Test_Cases.Registration;

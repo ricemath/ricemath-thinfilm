@@ -36,3 +36,4 @@ The final gate rerun is passing cached Rust checks with temporary cache/runtime 
 The gate rerun passed Rust, C, Go, Ada and WebAssembly checks again and reached Python. Temporary runtime/cache settings remain shell-only; no additional files were changed.
 Python ctypes passed again with 10686 tests and three skips; PyO3 build and clippy also passed. Continuing through package checks toward the Wine harness with the temporary runtime directory.
 All 93 PyO3 tests and 23 wheel validation tests passed again. The gate is now in Perl checks; continuing toward MATLAB, Excel and XLL.
+Perl and MATLAB checks passed again, including MATLAB replay with zero differences. The final rerun reached Excel; XLL and Wine follow.

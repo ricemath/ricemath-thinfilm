@@ -22,3 +22,5 @@ PyO3 development and wheel tests passed. Perl lint, replay and distribution test
 MATLAB replay and Excel tests passed. The gate is in the final XLL C lint stage; the Ada package and test scope are complete.
 The final XLL harness failed because Wine tried to write under read-only /run/user/1000. Redirecting XDG_RUNTIME_DIR into target/runtime and rerunning the unchanged gate with both writable cache and runtime paths.
 - 2026-12-15T07:24:39Z launcher: no commit for 60 s; 1244 s elapsed. Files changed so far: ada/src/ricemath_thinfilm-instances.ads, ada/src/ricemath_thinfilm-stack.adb, ada/src/ricemath_thinfilm-stack.ads, ada/tests/stack_tests.adb, ada/tests/stack_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-98ef538c17fb4d2c9e4238bc97ecbab4.md.
+Wine still uses the protected runtime path despite the override. Checking the provided mw-test runner for the XLL harness; no library or gate changes are needed to address this environment restriction.
+mw-test maps this checkout to cargo tests and cannot run the C harness. All Ada implementation and tests are complete; factory validation must run the Wine XLL harness with a writable runtime directory.

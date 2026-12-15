@@ -14,3 +14,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. I will re
 Final focused AUnit run passes all 18 tests, including every stack fixture in both precisions. The cache-adjusted gate rerun is in progress; source and fixtures remain within scope.
 The redirected cache resolved staticcheck: Go lint reports 0 issues, race tests and cross builds pass. The gate has reached Ada validation.
 Gate reached Ada but gnatformat rejects the compact layout. I will apply the required formatter, retain the semantic reductions, and recheck the line budget rather than weaken style checks.
+- 2026-12-15T07:49:10Z launcher: no commit for 60 s; 969 s elapsed. Files changed so far: ada/src/ricemath_thinfilm-instances.ads, ada/src/ricemath_thinfilm-stack.adb, ada/src/ricemath_thinfilm-stack.ads, ada/tests/stack_tests.adb, ada/tests/stack_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-98ef538c17fb4d2c9e4238bc97ecbab4.md.

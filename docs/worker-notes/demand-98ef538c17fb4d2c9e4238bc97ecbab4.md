@@ -23,3 +23,4 @@ The gate passed Ada formatting and all 18 AUnit tests, then reached binding test
 Python and Perl checks passed; the gate is checking MATLAB/Octave and Excel. All stack code and tests are written and formatter-clean, but further budget reduction is unfinished.
 MATLAB replay passed 10644 rows and Excel passed 78 tests. The gate is running the last XLL checks; the only task-specific remainder is the 400-line budget.
 The gate stopped at Wine because /run/user/1000 is read-only. I will rerun with XDG_RUNTIME_DIR under target/runtime, without changing gate or service configuration.
+The final gate rerun is progressing with writable cache and Wine runtime directories. No gate configuration, fixture, or non-Ada implementation file was changed.

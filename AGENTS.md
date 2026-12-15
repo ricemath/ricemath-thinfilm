@@ -119,3 +119,8 @@ Carry failures as `Fault`; use `finish` once, after panic capture, to write deta
 Order: null checks, conversions, core call, successful outputs, detail write, return.
 The code identifies the C argument position; `field` holds the core argument name.
 Each call in progress uses its own detail struct; the library stores no error state.
+
+## 7. Ada rows (`ada/`)
+
+1. An Ada row edits only `ada/` (sources in `ada/src/`, tests in `ada/tests/`), and its own spec, body and test files. It does not edit `tools/gate.sh`: the Ada steps are in the gate since part 1. Every new file is in a folder.
+2. A lint exception is `pragma Warnings (Off, "<text>")` or `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>")` on the smallest span, with a one-line reason, and a `pragma Warnings (On, ...)` or `Exempt_Off` after it. A row never weakens `ada/ricemath_thinfilm.gpr` or `ada/gnatcheck.rules`. A unit with float arithmetic has `SPARK_Mode => Off` and a one-line reason; the other units have `On`.

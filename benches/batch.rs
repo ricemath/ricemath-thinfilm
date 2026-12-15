@@ -47,6 +47,7 @@ fn readme_explains_feature_and_same_bits() {
     assert!(readme.contains("features = [\"simd\"]"));
     assert!(readme.contains("same bits as the scalar function"));
     assert!(readme.contains("docs/benchmarks.md"));
+    assert!(readme.contains("The measured SIMD paths were slower than the scalar batch paths."));
 }
 
 #[cfg(feature = "simd")]

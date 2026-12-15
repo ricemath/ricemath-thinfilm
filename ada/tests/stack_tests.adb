@@ -1,5 +1,5 @@
 --  Replays and route P ports of tests/stack.rs, layer_abs.rs and profile.rs.
-with Ada.Exceptions, Ada.Numerics.Generic_Elementary_Functions, Ada.Strings.Fixed;
+with Ada.Numerics.Generic_Elementary_Functions, Ada.Strings.Fixed;
 with AUnit.Assertions, Fixture_Reader, Replay;
 with Ricemath_Thinfilm.Stack, Ricemath_Thinfilm.Plane_Interface;
 package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
@@ -15,8 +15,7 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
       package St is new Ricemath_Thinfilm.Stack (I);
       package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real); use I;
       subtype Wide is Long_Float; type Vector is array (Positive range <>) of Real;
-      function Cx (Re, Im : Real) return Complex is (Re => Re, Im => Im);
-      function Parse (S : String) return Vector is
+            function Parse (S : String) return Vector is
          N : constant Positive := 1 + Ada.Strings.Fixed.Count (S, ";");
          First      : Positive := S'First;
          K          : Natural := 0; Value      : Wide; Absent, Ok : Boolean; begin
@@ -49,15 +48,14 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
             R := St.Stack_Transmittance (Pol, V (1), Layers, Sub, V (N - 1), V (N));
          elsif Op = Absorptance then
             R := St.Stack_Absorptance (Pol, V (1), Layers, Sub, V (N - 1), V (N));
-         elsif Op = Layer_Absorptances then S := St.Stack_Layer_Absorptances
+         elsif Op in Layer_Absorptance | Layer_Absorptances then
+            R := St.Stack_Layer_Absorptance (Pol, V (1), Layers, Sub, V (N - 1), V (N), J);
+            if Op = Layer_Absorptances then S := St.Stack_Layer_Absorptances
               (Pol, V (1), Layers, Sub, V (N - 1), V (N), Out_Values);
             if not S.Ok then return (Ok => False, Failure => S.Failure); end if;
-            R := St.Stack_Layer_Absorptance (Pol, V (1), Layers, Sub, V (N - 1), V (N), J);
             Assert (R.Ok and then Replay.Same_Bits
                     (Wide (R.Value), Wide (Out_Values (Out_Values'First + J))),
-                    "bulk equals single by bits"); elsif Op = Layer_Absorptance then
-            R := St.Stack_Layer_Absorptance (Pol, V (1), Layers, Sub, V (N - 1), V (N), J);
-         elsif Op = Flux_At then
+                    "bulk equals single by bits"); end if; elsif Op = Flux_At then
             R := St.Stack_Flux_At (Pol, V (1), Layers, Sub, V (N - 1), V (N), J, V (V'Last));
          else R := St.Stack_Absorption_Density
               (Pol, V (1), Layers, Sub, V (N - 1), V (N), J, V (V'Last)); end if;
@@ -87,9 +85,7 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
                             Num (R, "k")), Path & ": route O " & Id); if Cell (R, "x") /= "-" then
                         Assert (Replay.Route_X_Ok (Wide (Got.Value), Num (R, "x"), Num (R, "o"),
                               Num (R, "k") * (Eps * Num (R, "scale"))),
-                           Path & ": route X " & Id); end if; end if; exception
-                  when E : Constraint_Error | Program_Error =>
-                     Assert (False, Id & ": " & Ada.Exceptions.Exception_Message (E));
+                           Path & ": route X " & Id); end if; end if;
                end; end if; end loop; end Replay_File;
       procedure Replay_Rows is Rows, Errors : Natural;
       begin Replay_File ("tests/fixtures/values" & Suffix & ".tsv", Rows, Errors);
@@ -100,16 +96,16 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
          Replay_File ("tests/data/profile" & Suffix & ".tsv", Rows, Errors);
          Assert (Rows = (if Suffix = "" then 362 else 346) and then Errors > 0,
                  "all profile rows replayed"); end Replay_Rows;
-      function Near (Got, Want : Real; Tol : Wide) return Boolean
-      is (abs (Wide (Got) - Wide (Want)) <= Tol);
+      procedure Close (Got, Want : Real; Text : String; Tol : Wide := Tight) is
+      begin Assert (abs (Wide (Got) - Wide (Want)) <= Tol, Text); end Close;
       function Sample (Op : Operation; Variant : String) return Wide is V : constant Vector := Parse
            (if Op in Flux_At | Absorption_Density
             then "1;1.7;0.02;100;1.5;0;550;0.5;33" else "1;2.25;0.5;40;1.5;0;80;1.5;0.25;500;0.5");
       begin return Wide (Call (Op, Variant, V).Value); end Sample;
       --  Given lossless or absorbing stacks, when evaluated, then Rust route P holds.
-      procedure Properties is Sub : constant Complex := Cx (1.52, 0.0);
+      procedure Properties is Sub : constant Complex := (1.52, 0.0);
          Base : constant St.Layer_Array (1 .. 3) :=
-           [(Cx (1.7, 0.0), 80.0), (Cx (1.45, 0.02), 40.0), (Cx (2.1, 0.0), 25.0)];
+           [((1.7, 0.0), 80.0), ((1.45, 0.02), 40.0), ((2.1, 0.0), 25.0)];
          Lossless : constant St.Layer_Array (1 .. 10) :=
            [((1.38, 0.0), 30.0), ((1.46, 0.0), 45.0), ((1.55, 0.0), 60.0),
             ((1.7, 0.0), 20.0), ((1.8, 0.0), 80.0), ((1.9, 0.0), 50.0),
@@ -121,48 +117,47 @@ package body Stack_Tests is use AUnit.Assertions; use Ricemath_Thinfilm;
                            550.0 / (4.0 * (if J mod 2 = 1 then 2.3 else 1.38))); end loop;
          for Pol in Ty.Polarization loop for Angle of Vector'[0.0, 0.5, 1.2] loop
                R := St.Stack_Reflectance (Pol, 1.0, None, Sub, 550.0, Angle).Value;
-               Assert (Near (R, Interface_Reflectance
-                       (Pol, Cx (1.0, 0.0), Sub, Fn.Sin (Angle)).Value, Tight), "empty R");
-               Assert (Near (St.Stack_Transmittance (Pol, 1.0, None, Sub, 550.0, Angle).Value,
+               Close (R, Interface_Reflectance
+                       (Pol, (1.0, 0.0), Sub, Fn.Sin (Angle)).Value, "empty R");
+               Close (St.Stack_Transmittance (Pol, 1.0, None, Sub, 550.0, Angle).Value,
                        Interface_Transmittance
-                       (Pol, Cx (1.0, 0.0), Sub, Fn.Sin (Angle)).Value, Tight), "empty T");
+                       (Pol, (1.0, 0.0), Sub, Fn.Sin (Angle)).Value, "empty T");
                R := St.Stack_Reflectance (Pol, 1.0, Lossless, Sub, 550.0, Angle).Value;
                Tr := St.Stack_Transmittance (Pol, 1.0, Lossless, Sub, 550.0, Angle).Value;
                A := St.Stack_Absorptance (Pol, 1.0, Lossless, Sub, 550.0, Angle).Value;
-               Assert (Near (R + Tr, 1.0, Tight) and then Near (A, 0.0, Tight), "energy");
+               Close (R + Tr, 1.0, "energy"); Close (A, 0.0, "absorption");
                S := St.Stack_Layer_Absorptances (Pol, 1.5, Lossless, Sub, 550.0, Angle, Values);
                Assert (S.Ok, "all lossless layers"); for V of Values loop
-                  Assert (Near (V, 0.0, Tight), "lossless layer, also evanescent"); end loop;
+                  Close (V, 0.0, "lossless layer, also evanescent"); end loop;
             end loop; Original := St.Stack_Reflectance (Pol, 1.0, Base, Sub, 500.0, 0.6).Value;
             for At_Pos in 1 .. 4 loop for J in Changed'Range loop
-                  Changed (J) := (if J = At_Pos then (Cx (1.9, 0.01), 0.0)
+                  Changed (J) := (if J = At_Pos then ((1.9, 0.01), 0.0)
                                   else Base (J - (if J > At_Pos then 1 else 0))); end loop;
-               Assert (Near (St.Stack_Reflectance (Pol, 1.0, Changed, Sub, 500.0, 0.6).Value,
-                             Original, Tight), "zero thickness anywhere"); end loop;
+               Close (St.Stack_Reflectance (Pol, 1.0, Changed, Sub, 500.0, 0.6).Value,
+                             Original, "zero thickness anywhere"); end loop;
             R := (2.3 / 1.38) ** 16 * 1.52;
-            Assert (Near (St.Stack_Reflectance (Pol, 1.0, Mirror, Sub, 550.0, 0.0).Value,
-                          ((1.0 - R) / (1.0 + R)) ** 2, Tight), "quarter wave closed form");
+            Close (St.Stack_Reflectance (Pol, 1.0, Mirror, Sub, 550.0, 0.0).Value,
+                          ((1.0 - R) / (1.0 + R)) ** 2, "quarter wave closed form");
          end loop; S := St.Stack_Layer_Absorptances (Ty.S, 1.0, Base, Sub, 550.0, 0.0, Empty);
          Assert (not S.Ok and then Image (S.Failure.Name) = "out", "output length");
          S := St.Stack_Layer_Absorptances (Ty.S, 1.0, None, Sub, 550.0, 0.0, Empty);
          Assert (S.Ok, "empty bulk"); end Properties;
       --  Given profiles, their flux difference and integrated density equal absorption.
       procedure Profiles is Layers : constant St.Layer_Array (1 .. 2) :=
-           [(Cx (1.46, 0.0), 80.0), (Cx (0.97, 1.87), 20.0)];
-         Sub : constant Complex := Cx (1.5, 0.0); Sum, A, D, Total : Real; F : Result;
+           [((1.46, 0.0), 80.0), ((0.97, 1.87), 20.0)];
+         Sub : constant Complex := (1.5, 0.0); Sum, A, D, Total : Real; F : Result;
       begin for Pol in Ty.Polarization loop Total := 0.0; for J in 0 .. 1 loop
                D := Layers (Layers'First + J).Thickness;
                A := St.Stack_Layer_Absorptance (Pol, 1.0, Layers, Sub, 550.0, 0.5, J).Value;
                Total := Total + A;
-               Assert (Near (St.Stack_Flux_At (Pol, 1.0, Layers, Sub, 550.0, 0.5, J, 0.0).Value
+               Close (St.Stack_Flux_At (Pol, 1.0, Layers, Sub, 550.0, 0.5, J, 0.0).Value
                        - St.Stack_Flux_At (Pol, 1.0, Layers, Sub, 550.0, 0.5, J, D).Value,
-                       A, Tight), "flux difference"); Sum := 0.0; for K in 0 .. 64 loop
+                       A, "flux difference"); Sum := 0.0; for K in 0 .. 64 loop
                   Sum := Sum + St.Stack_Absorption_Density
                     (Pol, 1.0, Layers, Sub, 550.0, 0.5, J, D * Real (K) / 64.0).Value
                     * (if K in 0 | 64 then 1.0 elsif K mod 2 = 0 then 2.0 else 4.0); end loop;
-               Assert (Near (Sum * D / 192.0, A, Wide'Max (Tight, 1.0E-8)),
-                       "integrated density"); end loop; Assert (Near (Total, St.Stack_Absorptance
-                    (Pol, 1.0, Layers, Sub, 550.0, 0.5).Value, Tight), "sum of layer A"); end loop;
+               Close (Sum * D / 192.0, A, "integrated density", Wide'Max (Tight, 1.0E-8)); end loop; Close (Total, St.Stack_Absorptance
+                    (Pol, 1.0, Layers, Sub, 550.0, 0.5).Value, "sum of layer A"); end loop;
          F := St.Stack_Layer_Absorptance (Ty.S, 1.0, Layers, Sub, 550.0, 0.5, 2);
          Assert (not F.Ok and then Image (F.Failure.Name) = "layer", "layer offset"); end Profiles;
    end Checks;

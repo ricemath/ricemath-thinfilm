@@ -10,10 +10,8 @@ is
        else (Ok => False, Failure => Invalid (Name, "must be finite")));
    function Check_All (Ambient : Real; Layers : Layer_Array; Substrate : Complex;
       Wavelength, Angle : Real) return Status
-   is
-      S : Status := Check_Positive ("ambient", Ambient);
-   begin
-      if not S.Ok then return S; end if;
+   is S : Status := Check_Positive ("ambient", Ambient);
+   begin if not S.Ok then return S; end if;
       for L of Layers loop
          S := Check_Index ("layers", L.Index);
          if S.Ok then S := Check_Non_Negative ("layers", L.Thickness); end if;
@@ -34,14 +32,12 @@ is
    end record;
    function Recursion (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
       Substrate : Complex; Wavelength, Angle : Real; Selected : Natural := Natural'Last) return Wave
-   is
-      S : constant Status := Check_All (Ambient, Layers, Substrate, Wavelength, Angle);
+   is S : constant Status := Check_All (Ambient, Layers, Substrate, Wavelength, Angle);
       W : Wave; Incident : constant Complex := (Ambient, 0.0);
       Last : constant Complex :=
         (if Layers'Length > 0 then Layers (Layers'Last).Index else Incident);
       Before : Complex; C : Coefficient_Pair;
-   begin
-      if not S.Ok then return (State => S, others => <>); end if;
+   begin if not S.Ok then return (State => S, others => <>); end if;
       W.Xi := Ambient * Fn.Sin (Angle); C := Coefficients (Pol, Last, Substrate, W.Xi);
       W.R := C.R; W.T := C.T;
       for J in reverse Layers'Range loop
@@ -77,9 +73,8 @@ is
    type Power_Kind is (Reflected, Transmitted, Absorbed);
    function Power (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
       Substrate : Complex; Wavelength, Angle : Real; Kind : Power_Kind) return Result
-   is
+   is T : Result;
       W : constant Wave := Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle);
-      T : Result;
    begin
       if not W.State.Ok then return (Ok => False, Failure => W.State.Failure);
       elsif Kind = Reflected then return Real_Value (Norm_Sqr (W.R));
@@ -104,22 +99,13 @@ is
       return (if Pol = Ty.S then Q.Re * Waves + 2.0 * (Q.Im * Product.Im)
               else W.Re * Waves - 2.0 * (W.Im * Product.Im));
    end Net_Flux;
-   function Incoming (Pol : P.Polarization; Ambient, Xi : Real) return Result is
-      N : constant Complex := (Ambient, 0.0); V : constant Real := Flux (Pol, N, Q_Of (N, Xi));
-   begin
-      return (if V <= 0.0 then
-                (Ok => False, Failure => No_Value_Error ("no energy flux in the incident medium"))
-              else (Ok => True, Value => V));
-   end Incoming;
    type Field_Kind is (Layer_Absorbed, Flux_Value, Density);
    function Profile (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
       Substrate : Complex; Wavelength, Angle : Real; Selected : Natural; Depth : Real;
       Mode : Field_Kind) return Result
-   is
+   is S : Status;
       W : constant Wave := Recursion (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected);
-      S : Status;
-   begin
-      if not W.State.Ok then return (Ok => False, Failure => W.State.Failure); end if;
+   begin if not W.State.Ok then return (Ok => False, Failure => W.State.Failure); end if;
       if Selected >= Layers'Length then
          return (Ok => False, Failure =>
                    Invalid ("layer", "must be less than the number of layers"));
@@ -133,15 +119,18 @@ is
       end if;
       declare
          L : constant Layer := Layers (Layers'First + Selected);
-         F : constant Result := Incoming (Pol, Ambient, W.Xi); Q, K, Bottom : Complex;
+         N : constant Complex := (Ambient, 0.0);
+         F : constant Real := Flux (Pol, N, Q_Of (N, W.Xi)); Q, K, Bottom : Complex;
          Forward, Backward, Weight, Product : Complex; Interference, Base, Enters, Leaves : Real;
       begin
-         if not F.Ok then return F; end if;
+         if F <= 0.0 then
+            return (Ok => False, Failure => No_Value_Error ("no energy flux in the incident medium"));
+         end if;
          Q := Q_Of (L.Index, W.Xi);
          if Mode = Layer_Absorbed then
             Bottom := W.Top * W.Phase;
-            Enters := Net_Flux (Pol, L.Index, Q, W.Top, W.Carried * W.Top) / F.Value;
-            Leaves := Net_Flux (Pol, L.Index, Q, Bottom, W.Below * Bottom) / F.Value;
+            Enters := Net_Flux (Pol, L.Index, Q, W.Top, W.Carried * W.Top) / F;
+            Leaves := Net_Flux (Pol, L.Index, Q, Bottom, W.Below * Bottom) / F;
             return Real_Value (Enters - Leaves);
          end if;
          K := Scale (Q, (Pi * 2.0) / Wavelength); Forward := W.Top * Cis (Scale (K, Depth));
@@ -152,8 +141,8 @@ is
          Base := 2.0 * K.Im * Weight.Re * (Norm_Sqr (Forward) + Norm_Sqr (Backward));
          return Real_Value
            (if Mode = Density then
-              (if Pol = Ty.S then Base + Interference else Base - Interference) / F.Value
-            else Net_Flux (Pol, L.Index, Q, Forward, Backward) / F.Value);
+              (if Pol = Ty.S then Base + Interference else Base - Interference) / F
+            else Net_Flux (Pol, L.Index, Q, Forward, Backward) / F);
       end;
    end Profile;
    function Stack_Layer_Absorptance (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
@@ -161,10 +150,8 @@ is
    is (Profile (Pol, Ambient, Layers, Substrate, Wavelength, Angle, Selected, 0.0, Layer_Absorbed));
    function Stack_Layer_Absorptances (Pol : P.Polarization; Ambient : Real; Layers : Layer_Array;
       Substrate : Complex; Wavelength, Angle : Real; Output : in out Real_Array) return Status
-   is
-      S : constant Status := Check_All (Ambient, Layers, Substrate, Wavelength, Angle);
-   begin
-      if not S.Ok then return S; end if;
+   is S : constant Status := Check_All (Ambient, Layers, Substrate, Wavelength, Angle);
+   begin if not S.Ok then return S; end if;
       if Output'Length /= Layers'Length then
          return (Ok => False, Failure => Invalid ("out", "must have one element for each layer"));
       end if;

@@ -1,4 +1,5 @@
 with Ada.Exceptions;
+with Ada.Numerics.Generic_Elementary_Functions;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Replay;
@@ -25,6 +26,7 @@ package body Plane_Film_Tests is
 
       package I is new Ricemath_Thinfilm.Plane_Interface (Real);
       package F is new Ricemath_Thinfilm.Film (I);
+      package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
       use I;
 
       type Vector is array (Positive range <>) of Real;
@@ -308,10 +310,10 @@ package body Plane_Film_Tests is
             for Angle of Vector'[0.0, 0.3, 0.8, 1.3] loop
                declare
                   Zero : constant Ty.Layer := (Index => Cx (2.0, 0.2), Thickness => 0.0);
-                  Xi   : constant Real := Real (Long_Float (Angle) * 1.0);
-                  R    : constant Real := F.Film_Reflectance (Pol, 1.0, Zero, Gold, 550.0, Angle).Value;
+                  R    : constant Real :=
+                    F.Film_Reflectance (Pol, 1.0, Zero, Gold, 550.0, Angle).Value;
                   Bare : constant Real :=
-                    Interface_Reflectance (Pol, Air, Gold, I.Real_Type (Xi) * 0.0 + Sin_Of (Xi)).Value;
+                    Interface_Reflectance (Pol, Air, Gold, Fn.Sin (Angle)).Value;
                   Lay  : constant Ty.Layer := (Index => Cx (2.0, 0.0), Thickness => 123.0);
                begin
                   Assert (Near (R / Bare, 1.0, Tight), "zero thickness");

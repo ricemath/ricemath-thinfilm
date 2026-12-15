@@ -18,7 +18,8 @@ package body Stack_Tests is
       type Vector is array (Positive range <>) of Real;
       function Cx (Re, Im : Real) return Complex is (Re => Re, Im => Im);
       function Parse (S : String) return Vector is
-         N : constant Positive := 1 + Ada.Strings.Fixed.Count (S, ";"); First      : Positive := S'First;
+         N : constant Positive := 1 + Ada.Strings.Fixed.Count (S, ";");
+         First      : Positive := S'First;
          K          : Natural := 0; Value      : Long_Float; Absent, Ok : Boolean;
       begin
          return V : Vector (1 .. N) do

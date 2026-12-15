@@ -131,8 +131,18 @@ fn simd_and_forced_scalar_kernels_match_scalar() {
 #[test]
 fn exceptional_lanes_match_scalar() {
     fn check<T: Float>() {
-        let values = [0.0, -0.0, 1.0, -1.0, f64::MIN_POSITIVE, f64::from_bits(1),
-            f64::MAX, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+        let values = [
+            0.0,
+            -0.0,
+            1.0,
+            -1.0,
+            f64::MIN_POSITIVE,
+            f64::from_bits(1),
+            f64::MAX,
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+        ];
         let values: Vec<T> = values.into_iter().map(T::from_f64).collect();
         for &x in &values {
             for &y in &values {
@@ -140,7 +150,9 @@ fn exceptional_lanes_match_scalar() {
                 let mut out = vec![chromaticity([T::ONE; 3]); xyz.len()];
                 chromaticity_batch(&xyz, &mut out).unwrap();
                 for (l, o) in xyz.iter().zip(&out) {
-                    same(o, &chromaticity(*l), |r| [r[0].to_f64().to_bits(), r[1].to_f64().to_bits()]);
+                    same(o, &chromaticity(*l), |r| {
+                        [r[0].to_f64().to_bits(), r[1].to_f64().to_bits()]
+                    });
                 }
             }
             let ambient = vec![x; values.len()];

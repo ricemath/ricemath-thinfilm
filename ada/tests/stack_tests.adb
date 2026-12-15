@@ -279,7 +279,8 @@ package body Stack_Tests is
 
       --  Given profiles, their flux difference and integrated density equal absorption.
       procedure Profiles is
-         Layers : constant St.Layer_Array (1 .. 2) := [(Cx (1.46, 0.0), 80.0), (Cx (0.97, 1.87), 20.0)];
+         Layers : constant St.Layer_Array (1 .. 2) :=
+           [(Cx (1.46, 0.0), 80.0), (Cx (0.97, 1.87), 20.0)];
          Sub : constant Complex := Cx (1.5, 0.0);
          Sum, A, D, Total : Real;
          F : Result;

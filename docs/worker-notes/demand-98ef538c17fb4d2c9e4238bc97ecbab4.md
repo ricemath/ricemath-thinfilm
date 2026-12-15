@@ -5,3 +5,4 @@ Keep changes in Ada plus this required work record; run focused tests and the pr
 Added replay tests for all nine stack functions; first build must fail because the Ada stack package does not exist. Layer/profile fixtures require their own replay files.
 Confirmed failing build for the absent package. Implemented Airy recursion and all public APIs, including stable depth propagation; compiling against strict Ada warnings now.
 Added route P tests for empty interfaces, zero-thickness insertions, energy conservation, evanescent lossless layers, quarter-wave mirrors, bulk lengths, flux differences and integrated density. Strict compilation exposed missing operator visibility, now fixed.
+First execution found two test harness faults: complex variants were parsed as layer numbers, and Integer-indexed aggregate bounds needed explicit ranges. Fixed both; full gate started while focused tests rebuild.

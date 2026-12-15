@@ -7,3 +7,5 @@ The new README slowdown assertion failed as intended, then passed after adding t
 The documented release command passed in 9.74 seconds and selected AVX2. I refreshed the table with those measurements; SIMD remains slower for both accelerated functions at every size and type.
 The refreshed table and README checks pass. Formatting passed; final SIMD clippy and the full gate are still in progress, with no gate failure reported.
 Final SIMD clippy passed. The gate passed default Rust tests and doctests and is now checking the SIMD configuration; I am waiting for the remaining platform checks.
+The gate passed SIMD tests, benchmark documentation checks, and ARM64 NEON tests under emulation. It is continuing with no_std and binding checks.
+The gate stopped at Go staticcheck because its default cache is read-only. Rust, ARM64, no_std and C checks passed. I will rerun with XDG_CACHE_HOME in a writable temporary directory.

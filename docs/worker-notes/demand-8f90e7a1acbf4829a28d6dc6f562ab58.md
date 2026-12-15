@@ -23,3 +23,4 @@ Temporary cache directories resolved the filesystem issue: Go staticcheck and go
 - 2026-12-15T01:56:01Z launcher: no commit for 60 s; 1089 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-8f90e7a1acbf4829a28d6dc6f562ab58.md.
 Go race tests, benchmark checks and cross builds passed. The gate is checking the isolated Go module before the remaining bindings.
 Isolated Go checks and Ada tests passed; Ada proved all 25 checks. The gate skipped unavailable gnatcheck according to its existing behavior and is now checking WebAssembly types and fixtures.
+WebAssembly matched 10644 fixture rows bit for bit. Python ctypes passed 10686 tests with three existing skips; the gate is compiling PyO3 next.

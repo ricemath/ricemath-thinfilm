@@ -11,6 +11,8 @@ use crate::error::Error;
 use crate::float::Float;
 
 pub use kernel::batch_kernel;
+#[cfg(feature = "simd")]
+pub use kernel::force_scalar_kernel;
 
 /// A batch call had slices of wrong lengths. The output was not written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

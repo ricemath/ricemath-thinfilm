@@ -1,10 +1,10 @@
---  Coherent stacks, port of src/stack.rs. Layers run from ambient to substrate.
---  Indices and power fractions are dimensionless. Angle is in radians.
+--  Coherent stacks (src/stack.rs), from ambient to substrate; indices are dimensionless.
+--  Power fractions are dimensionless; angle is in radians.
 --  Thickness, depth and wavelength share one caller length unit.
 --  Checks: ambient, each layer index and thickness, substrate, wavelength, angle.
 --  Invalid_Input names the first invalid argument. No_Value reports a nonfinite
---  result or absent incident flux. Layer numbers are zero-based offsets, regardless
---  of the array bounds. Empty arrays give the bare interface.
+--  result or absent incident flux. Layer numbers are offsets from the first element.
+--  Empty arrays give the bare interface.
 with Ricemath_Thinfilm.Plane_Interface;
 
 generic

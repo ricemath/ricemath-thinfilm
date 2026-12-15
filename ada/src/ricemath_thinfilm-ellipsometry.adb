@@ -43,6 +43,17 @@ is
       end if;
       return Big * Fn.Sqrt (1.0 + (Small / Big) * (Small / Big));
    end Hypot;
+   --  Ada rejects (0,0); Rust atan2 retains the signs of both zeros.
+   function Atan2 (Y, X : Real) return Real is
+   begin
+      if Y = 0.0 and then X = 0.0 then
+         if 1.0 / X < 0.0 then
+            return (if 1.0 / Y < 0.0 then -Pi else Pi);
+         end if;
+         return Y;
+      end if;
+      return Fn.Arctan (Y, X);
+   end Atan2;
    function Ellipsometric_Angles (Rp, Rs : Complex) return Pair_Result is
       S                  : constant Status := Check_Coefficients (Rp, Rs);
       Mp, Ms, Psi, Phase : Real;
@@ -58,16 +69,9 @@ is
            (Ok      => False,
             Failure => No_Value_Error ("a reflection coefficient is 0"));
       end if;
-      --  Reject overflowing norms before calling Ada's arctangent on (0,0).
-      if not Finite (Mp) or else not Finite (Ms) then
-         return
-           (Ok      => False,
-            Failure =>
-              No_Value_Error ("the result is not a finite value of the type"));
-      end if;
-      Psi := Fn.Arctan (Mp, Ms);
+      Psi := Atan2 (Mp, Ms);
       W := Complex'(Rp.Re / Mp, Rp.Im / Mp) * Conj ((Rs.Re / Ms, Rs.Im / Ms));
-      Phase := Fn.Arctan (W.Im, W.Re);
+      Phase := Atan2 (W.Im, W.Re);
       return (Ok => True, Value => [Psi, Phase]);
    end Ellipsometric_Angles;
    function Pseudo_Dielectric

@@ -1,4 +1,5 @@
 with Ada.Numerics;
+with Ada.Exceptions;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Replay;
@@ -171,12 +172,17 @@ package body Angles_Color_Tests is
          Read (Path, T, Outcome);
          Assert (Outcome.Ok, "read " & Path);
          for R of T.Rows loop
-            Call
-              (Cell (R, "function"),
-               Variant (R),
-               Parse (Cell (R, "args")),
-               Known,
-               Got);
+            begin
+               Call
+                 (Cell (R, "function"), Variant (R),
+                  Parse (Cell (R, "args")), Known, Got);
+            exception
+               when E : others =>
+                  Assert
+                    (False, Path & ": " & Cell (R, "function") & " "
+                     & Cell (R, "args") & ": "
+                     & Ada.Exceptions.Exception_Message (E));
+            end;
             if Known then
                Rows := Rows + 1;
                if Cell (R, "error") /= "-" then

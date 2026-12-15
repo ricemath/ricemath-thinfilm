@@ -5,3 +5,4 @@ No publishing, tagging, network fetching, or git writes are planned.
 Updated release assertions first; the focused tests failed against the original OIDC workflow as expected. Replaced OIDC with the organisation secret in the publish step; next run the complete prerequisite tests and gate.
 The job-level negative mutation initially failed an unrelated needs-position assertion; moved the injected env below needs so the token-location assertion is exercised. All 104 prerequisite tests now pass; running the full offline gate again.
 - 2026-12-15T01:41:30Z launcher: no commit for 60 s; 218 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-8f90e7a1acbf4829a28d6dc6f562ab58.md.
+The offline gate passed workflow validation, package checks, clippy and lint checks. It is now building and running the Rust suites; no further implementation changes are needed.

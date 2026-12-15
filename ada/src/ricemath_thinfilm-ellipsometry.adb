@@ -50,8 +50,8 @@ is
          return (if X > Real'Last then Pi * 0.25 else Pi * 0.5);
       elsif X > Real'Last then
          return 0.0;
-      elsif Y = 0.0 and then X = 0.0 then
-         if 1.0 / X < 0.0 then
+      elsif Y = 0.0 then
+         if X < 0.0 or else (X = 0.0 and then 1.0 / X < 0.0) then
             return (if 1.0 / Y < 0.0 then -Pi else Pi);
          end if;
          return Y;

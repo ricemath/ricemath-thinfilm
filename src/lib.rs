@@ -125,7 +125,11 @@ mod tests {
                 .split_once('"')
                 .ok_or("missing function name")?;
             let row = rows()
-                .find(|row| row.starts_with(&format!("- `{name}`: returns ")))
+                .find(|row| {
+                    row.strip_prefix("- `")
+                        .and_then(|rest| rest.strip_prefix(name))
+                        .is_some_and(|rest| rest.starts_with("`: returns "))
+                })
                 .ok_or("missing README function")?;
             for kind in ["f64", "f32"] {
                 let data = values.split_once(kind).ok_or("missing float type")?.1;
@@ -144,12 +148,14 @@ mod tests {
                     .next()
                     .ok_or("empty error")?;
                 let cell = row
-                    .split_once(&format!("`{kind}` error / limit: "))
-                    .ok_or("missing error cell")?
-                    .1;
+                    .split('`')
+                    .skip_while(|part| *part != kind)
+                    .nth(1)
+                    .and_then(|part| part.strip_prefix(" error / limit: "))
+                    .ok_or("missing error cell")?;
                 let cell = cell.split(';').next().ok_or("empty error cell")?;
                 let cell = cell.trim_end_matches('.');
-                assert_eq!(cell, format!("{error} / {bound}"));
+                assert_eq!(cell.trim().split_once(" / "), Some((error, bound)));
             }
         }
         let checklist = include_str!("../docs/release-checklist-0.1.md");

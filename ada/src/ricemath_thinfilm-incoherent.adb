@@ -42,8 +42,7 @@ is
    is ((Ok => False, Failure => S.Failure));
 
    function Check_Common
-     (Ambient    : Real;
-      Exit_Index : Real;
+     (Exit_Index : Real;
       Wavelength : Real;
       Angle      : Real) return Status
    is
@@ -55,7 +54,6 @@ is
       if S.Ok then
          S := Check_Angle (Angle);
       end if;
-      pragma Unreferenced (Ambient);
       return S;
    end Check_Common;
 
@@ -172,7 +170,7 @@ is
          S := Check_Layer ("slab", Slab);
       end if;
       if S.Ok then
-         S := Check_Common (Ambient, Exit_Index, Wavelength, Angle);
+         S := Check_Common (Exit_Index, Wavelength, Angle);
       end if;
       if not S.Ok then
          return Failed (S);
@@ -214,8 +212,6 @@ is
       Back_Reflectance           : Real;
       Internal                   : Real) return Result
    is
-      Names  : constant array (1 .. 6) of access constant String := [others => null];
-      pragma Unreferenced (Names);
       S : Status := Check_Unit ("front_reflectance", Front_Reflectance);
    begin
       if S.Ok then
@@ -306,7 +302,7 @@ is
          end if;
       end loop;
       if S.Ok then
-         S := Check_Common (Ambient, Exit_Index, Wavelength, Angle);
+         S := Check_Common (Exit_Index, Wavelength, Angle);
       end if;
       if not S.Ok then
          return (Ok => False, Failure => S.Failure);

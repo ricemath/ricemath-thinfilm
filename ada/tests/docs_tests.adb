@@ -66,7 +66,10 @@ package body Docs_Tests is
             Doc_Path & " line" & Integer'Image (First + I - 1) & ": the " & What
             & " differs: expected " & Expected (I));
       end loop;
-      Assert (Natural (Found.Length) = Natural (Expected.Length),Doc_Path & ": the " & What & " has a wrong length");
+      Assert
+        (Natural (Found.Length) = Natural (Expected.Length),
+         Doc_Path & " line" & Integer'Image (First + Natural (Expected.Length))
+         & ": the " & What & " has a wrong length");
    end Same;
 
    function Object_Root return String is

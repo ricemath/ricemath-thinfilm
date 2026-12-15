@@ -15,12 +15,6 @@ Under construction. A package for R will give you the same thin-film functions a
 
 Under construction. A package for Java will give you the same thin-film functions as the Rust library. You will be able to calculate reflectance, transmittance, colour and ellipsometry angles from Java code. For now, use the [C page](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md).
 
-<a id="ada"></a>
-
-## Ada
-
-Under construction. A package for Ada will give you the same thin-film functions as the Rust library. You will be able to calculate reflectance, transmittance, colour and ellipsometry angles from Ada code. For now, use the [C page](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md).
-
 <a id="kotlin"></a>
 
 ## Kotlin

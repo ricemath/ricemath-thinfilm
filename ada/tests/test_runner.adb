@@ -6,6 +6,7 @@ with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Angles_Color_Tests;
+with Docs_Tests;
 with Fixture_Tests;
 with Ellipsometry_Tests;
 with Incoherent_Quarter_Tests;
@@ -127,6 +128,7 @@ procedure Test_Runner is
      aliased Incoherent_Quarter_Tests.Incoherent_Quarter_Case;
    The_Stack_Case : aliased Stack_Tests.Stack_Case;
    The_Ellipsometry_Case : aliased Ellipsometry_Tests.Ellipsometry_Case;
+   The_Docs_Case : aliased Docs_Tests.Docs_Case;
    The_Suite : aliased AUnit.Test_Suites.Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -138,6 +140,7 @@ procedure Test_Runner is
       The_Suite.Add_Test (The_Incoherent_Quarter_Case'Unchecked_Access);
       The_Suite.Add_Test (The_Stack_Case'Unchecked_Access);
       The_Suite.Add_Test (The_Ellipsometry_Case'Unchecked_Access);
+      The_Suite.Add_Test (The_Docs_Case'Unchecked_Access);
       return The_Suite'Unchecked_Access;
    end Suite;
 

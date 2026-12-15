@@ -5,6 +5,7 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
+with Fixture_Tests;
 with Ricemath_Thinfilm;
 
 procedure Test_Runner is
@@ -114,11 +115,13 @@ procedure Test_Runner is
    end Register_Tests;
 
    The_Case : aliased Basics_Case;
+   The_Fixture_Case : aliased Fixture_Tests.Fixture_Case;
    The_Suite : aliased AUnit.Test_Suites.Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
    begin
       The_Suite.Add_Test (The_Case'Unchecked_Access);
+      The_Suite.Add_Test (The_Fixture_Case'Unchecked_Access);
       return The_Suite'Unchecked_Access;
    end Suite;
 

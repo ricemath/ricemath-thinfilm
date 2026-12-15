@@ -127,15 +127,19 @@ is
             return Fail (Invalid ("spectrum", Not_Fin));
          end if;
       end loop;
-      for Check of
-        [Check_Weights ("x_weights", X_Weights, N),
-         Check_Weights ("y_weights", Y_Weights, N),
-         Check_Weights ("z_weights", Z_Weights, N)]
-      loop
-         if not Check.Ok then
-            return Fail (Check.Failure);
+      declare
+         Cx : constant Status := Check_Weights ("x_weights", X_Weights, N);
+         Cy : constant Status := Check_Weights ("y_weights", Y_Weights, N);
+         Cz : constant Status := Check_Weights ("z_weights", Z_Weights, N);
+      begin
+         if not Cx.Ok then
+            return Fail (Cx.Failure);
+         elsif not Cy.Ok then
+            return Fail (Cy.Failure);
+         elsif not Cz.Ok then
+            return Fail (Cz.Failure);
          end if;
-      end loop;
+      end;
       for I in 0 .. N - 1 loop
          declare
             S : constant Real := Spectrum (Spectrum'First + I);

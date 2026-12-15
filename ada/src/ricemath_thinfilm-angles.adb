@@ -14,9 +14,6 @@ is
    function Finite (V : Real) return Boolean
    is (V - V = 0.0);
 
-   function Fail (Name, Reason : String) return Result
-   is (Ok => False, Failure => Invalid (Name, Reason));
-
    function No_Val (Reason : String) return Result
    is (Ok => False, Failure => No_Value_Error (Reason));
 

@@ -69,6 +69,10 @@ go get ricemath.com/thinfilm@latest
 See the [Go reference](https://pkg.go.dev/ricemath.com/thinfilm)
 and the [Go module README](https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/go/README.md).
 
+### Ada
+
+Ada users: `alr with ricemath_thinfilm`. See the [Ada page](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/ada.md).
+
 ## Quick start
 
 This program calculates the power reflectance of a thin film at normal incidence.

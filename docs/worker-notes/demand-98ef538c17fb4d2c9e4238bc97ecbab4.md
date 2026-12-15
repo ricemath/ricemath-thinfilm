@@ -8,3 +8,4 @@ The generic-instance reduction failed Ada elaboration checks; replaced it with i
 Shared helper refactor is in place. Restored the full profile implementation after finding that the historical source retrieval contained a truncated excerpt. Running AUnit and the unchanged gate next.
 Kept the public API and original layer arithmetic; consolidated only the three power functions. The total row remains above 400 lines, so the bloat finding is not resolved yet.
 Focused validation has been rerun after the final shared-power refactor. Waiting for the full gate before recording the remaining budget work and handing off.
+AUnit reports 18 successful tests and no failures; the Ada format check passes. The row remains 774 added Ada lines, including registration and instances. Further reduction to 400 is unfinished; gnatcheck remains unavailable.

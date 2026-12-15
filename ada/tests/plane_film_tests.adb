@@ -184,9 +184,17 @@ package body Plane_Film_Tests is
                  Cell (R, "function") & " " & Cell (R, "variant") & " " & Text;
             begin
                begin
-                  Call
-                    (Cell (R, "function"), Cell (R, "variant"), Parse (Text),
-                     Known, Got);
+                  --  Other modules can have non-scalar fixture arguments.
+                  Known := Cell (R, "function") in
+                    "normal_index" | "fresnel_reflection" | "fresnel_transmission"
+                    | "interface_reflectance" | "interface_transmittance"
+                    | "film_reflection" | "film_transmission"
+                    | "film_reflectance" | "film_transmittance";
+                  if Known then
+                     Call
+                       (Cell (R, "function"), Cell (R, "variant"), Parse (Text),
+                        Known, Got);
+                  end if;
                exception
                   when E : others =>
                      Known := False;
@@ -224,7 +232,9 @@ package body Plane_Film_Tests is
          Rows, Errors : Natural;
       begin
          Replay_File ("tests/fixtures/values" & Suffix & ".tsv", Rows, Errors);
-         Assert (Rows > 1500 and then Errors > 20, "interface and film rows replayed");
+         Assert
+           (Rows = (if Suffix = "" then 2290 else 2266) and then Errors = 194,
+            "all interface and film rows replayed");
       end Replay_Rows;
 
       function Near (Got, Want : Real; Tol : Long_Float) return Boolean
@@ -360,7 +370,7 @@ package body Plane_Film_Tests is
             = Invalid_Input,
             "equal");
          Assert
-           (F.Film_Extremum_Wavelength (1.0, 1.0, 275.0, 1.0, 1.0).Failure.Kind = No_Value,
+           (F.Film_Extremum_Wavelength (2.0, 1.0, 275.0, 1.0, 1.0).Failure.Kind = No_Value,
             "no q");
       end Properties;
 

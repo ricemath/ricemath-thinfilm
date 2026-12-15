@@ -231,6 +231,10 @@ python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
+step "user pages: plain words, Languages line, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -274,6 +278,10 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "cargo test and clippy with the feature simd (AVX2 kernels)"
+cargo test --offline --locked $J -p ricemath-thinfilm --features simd
+cargo clippy --offline --locked $J -p ricemath-thinfilm --all-targets --features simd -- -D warnings
+
 step "validation report is current"
 cargo run --offline --locked -j 2 --example validation_report | diff - docs/validation-report.json
 
@@ -316,12 +324,16 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
-(cd go && go build ./... && go vet ./...)
+for copy in go/testdata/fixtures/*; do
+  original="tests/fixtures/${copy##*/}"
+  cmp -s "$copy" "$original" || fail "fixture copies differ: $copy and $original"
+done
+(cd go && go build ./... && CGO_ENABLED=1 go vet -tags ricemath_capi ./...)
 
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
@@ -330,17 +342,80 @@ for tool in gofumpt goimports; do
 done
 
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+(
+  tmp=$(mktemp -d)
+  trap 'find "$tmp" -depth -delete' EXIT
+  git archive --format=tar --output="$tmp/go.tar" HEAD go
+  tar -xf "$tmp/go.tar" -C "$tmp"
+  cd "$tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/thinfilm
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
+
+step "Ada: alire.toml version equals Cargo.toml"
+test "$(sed -n 's/^version = "\(.*\)"$/\1/p' ada/alire.toml | head -n 1)" = "$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -q -P ada/ricemath_thinfilm.gpr
+else
+  echo "SKIPPED: gprbuild is not installed; Ada build"
+fi
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_thinfilm.gpr
+else
+  echo "SKIPPED: gnatformat is not installed; Ada format check"
+fi
+
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -q -P ada/ricemath_thinfilm.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck is not installed; Ada lint rules"
+fi
+
+step "Ada: gnatprove level 2, silver"
+if command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_thinfilm.gpr --level=2 --mode=silver -j2
+else
+  echo "SKIPPED: gnatprove is not installed; Ada proof"
+fi
+
+step "Ada: AUnit tests (Float and Long_Float)"
+if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/ricemath_thinfilm_tests.gpr >/dev/null 2>&1; then
+  gprbuild -q -P ada/tests/ricemath_thinfilm_tests.gpr
+  out=$(target/ada/bin/test_runner)
+  printf '%s\n' "$out"
+  printf '%s\n' "$out" | grep -q 'Failed Assertions: 0'
+  printf '%s\n' "$out" | grep -q 'Unexpected Errors: 0'
+else
+  echo "SKIPPED: gprbuild or AUnit is not installed; Ada tests"
+fi
+
+test -z "$(git ls-files --others --exclude-standard -- ada)" || fail "the Ada steps left files under ada/"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-thinfilm-wasm
@@ -388,8 +463,8 @@ WHEEL_DIR="$PWD/target/wheels"
 mkdir -p "$WHEEL_DIR"
 find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmaththinfilm-*.whl' -delete
 (cd python && CARGO_NET_OFFLINE=true maturin build --release --locked --quiet -o "$WHEEL_DIR")
-WHEELS=$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmaththinfilm-0.1.1-cp311-abi3-*.whl')
-test "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 || fail "expected exactly one pyrmaththinfilm-0.1.1-cp311-abi3-*.whl, found: $WHEELS"
+WHEELS=$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmaththinfilm-0.1.2-cp311-abi3-*.whl')
+test "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 || fail "expected exactly one pyrmaththinfilm-0.1.2-cp311-abi3-*.whl, found: $WHEELS"
 test ! -e target/wheel-venv || find target/wheel-venv -mindepth 1 -delete
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
@@ -445,6 +520,34 @@ cargo build --offline --locked $J --release -p ricemath-thinfilm-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" RICEMATH_THINFILM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball smoke test"
+python3 -I - <<'PY_PERL_DIST'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+root = Path.cwd()
+names = ("libricemath_thinfilm_capi.so", "libricemath_thinfilm_capi.dylib",
+         "ricemath_thinfilm_capi.dll", "libricemath_thinfilm_capi.dll")
+library = next(path for name in names if (path := root / "target/release" / name).is_file())
+env = {key: value for key, value in os.environ.items()
+       if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
+env["RICEMATH_THINFILM_LIB"] = str(library)
+with tempfile.TemporaryDirectory(prefix="thinfilm-cpan-build-") as build_temp, \
+     tempfile.TemporaryDirectory(prefix="thinfilm-cpan-test-") as test_temp:
+    build = Path(build_temp) / "dist"
+    shutil.copytree(root / "perl", build)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=build, env=env, check=True)
+    archive = build / "Math-RiceMath-Thinfilm-v0.1.2.tar.gz"
+    subprocess.run(["tar", "-xzf", str(archive), "-C", test_temp], check=True)
+    unpacked = Path(test_temp) / "Math-RiceMath-Thinfilm-v0.1.2"
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=unpacked, env=env, check=True)
+PY_PERL_DIST
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

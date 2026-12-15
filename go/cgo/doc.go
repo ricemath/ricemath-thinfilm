@@ -14,4 +14,8 @@
 // QuarterWaveArReflectance, VCoatThicknesses, FilmPhaseThickness, FilmExtremumWavelength,
 // FilmThicknessFromFringes, RoughReflection, DebyeWallerReflection, RoughTransmission,
 // RoughInterfaceReflectance.
+//
+// This package is for tests in a clone of this repository. Build the C library
+// with cargo build --release -p ricemath-thinfilm-capi first. Then run
+// go test -tags ricemath_capi ./cgo/... in go/. It does not work from the module cache.
 package thinfilmcgo

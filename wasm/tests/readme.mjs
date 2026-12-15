@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const pkgDir = join(root, 'wasm', 'js');
-const SECTIONS = ['# @ricemath/thinfilm', '## Install', '## Example (Node)', '## Example (browser)', '## Functions', '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/thinfilm, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const APP = '{"name": "app", "private": true, "type": "module"}\n';
 
 /** Headings of level 1 and 2 outside code blocks. */
@@ -31,12 +31,12 @@ function oldNameLine(text) {
   return hit < 0 ? null : `line ${hit + 1}: ${lines[hit]}`;
 }
 
-/** Every link target in the text that does not start with https://. */
+/** Every link target in the text that does not start with https:// or #. */
 function badLinks(text) {
   const bad = [];
   text.split('\n').forEach((line, i) => {
     for (const m of line.matchAll(/\]\(([^)\s]*)\)/g)) {
-      if (!m[1].startsWith('https://')) bad.push(`line ${i + 1}: ${m[1]}`);
+      if (!m[1].startsWith('https://') && !m[1].startsWith('#')) bad.push(`line ${i + 1}: ${m[1]}`);
     }
     for (const m of line.matchAll(/\bhttp:\/\/\S+/g)) bad.push(`line ${i + 1}: ${m[0]}`);
   });
@@ -45,14 +45,8 @@ function badLinks(text) {
 
 const readme = readFileSync(join(pkgDir, 'README.md'), 'utf8');
 
-test('the first Node example runs on the built package and prints its commented output', () => {
-  const after = readme.split('\n## Example (Node)\n')[1];
-  assert.ok(after, 'section "## Example (Node)" is missing');
-  const block = /```js\n([\s\S]*?)```/.exec(after)?.[1];
-  assert.ok(block, 'no js code block in "## Example (Node)"');
-  const expected = block.split('\n').filter(l => l.includes('// ')).map(l => l.slice(l.lastIndexOf('// ') + 3).trim());
-  assert.ok(expected.length >= 3, 'the example needs expected output in comments');
-
+/** Runs the code in a temp app that has the built package; returns what it printed. */
+function runInApp(code) {
   const wasm = [join(root, 'target', 'wasm', 'thinfilm.wasm'), join(pkgDir, 'thinfilm.wasm')].find(existsSync);
   assert.ok(wasm, 'built thinfilm.wasm is missing: run the WebAssembly build step first');
   const tmp = mkdtempSync(join(tmpdir(), 'thinfilm-readme-'));
@@ -62,11 +56,35 @@ test('the first Node example runs on the built package and prints its commented 
     for (const f of ['package.json', 'thinfilm.js', 'thinfilm.d.ts']) cpSync(join(pkgDir, f), join(dir, f));
     cpSync(wasm, join(dir, 'thinfilm.wasm'));
     writeFileSync(join(tmp, 'package.json'), APP);
-    writeFileSync(join(tmp, 'example.mjs'), block);
-    const out = execFileSync(process.execPath, ['example.mjs'], {cwd: tmp, encoding: 'utf8'});
-    assert.deepEqual(out.split('\n').filter(Boolean).map(l => l.trim()), expected);
+    writeFileSync(join(tmp, 'example.mjs'), code);
+    return execFileSync(process.execPath, ['example.mjs'], {cwd: tmp, encoding: 'utf8'});
   } finally {
     rmSync(tmp, {recursive: true, force: true});
+  }
+}
+
+test('the Node quick start runs on the built package and prints its commented output', () => {
+  const after = readme.split('\n### Node\n')[1];
+  assert.ok(after, 'section "### Node" is missing');
+  const block = /```js\n([\s\S]*?)```/.exec(after)?.[1];
+  assert.ok(block, 'no js code block in "### Node"');
+  const expected = block.split('\n').filter(l => l.includes('// ')).map(l => l.slice(l.lastIndexOf('// ') + 3).trim());
+  assert.ok(expected.length >= 3, 'the example needs expected output in comments');
+  assert.deepEqual(runInApp(block).split('\n').filter(Boolean).map(l => l.trim()), expected);
+});
+
+test('every function section has one example that prints the block after it', () => {
+  const names = [...readme.matchAll(/^### `(\w+)`$/gm)].map(x => x[1]);
+  assert.ok(names.length >= 58, `only ${names.length} function sections`);
+  const parts = readme.split(/^### `(\w+)`$/m);
+  for (let i = 1; i < parts.length; i += 2) {
+    const text = parts[i + 1];
+    const ex = /^ {2}```js\n([\s\S]*?)^ {2}```\n\n {2}```text\n([\s\S]*?)^ {2}```\n/m.exec(text);
+    assert.ok(ex, `${parts[i]}: no example with a result block`);
+    const strip = t => t.split('\n').map(l => l.slice(2)).join('\n');
+    const code = `import {load} from '@ricemath/thinfilm';\nconst m = await load();\n${strip(ex[1])}`;
+    assert.equal(runInApp(code), strip(ex[2]), `${parts[i]}: printed result differs from the page`);
+    assert.ok(/\*\*In plain words:\*\*/.test(text) && /\*\*Method:\*\*/.test(text) && /\*\*Errors:\*\*/.test(text), `${parts[i]}: a part is missing`);
   }
 });
 
@@ -76,7 +94,7 @@ test('the sections are in the order of the row', () => {
 
 test('every link starts with https://', () => {
   assert.deepEqual(badLinks(readme), []);
-  assert.ok(readme.includes('https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/docs/wasm.md'));
+  assert.ok(readme.includes('https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/wasm.md'));
 });
 
 test('no line names ricemath-thinfilm-rust, and a line that does fails with its number', () => {

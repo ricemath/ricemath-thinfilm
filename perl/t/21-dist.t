@@ -15,6 +15,7 @@ use Config     qw(config_sh);
 
 require Test2::V0;
 Test2::V0->import;
+skip_all('repository checkout required') if !-e "$Bin/../../.git";
 
 my ($make) = config_sh() =~ m{^make='([^']+)'}xms;
 $make ||= 'make';
@@ -73,10 +74,31 @@ unlike(
     qr{(?:Not\ in\ MANIFEST|No\ such\ file|not\ found)}xms,
     'distcheck finds no unlisted or missing files'
 );
+
+# Given generated metadata, when validated, then meta-spec 2 and release resources are exact.
+run_in( $temp, $make, 'distmeta' );
+require CPAN::Meta;
+require CPAN::Meta::Validator;
+my $meta      = CPAN::Meta->load_file("$temp/Math-RiceMath-Thinfilm-v0.1.2/META.json");
+my $data      = $meta->as_struct;
+my $validator = CPAN::Meta::Validator->new($data);
+ok( $validator->is_valid, 'META.json validates against its meta-spec' );
+is( $data->{'meta-spec'}{version}, 2,                                         'meta-spec 2' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'],     'author' );
+is( { map { $_ => 1 } @{ $data->{license} } }, { mit => 1, apache_2_0 => 1 }, 'dual licence' );
+my $url = 'https://github.com/ricemath/ricemath-thinfilm';
+is( $data->{resources},
+    {   homepage   => "$url/blob/HEAD/docs/perl.md",
+        repository => { type => 'git', url => "$url.git", web => $url },
+        bugtracker => { web  => "$url/issues" },
+    },
+    'release resources'
+);
 run_in( $temp, $make, 'dist' );
 my @archives = glob "$temp/Math-RiceMath-Thinfilm-*.tar.gz";
 is( scalar @archives, 1, 'make dist produces one tarball' );
 ok( @archives && -s $archives[0], 'The tarball is nonempty' );
+like( $archives[0], qr{/Math-RiceMath-Thinfilm-v0[.]1[.]2[.]tar[.]gz\z}xms, 'strict tarball name' );
 is( files($root), $before, 'Distribution checks leave the source tree unchanged' );
 
 done_testing();

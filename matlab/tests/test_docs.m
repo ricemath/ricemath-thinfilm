@@ -27,6 +27,22 @@ function test_docs(document)
         assert(~isempty(strfind(document, ['`ricemath.thinfilm.' names{k} '('])), ...
                'Undocumented function: %s', names{k});
     end
+    check_example_blocks(document, numel(names));
+end
+
+function check_example_blocks(document, count)
+    % CHECK_EXAMPLE_BLOCKS Run each Example block and compare its output with the next block.
+    pattern = '\*\*(?:Example|Error example):\*\*\s*```matlab\n([^`]+)```\s*```text\n([^`]+)```';
+    blocks = regexp(document, pattern, 'tokens');
+    assert(numel(blocks) == count + 1, ...
+           'Each function needs one example, and the quick start one more');
+    for k = 1:numel(blocks)
+        code = regexprep(blocks{k}{1}, '(^|\n)  ', '$1');
+        actual = strtrim(evalc(code));
+        wanted = strtrim(regexprep(blocks{k}{2}, '(^|\n)  ', '$1'));
+        assert(strcmp(actual, wanted), ...
+               'Example %d: expected "%s", got "%s"', k, wanted, actual);
+    end
 end
 
 %!test

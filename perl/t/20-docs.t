@@ -10,6 +10,7 @@ use lib "$Bin/../lib";
 
 require Test2::V0;
 Test2::V0->import;
+skip_all('repository checkout required') if !-e "$Bin/../../.git";
 require Math::RiceMath::Thinfilm;
 
 sub read_file {
@@ -24,7 +25,8 @@ sub read_file {
 # Given the example, when run, then the document has its source and each output line.
 my $document = read_file("$Bin/../../docs/perl.md");
 my $script   = read_file("$Bin/../examples/example.pl");
-my ($source) = $document =~ m{^```perl\n(.*?)^```}xms;
+my $program  = '<!-- program: perl/examples/example.pl -->';
+my ($source) = $document =~ m{\Q$program\E\s*```perl\n(.*?)^```}xms;
 is( $source, $script, 'The documented Perl block equals the example script' );
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ($expected) = $document =~ m{\Q$marker\E\s*```text\n(.*?)^```}xms;

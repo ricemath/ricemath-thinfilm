@@ -100,7 +100,8 @@ test('only repository-file skip paths remain', () => {
   const fileSkip = /SKIPPED: (?:no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml|target\/wasm\/thinfilm\.wasm)/;
   // The Windows cross compiler and its Rust target are outside the prerequisite list.
   // The Python wheel step also skips when setuptools or wheel is not installed.
-  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed|setuptools or wheel is not installed)/;
+  // The Ada steps print one SKIPPED line when their tool is missing.
+  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed|setuptools or wheel is not installed|(?:gprbuild|gnatformat|gnatcheck|gnatprove)[^;]* is not installed|gprbuild or AUnit is not installed)/;
   for (const line of skips) {
     assert.ok(fileSkip.test(line) || crossSkip.test(line), line);
     if (fileSkip.test(line)) assert.doesNotMatch(line, /installed|\bor tsc\b/);
@@ -283,24 +284,49 @@ test('CI runs setup, prerequisite tests, and the gate in order with pinned actio
   }
 });
 
-test('release workflow: tag trigger, OIDC only in publish-crate, pinned actions, no secrets', (t) => {
+test('release workflow: tag trigger, organization token only in publish-crate, pinned actions', (t) => {
   const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
   const result = checkWorkflow(t, workflow);
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
   const [, check, publish] = workflow.split(/^ {2}(?:check|publish-crate):\n/m);
   assert.ok(check && publish, 'jobs check and publish-crate must exist');
-  assert.doesNotMatch(check, /id-token/);
-  assert.equal(workflow.match(/id-token: write/g).length, 1);
+  assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /^ {4}needs: check\n/);
   assert.match(publish, /^ {4}environment: crates-io$/m);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /- run: cargo publish --dry-run --locked/);
   const gated = "if: steps.exists.outputs.found == 'false'";
   assert.match(publish, /id: exists/);
-  assert.ok(publish.includes(`crates-io-auth-action@${'3268eb413133e2960fa4ae0e963ca76380c54cd9'} # v1.0.6\n        id: auth\n        ${gated}\n`));
-  assert.ok(publish.includes(`- ${gated}\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \${{ steps.auth.outputs.token }}\n`));
+  assert.ok(publish.includes(`- ${gated}\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \${{ secrets.CARGO_REGISTRY_TOKEN }}\n`));
+});
+
+// Each tool that the gate uses must be installed by the setup script or be part of the runner image.
+const setupText = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+const setupMarks = {
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@v',
+  goimports: 'cmd/goimports@v', 'golangci-lint': 'golangci-lint@v', staticcheck: 'cmd/staticcheck@v',
+  mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==', mkoctfile: 'octave-dev',
+  octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', ruff: 'ruff==',
+  tsc: 'typescript@', eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==',
+  pytest: 'pytest==',
+};
+const runnerImage = new Set(['c++', 'cargo', 'cc', 'g++', 'gcc', 'go', 'node', 'perl', 'prove',
+  'python3', 'rustup']);
+for (const tool of [...tools, 'maturin', 'pytest']) {
+  test(`setup installs ${tool} or the runner image has it`, () => {
+    if (runnerImage.has(tool)) return;
+    assert.ok(setupMarks[tool], `no setup rule for tool ${tool}`);
+    assert.ok(setupText.includes(setupMarks[tool]), `setup does not install tool ${tool}`);
+  });
+}
+test('setup fetches the Cargo.lock of python/pyo3', () => {
+  assert.ok(setupText.includes('--manifest-path python/pyo3/Cargo.toml'), 'setup does not fetch python/pyo3');
+});
+test('gate requires maturin', () => {
+  assert.match(source, /command -v maturin/);
 });

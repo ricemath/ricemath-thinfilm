@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-thinfilm-rust/go/internal/fixture"
+	"ricemath.com/thinfilm/internal/fixture"
 )
 
 func num(s string) float64 {
@@ -142,7 +142,19 @@ func replay[T Float](t replaySink, path, function string, f func(string, []T) (T
 	if is32[T]() {
 		suffix = "_f32.tsv"
 	}
-	table, e := fixture.Read("../tests/" + path + suffix)
+	var table *fixture.Table
+	var e error
+	if strings.HasPrefix(path, "fixtures/") {
+		table, e = fixture.Read("testdata/" + path + suffix)
+	} else {
+		// Repository data routes run with a testing.T; capture tests use local fixtures.
+		tt, ok := t.(*testing.T)
+		if !ok {
+			t.Errorf("repository data route %q needs a *testing.T", path)
+			return replayReport{}
+		}
+		table, e = fixture.ReadFS(repoDir(tt, "tests"), path+suffix)
+	}
 	if e != nil {
 		t.Errorf("failed rows: %v", e)
 		return replayReport{}

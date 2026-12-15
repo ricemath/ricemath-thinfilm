@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	thinfilm "github.com/ricemath/ricemath-thinfilm-rust/go"
+	thinfilm "ricemath.com/thinfilm"
 )
 
 // Each example uses the first matching row of tests/fixtures/values.tsv.

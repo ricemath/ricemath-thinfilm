@@ -3,7 +3,9 @@
 with Ricemath_Thinfilm.Angles;
 with Ricemath_Thinfilm.Color;
 with Ricemath_Thinfilm.Film;
+with Ricemath_Thinfilm.Incoherent;
 with Ricemath_Thinfilm.Plane_Interface;
+with Ricemath_Thinfilm.Quarterwave;
 
 package Ricemath_Thinfilm.Instances
   with SPARK_Mode => Off  --  the generic packages use float arithmetic
@@ -18,5 +20,12 @@ is
      Ricemath_Thinfilm.Plane_Interface (Long_Float);
    package Film_Float is new Ricemath_Thinfilm.Film (Plane_Float);
    package Film_Long_Float is new Ricemath_Thinfilm.Film (Plane_Long_Float);
+   package Incoherent_Float is new Ricemath_Thinfilm.Incoherent (Plane_Float);
+   package Incoherent_Long_Float is new
+     Ricemath_Thinfilm.Incoherent (Plane_Long_Float);
+   package Quarterwave_Float is new
+     Ricemath_Thinfilm.Quarterwave (Plane_Float);
+   package Quarterwave_Long_Float is new
+     Ricemath_Thinfilm.Quarterwave (Plane_Long_Float);
 
 end Ricemath_Thinfilm.Instances;

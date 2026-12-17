@@ -13,7 +13,7 @@ SKIP = {"error_kind", "error_kind_name", "version"}
 DECL = re.compile(r"^int32_t (rm_thinfilm_\w+)\((.*)\);$", re.MULTILINE)
 
 
-def parse():
+def parse() -> list[tuple[str, bool, list[tuple[str, str]]]]:
     """Return a list of (name, is_f32, [(ctype, cname)]) for each status-returning function."""
     out = []
     for m in DECL.finditer(HEADER.read_text()):
@@ -23,37 +23,37 @@ def parse():
             continue
         f32 = name.endswith("_f32")
         plist = []
-        for p in params.split(", "):
-            p = p.strip()
-            mm = re.match(r"^(.*?)\s*(\*?)(\w+)(\[\d\])?$", p)
+        for raw in params.split(", "):
+            mm = re.match(r"^(.*?)\s*(\*?)(\w+)(\[\d\])?$", raw.strip())
             ctype = (mm.group(1) + (" *" if mm.group(2) else "") + (mm.group(4) or "")).strip()
             plist.append((ctype, mm.group(3)))
         out.append((name[:-4] if f32 else name, f32, plist))
     return out
 
 
-def classify(ctype, cname, f32, nxt):
+def classify(ctype: str, cname: str, f32: bool, nxt: str) -> str:
     """Return the kind of an input argument."""
     t = "float" if f32 else "double"
     cx = "rm_thinfilm_complex_f32" if f32 else "rm_thinfilm_complex"
     ly = "rm_thinfilm_layer_f32" if f32 else "rm_thinfilm_layer"
-    if cname == "polarization":
-        return "pol"
-    if ctype == f"const {cx} *":
-        return "cplx"
     if ctype == f"const {ly} *":
-        return "layers" if nxt == "layers_len" else "layer"
-    if ctype == t:
-        return "num"
-    if ctype == "uint32_t":
-        return "uint"
-    if ctype == "size_t":
-        return "size"
-    if ctype.startswith(f"const {t}[3]"):
-        return "vec3"
-    if ctype == f"const {t} *":
-        return "spectrum"
-    raise ValueError(f"{ctype} {cname}")
+        kind = "layers" if nxt == "layers_len" else "layer"
+    elif ctype.startswith(f"const {t}[3]"):
+        kind = "vec3"
+    else:
+        kind = {
+            f"const {cx} *": "cplx",
+            t: "num",
+            "uint32_t": "uint",
+            "size_t": "size",
+            f"const {t} *": "spectrum",
+        }.get(ctype, "")
+    if cname == "polarization":
+        kind = "pol"
+    if not kind:
+        msg = f"{ctype} {cname}"
+        raise ValueError(msg)
+    return kind
 
 
 def build(fn):

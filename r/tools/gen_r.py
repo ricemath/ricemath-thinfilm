@@ -118,16 +118,14 @@ def build(fn: tuple[str, bool, list[tuple[str, str]]]) -> tuple[str, str, str, i
         i += 2 if kind == "layers" else 1  # skip layers_len
     cparams = ["SEXP a_" + r for r in rargs]
     decl, ret = output_arg(out_t, f32=f32)
-    args.append("&out" if not out_t.endswith("]") else "out")
-    args.append("&detail")
+    args.extend(("&out" if not out_t.endswith("]") else "out", "&detail"))
     text = [f"static SEXP w_{rname}({', '.join(cparams)}) {{", *body, decl,
             "  rm_thinfilm_error_detail detail;", "  memset(&detail, 0, sizeof detail);",
             f"  int32_t status = {cfun}({', '.join(args)});",
             f"  return finish(status, &detail, status == 0 ? {ret} : R_NilValue);", "}", ""]
     rcode = [f"{rname} <- function({', '.join(rargs)}) {{"]
     conv = [f".polarization({r})" if r == "polarization" else r for r in rargs]
-    rcode.append(f"  .rm_result(.Call(C_{rname}, {', '.join(conv)}))")
-    rcode.append("}")
+    rcode.extend((f"  .rm_result(.Call(C_{rname}, {', '.join(conv)}))", "}"))
     return "\n".join(text), "\n".join(rcode), rname, len(rargs)
 
 

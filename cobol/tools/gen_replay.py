@@ -15,6 +15,10 @@ import re
 import struct
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SKIP = {"rm_thinfilm_error_kind", "rm_thinfilm_error_kind_name", "rm_thinfilm_version"}
@@ -35,7 +39,7 @@ VEC = {"xyz": [30.0, 40.0, 50.0], "white": [95.0, 100.0, 108.0], "lab": [50.0, 1
 class Param:
     """One parameter of a C function of the header."""
 
-    def __init__(self, text: str, f32: bool) -> None:
+    def __init__(self, text: str, *, f32: bool) -> None:
         """Parse the parameter text of the header."""
         self.text, self.f32 = text, f32
         m = re.match(r"(const )?(\w+)\s*(\*?)\s*(\w+)(\[(\d+)\])?$", text.strip())
@@ -66,12 +70,13 @@ class Param:
 def parse(header: str) -> list:
     """Return (name, f32, params) for each function of the header."""
     funcs = []
-    for m in re.finditer(r"^(?:int32_t|const char \*) (rm_thinfilm_\w+)\((.*)\);$", header, re.MULTILINE):
+    for m in re.finditer(r"^(?:int32_t|const char \*) (rm_thinfilm_\w+)\((.*)\);$", header,
+                          re.MULTILINE):
         name = m.group(1)
         if name in SKIP:
             continue
         f32 = name.endswith("_f32")
-        params = [Param(p, f32) for p in m.group(2).split(", ")]
+        params = [Param(p, f32=f32) for p in m.group(2).split(", ")]
         funcs.append((name, f32, params))
     return funcs
 
@@ -102,7 +107,7 @@ def numbers(params: list) -> tuple[int, int]:
     return fixed, per
 
 
-def bits(value: float, f32: bool) -> str:
+def bits(value: float, *, f32: bool) -> str:
     """Return the bits of the C value as 16 hexadecimal digits."""
     if f32:
         word = struct.unpack("<I", struct.pack("<f", value))[0]
@@ -143,87 +148,98 @@ def default_values(params: list, n: int = 3) -> list:
     return values
 
 
-def c_call(lib, name, f32, params, values):
-    """Call the C library and return (status, out list)."""
-    fn = getattr(lib, name)
-    real = ctypes.c_float if f32 else ctypes.c_double
+class _CallBuilder:
+    """Collect the ctypes argument types and values of one call of the C library."""
 
-    class Cx(ctypes.Structure):
-        _fields_ = [("re", real), ("im", real)]
+    def __init__(self, values: list, n: int, *, f32: bool) -> None:
+        """Make the C structure types for the float type."""
+        self.real = ctypes.c_float if f32 else ctypes.c_double
+        real = self.real
 
-    class Ly(ctypes.Structure):
-        _fields_ = [("re", real), ("im", real), ("th", real)]
+        class Cx(ctypes.Structure):
+            _fields_ = [("re", real), ("im", real)]
 
-    class Det(ctypes.Structure):
-        _fields_ = [("code", ctypes.c_int32), ("set", ctypes.c_uint32), ("e", ctypes.c_uint64),
-                    ("f", ctypes.c_uint64), ("i", ctypes.c_uint64), ("ev", ctypes.c_double),
-                    ("fv", ctypes.c_double), ("field", ctypes.c_char * 32),
-                    ("reason", ctypes.c_char * 128)]
+        class Ly(ctypes.Structure):
+            _fields_ = [("re", real), ("im", real), ("th", real)]
 
-    fn.restype = ctypes.c_int32
-    it = iter(values)
-    args, types, keep = [], [], []
-    n = None
-    fixed, per = numbers(params)
-    n = (len(values) - fixed) // per if per else 0
-    out = None
-    for p in params:
+        class Det(ctypes.Structure):
+            _fields_ = [("code", ctypes.c_int32), ("set", ctypes.c_uint32),
+                        ("e", ctypes.c_uint64), ("f", ctypes.c_uint64),
+                        ("i", ctypes.c_uint64), ("ev", ctypes.c_double),
+                        ("fv", ctypes.c_double), ("field", ctypes.c_char * 32),
+                        ("reason", ctypes.c_char * 128)]
+
+        self.cx, self.ly, self.det = Cx, Ly, Det
+        self.it = iter(values)
+        self.n = n
+        self.args: list = []
+        self.types: list = []
+        self.keep: list = []
+        self.out = None
+
+    def pointer(self, obj: object) -> None:
+        """Add a pointer to the object, and keep the object alive."""
+        self.keep.append(obj)
+        self.types.append(ctypes.c_void_p)
+        self.args.append(ctypes.addressof(obj))
+
+    def add(self, p: Param) -> None:
+        """Add the argument of one parameter."""
+        it, real = self.it, self.real
         if p.kind == "i":
             v = int(next(it))
-            t = ctypes.c_size_t if p.ctype == "size_t" else (
-                ctypes.c_uint32 if p.ctype == "uint32_t" else ctypes.c_int32)
-            types.append(t)
-            args.append(v)
+            self.types.append(ctypes.c_size_t if p.ctype == "size_t" else (
+                ctypes.c_uint32 if p.ctype == "uint32_t" else ctypes.c_int32))
+            self.args.append(v)
         elif p.kind == "s":
-            types.append(real)
-            args.append(next(it))
+            self.types.append(real)
+            self.args.append(next(it))
         elif p.kind == "c":
-            c = Cx(next(it), next(it))
-            keep.append(c)
-            types.append(ctypes.c_void_p)
-            args.append(ctypes.addressof(c))
+            self.pointer(self.cx(next(it), next(it)))
         elif p.kind == "l":
-            count = 1 if p.name in ("film", "layer", "slab") else n
-            arr = (Ly * count)()
+            count = 1 if p.name in ("film", "layer", "slab") else self.n
+            arr = (self.ly * count)()
             for q in range(count):
-                arr[q] = Ly(next(it), next(it), next(it))
-            keep.append(arr)
-            types.append(ctypes.c_void_p)
-            args.append(ctypes.addressof(arr))
+                arr[q] = self.ly(next(it), next(it), next(it))
+            self.pointer(arr)
         elif p.kind == "len":
-            types.append(ctypes.c_size_t)
-            args.append(n)
+            self.types.append(ctypes.c_size_t)
+            self.args.append(self.n)
         elif p.kind == "v":
-            arr = (real * p.count)(*[next(it) for _ in range(p.count)])
-            keep.append(arr)
-            types.append(ctypes.c_void_p)
-            args.append(ctypes.addressof(arr))
-        elif p.kind == "S":
-            pass
+            self.pointer((real * p.count)(*[next(it) for _ in range(p.count)]))
         elif p.kind == "out":
-            out = (real * p.size)()
-            types.append(ctypes.c_void_p)
-            args.append(ctypes.addressof(out))
-        else:
-            det = Det()
-            types.append(ctypes.c_void_p)
-            args.append(ctypes.addressof(det))
+            self.out = (real * p.size)()
+            self.pointer(self.out)
+        elif p.kind != "S":
+            self.pointer(self.det())
+
+    def spectrum(self) -> None:
+        """Replace the arguments with the four arrays of a spectrum call."""
+        n, real = self.n, self.real
+        arrays = [(real * n)(*[next(self.it) for _ in range(n)]) for _ in range(4)]
+        self.keep.append(arrays)
+        self.args = [ctypes.addressof(arr) for arr in arrays]
+        self.out = (real * 1)()
+        det = self.det()
+        self.args += [n, ctypes.addressof(self.out), ctypes.addressof(det)]
+        self.types = [ctypes.c_void_p] * 4 + [ctypes.c_size_t, ctypes.c_void_p,
+                                              ctypes.c_void_p]
+
+
+def c_call(lib: ctypes.CDLL, name: str, params: list, values: list, *, f32: bool) -> tuple:
+    """Call the C library and return (status, out list)."""
+    fn = getattr(lib, name)
+    fn.restype = ctypes.c_int32
+    fixed, per = numbers(params)
+    n = (len(values) - fixed) // per if per else 0
+    call = _CallBuilder(values, n, f32=f32)
+    for p in params:
+        call.add(p)
     if any(p.kind == "S" for p in params):
-        arrays = [(real * n)(*[next(it) for _ in range(n)]) for _ in range(4)]
-        keep.append(arrays)
-        types = []
-        args = []
-        for arr in arrays:
-            types.append(ctypes.c_void_p)
-            args.append(ctypes.addressof(arr))
-        types += [ctypes.c_size_t, ctypes.c_void_p, ctypes.c_void_p]
-        out = (real * 1)()
-        det = Det()
-        args += [n, ctypes.addressof(out), ctypes.addressof(det)]
-        types = [ctypes.c_void_p] * 4 + types[4:]
-    fn.argtypes = types
-    status = fn(*args)
-    return status, list(out) if out is not None else []
+        call.spectrum()
+    fn.argtypes = call.types
+    status = fn(*call.args)
+    return status, list(call.out) if call.out is not None else []
 
 
 def read_tsv(path: Path) -> list:
@@ -270,7 +286,7 @@ def case_rows(funcs: list, lib: ctypes.CDLL) -> list:
         if name in seen:
             continue
         values = default_values(params)
-        status, out = c_call(lib, name, f32, params, values)
+        status, out = c_call(lib, name, params, values, f32=f32)
         kind = status % 256
         rows.append(("F32" if f32 else "F64", name, 0, kind, out[0] if out and kind == 0 else 0.0,
                      0.0, 0.0, values, count_of(params, values)))
@@ -502,7 +518,7 @@ def program(funcs: list, longest: int, line_len: int) -> str:
     lines += [f"               WHEN '{name}' PERFORM {para(name)}" for name, _f32, _params in funcs]
     lines += _CHECK_TAIL
     for name, f32, params in funcs:
-        emit_function(lines.append, name, f32, params)
+        emit_function(lines.append, name, params, f32=f32)
     lines += _STATUS_CHECKS
     return "\n".join(lines) + "\n"
 
@@ -512,63 +528,73 @@ def para(name: str) -> str:
     return "F-" + name[len("rm_thinfilm_"):].upper().replace("_", "-")
 
 
-def emit_function(w, name, f32, params):
+def _emit_layers(w: Callable, p: Param, s: str, call: list) -> None:
+    """Write the lines that load a layer parameter."""
+    count = "1" if p.name in ("film", "layer", "slab") else "N"
+    w(f"           PERFORM VARYING Q FROM 1 BY 1 UNTIL Q > {count}")
+    for part in ("RE", "IM", "TH"):
+        w(f"               MOVE W{s}(P) TO LY{s}-{part}(Q) ADD 1 TO P")
+    w("           END-PERFORM")
+    call.append(f"BY REFERENCE LY{s}(1)")
+
+
+def _emit_param(w: Callable, p: Param, s: str, counters: dict, call: list) -> None:
+    """Write the lines that load one parameter and add its call argument."""
+    if p.kind == "i":
+        key = {"int32_t": "AI", "uint32_t": "AU"}.get(p.ctype, "AZ")
+        counters[key] += 1
+        v = f"{key}{s}({counters[key]})"
+        w(f"           COMPUTE {v} = W{s}(P) ADD 1 TO P")
+        call.append(f"BY VALUE {v}")
+    elif p.kind == "s":
+        counters["S"] += 1
+        v = f"S{s}({counters['S']})"
+        w(f"           MOVE W{s}(P) TO {v} ADD 1 TO P")
+        call.append(f"BY VALUE {v}")
+    elif p.kind == "c":
+        counters["CX"] += 1
+        v = f"CX{s}({counters['CX']})"
+        w(f"           MOVE W{s}(P) TO CX{s}-RE({counters['CX']}) ADD 1 TO P")
+        w(f"           MOVE W{s}(P) TO CX{s}-IM({counters['CX']}) ADD 1 TO P")
+        call.append(f"BY REFERENCE {v}")
+    elif p.kind == "l":
+        _emit_layers(w, p, s, call)
+    elif p.kind == "len":
+        w(f"           COMPUTE AZ{s}(4) = N")
+        call.append(f"BY VALUE AZ{s}(4)")
+    elif p.kind == "v":
+        counters["V3"] += 1
+        for e in range(1, p.count + 1):
+            w(f"           MOVE W{s}(P) TO V3{s}-E({counters['V3']}, {e}) ADD 1 TO P")
+        call.append(f"BY REFERENCE V3{s}({counters['V3']})")
+    elif p.kind == "out":
+        call.append(f"BY REFERENCE OUT{s}(1)")
+    elif p.kind == "detail":
+        call.append("BY REFERENCE DETAIL")
+
+
+def _emit_spectrum(w: Callable, s: str) -> list:
+    """Write the lines that load the four spectrum arrays and return the call arguments."""
+    for t in ("SP", "XW", "YW", "ZW"):
+        w("           PERFORM VARYING Q FROM 1 BY 1 UNTIL Q > N")
+        w(f"               MOVE W{s}(P) TO {t}{s}(Q) ADD 1 TO P")
+        w("           END-PERFORM")
+    w(f"           COMPUTE AZ{s}(4) = N")
+    return [f"BY REFERENCE {t}{s}(1)" for t in ("SP", "XW", "YW", "ZW")] + [
+        f"BY VALUE AZ{s}(4)", f"BY REFERENCE OUT{s}(1)", "BY REFERENCE DETAIL"]
+
+
+def emit_function(w: Callable, name: str, params: list, *, f32: bool) -> None:
+    """Write the COBOL paragraph that loads the wire values and calls one function."""
     s = "F" if f32 else "D"
     w(f"       {para(name)}.")
     w("           MOVE 1 TO P")
     counters = {"AI": 0, "AZ": 0, "AU": 0, "S": 0, "CX": 0, "V3": 0}
-    call = []
-    has_s = any(p.kind == "S" for p in params)
+    call: list = []
     for p in params:
-        if p.kind == "i":
-            if p.ctype == "int32_t":
-                key = "AI"
-            elif p.ctype == "uint32_t":
-                key = "AU"
-            else:
-                key = "AZ"
-            counters[key] += 1
-            v = f"{key}{s}({counters[key]})"
-            w(f"           COMPUTE {v} = W{s}(P) ADD 1 TO P")
-            call.append(f"BY VALUE {v}")
-        elif p.kind == "s":
-            counters["S"] += 1
-            v = f"S{s}({counters['S']})"
-            w(f"           MOVE W{s}(P) TO {v} ADD 1 TO P")
-            call.append(f"BY VALUE {v}")
-        elif p.kind == "c":
-            counters["CX"] += 1
-            v = f"CX{s}({counters['CX']})"
-            w(f"           MOVE W{s}(P) TO CX{s}-RE({counters['CX']}) ADD 1 TO P")
-            w(f"           MOVE W{s}(P) TO CX{s}-IM({counters['CX']}) ADD 1 TO P")
-            call.append(f"BY REFERENCE {v}")
-        elif p.kind == "l":
-            count = "1" if p.name in ("film", "layer", "slab") else "N"
-            w(f"           PERFORM VARYING Q FROM 1 BY 1 UNTIL Q > {count}")
-            for part in ("RE", "IM", "TH"):
-                w(f"               MOVE W{s}(P) TO LY{s}-{part}(Q) ADD 1 TO P")
-            w("           END-PERFORM")
-            call.append(f"BY REFERENCE LY{s}(1)")
-        elif p.kind == "len":
-            w(f"           COMPUTE AZ{s}(4) = N")
-            call.append(f"BY VALUE AZ{s}(4)")
-        elif p.kind == "v":
-            counters["V3"] += 1
-            for e in range(1, p.count + 1):
-                w(f"           MOVE W{s}(P) TO V3{s}-E({counters['V3']}, {e}) ADD 1 TO P")
-            call.append(f"BY REFERENCE V3{s}({counters['V3']})")
-        elif p.kind == "out":
-            call.append(f"BY REFERENCE OUT{s}(1)")
-        elif p.kind == "detail":
-            call.append("BY REFERENCE DETAIL")
-    if has_s:
-        for t in ("SP", "XW", "YW", "ZW"):
-            w("           PERFORM VARYING Q FROM 1 BY 1 UNTIL Q > N")
-            w(f"               MOVE W{s}(P) TO {t}{s}(Q) ADD 1 TO P")
-            w("           END-PERFORM")
-        call = [f"BY REFERENCE {t}{s}(1)" for t in ("SP", "XW", "YW", "ZW")] + [
-            f"BY VALUE AZ{s}(4)", f"BY REFERENCE OUT{s}(1)", "BY REFERENCE DETAIL"]
-        w(f"           COMPUTE AZ{s}(4) = N")
+        _emit_param(w, p, s, counters, call)
+    if any(p.kind == "S" for p in params):
+        call = _emit_spectrum(w, s)
     w(f"           CALL '{name}' USING")
     for c in call:
         w(f"               {c}")

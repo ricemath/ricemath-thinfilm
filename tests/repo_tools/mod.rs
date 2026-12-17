@@ -4,7 +4,7 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 /// Reports whether `program` starts and succeeds with `args`. If not, writes the skip reason.
-pub fn available(program: &str, args: &[&str]) -> bool {
+pub(crate) fn available(program: &str, args: &[&str]) -> bool {
     let found = Command::new(program)
         .args(args)
         .current_dir(env!("CARGO_MANIFEST_DIR"))

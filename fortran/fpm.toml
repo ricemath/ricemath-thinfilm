@@ -1,0 +1,25 @@
+name = "ricemath-thinfilm"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Thin-film optics for Fortran: an iso_c_binding module over the ricemath-thinfilm C library"
+homepage = "https://github.com/ricemath/ricemath-thinfilm/tree/main/fortran"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = true
+link = ["ricemath_thinfilm_capi"]
+
+[library]
+source-dir = "src"
+
+[[test]]
+name = "check"
+source-dir = "test"
+main = "check.f90"
+
+[[example]]
+name = "brewster"
+source-dir = "example"
+main = "brewster.f90"

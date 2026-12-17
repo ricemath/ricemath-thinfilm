@@ -20,7 +20,11 @@ fn simd_rs_keeps_one_documented_unsafe_code_exception() {
     let reason = attr.split("reason = \"").nth(1).expect("reason");
     let reason = reason.split('"').next().unwrap_or("");
     assert_ne!(reason.trim(), "");
-    assert!(src[end + 2..].trim_start().starts_with("pub(crate) mod architecture;"));
+    assert!(
+        src[end + 2..]
+            .trim_start()
+            .starts_with("pub(crate) mod architecture;")
+    );
 }
 
 #[test]

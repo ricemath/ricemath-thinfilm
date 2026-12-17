@@ -8,6 +8,8 @@ that has no fixture row, one row whose expected result is the result of the C li
 (read through ctypes). Every number is written as the bits of the C type, in hexadecimal,
 so that COBOL reads exactly the value that the fixture holds.
 """
+from __future__ import annotations
+
 import ctypes
 import re
 import struct
@@ -31,7 +33,10 @@ VEC = {"xyz": [30.0, 40.0, 50.0], "white": [95.0, 100.0, 108.0], "lab": [50.0, 1
 
 
 class Param:
-    def __init__(self, text, f32):
+    """One parameter of a C function of the header."""
+
+    def __init__(self, text: str, f32: bool) -> None:
+        """Parse the parameter text of the header."""
         self.text, self.f32 = text, f32
         m = re.match(r"(const )?(\w+)\s*(\*?)\s*(\w+)(\[(\d+)\])?$", text.strip())
         self.ctype, self.ptr, self.name = m.group(2), bool(m.group(3)), m.group(4)
@@ -58,9 +63,10 @@ class Param:
             self.kind = "s"
 
 
-def parse(header):
+def parse(header: str) -> list:
+    """Return (name, f32, params) for each function of the header."""
     funcs = []
-    for m in re.finditer(r"^(?:int32_t|const char \*) (rm_thinfilm_\w+)\((.*)\);$", header, re.M):
+    for m in re.finditer(r"^(?:int32_t|const char \*) (rm_thinfilm_\w+)\((.*)\);$", header, re.MULTILINE):
         name = m.group(1)
         if name in SKIP:
             continue
@@ -70,15 +76,14 @@ def parse(header):
     return funcs
 
 
-def wire_layout(params):
+def wire_layout(params: list) -> bool:
     """Return the kinds of the wire values: the count first when a variable array exists."""
-    variable = any(p.kind in ("S",) or (p.kind == "l" and p.name not in ("film", "layer", "slab"))
+    return any(p.kind == "S" or (p.kind == "l" and p.name not in ("film", "layer", "slab"))
                    for p in params)
-    return variable
 
 
-def numbers(params):
-    """Number of fixed wire values and the size of one variable element."""
+def numbers(params: list) -> tuple[int, int]:
+    """Return the number of fixed wire values and the size of one variable element."""
     fixed, per = 0, 0
     for p in params:
         if p.kind in ("i", "s"):
@@ -97,23 +102,27 @@ def numbers(params):
     return fixed, per
 
 
-def bits(value, f32):
+def bits(value: float, f32: bool) -> str:
+    """Return the bits of the C value as 16 hexadecimal digits."""
     if f32:
-        return "00000000%08x" % struct.unpack("<I", struct.pack("<f", value))[0]
-    return "%016x" % struct.unpack("<Q", struct.pack("<d", value))[0]
+        word = struct.unpack("<I", struct.pack("<f", value))[0]
+        return f"00000000{word:08x}"
+    word = struct.unpack("<Q", struct.pack("<d", value))[0]
+    return f"{word:016x}"
 
 
-def build_wire(params, values):
+def build_wire(params: list, values: list) -> tuple[int, list]:
     """Order the plain values (polarization first, then fixture arguments) as the wire."""
     fixed, per = numbers(params)
-    pols = [p for p in params if p.name == "polarization"]
     n = (len(values) - fixed) // per if per else 0
     if per and len(values) != fixed + per * n:
-        raise ValueError("argument count")
+        msg = "argument count"
+        raise ValueError(msg)
     return n, values
 
 
-def default_values(params, n=3):
+def default_values(params: list, n: int = 3) -> list:
+    """Return default wire values for the parameters."""
     values = []
     for p in params:
         if p.kind in ("i", "s"):
@@ -217,34 +226,36 @@ def c_call(lib, name, f32, params, values):
     return status, list(out) if out is not None else []
 
 
-def read_tsv(path):
+def read_tsv(path: Path) -> list:
+    """Return the rows of a fixture file without comments and header."""
     rows = []
     for line in path.read_text().splitlines():
-        if line.startswith("#") or line.startswith("function\t"):
+        if line.startswith(("#", "function\t")):
             continue
         rows.append(line.split("\t"))
     return rows
 
 
-def count_of(params, values):
+def count_of(params: list, values: list) -> int:
+    """Return the element count of the variable array."""
     fixed, per = numbers(params)
     return (len(values) - fixed) // per if per else 0
 
 
-def case_rows(funcs, lib):
+def case_rows(funcs: list, lib: ctypes.CDLL) -> list:
+    """Return the case rows: fixture rows first, then rows with the C result."""
     by_name = {f[0]: f for f in funcs}
     rows, seen = [], set()
     for f32, tsv in ((False, "values.tsv"), (True, "values_f32.tsv")):
-        eps_scale = None
         for function, variant, args, error, o, _od, scale, k, _x in read_tsv(
                 ROOT / "tests/fixtures" / tsv):
             name = "rm_thinfilm_" + function + ("_f32" if f32 else "")
-            _n, f, params = by_name[name]
+            _n, _f, params = by_name[name]
             values = [float(v) for v in args.split(";")] if args not in ("", "-") else []
             parts = variant.split(".")
             if any(p.name == "polarization" for p in params):
                 pol = {"s": 0.0, "p": 1.0}[parts[0]]
-                values = [pol] + values
+                values = [pol, *values]
                 part = parts[1] if len(parts) > 1 else "-"
             else:
                 part = parts[0]
@@ -266,209 +277,238 @@ def case_rows(funcs, lib):
     return rows
 
 
-def write_cases(rows, path):
+def write_cases(rows: list, path: str) -> int:
+    """Write the case file and return the longest token count."""
     longest = 0
-    with open(path, "w") as out:
+    with Path(path).open("w") as out:
         for prec, name, comp, kind, o, sc, k, values, count in rows:
             f32 = prec == "F32"
-            cap = ctypes.c_float
-            if f32 and kind == 0:
-                o_bits = bits(o, False)
-            else:
-                o_bits = bits(o, False)
-            toks = [prec, name, str(comp), str(kind), o_bits, bits(sc, False), bits(k, False),
-                    str(count), str(len(values))] + [bits(v, f32) for v in values]
+            o_bits = bits(o, f32=False)
+            toks = [prec, name, str(comp), str(kind), o_bits, bits(sc, f32=False),
+                    bits(k, f32=False), str(count), str(len(values)),
+                    *[bits(v, f32=f32) for v in values]]
             longest = max(longest, len(toks))
             out.write(" ".join(toks) + "\n")
     return longest
 
 
-def program(funcs, longest, line_len):
-    L = []
-    w = L.append
-    w("      * Generated by cobol/tools/gen_replay.py from capi/include/ricemath_thinfilm.h.")
-    w("      * Replays the fixture rows and the C results; do not edit by hand.")
-    w("       IDENTIFICATION DIVISION.")
-    w("       PROGRAM-ID. REPLAY.")
-    w("       ENVIRONMENT DIVISION.")
-    w("       INPUT-OUTPUT SECTION.")
-    w("       FILE-CONTROL.")
-    w("           SELECT CASES ASSIGN TO CASES-NAME")
-    w("               ORGANIZATION IS LINE SEQUENTIAL.")
-    w("       DATA DIVISION.")
-    w("       FILE SECTION.")
-    w("       FD CASES.")
-    w(f"       01 CASE-LINE PIC X({line_len}).")
-    w("       WORKING-STORAGE SECTION.")
-    w("       01 CASES-NAME PIC X(256).")
-    w("       COPY RMTHIN-DETAIL.")
-    w("       COPY RMTHIN-CONSTANTS.")
-    w("       01 PTR BINARY-LONG.")
-    w("       01 TOK PIC X(64).")
-    w("       01 PREC PIC X(3).")
-    w("       01 FNAME PIC X(64).")
-    w("       01 COMP-IX BINARY-LONG.")
-    w("       01 EXP-KIND BINARY-LONG.")
-    w("       01 N BINARY-LONG.")
-    w("       01 NV BINARY-LONG.")
-    w("       01 P BINARY-LONG.")
-    w("       01 Q BINARY-LONG.")
-    w("       01 RC BINARY-LONG.")
-    w("       01 KIND BINARY-LONG.")
-    w("       01 TOTAL BINARY-LONG VALUE 0.")
-    w("       01 FAILS BINARY-LONG VALUE 0.")
-    w("       01 HEX-LO BINARY-LONG UNSIGNED.")
-    w("       01 HEX-HI BINARY-LONG UNSIGNED.")
-    w("       01 DEC-AREA.")
-    w("           05 DEC-LO BINARY-LONG UNSIGNED.")
-    w("           05 DEC-HI BINARY-LONG UNSIGNED.")
-    w("       01 DEC-D REDEFINES DEC-AREA COMP-2.")
-    w("       01 DEC-F REDEFINES DEC-AREA COMP-1.")
-    w("       01 DIGIT-IX BINARY-LONG.")
-    w("       01 ACC BINARY-DOUBLE UNSIGNED.")
-    w("       01 O-D COMP-2.")
-    w("       01 SC-D COMP-2.")
-    w("       01 K-D COMP-2.")
-    w("       01 DIFF COMP-2.")
-    w("       01 LIM COMP-2.")
-    w("       01 EPS COMP-2.")
-    w("       01 GOOD PIC X.")
-    w("       01 EOF-FLAG PIC X VALUE 'N'.")
-    w("       01 NP USAGE POINTER VALUE NULL.")
-    w("       01 NOT-A-NUMBER COMP-2.")
+_HEAD = (
+    "      * Generated by cobol/tools/gen_replay.py from capi/include/ricemath_thinfilm.h.",
+    "      * Replays the fixture rows and the C results; do not edit by hand.",
+    "       IDENTIFICATION DIVISION.",
+    "       PROGRAM-ID. REPLAY.",
+    "       ENVIRONMENT DIVISION.",
+    "       INPUT-OUTPUT SECTION.",
+    "       FILE-CONTROL.",
+    "           SELECT CASES ASSIGN TO CASES-NAME",
+    "               ORGANIZATION IS LINE SEQUENTIAL.",
+    "       DATA DIVISION.",
+    "       FILE SECTION.",
+    "       FD CASES.",
+)
+
+
+_STORAGE_FIXED = (
+    "       WORKING-STORAGE SECTION.",
+    "       01 CASES-NAME PIC X(256).",
+    "       COPY RMTHIN-DETAIL.",
+    "       COPY RMTHIN-CONSTANTS.",
+    "       01 PTR BINARY-LONG.",
+    "       01 TOK PIC X(64).",
+    "       01 PREC PIC X(3).",
+    "       01 FNAME PIC X(64).",
+    "       01 COMP-IX BINARY-LONG.",
+    "       01 EXP-KIND BINARY-LONG.",
+    "       01 N BINARY-LONG.",
+    "       01 NV BINARY-LONG.",
+    "       01 P BINARY-LONG.",
+    "       01 Q BINARY-LONG.",
+    "       01 RC BINARY-LONG.",
+    "       01 KIND BINARY-LONG.",
+    "       01 TOTAL BINARY-LONG VALUE 0.",
+    "       01 FAILS BINARY-LONG VALUE 0.",
+    "       01 HEX-LO BINARY-LONG UNSIGNED.",
+    "       01 HEX-HI BINARY-LONG UNSIGNED.",
+    "       01 DEC-AREA.",
+    "           05 DEC-LO BINARY-LONG UNSIGNED.",
+    "           05 DEC-HI BINARY-LONG UNSIGNED.",
+    "       01 DEC-D REDEFINES DEC-AREA COMP-2.",
+    "       01 DEC-F REDEFINES DEC-AREA COMP-1.",
+    "       01 DIGIT-IX BINARY-LONG.",
+    "       01 ACC BINARY-DOUBLE UNSIGNED.",
+    "       01 O-D COMP-2.",
+    "       01 SC-D COMP-2.",
+    "       01 K-D COMP-2.",
+    "       01 DIFF COMP-2.",
+    "       01 LIM COMP-2.",
+    "       01 EPS COMP-2.",
+    "       01 GOOD PIC X.",
+    "       01 EOF-FLAG PIC X VALUE 'N'.",
+    "       01 NP USAGE POINTER VALUE NULL.",
+    "       01 NOT-A-NUMBER COMP-2.",
+)
+
+
+_MAIN_PARAS = (
+    "       LINKAGE SECTION.",
+    "       01 TEXT-VIEW PIC X(16).",
+    "       PROCEDURE DIVISION.",
+    "       MAIN-PARA.",
+    "           ACCEPT CASES-NAME FROM COMMAND-LINE",
+    "           OPEN INPUT CASES",
+    "           PERFORM UNTIL EOF-FLAG = 'Y'",
+    "               READ CASES AT END MOVE 'Y' TO EOF-FLAG",
+    "                   NOT AT END PERFORM ONE-CASE",
+    "               END-READ",
+    "           END-PERFORM",
+    "           CLOSE CASES",
+    "           PERFORM STATUS-CHECKS",
+    "           DISPLAY 'replayed ' TOTAL ' rows, ' FAILS ' failures'",
+    "           IF FAILS > 0 MOVE 1 TO RETURN-CODE END-IF",
+    "           STOP RUN.",
+    "       NEXT-TOKEN.",
+    "           MOVE SPACES TO TOK",
+    "           UNSTRING CASE-LINE DELIMITED BY SPACE INTO TOK",
+    "               WITH POINTER PTR.",
+    "       DECODE-HEX.",
+    "           MOVE 0 TO HEX-HI HEX-LO",
+    "           PERFORM VARYING DIGIT-IX FROM 1 BY 1 UNTIL DIGIT-IX > 16",
+    "               IF TOK(DIGIT-IX:1) <= '9'",
+    "                   COMPUTE ACC = FUNCTION ORD(TOK(DIGIT-IX:1)) - 49",
+    "               ELSE",
+    "                   COMPUTE ACC = FUNCTION ORD(TOK(DIGIT-IX:1)) - 88",
+    "               END-IF",
+    "               IF DIGIT-IX <= 8",
+    "                   COMPUTE HEX-HI = HEX-HI * 16 + ACC",
+    "               ELSE",
+    "                   COMPUTE HEX-LO = HEX-LO * 16 + ACC",
+    "               END-IF",
+    "           END-PERFORM",
+    "           MOVE HEX-LO TO DEC-LO",
+    "           MOVE HEX-HI TO DEC-HI.",
+    "       ONE-CASE.",
+    "           MOVE 1 TO PTR",
+    "           PERFORM NEXT-TOKEN MOVE TOK TO PREC",
+    "           PERFORM NEXT-TOKEN MOVE TOK TO FNAME",
+    "           PERFORM NEXT-TOKEN COMPUTE COMP-IX = FUNCTION NUMVAL(TOK)",
+    "           PERFORM NEXT-TOKEN COMPUTE EXP-KIND = FUNCTION NUMVAL(TOK)",
+    "           PERFORM NEXT-TOKEN PERFORM DECODE-HEX MOVE DEC-D TO O-D",
+    "           PERFORM NEXT-TOKEN PERFORM DECODE-HEX MOVE DEC-D TO SC-D",
+    "           PERFORM NEXT-TOKEN PERFORM DECODE-HEX MOVE DEC-D TO K-D",
+    "           PERFORM NEXT-TOKEN COMPUTE N = FUNCTION NUMVAL(TOK)",
+    "           PERFORM NEXT-TOKEN COMPUTE NV = FUNCTION NUMVAL(TOK)",
+    "           PERFORM VARYING Q FROM 1 BY 1 UNTIL Q > NV",
+    "               PERFORM NEXT-TOKEN PERFORM DECODE-HEX",
+    "               IF PREC = 'F64' MOVE DEC-D TO WD(Q)",
+    "               ELSE MOVE DEC-F TO WF(Q) END-IF",
+    "           END-PERFORM",
+    "           ADD 1 TO TOTAL",
+    "           MOVE 'N' TO GOOD",
+    "           EVALUATE FNAME",
+)
+
+
+_CHECK_TAIL = (
+    "           END-EVALUATE",
+    "           PERFORM CHECK-RESULT.",
+    "       CHECK-RESULT.",
+    "           COMPUTE KIND = FUNCTION MOD(RC, 256)",
+    "           IF EXP-KIND NOT = 0",
+    "               IF KIND = EXP-KIND MOVE 'Y' TO GOOD END-IF",
+    "           ELSE IF RC = 0",
+    "               IF PREC = 'F64'",
+    "                   COMPUTE DIFF = FUNCTION ABS(OUTD(COMP-IX + 1) - O-D)",
+    "                   MOVE 2.220446049250313E-16 TO EPS",
+    "               ELSE",
+    "                   COMPUTE DIFF = FUNCTION ABS(OUTF(COMP-IX + 1) - O-D)",
+    "                   MOVE 1.1920928955078125E-07 TO EPS",
+    "               END-IF",
+    "               COMPUTE LIM = K-D * EPS * SC-D",
+    "               IF DIFF <= LIM MOVE 'Y' TO GOOD END-IF",
+    "               END-IF",
+    "           END-IF",
+    "           IF GOOD NOT = 'Y'",
+    "               ADD 1 TO FAILS",
+    "               IF FAILS <= 10",
+    "                   DISPLAY 'FAIL ' PREC ' ' FNAME ' status ' RC",
+    "               END-IF",
+    "           END-IF.",
+)
+
+
+_STATUS_CHECKS = (
+    "       STATUS-CHECKS.",
+    "           MOVE 1.0 TO SD(1) MOVE 1.5 TO SD(2)",
+    "           CALL 'rm_thinfilm_brewster_angle' USING BY VALUE SD(1)",
+    "               BY VALUE SD(2) BY VALUE NP BY REFERENCE DETAIL",
+    "               RETURNING RC",
+    "           COMPUTE KIND = FUNCTION MOD(RC, 256)",
+    "           IF KIND NOT = RM-NULL-POINTER",
+    "               DISPLAY 'FAIL null output gives status ' RC",
+    "               ADD 1 TO FAILS",
+    "           END-IF",
+    "           MOVE 2.0 TO SD(1) MOVE 1.0 TO SD(2)",
+    "           CALL 'rm_thinfilm_critical_angle' USING BY VALUE SD(1)",
+    "               BY VALUE SD(2) BY REFERENCE OUTD(1) BY REFERENCE DETAIL",
+    "               RETURNING RC",
+    "           CALL 'rm_thinfilm_error_kind' USING BY VALUE RC",
+    "               RETURNING KIND",
+    "           IF RC = 0 OR KIND = 0",
+    "               DISPLAY 'FAIL rejected input gives status ' RC",
+    "               ADD 1 TO FAILS",
+    "           END-IF",
+    "           CALL 'rm_thinfilm_version' RETURNING NP",
+    "           IF NP = NULL",
+    "               DISPLAY 'FAIL version is null'",
+    "               ADD 1 TO FAILS",
+    "           END-IF.",
+)
+
+
+def _storage(longest: int) -> list[str]:
+    """Return the working-storage lines that depend on the longest case row."""
+    lines: list[str] = []
     for s, t in (("D", "COMP-2"), ("F", "COMP-1")):
-        w(f"       01 W{s}TAB.")
-        w(f"           05 W{s} {t} OCCURS {longest + 1}.")
-        w(f"       01 AI{s} BINARY-LONG OCCURS 4.")
-        w(f"       01 AU{s} BINARY-LONG UNSIGNED OCCURS 4.")
-        w(f"       01 AZ{s} BINARY-DOUBLE UNSIGNED OCCURS 4.")
-        w(f"       01 S{s} {t} OCCURS 12.")
-        w(f"       01 CX{s} OCCURS 4.")
-        w(f"           05 CX{s}-RE {t}.")
-        w(f"           05 CX{s}-IM {t}.")
-        w(f"       01 LY{s} OCCURS 64.")
-        w(f"           05 LY{s}-RE {t}.")
-        w(f"           05 LY{s}-IM {t}.")
-        w(f"           05 LY{s}-TH {t}.")
-        w(f"       01 V3{s} OCCURS 4.")
-        w(f"           05 V3{s}-E {t} OCCURS 3.")
-        w(f"       01 SP{s} {t} OCCURS {longest + 1}.")
-        w(f"       01 XW{s} {t} OCCURS {longest + 1}.")
-        w(f"       01 YW{s} {t} OCCURS {longest + 1}.")
-        w(f"       01 ZW{s} {t} OCCURS {longest + 1}.")
-        w(f"       01 OUT{s} {t} OCCURS 4.")
-    w("       LINKAGE SECTION.")
-    w("       01 TEXT-VIEW PIC X(16).")
-    w("       PROCEDURE DIVISION.")
-    w("       MAIN-PARA.")
-    w("           ACCEPT CASES-NAME FROM COMMAND-LINE")
-    w("           OPEN INPUT CASES")
-    w("           PERFORM UNTIL EOF-FLAG = 'Y'")
-    w("               READ CASES AT END MOVE 'Y' TO EOF-FLAG")
-    w("                   NOT AT END PERFORM ONE-CASE")
-    w("               END-READ")
-    w("           END-PERFORM")
-    w("           CLOSE CASES")
-    w("           PERFORM STATUS-CHECKS")
-    w("           DISPLAY 'replayed ' TOTAL ' rows, ' FAILS ' failures'")
-    w("           IF FAILS > 0 MOVE 1 TO RETURN-CODE END-IF")
-    w("           STOP RUN.")
-    w("       NEXT-TOKEN.")
-    w("           MOVE SPACES TO TOK")
-    w("           UNSTRING CASE-LINE DELIMITED BY SPACE INTO TOK")
-    w("               WITH POINTER PTR.")
-    w("       DECODE-HEX.")
-    w("           MOVE 0 TO HEX-HI HEX-LO")
-    w("           PERFORM VARYING DIGIT-IX FROM 1 BY 1 UNTIL DIGIT-IX > 16")
-    w("               IF TOK(DIGIT-IX:1) <= '9'")
-    w("                   COMPUTE ACC = FUNCTION ORD(TOK(DIGIT-IX:1)) - 49")
-    w("               ELSE")
-    w("                   COMPUTE ACC = FUNCTION ORD(TOK(DIGIT-IX:1)) - 88")
-    w("               END-IF")
-    w("               IF DIGIT-IX <= 8")
-    w("                   COMPUTE HEX-HI = HEX-HI * 16 + ACC")
-    w("               ELSE")
-    w("                   COMPUTE HEX-LO = HEX-LO * 16 + ACC")
-    w("               END-IF")
-    w("           END-PERFORM")
-    w("           MOVE HEX-LO TO DEC-LO")
-    w("           MOVE HEX-HI TO DEC-HI.")
-    w("       ONE-CASE.")
-    w("           MOVE 1 TO PTR")
-    w("           PERFORM NEXT-TOKEN MOVE TOK TO PREC")
-    w("           PERFORM NEXT-TOKEN MOVE TOK TO FNAME")
-    w("           PERFORM NEXT-TOKEN COMPUTE COMP-IX = FUNCTION NUMVAL(TOK)")
-    w("           PERFORM NEXT-TOKEN COMPUTE EXP-KIND = FUNCTION NUMVAL(TOK)")
-    w("           PERFORM NEXT-TOKEN PERFORM DECODE-HEX MOVE DEC-D TO O-D")
-    w("           PERFORM NEXT-TOKEN PERFORM DECODE-HEX MOVE DEC-D TO SC-D")
-    w("           PERFORM NEXT-TOKEN PERFORM DECODE-HEX MOVE DEC-D TO K-D")
-    w("           PERFORM NEXT-TOKEN COMPUTE N = FUNCTION NUMVAL(TOK)")
-    w("           PERFORM NEXT-TOKEN COMPUTE NV = FUNCTION NUMVAL(TOK)")
-    w("           PERFORM VARYING Q FROM 1 BY 1 UNTIL Q > NV")
-    w("               PERFORM NEXT-TOKEN PERFORM DECODE-HEX")
-    w("               IF PREC = 'F64' MOVE DEC-D TO WD(Q)")
-    w("               ELSE MOVE DEC-F TO WF(Q) END-IF")
-    w("           END-PERFORM")
-    w("           ADD 1 TO TOTAL")
-    w("           MOVE 'N' TO GOOD")
-    w("           EVALUATE FNAME")
-    for name, f32, params in funcs:
-        w(f"               WHEN '{name}' PERFORM {para(name)}")
-    w("           END-EVALUATE")
-    w("           PERFORM CHECK-RESULT.")
-    w("       CHECK-RESULT.")
-    w("           COMPUTE KIND = FUNCTION MOD(RC, 256)")
-    w("           IF EXP-KIND NOT = 0")
-    w("               IF KIND = EXP-KIND MOVE 'Y' TO GOOD END-IF")
-    w("           ELSE IF RC = 0")
-    w("               IF PREC = 'F64'")
-    w("                   COMPUTE DIFF = FUNCTION ABS(OUTD(COMP-IX + 1) - O-D)")
-    w("                   MOVE 2.220446049250313E-16 TO EPS")
-    w("               ELSE")
-    w("                   COMPUTE DIFF = FUNCTION ABS(OUTF(COMP-IX + 1) - O-D)")
-    w("                   MOVE 1.1920928955078125E-07 TO EPS")
-    w("               END-IF")
-    w("               COMPUTE LIM = K-D * EPS * SC-D")
-    w("               IF DIFF <= LIM MOVE 'Y' TO GOOD END-IF")
-    w("               END-IF")
-    w("           END-IF")
-    w("           IF GOOD NOT = 'Y'")
-    w("               ADD 1 TO FAILS")
-    w("               IF FAILS <= 10")
-    w("                   DISPLAY 'FAIL ' PREC ' ' FNAME ' status ' RC")
-    w("               END-IF")
-    w("           END-IF.")
-    for name, f32, params in funcs:
-        emit_function(w, name, f32, params)
-    w("       STATUS-CHECKS.")
-    w("           MOVE 1.0 TO SD(1) MOVE 1.5 TO SD(2)")
-    w("           CALL 'rm_thinfilm_brewster_angle' USING BY VALUE SD(1)")
-    w("               BY VALUE SD(2) BY VALUE NP BY REFERENCE DETAIL")
-    w("               RETURNING RC")
-    w("           COMPUTE KIND = FUNCTION MOD(RC, 256)")
-    w("           IF KIND NOT = RM-NULL-POINTER")
-    w("               DISPLAY 'FAIL null output gives status ' RC")
-    w("               ADD 1 TO FAILS")
-    w("           END-IF")
-    w("           MOVE 2.0 TO SD(1) MOVE 1.0 TO SD(2)")
-    w("           CALL 'rm_thinfilm_critical_angle' USING BY VALUE SD(1)")
-    w("               BY VALUE SD(2) BY REFERENCE OUTD(1) BY REFERENCE DETAIL")
-    w("               RETURNING RC")
-    w("           CALL 'rm_thinfilm_error_kind' USING BY VALUE RC")
-    w("               RETURNING KIND")
-    w("           IF RC = 0 OR KIND = 0")
-    w("               DISPLAY 'FAIL rejected input gives status ' RC")
-    w("               ADD 1 TO FAILS")
-    w("           END-IF")
-    w("           CALL 'rm_thinfilm_version' RETURNING NP")
-    w("           IF NP = NULL")
-    w("               DISPLAY 'FAIL version is null'")
-    w("               ADD 1 TO FAILS")
-    w("           END-IF.")
-    return "\n".join(L) + "\n"
+        lines += [
+            f"       01 W{s}TAB.",
+            f"           05 W{s} {t} OCCURS {longest + 1}.",
+            f"       01 AI{s} BINARY-LONG OCCURS 4.",
+            f"       01 AU{s} BINARY-LONG UNSIGNED OCCURS 4.",
+            f"       01 AZ{s} BINARY-DOUBLE UNSIGNED OCCURS 4.",
+            f"       01 S{s} {t} OCCURS 12.",
+            f"       01 CX{s} OCCURS 4.",
+            f"           05 CX{s}-RE {t}.",
+            f"           05 CX{s}-IM {t}.",
+            f"       01 LY{s} OCCURS 64.",
+            f"           05 LY{s}-RE {t}.",
+            f"           05 LY{s}-IM {t}.",
+            f"           05 LY{s}-TH {t}.",
+            f"       01 V3{s} OCCURS 4.",
+            f"           05 V3{s}-E {t} OCCURS 3.",
+            f"       01 SP{s} {t} OCCURS {longest + 1}.",
+            f"       01 XW{s} {t} OCCURS {longest + 1}.",
+            f"       01 YW{s} {t} OCCURS {longest + 1}.",
+            f"       01 ZW{s} {t} OCCURS {longest + 1}.",
+            f"       01 OUT{s} {t} OCCURS 4.",
+        ]
+    return lines
 
 
-def para(name):
+def program(funcs: list, longest: int, line_len: int) -> str:
+    """Return the text of the COBOL replay program."""
+    lines = [*_HEAD, f"       01 CASE-LINE PIC X({line_len}).", *_STORAGE_FIXED]
+    lines += _storage(longest)
+    lines += _MAIN_PARAS
+    lines += [f"               WHEN '{name}' PERFORM {para(name)}" for name, _f32, _params in funcs]
+    lines += _CHECK_TAIL
+    for name, f32, params in funcs:
+        emit_function(lines.append, name, f32, params)
+    lines += _STATUS_CHECKS
+    return "\n".join(lines) + "\n"
+
+
+def para(name: str) -> str:
+    """Return the COBOL paragraph name of the function."""
     return "F-" + name[len("rm_thinfilm_"):].upper().replace("_", "-")
 
 
@@ -478,7 +518,6 @@ def emit_function(w, name, f32, params):
     w("           MOVE 1 TO P")
     counters = {"AI": 0, "AZ": 0, "AU": 0, "S": 0, "CX": 0, "V3": 0}
     call = []
-    pending = []
     has_s = any(p.kind == "S" for p in params)
     for p in params:
         if p.kind == "i":
@@ -504,10 +543,7 @@ def emit_function(w, name, f32, params):
             w(f"           MOVE W{s}(P) TO CX{s}-IM({counters['CX']}) ADD 1 TO P")
             call.append(f"BY REFERENCE {v}")
         elif p.kind == "l":
-            if p.name in ("film", "layer", "slab"):
-                count = "1"
-            else:
-                count = "N"
+            count = "1" if p.name in ("film", "layer", "slab") else "N"
             w(f"           PERFORM VARYING Q FROM 1 BY 1 UNTIL Q > {count}")
             for part in ("RE", "IM", "TH"):
                 w(f"               MOVE W{s}(P) TO LY{s}-{part}(Q) ADD 1 TO P")
@@ -539,7 +575,8 @@ def emit_function(w, name, f32, params):
     w("               RETURNING RC.")
 
 
-def main():
+def main() -> None:
+    """Write the case file and the program."""
     lib_path, cases_out, program_out = sys.argv[1:4]
     header = (ROOT / "capi/include/ricemath_thinfilm.h").read_text()
     funcs = parse(header)

@@ -278,9 +278,31 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
-step "cargo test and clippy with the feature simd (AVX2 kernels)"
+step "cargo test and clippy with the feature simd"
 cargo test --offline --locked $J -p ricemath-thinfilm --features simd
 cargo clippy --offline --locked $J -p ricemath-thinfilm --all-targets --features simd -- -D warnings
+
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J -p ricemath-thinfilm --bench batch --features simd
+
+step "ARM64 NEON clippy and batch tests"
+if rustup target list --installed | grep -qx aarch64-unknown-linux-gnu; then
+  cargo clippy --offline --locked $J -p ricemath-thinfilm --all-targets \
+    --target aarch64-unknown-linux-gnu --features simd -- -D warnings
+  if command -v qemu-aarch64 >/dev/null 2>&1 && \
+     command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER=qemu-aarch64 \
+    QEMU_LD_PREFIX="${QEMU_LD_PREFIX:-/usr/aarch64-linux-gnu}" \
+      cargo test --offline --locked $J -p ricemath-thinfilm \
+        --target aarch64-unknown-linux-gnu --features simd --test batch
+  else
+    echo "SKIPPED: ARM64 batch tests need qemu-aarch64 and aarch64-linux-gnu-gcc"
+  fi
+else
+  echo "SKIPPED: ARM64 NEON checks need the aarch64-unknown-linux-gnu Rust target"
+fi
+node --test tests/simd-gate.mjs
 
 step "validation report is current"
 cargo run --offline --locked -j 2 --example validation_report | diff - docs/validation-report.json
@@ -406,6 +428,7 @@ fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
 if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/ricemath_thinfilm_tests.gpr >/dev/null 2>&1; then
+  gprbuild -q -P ada/examples/example.gpr
   gprbuild -q -P ada/tests/ricemath_thinfilm_tests.gpr
   out=$(target/ada/bin/test_runner)
   printf '%s\n' "$out"

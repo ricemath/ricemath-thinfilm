@@ -1,5 +1,8 @@
 //! Batch functions: each lane has the bits or the error of the scalar function.
 
+#[cfg(test)]
+mod common;
+
 use ricemath_thinfilm::color::delta_e76;
 use ricemath_thinfilm::quarterwave::ideal_ar_index;
 use ricemath_thinfilm::{
@@ -110,14 +113,60 @@ fn simd_and_forced_scalar_kernels_match_scalar() {
     use ricemath_thinfilm::batch::force_scalar_kernel;
     force_scalar_kernel(false);
     let name = ricemath_thinfilm::batch_kernel();
-    #[cfg(target_arch = "x86_64")]
+    #[cfg(all(target_arch = "x86_64", feature = "std"))]
     assert_eq!(name == "avx2", std::is_x86_feature_detected!("avx2"));
-    assert!(name == "avx2" || name == "scalar");
+    #[cfg(all(target_arch = "aarch64", feature = "std"))]
+    assert_eq!(name, "neon");
+    assert!(matches!(name, "avx2" | "neon" | "scalar"));
     run::<f64>();
     run::<f32>();
+    exceptional_lanes_match_scalar();
     force_scalar_kernel(true);
     assert_eq!(ricemath_thinfilm::batch_kernel(), "scalar");
     run::<f64>();
     run::<f32>();
     force_scalar_kernel(false);
+}
+
+// Given exceptional values in full vectors and tails, SIMD must keep scalar bits and errors.
+#[test]
+fn exceptional_lanes_match_scalar() {
+    fn check<T: Float>() {
+        let values = [
+            0.0,
+            -0.0,
+            1.0,
+            -1.0,
+            f64::MIN_POSITIVE,
+            f64::from_bits(1),
+            f64::MAX,
+            f64::from(f32::MIN_POSITIVE),
+            f64::from(f32::from_bits(1)),
+            f64::from(f32::MAX),
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+        ];
+        let values: Vec<T> = values.into_iter().map(T::from_f64).collect();
+        for &x in &values {
+            for &y in &values {
+                let xyz: Vec<_> = values.iter().map(|&z| [x, y, z]).collect();
+                let mut out = vec![chromaticity([T::ONE; 3]); xyz.len()];
+                chromaticity_batch(&xyz, &mut out).unwrap();
+                for (l, o) in xyz.iter().zip(&out) {
+                    same(o, &chromaticity(*l), |r| {
+                        [r[0].to_f64().to_bits(), r[1].to_f64().to_bits()]
+                    });
+                }
+            }
+            let ambient = vec![x; values.len()];
+            let mut out = vec![ideal_ar_index(T::ONE, T::ONE); values.len()];
+            ideal_ar_index_batch(&ambient, &values, &mut out).unwrap();
+            for (&y, o) in values.iter().zip(&out) {
+                same(o, &ideal_ar_index(x, y), |r| [r.to_f64().to_bits(), 0]);
+            }
+        }
+    }
+    check::<f64>();
+    check::<f32>();
 }

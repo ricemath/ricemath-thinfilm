@@ -6,7 +6,7 @@ Many things have a very thin coating: camera lenses, eyeglasses, solar panels an
 
 - It works with `f32` and `f64`.
 - It works in `no_std` and does not allocate memory.
-- It has no unsafe code.
+- The default build has no unsafe code.
 - It gives the same bits on every platform, because `libm` does the transcendental math.
 - It has no built-in tables of refractive index, light source or colour matching. You give them.
 
@@ -38,8 +38,29 @@ ricemath-thinfilm = { version = "0.1", default-features = false }
 - Import what you need at the top of your file:
 
 ```rust
-use ricemath_thinfilm::{Complex, Error, Layer, Polarization, film_reflectance};
+use ricemath_thinfilm::{
+    Complex, Error, Layer, Polarization, film_reflectance,
+};
 ```
+
+### Batch SIMD
+
+The optional `simd` feature enables SIMD kernels for `chromaticity_batch` and `ideal_ar_index_batch`.
+It is off by default. Turn it on with this dependency line:
+
+```toml
+ricemath-thinfilm = { version = "0.1", features = ["simd"] }
+```
+
+With `std`, the batch calls select AVX2 on supported x86-64 processors or NEON on ARM64.
+Other targets and builds without `std` use the scalar kernel.
+`delta_e76_batch` uses the scalar kernel in all builds.
+Each result has the same bits as the scalar function for that element.
+Bad inputs give the same errors. SIMD does not change the order of arithmetic operations.
+The feature permits unsafe code only in the SIMD module.
+The measured SIMD paths were slower than the scalar batch paths.
+Measure your workload before you enable this feature for speed.
+See the [measured batch timings](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/benchmarks.md).
 
 ### Go
 
@@ -50,6 +71,10 @@ go get ricemath.com/thinfilm@latest
 See the [Go reference](https://pkg.go.dev/ricemath.com/thinfilm)
 and the [Go module README](https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/go/README.md).
 
+### Ada
+
+Ada users: `alr with ricemath_thinfilm`. See the [Ada page](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/ada.md).
+
 ## Quick start
 
 This program calculates the power reflectance of a thin film at normal incidence.
@@ -58,10 +83,19 @@ It lies on glass with an index of 1.52, in air, and the light has a wavelength o
 All lengths use nanometres. The angle uses radians.
 
 ```rust
-use ricemath_thinfilm::{Complex, Error, Layer, Polarization, film_reflectance};
+use ricemath_thinfilm::{
+    Complex, Error, Layer, Polarization, film_reflectance,
+};
 
 fn main() -> Result<(), Error> {
-    let reflectance = film_reflectance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0)?;
+    let reflectance = film_reflectance(
+        Polarization::S,
+        1.0_f64,
+        Layer::new(Complex::real(1.38), 99.6),
+        Complex::real(1.52),
+        550.0,
+        0.0,
+    )?;
     println!("Reflectance: {reflectance:.4}");
     Ok(())
 }
@@ -180,8 +214,8 @@ pub fn brewster_angle<T: Float>(
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  - `incident` (`T`, no unit): real refractive index of the first medium. Limits: A finite number above 0.
-  - `transmitted` (`T`, no unit): real refractive index of the second medium. Limits: A finite number above 0.
+  - `incident` (`T`, unit none (index)): real refractive index of the first medium. Limits: A finite number above 0.
+  - `transmitted` (`T`, unit none (index)): real refractive index of the second medium. Limits: A finite number above 0.
 
 - **Result:** On success, `Ok` holds `T`. Unit: radians. The angle in radians, above 0 and below pi/2.
 
@@ -220,8 +254,8 @@ pub fn critical_angle<T: Float>(
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  - `incident` (`T`, no unit): real refractive index of the first medium. Limits: A finite number above 0.
-  - `transmitted` (`T`, no unit): real refractive index of the second medium. Limits: A finite number above 0. It must be less than `incident`.
+  - `incident` (`T`, unit none (index)): real refractive index of the first medium. Limits: A finite number above 0.
+  - `transmitted` (`T`, unit none (index)): real refractive index of the second medium. Limits: A finite number above 0. It must be less than `incident`.
 
 - **Result:** On success, `Ok` holds `T`. Unit: radians. The angle in radians, above 0 and below pi/2.
 
@@ -261,8 +295,8 @@ pub fn refraction_angle<T: Float>(
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  - `incident` (`T`, no unit): real refractive index of the first medium. Limits: A finite number above 0.
-  - `transmitted` (`T`, no unit): real refractive index of the second medium. Limits: A finite number above 0.
+  - `incident` (`T`, unit none (index)): real refractive index of the first medium. Limits: A finite number above 0.
+  - `transmitted` (`T`, unit none (index)): real refractive index of the second medium. Limits: A finite number above 0.
   - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
 - **Result:** On success, `Ok` holds `T`. Unit: radians. The angle of the bent ray in radians, from the normal.
@@ -325,7 +359,12 @@ pub fn tristimulus<T: Float>(
 ```rust
 use ricemath_thinfilm::{tristimulus};
 
-let result = tristimulus(&[0.5_f64, 0.6, 0.7], &[0.2, 0.5, 0.3], &[0.1, 0.8, 0.1], &[0.9, 0.1, 0.0]);
+let result = tristimulus(
+    &[0.5_f64, 0.6, 0.7],
+    &[0.2, 0.5, 0.3],
+    &[0.1, 0.8, 0.1],
+    &[0.9, 0.1, 0.0],
+);
 println!("{result:?}");
 ```
 
@@ -453,7 +492,10 @@ pub fn ellipsometric_angles<T: Float>(
 ```rust
 use ricemath_thinfilm::{Complex, ellipsometric_angles};
 
-let result = ellipsometric_angles(Complex::new(0.2_f64, 0.05), Complex::new(-0.4, 0.1));
+let result = ellipsometric_angles(
+    Complex::new(0.2_f64, 0.05),
+    Complex::new(-0.4, 0.1),
+);
 println!("{result:?}");
 ```
 
@@ -482,7 +524,7 @@ pub fn pseudo_dielectric<T: Float>(
 
   - `r_p` (`Complex<T>`, no unit): complex reflection coefficient for P light. Limits: Finite parts.
   - `r_s` (`Complex<T>`, no unit): complex reflection coefficient for S light. Limits: Finite parts. It is not 0.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
   - `angle` (`T`, unit radians): angle of incidence in radians. Limits: Above 0 and less than pi/2.
 
 - **Result:** On success, `Ok` holds `Complex<T>`. Unit: none (dimensionless). A complex number: the pseudo dielectric function.
@@ -500,7 +542,12 @@ pub fn pseudo_dielectric<T: Float>(
 ```rust
 use ricemath_thinfilm::{Complex, pseudo_dielectric};
 
-let result = pseudo_dielectric(Complex::new(0.2_f64, 0.05), Complex::new(-0.4, 0.1), 1.0, 1.1);
+let result = pseudo_dielectric(
+    Complex::new(0.2_f64, 0.05),
+    Complex::new(-0.4, 0.1),
+    1.0,
+    1.1,
+);
 println!("{result:?}");
 ```
 
@@ -530,9 +577,9 @@ pub fn film_reflection<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
   - `film` (`Layer<T>`, unit index: none; thickness: length): one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. Limits: The thickness is finite and 0 or more, in the same length unit as the wavelength.
-  - `substrate` (`Complex<T>`, no unit): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
   - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
   - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
@@ -553,9 +600,18 @@ pub fn film_reflection<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, film_reflection};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, film_reflection,
+};
 
-let result = film_reflection(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0);
+let result = film_reflection(
+    Polarization::S,
+    1.0_f64,
+    Layer::new(Complex::real(1.38), 99.6),
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -585,9 +641,9 @@ pub fn film_transmission<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
   - `film` (`Layer<T>`, unit index: none; thickness: length): one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. Limits: The thickness is finite and 0 or more, in the same length unit as the wavelength.
-  - `substrate` (`Complex<T>`, no unit): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
   - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
   - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
@@ -604,9 +660,18 @@ pub fn film_transmission<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, film_transmission};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, film_transmission,
+};
 
-let result = film_transmission(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0);
+let result = film_transmission(
+    Polarization::S,
+    1.0_f64,
+    Layer::new(Complex::real(1.38), 99.6),
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -636,9 +701,9 @@ pub fn film_reflectance<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
   - `film` (`Layer<T>`, unit index: none; thickness: length): one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. Limits: The thickness is finite and 0 or more, in the same length unit as the wavelength.
-  - `substrate` (`Complex<T>`, no unit): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
   - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
   - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
@@ -652,9 +717,18 @@ pub fn film_reflectance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, film_reflectance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, film_reflectance,
+};
 
-let result = film_reflectance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0);
+let result = film_reflectance(
+    Polarization::S,
+    1.0_f64,
+    Layer::new(Complex::real(1.38), 99.6),
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -684,9 +758,9 @@ pub fn film_transmittance<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
   - `film` (`Layer<T>`, unit index: none; thickness: length): one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. Limits: The thickness is finite and 0 or more, in the same length unit as the wavelength.
-  - `substrate` (`Complex<T>`, no unit): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
   - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
   - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
@@ -700,9 +774,18 @@ pub fn film_transmittance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, film_transmittance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, film_transmittance,
+};
 
-let result = film_transmittance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.38), 99.6), Complex::real(1.52), 550.0, 0.0);
+let result = film_transmittance(
+    Polarization::S,
+    1.0_f64,
+    Layer::new(Complex::real(1.38), 99.6),
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -732,9 +815,9 @@ pub fn stack_reflection<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
   - `layers` (`&[Layer<T>]`, unit index: none; thickness: length): the list of layers, from the ambient side to the substrate side. Limits: Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
-  - `substrate` (`Complex<T>`, no unit): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
   - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
   - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
@@ -751,9 +834,21 @@ pub fn stack_reflection<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, stack_reflection};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, stack_reflection,
+};
 
-let result = stack_reflection(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0);
+let result = stack_reflection(
+    Polarization::S,
+    1.0_f64,
+    &[
+        Layer::new(Complex::real(2.35), 58.5),
+        Layer::new(Complex::real(1.38), 99.6),
+    ],
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -783,9 +878,9 @@ pub fn stack_transmission<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
   - `layers` (`&[Layer<T>]`, unit index: none; thickness: length): the list of layers, from the ambient side to the substrate side. Limits: Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
-  - `substrate` (`Complex<T>`, no unit): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
   - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
   - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
@@ -802,9 +897,21 @@ pub fn stack_transmission<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, stack_transmission};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, stack_transmission,
+};
 
-let result = stack_transmission(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0);
+let result = stack_transmission(
+    Polarization::S,
+    1.0_f64,
+    &[
+        Layer::new(Complex::real(2.35), 58.5),
+        Layer::new(Complex::real(1.38), 99.6),
+    ],
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -834,9 +941,9 @@ pub fn stack_reflectance<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
   - `layers` (`&[Layer<T>]`, unit index: none; thickness: length): the list of layers, from the ambient side to the substrate side. Limits: Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
-  - `substrate` (`Complex<T>`, no unit): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
   - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
   - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
@@ -850,9 +957,21 @@ pub fn stack_reflectance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, stack_reflectance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, stack_reflectance,
+};
 
-let result = stack_reflectance(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0);
+let result = stack_reflectance(
+    Polarization::S,
+    1.0_f64,
+    &[
+        Layer::new(Complex::real(2.35), 58.5),
+        Layer::new(Complex::real(1.38), 99.6),
+    ],
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -882,9 +1001,9 @@ pub fn stack_transmittance<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
   - `layers` (`&[Layer<T>]`, unit index: none; thickness: length): the list of layers, from the ambient side to the substrate side. Limits: Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
-  - `substrate` (`Complex<T>`, no unit): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
   - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
   - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
@@ -898,9 +1017,21 @@ pub fn stack_transmittance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, stack_transmittance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, stack_transmittance,
+};
 
-let result = stack_transmittance(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0);
+let result = stack_transmittance(
+    Polarization::S,
+    1.0_f64,
+    &[
+        Layer::new(Complex::real(2.35), 58.5),
+        Layer::new(Complex::real(1.38), 99.6),
+    ],
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -930,9 +1061,9 @@ pub fn stack_absorptance<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
   - `layers` (`&[Layer<T>]`, unit index: none; thickness: length): the list of layers, from the ambient side to the substrate side. Limits: Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
-  - `substrate` (`Complex<T>`, no unit): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
+  - `substrate` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the material under the layers. Limits: No unit. n is finite and above 0. k is finite and 0 or more.
   - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
   - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
@@ -946,9 +1077,21 @@ pub fn stack_absorptance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, stack_absorptance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, stack_absorptance,
+};
 
-let result = stack_absorptance(Polarization::S, 1.0_f64, &[Layer::new(Complex::real(2.35), 58.5), Layer::new(Complex::real(1.38), 99.6)], Complex::real(1.52), 550.0, 0.0);
+let result = stack_absorptance(
+    Polarization::S,
+    1.0_f64,
+    &[
+        Layer::new(Complex::real(2.35), 58.5),
+        Layer::new(Complex::real(1.38), 99.6),
+    ],
+    Complex::real(1.52),
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -973,7 +1116,7 @@ pub fn normal_index<T: Float>(
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  - `index` (`Complex<T>`, no unit): complex refractive index (n + i k). n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `index` (`Complex<T>`, unit none (index)): complex refractive index (n + i k). n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
   - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more.
 
 - **Result:** On success, `Ok` holds `Complex<T>`. Unit: none (dimensionless). A complex number: the index of the wave along the normal.
@@ -1019,8 +1162,8 @@ pub fn fresnel_reflection<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `incident` (`Complex<T>`, no unit): complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
-  - `transmitted` (`Complex<T>`, no unit): complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `incident` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `transmitted` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
   - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more.
 
 - **Result:** On success, `Ok` holds `Complex<T>`. Unit: none (dimensionless). A complex number: the Fresnel amplitude reflection coefficient.
@@ -1038,7 +1181,12 @@ pub fn fresnel_reflection<T: Float>(
 ```rust
 use ricemath_thinfilm::{Complex, Polarization, fresnel_reflection};
 
-let result = fresnel_reflection(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5);
+let result = fresnel_reflection(
+    Polarization::P,
+    Complex::real(1.0_f64),
+    Complex::real(1.5),
+    0.5,
+);
 println!("{result:?}");
 ```
 
@@ -1066,8 +1214,8 @@ pub fn fresnel_transmission<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `incident` (`Complex<T>`, no unit): complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
-  - `transmitted` (`Complex<T>`, no unit): complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `incident` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `transmitted` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
   - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more.
 
 - **Result:** On success, `Ok` holds `Complex<T>`. Unit: none (dimensionless). A complex number: the Fresnel amplitude transmission coefficient.
@@ -1085,7 +1233,12 @@ pub fn fresnel_transmission<T: Float>(
 ```rust
 use ricemath_thinfilm::{Complex, Polarization, fresnel_transmission};
 
-let result = fresnel_transmission(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5);
+let result = fresnel_transmission(
+    Polarization::P,
+    Complex::real(1.0_f64),
+    Complex::real(1.5),
+    0.5,
+);
 println!("{result:?}");
 ```
 
@@ -1113,8 +1266,8 @@ pub fn interface_reflectance<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `incident` (`Complex<T>`, no unit): complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
-  - `transmitted` (`Complex<T>`, no unit): complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `incident` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `transmitted` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
   - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1.
@@ -1129,7 +1282,12 @@ pub fn interface_reflectance<T: Float>(
 ```rust
 use ricemath_thinfilm::{Complex, Polarization, interface_reflectance};
 
-let result = interface_reflectance(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5);
+let result = interface_reflectance(
+    Polarization::P,
+    Complex::real(1.0_f64),
+    Complex::real(1.5),
+    0.5,
+);
 println!("{result:?}");
 ```
 
@@ -1157,8 +1315,8 @@ pub fn interface_transmittance<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `incident` (`Complex<T>`, no unit): complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
-  - `transmitted` (`Complex<T>`, no unit): complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `incident` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
+  - `transmitted` (`Complex<T>`, unit none (index)): complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more. Limits: See the meaning.
   - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1.
@@ -1171,9 +1329,16 @@ pub fn interface_transmittance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Polarization, interface_transmittance};
+use ricemath_thinfilm::{
+    Complex, Polarization, interface_transmittance,
+};
 
-let result = interface_transmittance(Polarization::P, Complex::real(1.0_f64), Complex::real(1.5), 0.5);
+let result = interface_transmittance(
+    Polarization::P,
+    Complex::real(1.0_f64),
+    Complex::real(1.5),
+    0.5,
+);
 println!("{result:?}");
 ```
 
@@ -1215,7 +1380,11 @@ pub fn internal_transmittance<T: Float>(
 ```rust
 use ricemath_thinfilm::{Complex, Layer, internal_transmittance};
 
-let result = internal_transmittance(Layer::new(Complex::new(1.5_f64, 0.001), 1000.0), 0.0, 550.0);
+let result = internal_transmittance(
+    Layer::new(Complex::new(1.5_f64, 0.001), 1000.0),
+    0.0,
+    550.0,
+);
 println!("{result:?}");
 ```
 
@@ -1244,12 +1413,12 @@ pub fn cascade_reflectance<T: Float>(
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  - `front_reflectance` (`T`, no unit): reflectance of the front surface from outside. Limits: A finite number from 0 to 1.
-  - `front_transmittance` (`T`, no unit): transmittance of the front surface from outside. Limits: A finite number from 0 to 1.
-  - `front_reflectance_back` (`T`, no unit): reflectance of the front surface from inside. Limits: A finite number from 0 to 1.
-  - `front_transmittance_back` (`T`, no unit): transmittance of the front surface from inside. Limits: A finite number from 0 to 1.
-  - `back_reflectance` (`T`, no unit): reflectance of the back surface from inside. Limits: A finite number from 0 to 1.
-  - `internal` (`T`, no unit): internal transmittance of the layer. Limits: A finite number from 0 to 1.
+  - `front_reflectance` (`T`, unit none (fraction)): reflectance of the front surface from outside. Limits: A finite number from 0 to 1.
+  - `front_transmittance` (`T`, unit none (fraction)): transmittance of the front surface from outside. Limits: A finite number from 0 to 1.
+  - `front_reflectance_back` (`T`, unit none (fraction)): reflectance of the front surface from inside. Limits: A finite number from 0 to 1.
+  - `front_transmittance_back` (`T`, unit none (fraction)): transmittance of the front surface from inside. Limits: A finite number from 0 to 1.
+  - `back_reflectance` (`T`, unit none (fraction)): reflectance of the back surface from inside. Limits: A finite number from 0 to 1.
+  - `internal` (`T`, unit none (fraction)): internal transmittance of the layer. Limits: A finite number from 0 to 1.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number: the total reflectance.
 
@@ -1291,11 +1460,11 @@ pub fn cascade_transmittance<T: Float>(
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  - `front_transmittance` (`T`, no unit): transmittance of the front surface from outside. Limits: A finite number from 0 to 1.
-  - `front_reflectance_back` (`T`, no unit): reflectance of the front surface from inside. Limits: A finite number from 0 to 1.
-  - `back_reflectance` (`T`, no unit): reflectance of the back surface from inside. Limits: A finite number from 0 to 1.
-  - `back_transmittance` (`T`, no unit): transmittance of the back surface from inside. Limits: A finite number from 0 to 1.
-  - `internal` (`T`, no unit): internal transmittance of the layer. Limits: A finite number from 0 to 1.
+  - `front_transmittance` (`T`, unit none (fraction)): transmittance of the front surface from outside. Limits: A finite number from 0 to 1.
+  - `front_reflectance_back` (`T`, unit none (fraction)): reflectance of the front surface from inside. Limits: A finite number from 0 to 1.
+  - `back_reflectance` (`T`, unit none (fraction)): reflectance of the back surface from inside. Limits: A finite number from 0 to 1.
+  - `back_transmittance` (`T`, unit none (fraction)): transmittance of the back surface from inside. Limits: A finite number from 0 to 1.
+  - `internal` (`T`, unit none (fraction)): internal transmittance of the layer. Limits: A finite number from 0 to 1.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number: the total transmittance.
 
@@ -1339,9 +1508,9 @@ pub fn slab_reflectance<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
   - `slab` (`Layer<T>`, unit index: none; thickness: length): the plate, with a complex index and a thickness (limits as for a film). Limits: See the meaning.
-  - `exit` (`T`, no unit): refractive index of the medium behind the plate. Limits: A finite number above 0.
+  - `exit` (`T`, unit none (index)): refractive index of the medium behind the plate. Limits: A finite number above 0.
   - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
   - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
@@ -1355,9 +1524,18 @@ pub fn slab_reflectance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, slab_reflectance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, slab_reflectance,
+};
 
-let result = slab_reflectance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.5), 1.0e6), 1.0, 550.0, 0.0);
+let result = slab_reflectance(
+    Polarization::S,
+    1.0_f64,
+    Layer::new(Complex::real(1.5), 1.0e6),
+    1.0,
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -1387,9 +1565,9 @@ pub fn slab_transmittance<T: Float>(
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
   - `polarization` (`Polarization`, no unit): the way the light wave swings. Limits: `S` or `P`.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
   - `slab` (`Layer<T>`, unit index: none; thickness: length): the plate, with a complex index and a thickness (limits as for a film). Limits: See the meaning.
-  - `exit` (`T`, no unit): refractive index of the medium behind the plate. Limits: A finite number above 0.
+  - `exit` (`T`, unit none (index)): refractive index of the medium behind the plate. Limits: A finite number above 0.
   - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
   - `angle` (`T`, unit radians): angle of the light from the normal (the line at a right angle to the surface). Limits: At least 0 and less than pi/2 (90 degrees).
 
@@ -1403,9 +1581,18 @@ pub fn slab_transmittance<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_thinfilm::{Complex, Layer, Polarization, slab_transmittance};
+use ricemath_thinfilm::{
+    Complex, Layer, Polarization, slab_transmittance,
+};
 
-let result = slab_transmittance(Polarization::S, 1.0_f64, Layer::new(Complex::real(1.5), 1.0e6), 1.0, 550.0, 0.0);
+let result = slab_transmittance(
+    Polarization::S,
+    1.0_f64,
+    Layer::new(Complex::real(1.5), 1.0e6),
+    1.0,
+    550.0,
+    0.0,
+);
 println!("{result:?}");
 ```
 
@@ -1431,7 +1618,7 @@ pub fn quarter_wave_thickness<T: Float>(
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  - `index` (`T`, no unit): refractive index of the layer. Limits: A finite number above 0.
+  - `index` (`T`, unit none (index)): refractive index of the layer. Limits: A finite number above 0.
   - `wavelength` (`T`, unit length (one unit for all lengths)): wavelength of the light in vacuum. Limits: Same length unit as the thicknesses (for example nanometres). A finite number above 0.
   - `tangential_index` (`T`, no unit): the ambient index times the sine of the angle of incidence. Limits: A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`.
 
@@ -1475,11 +1662,11 @@ pub fn bragg_reflectance<T: Float>(
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  - `high` (`T`, no unit): index of the high-index layer, next to the ambient. Limits: A finite number above 0.
-  - `low` (`T`, no unit): index of the low-index layer. Limits: A finite number above 0.
+  - `high` (`T`, unit none (index)): index of the high-index layer, next to the ambient. Limits: A finite number above 0.
+  - `low` (`T`, unit none (index)): index of the low-index layer. Limits: A finite number above 0.
   - `pairs` (`u32`, unit count): number of high and low layer pairs. Limits: A whole number, 0 or more.
-  - `ambient` (`T`, no unit): refractive index of the medium that the light comes from. Limits: A finite number above 0.
-  - `substrate` (`T`, no unit): real refractive index of the substrate. Limits: A finite number above 0.
+  - `ambient` (`T`, unit none (index)): refractive index of the medium that the light comes from. Limits: A finite number above 0.
+  - `substrate` (`T`, unit none (index)): real refractive index of the substrate. Limits: A finite number above 0.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (dimensionless). A number from 0 to 1.
 
@@ -1515,8 +1702,8 @@ pub fn bragg_bandwidth<T: Float>(high: T, low: T) -> Result<T, Error>
 
 - **Inputs:** `T` is `f32` or `f64`. All values of one call use the same type.
 
-  - `high` (`T`, no unit): index of the high-index layer. Limits: A finite number above 0.
-  - `low` (`T`, no unit): index of the low-index layer. Limits: A finite number above 0.
+  - `high` (`T`, unit none (index)): index of the high-index layer. Limits: A finite number above 0.
+  - `low` (`T`, unit none (index)): index of the low-index layer. Limits: A finite number above 0.
 
 - **Result:** On success, `Ok` holds `T`. Unit: none (design wavelength divided by wavelength). The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength).
 
@@ -1579,38 +1766,36 @@ The table gives the largest measured error and the limit k, in units of eps * sc
 The largest error of `f64` is 46.499 (`film_transmittance`, limit 256). The largest error of `f32` is 28.494 (`film_transmittance`, limit 128).
 The table shows rounded measurements. It is not a limit for every input. We claim no speed measurement.
 
-| Function | Result (unit) | Main inputs (unit) | `f64` error / limit | `f32` error / limit |
-|---|---|---|---|---|
-| `bragg_bandwidth` | Fractional high-reflectance bandwidth (dimensionless) | high, low indices (dimensionless) | 0.500 / 16 | 0.796 / 16 |
-| `bragg_reflectance` | Design-wavelength mirror reflectance (dimensionless) | high, low, ambient, substrate indices; pair count (dimensionless) | 0.363 / 16 | 0.433 / 16 |
-| `brewster_angle` | Brewster angle (radians) (rad) | n1, n2 (dimensionless) | 0.361 / 16 | 0.156 / 16 |
-| `cascade_reflectance` | Two-surface incoherent reflectance R (dimensionless) | Rf, Tf, reverse Rf, reverse Tf, Rb, attenuation (dimensionless) | 0.072 / 16 | 0.053 / 16 |
-| `cascade_transmittance` | Two-surface incoherent transmittance T (dimensionless) | Tf, reverse Rf, Rb, Tb, attenuation (dimensionless) | 0.135 / 16 | 0.104 / 16 |
-| `chromaticity` | Chromaticity x and y (dimensionless) | XYZ (relative tristimulus units) | 0.337 / 16 | 0.335 / 16 |
-| `cielab` | CIELAB L*, a*, b* (dimensionless CIELAB coordinates) | XYZ and white point (same relative units) | 0.259 / 16 | 0.360 / 16 |
-| `critical_angle` | Critical angle (radians) (rad) | n1, n2 (dimensionless) | 0.169 / 16 | 0.318 / 16 |
-| `ellipsometric_angles` | Ellipsometric psi and delta (radians) (rad) | r_p, r_s (dimensionless complex amplitudes) | 0.276 / 16 | 0.223 / 16 |
-| `film_reflectance` | Film power reflectance R (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 2.000 / 16 | 1.273 / 16 |
-| `film_reflection` | Film reflection amplitude r (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 1.005 / 16 | 0.982 / 16 |
-| `film_transmission` | Film transmission amplitude t (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 1.250 / 16 | 1.370 / 16 |
-| `film_transmittance` | Film power transmittance T (dimensionless) | N (dimensionless), d and lambda (length); theta (rad) | 46.499 / 256 | 28.494 / 128 |
-| `fresnel_reflection` | Interface reflection amplitude r (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 5.066 / 32 | 1.209 / 16 |
-| `fresnel_transmission` | Interface transmission amplitude t (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 0.328 / 16 | 0.545 / 16 |
-| `interface_reflectance` | Interface power reflectance R (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 5.066 / 32 | 1.500 / 16 |
-| `interface_transmittance` | Interface power transmittance T (dimensionless) | polarization; incident N, transmitted N, xi (dimensionless) | 1.392 / 16 | 1.678 / 16 |
-| `internal_transmittance` | Internal intensity attenuation (dimensionless) | layer N (dimensionless), d and lambda (length); xi (dimensionless) | 0.199 / 16 | 0.242 / 16 |
-| `normal_index` | Forward normal index q (dimensionless) | N, xi (dimensionless) | 0.478 / 16 | 0.320 / 16 |
-| `pseudo_dielectric` | Two-phase pseudo dielectric function (dimensionless) | r_p, r_s, ambient index (dimensionless); theta (rad) | 0.215 / 16 | 0.211 / 16 |
-| `quarter_wave_thickness` | Quarter-wave layer thickness (same length unit as lambda) | index, xi (dimensionless); lambda (length) | 0.222 / 16 | 0.171 / 16 |
-| `refraction_angle` | Refraction angle (radians) (rad) | n1, n2 (dimensionless); theta (rad) | 0.226 / 16 | 0.275 / 16 |
-| `slab_reflectance` | Bare thick-slab reflectance R (dimensionless) | slab N (dimensionless), d and lambda (length); theta (rad) | 1.018 / 16 | 0.753 / 16 |
-| `slab_transmittance` | Bare thick-slab transmittance T (dimensionless) | slab N (dimensionless), d and lambda (length); theta (rad) | 2.823 / 16 | 0.977 / 16 |
-| `stack_absorptance` | Stack total absorptance A = 1 - R - T (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.250 / 16 | 1.500 / 16 |
-| `stack_reflectance` | Stack power reflectance R (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.000 / 16 | 1.000 / 16 |
-| `stack_reflection` | Stack reflection amplitude r (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 1.673 / 16 | 0.948 / 16 |
-| `stack_transmission` | Stack transmission amplitude t (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.866 / 16 | 1.595 / 16 |
-| `stack_transmittance` | Stack power transmittance T (dimensionless) | layer slice: N (dimensionless), d (length); lambda (length), theta (rad) | 2.532 / 16 | 2.438 / 16 |
-| `tristimulus` | Weighted spectrum XYZ (relative units, perfect reflector Y = 100) | spectrum (dimensionless), x/y/z weights (common unit) | 0.649 / 16 | 0.552 / 16 |
+- `bragg_bandwidth`: returns Fractional high-reflectance bandwidth (dimensionless); inputs high, low indices (dimensionless). `f64` error / limit: 0.500 / 16; `f32` error / limit: 0.796 / 16.
+- `bragg_reflectance`: returns Design-wavelength mirror reflectance (dimensionless); inputs high, low, ambient, substrate indices; pair count (dimensionless). `f64` error / limit: 0.363 / 16; `f32` error / limit: 0.433 / 16.
+- `brewster_angle`: returns Brewster angle (radians) (rad); inputs n1, n2 (dimensionless). `f64` error / limit: 0.361 / 16; `f32` error / limit: 0.156 / 16.
+- `cascade_reflectance`: returns Two-surface incoherent reflectance R (dimensionless); inputs Rf, Tf, reverse Rf, reverse Tf, Rb, attenuation (dimensionless). `f64` error / limit: 0.072 / 16; `f32` error / limit: 0.053 / 16.
+- `cascade_transmittance`: returns Two-surface incoherent transmittance T (dimensionless); inputs Tf, reverse Rf, Rb, Tb, attenuation (dimensionless). `f64` error / limit: 0.135 / 16; `f32` error / limit: 0.104 / 16.
+- `chromaticity`: returns Chromaticity x and y (dimensionless); inputs XYZ (relative tristimulus units). `f64` error / limit: 0.337 / 16; `f32` error / limit: 0.335 / 16.
+- `cielab`: returns CIELAB L*, a*, b* (dimensionless CIELAB coordinates); inputs XYZ and white point (same relative units). `f64` error / limit: 0.259 / 16; `f32` error / limit: 0.360 / 16.
+- `critical_angle`: returns Critical angle (radians) (rad); inputs n1, n2 (dimensionless). `f64` error / limit: 0.169 / 16; `f32` error / limit: 0.318 / 16.
+- `ellipsometric_angles`: returns Ellipsometric psi and delta (radians) (rad); inputs r_p, r_s (dimensionless complex amplitudes). `f64` error / limit: 0.276 / 16; `f32` error / limit: 0.223 / 16.
+- `film_reflectance`: returns Film power reflectance R (dimensionless); inputs N (dimensionless), d and lambda (length); theta (rad). `f64` error / limit: 2.000 / 16; `f32` error / limit: 1.273 / 16.
+- `film_reflection`: returns Film reflection amplitude r (dimensionless); inputs N (dimensionless), d and lambda (length); theta (rad). `f64` error / limit: 1.005 / 16; `f32` error / limit: 0.982 / 16.
+- `film_transmission`: returns Film transmission amplitude t (dimensionless); inputs N (dimensionless), d and lambda (length); theta (rad). `f64` error / limit: 1.250 / 16; `f32` error / limit: 1.370 / 16.
+- `film_transmittance`: returns Film power transmittance T (dimensionless); inputs N (dimensionless), d and lambda (length); theta (rad). `f64` error / limit: 46.499 / 256; `f32` error / limit: 28.494 / 128.
+- `fresnel_reflection`: returns Interface reflection amplitude r (dimensionless); inputs polarization; incident N, transmitted N, xi (dimensionless). `f64` error / limit: 5.066 / 32; `f32` error / limit: 1.209 / 16.
+- `fresnel_transmission`: returns Interface transmission amplitude t (dimensionless); inputs polarization; incident N, transmitted N, xi (dimensionless). `f64` error / limit: 0.328 / 16; `f32` error / limit: 0.545 / 16.
+- `interface_reflectance`: returns Interface power reflectance R (dimensionless); inputs polarization; incident N, transmitted N, xi (dimensionless). `f64` error / limit: 5.066 / 32; `f32` error / limit: 1.500 / 16.
+- `interface_transmittance`: returns Interface power transmittance T (dimensionless); inputs polarization; incident N, transmitted N, xi (dimensionless). `f64` error / limit: 1.392 / 16; `f32` error / limit: 1.678 / 16.
+- `internal_transmittance`: returns Internal intensity attenuation (dimensionless); inputs layer N (dimensionless), d and lambda (length); xi (dimensionless). `f64` error / limit: 0.199 / 16; `f32` error / limit: 0.242 / 16.
+- `normal_index`: returns Forward normal index q (dimensionless); inputs N, xi (dimensionless). `f64` error / limit: 0.478 / 16; `f32` error / limit: 0.320 / 16.
+- `pseudo_dielectric`: returns Two-phase pseudo dielectric function (dimensionless); inputs r_p, r_s, ambient index (dimensionless); theta (rad). `f64` error / limit: 0.215 / 16; `f32` error / limit: 0.211 / 16.
+- `quarter_wave_thickness`: returns Quarter-wave layer thickness (same length unit as lambda); inputs index, xi (dimensionless); lambda (length). `f64` error / limit: 0.222 / 16; `f32` error / limit: 0.171 / 16.
+- `refraction_angle`: returns Refraction angle (radians) (rad); inputs n1, n2 (dimensionless); theta (rad). `f64` error / limit: 0.226 / 16; `f32` error / limit: 0.275 / 16.
+- `slab_reflectance`: returns Bare thick-slab reflectance R (dimensionless); inputs slab N (dimensionless), d and lambda (length); theta (rad). `f64` error / limit: 1.018 / 16; `f32` error / limit: 0.753 / 16.
+- `slab_transmittance`: returns Bare thick-slab transmittance T (dimensionless); inputs slab N (dimensionless), d and lambda (length); theta (rad). `f64` error / limit: 2.823 / 16; `f32` error / limit: 0.977 / 16.
+- `stack_absorptance`: returns Stack total absorptance A = 1 - R - T (dimensionless); inputs layer slice: N (dimensionless), d (length); lambda (length), theta (rad). `f64` error / limit: 2.250 / 16; `f32` error / limit: 1.500 / 16.
+- `stack_reflectance`: returns Stack power reflectance R (dimensionless); inputs layer slice: N (dimensionless), d (length); lambda (length), theta (rad). `f64` error / limit: 2.000 / 16; `f32` error / limit: 1.000 / 16.
+- `stack_reflection`: returns Stack reflection amplitude r (dimensionless); inputs layer slice: N (dimensionless), d (length); lambda (length), theta (rad). `f64` error / limit: 1.673 / 16; `f32` error / limit: 0.948 / 16.
+- `stack_transmission`: returns Stack transmission amplitude t (dimensionless); inputs layer slice: N (dimensionless), d (length); lambda (length), theta (rad). `f64` error / limit: 2.866 / 16; `f32` error / limit: 1.595 / 16.
+- `stack_transmittance`: returns Stack power transmittance T (dimensionless); inputs layer slice: N (dimensionless), d (length); lambda (length), theta (rad). `f64` error / limit: 2.532 / 16; `f32` error / limit: 2.438 / 16.
+- `tristimulus`: returns Weighted spectrum XYZ (relative units, perfect reflector Y = 100); inputs spectrum (dimensionless), x/y/z weights (common unit). `f64` error / limit: 0.649 / 16; `f32` error / limit: 0.552 / 16.
 
 ## Sources
 

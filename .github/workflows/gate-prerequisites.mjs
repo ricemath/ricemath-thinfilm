@@ -93,15 +93,16 @@ for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
   });
 }
 
-test('only repository-file skip paths remain', () => {
+test('only repository-file and optional cross-target skip paths remain', () => {
   assert.doesNotMatch(source, /\bhave(?:_go)?\b|CGO_ENABLED=0 go test/);
   const skips = source.split('\n').filter((line) => line.includes('SKIPPED:'));
   assert.ok(skips.length > 0);
   const fileSkip = /SKIPPED: (?:no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml|target\/wasm\/thinfilm\.wasm)/;
   // The Windows cross compiler and its Rust target are outside the prerequisite list.
+  // ARM64 NEON checks also depend on an optional Rust target and cross-runner tools.
   // The Python wheel step also skips when setuptools or wheel is not installed.
   // The Ada steps print one SKIPPED line when their tool is missing.
-  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed|setuptools or wheel is not installed|(?:gprbuild|gnatformat|gnatcheck|gnatprove)[^;]* is not installed|gprbuild or AUnit is not installed)/;
+  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed|setuptools or wheel is not installed|ARM64 batch tests need qemu-aarch64 and aarch64-linux-gnu-gcc|ARM64 NEON checks need the aarch64-unknown-linux-gnu Rust target|(?:gprbuild|gnatformat|gnatcheck|gnatprove)[^;]* is not installed|gprbuild or AUnit is not installed)/;
   for (const line of skips) {
     assert.ok(fileSkip.test(line) || crossSkip.test(line), line);
     if (fileSkip.test(line)) assert.doesNotMatch(line, /installed|\bor tsc\b/);
@@ -284,26 +285,47 @@ test('CI runs setup, prerequisite tests, and the gate in order with pinned actio
   }
 });
 
-test('release workflow: tag trigger, organization token only in publish-crate, pinned actions', (t) => {
-  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
-  const result = checkWorkflow(t, workflow);
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
+const releaseText = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+const releaseTokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+function assertReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
   assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
   const [, check, publish] = workflow.split(/^ {2}(?:check|publish-crate):\n/m);
   assert.ok(check && publish, 'jobs check and publish-crate must exist');
-  assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /^ {4}needs: check\n/);
   assert.match(publish, /^ {4}environment: crates-io$/m);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /- run: cargo publish --dry-run --locked/);
   const gated = "if: steps.exists.outputs.found == 'false'";
   assert.match(publish, /id: exists/);
-  assert.ok(publish.includes(`- ${gated}\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \${{ secrets.CARGO_REGISTRY_TOKEN }}\n`));
+  assert.ok(publish.includes(`- ${gated}\n        run: cargo publish --locked\n${releaseTokenEnv}`),
+    'organisation token must be in the conditional cargo publish step env');
+}
+
+test('release workflow: tag trigger, token only in publish step, pinned actions', (t) => {
+  assertReleaseWorkflow(releaseText);
+  const result = checkWorkflow(t, releaseText);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+for (const [name, misplaced] of [
+  ['job level', '    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n'],
+  ['second step', '      - run: echo misplaced-token\n' + releaseTokenEnv],
+]) {
+  test(`release workflow: token at ${name} fails`, () => {
+    assertReleaseWorkflow(releaseText);
+    const withoutToken = releaseText.replace(releaseTokenEnv, '');
+    const workflow = name === 'job level'
+      ? withoutToken.replace('    needs: check\n', `    needs: check\n${misplaced}`)
+      : withoutToken + misplaced;
+    assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
+    assert.throws(() => assertReleaseWorkflow(workflow),
+      /organisation token must be in the conditional cargo publish step env/);
+  });
+}
 
 // Each tool that the gate uses must be installed by the setup script or be part of the runner image.
 const setupText = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');

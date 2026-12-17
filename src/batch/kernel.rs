@@ -17,7 +17,7 @@ pub(super) const CHUNK: usize = 64;
 ///
 /// ```
 /// let name = ricemath_thinfilm::batch_kernel();
-/// assert!(name == "scalar" || name == "avx2");
+/// assert!(matches!(name, "scalar" | "avx2" | "neon"));
 /// ```
 ///
 /// # See also
@@ -25,7 +25,15 @@ pub(super) const CHUNK: usize = 64;
 /// [`chromaticity_batch`](crate::chromaticity_batch).
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    if avx2() { "avx2" } else { "scalar" }
+    if accelerated() {
+        if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        }
+    } else {
+        "scalar"
+    }
 }
 
 #[cfg(feature = "simd")]
@@ -55,20 +63,33 @@ pub fn force_scalar_kernel(force: bool) {
     FORCE_SCALAR.store(force, core::sync::atomic::Ordering::Relaxed);
 }
 
-#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-fn avx2() -> bool {
-    !FORCE_SCALAR.load(core::sync::atomic::Ordering::Relaxed) && crate::simd::x86_64::available()
+#[cfg(all(
+    feature = "simd",
+    feature = "std",
+    any(target_arch = "x86_64", target_arch = "aarch64")
+))]
+fn accelerated() -> bool {
+    !FORCE_SCALAR.load(core::sync::atomic::Ordering::Relaxed)
+        && crate::simd::architecture::available()
 }
 
-#[cfg(not(all(feature = "simd", feature = "std", target_arch = "x86_64")))]
-fn avx2() -> bool {
+#[cfg(not(all(
+    feature = "simd",
+    feature = "std",
+    any(target_arch = "x86_64", target_arch = "aarch64")
+)))]
+fn accelerated() -> bool {
     false
 }
 
 pub(super) fn chromaticity_lanes<T: Float>(input: &[[T; 3]], out: &mut [Result<[T; 2], Error>]) {
-    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-    if avx2() {
-        return crate::simd::x86_64::chromaticity_lanes(input, out);
+    #[cfg(all(
+        feature = "simd",
+        feature = "std",
+        any(target_arch = "x86_64", target_arch = "aarch64")
+    ))]
+    if accelerated() {
+        return crate::simd::architecture::chromaticity_lanes(input, out);
     }
     for (o, i) in out.iter_mut().zip(input) {
         *o = chromaticity(*i);
@@ -86,9 +107,13 @@ pub(super) fn ideal_ar_index_lanes<T: Float>(
     substrate: &[T],
     out: &mut [Result<T, Error>],
 ) {
-    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-    if avx2() {
-        return crate::simd::x86_64::ideal_ar_index_lanes(ambient, substrate, out);
+    #[cfg(all(
+        feature = "simd",
+        feature = "std",
+        any(target_arch = "x86_64", target_arch = "aarch64")
+    ))]
+    if accelerated() {
+        return crate::simd::architecture::ideal_ar_index_lanes(ambient, substrate, out);
     }
     for ((o, x), y) in out.iter_mut().zip(ambient).zip(substrate) {
         *o = ideal_ar_index(*x, *y);

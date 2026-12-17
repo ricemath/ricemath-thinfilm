@@ -109,7 +109,12 @@ mod tests {
         assert!(include_str!("../CITATION.cff").contains("\nversion: 0.1.2\n"));
         let readme = include_str!("../README.md");
         let report = include_str!("../docs/validation-report.json");
-        let rows = || readme.lines().filter(|line| line.starts_with("| `"));
+        // Each accuracy item is "- `name`: ...; `f64` error / limit: a / b; `f32` ...".
+        let rows = || {
+            readme
+                .lines()
+                .filter(|line| line.starts_with("- `") && line.contains("`f64` error / limit: "))
+        };
         assert_eq!(rows().count(), 30);
         // Given the report, each README row must retain both measured errors and bounds.
         for line in report.lines().filter(|line| line.starts_with("  \"")) {
@@ -120,12 +125,12 @@ mod tests {
                 .ok_or("missing function name")?;
             let row = rows()
                 .find(|row| {
-                    row.split('|')
-                        .nth(1)
-                        .is_some_and(|cell| cell.trim().trim_matches('`') == name)
+                    row.strip_prefix("- `")
+                        .and_then(|rest| rest.strip_prefix(name))
+                        .is_some_and(|rest| rest.starts_with("`: returns "))
                 })
                 .ok_or("missing README function")?;
-            for (kind, column) in [("f64", 4), ("f32", 5)] {
+            for kind in ["f64", "f32"] {
                 let data = values.split_once(kind).ok_or("missing float type")?.1;
                 let bound = data
                     .split_once("\"k\": ")
@@ -141,15 +146,15 @@ mod tests {
                     .split(',')
                     .next()
                     .ok_or("empty error")?;
-                let mut cell = row
-                    .split('|')
-                    .nth(column)
-                    .ok_or("missing error cell")?
-                    .split_whitespace();
-                assert_eq!(cell.next(), Some(error));
-                assert_eq!(cell.next(), Some("/"));
-                assert_eq!(cell.next(), Some(bound));
-                assert_eq!(cell.next(), None);
+                let cell = row
+                    .split('`')
+                    .skip_while(|part| *part != kind)
+                    .nth(1)
+                    .and_then(|part| part.strip_prefix(" error / limit: "))
+                    .ok_or("missing error cell")?;
+                let cell = cell.split(';').next().ok_or("empty error cell")?;
+                let cell = cell.trim_end_matches('.');
+                assert_eq!(cell.trim().split_once(" / "), Some((error, bound)));
             }
         }
         let checklist = include_str!("../docs/release-checklist-0.1.md");

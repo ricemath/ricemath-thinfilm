@@ -1,0 +1,13 @@
+Package: ricemaththinfilm
+Type: Package
+Title: Thin-Film Optics: Reflection, Transmission, Colour and Ellipsometry
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "info@ricemath.com")
+Description: Calculates the reflection, transmission and absorption of thin films and
+    layer stacks, interface and quarter-wave coating designs, colour values and
+    ellipsometry angles. It calls the ricemath-thinfilm C library.
+License: MIT + file LICENSE | Apache License (== 2.0)
+SystemRequirements: the ricemath-thinfilm C library (libricemath_thinfilm_capi)
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3

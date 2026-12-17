@@ -240,7 +240,7 @@ def case_rows(funcs, lib):
                 ROOT / "tests/fixtures" / tsv):
             name = "rm_thinfilm_" + function + ("_f32" if f32 else "")
             _n, f, params = by_name[name]
-            values = [float(v) for v in args.split(";")] if args else []
+            values = [float(v) for v in args.split(";")] if args not in ("", "-") else []
             parts = variant.split(".")
             if any(p.name == "polarization" for p in params):
                 pol = {"s": 0.0, "p": 1.0}[parts[0]]

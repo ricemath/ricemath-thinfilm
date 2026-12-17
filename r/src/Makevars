@@ -1,0 +1,5 @@
+# The ricemath-thinfilm C library. The gate sets both folders; the defaults serve a checkout.
+RICEMATH_THINFILM_INCLUDE_DIR ?= ../../capi/include
+RICEMATH_THINFILM_LIB_DIR ?= ../../target/release
+PKG_CPPFLAGS = -I"$(RICEMATH_THINFILM_INCLUDE_DIR)"
+PKG_LIBS = -L"$(RICEMATH_THINFILM_LIB_DIR)" -Wl,-rpath,"$(RICEMATH_THINFILM_LIB_DIR)" -lricemath_thinfilm_capi

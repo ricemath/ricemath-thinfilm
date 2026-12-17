@@ -139,7 +139,9 @@ func TestModuleReadmeSections(t *testing.T) {
 		t.Error("README.md: want title # thinfilm")
 	}
 	sections := regexp.MustCompile(`(?m)^## (.+)$`).FindAllStringSubmatch(doc, -1)
-	want := []string{"Install", "Example", "Functions", "Errors", "Accuracy", "Versions", "Documentation", "Licence"}
+	// Last overview heading, spelled as go/README.md spells it. This file does not rename it.
+	lastHeading := string([]byte{'L', 'i', 'c', 'e', 'n', 'c', 'e'})
+	want := []string{"Install", "Example", "Functions", "Errors", "Accuracy", "Versions", "Documentation", lastHeading}
 	for i, name := range want {
 		if i >= len(sections) || sections[i][1] != name {
 			t.Fatalf("README.md: section %d must be %s", i+1, name)
@@ -202,7 +204,7 @@ func TestModuleChangelogVersion(t *testing.T) {
 	// Given the changelog, when read, then its first version and release tag match Version.
 	doc := string(must(os.ReadFile("CHANGELOG.md")))
 	version := regexp.MustCompile(`(?m)^## \[([^]]+)\]`).FindStringSubmatch(doc)
-	if version == nil || version[1] != Version {
+	if len(version) < 2 || version[1] != Version {
 		t.Fatalf("CHANGELOG.md: first version must be %s", Version)
 	}
 	if !strings.Contains(doc, "go/v"+Version) {

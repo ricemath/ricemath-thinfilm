@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write fortran/src/ricemath_thinfilm_c.f90 and fortran/src/ricemath_thinfilm.f90.
 
 Input: capi/include/ricemath_thinfilm.h only. Run from the repository root:
@@ -17,7 +16,8 @@ for line in hdr:
         fns.append((m.group(1), m.group(2), [a.strip() for a in m.group(3).split(",")]))
 
 
-def wrap(text, indent):
+def wrap(text: str, indent: str) -> str:
+    """Break a Fortran line at commas with a continuation mark."""
     out, cur = [], ""
     for tok in re.split(r"(?<=, )", text):
         if len(cur) + len(tok) > 90 and cur:
@@ -46,7 +46,8 @@ for cname, name, args in fns:
             wargs.append(n)
         elif t == "size_t" and n in ("layers_len", "len"):
             raw.append((n, f"integer(c_size_t), value :: {n}"))
-            call.append("int(size(layers), c_size_t)" if n == "layers_len" else "int(size(spectrum), c_size_t)")
+            size_of = "layers" if n == "layers_len" else "spectrum"
+            call.append(f"int(size({size_of}), c_size_t)")
         elif t == "size_t":
             raw.append((n, f"integer(c_size_t), value :: {n}"))
             decl.append(f"integer, intent(in) :: {n}")
@@ -80,15 +81,21 @@ for cname, name, args in fns:
             wargs.append(n)
         elif t == "rm_thinfilm_layer":
             many = "layers_len" in nxt
-            raw.append((n, f"type(rm_layer), intent(in) :: {n}" + ("(*)" if many else "")))
+            raw.append(
+                (n, f"type(rm_layer), intent(in) :: {n}" + ("(*)" if many else ""))
+            )
             decl.append(f"type(rm_layer), intent(in) :: {n}" + ("(:)" if many else ""))
             call.append(n)
             wargs.append(n)
         else:
-            raise SystemExit(f"unknown parameter {a}")
+            msg = f"unknown parameter {a}"
+            raise SystemExit(msg)
     names = [r[0] for r in raw]
     r = wrap(f"    function {cname}({', '.join(names)}) &", "  ")
-    r = f"    function {cname}({', '.join(names)}) &\n        bind(C, name=\"{cname}\") result(status)\n"
+    r = (
+        f"    function {cname}({', '.join(names)}) &\n"
+        f'        bind(C, name="{cname}") result(status)\n'
+    )
     r = r.replace(f"({', '.join(names)}) &", f"({', '.join(names)}) &")
     r += "      import\n" + "".join(f"      {d}\n" for _, d in raw)
     r += f"      integer(c_int32_t) :: status\n    end function {cname}\n"
@@ -143,10 +150,14 @@ TYPES = """\
     real(c_double) :: thickness
   end type rm_layer
 """
-GEN = "! Written by fortran/gen/gen_binding.py from capi/include/ricemath_thinfilm.h. Do not edit by hand.\n"
+GEN = (
+    "! Written by fortran/gen/gen_binding.py from capi/include/ricemath_thinfilm.h. "
+    "Do not edit by hand.\n"
+)
 (ROOT / "fortran/src/ricemath_thinfilm_c.f90").write_text(
     GEN
-    + "module ricemath_thinfilm_c\n  use, intrinsic :: iso_c_binding\n  implicit none\n  private\n\n"
+    + "module ricemath_thinfilm_c\n  use, intrinsic :: iso_c_binding\n"
+    + "  implicit none\n  private\n\n"
     + TYPES
     + "\n  public :: "
     + ", ".join(c for c, _, _ in fns).replace(", ", ", &\n      ")
@@ -158,7 +169,8 @@ GEN = "! Written by fortran/gen/gen_binding.py from capi/include/ricemath_thinfi
     GEN
     + "module ricemath_thinfilm\n  use, intrinsic :: iso_c_binding\n  use ricemath_thinfilm_c\n"
     + "  implicit none\n  private\n\n"
-    + "  public :: RM_OK, RM_INVALID_INPUT, RM_NO_VALUE, RM_NULL_POINTER, RM_PANIC, RM_UNKNOWN_ERROR\n"
+    + "  public :: RM_OK, RM_INVALID_INPUT, RM_NO_VALUE, RM_NULL_POINTER, RM_PANIC, "
+    + "RM_UNKNOWN_ERROR\n"
     + "  public :: RM_POLARIZATION_S, RM_POLARIZATION_P, RM_MAX_LAYERS, rm_error_detail, rm_layer\n"
     + "  public :: thinfilm_detail_text\n  public :: "
     + ", ".join(NAMES).replace(", ", ", &\n      ")

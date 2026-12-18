@@ -191,7 +191,7 @@ Allowed exception syntax is `// NOLINT(<check>): <reason>` or
 `// cppcheck-suppress <id> ; <reason>`; the harness include uses the first form because the gate names its source files explicitly.
 
 The gate compiles `excel-xll/tests/harness.c` and `replay.c`;
-`harness.c` includes `docs.c` so its document checks run in the same
+`harness.c` includes `docs_checks.h` so its document checks run in the same
 executable without changing the gate. The harness loads the XLL, registers
 every UDF through its Excel callback, replays all registered f64 fixture
 results against the native C API stream bit for bit, and checks error cells

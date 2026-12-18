@@ -14,7 +14,7 @@ import ctypes
 import re
 import struct
 import sys
-from typing import TYPE_CHECKING, Any
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -177,7 +177,7 @@ class _CallBuilder:
         self.keep: list = []
         self.out = None
 
-    def pointer(self, obj: Any) -> None:
+    def pointer(self, obj: ctypes.Structure | ctypes.Array) -> None:
         """Add a pointer to the object, and keep the object alive."""
         self.keep.append(obj)
         self.types.append(ctypes.c_void_p)

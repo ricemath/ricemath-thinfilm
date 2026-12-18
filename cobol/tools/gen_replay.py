@@ -186,8 +186,16 @@ class _CallBuilder:
     def add(self, p: Param) -> None:
         """Add the argument of one parameter."""
         kind = p.kind
-        if kind in ("i", "s", "len"):
-            self._scalar(p)
+        if kind == "i":
+            ints = {"size_t": ctypes.c_size_t, "uint32_t": ctypes.c_uint32}
+            self.types.append(ints.get(p.ctype, ctypes.c_int32))
+            self.args.append(int(next(self.it)))
+        elif kind == "s":
+            self.types.append(self.real)
+            self.args.append(next(self.it))
+        elif kind == "len":
+            self.types.append(ctypes.c_size_t)
+            self.args.append(self.n)
         elif kind in ("c", "l"):
             self._struct(p)
         elif kind == "v":
@@ -197,19 +205,6 @@ class _CallBuilder:
             self.pointer(self.out)
         elif kind != "S":
             self.pointer(self.det())
-
-    def _scalar(self, p: Param) -> None:
-        """Add a scalar argument."""
-        if p.kind == "i":
-            ints = {"size_t": ctypes.c_size_t, "uint32_t": ctypes.c_uint32}
-            self.types.append(ints.get(p.ctype, ctypes.c_int32))
-            self.args.append(int(next(self.it)))
-        elif p.kind == "s":
-            self.types.append(self.real)
-            self.args.append(next(self.it))
-        else:
-            self.types.append(ctypes.c_size_t)
-            self.args.append(self.n)
 
     def _struct(self, p: Param) -> None:
         """Add a complex number or a layer array."""
@@ -583,17 +578,6 @@ def _emit_param(w: Callable, p: Param, s: str, counters: dict, call: list) -> No
         call.append("BY REFERENCE DETAIL")
 
 
-def _emit_spectrum(w: Callable, s: str) -> list:
-    """Write the lines that load the four spectrum arrays and return the call arguments."""
-    for t in ("SP", "XW", "YW", "ZW"):
-        w("           PERFORM VARYING Q FROM 1 BY 1 UNTIL Q > N")
-        w(f"               MOVE W{s}(P) TO {t}{s}(Q) ADD 1 TO P")
-        w("           END-PERFORM")
-    w(f"           COMPUTE AZ{s}(4) = N")
-    return [f"BY REFERENCE {t}{s}(1)" for t in ("SP", "XW", "YW", "ZW")] + [
-        f"BY VALUE AZ{s}(4)", f"BY REFERENCE OUT{s}(1)", "BY REFERENCE DETAIL"]
-
-
 def emit_function(w: Callable, name: str, params: list, *, f32: bool) -> None:
     """Write the COBOL paragraph that loads the wire values and calls one function."""
     s = "F" if f32 else "D"
@@ -604,7 +588,13 @@ def emit_function(w: Callable, name: str, params: list, *, f32: bool) -> None:
     for p in params:
         _emit_param(w, p, s, counters, call)
     if any(p.kind == "S" for p in params):
-        call = _emit_spectrum(w, s)
+        for t in ("SP", "XW", "YW", "ZW"):
+            w("           PERFORM VARYING Q FROM 1 BY 1 UNTIL Q > N")
+            w(f"               MOVE W{s}(P) TO {t}{s}(Q) ADD 1 TO P")
+            w("           END-PERFORM")
+        w(f"           COMPUTE AZ{s}(4) = N")
+        call = [f"BY REFERENCE {t}{s}(1)" for t in ("SP", "XW", "YW", "ZW")] + [
+            f"BY VALUE AZ{s}(4)", f"BY REFERENCE OUT{s}(1)", "BY REFERENCE DETAIL"]
     w(f"           CALL '{name}' USING")
     for c in call:
         w(f"               {c}")

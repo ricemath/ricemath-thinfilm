@@ -24,9 +24,9 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 SKIP = {"rm_thinfilm_error_kind", "rm_thinfilm_error_kind_name", "rm_thinfilm_version"}
 COMP = {"re": 0, "im": 1, "psi": 0, "delta": 1, "x": 0, "y": 1, "z": 2, "l": 0, "a": 1, "b": 2,
         "-": 0}
-DEFAULTS = {"polarization": 0, "wavelength": 550.0, "wavelength_1": 500.0, "wavelength_2": 600.0,
+DEFAULTS = {"polarization": 0.0, "wavelength": 550.0, "wavelength_1": 500.0, "wavelength_2": 600.0,
             "thickness": 100.0, "angle": 0.4, "psi": 0.5, "delta": 1.5, "tangential_index": 0.3,
-            "pairs": 4, "layer": 0, "depth": 20.0, "order": 2.0, "roughness": 2.0,
+            "pairs": 4.0, "layer": 0.0, "depth": 20.0, "order": 2.0, "roughness": 2.0,
             "ambient": 1.0, "incident": 1.5, "transmitted": 1.0, "index": 1.5, "high": 2.3,
             "low": 1.4, "substrate": 1.52, "exit": 1.0, "film": 1.38, "film_index": 1.38,
             "outer": 1.38, "inner": 2.1, "front_reflectance": 0.04, "front_transmittance": 0.9,
@@ -131,7 +131,7 @@ def default_values(params: list, n: int = 3) -> list:
     values = []
     for p in params:
         if p.kind in ("i", "s"):
-            values.append(float(DEFAULTS[p.name]))
+            values.append(DEFAULTS[p.name])
         elif p.kind == "c":
             values += [1.5, 0.1] if p.name != "substrate" else [1.52, 0.0]
         elif p.kind == "v":
@@ -177,7 +177,7 @@ class _CallBuilder:
         self.keep: list = []
         self.out = None
 
-    def pointer(self, obj: object) -> None:
+    def pointer(self, obj: Any) -> None:
         """Add a pointer to the object, and keep the object alive."""
         self.keep.append(obj)
         self.types.append(ctypes.c_void_p)
@@ -185,33 +185,43 @@ class _CallBuilder:
 
     def add(self, p: Param) -> None:
         """Add the argument of one parameter."""
-        it, real = self.it, self.real
+        kind = p.kind
+        if kind in ("i", "s", "len"):
+            self._scalar(p)
+        elif kind in ("c", "l"):
+            self._struct(p)
+        elif kind == "v":
+            self.pointer((self.real * p.count)(*[next(self.it) for _ in range(p.count)]))
+        elif kind == "out":
+            self.out = (self.real * p.size)()
+            self.pointer(self.out)
+        elif kind != "S":
+            self.pointer(self.det())
+
+    def _scalar(self, p: Param) -> None:
+        """Add a scalar argument."""
         if p.kind == "i":
-            v = int(next(it))
-            self.types.append(ctypes.c_size_t if p.ctype == "size_t" else (
-                ctypes.c_uint32 if p.ctype == "uint32_t" else ctypes.c_int32))
-            self.args.append(v)
+            ints = {"size_t": ctypes.c_size_t, "uint32_t": ctypes.c_uint32}
+            self.types.append(ints.get(p.ctype, ctypes.c_int32))
+            self.args.append(int(next(self.it)))
         elif p.kind == "s":
-            self.types.append(real)
-            self.args.append(next(it))
-        elif p.kind == "c":
-            self.pointer(self.cx(next(it), next(it)))
-        elif p.kind == "l":
-            count = 1 if p.name in ("film", "layer", "slab") else self.n
-            arr = (self.ly * count)()
-            for q in range(count):
-                arr[q] = self.ly(next(it), next(it), next(it))
-            self.pointer(arr)
-        elif p.kind == "len":
+            self.types.append(self.real)
+            self.args.append(next(self.it))
+        else:
             self.types.append(ctypes.c_size_t)
             self.args.append(self.n)
-        elif p.kind == "v":
-            self.pointer((real * p.count)(*[next(it) for _ in range(p.count)]))
-        elif p.kind == "out":
-            self.out = (real * p.size)()
-            self.pointer(self.out)
-        elif p.kind != "S":
-            self.pointer(self.det())
+
+    def _struct(self, p: Param) -> None:
+        """Add a complex number or a layer array."""
+        it = self.it
+        if p.kind == "c":
+            self.pointer(self.cx(next(it), next(it)))
+            return
+        count = 1 if p.name in ("film", "layer", "slab") else self.n
+        arr = (self.ly * count)()
+        for q in range(count):
+            arr[q] = self.ly(next(it), next(it), next(it))
+        self.pointer(arr)
 
     def spectrum(self) -> None:
         """Replace the arguments with the four arrays of a spectrum call."""

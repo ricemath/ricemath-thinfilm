@@ -98,7 +98,7 @@ run_in( $temp, $make, 'dist' );
 my @archives = glob "$temp/Math-RiceMath-Thinfilm-*.tar.gz";
 is( scalar @archives, 1, 'make dist produces one tarball' );
 ok( @archives && -s $archives[0], 'The tarball is nonempty' );
-like( $archives[0], qr{/Math-RiceMath-Thinfilm-v0[.]1[.]1[.]tar[.]gz\z}xms, 'strict tarball name' );
+like( $archives[0], qr{/Math-RiceMath-Thinfilm-v0[.]1[.]2[.]tar[.]gz\z}xms, 'strict tarball name' );
 is( files($root), $before, 'Distribution checks leave the source tree unchanged' );
 
 done_testing();

@@ -8,3 +8,4 @@ Fixed tarball-name regex in perl/t/21-dist.t line 101; running gate.
 - 2026-12-20T18:46:38Z launcher: no commit for 60 s; 397 s elapsed. Files changed so far: docs/worker-notes/demand-af6f5d9d5b6e4dfcb96d4ca48c961460.md, perl/t/21-dist.t.
 - 2026-12-20T18:47:40Z launcher: no commit for 61 s; 459 s elapsed. Files changed so far: docs/worker-notes/demand-af6f5d9d5b6e4dfcb96d4ca48c961460.md, perl/t/21-dist.t.
 - 2026-12-20T18:48:44Z launcher: no commit for 60 s; 523 s elapsed. Files changed so far: docs/worker-notes/demand-af6f5d9d5b6e4dfcb96d4ca48c961460.md, perl/t/21-dist.t.
+- 2026-12-20T18:49:46Z launcher: no commit for 60 s; 585 s elapsed. Files changed so far: docs/worker-notes/demand-af6f5d9d5b6e4dfcb96d4ca48c961460.md, perl/t/21-dist.t.

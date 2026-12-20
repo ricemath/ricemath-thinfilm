@@ -1811,6 +1811,13 @@ Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch,
 ## Release notes
 
 
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions `chromaticity_batch`, `delta_e76_batch` and `ideal_ar_index_batch` take slices and write a slice of results. Each lane has the same bits, or the same error, as the plain function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
+- New feature `simd`, off by default. With it, the batch functions use AVX2 when the processor has it. The results are the same.
+- No change to the other functions or their results.
+
 ### 0.1.1 (2026-12-09)
 
 - Released on crates.io as `ricemath-thinfilm` 0.1.1.

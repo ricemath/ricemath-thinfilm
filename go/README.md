@@ -155,7 +155,7 @@ Go uses `math` for transcendental functions. It computes these operations in
 
 ## Versions
 
-Release tags use `go/vX.Y.Z`, for example `go/v0.1.1`.
+Release tags use `go/vX.Y.Z`, for example `go/v0.1.2`.
 The module version is the Rust crate version.
 Version v0 makes no stability promise. See [CHANGELOG.md](CHANGELOG.md).
 

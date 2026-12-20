@@ -34,7 +34,7 @@ It has `version`, `f64` (double precision), `f32` (single precision), `exports` 
 import {load, ThinfilmError} from '@ricemath/thinfilm';
 
 const m = await load();
-console.log(m.version); // 0.1.1
+console.log(m.version); // 0.1.2
 console.log(m.f64.brewsterAngle(1, 1.5)); // 0.982793723247329
 console.log(m.f64.interfaceReflectance(0, {re: 1, im: 0}, {re: 1.5, im: 0}, 0)); // 0.04000000000000001
 try {

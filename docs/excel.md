@@ -1564,7 +1564,7 @@ Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch,
 
 ## Release notes
 
-- **Unreleased:** a plain-language section for each function (this page).
+- **0.1.2 (2026-12-14):** a plain-language section for each function (this page).
 - **0.1.1 (2026-12-09):** the Excel pages are in the repository. Both ways, the Office add-in and the XLL, are in no package registry. Build them from a checkout.
 - **0.1.0 (2026-12-08):** the first release of the Rust library on crates.io. It had no Excel part.
 

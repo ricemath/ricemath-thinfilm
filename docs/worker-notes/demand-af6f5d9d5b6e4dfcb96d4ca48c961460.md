@@ -1,2 +1,3 @@
 Start: fix perl/t/21-dist.t test 16 failure after 0.1.2 bump.
 Fixed tarball-name regex in perl/t/21-dist.t line 101; running gate.
+- 2026-12-20T18:41:31Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-af6f5d9d5b6e4dfcb96d4ca48c961460.md, perl/t/21-dist.t.

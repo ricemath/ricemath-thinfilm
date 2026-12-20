@@ -9,3 +9,4 @@ Edits done; also fixed src/lib.rs lines 104-105 (VERSION assert, publish guard a
 gate failed at Ada alire.toml version check (0.1.1 vs Cargo 0.1.2; main also 0.1.1). Bumped ada/alire.toml line 2 to keep gate green; flag to owner.
 - 2026-12-20T18:08:39Z launcher: no commit for 60 s; 548 s elapsed. Files changed so far: CHANGELOG.md, CITATION.cff, Cargo.lock, Cargo.toml, README.md, ada/alire.toml, capi/Cargo.toml, docs/excel.md, docs/matlab.md, docs/wasm.md, docs/worker-notes/demand-9ea30920497d4e339cfbb6ccf0bc4f7a.md, excel/manifest.xml.
 - 2026-12-20T18:09:40Z launcher: no commit for 60 s; 609 s elapsed. Files changed so far: CHANGELOG.md, CITATION.cff, Cargo.lock, Cargo.toml, README.md, ada/alire.toml, capi/Cargo.toml, docs/excel.md, docs/matlab.md, docs/wasm.md, docs/worker-notes/demand-9ea30920497d4e339cfbb6ccf0bc4f7a.md, excel/manifest.xml.
+Ada.ads Version constant also bumped to 0.1.2 (Ada test compares to Cargo.toml).

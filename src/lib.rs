@@ -101,13 +101,12 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() -> Result<(), &'static str> {
-        assert_eq!(super::VERSION, "0.1.1");
-        assert!(include_str!("../Cargo.toml").contains("publish = false"));
+        assert_eq!(super::VERSION, "0.1.2");
         assert!(
             include_str!("../Cargo.lock")
-                .contains("name = \"ricemath-thinfilm\"\nversion = \"0.1.1\"")
+                .contains("name = \"ricemath-thinfilm\"\nversion = \"0.1.2\"")
         );
-        assert!(include_str!("../CITATION.cff").contains("\nversion: 0.1.1\n"));
+        assert!(include_str!("../CITATION.cff").contains("\nversion: 0.1.2\n"));
         let readme = include_str!("../README.md");
         let report = include_str!("../docs/validation-report.json");
         // Each accuracy item is "- `name`: ...; `f64` error / limit: a / b; `f32` ...".

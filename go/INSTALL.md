@@ -13,7 +13,7 @@ Run this command in your application's module:
 go get ricemath.com/thinfilm@latest
 ```
 
-For a fixed version, use `go get ricemath.com/thinfilm@v0.1.1`.
+For a fixed version, use `go get ricemath.com/thinfilm@v0.1.2`.
 Import it with `import "ricemath.com/thinfilm"`.
 See [README.md](README.md) for the API and error rules.
 

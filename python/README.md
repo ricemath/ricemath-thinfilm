@@ -2125,7 +2125,7 @@ Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch,
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-thinfilm/blob/main/CHANGELOG.md) has every change.
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - Nothing yet.
 

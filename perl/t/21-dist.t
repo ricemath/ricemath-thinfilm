@@ -79,7 +79,7 @@ unlike(
 run_in( $temp, $make, 'distmeta' );
 require CPAN::Meta;
 require CPAN::Meta::Validator;
-my $meta      = CPAN::Meta->load_file("$temp/Math-RiceMath-Thinfilm-v0.1.1/META.json");
+my $meta      = CPAN::Meta->load_file("$temp/Math-RiceMath-Thinfilm-v0.1.2/META.json");
 my $data      = $meta->as_struct;
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid, 'META.json validates against its meta-spec' );
@@ -98,7 +98,7 @@ run_in( $temp, $make, 'dist' );
 my @archives = glob "$temp/Math-RiceMath-Thinfilm-*.tar.gz";
 is( scalar @archives, 1, 'make dist produces one tarball' );
 ok( @archives && -s $archives[0], 'The tarball is nonempty' );
-like( $archives[0], qr{/Math-RiceMath-Thinfilm-v0[.]1[.]1[.]tar[.]gz\z}xms, 'strict tarball name' );
+like( $archives[0], qr{/Math-RiceMath-Thinfilm-v0[.]1[.]2[.]tar[.]gz\z}xms, 'strict tarball name' );
 is( files($root), $before, 'Distribution checks leave the source tree unchanged' );
 
 done_testing();

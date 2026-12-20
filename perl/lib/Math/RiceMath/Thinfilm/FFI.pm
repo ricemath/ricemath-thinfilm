@@ -7,7 +7,7 @@ use FFI::Platypus 2.00;
 
 use Math::RiceMath::Thinfilm::Error ();
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 ## no critic (Modules::ProhibitMultiplePackages) -- one record class per C struct, as FFI::Platypus::Record needs
 {

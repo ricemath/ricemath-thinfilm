@@ -12,7 +12,7 @@ use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Thinfilm::Error ();
 use Math::RiceMath::Thinfilm::FFI   ();
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our ( @EXPORT_OK, %CODES );
 
 my $NS = 'Math::RiceMath::Thinfilm::FFI';
@@ -292,7 +292,7 @@ Math::RiceMath::Thinfilm - Thin-film optics, colour and ellipsometry calculation
 
 =head1 VERSION
 
-This document describes version v0.1.1.
+This document describes version v0.1.2.
 
 =head1 SYNOPSIS
 

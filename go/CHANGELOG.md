@@ -4,7 +4,7 @@ This file uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form
 The module version is the Rust crate version.
 Each release is the git tag `go/v<version>`.
 
-## [0.1.1]
+## [0.1.2]
 
 ### Added
 
@@ -14,4 +14,4 @@ Each release is the git tag `go/v<version>`.
 - Refraction, total internal reflection, ellipsometry, colour, and quarter-wave designs.
 - Complex and layer types, typed errors, checked examples, and optional cgo tests.
 
-The release tag is `go/v0.1.1`. See [README.md](README.md) for the function table.
+The release tag is `go/v0.1.2`. See [README.md](README.md) for the function table.

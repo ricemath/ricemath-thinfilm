@@ -20,7 +20,7 @@ require Math::RiceMath::Thinfilm;
 for my $module (qw(Thinfilm Thinfilm::FFI Thinfilm::Error)) {
     my $value = "Math::RiceMath::$module"->VERSION;
     ok( version::is_strict($value), 'strict CPAN version' );
-    is( $value, 'v0.1.1', 'release version' );
+    is( $value, 'v0.1.2', 'release version' );
 }
 for my $case (
     [ linux   => ['libricemath_thinfilm_capi.so'] ],

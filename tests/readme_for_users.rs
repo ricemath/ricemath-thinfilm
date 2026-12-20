@@ -73,6 +73,7 @@ fn readme_has_release_notes_with_dates_and_the_footer() {
         .split_once("\n## Release notes\n")
         .and_then(|(_, rest)| rest.split("\n## Help\n").next())
         .unwrap_or("");
+    assert!(notes.contains("### 0.1.2 (2026-12-14)"));
     assert!(notes.contains("### 0.1.1 (2026-12-09)"));
     assert!(notes.contains("### 0.1.0 (2026-12-08)"));
     assert!(notes.find("0.1.1") < notes.find("0.1.0"));

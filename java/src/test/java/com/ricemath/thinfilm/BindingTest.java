@@ -233,7 +233,10 @@ public final class BindingTest {
                     new Thinfilm.Complex(1.5, 0), 550, 0, 0);
             throw new AssertionError("empty layer index accepted");
         } catch (ThinfilmException error) {
-            check(error.field().equals("layer") && error.set() != 0, "indexed error detail");
+            check(error.field().equals("layer") && error.set() == 0
+                    && error.expected() == 0 && error.found() == 0 && error.index() == 0
+                    && Double.doubleToRawLongBits(error.expectedValue()) == 0
+                    && Double.doubleToRawLongBits(error.foundValue()) == 0, "indexed error detail");
         }
         double[] xyz = {1, 2, 3};
         double[] before = xyz.clone();

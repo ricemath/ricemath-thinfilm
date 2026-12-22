@@ -51,8 +51,8 @@ final class Native {
             if (input != null) {
                 Path unpacked = Files.createTempDirectory("ricemath-thinfilm-").resolve(file);
                 Files.copy(input, unpacked);
-                unpacked.toFile().deleteOnExit();
                 unpacked.getParent().toFile().deleteOnExit();
+                unpacked.toFile().deleteOnExit();
                 return SymbolLookup.libraryLookup(unpacked, Arena.global());
             }
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {

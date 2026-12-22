@@ -32,6 +32,8 @@ final class Native {
         private static final SymbolLookup SYMBOLS = load();
     }
 
+    // FFM requires native access; descriptors and static C strings follow the repository header.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String file = System.mapLibraryName("ricemath_thinfilm_capi");
         List<Throwable> failures = new ArrayList<>();
@@ -75,6 +77,8 @@ final class Native {
         throw error;
     }
 
+    // FFM requires native access; descriptors and static C strings follow the repository header.
+    @SuppressWarnings("restricted")
     private static MethodHandle handle(String name, MemoryLayout result, List<MemoryLayout> arguments) {
         return HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
                 Library.SYMBOLS.find("rm_thinfilm_" + key).orElseThrow(
@@ -92,6 +96,8 @@ final class Native {
         }
     }
 
+    // FFM requires native access; descriptors and static C strings follow the repository header.
+    @SuppressWarnings("restricted")
     static String text(String name, Object... arguments) {
         List<MemoryLayout> layouts = arguments.length == 0 ? List.of() : List.of(JAVA_INT);
         MemorySegment string = (MemorySegment) invoke(handle(name, ADDRESS, layouts), List.of(arguments));

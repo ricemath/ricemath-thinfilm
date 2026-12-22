@@ -28,11 +28,11 @@ def declarations():
         yield base, single, inputs
 
 
-def generate():
-    chunks = ['''package com.ricemath.thinfilm;
+PREAMBLE = '''package com.ricemath.thinfilm;
 
 /** Thin-film optics over the native C library. Angles are radians; lengths share one unit.
  * Calls copy inputs into a confined arena and retain no caller memory.
+ * Methods throw ThinfilmException when the native library rejects input or has no value.
  */
 public final class Thinfilm {
     private Thinfilm() {}
@@ -79,63 +79,86 @@ public final class Thinfilm {
      * @return C error kind name
      */
     public static String errorKindName(int code) { return Native.text("error_kind_name", code); }
-''']
-    for base, single, inputs in declarations():
-        real = 'float' if single else 'double'
-        suffix = 'F32' if single else ''
-        out = next(a for a in inputs if a[1] == 'out')
-        output = ('C' if 'complex' in out[0] else out[2] or
-                  ('A' if base == 'stack_layer_absorptances' else
-                   '2' if base == 'stack_ellipsometric_angles' else
-                   '3' if base == 'tristimulus' else 'T'))
-        result = 'Complex' + suffix if output == 'C' else real if output == 'T' else real + '[]'
-        params, values, kinds, docs = [], [], [], []
-        for ctype, field, length, pointer in inputs:
-            if field in ('out', 'detail'):
-                continue
-            name = camel(field)
-            if field in ('len', 'layers_len'):
-                kinds.append('N')
-                continue
-            if 'complex' in ctype:
-                java, kind = 'Complex' + suffix, 'C'
-            elif 'layer' in ctype:
-                java, kind = 'Layer' + suffix, 'L'
-                if field == 'layers':
-                    java, kind = java + '[]', 'M'
-            elif pointer:
-                java, kind = real + '[]', 'V' if length else 'A'
-            elif ctype in ('int32_t', 'uint32_t', 'size_t'):
-                java, kind = ('long', 'U') if ctype == 'uint32_t' else ('long', 'I') if ctype == 'size_t' else ('int', 'P')
-            else:
-                java, kind = real, 'T'
-            params.append(java + ' ' + name)
-            values.append(name)
-            kinds.append(kind)
-            docs.append('     * @param ' + name + ' ' + field.replace('_', ' ') + (' (exactly three values)' if kind == 'V' else ''))
-        if base == 'tristimulus':
-            validation = '\n        Native.equalLengths(spectrum.length, xWeights.length, yWeights.length, zWeights.length);'
-        else:
-            validation = ''
-        call = f'Native.call("{base}", {str(single).lower()}, "{"".join(kinds)}", "{output}"' + (', ' + ', '.join(values) if values else '') + ')'
-        if output == 'C':
-            expr = f'new Complex{suffix}(result[0], result[1])'
-        elif output == 'T':
-            expr = 'result[0]'
-        else:
-            expr = 'result'
-        chunks.append(f'''\n    /** {base.replace('_', ' ').capitalize()}. See the user page for units and conventions.
-{chr(10).join(docs)}
-     * @return calculated {('complex value' if output == 'C' else 'value' if output == 'T' else 'components in documented order')}
-     * @throws ThinfilmException when the native library rejects the input or has no value
+'''
+
+
+def parameter_type(argument, real, suffix):
+    """Map a header input to its Java type and native wire kind."""
+    ctype, field, length, pointer = argument
+    if 'complex' in ctype:
+        return 'Complex' + suffix, 'C'
+    if 'layer' in ctype:
+        return ('Layer' + suffix + '[]', 'M') if field == 'layers' else ('Layer' + suffix, 'L')
+    if pointer:
+        return real + '[]', 'V' if length else 'A'
+    return {'uint32_t': ('long', 'U'), 'size_t': ('long', 'I'),
+            'int32_t': ('int', 'P')}.get(ctype, (real, 'T'))
+
+
+def parameters(inputs, real, suffix):
+    """Render public parameters, native arguments, and parameter documentation."""
+    params, values, kinds, docs = [], [], [], []
+    for argument in inputs:
+        field = argument[1]
+        if field in ('out', 'detail'):
+            continue
+        if field in ('len', 'layers_len'):
+            kinds.append('N')
+            continue
+        name = camel(field)
+        java, kind = parameter_type(argument, real, suffix)
+        params.append(java + ' ' + name)
+        values.append(name)
+        kinds.append(kind)
+        description = field.replace('_', ' ')
+        if kind == 'V':
+            description += ' (exactly three values)'
+        docs.append('     * @param ' + name + ' ' + description)
+    return ', '.join(params), ', '.join(values), ''.join(kinds), chr(10).join(docs)
+
+
+def output_kind(base, inputs):
+    """Classify the native output buffer from its declaration."""
+    out = next(arg for arg in inputs if arg[1] == 'out')
+    if 'complex' in out[0]:
+        return 'C'
+    return out[2] or {'stack_layer_absorptances': 'A',
+                      'stack_ellipsometric_angles': '2', 'tristimulus': '3'}.get(base, 'T')
+
+
+def method(base, single, inputs):
+    """Render one overload, returning scalar and array calls directly."""
+    real, suffix = ('float', 'F32') if single else ('double', '')
+    output = output_kind(base, inputs)
+    params, values, kinds, docs = parameters(inputs, real, suffix)
+    call = f'Native.call("{base}", {str(single).lower()}, "{kinds}", "{output}"'
+    call += (', ' + values if values else '') + ')'
+    if single:
+        call = 'Native.toFloat(' + call + ')'
+    if output == 'C':
+        result, description = 'Complex' + suffix, 'complex value'
+        body = f'{real}[] result = {call};\n        return new {result}(result[0], result[1]);'
+    else:
+        result = real if output == 'T' else real + '[]'
+        description = 'value' if output == 'T' else 'components in documented order'
+        body = 'return ' + call + ('[0]' if output == 'T' else '') + ';'
+    if base == 'tristimulus':
+        body = ('Native.equalLengths(spectrum.length, xWeights.length, yWeights.length, zWeights.length);'
+                + '\n        ' + body)
+    return f'''    /** {base.replace('_', ' ').capitalize()}. See the user page for units and conventions.
+{docs}
+     * @return calculated {description}
      */
-    public static {result} {camel(base)}({', '.join(params)}) {{{validation}
-        {real}[] result = {('Native.toFloat(' + call + ')' if single else call)};
-        return {expr};
+    public static {result} {camel(base)}({params}) {{
+        {body}
     }}
-''')
-    chunks.append('}\n')
-    (DEST / 'Thinfilm.java').write_text(''.join(chunks))
+'''
+
+
+def generate():
+    """Write all header overloads with the shared public declarations."""
+    methods = (method(*declaration) for declaration in declarations())
+    (DEST / 'Thinfilm.java').write_text(PREAMBLE + ''.join(methods) + '}\n')
 
 
 if __name__ == '__main__':

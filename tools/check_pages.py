@@ -14,7 +14,7 @@ _LINKS = [
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"), ("R (under construction)", _UC + "r"),
-    ("Perl", BASE + "docs/perl.md"), ("Java (under construction)", _UC + "java"),
+    ("Perl", BASE + "docs/perl.md"), ("Java", BASE + "java/README.md"),
     ("Ada (under construction)", _UC + "ada"), ("Kotlin (under construction)", _UC + "kotlin"),
     ("Fortran (under construction)", _UC + "fortran"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
@@ -34,7 +34,7 @@ FOOTER = (
 MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["java/README.md", "README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 PLAIN = "**In plain words:**"
 NOT_IN = re.compile(r"^Not in this language:(.*)$", re.MULTILINE)
 

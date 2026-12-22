@@ -214,7 +214,7 @@ public final class BindingTest {
         } catch (InvocationTargetException wrapper) {
             Throwable cause = wrapper.getCause();
             if (!(cause instanceof ThinfilmException error)) throw new AssertionError(row.declaration.name, cause);
-            check(error.code() == row.status && error.field().equals(row.field),
+            check(error.code() == row.status && (error.field().isEmpty() ? "-" : error.field()).equals(row.field),
                     row.declaration.name + " error: " + error.code() + "/" + error.field() + " expected " + row.status + "/" + row.field);
             check(error.getMessage().contains(error.kind().name()) && !error.reason().isBlank(), "missing error explanation");
         }

@@ -26,23 +26,32 @@ public final class ThinfilmException extends RuntimeException {
         }
     }
 
-    /** @serial Native detail code. */
+    /** Copied native detail.
+     * @serial Native detail code. */
     private final int code;
-    /** @serial Native detail set. */
+    /** Copied native detail.
+     * @serial Native detail set. */
     private final int set;
-    /** @serial Native detail expected. */
+    /** Copied native detail.
+     * @serial Native detail expected. */
     private final long expected;
-    /** @serial Native detail found. */
+    /** Copied native detail.
+     * @serial Native detail found. */
     private final long found;
-    /** @serial Native detail index. */
+    /** Copied native detail.
+     * @serial Native detail index. */
     private final long index;
-    /** @serial Native detail expectedValue. */
+    /** Copied native detail.
+     * @serial Native detail expectedValue. */
     private final double expectedValue;
-    /** @serial Native detail foundValue. */
+    /** Copied native detail.
+     * @serial Native detail foundValue. */
     private final double foundValue;
-    /** @serial Native detail field. */
+    /** Copied native detail.
+     * @serial Native detail field. */
     private final String field;
-    /** @serial Native detail reason. */
+    /** Copied native detail.
+     * @serial Native detail reason. */
     private final String reason;
 
     ThinfilmException(int status, MemorySegment detail) {

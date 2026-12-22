@@ -25,7 +25,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc eslint prettier java javac javadoc; do
+  python3 ruff rustup staticcheck tsc eslint prettier; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -349,6 +349,9 @@ diff -u target/capi/example.expected target/capi/example-shared.actual
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
 
 step "Java: Java 22 FFM compile, header coverage, replay, threads and user page"
+require_tool javac
+require_tool java
+require_tool javadoc
 mkdir -p target/java/classes
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/thinfilm/*.java java/src/test/java/com/ricemath/thinfilm/*.java
 cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/java/fixture_results.tsv

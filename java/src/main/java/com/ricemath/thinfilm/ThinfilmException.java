@@ -26,14 +26,23 @@ public final class ThinfilmException extends RuntimeException {
         }
     }
 
+    /** @serial Native detail code. */
     private final int code;
+    /** @serial Native detail set. */
     private final int set;
+    /** @serial Native detail expected. */
     private final long expected;
+    /** @serial Native detail found. */
     private final long found;
+    /** @serial Native detail index. */
     private final long index;
+    /** @serial Native detail expectedValue. */
     private final double expectedValue;
+    /** @serial Native detail foundValue. */
     private final double foundValue;
+    /** @serial Native detail field. */
     private final String field;
+    /** @serial Native detail reason. */
     private final String reason;
 
     ThinfilmException(int status, MemorySegment detail) {
@@ -49,25 +58,35 @@ public final class ThinfilmException extends RuntimeException {
         reason = detail.getString(80);
     }
 
-    /** Error category. @return decoded kind */
+    /** Error category.
+     * @return decoded kind */
     public Kind kind() { return Kind.fromCode(code); }
-    /** Encoded detail code, for diagnostics. @return C detail code */
+    /** Encoded detail code, for diagnostics.
+     * @return C detail code */
     public int code() { return code; }
     /** Optional-field presence bits: expected=1, found=2, index=4,
-     * expectedValue=8, foundValue=16. @return presence mask */
+     * expectedValue=8, foundValue=16.
+     * @return presence mask */
     public int set() { return set; }
-    /** Expected integer. @return unsigned C integer bits */
+    /** Expected integer.
+     * @return unsigned C integer bits */
     public long expected() { return expected; }
-    /** Found integer. @return unsigned C integer bits */
+    /** Found integer.
+     * @return unsigned C integer bits */
     public long found() { return found; }
-    /** Offending index. @return unsigned C integer bits */
+    /** Offending index.
+     * @return unsigned C integer bits */
     public long index() { return index; }
-    /** Expected real value. @return expected value */
+    /** Expected real value.
+     * @return expected value */
     public double expectedValue() { return expectedValue; }
-    /** Found real value. @return found value */
+    /** Found real value.
+     * @return found value */
     public double foundValue() { return foundValue; }
-    /** Core argument name. @return field name */
+    /** Core argument name.
+     * @return field name */
     public String field() { return field; }
-    /** Explanation from the core. @return reason */
+    /** Explanation from the core.
+     * @return reason */
     public String reason() { return reason; }
 }

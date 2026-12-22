@@ -122,7 +122,7 @@ there are no excluded C functions.
 
 **Inputs:**
 - `index`: complex refractive index (n + i k). n is finite and above 0. k is finite and 0 or more.
-- `tangential_index`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
+- `tangentialIndex`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
 
 **Result:** A complex number: the index of the wave along the normal.
 
@@ -140,7 +140,7 @@ there are no excluded C functions.
 - `polarization`: the way the light wave swings. `S` or `P`.
 - `incident`: complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more.
 - `transmitted`: complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more.
-- `tangential_index`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
+- `tangentialIndex`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
 
 **Result:** A complex number: the Fresnel amplitude reflection coefficient.
 
@@ -158,7 +158,7 @@ there are no excluded C functions.
 - `polarization`: the way the light wave swings. `S` or `P`.
 - `incident`: complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more.
 - `transmitted`: complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more.
-- `tangential_index`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
+- `tangentialIndex`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
 
 **Result:** A complex number: the Fresnel amplitude transmission coefficient.
 
@@ -176,7 +176,7 @@ there are no excluded C functions.
 - `polarization`: the way the light wave swings. `S` or `P`.
 - `incident`: complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more.
 - `transmitted`: complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more.
-- `tangential_index`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
+- `tangentialIndex`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
 
 **Result:** A number from 0 to 1.
 
@@ -194,7 +194,7 @@ there are no excluded C functions.
 - `polarization`: the way the light wave swings. `S` or `P`.
 - `incident`: complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more.
 - `transmitted`: complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more.
-- `tangential_index`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
+- `tangentialIndex`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
 
 **Result:** A number from 0 to 1.
 
@@ -339,7 +339,7 @@ there are no excluded C functions.
 
 **Inputs:**
 - `layer`: a layer with a complex index and a thickness (limits as for a film).
-- `tangential_index`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
+- `tangentialIndex`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
 - `wavelength`: wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0.
 
 **Result:** A number from 0 to 1.
@@ -355,11 +355,11 @@ there are no excluded C functions.
 **In plain words:** Tells you the total reflection of a thick layer when you know the values of its two surfaces. You need it when you work with surface values that you measured.
 
 **Inputs:**
-- `front_reflectance`: reflectance of the front surface from outside. A finite number from 0 to 1.
-- `front_transmittance`: transmittance of the front surface from outside. A finite number from 0 to 1.
-- `front_reflectance_back`: reflectance of the front surface from inside. A finite number from 0 to 1.
-- `front_transmittance_back`: transmittance of the front surface from inside. A finite number from 0 to 1.
-- `back_reflectance`: reflectance of the back surface from inside. A finite number from 0 to 1.
+- `frontReflectance`: reflectance of the front surface from outside. A finite number from 0 to 1.
+- `frontTransmittance`: transmittance of the front surface from outside. A finite number from 0 to 1.
+- `frontReflectanceBack`: reflectance of the front surface from inside. A finite number from 0 to 1.
+- `frontTransmittanceBack`: transmittance of the front surface from inside. A finite number from 0 to 1.
+- `backReflectance`: reflectance of the back surface from inside. A finite number from 0 to 1.
 - `internal`: internal transmittance of the layer. A finite number from 0 to 1.
 
 **Result:** A number: the total reflectance.
@@ -375,10 +375,10 @@ there are no excluded C functions.
 **In plain words:** Tells you the total light that goes through a thick layer when you know the values of its two surfaces. You need it when you work with surface values that you measured.
 
 **Inputs:**
-- `front_transmittance`: transmittance of the front surface from outside. A finite number from 0 to 1.
-- `front_reflectance_back`: reflectance of the front surface from inside. A finite number from 0 to 1.
-- `back_reflectance`: reflectance of the back surface from inside. A finite number from 0 to 1.
-- `back_transmittance`: transmittance of the back surface from inside. A finite number from 0 to 1.
+- `frontTransmittance`: transmittance of the front surface from outside. A finite number from 0 to 1.
+- `frontReflectanceBack`: reflectance of the front surface from inside. A finite number from 0 to 1.
+- `backReflectance`: reflectance of the back surface from inside. A finite number from 0 to 1.
+- `backTransmittance`: transmittance of the back surface from inside. A finite number from 0 to 1.
 - `internal`: internal transmittance of the layer. A finite number from 0 to 1.
 
 **Result:** A number: the total transmittance.
@@ -434,8 +434,8 @@ there are no excluded C functions.
 **In plain words:** Tells you the one material property that would give the measured reflection if the sample was one bare, flat material. You need it for a quick check of a measurement.
 
 **Inputs:**
-- `r_p`: complex reflection coefficient for P light. Finite parts.
-- `r_s`: complex reflection coefficient for S light. Finite parts. It is not 0.
+- `rP`: complex reflection coefficient for P light. Finite parts.
+- `rS`: complex reflection coefficient for S light. Finite parts. It is not 0.
 - `ambient`: refractive index of the medium that the light comes from. No unit. A finite number above 0.
 - `angle`: angle of incidence in radians. Above 0 and less than pi/2.
 
@@ -454,7 +454,7 @@ there are no excluded C functions.
 **Inputs:**
 - `index`: refractive index of the layer. No unit. A finite number above 0.
 - `wavelength`: wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0.
-- `tangential_index`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`.
+- `tangentialIndex`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`.
 
 **Result:** The thickness, in the same length unit as the wavelength.
 
@@ -511,8 +511,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **In plain words:** Tells you the two ellipsometer angles, psi and delta, from the reflection of the two polarizations. You need it to compare a calculation with an ellipsometer measurement.
 
 **Inputs:**
-- `r_p`: complex reflection coefficient for P light. Finite parts. It is not 0.
-- `r_s`: complex reflection coefficient for S light. Finite parts. It is not 0.
+- `rP`: complex reflection coefficient for P light. Finite parts. It is not 0.
+- `rS`: complex reflection coefficient for S light. Finite parts. It is not 0.
 
 **Result:** Two numbers `[psi, delta]` in radians. psi is from 0 to pi/2. delta is from -pi to pi.
 
@@ -560,7 +560,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Inputs:**
 - `polarization`: the way the light wave swings. `S` or `P`.
 - `ambient`: refractive index of the medium that the light comes from. No unit. A finite number above 0.
-- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty array means a bare surface.
 - `substrate`: complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more.
 - `wavelength`: wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0.
 - `angle`: angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees).
@@ -580,7 +580,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Inputs:**
 - `polarization`: the way the light wave swings. `S` or `P`.
 - `ambient`: refractive index of the medium that the light comes from. No unit. A finite number above 0.
-- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty array means a bare surface.
 - `substrate`: complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more.
 - `wavelength`: wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0.
 - `angle`: angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees).
@@ -600,7 +600,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Inputs:**
 - `polarization`: the way the light wave swings. `S` or `P`.
 - `ambient`: refractive index of the medium that the light comes from. No unit. A finite number above 0.
-- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty array means a bare surface.
 - `substrate`: complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more.
 - `wavelength`: wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0.
 - `angle`: angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees).
@@ -620,7 +620,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Inputs:**
 - `polarization`: the way the light wave swings. `S` or `P`.
 - `ambient`: refractive index of the medium that the light comes from. No unit. A finite number above 0.
-- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty array means a bare surface.
 - `substrate`: complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more.
 - `wavelength`: wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0.
 - `angle`: angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees).
@@ -640,7 +640,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Inputs:**
 - `polarization`: the way the light wave swings. `S` or `P`.
 - `ambient`: refractive index of the medium that the light comes from. No unit. A finite number above 0.
-- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty array means a bare surface.
 - `substrate`: complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more.
 - `wavelength`: wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0.
 - `angle`: angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees).
@@ -659,9 +659,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Inputs:**
 - `spectrum`: reflectance or transmittance at each sample wavelength. No unit. A list that is not empty, with finite numbers.
-- `x_weights`: weights for X at the same wavelengths (colour-matching function times light source times step). A list of the same length, with finite numbers.
-- `y_weights`: the same for Y.
-- `z_weights`: the same for Z.
+- `xWeights`: weights for X at the same wavelengths (colour-matching function times light source times step). A list of the same length, with finite numbers.
+- `yWeights`: the same for Y.
+- `zWeights`: the same for Z.
 
 **Result:** Three numbers `[X, Y, Z]`. A perfect reflector gives Y = 100.
 
@@ -763,7 +763,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - `polarization`: The way the light wave swings: `Thinfilm.S` or `Thinfilm.P` (or the integer 0 or 1). Unit: none. S or P.
 - `ambient`: Refractive index of the medium that the light comes from. Unit: none. Finite and above 0.
-- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty list means a bare surface.
+- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty array means a bare surface.
 - `exit`: Refractive index of the medium behind the layers. Unit: none. Finite and above 0.
 - `wavelength`: Wavelength of the light in vacuum. Use the same unit as the thicknesses. Unit: length unit you choose. Finite and above 0.
 - `angle`: Angle of the light from the normal (the line at a right angle to the surface). Unit: radians. At least 0 and less than pi/2.
@@ -780,7 +780,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - `polarization`: The way the light wave swings: `Thinfilm.S` or `Thinfilm.P` (or the integer 0 or 1). Unit: none. S or P.
 - `ambient`: Refractive index of the medium that the light comes from. Unit: none. Finite and above 0.
-- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty list means a bare surface.
+- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty array means a bare surface.
 - `exit`: Refractive index of the medium behind the layers. Unit: none. Finite and above 0.
 - `wavelength`: Wavelength of the light in vacuum. Use the same unit as the thicknesses. Unit: length unit you choose. Finite and above 0.
 - `angle`: Angle of the light from the normal (the line at a right angle to the surface). Unit: radians. At least 0 and less than pi/2.
@@ -797,7 +797,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - `polarization`: The way the light wave swings: `Thinfilm.S` or `Thinfilm.P` (or the integer 0 or 1). Unit: none. S or P.
 - `ambient`: Refractive index of the medium that the light comes from. Unit: none. Finite and above 0.
-- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty list means a bare surface.
+- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty array means a bare surface.
 - `exit`: Refractive index of the medium behind the layers. Unit: none. Finite and above 0.
 - `wavelength`: Wavelength of the light in vacuum. Use the same unit as the thicknesses. Unit: length unit you choose. Finite and above 0.
 - `angle`: Angle of the light from the normal (the line at a right angle to the surface). Unit: radians. At least 0 and less than pi/2.
@@ -814,7 +814,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - `polarization`: The way the light wave swings: `Thinfilm.S` or `Thinfilm.P` (or the integer 0 or 1). Unit: none. S or P.
 - `ambient`: Refractive index of the medium that the light comes from. Unit: none. Finite and above 0.
-- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty list means a bare surface.
+- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty array means a bare surface.
 - `substrate`: Refractive index of the material under the layers. Unit: none. Complex index n + ik: n finite and above 0, k finite and 0 or more.
 - `wavelength`: Wavelength of the light in vacuum. Use the same unit as the thicknesses. Unit: length unit you choose. Finite and above 0.
 - `angle`: Angle of the light from the normal (the line at a right angle to the surface). Unit: radians. At least 0 and less than pi/2.
@@ -832,7 +832,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - `polarization`: The way the light wave swings: `Thinfilm.S` or `Thinfilm.P` (or the integer 0 or 1). Unit: none. S or P.
 - `ambient`: Refractive index of the medium that the light comes from. Unit: none. Finite and above 0.
-- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty list means a bare surface.
+- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty array means a bare surface.
 - `substrate`: Refractive index of the material under the layers. Unit: none. Complex index n + ik: n finite and above 0, k finite and 0 or more.
 - `wavelength`: Wavelength of the light in vacuum. Use the same unit as the thicknesses. Unit: length unit you choose. Finite and above 0.
 - `angle`: Angle of the light from the normal (the line at a right angle to the surface). Unit: radians. At least 0 and less than pi/2.
@@ -851,14 +851,14 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - `polarization`: The way the light wave swings: `Thinfilm.S` or `Thinfilm.P` (or the integer 0 or 1). Unit: none. S or P.
 - `ambient`: Refractive index of the medium that the light comes from. Unit: none. Finite and above 0.
-- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty list means a bare surface.
+- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty array means a bare surface.
 - `substrate`: Refractive index of the material under the layers. Unit: none. Complex index n + ik: n finite and above 0, k finite and 0 or more.
 - `wavelength`: Wavelength of the light in vacuum. Use the same unit as the thicknesses. Unit: length unit you choose. Finite and above 0.
 - `angle`: Angle of the light from the normal (the line at a right angle to the surface). Unit: radians. At least 0 and less than pi/2.
 - `layer`: Position of the layer in `layers`, counted from 0. Unit: none. Less than the number of layers.
 - `depth`: Depth inside the layer, from its ambient side. Unit: length unit you choose. Finite, 0 or more, at most the layer thickness.
 
-**Result:** `double`: the power flux at that depth, as a share of the incident power.
+**Result:** The absorbed share of incident power per unit depth, in inverse length units.
 
 ### stackLayerAbsorptances
 
@@ -870,7 +870,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - `polarization`: The way the light wave swings: `Thinfilm.S` or `Thinfilm.P` (or the integer 0 or 1). Unit: none. S or P.
 - `ambient`: Refractive index of the medium that the light comes from. Unit: none. Finite and above 0.
-- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty list means a bare surface.
+- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty array means a bare surface.
 - `substrate`: Refractive index of the material under the layers. Unit: none. Complex index n + ik: n finite and above 0, k finite and 0 or more.
 - `wavelength`: Wavelength of the light in vacuum. Use the same unit as the thicknesses. Unit: length unit you choose. Finite and above 0.
 - `angle`: Angle of the light from the normal (the line at a right angle to the surface). Unit: radians. At least 0 and less than pi/2.
@@ -886,7 +886,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Inputs:**
 
 - `ambient`: Refractive index of the medium that the light comes from. Unit: none. Finite and above 0.
-- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty list means a bare surface.
+- `layers`: The layers from the ambient side to the substrate side. Each is a `Layer`. Unit: none; length unit. At most 64 layers. An empty array means a bare surface.
 - `substrate`: Refractive index of the material under the layers. Unit: none. Complex index n + ik: n finite and above 0, k finite and 0 or more.
 - `wavelength`: Wavelength of the light in vacuum. Use the same unit as the thicknesses. Unit: length unit you choose. Finite and above 0.
 - `angle`: Angle of the light from the normal (the line at a right angle to the surface). Unit: radians. At least 0 and less than pi/2.

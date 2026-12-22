@@ -220,6 +220,28 @@ public final class BindingTest {
         }
     }
 
+    private static void detailFields() {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var detail = arena.allocate(208, 8);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_INT, 0, 257);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_INT, 4, 31);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_LONG, 8, -1L);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_LONG, 16, 23L);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_LONG, 24, 7L);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 32, 1.25);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 40, -2.5);
+            detail.setString(48, "synthetic_field");
+            detail.setString(80, "synthetic reason");
+            ThinfilmException error = new ThinfilmException(257, detail);
+            check(error.code() == 257 && error.set() == 31 && error.expected() == -1L
+                    && error.found() == 23 && error.index() == 7, "integer detail fields");
+            check(Double.doubleToRawLongBits(error.expectedValue()) == Double.doubleToRawLongBits(1.25)
+                    && Double.doubleToRawLongBits(error.foundValue()) == Double.doubleToRawLongBits(-2.5), "real detail fields");
+            detail.fill((byte) 0);
+            check(error.field().equals("synthetic_field") && error.reason().equals("synthetic reason"), "detail not copied");
+        }
+    }
+
     private static void errors() {
         try {
             Thinfilm.brewsterAngle(-1.0, 1.5);
@@ -315,6 +337,7 @@ public final class BindingTest {
         for (Row row : rows) replay(row);
         System.out.println("Java bit-exact replay: " + rows.size() + " rows");
         errors();
+        detailFields();
         threads(rows);
         page(declarations);
         double seconds = (System.nanoTime() - start) / 1e9;

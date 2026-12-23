@@ -205,6 +205,35 @@ fn run<T: Float, const N: usize>(
             },
         )
     });
+    let xi_pos = if matches!(kind, Kind::Normal) { 2 } else { 4 };
+    for (n_pos, k_pos) in [(0, 1), (2, 3)] {
+        if matches!(kind, Kind::Normal) && n_pos > 0 {
+            break;
+        }
+        let gap_gradient = core::array::from_fn(|i| {
+            if i == n_pos {
+                1.0
+            } else if i == xi_pos {
+                -1.0
+            } else {
+                0.0
+            }
+        });
+        let gap_sd = deviation(gap_gradient, u, &l);
+        let k_sd = u.get(k_pos).copied().unwrap_or(T::ZERO).to_f64();
+        let distance = get(n_pos, 1.0) - get(xi_pos, 0.0);
+        if (gap_sd > 0.0 || k_sd > 0.0)
+            && distance.abs() <= 2.0 * gap_sd
+            && get(k_pos, 0.0) <= 2.0 * k_sd
+        {
+            return Err(unavailable(if n_pos == 0 {
+                "incident/index and tangential_index have a direction-dependent derivative"
+            } else {
+                "transmitted and tangential_index have a direction-dependent derivative"
+            })
+            .into());
+        }
+    }
     let w = warning(kind, v, u, &l);
     let result = ComplexPropagated {
         re: output(nominal.re, g.map(|z| z.re), u, &l, w, (full, names(kind))),

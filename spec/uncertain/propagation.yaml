@@ -7,7 +7,7 @@ propagate_forms: "Each listed function also has a _propagate form replacing _u. 
 signatures: "Measured<T> arguments replace real inputs; Complex<Measured<T>> retains complex argument grouping. Propagation takes [T; N] values and standard deviations and Option<[[T; N]; N]> correlation."
 summary: "Analytic first-order uncertainty of scalar interface optics, with nominal result bits inherited from the plain calls."
 fixture: tests/data/uncertain_reference.tsv
-formula: "u_y = sqrt(sum_ij g_i g_j u_i u_j r_ij); g is the exact derivative of the corresponding plain formula in spec/angles.yaml, spec/angles_ext.yaml, spec/interface.yaml or spec/roughness.yaml."
+formula: "u_y = sqrt(sum_ij g_i g_j u_i u_j r_ij); g is the exact derivative of the corresponding plain formula in the corresponding plain-function specifications in spec/."
 range_note: "Nominal domains are inherited unchanged. A two-standard-deviation interval reaching an input limit or critical condition warns; a nonfinite active derivative is unavailable. All-exact measured calls bypass unused singular derivatives. Propagate requires all derivatives, even of exact inputs."
 precision: "Derivatives and covariance factorization use f64. Only final derivatives and standard deviations are rounded to f32; nominal f32 values retain the plain f32 result bits."
 correlation: "Finite, symmetric, unit diagonal, positive semidefinite. Cholesky uses a 64 epsilon residual tolerance for roundoff at rank-deficient pivots."

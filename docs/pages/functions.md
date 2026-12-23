@@ -832,7 +832,7 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 ## Numbers with uncertainty (Rust)
 
 The plain calls above remain the starting point. To include independent input standard
- deviations, use `Measured::new(value, std_dev)` and the same call with `_u` added.
+deviations, use `Measured::new(value, std_dev)` and the same call with `_u` added.
 `Complex::new_u` groups two measured components. Results expose `value`, `std_dev` and
 `warning`; displaying a result includes its warning. Complex components and s/p phases
 are independently available fields. Indices are dimensionless; angles are radians;
@@ -868,7 +868,8 @@ outputs for arbitrary input distributions.
 | `rough_reflection` | `rough_reflection_u`, `rough_reflection_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. Wavelength and roughness limits warn; zero roughness is a smooth join. |
 | `debye_waller_reflection` | `debye_waller_reflection_u`, `debye_waller_reflection_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. Wavelength and roughness limits warn; zero roughness is a smooth join. |
 
-There is no finite value jump in these functions. A singular active derivative makes its
+There is no finite value jump in these functions. Reaching the multidimensional critical-root point within two standard deviations is
+unavailable because its slope depends on direction. A singular active derivative makes its
 component unavailable with a reason; a scalar result or a result with no available component
 returns an error. `_u` ignores derivatives of exact inputs; `_propagate` requires a finite
 full gradient even when all inputs are exact. Representation changes (Smith division,

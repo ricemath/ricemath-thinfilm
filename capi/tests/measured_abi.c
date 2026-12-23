@@ -1,6 +1,6 @@
 /* C99 consumer: both inclusion orders with a second header of the same guarded types, and
  * layout checks by negative array size (no C11 needed). Compile only; no link. */
-#if defined(ORDER_FIRST)
+#ifdef ORDER_FIRST
 #include "ricemath_thinfilm_uncertain.h"
 #include "second_measured_header.h"
 #else
@@ -19,8 +19,12 @@ CHECK(l32, sizeof(rm_thinfilm_measured_layer_f32) == 24 && offsetof(rm_thinfilm_
 
 int measured_abi_use(void);
 int measured_abi_use(void) {
-    rm_thinfilm_measured a = {1.0, 0.01}, b = {1.5, 0.01}, out;
-    rm_thinfilm_measured_f32 af = {1.0f, 0.01f}, bf = {1.5f, 0.01f}, outf;
+    rm_thinfilm_measured a = {1.0, 0.01};
+    rm_thinfilm_measured b = {1.5, 0.01};
+    rm_thinfilm_measured out;
+    rm_thinfilm_measured_f32 af = {1.0f, 0.01f};
+    rm_thinfilm_measured_f32 bf = {1.5f, 0.01f};
+    rm_thinfilm_measured_f32 outf;
     int32_t note[1];
     rm_thinfilm_measured_complex z = {{1.5, 0.0}, {0.01, 0.0}};
     rm_thinfilm_measured_complex outz;

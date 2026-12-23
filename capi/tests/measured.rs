@@ -711,6 +711,24 @@ mod tests {
                     )
                 }
             }
+            _ => return None,
+        })
+    }
+    /// Generated dispatch, second half.
+    fn call_f64_2b(
+        name: &str,
+        pol: i32,
+        v: &[f64],
+        u: &[f64],
+        out: &mut [Measured<f64>],
+        note: &mut [i32],
+    ) -> Option<i32> {
+        let _ = pol;
+        let m = |i: usize| Measured {
+            value: v[i],
+            std_dev: u[i],
+        };
+        Some(match name {
             "film_reflectance" => {
                 let ambient = m(0);
                 let film = MeasuredLayer {
@@ -818,6 +836,24 @@ mod tests {
                     )
                 }
             }
+            _ => return None,
+        })
+    }
+    /// Generated dispatch, second half.
+    fn call_f64_3b(
+        name: &str,
+        pol: i32,
+        v: &[f64],
+        u: &[f64],
+        out: &mut [Measured<f64>],
+        note: &mut [i32],
+    ) -> Option<i32> {
+        let _ = pol;
+        let m = |i: usize| Measured {
+            value: v[i],
+            std_dev: u[i],
+        };
+        Some(match name {
             "cascade_transmittance" => {
                 let front_transmittance = m(0);
                 let front_reflectance_back = m(1);
@@ -922,6 +958,24 @@ mod tests {
                     )
                 }
             }
+            _ => return None,
+        })
+    }
+    /// Generated dispatch, second half.
+    fn call_f64_4b(
+        name: &str,
+        pol: i32,
+        v: &[f64],
+        u: &[f64],
+        out: &mut [Measured<f64>],
+        note: &mut [i32],
+    ) -> Option<i32> {
+        let _ = pol;
+        let m = |i: usize| Measured {
+            value: v[i],
+            std_dev: u[i],
+        };
+        Some(match name {
             "quarter_wave_thickness" => {
                 let index = m(0);
                 let wavelength = m(1);
@@ -1105,6 +1159,24 @@ mod tests {
                     )
                 }
             }
+            _ => return None,
+        })
+    }
+    /// Generated dispatch, second half.
+    fn call_f64_6b(
+        name: &str,
+        pol: i32,
+        v: &[f64],
+        u: &[f64],
+        out: &mut [Measured<f64>],
+        note: &mut [i32],
+    ) -> Option<i32> {
+        let _ = pol;
+        let m = |i: usize| Measured {
+            value: v[i],
+            std_dev: u[i],
+        };
+        Some(match name {
             "film_phase_thickness" => {
                 let ambient = m(0);
                 let film = MeasuredLayer {
@@ -1380,10 +1452,14 @@ mod tests {
         call_f64_0(name, pol, v, u, out, note)
             .or_else(|| call_f64_1(name, pol, v, u, out, note))
             .or_else(|| call_f64_2(name, pol, v, u, out, note))
+            .or_else(|| call_f64_2b(name, pol, v, u, out, note))
             .or_else(|| call_f64_3(name, pol, v, u, out, note))
+            .or_else(|| call_f64_3b(name, pol, v, u, out, note))
             .or_else(|| call_f64_4(name, pol, v, u, out, note))
+            .or_else(|| call_f64_4b(name, pol, v, u, out, note))
             .or_else(|| call_f64_5(name, pol, v, u, out, note))
             .or_else(|| call_f64_6(name, pol, v, u, out, note))
+            .or_else(|| call_f64_6b(name, pol, v, u, out, note))
             .or_else(|| call_f64_7(name, pol, v, u, out, note))
             .or_else(|| call_f64_8(name, pol, v, u, out, note))
             .or_else(|| call_f64_9(name, pol, v, u, out, note))
@@ -1613,6 +1689,24 @@ mod tests {
                     )
                 }
             }
+            _ => return None,
+        })
+    }
+    /// Generated dispatch, second half.
+    fn call_f32_2b(
+        name: &str,
+        pol: i32,
+        v: &[f32],
+        u: &[f32],
+        out: &mut [Measured<f32>],
+        note: &mut [i32],
+    ) -> Option<i32> {
+        let _ = pol;
+        let m = |i: usize| Measured {
+            value: v[i],
+            std_dev: u[i],
+        };
+        Some(match name {
             "film_reflectance" => {
                 let ambient = m(0);
                 let film = MeasuredLayer {
@@ -1720,6 +1814,24 @@ mod tests {
                     )
                 }
             }
+            _ => return None,
+        })
+    }
+    /// Generated dispatch, second half.
+    fn call_f32_3b(
+        name: &str,
+        pol: i32,
+        v: &[f32],
+        u: &[f32],
+        out: &mut [Measured<f32>],
+        note: &mut [i32],
+    ) -> Option<i32> {
+        let _ = pol;
+        let m = |i: usize| Measured {
+            value: v[i],
+            std_dev: u[i],
+        };
+        Some(match name {
             "cascade_transmittance" => {
                 let front_transmittance = m(0);
                 let front_reflectance_back = m(1);
@@ -1824,6 +1936,24 @@ mod tests {
                     )
                 }
             }
+            _ => return None,
+        })
+    }
+    /// Generated dispatch, second half.
+    fn call_f32_4b(
+        name: &str,
+        pol: i32,
+        v: &[f32],
+        u: &[f32],
+        out: &mut [Measured<f32>],
+        note: &mut [i32],
+    ) -> Option<i32> {
+        let _ = pol;
+        let m = |i: usize| Measured {
+            value: v[i],
+            std_dev: u[i],
+        };
+        Some(match name {
             "quarter_wave_thickness" => {
                 let index = m(0);
                 let wavelength = m(1);
@@ -2007,6 +2137,24 @@ mod tests {
                     )
                 }
             }
+            _ => return None,
+        })
+    }
+    /// Generated dispatch, second half.
+    fn call_f32_6b(
+        name: &str,
+        pol: i32,
+        v: &[f32],
+        u: &[f32],
+        out: &mut [Measured<f32>],
+        note: &mut [i32],
+    ) -> Option<i32> {
+        let _ = pol;
+        let m = |i: usize| Measured {
+            value: v[i],
+            std_dev: u[i],
+        };
+        Some(match name {
             "film_phase_thickness" => {
                 let ambient = m(0);
                 let film = MeasuredLayer {
@@ -2282,10 +2430,14 @@ mod tests {
         call_f32_0(name, pol, v, u, out, note)
             .or_else(|| call_f32_1(name, pol, v, u, out, note))
             .or_else(|| call_f32_2(name, pol, v, u, out, note))
+            .or_else(|| call_f32_2b(name, pol, v, u, out, note))
             .or_else(|| call_f32_3(name, pol, v, u, out, note))
+            .or_else(|| call_f32_3b(name, pol, v, u, out, note))
             .or_else(|| call_f32_4(name, pol, v, u, out, note))
+            .or_else(|| call_f32_4b(name, pol, v, u, out, note))
             .or_else(|| call_f32_5(name, pol, v, u, out, note))
             .or_else(|| call_f32_6(name, pol, v, u, out, note))
+            .or_else(|| call_f32_6b(name, pol, v, u, out, note))
             .or_else(|| call_f32_7(name, pol, v, u, out, note))
             .or_else(|| call_f32_8(name, pol, v, u, out, note))
             .or_else(|| call_f32_9(name, pol, v, u, out, note))

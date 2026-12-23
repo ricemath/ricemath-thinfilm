@@ -13,37 +13,37 @@ use crate::{Complex, Float, Layer, Polarization};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 #[derive(Clone, Copy)]
-struct D<const N: usize> {
-    v: f64,
-    g: [f64; N],
+pub(super) struct D<const N: usize> {
+    pub(super) v: f64,
+    pub(super) g: [f64; N],
 }
 impl<const N: usize> D<N> {
-    fn c(v: f64) -> Self {
+    pub(super) fn c(v: f64) -> Self {
         Self { v, g: [0.0; N] }
     }
-    fn var(i: usize, v: f64) -> Self {
+    pub(super) fn var(i: usize, v: f64) -> Self {
         Self {
             v,
             g: core::array::from_fn(|k| if k == i { 1.0 } else { 0.0 }),
         }
     }
-    fn chain(self, v: f64, slope: f64) -> Self {
+    pub(super) fn chain(self, v: f64, slope: f64) -> Self {
         Self {
             v,
             g: self.g.map(|x| x * slope),
         }
     }
-    fn exp(self) -> Self {
+    pub(super) fn exp(self) -> Self {
         let e = libm::exp(self.v);
         self.chain(e, e)
     }
-    fn sin(self) -> Self {
+    pub(super) fn sin(self) -> Self {
         self.chain(libm::sin(self.v), libm::cos(self.v))
     }
-    fn cos(self) -> Self {
+    pub(super) fn cos(self) -> Self {
         self.chain(libm::cos(self.v), -libm::sin(self.v))
     }
-    fn sqrt(self) -> Self {
+    pub(super) fn sqrt(self) -> Self {
         let s = libm::sqrt(self.v);
         self.chain(s, 0.5 / s)
     }
@@ -95,33 +95,33 @@ impl<const N: usize> Neg for D<N> {
 }
 
 #[derive(Clone, Copy)]
-struct Z<const N: usize> {
-    re: D<N>,
-    im: D<N>,
+pub(super) struct Z<const N: usize> {
+    pub(super) re: D<N>,
+    pub(super) im: D<N>,
 }
 impl<const N: usize> Z<N> {
-    fn real(re: D<N>) -> Self {
+    pub(super) fn real(re: D<N>) -> Self {
         Self { re, im: D::c(0.0) }
     }
-    fn one() -> Self {
+    pub(super) fn one() -> Self {
         Self::real(D::c(1.0))
     }
-    fn conj(self) -> Self {
+    pub(super) fn conj(self) -> Self {
         Self {
             re: self.re,
             im: -self.im,
         }
     }
-    fn scale(self, s: D<N>) -> Self {
+    pub(super) fn scale(self, s: D<N>) -> Self {
         Self {
             re: self.re * s,
             im: self.im * s,
         }
     }
-    fn norm_sqr(self) -> D<N> {
+    pub(super) fn norm_sqr(self) -> D<N> {
         self.re * self.re + self.im * self.im
     }
-    fn cis(self) -> Self {
+    pub(super) fn cis(self) -> Self {
         let m = (-self.im).exp();
         Self {
             re: m * self.re.cos(),
@@ -169,7 +169,7 @@ impl<const N: usize> Div for Z<N> {
 }
 
 // q = sqrt(n^2 - xi^2): the value has the branch of the plain function, the slope is dz / (2 q).
-fn qz<const N: usize>(n: Z<N>, xi: D<N>) -> Z<N> {
+pub(super) fn qz<const N: usize>(n: Z<N>, xi: D<N>) -> Z<N> {
     let q = crate::interface::q_of(Complex::new(n.re.v, n.im.v), xi.v);
     let z = n * n - Z::real(xi * xi);
     let mut out = Z {
@@ -224,7 +224,7 @@ fn airy<const N: usize>(p: Polarization, x: &[D<N>; N], sub: Z<N>) -> (Z<N>, Z<N
     let den = Z::one() + r01 * x2;
     ((r01 + x2) / den, ((t01 * t12) * e1) / den, n0, xi)
 }
-fn seeds<T: Float, const N: usize>(v: [T; N]) -> [D<N>; N] {
+pub(super) fn seeds<T: Float, const N: usize>(v: [T; N]) -> [D<N>; N] {
     core::array::from_fn(|i| D::var(i, v[i].to_f64()))
 }
 fn unit_warn<T: Float, const N: usize>(
@@ -1138,4 +1138,95 @@ pub fn slab_reflectance_propagate<T: Float>(
     let int = internal_dual(slab, x[3], xi, x[5]);
     let d = cascade_r(&[fr, ft, frb, ftb, br, int]);
     cx.real(nominal, d, None)
+}
+
+/// Uncertain form of [`crate::incoherent::slab_transmittance`] with analytic derivatives.
+/// # Usage
+/// One measured number for each real input, in the order of the plain function.
+/// A limit within two standard deviations gives the `near_limit` warning.
+/// # Errors
+/// Rejects invalid nominal inputs or standard deviations.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Complex, Layer, Polarization, uncertain::*};
+/// let m = Measured::exact;
+/// let r = slab_transmittance_u(Polarization::S, m(1.0_f64), Layer::new_u(Complex::new_u(m(1.5), m(0.001)), m(1000.0)), m(1.0), m(550.0), m(0.3)).unwrap();
+/// assert!(r.value > 0.0);
+/// ```
+/// # See also
+/// [`crate::incoherent::slab_transmittance`].
+pub fn slab_transmittance_u<T: Float>(
+    polarization: Polarization,
+    ambient: Measured<T>,
+    slab: Layer<Measured<T>>,
+    exit: Measured<T>,
+    wavelength: Measured<T>,
+    angle: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let all = [
+        ambient,
+        slab.index.re,
+        slab.index.im,
+        slab.thickness,
+        exit,
+        wavelength,
+        angle,
+    ];
+    Ok(slab_transmittance_propagate(
+        polarization,
+        all.map(Measured::value),
+        all.map(Measured::std_dev),
+        None,
+    )?
+    .output)
+}
+/// Lower-level form of [`slab_transmittance_u`] with the full gradient.
+/// # Usage
+/// Order: ambient, slab.re, slab.im, thickness, exit, wavelength, angle. The correlation is optional.
+/// # Errors
+/// Rejects invalid nominal inputs, standard deviations or correlations.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Polarization, uncertain::*};
+/// let r = slab_transmittance_propagate(Polarization::S, [1.0_f64, 1.5, 0.001, 1000.0, 1.0, 550.0, 0.3], [0.001; 7], None).unwrap();
+/// assert!(r.output.std_dev >= 0.0);
+/// ```
+/// # See also
+/// [`crate::incoherent::slab_transmittance`].
+pub fn slab_transmittance_propagate<T: Float>(
+    polarization: Polarization,
+    values: [T; 7],
+    std_dev: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+) -> Result<Propagated<T, 7>, UncertainError> {
+    let [a, nr, nk, d, e, wl, ang] = values;
+    let nominal = crate::incoherent::slab_transmittance(
+        polarization,
+        a,
+        Layer::new(Complex::new(nr, nk), d),
+        e,
+        wl,
+        ang,
+    )?;
+    let cx = Ctx {
+        v: values,
+        u: std_dev,
+        r: correlation,
+        names: SLAB,
+        angle: Some(6),
+        full: true,
+        unit: false,
+    };
+    let x = seeds(values);
+    let xi = x[0] * x[6].sin();
+    let (n0, ne, slab) = (Z::real(x[0]), Z::real(x[4]), Z { re: x[1], im: x[2] });
+    let bare = |ni: Z<7>, nt: Z<7>| {
+        let (r, t) = coeffs(polarization, ni, nt, xi);
+        (r.norm_sqr(), power(polarization, t, ni, nt, xi))
+    };
+    let (_, ft) = bare(n0, slab);
+    let (frb, _) = bare(slab, n0);
+    let (br, bt) = bare(slab, ne);
+    let int = internal_dual(slab, x[3], xi, x[5]);
+    cx.real(nominal, cascade_t(ft, frb, br, bt, int), None)
 }

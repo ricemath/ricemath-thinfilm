@@ -160,6 +160,47 @@ fn mpmath_reference_replay() -> Result<(), Box<dyn core::error::Error>> {
             "cascade_reflectance" => scalar!(cascade_reflectance_propagate, 6),
             "cascade_transmittance" => scalar!(cascade_transmittance_propagate, 5),
             "slab_reflectance" => scalar!(slab_reflectance_propagate, 7, pol),
+            "slab_transmittance" => scalar!(slab_transmittance_propagate, 7, pol),
+            "quarter_wave_thickness" => scalar!(quarter_wave_thickness_propagate, 3),
+            "bragg_reflectance" => verify(
+                bragg_reflectance_propagate(
+                    4,
+                    reference::<4>(values)?,
+                    reference::<4>(u)?,
+                    Some(matrix::<4>(rho)),
+                )?,
+                gradient,
+                sd,
+            )?,
+            "ideal_ar_index" => scalar!(ideal_ar_index_propagate, 2),
+            "quarter_wave_ar_reflectance" => scalar!(quarter_wave_ar_reflectance_propagate, 3),
+            "bragg_bandwidth" => scalar!(bragg_bandwidth_propagate, 2),
+            "v_coat_thicknesses" => {
+                let x = v_coat_thicknesses_propagate(
+                    reference(values)?,
+                    reference(u)?,
+                    Some(matrix(rho)),
+                )?;
+                verify(
+                    if component == "0" { x.outer? } else { x.inner? },
+                    gradient,
+                    sd,
+                )?;
+            }
+            "rho_from_angles" => complex!(rho_from_angles_propagate, 2),
+            "pseudo_dielectric" => complex!(pseudo_dielectric_propagate, 6),
+            "pseudo_dielectric_from_angles" => {
+                complex!(pseudo_dielectric_from_angles_propagate, 4);
+            }
+            "ellipsometric_nsc" => {
+                let x = ellipsometric_nsc_propagate(
+                    reference(values)?,
+                    reference(u)?,
+                    Some(matrix(rho)),
+                )?;
+                let k: usize = component.parse()?;
+                verify(x[k]?, gradient, sd)?;
+            }
             _ => return Err("unknown reference function".into()),
         }
     }
@@ -726,5 +767,68 @@ fn part2_bits_exact_inputs_and_near_limit() -> Result<(), UncertainError> {
         4.0,
     )?;
     assert!(x.warning.is_some());
+    Ok(())
+}
+
+#[test]
+fn part3_bits_exact_inputs_and_near_limit() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_thinfilm::{Layer, ellipsometry, incoherent, quarterwave};
+    let m = Measured::<f64>::exact;
+    let slab = Layer::new_u(Complex::new_u(m(1.5), m(0.001)), m(1000.0));
+    let t = slab_transmittance_u(Polarization::P, m(1.0), slab, m(1.0), m(550.0), m(0.3))?;
+    let plain = incoherent::slab_transmittance(
+        Polarization::P,
+        1.0_f64,
+        Layer::new(Complex::new(1.5, 0.001), 1000.0),
+        1.0_f64,
+        550.0,
+        0.3,
+    )?;
+    assert_eq!(t.value.to_bits(), plain.to_bits());
+    assert_eq!(t.std_dev.to_bits(), 0.0_f64.to_bits());
+    let q = quarter_wave_thickness_u(m(2.0), m(550.0), m(0.4))?;
+    assert_eq!(
+        q.value.to_bits(),
+        quarterwave::quarter_wave_thickness(2.0_f64, 550.0, 0.4)?.to_bits()
+    );
+    let b = bragg_reflectance_u(m(2.3), m(1.45), 0, m(1.0), m(1.52))?;
+    assert_eq!(
+        b.value.to_bits(),
+        quarterwave::bragg_reflectance(2.3_f64, 1.45, 0, 1.0, 1.52)?.to_bits()
+    );
+    let r = rho_from_angles_u(m(0.5), m(1.0))?;
+    assert_eq!(
+        r.re?.value.to_bits(),
+        ellipsometry::rho_from_angles(0.5_f64, 1.0)?.re.to_bits()
+    );
+    // near_limit: thickness input within two standard deviations of zero; index near the tangential index.
+    let w = quarter_wave_thickness_u(
+        Measured::new(2.0, 0.01)?,
+        Measured::new(550.0, 1.0)?,
+        Measured::new(1.99, 0.01)?,
+    )?;
+    assert!(w.warning.is_some());
+    let w = ideal_ar_index_u(Measured::new(1.0, 0.6)?, m(2.25))?;
+    assert_eq!(w.warning.map(|x| x.input), Some("ambient"));
+    // Corner of the bandwidth at equal indices: at least 0.99 of a fixed-seed Monte Carlo deviation.
+    let (su, sd_in) = (0.01, 0.01_f64);
+    let c = bragg_bandwidth_u(Measured::new(1.8, su)?, Measured::new(1.8, sd_in)?)?;
+    assert!(c.warning.is_some());
+    let mut seed = 11_u32;
+    let (mut mean, mut sum) = (0.0, 0.0);
+    for count in 1..=30_000 {
+        let (a, b) = (draw(&mut seed) * su, draw(&mut seed) * sd_in);
+        let v = quarterwave::bragg_bandwidth(1.8 + a, 1.8 + b)?;
+        let delta = v - mean;
+        mean += delta / f64::from(count);
+        sum += delta * (v - mean);
+    }
+    assert!(c.std_dev >= 0.99 * (sum / 29_999.0).sqrt());
+    // Invalid standard deviation names itself; a V coat at the all-equal point is unavailable.
+    assert!(bragg_bandwidth_propagate([2.0, 1.0], [-1.0, 0.0], None).is_err());
+    let flat = v_coat_thicknesses_u(Measured::new(1.5, 0.01)?, m(1.5), m(1.5), m(1.5), m(550.0));
+    assert!(matches!(flat, Err(UncertainError::Unavailable(_))));
+    let exact = v_coat_thicknesses_u(m(1.5), m(1.5), m(1.5), m(1.5), m(550.0))?;
+    assert_eq!(exact.outer?.std_dev.to_bits(), 0.0_f64.to_bits());
     Ok(())
 }

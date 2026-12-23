@@ -77,7 +77,7 @@ mod tests {
     #[test]
     fn atomic_errors() {
         let v = [1.0, 1.5];
-        let mut check = |u: &[f64; 2], r: Option<&[f64; 4]>, null_out: bool| {
+        let check = |u: &[f64; 2], r: Option<&[f64; 4]>, null_out: bool| {
             let (mut ov, mut os, mut on, mut g) = ([SENTINEL; 1], [SENTINEL; 1], [99_i32; 1], [SENTINEL; 2]);
             let mut d = detail();
             let rp = r.map_or(core::ptr::null(), |x| x.as_ptr());

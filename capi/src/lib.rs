@@ -5,6 +5,8 @@
 extern crate std;
 use core::ffi::c_char;
 use ricemath_thinfilm::{Complex, Error, Float, Layer, Polarization};
+mod uncertain;
+pub use uncertain::*;
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {

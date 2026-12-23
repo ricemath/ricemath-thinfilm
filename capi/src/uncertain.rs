@@ -2,7 +2,7 @@
 //! correlation arrays in, value, standard deviation and note arrays out, optional gradient.
 //! Every check runs before the first output write, so an error leaves all outputs unchanged.
 use super::{
-    Fault, RM_THINFILM_INVALID_INPUT, RM_THINFILM_NULL_POINTER, RmThinfilmErrorDetail,
+    Fault, RM_THINFILM_NULL_POINTER, RmThinfilmErrorDetail,
     argument_code, fault_of, finish, invoke, polarization,
 };
 use core::ffi::c_char;
@@ -154,9 +154,11 @@ fn run_prop<T: Float, const N: usize, const M: usize>(
                 sd[j] = p.output.std_dev;
                 grad[j] = p.gradient;
                 if let Some(w) = p.output.warning {
-                    let kind = match w.kind {
-                        WarningKind::NearLimit => RM_THINFILM_NOTE_NEAR_LIMIT,
-                        _ => RM_THINFILM_NOTE_NEAR_LIMIT,
+                    // Only `near_limit` exists; the kind is non-exhaustive.
+                    let kind = if matches!(w.kind, WarningKind::NearLimit) {
+                        RM_THINFILM_NOTE_NEAR_LIMIT
+                    } else {
+                        RM_THINFILM_NOTE_NEAR_LIMIT
                     };
                     note[j] = note_of(kind, slot(&names, w.input));
                 }
@@ -248,6 +250,3 @@ prop_export!("Pseudo dielectric function [re, im]; inputs r_p (2), r_s (2), ambi
 prop_export!("Quarter-wave thickness; inputs index, wavelength, tangential_index.", rm_thinfilm_quarter_wave_thickness_propagate, rm_thinfilm_quarter_wave_thickness_propagate_f32, 3, 1, ["index", "wavelength", "tangential_index"], [], |v, u, r| Ok(uncertain::quarter_wave_thickness_propagate(v, u, r).map(one)));
 prop_export!("Bragg reflectance; exact pairs, then inputs high, low, ambient, substrate.", rm_thinfilm_bragg_reflectance_propagate, rm_thinfilm_bragg_reflectance_propagate_f32, 4, 1, ["high", "low", "ambient", "substrate"], [pairs: u32], |v, u, r| Ok(uncertain::bragg_reflectance_propagate(pairs, v, u, r).map(one)));
 prop_export!("Bragg bandwidth; inputs high, low.", rm_thinfilm_bragg_bandwidth_propagate, rm_thinfilm_bragg_bandwidth_propagate_f32, 2, 1, ["high", "low"], [], |v, u, r| Ok(uncertain::bragg_bandwidth_propagate(v, u, r).map(one)));
-
-#[allow(dead_code)]
-const _: i32 = RM_THINFILM_INVALID_INPUT;

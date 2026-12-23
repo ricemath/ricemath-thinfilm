@@ -8,11 +8,33 @@ spectral weights. Use Java 22 or later. No third-party Java package is needed.
 
 ## Install
 
-Get the sources from [the Java directory](https://github.com/ricemath/ricemath-thinfilm/tree/main/java).
-Use the matching C shared library for your operating system and processor.
-Its name is `libricemath_thinfilm_capi.so` on Linux,
-`libricemath_thinfilm_capi.dylib` on macOS or `ricemath_thinfilm_capi.dll` on Windows.
-You can build it from the source distribution with Cargo. From the source directory:
+Add one dependency. The jar holds the C library of each platform, so you install no C library.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-thinfilm</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-thinfilm:0.1.2'
+```
+
+Platforms in the jar (folder `native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`,
+`macos-x86_64`, `macos-aarch64` and `windows-x86_64`. On another platform the loader
+error names the platform; set the property `ricemath.thinfilm.lib` to your own build.
+
+## Build from source
+
+Build the C shared library for your platform with Cargo. Its name is
+`libricemath_thinfilm_capi.so` on Linux, `libricemath_thinfilm_capi.dylib` on macOS or
+`ricemath_thinfilm_capi.dll` on Windows. From the source directory:
 
 ```sh
 cargo build --offline --locked --release -p ricemath-thinfilm-capi
@@ -33,12 +55,12 @@ match your operating system. The loader tries these locations in order:
 
 1. The file in the system property `ricemath.thinfilm.lib`.
 2. The file in the environment variable `RICEMATH_THINFILM_LIB`.
-3. A jar resource at `/com/ricemath/thinfilm/native/` followed by the native file name.
+3. The jar resource `/native/<os>-<arch>/` followed by the native file name.
 4. `java.library.path`, then the operating system library search path.
 
 An unavailable location falls through to the next. If none works, the message
-names the property and expected file name. A jar resource is copied to a temporary
-directory and scheduled for deletion when Java exits.
+names the platform, the property and the expected file name. A jar resource is copied to a
+private temporary directory and removed when Java exits.
 
 ## Example
 

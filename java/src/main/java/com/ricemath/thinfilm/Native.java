@@ -32,6 +32,16 @@ final class Native {
         private static final SymbolLookup SYMBOLS = load();
     }
 
+    /** Name a platform as the jar folder name, for example linux-x86_64. */
+    static String platform(String osName, String osArch) {
+        String name = osName.toLowerCase(java.util.Locale.ROOT);
+        String os = name.contains("win") ? "windows" : name.contains("mac") || name.contains("darwin") ? "macos" : "linux";
+        String cpu = osArch.toLowerCase(java.util.Locale.ROOT);
+        String arch = cpu.equals("aarch64") || cpu.equals("arm64") ? "aarch64"
+                : cpu.equals("amd64") || cpu.equals("x86_64") ? "x86_64" : cpu;
+        return os + "-" + arch;
+    }
+
     // FFM requires native access; descriptors and static C strings follow the repository header.
     @SuppressWarnings("restricted")
     private static SymbolLookup load() {
@@ -47,12 +57,20 @@ final class Native {
                 }
             }
         }
-        try (InputStream input = Native.class.getResourceAsStream("/com/ricemath/thinfilm/native/" + file)) {
+        String platform = platform(System.getProperty("os.name", ""), System.getProperty("os.arch", ""));
+        try (InputStream input = Native.class.getResourceAsStream("/native/" + platform + "/" + file)) {
             if (input != null) {
-                Path unpacked = Files.createTempDirectory("ricemath-thinfilm-").resolve(file);
+                Path folder = Files.createTempDirectory("ricemath-thinfilm-");
+                Path unpacked = folder.resolve(file);
                 Files.copy(input, unpacked);
-                unpacked.getParent().toFile().deleteOnExit();
-                unpacked.toFile().deleteOnExit();
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                    try {
+                        Files.deleteIfExists(unpacked);
+                        Files.deleteIfExists(folder);
+                    } catch (IOException ignored) {
+                        // The folder is private to this process; a failed removal is not an error.
+                    }
+                }));
                 return SymbolLookup.libraryLookup(unpacked, Arena.global());
             }
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
@@ -71,7 +89,7 @@ final class Native {
             failures.add(error);
         }
         UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + file
-                + "; set -Dricemath.thinfilm.lib=/absolute/path/" + file
+                + " for platform " + platform + " (the jar holds no native/" + platform + "/" + file + "); set -Dricemath.thinfilm.lib=/absolute/path/" + file
                 + " or RICEMATH_THINFILM_LIB");
         failures.forEach(error::addSuppressed);
         throw error;

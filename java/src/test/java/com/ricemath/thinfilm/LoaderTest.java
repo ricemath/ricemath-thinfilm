@@ -47,7 +47,8 @@ public final class LoaderTest {
                 Files.copy(file, output);
                 output.closeEntry();
             }
-            output.putNextEntry(new JarEntry("com/ricemath/thinfilm/native/" + nativeLibrary.getFileName()));
+            output.putNextEntry(new JarEntry("native/" + Native.platform(System.getProperty("os.name"),
+                    System.getProperty("os.arch")) + "/" + nativeLibrary.getFileName()));
             Files.copy(nativeLibrary, output);
             output.closeEntry();
         }
@@ -65,6 +66,8 @@ public final class LoaderTest {
                     Thinfilm.version();
                     throw new AssertionError("missing library accepted");
                 } catch (UnsatisfiedLinkError expected) {
+                    check(expected.getMessage().contains(Native.platform(System.getProperty("os.name"),
+                            System.getProperty("os.arch"))), "loader diagnostic lacks platform");
                     check(expected.getMessage().contains("ricemath.thinfilm.lib")
                             && expected.getMessage().contains(System.mapLibraryName("ricemath_thinfilm_capi")),
                             "loader diagnostic lacks property or file");
@@ -87,6 +90,9 @@ public final class LoaderTest {
         Path jar = bundledJar(Path.of(classpath), library);
         run(jar.toString(), absent, absent, absent, false);
         check(System.nanoTime() - started < TimeUnit.MINUTES.toNanos(1), "loader tests exceeded one minute");
+        check(Native.platform("Mac OS X", "aarch64").equals("macos-aarch64")
+                && Native.platform("Windows 11", "amd64").equals("windows-x86_64")
+                && Native.platform("Linux", "amd64").equals("linux-x86_64"), "platform names");
         System.out.println("Java loader property, environment, jar, system path and missing-file checks passed");
     }
 }

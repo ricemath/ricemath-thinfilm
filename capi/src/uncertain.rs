@@ -186,14 +186,19 @@ pub extern "C" fn rm_thinfilm_uncertain_note_text(note: i32) -> *const c_char {
     text.as_ptr().cast()
 }
 
+macro_rules! lead_ty {
+    (i32, $t:ty) => { i32 };
+    (u32, $t:ty) => { u32 };
+    (real, $t:ty) => { $t };
+}
 macro_rules! prop_export {
     ($doc:literal, $f64:ident, $f32:ident, $n:literal, $m:literal, $names:expr,
-     [$($lead:ident: $lt:ty),*], |$v:ident, $u:ident, $r:ident| $call:expr) => {
+     [$($lead:ident: $lt:ident),*], |$v:ident, $u:ident, $r:ident| $call:expr) => {
         prop_export!(@one $doc, $f64, f64, $n, $m, $names, [$($lead: $lt),*], |$v, $u, $r| $call);
         prop_export!(@one $doc, $f32, f32, $n, $m, $names, [$($lead: $lt),*], |$v, $u, $r| $call);
     };
     (@one $doc:literal, $name:ident, $t:ty, $n:literal, $m:literal, $names:expr,
-     [$($lead:ident: $lt:ty),*], |$v:ident, $u:ident, $r:ident| $call:expr) => {
+     [$($lead:ident: $lt:ident),*], |$v:ident, $u:ident, $r:ident| $call:expr) => {
         #[doc = $doc]
         ///
         /// Arrays hold the real input components in plain signature order. `correlation`
@@ -203,7 +208,7 @@ macro_rules! prop_export {
         /// writable and disjoint from every other argument. Outputs are written only on code 0.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
-            $($lead: $lt,)*
+            $($lead: lead_ty!($lt, $t),)*
             value: *const $t,
             std_dev: *const $t,
             correlation: *const $t,
@@ -347,3 +352,21 @@ fn ellipsometric_angles_prop<T: Float>(
     Ok([Ok(p_psi), p_delta])
 }
 prop_export!("Ellipsometric angles [psi, delta]; inputs r_p (2), r_s (2). Delta is unavailable at the phase wrap.", rm_thinfilm_ellipsometric_angles_propagate, rm_thinfilm_ellipsometric_angles_propagate_f32, 4, 2, ["r_p", "r_p", "r_s", "r_s"], [], |v, u, r| Ok(ellipsometric_angles_prop(v, u, r)));
+
+const ROUGH: [&str; 7] = ["incident", "incident", "transmitted", "transmitted", "tangential_index", "wavelength", "roughness"];
+prop_export!("Rough reflection [re, im]; inputs incident (2), transmitted (2), tangential_index, wavelength, roughness.", rm_thinfilm_rough_reflection_propagate, rm_thinfilm_rough_reflection_propagate_f32, 7, 2, ROUGH, [polarization: i32], |v, u, r| Ok(uncertain::rough_reflection_propagate(pol_of(polarization)?, v, u, r).map(cx)));
+prop_export!("Debye-Waller reflection [re, im]; inputs as rough reflection.", rm_thinfilm_debye_waller_reflection_propagate, rm_thinfilm_debye_waller_reflection_propagate_f32, 7, 2, ROUGH, [polarization: i32], |v, u, r| Ok(uncertain::debye_waller_reflection_propagate(pol_of(polarization)?, v, u, r).map(cx)));
+prop_export!("Rough transmission [re, im]; inputs as rough reflection.", rm_thinfilm_rough_transmission_propagate, rm_thinfilm_rough_transmission_propagate_f32, 7, 2, ROUGH, [polarization: i32], |v, u, r| Ok(uncertain::rough_transmission_propagate(pol_of(polarization)?, v, u, r).map(cx)));
+prop_export!("Rough interface reflectance; inputs as rough reflection.", rm_thinfilm_rough_interface_reflectance_propagate, rm_thinfilm_rough_interface_reflectance_propagate_f32, 7, 1, ROUGH, [polarization: i32], |v, u, r| Ok(uncertain::rough_interface_reflectance_propagate(pol_of(polarization)?, v, u, r).map(one)));
+prop_export!("Film phase thickness [re, im]; inputs ambient, film.index (2), film.thickness, wavelength, angle.", rm_thinfilm_film_phase_thickness_propagate, rm_thinfilm_film_phase_thickness_propagate_f32, 6, 2, ["ambient", "film", "film", "film", "wavelength", "angle"], [], |v, u, r| Ok(uncertain::film_phase_thickness_propagate(v, u, r).map(cx)));
+prop_export!("Film extremum wavelength; exact order, then inputs ambient, film_index, thickness, angle.", rm_thinfilm_film_extremum_wavelength_propagate, rm_thinfilm_film_extremum_wavelength_propagate_f32, 4, 1, ["ambient", "film_index", "thickness", "angle"], [order: real], |v, u, r| Ok(uncertain::film_extremum_wavelength_propagate(v, u, order, r).map(one)));
+prop_export!("Film thickness from fringes; inputs ambient, film_index, angle, wavelength_1, wavelength_2.", rm_thinfilm_film_thickness_from_fringes_propagate, rm_thinfilm_film_thickness_from_fringes_propagate_f32, 5, 1, ["ambient", "film_index", "angle", "wavelength_1", "wavelength_2"], [], |v, u, r| Ok(uncertain::film_thickness_from_fringes_propagate(v, u, r).map(one)));
+prop_export!("Ideal anti-reflection index; inputs ambient, substrate.", rm_thinfilm_ideal_ar_index_propagate, rm_thinfilm_ideal_ar_index_propagate_f32, 2, 1, ["ambient", "substrate"], [], |v, u, r| Ok(uncertain::ideal_ar_index_propagate(v, u, r).map(one)));
+prop_export!("Quarter-wave AR reflectance; inputs ambient, film, substrate.", rm_thinfilm_quarter_wave_ar_reflectance_propagate, rm_thinfilm_quarter_wave_ar_reflectance_propagate_f32, 3, 1, ["ambient", "film", "substrate"], [], |v, u, r| Ok(uncertain::quarter_wave_ar_reflectance_propagate(v, u, r).map(one)));
+prop_export!("V-coat thicknesses [outer, inner]; inputs ambient, outer, inner, substrate, wavelength.", rm_thinfilm_v_coat_thicknesses_propagate, rm_thinfilm_v_coat_thicknesses_propagate_f32, 5, 2, ["ambient", "outer", "inner", "substrate", "wavelength"], [], |v, u, r| Ok(uncertain::v_coat_thicknesses_propagate(v, u, r).map(|t| [t.outer, t.inner])));
+prop_export!("Rho from angles [re, im]; inputs psi, delta.", rm_thinfilm_rho_from_angles_propagate, rm_thinfilm_rho_from_angles_propagate_f32, 2, 2, ["psi", "delta"], [], |v, u, r| Ok(uncertain::rho_from_angles_propagate(v, u, r).map(cx)));
+prop_export!("Ellipsometric n, s, c; inputs psi, delta.", rm_thinfilm_ellipsometric_nsc_propagate, rm_thinfilm_ellipsometric_nsc_propagate_f32, 2, 3, ["psi", "delta"], [], |v, u, r| Ok(uncertain::ellipsometric_nsc_propagate(v, u, r)));
+prop_export!("Pseudo dielectric from angles [re, im]; inputs psi, delta, ambient, angle.", rm_thinfilm_pseudo_dielectric_from_angles_propagate, rm_thinfilm_pseudo_dielectric_from_angles_propagate_f32, 4, 2, ["psi", "delta", "ambient", "angle"], [], |v, u, r| Ok(uncertain::pseudo_dielectric_from_angles_propagate(v, u, r).map(cx)));
+prop_export!("TIR phase shifts [s, p]; inputs incident, transmitted, angle.", rm_thinfilm_tir_phase_shifts_propagate, rm_thinfilm_tir_phase_shifts_propagate_f32, 3, 2, ["incident", "transmitted", "angle"], [], |v, u, r| Ok(uncertain::tir_phase_shifts_propagate(v, u, r).map(|p| [p.s, p.p])));
+prop_export!("TIR phase difference; inputs incident, transmitted, angle.", rm_thinfilm_tir_phase_difference_propagate, rm_thinfilm_tir_phase_difference_propagate_f32, 3, 1, ["incident", "transmitted", "angle"], [], |v, u, r| Ok(uncertain::tir_phase_difference_propagate(v, u, r).map(one)));
+prop_export!("Penetration depth; inputs incident, transmitted, angle, wavelength.", rm_thinfilm_penetration_depth_propagate, rm_thinfilm_penetration_depth_propagate_f32, 4, 1, ["incident", "transmitted", "angle", "wavelength"], [], |v, u, r| Ok(uncertain::penetration_depth_propagate(v, u, r).map(one)));

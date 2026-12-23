@@ -134,6 +134,28 @@ fn mpmath_reference_replay() -> Result<(), Box<dyn core::error::Error>> {
             "interface_transmittance" => scalar!(interface_transmittance_propagate, 5, pol),
             "rough_reflection" => complex!(rough_reflection_propagate, 7, pol),
             "debye_waller_reflection" => complex!(debye_waller_reflection_propagate, 7, pol),
+            "rough_transmission" => complex!(rough_transmission_propagate, 7, pol),
+            "rough_interface_reflectance" => scalar!(rough_interface_reflectance_propagate, 7, pol),
+            "film_reflection" => complex!(film_reflection_propagate, 8, pol),
+            "film_transmission" => complex!(film_transmission_propagate, 8, pol),
+            "film_reflectance" => scalar!(film_reflectance_propagate, 8, pol),
+            "film_transmittance" => scalar!(film_transmittance_propagate, 8, pol),
+            "film_phase_thickness" => complex!(film_phase_thickness_propagate, 6),
+            "film_extremum_wavelength" => verify(
+                film_extremum_wavelength_propagate(
+                    reference::<4>(values)?,
+                    reference::<4>(u)?,
+                    4.0,
+                    Some(matrix::<4>(rho)),
+                )?,
+                gradient,
+                sd,
+            )?,
+            "film_thickness_from_fringes" => scalar!(film_thickness_from_fringes_propagate, 5),
+            "internal_transmittance" => scalar!(internal_transmittance_propagate, 5),
+            "cascade_reflectance" => scalar!(cascade_reflectance_propagate, 6),
+            "cascade_transmittance" => scalar!(cascade_transmittance_propagate, 5),
+            "slab_reflectance" => scalar!(slab_reflectance_propagate, 7, pol),
             _ => return Err("unknown reference function".into()),
         }
     }

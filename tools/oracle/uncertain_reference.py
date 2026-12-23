@@ -5,8 +5,8 @@ exponentials. mpmath differentiates these definitions; this script does not read
 Run: python3 tools/oracle/uncertain_reference.py
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import mpmath as mp
 
@@ -14,7 +14,7 @@ mp.mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def angles(name, x):
+def angles(name: str, x: tuple[mp.mpf, ...]) -> list[mp.mpf]:
     """Evaluate the lossless angle definitions of spec/angles and extensions."""
     a, b = x[:2]
     if name == "brewster_angle":
@@ -35,7 +35,7 @@ def angles(name, x):
     return [x[3] / (2 * mp.pi * a * w)]
 
 
-def interface(name, x, pol):
+def interface(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
     """Evaluate complex boundary equations of spec/interface and roughness specs."""
     ni = mp.mpc(x[0], x[1])
     if name == "normal_index":
@@ -64,37 +64,83 @@ def interface(name, x, pol):
     return [z.real, z.imag]
 
 
-def generate():
+def vector(xs: list[mp.mpf]) -> str:
+    """Format a reference vector without losing derivative precision."""
+    return ";".join(mp.nstr(v, 40) for v in xs)
+
+
+def generate() -> str:
     """Return deterministic TSV rows, including independent and linked cases."""
-    lines = [f"# uncertain_reference.py v1; Python {sys.version.split()[0]}; "
-             f"mpmath {mp.__version__}; precision 50 decimal digits; 2026-12-23",
-             "# function component polarization values std_dev rho gradient output_std_dev"]
-    cases = [("brewster_angle", [1, 1.5]), ("critical_angle", [1.5, 1]),
-             ("refraction_angle", [1, 1.5, .3]), ("tir_phase_shifts", [1.5, 1, 1]),
-             ("tir_phase_difference", [1.5, 1, 1]),
-             ("penetration_depth", [1.5, 1, 1, 550])]
-    for name in ("normal_index", "fresnel_reflection", "fresnel_transmission",
-                 "interface_reflectance", "interface_transmittance",
-                 "rough_reflection", "debye_waller_reflection"):
-        values = [1.5, .1, .3] if name == "normal_index" else [1.1, .02, 1.5, .1, .3]
+    lines = [
+        (
+            f"# uncertain_reference.py v1; Python {sys.version.split()[0]}; "
+            f"mpmath {mp.__version__}; precision 50 decimal digits; 2026-12-23"
+        ),
+        "# function component polarization values std_dev rho gradient output_std_dev",
+    ]
+    cases = [
+        ("brewster_angle", [1, 1.5]),
+        ("critical_angle", [1.5, 1]),
+        ("refraction_angle", [1, 1.5, 0.3]),
+        ("tir_phase_shifts", [1.5, 1, 1]),
+        ("tir_phase_difference", [1.5, 1, 1]),
+        ("penetration_depth", [1.5, 1, 1, 550]),
+    ]
+    for name in (
+        "normal_index",
+        "fresnel_reflection",
+        "fresnel_transmission",
+        "interface_reflectance",
+        "interface_transmittance",
+        "rough_reflection",
+        "debye_waller_reflection",
+    ):
+        values = [1.5, 0.1, 0.3] if name == "normal_index" else [1.1, 0.02, 1.5, 0.1, 0.3]
         if name in ("rough_reflection", "debye_waller_reflection"):
             values += [550, 2]
         cases.append((name, values))
     for name, values in cases:
         x = [mp.mpf(str(v)) for v in values]
-        for pol in (["S", "P"] if len(x) in (5, 7) else ["S"]):
-            def evaluate(*args):
-                return angles(name, args) if name.endswith(("angle", "shifts", "difference", "depth")) else interface(name, args, pol)
+        for pol in ["S", "P"] if len(x) in (5, 7) else ["S"]:
+
+            def evaluate(*args: mp.mpf, name: str = name, pol: str = pol) -> list[mp.mpf]:
+                return (
+                    angles(name, args)
+                    if name.endswith(("angle", "shifts", "difference", "depth"))
+                    else interface(name, args, pol)
+                )
+
             for component in range(len(evaluate(*x))):
-                gradient = [mp.diff(lambda z: evaluate(*x[:i], z, *x[i + 1:])[component], x[i]) for i in range(len(x))]
+                gradient = [
+                    mp.diff(
+                        lambda z, x=x, i=i, component=component: evaluate(*x[:i], z, *x[i + 1 :])[
+                            component
+                        ],
+                        x[i],
+                    )
+                    for i in range(len(x))
+                ]
                 u = [mp.mpf("0.001") for _ in x]
                 for rho in [mp.mpf(0), mp.mpf("0.4")]:
-                    variance = sum(gradient[i] * gradient[j] * u[i] * u[j]
-                                   * (1 if i == j else rho)
-                                   for i in range(len(x)) for j in range(len(x)))
-                    vector = lambda xs: ";".join(mp.nstr(v, 40) for v in xs)
-                    lines.append("\t".join([name, str(component), pol, vector(x), vector(u),
-                                            str(rho), vector(gradient), mp.nstr(mp.sqrt(variance), 40)]))
+                    variance = sum(
+                        gradient[i] * gradient[j] * u[i] * u[j] * (1 if i == j else rho)
+                        for i in range(len(x))
+                        for j in range(len(x))
+                    )
+                    lines.append(
+                        "\t".join(
+                            [
+                                name,
+                                str(component),
+                                pol,
+                                vector(x),
+                                vector(u),
+                                str(rho),
+                                vector(gradient),
+                                mp.nstr(mp.sqrt(variance), 40),
+                            ]
+                        )
+                    )
     return "\n".join(lines) + "\n"
 
 

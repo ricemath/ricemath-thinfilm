@@ -27,3 +27,5 @@
   - Boundaries: `normal_index`, `fresnel_reflection`, `fresnel_transmission`, `interface_reflectance`, `interface_transmittance`.
   - Quarter-wave design: `quarter_wave_thickness`, `bragg_reflectance`, `bragg_bandwidth`.
   - Multilayer stacks: `stack_reflection`, `stack_transmission`, `stack_reflectance`, `stack_transmittance`, `stack_absorptance`.
+
+Rust scalar interface uncertainty: checked measured inputs, analytic gradients, optional correlations, component availability, limit warnings and independent derivative references. Plain calls retain their signatures and result bits.

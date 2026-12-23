@@ -510,6 +510,15 @@ pub fn rough_interface_reflectance<T: Float>(
     value(rough_amplitude(polarization, media, wavelength, roughness, 0)?.norm_sqr())
 }
 
+// Uncertainty entry points share the plain module namespace.
+pub use crate::uncertain::{
+    debye_waller_reflection_propagate, debye_waller_reflection_u, fresnel_reflection_propagate,
+    fresnel_reflection_u, fresnel_transmission_propagate, fresnel_transmission_u,
+    interface_reflectance_propagate, interface_reflectance_u, interface_transmittance_propagate,
+    interface_transmittance_u, normal_index_propagate, normal_index_u, rough_reflection_propagate,
+    rough_reflection_u,
+};
+
 #[cfg(test)]
 mod tests {
     use super::{coefficients, flux, q_of};
@@ -550,12 +559,3 @@ mod tests {
         assert!(Float::abs(flux(Polarization::P, n2, q_of(n2, 0.0)) - 1.5) <= 4e-16);
     }
 }
-
-// Uncertainty entry points share the plain module namespace.
-pub use crate::uncertain::{
-    debye_waller_reflection_propagate, debye_waller_reflection_u, fresnel_reflection_propagate,
-    fresnel_reflection_u, fresnel_transmission_propagate, fresnel_transmission_u,
-    interface_reflectance_propagate, interface_reflectance_u, interface_transmittance_propagate,
-    interface_transmittance_u, normal_index_propagate, normal_index_u, rough_reflection_propagate,
-    rough_reflection_u,
-};

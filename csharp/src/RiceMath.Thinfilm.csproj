@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <AssemblyName>RiceMath.Thinfilm</AssemblyName>
+    <RootNamespace>RiceMath.Thinfilm</RootNamespace>
+    <Version>0.1.2</Version>
+    <PackageId>RiceMath.Thinfilm</PackageId>
+    <Description>Thin-film optics: reflectance, transmittance, absorptance, ellipsometry and colour. Calls the ricemath_thinfilm_capi C library.</Description>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <Copyright>Copyright (c) 2026 Kevin J. Rice</Copyright>
+  </PropertyGroup>
+
+</Project>

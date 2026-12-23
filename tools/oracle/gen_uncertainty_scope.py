@@ -190,6 +190,7 @@ def edge_functions() -> list:
     critical = mp.asin(1 / n)
     h = mp.mpf("1e-20")
 
+    # mpmath builds its scalar operators dynamically; convert at arithmetic boundaries.
     def q(x: object) -> object:
         value = mp.mpf(x)
         return mp.sqrt(n * n - value * value)
@@ -225,7 +226,12 @@ def edge_functions() -> list:
             critical + h,
             "right",
         ),
-        ("S9: quarter-wave thickness, xi -> 1.5", lambda x: 550 / (4 * mp.mpf(q(x))), n - h, "left"),
+        (
+            "S9: quarter-wave thickness, xi -> 1.5",
+            lambda x: 550 / (4 * mp.mpf(q(x))),
+            n - h,
+            "left",
+        ),
         ("S9: extremum wavelength, d=100 order=2", lambda x: 200 * mp.mpf(q(x)), n - h, "left"),
         (
             "S9: fringe wavelength_1 -> wavelength_2=550, q=1",

@@ -65,6 +65,10 @@ fn verify<const N: usize>(
 }
 
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one replay table, one arm for each reference function"
+)]
 fn mpmath_reference_replay() -> Result<(), Box<dyn core::error::Error>> {
     for row in include_str!("data/uncertain_reference.tsv")
         .lines()

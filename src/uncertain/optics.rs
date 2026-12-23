@@ -313,7 +313,7 @@ const QAR: [&str; 3] = ["ambient", "film", "substrate"];
 /// ```
 /// use ricemath_thinfilm::uncertain::*;
 /// let m = Measured::exact;
-/// let r = quarter_wave_ar_reflectance_u(m(1.0_f64), m(1.38), m(1.52)).unwrap();
+/// let r = quarter_wave_ar_reflectance_u(m(1.0_f64), m(1.23), m(1.52)).unwrap();
 /// assert!(r.value < 0.01);
 /// ```
 /// # See also

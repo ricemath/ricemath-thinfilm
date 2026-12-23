@@ -1,5 +1,7 @@
 """Write the source inventory and 50-digit seam calculations; no external source text."""
 
+from collections.abc import Iterator
+
 import pathlib
 import re
 import runpy
@@ -13,45 +15,95 @@ mp.mp.dps = 50
 GROUPS = {
     "brewster_angle": ("positive finite incident, transmitted", "S0"),
     "critical_angle": ("positive indices; transmitted < incident", "S1"),
-    "refraction_angle": ("positive indices; 0 <= angle < pi/2; incident sin(angle) <= transmitted", "S2"),
+    "refraction_angle": (
+        "positive indices; 0 <= angle < pi/2; incident sin(angle) <= transmitted",
+        "S2",
+    ),
     "tir_phase_shifts": ("positive indices; transmitted < incident; critical < angle < pi/2", "S3"),
     "tir_phase_difference": ("same as tir_phase_shifts", "S3"),
     "penetration_depth": ("TIR domain as S3; positive finite wavelength", "S3"),
     "normal_index": ("index n > 0, k >= 0; tangential_index >= 0; all finite", "S4"),
     "ellipsometric_angles": ("finite nonzero complex r_p and r_s", "S7"),
-    "pseudo_dielectric": ("finite coefficients; r_s != 0; r_p/r_s != -1; ambient > 0; 0 < angle < pi/2", "S8"),
+    "pseudo_dielectric": (
+        "finite coefficients; r_s != 0; r_p/r_s != -1; ambient > 0; 0 < angle < pi/2",
+        "S8",
+    ),
     "rho_from_angles": ("finite 0 <= psi < pi/2; finite delta", "S0"),
     "ellipsometric_nsc": ("finite 0 <= psi < pi/2; finite delta", "S0"),
-    "pseudo_dielectric_from_angles": ("rho_from_angles domain; ambient > 0; 0 < angle < pi/2; rho != -1", "S8"),
-    "film_phase_thickness": ("ambient > 0; film n > 0, k >= 0, thickness >= 0; wavelength > 0; 0 <= angle < pi/2", "S4"),
-    "film_extremum_wavelength": ("ambient, film_index, thickness > 0; 0 <= angle < pi/2; q > 0; exact whole order >= 1", "S9"),
-    "film_thickness_from_fringes": ("ambient, film_index, wavelengths > 0; wavelengths unequal; 0 <= angle < pi/2; q > 0", "S9"),
-    "internal_transmittance": ("layer n > 0, k >= 0, thickness >= 0; xi >= 0; wavelength > 0", "S4"),
-    "cascade_reflectance": ("all inputs finite in [0,1]; 1 - front_reflectance_back back_reflectance internal^2 > 0", "S10"),
-    "cascade_transmittance": ("all inputs finite in [0,1]; same positive denominator as cascade_reflectance", "S10"),
+    "pseudo_dielectric_from_angles": (
+        "rho_from_angles domain; ambient > 0; 0 < angle < pi/2; rho != -1",
+        "S8",
+    ),
+    "film_phase_thickness": (
+        "ambient > 0; film n > 0, k >= 0, thickness >= 0; wavelength > 0; 0 <= angle < pi/2",
+        "S4",
+    ),
+    "film_extremum_wavelength": (
+        "ambient, film_index, thickness > 0; 0 <= angle < pi/2; q > 0; exact whole order >= 1",
+        "S9",
+    ),
+    "film_thickness_from_fringes": (
+        "ambient, film_index, wavelengths > 0; wavelengths unequal; 0 <= angle < pi/2; q > 0",
+        "S9",
+    ),
+    "internal_transmittance": (
+        "layer n > 0, k >= 0, thickness >= 0; xi >= 0; wavelength > 0",
+        "S4",
+    ),
+    "cascade_reflectance": (
+        "all inputs finite in [0,1]; 1 - front_reflectance_back back_reflectance internal^2 > 0",
+        "S10",
+    ),
+    "cascade_transmittance": (
+        "all inputs finite in [0,1]; same positive denominator as cascade_reflectance",
+        "S10",
+    ),
     "quarter_wave_thickness": ("index, wavelength > 0; 0 <= tangential_index < index", "S9"),
     "bragg_reflectance": ("high, low, ambient, substrate > 0; pairs exact u32", "S11"),
     "ideal_ar_index": ("ambient, substrate > 0; all finite", "S0"),
     "quarter_wave_ar_reflectance": ("ambient, film, substrate > 0; all finite", "S0"),
-    "v_coat_thicknesses": ("all five inputs finite positive; equal indices special case or bc > 0, ae >= 0, a != 0 (S13)", "S13"),
+    "v_coat_thicknesses": (
+        "all five inputs finite positive; equal indices special case or bc > 0, ae >= 0, a != 0 (S13)",
+        "S13",
+    ),
     "bragg_bandwidth": ("high, low finite positive", "S12"),
 }
-for _name in ("fresnel_reflection", "fresnel_transmission", "interface_reflectance", "interface_transmittance"):
-    GROUPS[_name] = ("incident/transmitted n > 0, k >= 0; xi >= 0; finite; nonzero Fresnel denominator; transmittance requires incident flux > 0", "S5")
-for _name in ("rough_reflection", "debye_waller_reflection", "rough_transmission", "rough_interface_reflectance"):
+for _name in (
+    "fresnel_reflection",
+    "fresnel_transmission",
+    "interface_reflectance",
+    "interface_transmittance",
+):
+    GROUPS[_name] = (
+        "incident/transmitted n > 0, k >= 0; xi >= 0; finite; nonzero Fresnel denominator; transmittance requires incident flux > 0",
+        "S5",
+    )
+for _name in (
+    "rough_reflection",
+    "debye_waller_reflection",
+    "rough_transmission",
+    "rough_interface_reflectance",
+):
     GROUPS[_name] = ("Fresnel domain S5; wavelength > 0; roughness >= 0; all finite", "S6")
 for _name in ("film_reflection", "film_transmission", "film_reflectance", "film_transmittance"):
-    GROUPS[_name] = ("ambient > 0; film n > 0, k >= 0, thickness >= 0; substrate n > 0, k >= 0; wavelength > 0; 0 <= angle < pi/2; nonzero Airy denominator", "S5")
+    GROUPS[_name] = (
+        "ambient > 0; film n > 0, k >= 0, thickness >= 0; substrate n > 0, k >= 0; wavelength > 0; 0 <= angle < pi/2; nonzero Airy denominator",
+        "S5",
+    )
 for _name in ("slab_reflectance", "slab_transmittance"):
-    GROUPS[_name] = ("ambient, exit > 0; slab n > 0, k >= 0, thickness >= 0; wavelength > 0; 0 <= angle < pi/2; positive incident flux and cascade denominator", "S5, S10")
+    GROUPS[_name] = (
+        "ambient, exit > 0; slab n > 0, k >= 0, thickness >= 0; wavelength > 0; 0 <= angle < pi/2; positive incident flux and cascade denominator",
+        "S5, S10",
+    )
 
 
-def inventory():
+def inventory() -> Iterator[str]:
     """Enumerate public declarations, including associated and Float trait methods."""
     for path in sorted((ROOT / "src").rglob("*.rs")):
         relative = path.relative_to(ROOT).as_posix()
-        code = "\n".join(line for line in path.read_text().splitlines()
-                         if not line.lstrip().startswith("//"))
+        code = "\n".join(
+            line for line in path.read_text().splitlines() if not line.lstrip().startswith("//")
+        )
         for match in re.finditer(r"pub (?:const )?fn (\w+)([^{]*)", code):
             name, signature = match.groups()
             if relative in ("src/complex.rs", "src/types.rs"):
@@ -71,11 +123,11 @@ def inventory():
                 limits, seams = GROUPS[name]
             yield f"| `{relative}::{name}` | {reason} | {limits} | {seams} |"
         if relative == "src/float.rs":
-            for name in re.findall(r"^\s*fn (\w+)\([^;\n]*;", code, re.M):
+            for name in re.findall(r"^\s*fn (\w+)\([^;\n]*;", code, re.MULTILINE):
                 yield f"| `{relative}::Float::{name}` | Not in scope: sealed numeric helper | — | — |"
 
 
-def seam_numbers():
+def seam_numbers() -> str:
     """Compute representative value steps and one-sided slopes at 50 digits."""
     n = mp.mpf("1.5")
     zero = mp.mpf(0)
@@ -90,12 +142,16 @@ def seam_numbers():
     ]
     # An actual normal-index critical seam, with xi as the independent variable.
     h = mp.mpf("1e-30")
-    qleft = mp.sqrt(n*n - (n-h)**2)
-    qright = mp.sqrt((n+h)**2 - n*n)
-    rows += [("S4: Re q at xi=n=1.5", zero, -n/qleft, zero, sigma),
-             ("S4: Im q at xi=n=1.5", zero, zero, n/qright, sigma)]
-    lines = ["| Seam and representative slice | Absolute value step | Left slope | Right slope | Typical output std_dev | Result |",
-             "|---|---:|---:|---:|---:|---|"]
+    qleft = mp.sqrt(n * n - (n - h) ** 2)
+    qright = mp.sqrt((n + h) ** 2 - n * n)
+    rows += [
+        ("S4: Re q at xi=n=1.5", zero, -n / qleft, zero, sigma),
+        ("S4: Im q at xi=n=1.5", zero, zero, n / qright, sigma),
+    ]
+    lines = [
+        "| Seam and representative slice | Absolute value step | Left slope | Right slope | Typical output std_dev | Result |",
+        "|---|---:|---:|---:|---:|---|",
+    ]
     for name, step, left, right, std_dev in rows:
         result = "corner" if abs(step) <= std_dev / 100 else "jump"
         values = [mp.nstr(v, 18) for v in (step, left, right, std_dev)]
@@ -103,15 +159,17 @@ def seam_numbers():
     return "\n".join(lines)
 
 
-def main():
+def main() -> None:
     """Write a reproducible inventory and the calculated seam table."""
     page = runpy.run_path(str(ROOT / "tools/check_pages.py"))
     functions_page = (ROOT / "docs/pages/functions.md").read_text()
     plain = page["plain_words"](functions_page)
-    descriptions = "\n\n".join(f"### {name}\n\n{page['PLAIN']} {text}" for name, text in plain.items())
+    descriptions = "\n\n".join(
+        f"### {name}\n\n{page['PLAIN']} {text}" for name, text in plain.items()
+    )
     text = f"""# Numbers with uncertainty: scope
 
-{page['LANGUAGES']}
+{page["LANGUAGES"]}
 
 A plain call continues to return the same result. This page records the proposed scope
 for numbers with uncertainty; it does not add that API. Inputs and results use the caller's
@@ -230,13 +288,13 @@ error has no numeric step and cannot be assigned either numeric classification.
 
 {seam_numbers()}
 
-The critical-edge phase, power and thickness limits in S1–S5 and S9 use the same square-root
+The critical-edge phase, power and thickness limits in S1-S5 and S9 use the same square-root
 as the q probes, so their infinite slopes denote mathematical limits rather than fabricated
 finite estimates. Slopes are with respect to the crossing variable stated in the seam note;
 all other inputs and discrete polarization are held fixed. There is no claim of a single
 slope at a multidimensional singularity.
 
-{page['FOOTER']}
+{page["FOOTER"]}
 """
     (ROOT / "docs/uncertainty-scope.md").write_text(text, encoding="utf-8")
 

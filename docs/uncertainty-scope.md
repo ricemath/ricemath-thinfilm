@@ -287,7 +287,11 @@ functions. Source locators below name the local functions, not a publication.
   to exp(-4 pi d sqrt(xi^2-n^2)/wavelength) above: step 0, slopes 0 and -infinity for d>0.
   `film_phase_thickness` multiplies q by 2 pi d/wavelength, preserving its seam.
 - S5: Fresnel, film and slab functions inherit S4 at each lossless medium's critical xi.
-  Field amplitudes have zero step but generally unbounded slopes. For a single interface
+  Individual interface amplitudes have zero step but generally unbounded slopes.
+  In a finite film, the internal q branch can cancel in the complete solution: its
+  mathematical limit can be smooth even though the Airy expression at exactly q=0
+  gives a zero denominator and the current call returns `NoValue`. A distribution
+  crossing that point must retain this possible error outcome. For a single interface
   ni=1.5, nt=1, s polarization and xi=1, reflected power has step 0, slopes +infinity and 0;
   transmitted power has step 0, slopes -infinity and 0. Multilayer resonances are smooth
   unless their denominator vanishes (then `NoValue`). Reflection zeros are smooth for
@@ -327,6 +331,20 @@ functions. Source locators below name the local functions, not a publication.
   unequal indices may have no solution or path-dependent limits. Thus no universal
   two-sided slope or step exists there. Treat a distribution crossing a solution boundary
   as a possible error outcome, not a finite propagated standard deviation.
+
+## Algebraic representation branches
+
+The complex square-root implementation selects x>=0 versus x<0 and rescales when
+max(abs(x),abs(y)) exceeds MAX/4. Smith division selects abs(real denominator)>=
+abs(imaginary denominator). Away from a zero or the complex negative-real branch cut,
+these are equal algebraic representations: their mathematical value step is 0 and
+their one-sided slopes agree, so the rule classifies them as corners (smooth joins).
+The forward optical root for passive indices never crosses the negative-real cut
+through negative absorption; at k=0 the propagating/evanescent branch is S4.
+These internal helper branches introduce rounding differences, not new physical regimes.
+The rescaled critical-angle formula in S1 has the same interpretation. The discrete
+polarization and roughness-formula selector choose different public functions; no
+uncertainty slope is taken across a discrete choice.
 
 ## Calculated seam values
 

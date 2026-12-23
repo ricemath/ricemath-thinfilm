@@ -113,6 +113,38 @@ mod tests {
         assert!(rows >= 6);
     }
 
+    /// `ellipsometric_angles` is propagated by hand: replay its own mpmath rows.
+    #[test]
+    fn ellipsometric_angles_reference() {
+        let mut rows = 0;
+        for row in include_str!("../../tests/data/uncertain_reference.tsv")
+            .lines()
+            .filter(|s| s.starts_with("ellipsometric_angles\t"))
+        {
+            let f: Vec<&str> = row.split('\t').collect();
+            let nums = |s: &str| -> Vec<f64> { s.split(';').map(|x| x.parse().unwrap()).collect() };
+            let (v, u, rho) = (nums(f[3]), nums(f[4]), f[5].parse::<f64>().unwrap());
+            let k: usize = f[1].parse().unwrap();
+            let expect = nums(f[6]);
+            let sd: f64 = f[7].parse().unwrap();
+            let o = run(
+                c::rm_thinfilm_ellipsometric_angles_propagate,
+                &v,
+                &u,
+                Some(&matrix(4, rho)),
+                2,
+                false,
+            );
+            assert_eq!(o.code, 0);
+            assert!(close(o.std_dev[k], sd, 1e-9), "sd {k}");
+            for (a, b) in o.gradient[k * 4..k * 4 + 4].iter().zip(&expect) {
+                assert!(close(*a, *b, 1e-9), "gradient {k}: {a} {b}");
+            }
+            rows += 1;
+        }
+        assert_eq!(rows, 4);
+    }
+
     #[test]
     fn nominal_bits_and_exact_inputs() {
         let o = run(

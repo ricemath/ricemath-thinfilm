@@ -162,11 +162,11 @@ internal static class Program
         catch (ThinfilmException error)
         {
             Check(error.Kind == ThinfilmErrorKind.InvalidInput && error.Field == "incident" && error.ArgumentPosition == 0, "error kind and field");
-            Check(Thinfilm.ErrorKind(0x100) == ThinfilmErrorKind.InvalidInput && Thinfilm.ErrorKindName(1) == "invalid_input", "error utilities");
+            Check(Thinfilm.ErrorKind(0x101) == ThinfilmErrorKind.InvalidInput && Thinfilm.ErrorKindName(1) == "invalid_input", "error utilities");
         }
 
         Expect<ThinfilmException>(() => Thinfilm.StackLayerAbsorptance(Polarization.S, 1.0, [], new Complex(1.5, 0), 550, 0, 0));
-        Expect<ThinfilmException>(() => Thinfilm.BraggReflectance(2.0f, 1.5f, 0, 1.0f, 1.5f));
+        Expect<ThinfilmException>(() => Thinfilm.BraggReflectance(-2.0f, 1.5f, 2, 1.0f, 1.5f));
         Expect<ArgumentException>(() => Thinfilm.Chromaticity(new double[2]));
         Expect<ArgumentException>(() => Thinfilm.Cielab(new double[4], new double[3]));
         Expect<ArgumentException>(() => Thinfilm.Tristimulus(new double[2], new double[1], new double[2], new double[2]));

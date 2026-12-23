@@ -859,28 +859,28 @@ public static unsafe class Thinfilm
             return result;
         }
     }
-    public static double StackEllipsometricAngles(double ambient, ReadOnlySpan<Layer> layers, Complex substrate, double wavelength, double angle)
+    public static double[] StackEllipsometricAngles(double ambient, ReadOnlySpan<Layer> layers, Complex substrate, double wavelength, double angle)
     {
-        double result;
+        double* result = stackalloc double[2];
         ErrorDetail detail = default;
         Layer layersEmpty = default;
         fixed (Layer* layersPtr = layers)
         {
-            int code = Native.rm_thinfilm_stack_ellipsometric_angles(ambient, (layers.Length == 0 ? &layersEmpty : layersPtr), (nuint)layers.Length, &substrate, wavelength, angle, &result, &detail);
+            int code = Native.rm_thinfilm_stack_ellipsometric_angles(ambient, (layers.Length == 0 ? &layersEmpty : layersPtr), (nuint)layers.Length, &substrate, wavelength, angle, result, &detail);
             if (code != 0) throw new ThinfilmException(code, in detail);
-            return result;
+            return new double[] { result[0], result[1] };
         }
     }
-    public static float StackEllipsometricAngles(float ambient, ReadOnlySpan<LayerF32> layers, ComplexF32 substrate, float wavelength, float angle)
+    public static float[] StackEllipsometricAngles(float ambient, ReadOnlySpan<LayerF32> layers, ComplexF32 substrate, float wavelength, float angle)
     {
-        float result;
+        float* result = stackalloc float[2];
         ErrorDetail detail = default;
         LayerF32 layersEmpty = default;
         fixed (LayerF32* layersPtr = layers)
         {
-            int code = Native.rm_thinfilm_stack_ellipsometric_angles_f32(ambient, (layers.Length == 0 ? &layersEmpty : layersPtr), (nuint)layers.Length, &substrate, wavelength, angle, &result, &detail);
+            int code = Native.rm_thinfilm_stack_ellipsometric_angles_f32(ambient, (layers.Length == 0 ? &layersEmpty : layersPtr), (nuint)layers.Length, &substrate, wavelength, angle, result, &detail);
             if (code != 0) throw new ThinfilmException(code, in detail);
-            return result;
+            return new float[] { result[0], result[1] };
         }
     }
     public static double[] TirPhaseShifts(double incident, double transmitted, double angle)

@@ -183,7 +183,7 @@ fn correlations_and_invalid_inputs() -> Result<(), UncertainError> {
 
 #[test]
 fn no_slope_exact_inputs_and_active_inputs() -> Result<(), UncertainError> {
-    let n = Complex::new_u(Measured::exact(1.5), Measured::exact(0.0));
+    let n = Complex::new_u(Measured::exact(1.5_f64), Measured::exact(0.0));
     let q = normal_index_u(n, Measured::exact(1.5))?;
     assert_eq!(
         q.re.map_err(UncertainError::from)?.std_dev.to_bits(),
@@ -263,7 +263,7 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
     let measured = |re, im, sd| -> Result<Complex<Measured<T>>, UncertainError> {
         Ok(Complex::new_u(m(re, sd)?, m(im, sd)?))
     };
-    for pol in [Polarization::S, Polarization::P] {
+    for _pol in [Polarization::S, Polarization::P] {
         for sd in [0.0, 0.001] {
             let got = normal_index_u(measured(1.5, 0.1, sd)?, m(0.3, sd)?)?;
             let plain =
@@ -423,4 +423,128 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
 fn nominal_bits_and_exact_uncertainty() -> Result<(), UncertainError> {
     nominal_bits::<f32>()?;
     nominal_bits::<f64>()
+}
+
+#[test]
+fn each_input_limit_warns() -> Result<(), UncertainError> {
+    for i in 0..2 {
+        let mut u = [0.0; 2];
+        *u.get_mut(i).ok_or(UncertainError::BadStdDev {
+            input: "test index",
+        })? = 1.0;
+        assert!(
+            brewster_angle_propagate([1.0, 1.5], u, None)?
+                .output
+                .warning
+                .is_some()
+        );
+        assert!(
+            critical_angle_propagate([1.5, 1.0], u, None)?
+                .output
+                .warning
+                .is_some()
+        );
+    }
+    for i in 0..4 {
+        let u = core::array::from_fn(|j| if i == j { 300.0 } else { 0.0 });
+        assert!(
+            penetration_depth_propagate([1.5, 1.0, 1.0, 550.0], u, None)?
+                .output
+                .warning
+                .is_some()
+        );
+    }
+    for i in 0..7 {
+        let u = core::array::from_fn(|j| if i == j { 300.0 } else { 0.0 });
+        let got = rough_reflection_propagate(
+            Polarization::S,
+            [1.0, 0.01, 1.5, 0.1, 0.3, 550.0, 2.0],
+            u,
+            None,
+        )?;
+        assert!(got.re?.output.warning.is_some());
+    }
+    let grazing = refraction_angle_propagate(
+        [1.0, 1.5, core::f64::consts::FRAC_PI_2 - 0.001],
+        [0.0, 0.0, 0.01],
+        None,
+    )?;
+    assert!(grazing.output.warning.is_some());
+    Ok(())
+}
+
+// Deterministic bounded, zero-mean samples with unit variance; no dependency or timing gate.
+fn draw(seed: &mut u32) -> f64 {
+    *seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+    (f64::from(*seed) / f64::from(u32::MAX) - 0.5) * 12.0_f64.sqrt()
+}
+#[test]
+fn monte_carlo_five_functions_and_correlated_inputs() -> Result<(), UncertainError> {
+    use ricemath_thinfilm::angles;
+    let measured = [
+        brewster_angle_propagate([1.0, 1.5], [0.0001; 2], None)?
+            .output
+            .std_dev,
+        critical_angle_propagate([1.5, 1.0], [0.0001; 2], None)?
+            .output
+            .std_dev,
+        refraction_angle_propagate([1.0, 1.5, 0.3], [0.0001; 3], None)?
+            .output
+            .std_dev,
+        tir_phase_difference_propagate([1.5, 1.0, 1.0], [0.0001; 3], None)?
+            .output
+            .std_dev,
+        penetration_depth_propagate([1.5, 1.0, 1.0, 550.0], [0.0001; 4], None)?
+            .output
+            .std_dev,
+        brewster_angle_propagate([1.0, 1.5], [0.0001; 2], Some(matrix(0.6)))?
+            .output
+            .std_dev,
+    ];
+    let mut seed = 7_u32;
+    let mut means = [0.0; 6];
+    let mut sums = [0.0; 6];
+    for count in 1..=30_000 {
+        let [a, b, c, d] = core::array::from_fn(|_| draw(&mut seed) * 0.0001);
+        let values = [
+            angles::brewster_angle(1.0 + a, 1.5 + b)?,
+            angles::critical_angle(1.5 + a, 1.0 + b)?,
+            angles::refraction_angle(1.0 + a, 1.5 + b, 0.3 + c)?,
+            angles::tir_phase_difference(1.5 + a, 1.0 + b, 1.0 + c)?,
+            angles::penetration_depth(1.5 + a, 1.0 + b, 1.0 + c, 550.0 + d)?,
+            angles::brewster_angle(1.0 + a, 1.5 + 0.6 * a + 0.8 * b)?,
+        ];
+        for ((mean, sum), value) in means.iter_mut().zip(&mut sums).zip(values) {
+            let delta = value - *mean;
+            *mean += delta / f64::from(count);
+            *sum += delta * (value - *mean);
+        }
+    }
+    for (predicted, sum) in measured.into_iter().zip(sums) {
+        let observed = (sum / 29_999.0).sqrt();
+        assert!(
+            predicted >= 0.99 * observed && predicted <= 1.02 * observed,
+            "{predicted} vs {observed}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn representation_seams_and_roughness_corner() -> Result<(), UncertainError> {
+    // Both Smith-division branches and both normal-root regimes retain analytic gradients.
+    for xi in [0.3, 1.499, 1.501] {
+        let values = [1.5, 0.0, xi];
+        let got = normal_index_propagate(values, [0.0001, 0.0, 0.0001], None)?;
+        assert!(got.re?.output.std_dev.is_finite());
+        assert!(got.im?.output.std_dev.is_finite());
+    }
+    for roughness in [0.0, 0.0001] {
+        let v = [1.0, 0.01, 1.5, 0.1, 0.3, 550.0, roughness];
+        let u = [0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.001, 0.001];
+        let linked = rough_reflection_propagate(Polarization::P, v, u, Some(matrix(0.4)))?;
+        assert!(linked.re?.output.warning.is_some());
+        assert!(linked.im?.output.warning.is_some());
+    }
+    Ok(())
 }

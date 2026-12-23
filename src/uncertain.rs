@@ -146,6 +146,7 @@ pub struct Unavailable {
     /// Explanation, including the singular input or quantity.
     pub reason: &'static str,
 }
+impl core::error::Error for Unavailable {}
 impl fmt::Display for Unavailable {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "unavailable: {}", self.reason)

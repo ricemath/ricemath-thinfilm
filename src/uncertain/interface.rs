@@ -210,6 +210,9 @@ fn run<T: Float, const N: usize>(
         if matches!(kind, Kind::Normal) && n_pos > 0 {
             break;
         }
+        if get(xi_pos, 0.0) <= 0.0 && u.get(xi_pos).copied().unwrap_or(T::ZERO) <= T::ZERO {
+            continue;
+        }
         let gap_gradient = core::array::from_fn(|i| {
             if i == n_pos {
                 1.0

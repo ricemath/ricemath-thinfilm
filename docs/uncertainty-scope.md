@@ -316,7 +316,8 @@ functions. Source locators below name the local functions, not a publication.
   point. q is continuous, with unbounded one-sided derivatives of Re q below and Im q above.
   Positive absorption k>0 smooths this seam. Uncertainty calls treat the multidimensional
   critical point as no-slope when its two-standard-deviation neighborhood is reached;
-  exact measured calls still return the plain value with zero standard deviation. `internal_transmittance` changes from 1 below
+  exact measured calls still return the plain value with zero standard deviation.
+  `internal_transmittance` changes from 1 below
   to exp(-4 pi d sqrt(xi^2-n^2)/wavelength) above: step 0, slopes 0 and -infinity for d>0.
   `film_phase_thickness` multiplies q by 2 pi d/wavelength, preserving its seam.
 - S5: Fresnel, film and slab functions inherit S4 at each lossless medium's critical xi.

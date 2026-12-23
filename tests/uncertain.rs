@@ -549,10 +549,16 @@ fn each_input_limit_warns() -> Result<(), UncertainError> {
         );
     }
     for i in 0..7 {
-        let u = core::array::from_fn(|j| if i == j { 300.0 } else { 0.0 });
+        let u = core::array::from_fn(|j| {
+            if i == j {
+                if i == 4 { 0.001 } else { 300.0 }
+            } else {
+                0.0
+            }
+        });
         let got = rough_reflection_propagate(
             Polarization::S,
-            [1.0, 0.01, 1.5, 0.1, 0.3, 550.0, 2.0],
+            [1.0, 0.01, 1.5, 0.1, 0.0, 550.0, 2.0],
             u,
             None,
         )?;

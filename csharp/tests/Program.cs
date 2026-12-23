@@ -130,7 +130,7 @@ internal static class Program
         }
         catch (ThinfilmException error)
         {
-            Check((int)error.Kind == (row.Status & 255), $"{row.Symbol} kind {error.Kind} expected {row.Status & 255}");
+            Check((int)error.Kind == (row.Status & 255), $"{row.Symbol} kind {error.Kind} expected {row.Status & 255}: {error.Message} pos {error.ArgumentPosition} wire {string.Join(',', row.Wire)}");
             Check((error.ArgumentPosition ?? -1) + 1 == row.Status >> 8, $"{row.Symbol} position {error.ArgumentPosition} expected {(row.Status >> 8) - 1}");
             Check((error.Field.Length == 0 ? "-" : error.Field) == row.Field, $"{row.Symbol} field {error.Field} expected {row.Field}");
             Check(error.Message.Contains(error.Kind.ToString(), StringComparison.Ordinal) && error.Reason.Trim().Length > 0, "missing error explanation");

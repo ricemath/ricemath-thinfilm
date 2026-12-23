@@ -2,9 +2,7 @@
 using System;
 using System.Collections.Generic;
 using RiceMath.Thinfilm;
-
 namespace Tests;
-
 internal static partial class Dispatch
 {
     internal static readonly Dictionary<string, (string Kinds, Func<double[], string> Call)> Table = new()

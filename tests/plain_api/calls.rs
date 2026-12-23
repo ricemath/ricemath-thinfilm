@@ -86,6 +86,19 @@ macro_rules! run {
                 $pins,
                 $ty,
                 point,
+                "tristimulus",
+                array,
+                ricemath_thinfilm::color::tristimulus(
+                    &[0.3 + x, 0.5, 0.7],
+                    &[0.2, 0.4, 0.3],
+                    &[0.3, 0.5, 0.2],
+                    &[0.4, 0.2, 0.3]
+                )
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
                 "chromaticity",
                 array,
                 ricemath_thinfilm::color::chromaticity([0.3 + x, 0.4 + x, 0.2 + x])
@@ -154,6 +167,20 @@ macro_rules! run {
                     Complex::new(0.2 + x, 0.1),
                     Complex::new(-0.3 - x, 0.05),
                     1.0 + x,
+                    0.2 + x
+                )
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "stack_ellipsometric_angles",
+                array,
+                ricemath_thinfilm::ellipsometry::stack_ellipsometric_angles(
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    Complex::new(1.5 + x, 0.1 + x),
+                    550.0 + x,
                     0.2 + x
                 )
             );
@@ -362,6 +389,51 @@ macro_rules! run {
                 $pins,
                 $ty,
                 point,
+                "incoherent_stack_reflectance",
+                scalar,
+                ricemath_thinfilm::incoherent::incoherent_stack_reflectance(
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    1.0 + x,
+                    550.0 + x,
+                    0.2 + x
+                )
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "incoherent_stack_transmittance",
+                scalar,
+                ricemath_thinfilm::incoherent::incoherent_stack_transmittance(
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    1.0 + x,
+                    550.0 + x,
+                    0.2 + x
+                )
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "incoherent_stack_absorptance",
+                scalar,
+                ricemath_thinfilm::incoherent::incoherent_stack_absorptance(
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    1.0 + x,
+                    550.0 + x,
+                    0.2 + x
+                )
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
                 "normal_index",
                 complex,
                 ricemath_thinfilm::interface::normal_index(Complex::new(2.0 + x, 0.1 + x), 0.3 + x)
@@ -541,6 +613,144 @@ macro_rules! run {
                 "bragg_bandwidth",
                 scalar,
                 ricemath_thinfilm::quarterwave::bragg_bandwidth(2.1 + x, 1.4 + x)
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "stack_reflection",
+                complex,
+                ricemath_thinfilm::stack::stack_reflection(
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    Complex::new(1.5 + x, 0.1 + x),
+                    550.0 + x,
+                    0.2 + x
+                )
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "stack_transmission",
+                complex,
+                ricemath_thinfilm::stack::stack_transmission(
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    Complex::new(1.5 + x, 0.1 + x),
+                    550.0 + x,
+                    0.2 + x
+                )
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "stack_reflectance",
+                scalar,
+                ricemath_thinfilm::stack::stack_reflectance(
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    Complex::new(1.5 + x, 0.1 + x),
+                    550.0 + x,
+                    0.2 + x
+                )
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "stack_transmittance",
+                scalar,
+                ricemath_thinfilm::stack::stack_transmittance(
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    Complex::new(1.5 + x, 0.1 + x),
+                    550.0 + x,
+                    0.2 + x
+                )
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "stack_absorptance",
+                scalar,
+                ricemath_thinfilm::stack::stack_absorptance(
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    Complex::new(1.5 + x, 0.1 + x),
+                    550.0 + x,
+                    0.2 + x
+                )
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "stack_layer_absorptance",
+                scalar,
+                ricemath_thinfilm::stack::stack_layer_absorptance(
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    Complex::new(1.5 + x, 0.1 + x),
+                    550.0 + x,
+                    0.2 + x,
+                    0
+                )
+            );
+            pin!($pins, $ty, point, "stack_layer_absorptances", array, {
+                let mut out = [0.0];
+                ricemath_thinfilm::stack::stack_layer_absorptances(
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    Complex::new(1.5 + x, 0.1 + x),
+                    550.0 + x,
+                    0.2 + x,
+                    &mut out,
+                )
+                .map(|()| out)
+            });
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "stack_flux_at",
+                scalar,
+                ricemath_thinfilm::stack::stack_flux_at(
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    Complex::new(1.5 + x, 0.1 + x),
+                    550.0 + x,
+                    0.2 + x,
+                    0,
+                    20.0 + x
+                )
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "stack_absorption_density",
+                scalar,
+                ricemath_thinfilm::stack::stack_absorption_density(
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
+                    1.0 + x,
+                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    Complex::new(1.5 + x, 0.1 + x),
+                    550.0 + x,
+                    0.2 + x,
+                    0,
+                    20.0 + x
+                )
             );
         }
     };

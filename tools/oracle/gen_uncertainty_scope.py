@@ -74,8 +74,8 @@ for _name in (
     "interface_transmittance",
 ):
     GROUPS[_name] = (
-        "incident/transmitted n > 0, k >= 0; xi >= 0; finite; nonzero Fresnel denominator; "
-        "transmittance requires incident flux > 0",
+        ("incident/transmitted n > 0, k >= 0; xi >= 0; finite; nonzero Fresnel denominator; "
+        "transmittance requires incident flux > 0"),
         "S5",
     )
 for _name in (
@@ -87,14 +87,14 @@ for _name in (
     GROUPS[_name] = ("Fresnel domain S5; wavelength > 0; roughness >= 0; all finite", "S6")
 for _name in ("film_reflection", "film_transmission", "film_reflectance", "film_transmittance"):
     GROUPS[_name] = (
-        "ambient > 0; film n > 0, k >= 0, thickness >= 0; substrate n > 0, k >= 0; "
-        "wavelength > 0; 0 <= angle < pi/2; nonzero Airy denominator",
+        ("ambient > 0; film n > 0, k >= 0, thickness >= 0; substrate n > 0, k >= 0; "
+        "wavelength > 0; 0 <= angle < pi/2; nonzero Airy denominator"),
         "S5",
     )
 for _name in ("slab_reflectance", "slab_transmittance"):
     GROUPS[_name] = (
-        "ambient, exit > 0; slab n > 0, k >= 0, thickness >= 0; wavelength > 0; "
-        "0 <= angle < pi/2; positive incident flux and cascade denominator",
+        ("ambient, exit > 0; slab n > 0, k >= 0, thickness >= 0; wavelength > 0; "
+        "0 <= angle < pi/2; positive incident flux and cascade denominator"),
         "S5, S10",
     )
 
@@ -153,8 +153,8 @@ def seam_numbers() -> str:
         ("S4: Im q at xi=n=1.5", zero, zero, n / qright, sigma),
     ]
     lines = [
-        "| Seam and representative slice | Absolute value step | Left slope | Right slope | "
-        "Typical output std_dev | Result |",
+        ("| Seam and representative slice | Absolute value step | Left slope | Right slope | "
+        "Typical output std_dev | Result |"),
         "|---|---:|---:|---:|---:|---|",
     ]
     for name, step, left, right, std_dev in rows:

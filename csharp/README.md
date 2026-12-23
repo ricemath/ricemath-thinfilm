@@ -615,7 +615,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### Tristimulus
 
-`double Tristimulus(ReadOnlySpan<double> spectrum, ReadOnlySpan<double> xWeights, ReadOnlySpan<double> yWeights, ReadOnlySpan<double> zWeights)`
+`double[] Tristimulus(ReadOnlySpan<double> spectrum, ReadOnlySpan<double> xWeights, ReadOnlySpan<double> yWeights, ReadOnlySpan<double> zWeights)`
 
 **In plain words:** Tells you the three colour values (X, Y and Z) of a film from its spectrum. You need it to know what colour a coating has to the eye.
 

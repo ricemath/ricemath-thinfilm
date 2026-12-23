@@ -541,12 +541,12 @@ public static unsafe class Thinfilm
             return result;
         }
     }
-    public static double Tristimulus(ReadOnlySpan<double> spectrum, ReadOnlySpan<double> xWeights, ReadOnlySpan<double> yWeights, ReadOnlySpan<double> zWeights)
+    public static double[] Tristimulus(ReadOnlySpan<double> spectrum, ReadOnlySpan<double> xWeights, ReadOnlySpan<double> yWeights, ReadOnlySpan<double> zWeights)
     {
         if (xWeights.Length != spectrum.Length) throw new ArgumentException("The arrays need the same length.", nameof(xWeights));
         if (yWeights.Length != spectrum.Length) throw new ArgumentException("The arrays need the same length.", nameof(yWeights));
         if (zWeights.Length != spectrum.Length) throw new ArgumentException("The arrays need the same length.", nameof(zWeights));
-        double result;
+        double* result = stackalloc double[3];
         ErrorDetail detail = default;
         double spectrumEmpty = default;
         double xWeightsEmpty = default;
@@ -560,20 +560,20 @@ public static unsafe class Thinfilm
                 {
                     fixed (double* zWeightsPtr = zWeights)
                     {
-                        int code = Native.rm_thinfilm_tristimulus((spectrum.Length == 0 ? &spectrumEmpty : spectrumPtr), (xWeights.Length == 0 ? &xWeightsEmpty : xWeightsPtr), (yWeights.Length == 0 ? &yWeightsEmpty : yWeightsPtr), (zWeights.Length == 0 ? &zWeightsEmpty : zWeightsPtr), (nuint)spectrum.Length, &result, &detail);
+                        int code = Native.rm_thinfilm_tristimulus((spectrum.Length == 0 ? &spectrumEmpty : spectrumPtr), (xWeights.Length == 0 ? &xWeightsEmpty : xWeightsPtr), (yWeights.Length == 0 ? &yWeightsEmpty : yWeightsPtr), (zWeights.Length == 0 ? &zWeightsEmpty : zWeightsPtr), (nuint)spectrum.Length, result, &detail);
                         if (code != 0) throw new ThinfilmException(code, in detail);
-                        return result;
+                        return new double[] { result[0], result[1], result[2] };
                     }
                 }
             }
         }
     }
-    public static float Tristimulus(ReadOnlySpan<float> spectrum, ReadOnlySpan<float> xWeights, ReadOnlySpan<float> yWeights, ReadOnlySpan<float> zWeights)
+    public static float[] Tristimulus(ReadOnlySpan<float> spectrum, ReadOnlySpan<float> xWeights, ReadOnlySpan<float> yWeights, ReadOnlySpan<float> zWeights)
     {
         if (xWeights.Length != spectrum.Length) throw new ArgumentException("The arrays need the same length.", nameof(xWeights));
         if (yWeights.Length != spectrum.Length) throw new ArgumentException("The arrays need the same length.", nameof(yWeights));
         if (zWeights.Length != spectrum.Length) throw new ArgumentException("The arrays need the same length.", nameof(zWeights));
-        float result;
+        float* result = stackalloc float[3];
         ErrorDetail detail = default;
         float spectrumEmpty = default;
         float xWeightsEmpty = default;
@@ -587,9 +587,9 @@ public static unsafe class Thinfilm
                 {
                     fixed (float* zWeightsPtr = zWeights)
                     {
-                        int code = Native.rm_thinfilm_tristimulus_f32((spectrum.Length == 0 ? &spectrumEmpty : spectrumPtr), (xWeights.Length == 0 ? &xWeightsEmpty : xWeightsPtr), (yWeights.Length == 0 ? &yWeightsEmpty : yWeightsPtr), (zWeights.Length == 0 ? &zWeightsEmpty : zWeightsPtr), (nuint)spectrum.Length, &result, &detail);
+                        int code = Native.rm_thinfilm_tristimulus_f32((spectrum.Length == 0 ? &spectrumEmpty : spectrumPtr), (xWeights.Length == 0 ? &xWeightsEmpty : xWeightsPtr), (yWeights.Length == 0 ? &yWeightsEmpty : yWeightsPtr), (zWeights.Length == 0 ? &zWeightsEmpty : zWeightsPtr), (nuint)spectrum.Length, result, &detail);
                         if (code != 0) throw new ThinfilmException(code, in detail);
-                        return result;
+                        return new float[] { result[0], result[1], result[2] };
                     }
                 }
             }

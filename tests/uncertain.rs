@@ -206,7 +206,7 @@ fn no_slope_exact_inputs_and_active_inputs() -> Result<(), UncertainError> {
     Ok(())
 }
 
-fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
+fn nominal_case_0<T: Float>() -> Result<(), UncertainError> {
     let x = |v| T::from_f64(v);
     let m = |v, u| Measured::new(x(v), x(u));
     for sd in [0.0, 0.001] {
@@ -217,6 +217,11 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             assert_eq!(a.std_dev.to_f64().to_bits(), 0.0_f64.to_bits());
         }
     }
+    Ok(())
+}
+fn nominal_case_1<T: Float>() -> Result<(), UncertainError> {
+    let x = |v| T::from_f64(v);
+    let m = |v, u| Measured::new(x(v), x(u));
     for sd in [0.0, 0.001] {
         let a = critical_angle_u(m(1.5, sd)?, m(1.0, sd)?)?;
         let b = ricemath_thinfilm::angles::critical_angle(x(1.5), x(1.0))?;
@@ -225,6 +230,11 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             assert_eq!(a.std_dev.to_f64().to_bits(), 0.0_f64.to_bits());
         }
     }
+    Ok(())
+}
+fn nominal_case_2<T: Float>() -> Result<(), UncertainError> {
+    let x = |v| T::from_f64(v);
+    let m = |v, u| Measured::new(x(v), x(u));
     for sd in [0.0, 0.001] {
         let a = refraction_angle_u(m(1.0, sd)?, m(1.5, sd)?, m(0.3, sd)?)?;
         let b = ricemath_thinfilm::angles::refraction_angle(x(1.0), x(1.5), x(0.3))?;
@@ -233,6 +243,11 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             assert_eq!(a.std_dev.to_f64().to_bits(), 0.0_f64.to_bits());
         }
     }
+    Ok(())
+}
+fn nominal_case_3<T: Float>() -> Result<(), UncertainError> {
+    let x = |v| T::from_f64(v);
+    let m = |v, u| Measured::new(x(v), x(u));
     for sd in [0.0, 0.001] {
         let a = tir_phase_difference_u(m(1.5, sd)?, m(1.0, sd)?, m(1.0, sd)?)?;
         let b = ricemath_thinfilm::angles::tir_phase_difference(x(1.5), x(1.0), x(1.0))?;
@@ -241,6 +256,11 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             assert_eq!(a.std_dev.to_f64().to_bits(), 0.0_f64.to_bits());
         }
     }
+    Ok(())
+}
+fn nominal_case_4<T: Float>() -> Result<(), UncertainError> {
+    let x = |v| T::from_f64(v);
+    let m = |v, u| Measured::new(x(v), x(u));
     for sd in [0.0, 0.001] {
         let a = penetration_depth_u(m(1.5, sd)?, m(1.0, sd)?, m(1.0, sd)?, m(550.0, sd)?)?;
         let b = ricemath_thinfilm::angles::penetration_depth(x(1.5), x(1.0), x(1.0), x(550.0))?;
@@ -249,6 +269,11 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             assert_eq!(a.std_dev.to_f64().to_bits(), 0.0_f64.to_bits());
         }
     }
+    Ok(())
+}
+fn nominal_case_5<T: Float>() -> Result<(), UncertainError> {
+    let x = |v| T::from_f64(v);
+    let m = |v, u| Measured::new(x(v), x(u));
     for sd in [0.0, 0.001] {
         let got = tir_phase_shifts_u(m(1.5, sd)?, m(1.0, sd)?, m(1.0, sd)?)?;
         let plain = ricemath_thinfilm::angles::tir_phase_shifts(x(1.5), x(1.0), x(1.0))?;
@@ -260,6 +285,11 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             }
         }
     }
+    Ok(())
+}
+fn nominal_case_6<T: Float>() -> Result<(), UncertainError> {
+    let x = |v| T::from_f64(v);
+    let m = |v, u| Measured::new(x(v), x(u));
     let measured = |re, im, sd| -> Result<Complex<Measured<T>>, UncertainError> {
         Ok(Complex::new_u(m(re, sd)?, m(im, sd)?))
     };
@@ -277,6 +307,14 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             }
         }
     }
+    Ok(())
+}
+fn nominal_case_7<T: Float>() -> Result<(), UncertainError> {
+    let x = |v| T::from_f64(v);
+    let m = |v, u| Measured::new(x(v), x(u));
+    let measured = |re, im, sd| -> Result<Complex<Measured<T>>, UncertainError> {
+        Ok(Complex::new_u(m(re, sd)?, m(im, sd)?))
+    };
     for pol in [Polarization::S, Polarization::P] {
         for sd in [0.0, 0.001] {
             let got = fresnel_reflection_u(
@@ -300,6 +338,14 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             }
         }
     }
+    Ok(())
+}
+fn nominal_case_8<T: Float>() -> Result<(), UncertainError> {
+    let x = |v| T::from_f64(v);
+    let m = |v, u| Measured::new(x(v), x(u));
+    let measured = |re, im, sd| -> Result<Complex<Measured<T>>, UncertainError> {
+        Ok(Complex::new_u(m(re, sd)?, m(im, sd)?))
+    };
     for pol in [Polarization::S, Polarization::P] {
         for sd in [0.0, 0.001] {
             let got = fresnel_transmission_u(
@@ -323,6 +369,14 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             }
         }
     }
+    Ok(())
+}
+fn nominal_case_9<T: Float>() -> Result<(), UncertainError> {
+    let x = |v| T::from_f64(v);
+    let m = |v, u| Measured::new(x(v), x(u));
+    let measured = |re, im, sd| -> Result<Complex<Measured<T>>, UncertainError> {
+        Ok(Complex::new_u(m(re, sd)?, m(im, sd)?))
+    };
     for pol in [Polarization::S, Polarization::P] {
         for sd in [0.0, 0.001] {
             let got = interface_reflectance_u(
@@ -343,6 +397,14 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             }
         }
     }
+    Ok(())
+}
+fn nominal_case_10<T: Float>() -> Result<(), UncertainError> {
+    let x = |v| T::from_f64(v);
+    let m = |v, u| Measured::new(x(v), x(u));
+    let measured = |re, im, sd| -> Result<Complex<Measured<T>>, UncertainError> {
+        Ok(Complex::new_u(m(re, sd)?, m(im, sd)?))
+    };
     for pol in [Polarization::S, Polarization::P] {
         for sd in [0.0, 0.001] {
             let got = interface_transmittance_u(
@@ -363,6 +425,14 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             }
         }
     }
+    Ok(())
+}
+fn nominal_case_11<T: Float>() -> Result<(), UncertainError> {
+    let x = |v| T::from_f64(v);
+    let m = |v, u| Measured::new(x(v), x(u));
+    let measured = |re, im, sd| -> Result<Complex<Measured<T>>, UncertainError> {
+        Ok(Complex::new_u(m(re, sd)?, m(im, sd)?))
+    };
     for pol in [Polarization::S, Polarization::P] {
         for sd in [0.0, 0.001] {
             let got = rough_reflection_u(
@@ -390,6 +460,14 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             }
         }
     }
+    Ok(())
+}
+fn nominal_case_12<T: Float>() -> Result<(), UncertainError> {
+    let x = |v| T::from_f64(v);
+    let m = |v, u| Measured::new(x(v), x(u));
+    let measured = |re, im, sd| -> Result<Complex<Measured<T>>, UncertainError> {
+        Ok(Complex::new_u(m(re, sd)?, m(im, sd)?))
+    };
     for pol in [Polarization::S, Polarization::P] {
         for sd in [0.0, 0.001] {
             let got = debye_waller_reflection_u(
@@ -417,6 +495,22 @@ fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
             }
         }
     }
+    Ok(())
+}
+fn nominal_bits<T: Float>() -> Result<(), UncertainError> {
+    nominal_case_0::<T>()?;
+    nominal_case_1::<T>()?;
+    nominal_case_2::<T>()?;
+    nominal_case_3::<T>()?;
+    nominal_case_4::<T>()?;
+    nominal_case_5::<T>()?;
+    nominal_case_6::<T>()?;
+    nominal_case_7::<T>()?;
+    nominal_case_8::<T>()?;
+    nominal_case_9::<T>()?;
+    nominal_case_10::<T>()?;
+    nominal_case_11::<T>()?;
+    nominal_case_12::<T>()?;
     Ok(())
 }
 #[test]

@@ -207,8 +207,8 @@ fn run<T: Float, const N: usize>(
     });
     let w = warning(kind, v, u, &l);
     let result = ComplexPropagated {
-        re: output(nominal.re, g.map(|z| z.re), u, &l, w, full),
-        im: output(nominal.im, g.map(|z| z.im), u, &l, w, full),
+        re: output(nominal.re, g.map(|z| z.re), u, &l, w, (full, names(kind))),
+        im: output(nominal.im, g.map(|z| z.im), u, &l, w, (full, names(kind))),
     };
     if result.re.is_err() && result.im.is_err() {
         return Err(unavailable("index/tangential_index has no finite single derivative").into());

@@ -343,12 +343,22 @@ fn output<T: Float, const N: usize>(
     u: [T; N],
     l: &[[f64; N]; N],
     warning: Option<Warning>,
-    full: bool,
+    policy: (bool, [&'static str; N]),
 ) -> Result<Propagated<T, N>, Unavailable> {
+    let (full, names) = policy;
     if g.iter().zip(u).any(|(slope, sd)| {
         (full || sd > T::ZERO) && (!slope.is_finite() || !T::from_f64(*slope).is_finite())
     }) {
-        return Err(unavailable("input has no finite single derivative"));
+        let input = names
+            .iter()
+            .zip(g)
+            .zip(u)
+            .find_map(|((name, slope), sd)| {
+                ((full || sd > T::ZERO) && (!slope.is_finite() || !T::from_f64(slope).is_finite()))
+                    .then_some(*name)
+            })
+            .unwrap_or("input");
+        return Err(unavailable(input));
     }
     let sd = T::from_f64(deviation(g, u, l));
     if !sd.is_finite() {

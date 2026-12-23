@@ -105,7 +105,7 @@ fn run<T: Float, const N: usize>(
             warning = warning.or(Some(warn("incident sin(angle) = transmitted")));
         }
     }
-    Ok(output(nominal, g, u, &l, warning, full)?)
+    Ok(output(nominal, g, u, &l, warning, (full, names))?)
 }
 /// Brewster angle with independent measured inputs.
 /// # Usage

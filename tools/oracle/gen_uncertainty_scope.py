@@ -113,7 +113,10 @@ def inventory() -> Iterator[str]:
         )
         for match in re.finditer(r"pub (?:const )?fn (\w+)([^{]*)", code):
             name, signature = match.groups()
-            if relative in ("src/complex.rs", "src/types.rs"):
+            if relative == "src/uncertain.rs" or relative.startswith("src/uncertain/"):
+                reason = "Not in scope: uncertainty API (already propagates uncertainty)"
+                limits, seams = "—", "—"
+            elif relative in ("src/complex.rs", "src/types.rs"):
                 reason = "Not in scope: numeric helper or constructor"
                 limits, seams = "—", "—"
             elif "&[" in signature or "&mut [" in signature:
@@ -343,7 +346,10 @@ functions. Source locators below name the local functions, not a publication.
   difference tends to 0 and depth remains finite, but the endpoint is excluded.
 - S4: `interface::normal_index` and its callers: lossless k=0, xi=n is a square-root branch
   point. q is continuous, with unbounded one-sided derivatives of Re q below and Im q above.
-  Positive absorption k>0 smooths this seam. `internal_transmittance` changes from 1 below
+  Positive absorption k>0 smooths this seam. Uncertainty calls treat the multidimensional
+  critical point as no-slope when its two-standard-deviation neighborhood is reached;
+  exact measured calls still return the plain value with zero standard deviation.
+  `internal_transmittance` changes from 1 below
   to exp(-4 pi d sqrt(xi^2-n^2)/wavelength) above: step 0, slopes 0 and -infinity for d>0.
   `film_phase_thickness` multiplies q by 2 pi d/wavelength, preserving its seam.
 - S5: Fresnel, film and slab functions inherit S4 at each lossless medium's critical xi.

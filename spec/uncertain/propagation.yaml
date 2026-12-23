@@ -1,0 +1,29 @@
+name: uncertain_scalar_interfaces
+module: uncertain
+status: implemented
+row: THINFILM-UNCERTAIN-02-RUST-U-FUNCTIONS
+functions: [brewster_angle_u, critical_angle_u, refraction_angle_u, tir_phase_shifts_u, tir_phase_difference_u, penetration_depth_u, normal_index_u, fresnel_reflection_u, fresnel_transmission_u, interface_reflectance_u, interface_transmittance_u, rough_reflection_u, debye_waller_reflection_u]
+propagate_forms: "Each listed function also has a _propagate form replacing _u. Real components follow plain argument order. Integer and enum arguments remain exact."
+signatures: "Measured<T> arguments replace real inputs; Complex<Measured<T>> retains complex argument grouping. Propagation takes [T; N] values and standard deviations and Option<[[T; N]; N]> correlation."
+summary: "Analytic first-order uncertainty of scalar interface optics, with nominal result bits inherited from the plain calls."
+fixture: tests/data/uncertain_reference.tsv
+formula: "u_y = sqrt(sum_ij g_i g_j u_i u_j r_ij); g is the exact derivative of the corresponding plain formula in the corresponding plain-function specifications in spec/."
+range_note: "Nominal domains are inherited unchanged. A two-standard-deviation interval reaching an input limit or critical condition warns; a nonfinite active derivative is unavailable. All-exact measured calls bypass unused singular derivatives. Propagate requires all derivatives, even of exact inputs."
+precision: "Derivatives and covariance factorization use f64. Only final derivatives and standard deviations are rounded to f32; nominal f32 values retain the plain f32 result bits."
+correlation: "Finite, symmetric, unit diagonal, positive semidefinite. Cholesky uses a 64 epsilon residual tolerance for roundoff at rank-deficient pivots."
+seams: "S1 algebraic rescaling, complex sqrt representations and Smith division have zero mathematical step and identical gradients. S6 has zero step and zero roughness derivative at zero; retain the full analytic gradient. S2-S5 critical boundaries have singular derivatives, not finite corners. No finite value jump occurs among these thirteen functions."
+citations:
+  - source: "Local optical equations; no external source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "50-digit mpmath differentiation of independent definitions, both polarizations and covariance cases; relative 1e-9 with an absolute floor of 1e-29 for zero derivatives."
+    test: tests/uncertain.rs::mpmath_reference_replay
+  - route: X
+    what: "Nominal calls inherit the existing independent numpy value checks of the plain angles and interface fixtures; uncertainty nominal bits are checked in both precisions."
+    test: tests/uncertain.rs::nominal_bits_and_exact_uncertainty
+  - route: P
+    what: "Fixed-seed Monte Carlo for five functions and linked indices; covariance errors, rank-deficient correlations, input limits and singular points."
+    test: tests/uncertain.rs
+types: [f32, f64]

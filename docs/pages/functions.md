@@ -829,6 +829,53 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **How it fits:** Use it with [bragg_reflectance](#bragg_reflectance) to choose the two materials and the number of pairs. To see the real shape of the band, call [stack_reflectance](#stack_reflectance) at many wavelengths.
 
+## Numbers with uncertainty (Rust)
+
+The plain calls above remain the starting point. To include independent input standard
+deviations, use `Measured::new(value, std_dev)` and the same call with `_u` added.
+`Complex::new_u` groups two measured components. Results expose `value`, `std_dev` and
+`warning`; displaying a result includes its warning. Complex components and s/p phases
+are independently available fields. Indices are dimensionless; angles are radians;
+wavelength, roughness and penetration depth use the caller's common length unit.
+
+```rust
+use ricemath_thinfilm::{angles, uncertain::Measured};
+let plain = angles::brewster_angle(1.0_f64, 1.5)?;
+let measured = angles::brewster_angle_u(Measured::exact(1.0), Measured::new(1.5, 0.01)?)?;
+```
+
+Each `_propagate` form takes arrays of nominal values and standard deviations in real
+component order, an optional correlation matrix, and returns the full analytic gradient.
+The matrix must be finite, symmetric, positive semidefinite and have unit diagonal.
+Omitting it means independent inputs. All exact inputs give zero output standard deviation.
+The nominal value keeps the bits of the plain call, including for f32. Propagation arithmetic
+uses f64 before final conversion. These are first-order estimates, not bounds on nonlinear
+outputs for arbitrary input distributions.
+
+| Plain call | Measured call (and full-gradient form) | Limits and seams |
+|---|---|---|
+| `brewster_angle` | `brewster_angle_u`, `brewster_angle_propagate` | Positive index limits warn; the formula is smooth. |
+| `critical_angle` | `critical_angle_u`, `critical_angle_propagate` | Positive indices and the transmitted = incident boundary warn; an invalid nominal point is an error. |
+| `refraction_angle` | `refraction_angle_u`, `refraction_angle_propagate` | Index, angle and critical-condition limits warn; singular active slopes are unavailable. |
+| `tir_phase_shifts` | `tir_phase_shifts_u`, `tir_phase_shifts_propagate` | Index, angle and critical-condition limits warn; singular active slopes are unavailable. |
+| `tir_phase_difference` | `tir_phase_difference_u`, `tir_phase_difference_propagate` | Index, angle and critical-condition limits warn; singular active slopes are unavailable. |
+| `penetration_depth` | `penetration_depth_u`, `penetration_depth_propagate` | Index, angle and critical-condition limits warn; singular active slopes are unavailable. Wavelength must be positive. |
+| `normal_index` | `normal_index_u`, `normal_index_propagate` | Index components and tangential index limits warn. The lossless critical point has no finite slope. |
+| `fresnel_reflection` | `fresnel_reflection_u`, `fresnel_reflection_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. |
+| `fresnel_transmission` | `fresnel_transmission_u`, `fresnel_transmission_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. |
+| `interface_reflectance` | `interface_reflectance_u`, `interface_reflectance_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. |
+| `interface_transmittance` | `interface_transmittance_u`, `interface_transmittance_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. |
+| `rough_reflection` | `rough_reflection_u`, `rough_reflection_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. Wavelength and roughness limits warn; zero roughness is a smooth join. |
+| `debye_waller_reflection` | `debye_waller_reflection_u`, `debye_waller_reflection_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. Wavelength and roughness limits warn; zero roughness is a smooth join. |
+
+There is no finite value jump in these functions. Reaching the multidimensional critical-root point within two standard deviations is
+unavailable because its slope depends on direction. A singular active derivative makes its
+component unavailable with a reason; a scalar result or a result with no available component
+returns an error. `_u` ignores derivatives of exact inputs; `_propagate` requires a finite
+full gradient even when all inputs are exact. Representation changes (Smith division,
+rescaled critical-angle formulas and complex square-root formulas) have identical analytic
+slopes and zero mathematical step.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

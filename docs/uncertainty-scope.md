@@ -260,6 +260,37 @@ The sealed Float methods are listed for completeness; private implementation met
 | `src/stack.rs::stack_flux_at` | Not in scope: arrays, slices, batch or output buffer | — | — |
 | `src/stack.rs::stack_absorption_density` | Not in scope: arrays, slices, batch or output buffer | — | — |
 | `src/types.rs::new` | Not in scope: numeric helper or constructor | — | — |
+| `src/uncertain/angles.rs::brewster_angle_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/angles.rs::brewster_angle_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/angles.rs::critical_angle_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/angles.rs::critical_angle_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/angles.rs::refraction_angle_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/angles.rs::refraction_angle_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/angles.rs::tir_phase_difference_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/angles.rs::tir_phase_difference_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/angles.rs::penetration_depth_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/angles.rs::penetration_depth_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/angles.rs::tir_phase_shifts_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/angles.rs::tir_phase_shifts_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::normal_index_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::normal_index_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::fresnel_reflection_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::fresnel_reflection_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::fresnel_transmission_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::fresnel_transmission_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::interface_reflectance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::interface_reflectance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::interface_transmittance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::interface_transmittance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::rough_reflection_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::rough_reflection_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::debye_waller_reflection_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::debye_waller_reflection_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::new` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::exact` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::value` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::std_dev` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::new_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 
 ## Seam definitions and domain edges
 
@@ -283,7 +314,10 @@ functions. Source locators below name the local functions, not a publication.
   difference tends to 0 and depth remains finite, but the endpoint is excluded.
 - S4: `interface::normal_index` and its callers: lossless k=0, xi=n is a square-root branch
   point. q is continuous, with unbounded one-sided derivatives of Re q below and Im q above.
-  Positive absorption k>0 smooths this seam. `internal_transmittance` changes from 1 below
+  Positive absorption k>0 smooths this seam. Uncertainty calls treat the multidimensional
+  critical point as no-slope when its two-standard-deviation neighborhood is reached;
+  exact measured calls still return the plain value with zero standard deviation.
+  `internal_transmittance` changes from 1 below
   to exp(-4 pi d sqrt(xi^2-n^2)/wavelength) above: step 0, slopes 0 and -infinity for d>0.
   `film_phase_thickness` multiplies q by 2 pi d/wavelength, preserving its seam.
 - S5: Fresnel, film and slab functions inherit S4 at each lossless medium's critical xi.

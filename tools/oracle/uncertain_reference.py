@@ -64,7 +64,7 @@ def interface(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
     return [z.real, z.imag]
 
 
-def boundary(ni: mp.mpc, nt: mp.mpc, xi: mp.mpf, pol: str):
+def boundary(ni: mp.mpc, nt: mp.mpc, xi: mp.mpf, pol: str) -> tuple:
     """Return r, t, the two flux factors and the two normal indices of one boundary."""
     qi = mp.sqrt(ni**2 - xi**2)
     qt = mp.sqrt(nt**2 - xi**2)
@@ -76,8 +76,8 @@ def boundary(ni: mp.mpc, nt: mp.mpc, xi: mp.mpf, pol: str):
     return (nt**2 * qi - ni**2 * qt) / den, 2 * ni * nt * qi / den, fi, ft, qi, qt
 
 
-def extra(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
-    """Evaluate the film, incoherent and rough-extension relations of spec/."""
+def rough_rel(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
+    """Evaluate the two rough-interface relations."""
     if name in ("rough_transmission", "rough_interface_reflectance"):
         r, t, _, _, qi, qt = boundary(mp.mpc(x[0], x[1]), mp.mpc(x[2], x[3]), x[4], pol)
         k1, k2 = 2 * mp.pi * qi / x[5], 2 * mp.pi * qt / x[5]
@@ -85,6 +85,11 @@ def extra(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
             z = t * mp.exp((k1 - k2) ** 2 * x[6] ** 2 / 2)
             return [z.real, z.imag]
         return [abs(r * mp.exp(-2 * k1 * k2 * x[6] ** 2)) ** 2]
+    return []
+
+
+def simple_rel(name: str, x: tuple[mp.mpf, ...]) -> list[mp.mpf]:
+    """Evaluate the single-formula relations."""
     if name == "film_extremum_wavelength":
         return [x[2] * mp.sqrt(x[1] ** 2 - (x[0] * mp.sin(x[3])) ** 2)]
     if name == "film_thickness_from_fringes":
@@ -100,18 +105,24 @@ def extra(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
     if name == "cascade_reflectance":
         den = 1 - x[2] * x[4] * x[5] ** 2
         return [x[0] + x[1] * x[3] * x[4] * x[5] ** 2 / den]
-    if name == "cascade_transmittance":
-        return [x[0] * x[3] * x[4] / (1 - x[1] * x[2] * x[4] ** 2)]
-    if name == "slab_reflectance":
-        n0, ne, ns = mp.mpc(x[0]), mp.mpc(x[4]), mp.mpc(x[1], x[2])
-        xi = x[0] * mp.sin(x[6])
-        fr, ftr = boundary(n0, ns, xi, pol), boundary(ns, n0, xi, pol)
-        br = boundary(ns, ne, xi, pol)
-        a = mp.exp(-4 * mp.pi * x[3] / x[5] * mp.sqrt(ns**2 - xi**2).imag)
-        rf, tf = abs(fr[0]) ** 2, abs(fr[1]) ** 2 * fr[3] / fr[2]
-        rb, tb = abs(ftr[0]) ** 2, abs(ftr[1]) ** 2 * ftr[3] / ftr[2]
-        rx = abs(br[0]) ** 2
-        return [rf + tf * tb * rx * a**2 / (1 - rb * rx * a**2)]
+    return [x[0] * x[3] * x[4] / (1 - x[1] * x[2] * x[4] ** 2)]
+
+
+def slab_rel(x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
+    """Evaluate the slab reflectance."""
+    n0, ne, ns = mp.mpc(x[0]), mp.mpc(x[4]), mp.mpc(x[1], x[2])
+    xi = x[0] * mp.sin(x[6])
+    fr, ftr = boundary(n0, ns, xi, pol), boundary(ns, n0, xi, pol)
+    br = boundary(ns, ne, xi, pol)
+    a = mp.exp(-4 * mp.pi * x[3] / x[5] * mp.sqrt(ns**2 - xi**2).imag)
+    rf, tf = abs(fr[0]) ** 2, abs(fr[1]) ** 2 * fr[3] / fr[2]
+    rb, tb = abs(ftr[0]) ** 2, abs(ftr[1]) ** 2 * ftr[3] / ftr[2]
+    rx = abs(br[0]) ** 2
+    return [rf + tf * tb * rx * a**2 / (1 - rb * rx * a**2)]
+
+
+def film_rel(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
+    """Evaluate the four film relations."""
     ns = mp.mpc(x[4], x[5])
     xi = x[0] * mp.sin(x[7])
     film = mp.mpc(x[1], x[2])
@@ -127,6 +138,22 @@ def extra(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
     if name == "film_reflectance":
         return [abs(r) ** 2]
     return [abs(t) ** 2 * fs / f0]
+
+
+def extra(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
+    """Evaluate the film, incoherent and rough-extension relations of spec/."""
+    if name.startswith("rough_"):
+        return rough_rel(name, x, pol)
+    if name == "slab_reflectance":
+        return slab_rel(x, pol)
+    if name.startswith("film_") and name in {
+        "film_reflection",
+        "film_transmission",
+        "film_reflectance",
+        "film_transmittance",
+    }:
+        return film_rel(name, x, pol)
+    return simple_rel(name, x)
 
 
 FILM = [1.1, 1.4, 0.01, 100, 1.5, 0.1, 550, 0.3]

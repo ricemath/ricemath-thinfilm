@@ -10,9 +10,11 @@ use core::fmt;
 mod angles;
 mod film;
 mod interface;
+mod optics;
 pub use angles::*;
 pub use film::*;
 pub use interface::*;
+pub use optics::*;
 
 /// A nominal value and a finite, nonnegative standard deviation.
 #[derive(Debug, Clone, Copy, PartialEq)]

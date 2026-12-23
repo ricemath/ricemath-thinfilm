@@ -8,352 +8,352 @@ internal static unsafe partial class Native
     private const string Lib = "ricemath_thinfilm_capi";
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_normal_index")]
-    internal static partial int rm_thinfilm_normal_index(Complex* index, double tangentialIndex, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_normal_index(Complex* index, double tangentialIndex, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_normal_index_f32")]
-    internal static partial int rm_thinfilm_normal_index_f32(ComplexF32* index, float tangentialIndex, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_normal_index_f32(ComplexF32* index, float tangentialIndex, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_fresnel_reflection")]
-    internal static partial int rm_thinfilm_fresnel_reflection(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_fresnel_reflection(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_fresnel_reflection_f32")]
-    internal static partial int rm_thinfilm_fresnel_reflection_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_fresnel_reflection_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_fresnel_transmission")]
-    internal static partial int rm_thinfilm_fresnel_transmission(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_fresnel_transmission(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_fresnel_transmission_f32")]
-    internal static partial int rm_thinfilm_fresnel_transmission_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_fresnel_transmission_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_interface_reflectance")]
-    internal static partial int rm_thinfilm_interface_reflectance(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_interface_reflectance(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_interface_reflectance_f32")]
-    internal static partial int rm_thinfilm_interface_reflectance_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_interface_reflectance_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_interface_transmittance")]
-    internal static partial int rm_thinfilm_interface_transmittance(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_interface_transmittance(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_interface_transmittance_f32")]
-    internal static partial int rm_thinfilm_interface_transmittance_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_interface_transmittance_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_brewster_angle")]
-    internal static partial int rm_thinfilm_brewster_angle(double incident, double transmitted, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_brewster_angle(double incident, double transmitted, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_brewster_angle_f32")]
-    internal static partial int rm_thinfilm_brewster_angle_f32(float incident, float transmitted, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_brewster_angle_f32(float incident, float transmitted, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_critical_angle")]
-    internal static partial int rm_thinfilm_critical_angle(double incident, double transmitted, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_critical_angle(double incident, double transmitted, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_critical_angle_f32")]
-    internal static partial int rm_thinfilm_critical_angle_f32(float incident, float transmitted, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_critical_angle_f32(float incident, float transmitted, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_refraction_angle")]
-    internal static partial int rm_thinfilm_refraction_angle(double incident, double transmitted, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_refraction_angle(double incident, double transmitted, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_refraction_angle_f32")]
-    internal static partial int rm_thinfilm_refraction_angle_f32(float incident, float transmitted, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_refraction_angle_f32(float incident, float transmitted, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_reflection")]
-    internal static partial int rm_thinfilm_film_reflection(int polarization, double ambient, Layer* film, Complex* substrate, double wavelength, double angle, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_reflection(int polarization, double ambient, Layer* film, Complex* substrate, double wavelength, double angle, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_reflection_f32")]
-    internal static partial int rm_thinfilm_film_reflection_f32(int polarization, float ambient, LayerF32* film, ComplexF32* substrate, float wavelength, float angle, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_reflection_f32(int polarization, float ambient, LayerF32* film, ComplexF32* substrate, float wavelength, float angle, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_transmission")]
-    internal static partial int rm_thinfilm_film_transmission(int polarization, double ambient, Layer* film, Complex* substrate, double wavelength, double angle, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_transmission(int polarization, double ambient, Layer* film, Complex* substrate, double wavelength, double angle, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_transmission_f32")]
-    internal static partial int rm_thinfilm_film_transmission_f32(int polarization, float ambient, LayerF32* film, ComplexF32* substrate, float wavelength, float angle, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_transmission_f32(int polarization, float ambient, LayerF32* film, ComplexF32* substrate, float wavelength, float angle, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_reflectance")]
-    internal static partial int rm_thinfilm_film_reflectance(int polarization, double ambient, Layer* film, Complex* substrate, double wavelength, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_reflectance(int polarization, double ambient, Layer* film, Complex* substrate, double wavelength, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_reflectance_f32")]
-    internal static partial int rm_thinfilm_film_reflectance_f32(int polarization, float ambient, LayerF32* film, ComplexF32* substrate, float wavelength, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_reflectance_f32(int polarization, float ambient, LayerF32* film, ComplexF32* substrate, float wavelength, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_transmittance")]
-    internal static partial int rm_thinfilm_film_transmittance(int polarization, double ambient, Layer* film, Complex* substrate, double wavelength, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_transmittance(int polarization, double ambient, Layer* film, Complex* substrate, double wavelength, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_transmittance_f32")]
-    internal static partial int rm_thinfilm_film_transmittance_f32(int polarization, float ambient, LayerF32* film, ComplexF32* substrate, float wavelength, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_transmittance_f32(int polarization, float ambient, LayerF32* film, ComplexF32* substrate, float wavelength, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_internal_transmittance")]
-    internal static partial int rm_thinfilm_internal_transmittance(Layer* layer, double tangentialIndex, double wavelength, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_internal_transmittance(Layer* layer, double tangentialIndex, double wavelength, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_internal_transmittance_f32")]
-    internal static partial int rm_thinfilm_internal_transmittance_f32(LayerF32* layer, float tangentialIndex, float wavelength, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_internal_transmittance_f32(LayerF32* layer, float tangentialIndex, float wavelength, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_cascade_reflectance")]
-    internal static partial int rm_thinfilm_cascade_reflectance(double frontReflectance, double frontTransmittance, double frontReflectanceBack, double frontTransmittanceBack, double backReflectance, double internalTransmittance, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_cascade_reflectance(double frontReflectance, double frontTransmittance, double frontReflectanceBack, double frontTransmittanceBack, double backReflectance, double internalTransmittance, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_cascade_reflectance_f32")]
-    internal static partial int rm_thinfilm_cascade_reflectance_f32(float frontReflectance, float frontTransmittance, float frontReflectanceBack, float frontTransmittanceBack, float backReflectance, float internalTransmittance, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_cascade_reflectance_f32(float frontReflectance, float frontTransmittance, float frontReflectanceBack, float frontTransmittanceBack, float backReflectance, float internalTransmittance, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_cascade_transmittance")]
-    internal static partial int rm_thinfilm_cascade_transmittance(double frontTransmittance, double frontReflectanceBack, double backReflectance, double backTransmittance, double internalTransmittance, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_cascade_transmittance(double frontTransmittance, double frontReflectanceBack, double backReflectance, double backTransmittance, double internalTransmittance, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_cascade_transmittance_f32")]
-    internal static partial int rm_thinfilm_cascade_transmittance_f32(float frontTransmittance, float frontReflectanceBack, float backReflectance, float backTransmittance, float internalTransmittance, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_cascade_transmittance_f32(float frontTransmittance, float frontReflectanceBack, float backReflectance, float backTransmittance, float internalTransmittance, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_slab_reflectance")]
-    internal static partial int rm_thinfilm_slab_reflectance(int polarization, double ambient, Layer* slab, double exit, double wavelength, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_slab_reflectance(int polarization, double ambient, Layer* slab, double exit, double wavelength, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_slab_reflectance_f32")]
-    internal static partial int rm_thinfilm_slab_reflectance_f32(int polarization, float ambient, LayerF32* slab, float exit, float wavelength, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_slab_reflectance_f32(int polarization, float ambient, LayerF32* slab, float exit, float wavelength, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_slab_transmittance")]
-    internal static partial int rm_thinfilm_slab_transmittance(int polarization, double ambient, Layer* slab, double exit, double wavelength, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_slab_transmittance(int polarization, double ambient, Layer* slab, double exit, double wavelength, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_slab_transmittance_f32")]
-    internal static partial int rm_thinfilm_slab_transmittance_f32(int polarization, float ambient, LayerF32* slab, float exit, float wavelength, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_slab_transmittance_f32(int polarization, float ambient, LayerF32* slab, float exit, float wavelength, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_pseudo_dielectric")]
-    internal static partial int rm_thinfilm_pseudo_dielectric(Complex* rP, Complex* rS, double ambient, double angle, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_pseudo_dielectric(Complex* rP, Complex* rS, double ambient, double angle, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_pseudo_dielectric_f32")]
-    internal static partial int rm_thinfilm_pseudo_dielectric_f32(ComplexF32* rP, ComplexF32* rS, float ambient, float angle, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_pseudo_dielectric_f32(ComplexF32* rP, ComplexF32* rS, float ambient, float angle, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_quarter_wave_thickness")]
-    internal static partial int rm_thinfilm_quarter_wave_thickness(double index, double wavelength, double tangentialIndex, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_quarter_wave_thickness(double index, double wavelength, double tangentialIndex, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_quarter_wave_thickness_f32")]
-    internal static partial int rm_thinfilm_quarter_wave_thickness_f32(float index, float wavelength, float tangentialIndex, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_quarter_wave_thickness_f32(float index, float wavelength, float tangentialIndex, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_bragg_reflectance")]
-    internal static partial int rm_thinfilm_bragg_reflectance(double high, double low, uint pairs, double ambient, double substrate, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_bragg_reflectance(double high, double low, uint pairs, double ambient, double substrate, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_bragg_reflectance_f32")]
-    internal static partial int rm_thinfilm_bragg_reflectance_f32(float high, float low, uint pairs, float ambient, float substrate, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_bragg_reflectance_f32(float high, float low, uint pairs, float ambient, float substrate, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_bragg_bandwidth")]
-    internal static partial int rm_thinfilm_bragg_bandwidth(double high, double low, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_bragg_bandwidth(double high, double low, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_bragg_bandwidth_f32")]
-    internal static partial int rm_thinfilm_bragg_bandwidth_f32(float high, float low, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_bragg_bandwidth_f32(float high, float low, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_ellipsometric_angles")]
-    internal static partial int rm_thinfilm_ellipsometric_angles(Complex* rP, Complex* rS, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_ellipsometric_angles(Complex* rP, Complex* rS, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_ellipsometric_angles_f32")]
-    internal static partial int rm_thinfilm_ellipsometric_angles_f32(ComplexF32* rP, ComplexF32* rS, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_ellipsometric_angles_f32(ComplexF32* rP, ComplexF32* rS, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_chromaticity")]
-    internal static partial int rm_thinfilm_chromaticity(double* xyz, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_chromaticity(double* xyz, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_chromaticity_f32")]
-    internal static partial int rm_thinfilm_chromaticity_f32(float* xyz, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_chromaticity_f32(float* xyz, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_cielab")]
-    internal static partial int rm_thinfilm_cielab(double* xyz, double* white, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_cielab(double* xyz, double* white, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_cielab_f32")]
-    internal static partial int rm_thinfilm_cielab_f32(float* xyz, float* white, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_cielab_f32(float* xyz, float* white, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_reflection")]
-    internal static partial int rm_thinfilm_stack_reflection(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_reflection(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_reflection_f32")]
-    internal static partial int rm_thinfilm_stack_reflection_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_reflection_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_transmission")]
-    internal static partial int rm_thinfilm_stack_transmission(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_transmission(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_transmission_f32")]
-    internal static partial int rm_thinfilm_stack_transmission_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_transmission_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_reflectance")]
-    internal static partial int rm_thinfilm_stack_reflectance(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_reflectance(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_reflectance_f32")]
-    internal static partial int rm_thinfilm_stack_reflectance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_reflectance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_transmittance")]
-    internal static partial int rm_thinfilm_stack_transmittance(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_transmittance(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_transmittance_f32")]
-    internal static partial int rm_thinfilm_stack_transmittance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_transmittance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_absorptance")]
-    internal static partial int rm_thinfilm_stack_absorptance(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_absorptance(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_absorptance_f32")]
-    internal static partial int rm_thinfilm_stack_absorptance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_absorptance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_tristimulus")]
-    internal static partial int rm_thinfilm_tristimulus(double* spectrum, double* xWeights, double* yWeights, double* zWeights, nuint len, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_tristimulus(double* spectrum, double* xWeights, double* yWeights, double* zWeights, nuint len, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_tristimulus_f32")]
-    internal static partial int rm_thinfilm_tristimulus_f32(float* spectrum, float* xWeights, float* yWeights, float* zWeights, nuint len, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_tristimulus_f32(float* spectrum, float* xWeights, float* yWeights, float* zWeights, nuint len, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_ideal_ar_index")]
-    internal static partial int rm_thinfilm_ideal_ar_index(double ambient, double substrate, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_ideal_ar_index(double ambient, double substrate, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_ideal_ar_index_f32")]
-    internal static partial int rm_thinfilm_ideal_ar_index_f32(float ambient, float substrate, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_ideal_ar_index_f32(float ambient, float substrate, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_quarter_wave_ar_reflectance")]
-    internal static partial int rm_thinfilm_quarter_wave_ar_reflectance(double ambient, double film, double substrate, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_quarter_wave_ar_reflectance(double ambient, double film, double substrate, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_quarter_wave_ar_reflectance_f32")]
-    internal static partial int rm_thinfilm_quarter_wave_ar_reflectance_f32(float ambient, float film, float substrate, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_quarter_wave_ar_reflectance_f32(float ambient, float film, float substrate, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_v_coat_thicknesses")]
-    internal static partial int rm_thinfilm_v_coat_thicknesses(double ambient, double outer, double inner, double substrate, double wavelength, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_v_coat_thicknesses(double ambient, double outer, double inner, double substrate, double wavelength, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_v_coat_thicknesses_f32")]
-    internal static partial int rm_thinfilm_v_coat_thicknesses_f32(float ambient, float outer, float inner, float substrate, float wavelength, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_v_coat_thicknesses_f32(float ambient, float outer, float inner, float substrate, float wavelength, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_rho_from_angles")]
-    internal static partial int rm_thinfilm_rho_from_angles(double psi, double delta, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_rho_from_angles(double psi, double delta, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_rho_from_angles_f32")]
-    internal static partial int rm_thinfilm_rho_from_angles_f32(float psi, float delta, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_rho_from_angles_f32(float psi, float delta, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_ellipsometric_nsc")]
-    internal static partial int rm_thinfilm_ellipsometric_nsc(double psi, double delta, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_ellipsometric_nsc(double psi, double delta, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_ellipsometric_nsc_f32")]
-    internal static partial int rm_thinfilm_ellipsometric_nsc_f32(float psi, float delta, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_ellipsometric_nsc_f32(float psi, float delta, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_pseudo_dielectric_from_angles")]
-    internal static partial int rm_thinfilm_pseudo_dielectric_from_angles(double psi, double delta, double ambient, double angle, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_pseudo_dielectric_from_angles(double psi, double delta, double ambient, double angle, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_pseudo_dielectric_from_angles_f32")]
-    internal static partial int rm_thinfilm_pseudo_dielectric_from_angles_f32(float psi, float delta, float ambient, float angle, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_pseudo_dielectric_from_angles_f32(float psi, float delta, float ambient, float angle, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_incoherent_stack_reflectance")]
-    internal static partial int rm_thinfilm_incoherent_stack_reflectance(int polarization, double ambient, Layer* layers, nuint layersLen, double exit, double wavelength, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_incoherent_stack_reflectance(int polarization, double ambient, Layer* layers, nuint layersLen, double exit, double wavelength, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_incoherent_stack_reflectance_f32")]
-    internal static partial int rm_thinfilm_incoherent_stack_reflectance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, float exit, float wavelength, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_incoherent_stack_reflectance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, float exit, float wavelength, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_incoherent_stack_transmittance")]
-    internal static partial int rm_thinfilm_incoherent_stack_transmittance(int polarization, double ambient, Layer* layers, nuint layersLen, double exit, double wavelength, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_incoherent_stack_transmittance(int polarization, double ambient, Layer* layers, nuint layersLen, double exit, double wavelength, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_incoherent_stack_transmittance_f32")]
-    internal static partial int rm_thinfilm_incoherent_stack_transmittance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, float exit, float wavelength, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_incoherent_stack_transmittance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, float exit, float wavelength, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_incoherent_stack_absorptance")]
-    internal static partial int rm_thinfilm_incoherent_stack_absorptance(int polarization, double ambient, Layer* layers, nuint layersLen, double exit, double wavelength, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_incoherent_stack_absorptance(int polarization, double ambient, Layer* layers, nuint layersLen, double exit, double wavelength, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_incoherent_stack_absorptance_f32")]
-    internal static partial int rm_thinfilm_incoherent_stack_absorptance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, float exit, float wavelength, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_incoherent_stack_absorptance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, float exit, float wavelength, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_layer_absorptance")]
-    internal static partial int rm_thinfilm_stack_layer_absorptance(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, nuint layer, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_layer_absorptance(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, nuint layer, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_layer_absorptance_f32")]
-    internal static partial int rm_thinfilm_stack_layer_absorptance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, nuint layer, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_layer_absorptance_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, nuint layer, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_flux_at")]
-    internal static partial int rm_thinfilm_stack_flux_at(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, nuint layer, double depth, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_flux_at(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, nuint layer, double depth, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_flux_at_f32")]
-    internal static partial int rm_thinfilm_stack_flux_at_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, nuint layer, float depth, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_flux_at_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, nuint layer, float depth, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_absorption_density")]
-    internal static partial int rm_thinfilm_stack_absorption_density(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, nuint layer, double depth, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_absorption_density(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, nuint layer, double depth, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_absorption_density_f32")]
-    internal static partial int rm_thinfilm_stack_absorption_density_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, nuint layer, float depth, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_absorption_density_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, nuint layer, float depth, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_layer_absorptances")]
-    internal static partial int rm_thinfilm_stack_layer_absorptances(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_layer_absorptances(int polarization, double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_layer_absorptances_f32")]
-    internal static partial int rm_thinfilm_stack_layer_absorptances_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_layer_absorptances_f32(int polarization, float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_ellipsometric_angles")]
-    internal static partial int rm_thinfilm_stack_ellipsometric_angles(double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_ellipsometric_angles(double ambient, Layer* layers, nuint layersLen, Complex* substrate, double wavelength, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_stack_ellipsometric_angles_f32")]
-    internal static partial int rm_thinfilm_stack_ellipsometric_angles_f32(float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_stack_ellipsometric_angles_f32(float ambient, LayerF32* layers, nuint layersLen, ComplexF32* substrate, float wavelength, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_tir_phase_shifts")]
-    internal static partial int rm_thinfilm_tir_phase_shifts(double incident, double transmitted, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_tir_phase_shifts(double incident, double transmitted, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_tir_phase_shifts_f32")]
-    internal static partial int rm_thinfilm_tir_phase_shifts_f32(float incident, float transmitted, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_tir_phase_shifts_f32(float incident, float transmitted, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_tir_phase_difference")]
-    internal static partial int rm_thinfilm_tir_phase_difference(double incident, double transmitted, double angle, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_tir_phase_difference(double incident, double transmitted, double angle, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_tir_phase_difference_f32")]
-    internal static partial int rm_thinfilm_tir_phase_difference_f32(float incident, float transmitted, float angle, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_tir_phase_difference_f32(float incident, float transmitted, float angle, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_penetration_depth")]
-    internal static partial int rm_thinfilm_penetration_depth(double incident, double transmitted, double angle, double wavelength, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_penetration_depth(double incident, double transmitted, double angle, double wavelength, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_penetration_depth_f32")]
-    internal static partial int rm_thinfilm_penetration_depth_f32(float incident, float transmitted, float angle, float wavelength, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_penetration_depth_f32(float incident, float transmitted, float angle, float wavelength, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_xyz_from_cielab")]
-    internal static partial int rm_thinfilm_xyz_from_cielab(double* lab, double* white, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_xyz_from_cielab(double* lab, double* white, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_xyz_from_cielab_f32")]
-    internal static partial int rm_thinfilm_xyz_from_cielab_f32(float* lab, float* white, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_xyz_from_cielab_f32(float* lab, float* white, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_cielch")]
-    internal static partial int rm_thinfilm_cielch(double* lab, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_cielch(double* lab, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_cielch_f32")]
-    internal static partial int rm_thinfilm_cielch_f32(float* lab, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_cielch_f32(float* lab, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_delta_e76")]
-    internal static partial int rm_thinfilm_delta_e76(double* lab1, double* lab2, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_delta_e76(double* lab1, double* lab2, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_delta_e76_f32")]
-    internal static partial int rm_thinfilm_delta_e76_f32(float* lab1, float* lab2, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_delta_e76_f32(float* lab1, float* lab2, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_delta_e2000")]
-    internal static partial int rm_thinfilm_delta_e2000(double* lab1, double* lab2, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_delta_e2000(double* lab1, double* lab2, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_delta_e2000_f32")]
-    internal static partial int rm_thinfilm_delta_e2000_f32(float* lab1, float* lab2, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_delta_e2000_f32(float* lab1, float* lab2, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_rough_reflection")]
-    internal static partial int rm_thinfilm_rough_reflection(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, double wavelength, double roughness, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_rough_reflection(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, double wavelength, double roughness, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_rough_reflection_f32")]
-    internal static partial int rm_thinfilm_rough_reflection_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, float wavelength, float roughness, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_rough_reflection_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, float wavelength, float roughness, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_debye_waller_reflection")]
-    internal static partial int rm_thinfilm_debye_waller_reflection(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, double wavelength, double roughness, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_debye_waller_reflection(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, double wavelength, double roughness, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_debye_waller_reflection_f32")]
-    internal static partial int rm_thinfilm_debye_waller_reflection_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, float wavelength, float roughness, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_debye_waller_reflection_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, float wavelength, float roughness, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_rough_transmission")]
-    internal static partial int rm_thinfilm_rough_transmission(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, double wavelength, double roughness, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_rough_transmission(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, double wavelength, double roughness, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_rough_transmission_f32")]
-    internal static partial int rm_thinfilm_rough_transmission_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, float wavelength, float roughness, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_rough_transmission_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, float wavelength, float roughness, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_rough_interface_reflectance")]
-    internal static partial int rm_thinfilm_rough_interface_reflectance(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, double wavelength, double roughness, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_rough_interface_reflectance(int polarization, Complex* incident, Complex* transmitted, double tangentialIndex, double wavelength, double roughness, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_rough_interface_reflectance_f32")]
-    internal static partial int rm_thinfilm_rough_interface_reflectance_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, float wavelength, float roughness, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_rough_interface_reflectance_f32(int polarization, ComplexF32* incident, ComplexF32* transmitted, float tangentialIndex, float wavelength, float roughness, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_phase_thickness")]
-    internal static partial int rm_thinfilm_film_phase_thickness(double ambient, Layer* film, double wavelength, double angle, Complex* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_phase_thickness(double ambient, Layer* film, double wavelength, double angle, Complex* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_phase_thickness_f32")]
-    internal static partial int rm_thinfilm_film_phase_thickness_f32(float ambient, LayerF32* film, float wavelength, float angle, ComplexF32* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_phase_thickness_f32(float ambient, LayerF32* film, float wavelength, float angle, ComplexF32* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_extremum_wavelength")]
-    internal static partial int rm_thinfilm_film_extremum_wavelength(double ambient, double filmIndex, double thickness, double angle, double order, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_extremum_wavelength(double ambient, double filmIndex, double thickness, double angle, double order, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_extremum_wavelength_f32")]
-    internal static partial int rm_thinfilm_film_extremum_wavelength_f32(float ambient, float filmIndex, float thickness, float angle, float order, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_extremum_wavelength_f32(float ambient, float filmIndex, float thickness, float angle, float order, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_thickness_from_fringes")]
-    internal static partial int rm_thinfilm_film_thickness_from_fringes(double ambient, double filmIndex, double angle, double wavelength1, double wavelength2, double* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_thickness_from_fringes(double ambient, double filmIndex, double angle, double wavelength1, double wavelength2, double* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_film_thickness_from_fringes_f32")]
-    internal static partial int rm_thinfilm_film_thickness_from_fringes_f32(float ambient, float filmIndex, float angle, float wavelength1, float wavelength2, float* out, ErrorDetail* detail);
+    internal static partial int rm_thinfilm_film_thickness_from_fringes_f32(float ambient, float filmIndex, float angle, float wavelength1, float wavelength2, float* result, ErrorDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_thinfilm_error_kind")]
     internal static partial int rm_thinfilm_error_kind(int code);

@@ -980,7 +980,13 @@ pub fn rough_transmission_u<T: Float>(
     wavelength: Measured<T>,
     roughness: Measured<T>,
 ) -> Result<ComplexUncertain<T>, UncertainError> {
-    let (v, u) = rough_arrays(incident, transmitted, tangential_index, wavelength, roughness);
+    let (v, u) = rough_arrays(
+        incident,
+        transmitted,
+        tangential_index,
+        wavelength,
+        roughness,
+    );
     let r = rough_transmission_propagate(polarization, v, u, None)?;
     Ok(ComplexUncertain {
         re: r.re.map(|x| x.output),
@@ -1015,7 +1021,15 @@ pub fn rough_transmission_propagate<T: Float>(
         wl,
         sg,
     )?;
-    run(Kind::RoughT, polarization, values, std_dev, correlation, nominal, true)
+    run(
+        Kind::RoughT,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        nominal,
+        true,
+    )
 }
 /// Rough interface reflectance with analytic uncertainty propagation.
 /// # Usage
@@ -1040,7 +1054,13 @@ pub fn rough_interface_reflectance_u<T: Float>(
     wavelength: Measured<T>,
     roughness: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let (v, u) = rough_arrays(incident, transmitted, tangential_index, wavelength, roughness);
+    let (v, u) = rough_arrays(
+        incident,
+        transmitted,
+        tangential_index,
+        wavelength,
+        roughness,
+    );
     Ok(rough_interface_reflectance_propagate(polarization, v, u, None)?.output)
 }
 /// Rough interface reflectance with analytic uncertainty propagation and full gradient.

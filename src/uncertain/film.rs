@@ -311,10 +311,7 @@ impl<T> Layer<T> {
     /// # See also
     /// [`Self::new`].
     #[must_use]
-    pub const fn new_u(
-        index: Complex<Measured<T>>,
-        thickness: Measured<T>,
-    ) -> Layer<Measured<T>> {
+    pub const fn new_u(index: Complex<Measured<T>>, thickness: Measured<T>) -> Layer<Measured<T>> {
         Layer { index, thickness }
     }
 }
@@ -380,10 +377,7 @@ fn film_run<T: Float>(
         unit: false,
     };
     let x = seeds(v);
-    let sub = Z {
-        re: x[4],
-        im: x[5],
-    };
+    let sub = Z { re: x[4], im: x[5] };
     let (rr, tt, n0, xi) = airy(p, &x, sub);
     match kind {
         0 | 1 => {
@@ -393,7 +387,10 @@ fn film_run<T: Float>(
                 crate::film::film_transmission::<T>
             };
             let nominal = film_nominal(v, |a, f, s, w, g| plain(p, a, f, s, w, g))?;
-            Ok((Some(cx.complex(nominal, if kind == 0 { rr } else { tt })?), None))
+            Ok((
+                Some(cx.complex(nominal, if kind == 0 { rr } else { tt })?),
+                None,
+            ))
         }
         _ => {
             let (nominal, d) = if kind == 2 {
@@ -530,10 +527,34 @@ macro_rules! film_pair {
         }
     };
 }
-film_pair!(film_reflection_u, film_reflection_propagate, "film_reflection", 0, complex);
-film_pair!(film_transmission_u, film_transmission_propagate, "film_transmission", 1, complex);
-film_pair!(film_reflectance_u, film_reflectance_propagate, "film_reflectance", 2, real);
-film_pair!(film_transmittance_u, film_transmittance_propagate, "film_transmittance", 3, real);
+film_pair!(
+    film_reflection_u,
+    film_reflection_propagate,
+    "film_reflection",
+    0,
+    complex
+);
+film_pair!(
+    film_transmission_u,
+    film_transmission_propagate,
+    "film_transmission",
+    1,
+    complex
+);
+film_pair!(
+    film_reflectance_u,
+    film_reflectance_propagate,
+    "film_reflectance",
+    2,
+    real
+);
+film_pair!(
+    film_transmittance_u,
+    film_transmittance_propagate,
+    "film_transmittance",
+    3,
+    real
+);
 
 /// Uncertain form of [`crate::film::film_phase_thickness`] with analytic derivatives.
 /// # Usage
@@ -589,20 +610,28 @@ pub fn film_phase_thickness_propagate<T: Float>(
     correlation: Option<[[T; 6]; 6]>,
 ) -> Result<ComplexPropagated<T, 6>, UncertainError> {
     let [a, nr, nk, d, wl, ang] = values;
-    let nominal = crate::film::film_phase_thickness(a, Layer::new(Complex::new(nr, nk), d), wl, ang)?;
+    let nominal =
+        crate::film::film_phase_thickness(a, Layer::new(Complex::new(nr, nk), d), wl, ang)?;
     let cx = Ctx {
         v: values,
         u: std_dev,
         r: correlation,
-        names: ["ambient", "film.index.re", "film.index.im", "film.thickness", "wavelength", "angle"],
+        names: [
+            "ambient",
+            "film.index.re",
+            "film.index.im",
+            "film.thickness",
+            "wavelength",
+            "angle",
+        ],
         angle: Some(5),
         full: true,
         unit: false,
     };
     let x = seeds(values);
     let xi = x[0] * x[5].sin();
-    let beta = qz(Z { re: x[1], im: x[2] }, xi)
-        .scale(D::c(2.0 * core::f64::consts::PI) * (x[3] / x[4]));
+    let beta =
+        qz(Z { re: x[1], im: x[2] }, xi).scale(D::c(2.0 * core::f64::consts::PI) * (x[3] / x[4]));
     cx.complex(nominal, beta)
 }
 
@@ -734,7 +763,13 @@ pub fn film_thickness_from_fringes_propagate<T: Float>(
         v: values,
         u: std_dev,
         r: correlation,
-        names: ["ambient", "film_index", "angle", "wavelength_1", "wavelength_2"],
+        names: [
+            "ambient",
+            "film_index",
+            "angle",
+            "wavelength_1",
+            "wavelength_2",
+        ],
         angle: Some(2),
         full: true,
         unit: false,
@@ -809,18 +844,29 @@ pub fn internal_transmittance_propagate<T: Float>(
     correlation: Option<[[T; 5]; 5]>,
 ) -> Result<Propagated<T, 5>, UncertainError> {
     let [nr, nk, d, xi, wl] = values;
-    let nominal = crate::incoherent::internal_transmittance(Layer::new(Complex::new(nr, nk), d), xi, wl)?;
+    let nominal =
+        crate::incoherent::internal_transmittance(Layer::new(Complex::new(nr, nk), d), xi, wl)?;
     let cx = Ctx {
         v: values,
         u: std_dev,
         r: correlation,
-        names: ["layer.index.re", "layer.index.im", "layer.thickness", "tangential_index", "wavelength"],
+        names: [
+            "layer.index.re",
+            "layer.index.im",
+            "layer.thickness",
+            "tangential_index",
+            "wavelength",
+        ],
         angle: None,
         full: true,
         unit: false,
     };
     let x = seeds(values);
-    cx.real(nominal, internal_dual(Z { re: x[0], im: x[1] }, x[2], x[3], x[4]), None)
+    cx.real(
+        nominal,
+        internal_dual(Z { re: x[0], im: x[1] }, x[2], x[3], x[4]),
+        None,
+    )
 }
 
 /// Uncertain form of [`crate::incoherent::cascade_reflectance`] with analytic derivatives.
@@ -854,12 +900,10 @@ pub fn cascade_reflectance_u<T: Float>(
         back_reflectance,
         internal,
     ];
-    Ok(cascade_reflectance_propagate(
-        all.map(Measured::value),
-        all.map(Measured::std_dev),
-        None,
-    )?
-    .output)
+    Ok(
+        cascade_reflectance_propagate(all.map(Measured::value), all.map(Measured::std_dev), None)?
+            .output,
+    )
 }
 /// Lower-level form of [`cascade_reflectance_u`] with the full gradient.
 /// # Usage
@@ -939,12 +983,14 @@ pub fn cascade_transmittance_u<T: Float>(
         back_transmittance,
         internal,
     ];
-    Ok(cascade_transmittance_propagate(
-        all.map(Measured::value),
-        all.map(Measured::std_dev),
-        None,
-    )?
-    .output)
+    Ok(
+        cascade_transmittance_propagate(
+            all.map(Measured::value),
+            all.map(Measured::std_dev),
+            None,
+        )?
+        .output,
+    )
 }
 /// Lower-level form of [`cascade_transmittance_u`] with the full gradient.
 /// # Usage

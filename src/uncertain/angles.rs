@@ -62,7 +62,7 @@ fn run<T: Float, const N: usize>(kind: Kind, v: [T; N], u: [T; N], r: Option<[[T
         };
         let edge = core::array::from_fn(|i| edge_gradient.get(i).copied().unwrap_or(0.0));
         if distance.abs() <= 2.0 * deviation(edge, u, &l) && u.iter().any(|sd| *sd > T::ZERO) {
-            warning = warning.or(warn("incident sin(angle) = transmitted"));
+            warning = warning.or(Some(warn("incident sin(angle) = transmitted")));
         }
     }
     Ok(output(nominal, g, u, &l, warning, full)?)

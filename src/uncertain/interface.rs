@@ -37,11 +37,11 @@ fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
             (ni * nt * qi).scale(2.0), ((dni * nt + ni * dnt) * qi + ni * nt * dqi).scale(2.0)),
     };
     let den = u + z;
-    let dden = du + dz;
+    let denominator_slope = du + dz;
     let r = (u - z) / den;
-    let dr = ((du - dz) - r * dden) / den;
+    let dr = ((du - dz) - r * denominator_slope) / den;
     let t = numerator / den;
-    let dt = (dnumerator - t * dden) / den;
+    let dt = (dnumerator - t * denominator_slope) / den;
     match kind {
         Kind::Reflection => dr, Kind::Transmission => dt,
         Kind::Reflectance => Complex::real(2.0 * (r.conj() * dr).re),
@@ -77,7 +77,7 @@ fn warning<T: Float, const N: usize>(kind: Kind, v: [T; N], u: [T; N], l: &[[f64
         let k = v.get(k_pos).copied().unwrap_or(T::ZERO).to_f64();
         let gap = core::array::from_fn(|i| if i == n_pos { 1.0 } else if i == xi_pos { -1.0 } else { 0.0 });
         if k <= 2.0 * u.get(k_pos).copied().unwrap_or(T::ZERO).to_f64() && (n-xi).abs() <= 2.0 * deviation(gap, u, l) && u.iter().any(|sd| *sd > T::ZERO) {
-            w = w.or(warn(name));
+            w = w.or(Some(warn(name)));
         }
     }
     w
@@ -105,7 +105,7 @@ fn run<T: Float, const N: usize>(kind: Kind, p: Polarization, v: [T; N], u: [T; 
 }
 /// Normal index with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: index.re, index.im, tangential_index.
+/// Real input components follow the plain signature: index.re, index.im, `tangential_index`.
 /// Nominal units and ranges match [`crate::interface::normal_index`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -120,8 +120,8 @@ fn run<T: Float, const N: usize>(kind: Kind, p: Polarization, v: [T; N], u: [T; 
 /// # See also
 /// [`crate::interface::normal_index`].
 pub fn normal_index_u<T: Float>(index: Complex<Measured<T>>, tangential_index: Measured<T>) -> Result<ComplexUncertain<T>, UncertainError> {
-    let values = [index.re.value(), index.im.value(), tangential_index.value()];
-    let std_dev = [index.re.std_dev(), index.im.std_dev(), tangential_index.std_dev()];
+    let values = [index.re.value(), index.im.value(), `tangential_index`.value()];
+    let std_dev = [index.re.std_dev(), index.im.std_dev(), `tangential_index`.std_dev()];
     let correlation = None;
     let [nr, nk, xi] = values;
     let nominal = crate::interface::normal_index(Complex::new(nr, nk), xi)?;
@@ -130,7 +130,7 @@ pub fn normal_index_u<T: Float>(index: Complex<Measured<T>>, tangential_index: M
 }
 /// Normal index with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: index.re, index.im, tangential_index.
+/// Real input components follow the plain signature: index.re, index.im, `tangential_index`.
 /// Nominal units and ranges match [`crate::interface::normal_index`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -152,7 +152,7 @@ pub fn normal_index_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correla
 }
 /// Fresnel reflection with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, tangential_index.
+/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`.
 /// Nominal units and ranges match [`crate::interface::fresnel_reflection`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -167,8 +167,8 @@ pub fn normal_index_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correla
 /// # See also
 /// [`crate::interface::fresnel_reflection`].
 pub fn fresnel_reflection_u<T: Float>(polarization: Polarization, incident: Complex<Measured<T>>, transmitted: Complex<Measured<T>>, tangential_index: Measured<T>) -> Result<ComplexUncertain<T>, UncertainError> {
-    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), tangential_index.value()];
-    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), tangential_index.std_dev()];
+    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), `tangential_index`.value()];
+    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), `tangential_index`.std_dev()];
     let correlation = None;
     let [nr, nk, tr, tk, xi] = values;
     let nominal = crate::interface::fresnel_reflection(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi)?;
@@ -177,7 +177,7 @@ pub fn fresnel_reflection_u<T: Float>(polarization: Polarization, incident: Comp
 }
 /// Fresnel reflection with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, tangential_index.
+/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`.
 /// Nominal units and ranges match [`crate::interface::fresnel_reflection`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -199,7 +199,7 @@ pub fn fresnel_reflection_propagate<T: Float>(polarization: Polarization, values
 }
 /// Fresnel transmission with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, tangential_index.
+/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`.
 /// Nominal units and ranges match [`crate::interface::fresnel_transmission`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -214,8 +214,8 @@ pub fn fresnel_reflection_propagate<T: Float>(polarization: Polarization, values
 /// # See also
 /// [`crate::interface::fresnel_transmission`].
 pub fn fresnel_transmission_u<T: Float>(polarization: Polarization, incident: Complex<Measured<T>>, transmitted: Complex<Measured<T>>, tangential_index: Measured<T>) -> Result<ComplexUncertain<T>, UncertainError> {
-    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), tangential_index.value()];
-    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), tangential_index.std_dev()];
+    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), `tangential_index`.value()];
+    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), `tangential_index`.std_dev()];
     let correlation = None;
     let [nr, nk, tr, tk, xi] = values;
     let nominal = crate::interface::fresnel_transmission(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi)?;
@@ -224,7 +224,7 @@ pub fn fresnel_transmission_u<T: Float>(polarization: Polarization, incident: Co
 }
 /// Fresnel transmission with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, tangential_index.
+/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`.
 /// Nominal units and ranges match [`crate::interface::fresnel_transmission`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -246,7 +246,7 @@ pub fn fresnel_transmission_propagate<T: Float>(polarization: Polarization, valu
 }
 /// Interface reflectance with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, tangential_index.
+/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`.
 /// Nominal units and ranges match [`crate::interface::interface_reflectance`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -261,8 +261,8 @@ pub fn fresnel_transmission_propagate<T: Float>(polarization: Polarization, valu
 /// # See also
 /// [`crate::interface::interface_reflectance`].
 pub fn interface_reflectance_u<T: Float>(polarization: Polarization, incident: Complex<Measured<T>>, transmitted: Complex<Measured<T>>, tangential_index: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), tangential_index.value()];
-    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), tangential_index.std_dev()];
+    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), `tangential_index`.value()];
+    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), `tangential_index`.std_dev()];
     let correlation = None;
     let [nr, nk, tr, tk, xi] = values;
     let nominal = crate::interface::interface_reflectance(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi)?;
@@ -271,7 +271,7 @@ pub fn interface_reflectance_u<T: Float>(polarization: Polarization, incident: C
 }
 /// Interface reflectance with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, tangential_index.
+/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`.
 /// Nominal units and ranges match [`crate::interface::interface_reflectance`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -293,7 +293,7 @@ pub fn interface_reflectance_propagate<T: Float>(polarization: Polarization, val
 }
 /// Interface transmittance with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, tangential_index.
+/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`.
 /// Nominal units and ranges match [`crate::interface::interface_transmittance`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -308,8 +308,8 @@ pub fn interface_reflectance_propagate<T: Float>(polarization: Polarization, val
 /// # See also
 /// [`crate::interface::interface_transmittance`].
 pub fn interface_transmittance_u<T: Float>(polarization: Polarization, incident: Complex<Measured<T>>, transmitted: Complex<Measured<T>>, tangential_index: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), tangential_index.value()];
-    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), tangential_index.std_dev()];
+    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), `tangential_index`.value()];
+    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), `tangential_index`.std_dev()];
     let correlation = None;
     let [nr, nk, tr, tk, xi] = values;
     let nominal = crate::interface::interface_transmittance(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi)?;
@@ -318,7 +318,7 @@ pub fn interface_transmittance_u<T: Float>(polarization: Polarization, incident:
 }
 /// Interface transmittance with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, tangential_index.
+/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`.
 /// Nominal units and ranges match [`crate::interface::interface_transmittance`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -340,7 +340,7 @@ pub fn interface_transmittance_propagate<T: Float>(polarization: Polarization, v
 }
 /// Rough reflection with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, tangential_index, wavelength, roughness.
+/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`, wavelength, roughness.
 /// Nominal units and ranges match [`crate::interface::rough_reflection`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -355,8 +355,8 @@ pub fn interface_transmittance_propagate<T: Float>(polarization: Polarization, v
 /// # See also
 /// [`crate::interface::rough_reflection`].
 pub fn rough_reflection_u<T: Float>(polarization: Polarization, incident: Complex<Measured<T>>, transmitted: Complex<Measured<T>>, tangential_index: Measured<T>, wavelength: Measured<T>, roughness: Measured<T>) -> Result<ComplexUncertain<T>, UncertainError> {
-    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), tangential_index.value(), wavelength.value(), roughness.value()];
-    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), tangential_index.std_dev(), wavelength.std_dev(), roughness.std_dev()];
+    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), `tangential_index`.value(), wavelength.value(), roughness.value()];
+    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), `tangential_index`.std_dev(), wavelength.std_dev(), roughness.std_dev()];
     let correlation = None;
     let [nr, nk, tr, tk, xi, wavelength, roughness] = values;
     let nominal = crate::interface::rough_reflection(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi, wavelength, roughness)?;
@@ -365,7 +365,7 @@ pub fn rough_reflection_u<T: Float>(polarization: Polarization, incident: Comple
 }
 /// Rough reflection with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, tangential_index, wavelength, roughness.
+/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`, wavelength, roughness.
 /// Nominal units and ranges match [`crate::interface::rough_reflection`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -387,7 +387,7 @@ pub fn rough_reflection_propagate<T: Float>(polarization: Polarization, values: 
 }
 /// Debye waller reflection with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, tangential_index, wavelength, roughness.
+/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`, wavelength, roughness.
 /// Nominal units and ranges match [`crate::interface::debye_waller_reflection`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.
@@ -402,8 +402,8 @@ pub fn rough_reflection_propagate<T: Float>(polarization: Polarization, values: 
 /// # See also
 /// [`crate::interface::debye_waller_reflection`].
 pub fn debye_waller_reflection_u<T: Float>(polarization: Polarization, incident: Complex<Measured<T>>, transmitted: Complex<Measured<T>>, tangential_index: Measured<T>, wavelength: Measured<T>, roughness: Measured<T>) -> Result<ComplexUncertain<T>, UncertainError> {
-    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), tangential_index.value(), wavelength.value(), roughness.value()];
-    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), tangential_index.std_dev(), wavelength.std_dev(), roughness.std_dev()];
+    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), `tangential_index`.value(), wavelength.value(), roughness.value()];
+    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), `tangential_index`.std_dev(), wavelength.std_dev(), roughness.std_dev()];
     let correlation = None;
     let [nr, nk, tr, tk, xi, wavelength, roughness] = values;
     let nominal = crate::interface::debye_waller_reflection(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi, wavelength, roughness)?;
@@ -412,7 +412,7 @@ pub fn debye_waller_reflection_u<T: Float>(polarization: Polarization, incident:
 }
 /// Debye waller reflection with analytic uncertainty propagation.
 /// # Usage
-/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, tangential_index, wavelength, roughness.
+/// Real input components follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`, wavelength, roughness.
 /// Nominal units and ranges match [`crate::interface::debye_waller_reflection`].
 /// The propagate form accepts an optional positive semidefinite correlation matrix.
 /// Complex outputs report real and imaginary component availability independently.

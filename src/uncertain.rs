@@ -177,7 +177,7 @@ pub struct PhasePropagated<T> { /// s phase and gradient.
     pub p: Result<Propagated<T, 3>, Unavailable> }
 
 fn unavailable(reason: &'static str) -> Unavailable { Unavailable { reason } }
-fn warn(input: &'static str) -> Option<Warning> { Some(Warning { kind: WarningKind::NearLimit, input }) }
+fn warn(input: &'static str) -> Warning { Warning { kind: WarningKind::NearLimit, input } }
 
 // A Cholesky factor gives a sum of squares even for strongly correlated inputs.
 // A zero pivot permits a zero residual column (positive semidefinite, including rank one).
@@ -195,8 +195,8 @@ fn factor<T: Float, const N: usize>(u: [T; N], r: Option<[[T; N]; N]>, names: [&
         for (j, entry) in row.iter().enumerate() {
             if !entry.is_finite() { return Err(bad("is not finite")); }
             let other = r.get(j).and_then(|v| v.get(i)).copied().ok_or(bad("has invalid dimensions"))?;
-            if *entry < other || *entry > other { return Err(bad("is not symmetric")); }
-            if i == j && (*entry < T::ONE || *entry > T::ONE) { return Err(bad("diagonal is not 1")); }
+            if *entry != other { return Err(bad("is not symmetric")); }
+            if i == j && *entry != T::ONE { return Err(bad("diagonal is not 1")); }
             if entry.abs() > T::ONE { return Err(bad("is not positive semidefinite")); }
         }
     }
@@ -240,7 +240,7 @@ fn output<T: Float, const N: usize>(value: T, g: [f64; N], u: [T; N], l: &[[f64;
 }
 fn limits<T: Float, const N: usize>(v: [T; N], u: [T; N], names: [&'static str; N], angle: Option<usize>) -> Option<Warning> {
     for (i, ((x, sd), name)) in v.into_iter().zip(u).zip(names).enumerate() {
-        if sd > T::ZERO && (x.to_f64() - 2.0 * sd.to_f64() <= 0.0 || (Some(i) == angle && x.to_f64() + 2.0 * sd.to_f64() >= core::f64::consts::FRAC_PI_2)) { return warn(name); }
+        if sd > T::ZERO && (x.to_f64() - 2.0 * sd.to_f64() <= 0.0 || (Some(i) == angle && x.to_f64() + 2.0 * sd.to_f64() >= core::f64::consts::FRAC_PI_2)) { return Some(warn(name)); }
     }
     None
 }

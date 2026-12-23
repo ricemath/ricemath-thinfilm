@@ -122,6 +122,7 @@ fn plain_signatures_and_bits_are_unchanged() -> Result<(), Box<dyn core::error::
     let expected: Pins = text
         .lines()
         .filter(|line| !line.starts_with('#'))
+        .flat_map(|line| line.split("\t|\t"))
         .map(|line| {
             let (key, value) = line.rsplit_once('\t').unwrap();
             (key.to_owned(), value.to_owned())

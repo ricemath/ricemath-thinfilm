@@ -8,7 +8,6 @@ from collections.abc import Iterator
 import mpmath as mp
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-mp.mp.dps = 50
 
 # Limits and seams come from the named local modules, not an upstream implementation.
 GROUPS = {
@@ -167,7 +166,7 @@ def seam_numbers() -> str:
     ]
     for name, step, left, right, std_dev in rows:
         result = "corner" if abs(step) <= std_dev / 100 else "jump"
-        values = [mp.nstr(v, 18) for v in (step, left, right, std_dev)]
+        values = [str(mp.nstr(v, 18)) for v in (step, left, right, std_dev)]
         lines.append(f"| {name} | " + " | ".join(values) + f" | {result} |")
     lines += [
         "",
@@ -187,19 +186,19 @@ def seam_numbers() -> str:
     return "\n".join(lines)
 
 
-def edge_functions(n: mp.mpf, critical: mp.mpf, h: mp.mpf) -> list:
+def edge_functions(n, critical, h) -> list:
     """Independent local relations on the valid side of each kind of domain edge."""
 
-    def q(x: mp.mpf) -> mp.mpf:
+    def q(x):
         return mp.sqrt(n * n - x * x)
 
-    def w(angle: mp.mpf) -> mp.mpf:
+    def w(angle):
         return mp.sqrt(mp.sin(angle) ** 2 - (1 / n) ** 2)
 
-    def phase_s(angle: mp.mpf) -> mp.mpf:
+    def phase_s(angle):
         return -2 * mp.atan2(w(angle), mp.cos(angle))
 
-    def phase_p(angle: mp.mpf) -> mp.mpf:
+    def phase_p(angle):
         return -2 * mp.atan2(w(angle), mp.cos(angle) / (n * n))
 
     return [
@@ -426,4 +425,5 @@ slope at a multidimensional singularity.
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()

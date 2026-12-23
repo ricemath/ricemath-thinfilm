@@ -32,7 +32,14 @@ def main() -> None:
         text=True,
     )
     data = result.stdout.split("BEGIN PLAIN API\n", 1)[1].split("END PLAIN API\n", 1)[0]
-    (ROOT / "tests/data/plain_api.txt").write_text(data, encoding="utf-8")
+    # Pack four records per line; the separator cannot occur in normalized signatures.
+    lines = data.splitlines()
+    comments = [line for line in lines if line.startswith("#")]
+    records = [line for line in lines if not line.startswith("#")]
+    packed = ["\t|\t".join(records[i : i + 4]) for i in range(0, len(records), 4)]
+    (ROOT / "tests/data/plain_api.txt").write_text(
+        "\n".join(comments + packed) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

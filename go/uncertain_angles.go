@@ -22,13 +22,6 @@ const (
 
 func angleSlopes(kind angleKind, v []float64) []float64 {
 	a, b := v[0], v[1]
-	angle, wavelength := 0.0, 1.0
-	if len(v) > 2 {
-		angle = v[2]
-	}
-	if len(v) > 3 {
-		wavelength = v[3]
-	}
 	n := b / a
 	switch kind {
 	case kindBrewster:
@@ -37,13 +30,28 @@ func angleSlopes(kind angleKind, v []float64) []float64 {
 	case kindCritical:
 		h := math.Sqrt((1 - n) * (1 + n))
 		return []float64{-n / (a * h), 1 / (a * h), 0, 0}
-	}
-	sn, cs := math.Sin(angle), math.Cos(angle)
-	if kind == kindRefraction {
+	case kindRefraction:
+		sn, cs := math.Sin(v[2]), math.Cos(v[2])
 		s := a * sn / b
 		h := math.Sqrt((1 - s) * (1 + s))
 		return []float64{sn / (b * h), -s / (b * h), (a / b) * cs / h, 0}
+	case kindPhaseS, kindPhaseP, kindDifference, kindDepth:
+		return tirSlopes(kind, v)
 	}
+	return nil
+}
+
+func tirSlopes(kind angleKind, v []float64) []float64 {
+	a, b := v[0], v[1]
+	angle, wavelength := 0.0, 1.0
+	if len(v) > 2 {
+		angle = v[2]
+	}
+	if len(v) > 3 {
+		wavelength = v[3]
+	}
+	n := b / a
+	sn, cs := math.Sin(angle), math.Cos(angle)
 	w := math.Sqrt(sn*sn - n*n)
 	dn := [4]float64{-n / a, 1 / a, 0, 0}
 	var gs, gp, depth [4]float64
@@ -76,6 +84,8 @@ func angleSlopes(kind angleKind, v []float64) []float64 {
 			o[i] = gp[i] - gs[i]
 		}
 		return o
+	case kindBrewster, kindCritical, kindRefraction, kindDepth:
+		return depth[:]
 	}
 	return depth[:]
 }
@@ -89,6 +99,7 @@ func angleSpec[T Float](kind angleKind, n int, plain func(v []T) (T, error)) run
 		s.angle = 2
 	}
 	switch kind {
+	case kindBrewster, kindPhaseS, kindPhaseP, kindDifference, kindDepth:
 	case kindCritical:
 		s.edge = func(v []float64) (float64, []float64) { return v[0] - v[1], []float64{-1, 1, 0, 0} }
 	case kindRefraction:

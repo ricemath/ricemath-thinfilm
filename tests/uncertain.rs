@@ -707,14 +707,14 @@ fn part2_bits_exact_inputs_and_near_limit() -> Result<(), UncertainError> {
     }
     // near_limit: a cascade input within 2 sd of 1, and a thickness within 2 sd of 0.
     let m = |v: f64, u: f64| Measured::new(v, u);
-    let (e, z) = (m(0.04, 0.0)?, m(0.0, 0.0)?);
+    let e = m(0.04, 0.0)?;
     let c = cascade_transmittance_u(m(0.96, 0.0)?, e, e, m(0.96, 0.0)?, m(0.99, 0.01)?)?;
     assert!(c.warning.is_some());
     let index = Complex::new_u(m(1.5, 0.0)?, m(0.01, 0.0)?);
     let layer = Layer::new_u(index, m(0.001, 0.01)?);
     let i = internal_transmittance_u(layer, m(0.2, 0.0)?, m(550.0, 0.0)?)?;
     assert!(i.warning.is_some());
-    let x = film_extremum_wavelength_u(m(1.0, 0.0)?, m(1.01, 0.01)?, m(275.0, 0.0)?, z, 4.0)?;
+    let x = film_extremum_wavelength_u(m(1.0, 0.0)?, m(1.01, 0.01)?, m(275.0, 0.0)?, m(1.5, 0.0)?, 4.0)?;
     assert!(x.warning.is_some());
     Ok(())
 }

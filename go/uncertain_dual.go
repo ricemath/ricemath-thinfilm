@@ -41,6 +41,7 @@ func (a dual) tanh() dual {
 	t := math.Tanh(a.v)
 	return a.chain(t, 1-t*t)
 }
+func (a dual) sin() dual { return a.chain(math.Sin(a.v), math.Cos(a.v)) }
 func (a dual) sqrt() dual {
 	s := math.Sqrt(a.v)
 	return a.chain(s, 0.5/s)

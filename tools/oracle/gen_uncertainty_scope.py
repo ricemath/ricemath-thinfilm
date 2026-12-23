@@ -74,8 +74,10 @@ for _name in (
     "interface_transmittance",
 ):
     GROUPS[_name] = (
-        ("incident/transmitted n > 0, k >= 0; xi >= 0; finite; nonzero Fresnel denominator; "
-        "transmittance requires incident flux > 0"),
+        (
+            "incident/transmitted n > 0, k >= 0; xi >= 0; finite; nonzero Fresnel denominator; "
+            "transmittance requires incident flux > 0"
+        ),
         "S5",
     )
 for _name in (
@@ -87,14 +89,18 @@ for _name in (
     GROUPS[_name] = ("Fresnel domain S5; wavelength > 0; roughness >= 0; all finite", "S6")
 for _name in ("film_reflection", "film_transmission", "film_reflectance", "film_transmittance"):
     GROUPS[_name] = (
-        ("ambient > 0; film n > 0, k >= 0, thickness >= 0; substrate n > 0, k >= 0; "
-        "wavelength > 0; 0 <= angle < pi/2; nonzero Airy denominator"),
+        (
+            "ambient > 0; film n > 0, k >= 0, thickness >= 0; substrate n > 0, k >= 0; "
+            "wavelength > 0; 0 <= angle < pi/2; nonzero Airy denominator"
+        ),
         "S5",
     )
 for _name in ("slab_reflectance", "slab_transmittance"):
     GROUPS[_name] = (
-        ("ambient, exit > 0; slab n > 0, k >= 0, thickness >= 0; wavelength > 0; "
-        "0 <= angle < pi/2; positive incident flux and cascade denominator"),
+        (
+            "ambient, exit > 0; slab n > 0, k >= 0, thickness >= 0; wavelength > 0; "
+            "0 <= angle < pi/2; positive incident flux and cascade denominator"
+        ),
         "S5, S10",
     )
 
@@ -153,15 +159,103 @@ def seam_numbers() -> str:
         ("S4: Im q at xi=n=1.5", zero, zero, n / qright, sigma),
     ]
     lines = [
-        ("| Seam and representative slice | Absolute value step | Left slope | Right slope | "
-        "Typical output std_dev | Result |"),
+        (
+            "| Seam and representative slice | Absolute value step | Left slope | Right slope | "
+            "Typical output std_dev | Result |"
+        ),
         "|---|---:|---:|---:|---:|---|",
     ]
     for name, step, left, right, std_dev in rows:
         result = "corner" if abs(step) <= std_dev / 100 else "jump"
         values = [mp.nstr(v, 18) for v in (step, left, right, std_dev)]
         lines.append(f"| {name} | " + " | ".join(values) + f" | {result} |")
+    lines += [
+        "",
+        "The following probes approach excluded domain edges at distance 1e-20.",
+        "There is no numeric step to an error outcome. N/A denotes the invalid side.",
+        "",
+        "| Edge and crossing variable | Value at valid probe | Left slope | Right slope | Result |",
+        "|---|---:|---:|---:|---|",
+    ]
+    edge_h = mp.mpf("1e-20")
+    critical = mp.asin(1 / n)
+    for name, fn, at, valid_side in edge_functions(n, critical, edge_h):
+        value = mp.nstr(fn(at), 18)
+        slope = mp.nstr(mp.diff(fn, at), 18)
+        left, right = (slope, "N/A") if valid_side == "left" else ("N/A", slope)
+        lines.append(f"| {name} | {value} | {left} | {right} | domain edge |")
     return "\n".join(lines)
+
+
+def edge_functions(n: mp.mpf, critical: mp.mpf, h: mp.mpf) -> list:
+    """Independent local relations on the valid side of each kind of domain edge."""
+    q = lambda x: mp.sqrt(n * n - x * x)
+    w = lambda angle: mp.sqrt(mp.sin(angle) ** 2 - (1 / n) ** 2)
+    phase_s = lambda angle: -2 * mp.atan2(w(angle), mp.cos(angle))
+    phase_p = lambda angle: -2 * mp.atan2(w(angle), mp.cos(angle) / (n * n))
+    return [
+        ("S1: transmitted -> incident=1.5", lambda x: mp.asin(x / n), n - h, "left"),
+        (
+            "S2: angle -> critical, ni=1.5 nt=1",
+            lambda x: mp.asin(n * mp.sin(x)),
+            critical - h,
+            "left",
+        ),
+        ("S3: s phase, angle -> critical", phase_s, critical + h, "right"),
+        ("S3: p phase, angle -> critical", phase_p, critical + h, "right"),
+        (
+            "S3: phase difference, angle -> critical",
+            lambda x: phase_p(x) - phase_s(x),
+            critical + h,
+            "right",
+        ),
+        (
+            "S3: penetration depth, wavelength=550",
+            lambda x: 550 / (2 * mp.pi * n * w(x)),
+            critical + h,
+            "right",
+        ),
+        ("S9: quarter-wave thickness, xi -> 1.5", lambda x: 550 / (4 * q(x)), n - h, "left"),
+        ("S9: extremum wavelength, d=100 order=2", lambda x: 200 * q(x), n - h, "left"),
+        (
+            "S9: fringe wavelength_1 -> wavelength_2=550, q=1",
+            lambda x: x * 550 / (2 * abs(x - 550)),
+            550 - h,
+            "left",
+        ),
+        (
+            "S9: fringe wavelength_1 -> wavelength_2=550, q=1",
+            lambda x: x * 550 / (2 * abs(x - 550)),
+            550 + h,
+            "right",
+        ),
+        (
+            "S10: cascade denominator, internal -> 1, other inputs=1",
+            lambda x: x / (1 - x * x),
+            1 - h,
+            "left",
+        ),
+        (
+            "S13: outer thickness, inner -> 3; ambient=1 outer=1.5 substrate=4",
+            lambda x: (
+                550
+                * mp.atan2(n * mp.sqrt(3 * (x * x - 4)), mp.sqrt((9 - x * x) * (4 - n * n)))
+                / (2 * mp.pi * n)
+            ),
+            3 - h,
+            "left",
+        ),
+        (
+            "S13: inner thickness on the same boundary",
+            lambda x: (
+                550
+                * mp.atan2(x * mp.sqrt(3 * (4 - n * n)), mp.sqrt((9 - x * x) * (x * x - 4)))
+                / (2 * mp.pi * x)
+            ),
+            3 - h,
+            "left",
+        ),
+    ]
 
 
 def main() -> None:
@@ -256,7 +350,7 @@ functions. Source locators below name the local functions, not a publication.
 - S9: thickness and fringe functions have a square-root edge q=0: quarter-wave thickness
   diverges (+infinity slope with respect to xi), extremum wavelength tends to zero
   (-infinity slope), fringe thickness diverges. The other side is `NoValue`. Fringe
-  wavelength_1=wavelength_2 is an excluded pole, with -infinity/+infinity slopes from
+  wavelength_1=wavelength_2 is an excluded pole, with +infinity/-infinity slopes from
   below/above when wavelength_1 varies. Interference order is discrete, not a seam in a
   real uncertainty variable.
 - S10: cascade denominator=0 is an excluded pole; approaching it can diverge, with no

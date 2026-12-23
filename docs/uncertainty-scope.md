@@ -306,7 +306,7 @@ functions. Source locators below name the local functions, not a publication.
 - S9: thickness and fringe functions have a square-root edge q=0: quarter-wave thickness
   diverges (+infinity slope with respect to xi), extremum wavelength tends to zero
   (-infinity slope), fringe thickness diverges. The other side is `NoValue`. Fringe
-  wavelength_1=wavelength_2 is an excluded pole, with -infinity/+infinity slopes from
+  wavelength_1=wavelength_2 is an excluded pole, with +infinity/-infinity slopes from
   below/above when wavelength_1 varies. Interference order is discrete, not a seam in a
   real uncertainty variable.
 - S10: cascade denominator=0 is an excluded pole; approaching it can diverge, with no
@@ -350,6 +350,25 @@ error has no numeric step and cannot be assigned either numeric classification.
 | S11: high crosses low=1.5, pairs=4, ambient=substrate=1 | 0.0 | 0.0 | 0.0 | 0.001 | corner |
 | S4: Re q at xi=n=1.5 | 0.0 | -866025403784438.647 | 0.0 | 0.001 | corner |
 | S4: Im q at xi=n=1.5 | 0.0 | 0.0 | 866025403784438.647 | 0.001 | corner |
+
+The following probes approach excluded domain edges at distance 1e-20.
+There is no numeric step to an error outcome. N/A denotes the invalid side.
+
+| Edge and crossing variable | Value at valid probe | Left slope | Right slope | Result |
+|---|---:|---:|---:|---|
+| S1: transmitted -> incident=1.5 | 1.57079632667942657 | 5773502691.89625765 | N/A | domain edge |
+| S2: angle -> critical, ni=1.5 nt=1 | 1.57079632664536174 | 7476743906.10610271 | N/A | domain edge |
+| S3: s phase, angle -> critical | -2.6749612199056881e-10 | N/A | -13374806099.5284405 | domain edge |
+| S3: p phase, angle -> critical | -6.01866274478779822e-10 | N/A | -30093313723.9389911 | domain edge |
+| S3: phase difference, angle -> critical | -3.34370152488211012e-10 | N/A | -16718507624.4105506 | domain edge |
+| S3: penetration depth, wavelength=550 | 585383288499.785481 | N/A | -2.92691644249892741e+31 | domain edge |
+| S9: quarter-wave thickness, xi -> 1.5 | 793856620135.735426 | 3.96928310067867713e+31 | N/A | domain edge |
+| S9: extremum wavelength, d=100 order=2 | 3.46410161513775459e-8 | -1732050807568.87729 | N/A | domain edge |
+| S9: fringe wavelength_1 -> wavelength_2=550, q=1 | 1.5125e+25 | 1.5125e+45 | N/A | domain edge |
+| S9: fringe wavelength_1 -> wavelength_2=550, q=1 | 1.5125e+25 | N/A | -1.5125e+45 | domain edge |
+| S10: cascade denominator, internal -> 1, other inputs=1 | 5.0e+19 | 5.0e+39 | N/A | domain edge |
+| S13: outer thickness, inner -> 3; ambient=1 outer=1.5 substrate=4 | 91.6666666634116792 | 162749374223.693199 | N/A | domain edge |
+| S13: inner thickness on the same boundary | 45.8333333310083423 | 116249553001.645936 | N/A | domain edge |
 
 The critical-edge phase, power and thickness limits in S1-S5 and S9 use the same square-root
 as the q probes, so their infinite slopes denote mathematical limits rather than fabricated

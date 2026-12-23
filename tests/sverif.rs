@@ -799,7 +799,11 @@ fn normal_index_doc() -> &'static str {
 fn finding_fresh_inventory_covers_specs() {
     let fresh = include_str!("sverif/generated/fresh_points.tsv");
     for entry in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
-        let text = fs::read_to_string(entry.unwrap().path()).unwrap();
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            continue;
+        }
+        let text = fs::read_to_string(path).unwrap();
         let functions = text
             .split("functions: [")
             .nth(1)

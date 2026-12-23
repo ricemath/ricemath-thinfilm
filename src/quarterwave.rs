@@ -34,6 +34,9 @@
 use crate::error::{Error, check_non_negative, check_positive, no_value, value};
 use crate::float::Float;
 
+/// Tells you how thick a layer must be for a quarter-wave coating at your wavelength. You need it
+/// when you start a coating design.
+///
 /// The quarter-wave thickness of a layer of refractive index `index` at wavelength `wavelength`
 /// and tangential index `tangential_index`.
 ///
@@ -67,6 +70,14 @@ use crate::float::Float;
 /// [`bragg_reflectance`] gives mirror reflectance at the design wavelength;
 /// [`bragg_bandwidth`] gives its relative band width;
 /// [`crate::film_reflectance`] evaluates a film at a chosen wavelength and angle.
+///
+/// # How it fits
+///
+/// Use it first, to get a starting thickness. Then check the design with
+/// [`film_reflectance`](crate::film::film_reflectance) or
+/// [`stack_reflectance`](crate::stack::stack_reflectance). For a mirror, continue with
+/// [`bragg_reflectance`]. The method is explained in [Optical
+/// coating](https://en.wikipedia.org/wiki/Optical_coating).
 pub fn quarter_wave_thickness<T: Float>(
     index: T,
     wavelength: T,
@@ -82,6 +93,9 @@ pub fn quarter_wave_thickness<T: Float>(
     value(wavelength / (c * (T::TWO * T::TWO)))
 }
 
+/// Tells you how much light a quarter-wave mirror reflects at its design wavelength. You need it to
+/// decide how many layer pairs a mirror needs.
+///
 /// The reflectance of a quarter-wave mirror `(high low)^pairs` at its design wavelength, between
 /// the ambient index `ambient` and the substrate index `substrate`.
 ///
@@ -113,6 +127,13 @@ pub fn quarter_wave_thickness<T: Float>(
 ///
 /// [`quarter_wave_thickness`] sizes each layer; [`bragg_bandwidth`] gives the relative
 /// band width; [`crate::stack_reflectance`] evaluates an explicit layer slice.
+///
+/// # How it fits
+///
+/// Use it to decide how many pairs a mirror needs. [`bragg_bandwidth`] tells you how wide the band
+/// is. Check a full design, away from the design wavelength, with
+/// [`stack_reflectance`](crate::stack::stack_reflectance). The method is explained in [Distributed
+/// Bragg reflector](https://en.wikipedia.org/wiki/Distributed_Bragg_reflector).
 pub fn bragg_reflectance<T: Float>(
     high: T,
     low: T,
@@ -297,6 +318,9 @@ pub fn v_coat_thicknesses<T: Float>(
     ])
 }
 
+/// Tells you how wide the band of high reflection of a quarter-wave mirror is. You need it to
+/// choose the two materials for a mirror of a given width.
+///
 /// The full width of the high-reflectance band of a quarter-wave mirror, in `g = lambda0 / lambda`.
 ///
 /// # Usage
@@ -327,6 +351,13 @@ pub fn v_coat_thicknesses<T: Float>(
 ///
 /// [`bragg_reflectance`] gives reflectance at the design wavelength;
 /// [`quarter_wave_thickness`] sizes a layer for that wavelength.
+///
+/// # How it fits
+///
+/// Use it with [`bragg_reflectance`] to choose the two materials and the number of pairs. To see
+/// the real shape of the band, call [`stack_reflectance`](crate::stack::stack_reflectance) at many
+/// wavelengths. The method is explained in [Distributed Bragg
+/// reflector](https://en.wikipedia.org/wiki/Distributed_Bragg_reflector).
 pub fn bragg_bandwidth<T: Float>(high: T, low: T) -> Result<T, Error> {
     check_positive("high", high)?;
     check_positive("low", low)?;

@@ -110,6 +110,9 @@ fn check_interface<T: Float>(
     check_non_negative("tangential_index", tangential_index)
 }
 
+/// Tells you how fast a light wave moves toward a boundary in a material, at a given angle. You
+/// need it as a step to other boundary results.
+///
 /// The normal index `q = N cos(theta) = sqrt(N^2 - xi^2)` of a medium with the complex
 /// refractive index `index` at the tangential index `xi = n0 sin(theta0)`.
 ///
@@ -153,12 +156,21 @@ fn check_interface<T: Float>(
 ///
 /// [`crate::refraction_angle`] gives a lossless refraction angle;
 /// [`fresnel_reflection`] gives the interface amplitude reflection coefficient.
+///
+/// # How it fits
+///
+/// It is the first step inside [`fresnel_reflection`] and [`fresnel_transmission`]. The film and
+/// stack functions call it for each layer. The method is explained in [Refractive
+/// index](https://en.wikipedia.org/wiki/Refractive_index).
 pub fn normal_index<T: Float>(index: Complex<T>, tangential_index: T) -> Result<Complex<T>, Error> {
     check_index("index", index)?;
     check_non_negative("tangential_index", tangential_index)?;
     value_complex(q_of(index, tangential_index))
 }
 
+/// Tells you the size and phase of the reflected wave at one boundary. You need it when you build a
+/// stack by hand.
+///
 /// The Fresnel amplitude reflection coefficient `r` from the medium `incident` into the medium
 /// `transmitted` at the tangential index `xi` (module doc: formula and `p` convention).
 ///
@@ -193,6 +205,12 @@ pub fn normal_index<T: Float>(index: Complex<T>, tangential_index: T) -> Result<
 ///
 /// [`interface_reflectance`] gives reflected power; [`fresnel_transmission`] gives
 /// transmitted amplitude; [`crate::film_reflection`] includes one film.
+///
+/// # How it fits
+///
+/// The power share is [`interface_reflectance`]. The transmitted wave is [`fresnel_transmission`].
+/// The film and stack functions use these coefficients for every boundary inside them. The method
+/// is explained in [Fresnel equations](https://en.wikipedia.org/wiki/Fresnel_equations).
 pub fn fresnel_reflection<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -203,6 +221,9 @@ pub fn fresnel_reflection<T: Float>(
     value_complex(coefficients(polarization, incident, transmitted, tangential_index).0)
 }
 
+/// Tells you the size and phase of the wave that crosses one boundary. You need it when you build a
+/// stack by hand.
+///
 /// The Fresnel amplitude transmission coefficient `t` from the medium `incident` into the
 /// medium `transmitted` at the tangential index `xi` (module doc: formula and `p` convention).
 ///
@@ -236,6 +257,11 @@ pub fn fresnel_reflection<T: Float>(
 ///
 /// [`interface_transmittance`] includes the flux ratio; [`fresnel_reflection`] gives
 /// reflected amplitude; [`crate::film_transmission`] includes one film.
+///
+/// # How it fits
+///
+/// The power share is [`interface_transmittance`]. The reflected wave is [`fresnel_reflection`].
+/// The method is explained in [Fresnel equations](https://en.wikipedia.org/wiki/Fresnel_equations).
 pub fn fresnel_transmission<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -246,6 +272,9 @@ pub fn fresnel_transmission<T: Float>(
     value_complex(coefficients(polarization, incident, transmitted, tangential_index).1)
 }
 
+/// Tells you how much of the light one boundary reflects. You need it to find the loss at a glass
+/// surface.
+///
 /// The reflectance `R = |r|^2` of one interface.
 ///
 /// # Usage
@@ -278,6 +307,13 @@ pub fn fresnel_transmission<T: Float>(
 ///
 /// [`fresnel_reflection`] retains phase; [`interface_transmittance`] gives transmitted
 /// power; [`crate::stack_reflectance`] includes multiple coherent layers.
+///
+/// # How it fits
+///
+/// Use it for one boundary. A coating needs [`film_reflectance`](crate::film::film_reflectance) or
+/// [`stack_reflectance`](crate::stack::stack_reflectance). The same boundary gives
+/// [`interface_transmittance`] for the part that goes through. The method is explained in
+/// [Reflectance](https://en.wikipedia.org/wiki/Reflectance).
 pub fn interface_reflectance<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -292,6 +328,9 @@ pub fn interface_reflectance<T: Float>(
     )
 }
 
+/// Tells you how much of the light goes through one boundary. You need it to find how much light a
+/// surface lets in.
+///
 /// The transmittance `T = |t|^2 f_t / f_i` of one interface: the ratio of the normal energy
 /// fluxes (module doc). For two lossless media `R + T = 1`.
 ///
@@ -327,6 +366,12 @@ pub fn interface_reflectance<T: Float>(
 ///
 /// [`fresnel_transmission`] gives amplitude; [`interface_reflectance`] gives reflected
 /// power; [`crate::stack_transmittance`] includes multiple coherent layers.
+///
+/// # How it fits
+///
+/// Use it with [`interface_reflectance`] for one boundary. For a stack, use
+/// [`stack_transmittance`](crate::stack::stack_transmittance). The method is explained in
+/// [Transmittance](https://en.wikipedia.org/wiki/Transmittance).
 pub fn interface_transmittance<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,

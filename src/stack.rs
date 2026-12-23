@@ -129,6 +129,9 @@ fn recursion<T: Float>(
     })
 }
 
+/// Tells you the size and phase of the reflected light wave from a stack of layers. You need it to
+/// combine the phase with other results.
+///
 /// The amplitude reflection coefficient `r` of a coherent stack.
 ///
 /// # Usage
@@ -166,6 +169,14 @@ fn recursion<T: Float>(
 ///
 /// [`stack_reflectance`] gives reflected power; [`stack_transmission`] gives transmitted
 /// amplitude; [`crate::film_reflection`] handles a single film.
+///
+/// # How it fits
+///
+/// The square of its size is [`stack_reflectance`]. For one layer,
+/// [`film_reflection`](crate::film::film_reflection) gives the same result. Call
+/// [`stack_transmission`] for the wave that goes through. The method is explained in
+/// [Transfer-matrix method
+/// (optics)](https://en.wikipedia.org/wiki/Transfer-matrix_method_%28optics%29).
 pub fn stack_reflection<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -178,6 +189,9 @@ pub fn stack_reflection<T: Float>(
         .and_then(|wave| value_complex(wave.reflection))
 }
 
+/// Tells you the size and phase of the light wave that goes through a stack of layers. You need it
+/// to combine the phase with other results.
+///
 /// The amplitude transmission coefficient `t` of a coherent stack.
 ///
 /// # Usage
@@ -215,6 +229,13 @@ pub fn stack_reflection<T: Float>(
 ///
 /// [`stack_transmittance`] includes the normal flux ratio; [`stack_reflection`] gives
 /// reflected amplitude; [`crate::film_transmission`] handles a single film.
+///
+/// # How it fits
+///
+/// The power share is [`stack_transmittance`]. The reflected wave is [`stack_reflection`]. For one
+/// layer, [`film_transmission`](crate::film::film_transmission) gives the same result. The method
+/// is explained in [Transfer-matrix method
+/// (optics)](https://en.wikipedia.org/wiki/Transfer-matrix_method_%28optics%29).
 pub fn stack_transmission<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -227,6 +248,9 @@ pub fn stack_transmission<T: Float>(
         .and_then(|wave| value_complex(wave.transmission))
 }
 
+/// Tells you how much of the light a stack of layers reflects. You need it to design mirrors,
+/// filters and anti-reflection coatings.
+///
 /// The reflectance `R = |r|^2` of a coherent stack.
 ///
 /// # Usage
@@ -264,6 +288,13 @@ pub fn stack_transmission<T: Float>(
 /// [`stack_reflection`] retains phase; [`stack_transmittance`] gives transmitted power;
 /// [`crate::film_reflectance`] handles a single film; [`crate::bragg_reflectance`]
 /// handles a quarter-wave mirror at its design wavelength.
+///
+/// # How it fits
+///
+/// For one layer, [`film_reflectance`](crate::film::film_reflectance) gives the same value. The
+/// rest of the light is split between [`stack_transmittance`] and [`stack_absorptance`]. For thick
+/// layers without fringes, use [`slab_reflectance`](crate::incoherent::slab_reflectance). The
+/// method is explained in [Optical coating](https://en.wikipedia.org/wiki/Optical_coating).
 pub fn stack_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -276,6 +307,9 @@ pub fn stack_reflectance<T: Float>(
         .and_then(|wave| value(wave.reflection.norm_sqr()))
 }
 
+/// Tells you how much of the light goes through a stack of layers. You need it to design filters
+/// and windows.
+///
 /// The transmittance `T = |t|^2 f_s / f_0` of a coherent stack.
 ///
 /// # Usage
@@ -313,6 +347,13 @@ pub fn stack_reflectance<T: Float>(
 ///
 /// [`stack_transmission`] gives amplitude; [`stack_reflectance`] gives reflected power;
 /// [`stack_absorptance`] gives power absorbed in the layers.
+///
+/// # How it fits
+///
+/// Use it together with [`stack_reflectance`]. For one layer,
+/// [`film_transmittance`](crate::film::film_transmittance) gives the same value. The missing part
+/// is [`stack_absorptance`]. The method is explained in
+/// [Transmittance](https://en.wikipedia.org/wiki/Transmittance).
 pub fn stack_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -331,6 +372,9 @@ pub fn stack_transmittance<T: Float>(
     )
 }
 
+/// Tells you how much of the light the layers absorb. You need it to find the heat in a coating or
+/// the loss in a mirror.
+///
 /// The absorptance `A = (1 - R) - T` of a coherent stack.
 ///
 /// # Usage
@@ -368,6 +412,13 @@ pub fn stack_transmittance<T: Float>(
 ///
 /// [`stack_reflectance`] gives reflected power; [`stack_transmittance`] gives power
 /// entering the substrate; [`stack_reflection`] retains reflected phase.
+///
+/// # How it fits
+///
+/// It needs the same power values as [`stack_reflectance`] and [`stack_transmittance`]. Use it to
+/// find the heat in a coating or the loss in a mirror. The method is explained in [Absorption
+/// (electromagnetic
+/// radiation)](https://en.wikipedia.org/wiki/Absorption_%28electromagnetic_radiation%29).
 pub fn stack_absorptance<T: Float>(
     polarization: Polarization,
     ambient: T,

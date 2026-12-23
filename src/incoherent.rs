@@ -188,6 +188,9 @@ fn slab_terms<T: Float>(
     })
 }
 
+/// Tells you what share of the light power crosses a layer once, with no boundary loss. You need it
+/// to find how much a thick absorbing plate dims the light.
+///
 /// The internal transmittance of one crossing of a thick layer.
 ///
 /// # Usage
@@ -222,6 +225,12 @@ fn slab_terms<T: Float>(
 /// - [`normal_index`](crate::normal_index): normal propagation index q.
 /// - [`cascade_transmittance`]: include two surface coefficients.
 /// - [`slab_transmittance`]: include bare surfaces from indices.
+///
+/// # How it fits
+///
+/// Use it as the `internal` input of [`cascade_reflectance`] and [`cascade_transmittance`].
+/// [`slab_reflectance`] and [`slab_transmittance`] call it for you. The method is explained in
+/// [Beer–Lambert law](https://en.wikipedia.org/wiki/Beer%E2%80%93Lambert_law).
 pub fn internal_transmittance<T: Float>(
     layer: Layer<T>,
     tangential_index: T,
@@ -233,6 +242,9 @@ pub fn internal_transmittance<T: Float>(
     internal_of(layer.index, layer.thickness, tangential_index, wavelength)
 }
 
+/// Tells you the total reflection of a thick layer when you know the values of its two surfaces.
+/// You need it when you work with surface values that you measured.
+///
 /// The incoherent reflectance of a front surface, a back surface and the layer between them.
 ///
 /// # Usage
@@ -268,6 +280,14 @@ pub fn internal_transmittance<T: Float>(
 /// - [`cascade_transmittance`]: transmitted flux of the cascade.
 /// - [`internal_transmittance`]: one-pass attenuation factor.
 /// - [`slab_reflectance`]: bare slab from indices.
+///
+/// # How it fits
+///
+/// Take the surface values from [`interface_reflectance`](crate::interface::interface_reflectance)
+/// and [`interface_transmittance`](crate::interface::interface_transmittance), and `internal` from
+/// [`internal_transmittance`]. [`slab_reflectance`] does all these steps for a bare plate. The
+/// matching transmitted power is [`cascade_transmittance`]. The method is explained in [Coherence
+/// (physics)](https://en.wikipedia.org/wiki/Coherence_%28physics%29).
 pub fn cascade_reflectance<T: Float>(
     front_reflectance: T,
     front_transmittance: T,
@@ -292,6 +312,9 @@ pub fn cascade_reflectance<T: Float>(
     )
 }
 
+/// Tells you the total light that goes through a thick layer when you know the values of its two
+/// surfaces. You need it when you work with surface values that you measured.
+///
 /// The incoherent transmittance of a front surface, a back surface and the layer between them.
 ///
 /// # Usage
@@ -325,6 +348,14 @@ pub fn cascade_reflectance<T: Float>(
 /// - [`cascade_reflectance`]: reflected flux of the cascade.
 /// - [`internal_transmittance`]: one-pass attenuation factor.
 /// - [`slab_transmittance`]: bare slab from indices.
+///
+/// # How it fits
+///
+/// Take the surface values from [`interface_reflectance`](crate::interface::interface_reflectance)
+/// and [`interface_transmittance`](crate::interface::interface_transmittance), and `internal` from
+/// [`internal_transmittance`]. [`slab_transmittance`] does all these steps for a bare plate. The
+/// matching reflected power is [`cascade_reflectance`]. The method is explained in [Coherence
+/// (physics)](https://en.wikipedia.org/wiki/Coherence_%28physics%29).
 pub fn cascade_transmittance<T: Float>(
     front_transmittance: T,
     front_reflectance_back: T,
@@ -346,6 +377,9 @@ pub fn cascade_transmittance<T: Float>(
     )
 }
 
+/// Tells you how much light a thick plate reflects, with no fringes. You need it for a window, a
+/// lens or a wafer under broad-band light.
+///
 /// The reflectance of a bare thick slab, with no interference.
 ///
 /// # Usage
@@ -386,6 +420,14 @@ pub fn cascade_transmittance<T: Float>(
 /// - [`slab_transmittance`]: transmitted flux of the slab.
 /// - [`cascade_reflectance`]: caller-supplied surface coefficients.
 /// - [`film_reflectance`](crate::film_reflectance): coherent interference.
+///
+/// # How it fits
+///
+/// Use it instead of [`stack_reflectance`](crate::stack::stack_reflectance) when the layer is so
+/// thick that fringes average out. The steps inside are
+/// [`interface_reflectance`](crate::interface::interface_reflectance), [`internal_transmittance`]
+/// and [`cascade_reflectance`]. The method is explained in
+/// [Reflectance](https://en.wikipedia.org/wiki/Reflectance).
 pub fn slab_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -406,6 +448,9 @@ pub fn slab_reflectance<T: Float>(
     )
 }
 
+/// Tells you how much light goes through a thick plate, with no fringes. You need it for a window,
+/// a filter glass or a wafer under broad-band light.
+///
 /// The transmittance of a bare thick slab, with no interference.
 ///
 /// # Usage
@@ -446,6 +491,14 @@ pub fn slab_reflectance<T: Float>(
 /// - [`slab_reflectance`]: reflected flux of the slab.
 /// - [`cascade_transmittance`]: caller-supplied surface coefficients.
 /// - [`film_transmittance`](crate::film_transmittance): coherent interference.
+///
+/// # How it fits
+///
+/// Use it instead of [`stack_transmittance`](crate::stack::stack_transmittance) for a layer that is
+/// too thick for fringes. The steps inside are
+/// [`interface_transmittance`](crate::interface::interface_transmittance),
+/// [`internal_transmittance`] and [`cascade_transmittance`]. The method is explained in
+/// [Transmittance](https://en.wikipedia.org/wiki/Transmittance).
 pub fn slab_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,

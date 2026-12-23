@@ -92,6 +92,9 @@ fn amplitudes<T: Float>(
     Ok(((r01 + x) / den, ((t01 * t12) * e1) / den))
 }
 
+/// Tells you the size and phase of the reflected light wave from one film on a substrate. You need
+/// it when you combine the phase with other results.
+///
 /// The Airy reflection amplitude `r = (r01 + r12 exp(2 i beta)) / den`, where
 /// `den = 1 + r01 r12 exp(2 i beta)` and `beta = 2 pi d q1 / wavelength`.
 ///
@@ -129,6 +132,14 @@ fn amplitudes<T: Float>(
 /// - [`film_transmission`]: transmitted amplitude.
 /// - [`stack_reflection`](crate::stack_reflection): multiple coherent layers.
 /// - [`slab_reflectance`](crate::slab_reflectance): incoherent bare slab.
+///
+/// # How it fits
+///
+/// The square of its size is [`film_reflectance`]. For more than one layer, use
+/// [`stack_reflection`](crate::stack::stack_reflection), which gives the same value for one layer.
+/// The two boundary coefficients come from
+/// [`fresnel_reflection`](crate::interface::fresnel_reflection). The method is explained in
+/// [Thin-film interference](https://en.wikipedia.org/wiki/Thin-film_interference).
 pub fn film_reflection<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -141,6 +152,9 @@ pub fn film_reflection<T: Float>(
     value_complex(r)
 }
 
+/// Tells you the size and phase of the light wave that goes through one film into the substrate.
+/// You need it when you combine the phase with other results.
+///
 /// The Airy transmission amplitude `t = t01 t12 exp(i beta) / den`, with `beta`
 /// and `den` as in [`film_reflection`]. Thickness and vacuum wavelength share a
 /// length unit; indices are dimensionless and the incidence angle is in radians.
@@ -178,6 +192,13 @@ pub fn film_reflection<T: Float>(
 /// - [`film_transmittance`]: transmitted flux fraction.
 /// - [`film_reflection`]: reflected amplitude.
 /// - [`stack_transmission`](crate::stack_transmission): multiple coherent layers.
+///
+/// # How it fits
+///
+/// The power share is [`film_transmittance`]. For more than one layer, use
+/// [`stack_transmission`](crate::stack::stack_transmission). The reflected wave of the same film is
+/// [`film_reflection`]. The method is explained in [Thin-film
+/// interference](https://en.wikipedia.org/wiki/Thin-film_interference).
 pub fn film_transmission<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -190,6 +211,9 @@ pub fn film_transmission<T: Float>(
     value_complex(t)
 }
 
+/// Tells you how much of the light one film reflects. You need it to design a mirror or an anti-
+/// reflection coating.
+///
 /// The dimensionless film reflectance `R = |r|^2`, using [`film_reflection`].
 /// Thickness and vacuum wavelength share a length unit; the angle is in radians.
 ///
@@ -227,6 +251,14 @@ pub fn film_transmission<T: Float>(
 /// - [`film_transmittance`]: transmitted flux fraction.
 /// - [`stack_reflectance`](crate::stack_reflectance): multiple coherent layers.
 /// - [`slab_reflectance`](crate::slab_reflectance): incoherent bare slab.
+///
+/// # How it fits
+///
+/// This is [`film_reflection`] squared in size. For a coating with more than one layer, use
+/// [`stack_reflectance`](crate::stack::stack_reflectance). Use
+/// [`quarter_wave_thickness`](crate::quarterwave::quarter_wave_thickness) to find a good first
+/// thickness. The method is explained in [Anti-reflective
+/// coating](https://en.wikipedia.org/wiki/Anti-reflective_coating).
 pub fn film_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -239,6 +271,9 @@ pub fn film_reflectance<T: Float>(
     value(r.norm_sqr())
 }
 
+/// Tells you how much of the light goes through one film into the substrate. You need it to design
+/// a filter or a window coating.
+///
 /// The dimensionless film transmittance `T = |t|^2 f_s / f_0`, using the flux
 /// factors of [`crate::interface`]. Thickness and vacuum wavelength share a length
 /// unit; indices are dimensionless and the incidence angle is in radians.
@@ -277,6 +312,13 @@ pub fn film_reflectance<T: Float>(
 /// - [`film_reflectance`]: reflected flux fraction.
 /// - [`stack_transmittance`](crate::stack_transmittance): multiple coherent layers.
 /// - [`slab_transmittance`](crate::slab_transmittance): incoherent bare slab.
+///
+/// # How it fits
+///
+/// This is [`film_transmission`] as a power share. For many layers, use
+/// [`stack_transmittance`](crate::stack::stack_transmittance). Check the balance with
+/// [`stack_absorptance`](crate::stack::stack_absorptance). The method is explained in
+/// [Transmittance](https://en.wikipedia.org/wiki/Transmittance).
 pub fn film_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,

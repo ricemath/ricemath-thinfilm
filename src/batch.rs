@@ -48,6 +48,9 @@ fn same_len(expected: usize, actual: usize) -> Result<(), BatchError> {
         .ok_or(BatchError::LengthMismatch { expected, actual })
 }
 
+/// Does `chromaticity` for a list of colours in one call. You need it to place many colours on a
+/// chart.
+///
 /// [`chromaticity`](crate::color::chromaticity) of each lane of `xyz`, written to `out`.
 ///
 /// # Errors
@@ -73,6 +76,12 @@ fn same_len(expected: usize, actual: usize) -> Result<(), BatchError> {
 /// # See also
 ///
 /// [`delta_e76_batch`].
+///
+/// # How it fits
+///
+/// This is the list form of [`chromaticity`](crate::color::chromaticity). Use it after
+/// [`tristimulus`](crate::color::tristimulus) has given many XYZ triples. The method is explained
+/// in [Chromaticity](https://en.wikipedia.org/wiki/Chromaticity).
 pub fn chromaticity_batch<T: Float>(
     xyz: &[[T; 3]],
     out: &mut [Result<[T; 2], Error>],
@@ -84,6 +93,9 @@ pub fn chromaticity_batch<T: Float>(
     Ok(())
 }
 
+/// Does `delta_e76` for lists of colour pairs in one call. You need it to compare many colours with
+/// a target.
+///
 /// [`delta_e76`](crate::color::delta_e76) of each pair of lanes of `lab1` and `lab2`, written
 /// to `out`.
 ///
@@ -109,6 +121,12 @@ pub fn chromaticity_batch<T: Float>(
 /// # See also
 ///
 /// [`chromaticity_batch`].
+///
+/// # How it fits
+///
+/// This is the list form of [`delta_e76`](crate::color::delta_e76). Make the CIELAB colours with
+/// [`cielab`](crate::color::cielab). The method is explained in [Color
+/// difference](https://en.wikipedia.org/wiki/Color_difference).
 pub fn delta_e76_batch<T: Float>(
     lab1: &[[T; 3]],
     lab2: &[[T; 3]],
@@ -123,6 +141,9 @@ pub fn delta_e76_batch<T: Float>(
     Ok(())
 }
 
+/// Does `ideal_ar_index` for lists of media in one call. You need it to size coatings for many
+/// glasses.
+///
 /// [`ideal_ar_index`](crate::quarterwave::ideal_ar_index) of each pair of lanes, written to `out`.
 ///
 /// # Errors
@@ -146,6 +167,13 @@ pub fn delta_e76_batch<T: Float>(
 /// # See also
 ///
 /// [`chromaticity_batch`].
+///
+/// # How it fits
+///
+/// This is the list form of [`ideal_ar_index`](crate::quarterwave::ideal_ar_index). Use
+/// [`quarter_wave_thickness`](crate::quarterwave::quarter_wave_thickness) to find how thick the
+/// film must be. The method is explained in [Anti-reflective
+/// coating](https://en.wikipedia.org/wiki/Anti-reflective_coating).
 pub fn ideal_ar_index_batch<T: Float>(
     ambient: &[T],
     substrate: &[T],

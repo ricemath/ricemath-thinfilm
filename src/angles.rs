@@ -42,6 +42,9 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
     }
 }
 
+/// Tells you at which angle the light of one polarization (P) does not reflect at all from a
+/// boundary. You need it to design a glass surface or a filter that passes one polarization.
+///
 /// The Brewster angle `atan(transmitted / incident)` of one interface, in radians from the
 /// normal.
 ///
@@ -71,12 +74,21 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 ///
 /// - [`critical_angle`]: total internal reflection threshold.
 /// - [`refraction_angle`]: transmitted ray direction.
+///
+/// # How it fits
+///
+/// Use [`critical_angle`] for the start of total internal reflection instead. Use
+/// [`refraction_angle`] to find where the transmitted ray goes at the same boundary. The method is
+/// explained in [Brewster's angle](https://en.wikipedia.org/wiki/Brewster%27s_angle).
 pub fn brewster_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;
     value(transmitted.atan2(incident))
 }
 
+/// Tells you at which angle the light stays fully inside a dense material and does not come out.
+/// You need it for prisms, fibres and light guides.
+///
 /// The critical angle of total internal reflection, `asin(transmitted / incident)`, in radians
 /// from the normal.
 ///
@@ -108,6 +120,13 @@ pub fn brewster_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
 ///
 /// - [`brewster_angle`]: zero p reflection angle.
 /// - [`refraction_angle`]: transmitted ray below the threshold.
+///
+/// # How it fits
+///
+/// Below this angle, [`refraction_angle`] gives the direction of the bent ray. Above it,
+/// [`refraction_angle`] fails because the ray is totally reflected. Use [`brewster_angle`] for the
+/// angle where P light does not reflect. The method is explained in [Total internal
+/// reflection](https://en.wikipedia.org/wiki/Total_internal_reflection).
 pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;
@@ -124,6 +143,9 @@ pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
     }
 }
 
+/// Tells you in which direction the light goes after it crosses a boundary. You need it to follow a
+/// ray through glass or water.
+///
 /// The angle of refraction `asin(n1 sin(angle) / n2)` of one interface, in radians from the
 /// normal.
 ///
@@ -154,6 +176,12 @@ pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
 ///
 /// - [`critical_angle`]: total internal reflection threshold.
 /// - [`brewster_angle`]: zero p reflection angle.
+///
+/// # How it fits
+///
+/// Call [`critical_angle`] first if you want to know where the bending stops. In a stack, the
+/// tangential index `n sin(angle)` stays the same in every layer, and the stack functions use it
+/// for you. The method is explained in [Snell's law](https://en.wikipedia.org/wiki/Snell%27s_law).
 pub fn refraction_angle<T: Float>(incident: T, transmitted: T, angle: T) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;

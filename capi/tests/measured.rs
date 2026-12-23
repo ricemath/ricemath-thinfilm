@@ -1,6 +1,10 @@
 //! Measured `_u` and `_f32_u` C exports: coverage, reference replay, atomic errors, notes,
 //! frozen layouts, shared guarded types in C99 and C++, and four-thread use.
 //! The dispatchers at the end are generated from the plain prototypes.
+#![allow(
+    clippy::too_many_lines,
+    reason = "generated dispatchers: one flat table of calls per arity"
+)]
 #[cfg(test)]
 mod tests {
     use core::mem::{offset_of, size_of};
@@ -183,19 +187,17 @@ mod tests {
         );
         let mut p = c::RmThinfilmComplex { re: 0.0, im: 0.0 };
         // SAFETY: pointers are valid; a null detail is allowed.
-        assert_eq!(
-            unsafe {
-                c::rm_thinfilm_fresnel_reflection(
-                    0,
-                    &raw const inc,
-                    &raw const tra,
-                    0.3,
-                    &raw mut p,
-                    ptr::null_mut(),
-                )
-            },
-            0
-        );
+        let status = unsafe {
+            c::rm_thinfilm_fresnel_reflection(
+                0,
+                &raw const inc,
+                &raw const tra,
+                0.3,
+                &raw mut p,
+                ptr::null_mut(),
+            )
+        };
+        assert_eq!(status, 0);
         let r = run64(
             "fresnel_reflection",
             0,
@@ -252,12 +254,8 @@ mod tests {
         };
         assert_eq!(code, 6 + 256 * 2);
         // SAFETY: the library writes a nul-terminated field.
-        assert_eq!(
-            unsafe { CStr::from_ptr(d.field.as_ptr()) }
-                .to_str()
-                .unwrap(),
-            "std_dev"
-        );
+        let field = unsafe { CStr::from_ptr(d.field.as_ptr()) };
+        assert_eq!(field.to_str().unwrap(), "std_dev");
         assert_eq!((out.value.to_bits(), note[0]), (SENT.to_bits(), 99));
         // Required null pointers: out is argument 2, note is argument 3.
         let ok = Measured {

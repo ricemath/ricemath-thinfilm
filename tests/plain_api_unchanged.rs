@@ -3,10 +3,10 @@
 //! Regenerate explicitly: `python3 -I tools/oracle/gen_plain_api.py`
 //! The tests only read the data. The ignored emitter writes to stdout for that command.
 
-#[cfg(test)]
-mod common;
 #[path = "plain_api/calls.rs"]
 mod calls;
+#[cfg(test)]
+mod common;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -21,23 +21,41 @@ fn declarations(path: &Path, pins: &mut Pins) -> std::io::Result<()> {
             declarations(&path, pins)?;
         } else if path.extension().is_some_and(|ext| ext == "rs") {
             let text = fs::read_to_string(&path)?;
-            let code = text.lines().filter(|line| !line.trim_start().starts_with("//"))
-                .collect::<Vec<_>>().join("\n");
+            let code = text
+                .lines()
+                .filter(|line| !line.trim_start().starts_with("//"))
+                .collect::<Vec<_>>()
+                .join("\n");
             for prefix in ["pub fn ", "pub const fn "] {
                 for rest in code.split(prefix).skip(1) {
                     let signature = rest.split('{').next().unwrap_or(rest);
                     let name = signature.split(['<', '(']).next().unwrap_or(signature);
                     let key = format!("RUST\t{}::{name}", path.display());
                     let signature = format!("{prefix}{signature}");
-                    pins.insert(key, signature.chars().filter(|c| !c.is_whitespace()).collect());
+                    pins.insert(
+                        key,
+                        signature.chars().filter(|c| !c.is_whitespace()).collect(),
+                    );
                 }
             }
             if path == Path::new("src/float.rs") {
-                for line in code.lines().map(str::trim).filter(|line| line.starts_with("fn ")) {
-                    if !line.ends_with(';') { continue; }
-                    let name = line.trim_start_matches("fn ").split('(').next().unwrap_or(line);
-                    pins.insert(format!("RUST\tsrc/float.rs::Float::{name}"),
-                        line.chars().filter(|c| !c.is_whitespace()).collect());
+                for line in code
+                    .lines()
+                    .map(str::trim)
+                    .filter(|line| line.starts_with("fn "))
+                {
+                    if !line.ends_with(';') {
+                        continue;
+                    }
+                    let name = line
+                        .trim_start_matches("fn ")
+                        .split('(')
+                        .next()
+                        .unwrap_or(line);
+                    pins.insert(
+                        format!("RUST\tsrc/float.rs::Float::{name}"),
+                        line.chars().filter(|c| !c.is_whitespace()).collect(),
+                    );
                 }
             }
         }
@@ -49,29 +67,48 @@ fn snapshot() -> std::io::Result<Pins> {
     let mut pins = Pins::new();
     declarations(Path::new("src"), &mut pins)?;
     let header = fs::read_to_string("capi/include/ricemath_thinfilm.h")?;
-    for line in header.lines().filter(|line| line.contains("rm_thinfilm_") && line.ends_with(");")) {
-        let name = line.split("rm_thinfilm_").nth(1).unwrap_or("").split('(').next().unwrap_or("");
-        pins.insert(format!("C\trm_thinfilm_{name}"),
-            line.chars().filter(|c| !c.is_whitespace()).collect());
+    for line in header
+        .lines()
+        .filter(|line| line.contains("rm_thinfilm_") && line.ends_with(");"))
+    {
+        let name = line
+            .split("rm_thinfilm_")
+            .nth(1)
+            .unwrap_or("")
+            .split('(')
+            .next()
+            .unwrap_or("");
+        pins.insert(
+            format!("C\trm_thinfilm_{name}"),
+            line.chars().filter(|c| !c.is_whitespace()).collect(),
+        );
     }
     calls::results(&mut pins);
     Ok(pins)
 }
 
 fn differences(expected: &Pins, actual: &Pins) -> Vec<String> {
-    expected.iter().filter_map(|(name, value)| {
-        (actual.get(name) != Some(value)).then(|| format!("{name}: pinned {value}; current {:?}", actual.get(name)))
-    }).collect()
+    expected
+        .iter()
+        .filter_map(|(name, value)| {
+            (actual.get(name) != Some(value))
+                .then(|| format!("{name}: pinned {value}; current {:?}", actual.get(name)))
+        })
+        .collect()
 }
 
 #[test]
 fn plain_signatures_and_bits_are_unchanged() -> Result<(), Box<dyn core::error::Error>> {
     // Given a pin, when its signature or bits change or disappear, then name the function.
     let text = fs::read_to_string("tests/data/plain_api.txt")?;
-    let expected: Pins = text.lines().filter(|line| !line.starts_with('#')).map(|line| {
-        let (key, value) = line.rsplit_once('\t').unwrap();
-        (key.to_owned(), value.to_owned())
-    }).collect();
+    let expected: Pins = text
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| {
+            let (key, value) = line.rsplit_once('\t').unwrap();
+            (key.to_owned(), value.to_owned())
+        })
+        .collect();
     assert!(expected.len() > 300, "missing baseline data");
     let errors = differences(&expected, &snapshot()?);
     assert!(errors.is_empty(), "{}", errors.join("\n"));
@@ -80,7 +117,11 @@ fn plain_signatures_and_bits_are_unchanged() -> Result<(), Box<dyn core::error::
 
 #[test]
 fn signature_and_result_mutations_name_the_function() {
-    for key in ["RUST\tsrc/angles.rs::brewster_angle", "C\trm_thinfilm_brewster_angle", "BITS\tbrewster_angle/f64/0"] {
+    for key in [
+        "RUST\tsrc/angles.rs::brewster_angle",
+        "C\trm_thinfilm_brewster_angle",
+        "BITS\tbrewster_angle/f64/0",
+    ] {
         let expected = Pins::from([(key.to_owned(), "original".to_owned())]);
         let mut actual = expected.clone();
         actual.insert("RUST\tnew_function".to_owned(), "new".to_owned());
@@ -101,10 +142,16 @@ fn scope_table_covers_every_public_function() -> std::io::Result<()> {
     for key in pins.keys() {
         let name = key.strip_prefix("RUST\t").unwrap();
         let prefix = format!("| `{name}` | ");
-        let rows: Vec<_> = doc.lines().filter(|line| line.starts_with(&prefix)).collect();
+        let rows: Vec<_> = doc
+            .lines()
+            .filter(|line| line.starts_with(&prefix))
+            .collect();
         assert_eq!(rows.len(), 1, "scope row missing or duplicated: {name}");
         let row = rows[0];
-        assert!(row.contains("| In scope |") || row.contains("| Not in scope:"), "scope decision missing: {name}");
+        assert!(
+            row.contains("| In scope |") || row.contains("| Not in scope:"),
+            "scope decision missing: {name}"
+        );
     }
     Ok(())
 }
@@ -115,8 +162,16 @@ fn emit_plain_api() -> std::io::Result<()> {
     use std::io::Write;
     let mut out = std::io::stdout().lock();
     writeln!(out, "BEGIN PLAIN API")?;
-    writeln!(out, "# Generated by python3 -I tools/oracle/gen_plain_api.py; do not edit.")?;
-    writeln!(out, "# Compatibility observations, not independent accuracy references.")?;
-    for (name, value) in snapshot()? { writeln!(out, "{name}\t{value}")?; }
+    writeln!(
+        out,
+        "# Generated by python3 -I tools/oracle/gen_plain_api.py; do not edit."
+    )?;
+    writeln!(
+        out,
+        "# Compatibility observations, not independent accuracy references."
+    )?;
+    for (name, value) in snapshot()? {
+        writeln!(out, "{name}\t{value}")?;
+    }
     writeln!(out, "END PLAIN API")
 }

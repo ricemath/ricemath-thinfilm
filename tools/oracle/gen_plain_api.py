@@ -10,7 +10,7 @@ def main() -> None:
     """Capture the explicitly requested Rust stdout emitter; tests never write data."""
     result = subprocess.run(
         [
-            "nice",
+            "/usr/bin/nice",
             "-n",
             "10",
             "cargo",

@@ -1,10 +1,9 @@
 """Write the source inventory and 50-digit seam calculations; no external source text."""
 
-from collections.abc import Iterator
-
 import pathlib
 import re
 import runpy
+from collections.abc import Iterator
 
 import mpmath as mp
 
@@ -63,7 +62,7 @@ GROUPS = {
     "ideal_ar_index": ("ambient, substrate > 0; all finite", "S0"),
     "quarter_wave_ar_reflectance": ("ambient, film, substrate > 0; all finite", "S0"),
     "v_coat_thicknesses": (
-        "all five inputs finite positive; equal indices special case or bc > 0, ae >= 0, a != 0 (S13)",
+        "all inputs finite positive; equal indices or bc > 0, ae >= 0, a != 0 (S13)",
         "S13",
     ),
     "bragg_bandwidth": ("high, low finite positive", "S12"),
@@ -75,7 +74,8 @@ for _name in (
     "interface_transmittance",
 ):
     GROUPS[_name] = (
-        "incident/transmitted n > 0, k >= 0; xi >= 0; finite; nonzero Fresnel denominator; transmittance requires incident flux > 0",
+        "incident/transmitted n > 0, k >= 0; xi >= 0; finite; nonzero Fresnel denominator; "
+        "transmittance requires incident flux > 0",
         "S5",
     )
 for _name in (
@@ -87,12 +87,14 @@ for _name in (
     GROUPS[_name] = ("Fresnel domain S5; wavelength > 0; roughness >= 0; all finite", "S6")
 for _name in ("film_reflection", "film_transmission", "film_reflectance", "film_transmittance"):
     GROUPS[_name] = (
-        "ambient > 0; film n > 0, k >= 0, thickness >= 0; substrate n > 0, k >= 0; wavelength > 0; 0 <= angle < pi/2; nonzero Airy denominator",
+        "ambient > 0; film n > 0, k >= 0, thickness >= 0; substrate n > 0, k >= 0; "
+        "wavelength > 0; 0 <= angle < pi/2; nonzero Airy denominator",
         "S5",
     )
 for _name in ("slab_reflectance", "slab_transmittance"):
     GROUPS[_name] = (
-        "ambient, exit > 0; slab n > 0, k >= 0, thickness >= 0; wavelength > 0; 0 <= angle < pi/2; positive incident flux and cascade denominator",
+        "ambient, exit > 0; slab n > 0, k >= 0, thickness >= 0; wavelength > 0; "
+        "0 <= angle < pi/2; positive incident flux and cascade denominator",
         "S5, S10",
     )
 
@@ -124,7 +126,9 @@ def inventory() -> Iterator[str]:
             yield f"| `{relative}::{name}` | {reason} | {limits} | {seams} |"
         if relative == "src/float.rs":
             for name in re.findall(r"^\s*fn (\w+)\([^;\n]*;", code, re.MULTILINE):
-                yield f"| `{relative}::Float::{name}` | Not in scope: sealed numeric helper | — | — |"
+                yield (
+                    f"| `{relative}::Float::{name}` | Not in scope: sealed numeric helper | — | — |"
+                )
 
 
 def seam_numbers() -> str:
@@ -149,7 +153,8 @@ def seam_numbers() -> str:
         ("S4: Im q at xi=n=1.5", zero, zero, n / qright, sigma),
     ]
     lines = [
-        "| Seam and representative slice | Absolute value step | Left slope | Right slope | Typical output std_dev | Result |",
+        "| Seam and representative slice | Absolute value step | Left slope | Right slope | "
+        "Typical output std_dev | Result |",
         "|---|---:|---:|---:|---:|---|",
     ]
     for name, step, left, right, std_dev in rows:

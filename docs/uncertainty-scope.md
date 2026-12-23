@@ -248,7 +248,7 @@ The sealed Float methods are listed for completeness; private implementation met
 | `src/quarterwave.rs::bragg_reflectance` | In scope | high, low, ambient, substrate > 0; pairs exact u32 | S11 |
 | `src/quarterwave.rs::ideal_ar_index` | In scope | ambient, substrate > 0; all finite | S0 |
 | `src/quarterwave.rs::quarter_wave_ar_reflectance` | In scope | ambient, film, substrate > 0; all finite | S0 |
-| `src/quarterwave.rs::v_coat_thicknesses` | In scope | all five inputs finite positive; equal indices special case or bc > 0, ae >= 0, a != 0 (S13) | S13 |
+| `src/quarterwave.rs::v_coat_thicknesses` | In scope | all inputs finite positive; equal indices or bc > 0, ae >= 0, a != 0 (S13) | S13 |
 | `src/quarterwave.rs::bragg_bandwidth` | In scope | high, low finite positive | S12 |
 | `src/stack.rs::stack_reflection` | Not in scope: arrays, slices, batch or output buffer | — | — |
 | `src/stack.rs::stack_transmission` | Not in scope: arrays, slices, batch or output buffer | — | — |
@@ -351,7 +351,7 @@ error has no numeric step and cannot be assigned either numeric classification.
 | S4: Re q at xi=n=1.5 | 0.0 | -866025403784438.647 | 0.0 | 0.001 | corner |
 | S4: Im q at xi=n=1.5 | 0.0 | 0.0 | 866025403784438.647 | 0.001 | corner |
 
-The critical-edge phase, power and thickness limits in S1–S5 and S9 use the same square-root
+The critical-edge phase, power and thickness limits in S1-S5 and S9 use the same square-root
 as the q probes, so their infinite slopes denote mathematical limits rather than fabricated
 finite estimates. Slopes are with respect to the crossing variable stated in the seam note;
 all other inputs and discrete polarization are held fixed. There is no claim of a single

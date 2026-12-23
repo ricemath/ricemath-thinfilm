@@ -72,6 +72,9 @@ fn same_len<T: Float>(name: &'static str, values: &[T], n: usize) -> Result<(), 
     }
 }
 
+/// Tells you the three colour values (X, Y and Z) of a film from its spectrum. You need it to know
+/// what colour a coating has to the eye.
+///
 /// CIE tristimulus values `[X, Y, Z]` of a reflectance or transmittance `spectrum`.
 ///
 /// # Usage
@@ -103,6 +106,14 @@ fn same_len<T: Float>(name: &'static str, values: &[T], n: usize) -> Result<(), 
 ///
 /// - [`chromaticity`]: normalize XYZ.
 /// - [`cielab`]: convert XYZ relative to a white.
+///
+/// # How it fits
+///
+/// Make the spectrum with [`stack_reflectance`](crate::stack::stack_reflectance) or
+/// [`film_reflectance`](crate::film::film_reflectance) at many wavelengths. Then pass the result to
+/// [`chromaticity`] for the colour apart from brightness, or to [`cielab`] for a perceptual colour.
+/// The method is explained in [CIE 1931 color
+/// space](https://en.wikipedia.org/wiki/CIE_1931_color_space).
 pub fn tristimulus<T: Float>(
     spectrum: &[T],
     x_weights: &[T],
@@ -134,6 +145,9 @@ pub fn tristimulus<T: Float>(
     Ok([value(sx * k)?, value(sy * k)?, value(sz * k)?])
 }
 
+/// Tells you the colour of a light apart from its brightness. You need it to place a colour on a
+/// colour chart.
+///
 /// Chromaticity coordinates `[x, y]` of the tristimulus values `xyz`.
 ///
 /// # Usage
@@ -162,6 +176,12 @@ pub fn tristimulus<T: Float>(
 ///
 /// - [`tristimulus`]: integrate a spectrum into XYZ.
 /// - [`cielab`]: retain lightness relative to a white.
+///
+/// # How it fits
+///
+/// Take the XYZ values from [`tristimulus`]. Use [`cielab`] when you also need lightness and a
+/// reference white. Use [`chromaticity_batch`](crate::batch::chromaticity_batch) for a long list of
+/// colours. The method is explained in [Chromaticity](https://en.wikipedia.org/wiki/Chromaticity).
 pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
     let [x, y, z] = xyz;
     check_finite("xyz", x)?;
@@ -174,6 +194,9 @@ pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
     Ok([value(x / sum)?, value(y / sum)?])
 }
 
+/// Tells you a colour in the CIELAB system, where the distance between two colours is close to what
+/// the eye sees. You need it to say how much two coatings differ in colour.
+///
 /// CIELAB coordinates `[L*, a*, b*]` of `xyz` relative to the white point `white`.
 ///
 /// # Usage
@@ -204,6 +227,12 @@ pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
 ///
 /// - [`tristimulus`]: integrate a spectrum into XYZ.
 /// - [`chromaticity`]: normalize XYZ without a white.
+///
+/// # How it fits
+///
+/// Take the XYZ values from [`tristimulus`]. To compare two colours, use [`delta_e76`] on two
+/// CIELAB results. Use [`chromaticity`] when you do not need a reference white. The method is
+/// explained in [CIELAB color space](https://en.wikipedia.org/wiki/CIELAB_color_space).
 pub fn cielab<T: Float>(xyz: [T; 3], white: [T; 3]) -> Result<[T; 3], Error> {
     let [x, y, z] = xyz;
     check_non_negative("xyz", x)?;

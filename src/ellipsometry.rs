@@ -56,6 +56,9 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
     }
 }
 
+/// Tells you the two ellipsometer angles, psi and delta, from the reflection of the two
+/// polarizations. You need it to compare a calculation with an ellipsometer measurement.
+///
 /// The ellipsometric angles `[psi, delta]` of the reflection coefficients `r_p` and `r_s`, in
 /// radians.
 ///
@@ -89,6 +92,13 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// - [`pseudo_dielectric`]: infer the two-phase dielectric function.
 /// - [`film_reflection`](crate::film_reflection): compute one polarization amplitude.
 /// - [`fresnel_reflection`](crate::fresnel_reflection): compute a bare-interface amplitude.
+///
+/// # How it fits
+///
+/// Make `r_p` and `r_s` with [`stack_reflection`] or
+/// [`fresnel_reflection`](crate::interface::fresnel_reflection). Compare the result with the angles
+/// of a real measurement. Use [`pseudo_dielectric`] to turn the same pair into one material
+/// property. The method is explained in [Ellipsometry](https://en.wikipedia.org/wiki/Ellipsometry).
 pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Result<[T; 2], Error> {
     check_coefficient("r_p", r_p)?;
     check_coefficient("r_s", r_s)?;
@@ -106,6 +116,9 @@ pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Resul
     Ok([value(psi)?, value(delta)?])
 }
 
+/// Tells you the one material property that would give the measured reflection if the sample was
+/// one bare, flat material. You need it for a quick check of a measurement.
+///
 /// The pseudo dielectric function of the two-phase model.
 ///
 /// # Usage
@@ -145,6 +158,12 @@ pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Resul
 ///
 /// - [`ellipsometric_angles`]: report psi and delta.
 /// - [`fresnel_reflection`](crate::fresnel_reflection): compute bare-substrate input amplitudes.
+///
+/// # How it fits
+///
+/// Get `r_p` and `r_s` from a measurement, or from [`stack_reflection`] for a test. Use
+/// [`ellipsometric_angles`] to see the same pair as psi and delta. The method is explained in
+/// [Permittivity](https://en.wikipedia.org/wiki/Permittivity).
 pub fn pseudo_dielectric<T: Float>(
     r_p: Complex<T>,
     r_s: Complex<T>,

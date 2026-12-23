@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380" role="img" font-family="sans-serif" font-size="14" fill="currentColor">
+  <title>Light on a thin coating on glass</title>
+  <desc>A light ray comes from the air and hits a thin film on a glass plate. One part reflects at the top of the film. Another part enters the film, reflects at the bottom of the film and leaves. The two reflected parts add up or cancel out. A third part goes into the glass. The drawing is an illustration and is not to scale.</desc>
+  <rect x="20" y="120" width="600" height="50" fill="#3b82f6" fill-opacity="0.30" stroke="#3b82f6" stroke-width="2"/>
+  <rect x="20" y="170" width="600" height="190" fill="#8c8c8c" fill-opacity="0.25" stroke="#8c8c8c" stroke-width="2"/>
+  <text x="30" y="60">air, n = 1</text>
+  <text x="30" y="150">film, n = 1.38</text>
+  <text x="30" y="200">glass, n = 1.52</text>
+  <line x1="130" y1="30" x2="220" y2="120" stroke="#e08a1e" stroke-width="3"/>
+  <line x1="220" y1="120" x2="310" y2="30" stroke="#e08a1e" stroke-width="3"/>
+  <line x1="220" y1="120" x2="250" y2="170" stroke="#e08a1e" stroke-width="3"/>
+  <line x1="250" y1="170" x2="280" y2="120" stroke="#e08a1e" stroke-width="3" stroke-dasharray="7 4"/>
+  <line x1="280" y1="120" x2="370" y2="30" stroke="#e08a1e" stroke-width="3" stroke-dasharray="7 4"/>
+  <line x1="250" y1="170" x2="300" y2="250" stroke="#e08a1e" stroke-width="3"/>
+  <text x="100" y="24">light in</text>
+  <text x="314" y="24">1</text>
+  <text x="376" y="38">2</text>
+  <text x="310" y="270">goes into the glass</text>
+  <line x1="540" y1="120" x2="540" y2="170" stroke="currentColor" stroke-width="2"/>
+  <line x1="530" y1="120" x2="550" y2="120" stroke="currentColor" stroke-width="2"/>
+  <line x1="530" y1="170" x2="550" y2="170" stroke="currentColor" stroke-width="2"/>
+  <text x="556" y="150">d</text>
+  <text x="400" y="70">1 = reflected at the top</text>
+  <text x="400" y="94">2 = reflected at the bottom</text>
+  <text x="30" y="300">Waves 1 and 2 add up or cancel out.</text>
+  <text x="30" y="325">The film thickness d and the wavelength decide which.</text>
+  <text x="30" y="350">Illustration, not to scale.</text>
+</svg>

@@ -867,6 +867,17 @@ outputs for arbitrary input distributions.
 | `interface_transmittance` | `interface_transmittance_u`, `interface_transmittance_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. |
 | `rough_reflection` | `rough_reflection_u`, `rough_reflection_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. Wavelength and roughness limits warn; zero roughness is a smooth join. |
 | `debye_waller_reflection` | `debye_waller_reflection_u`, `debye_waller_reflection_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. Wavelength and roughness limits warn; zero roughness is a smooth join. |
+| `slab_transmittance` | `slab_transmittance_u`, `slab_transmittance_propagate` | Index components, ambient, exit, thickness, wavelength and angle limits warn. Critical-root singular slopes are unavailable. |
+| `quarter_wave_thickness` | `quarter_wave_thickness_u`, `quarter_wave_thickness_propagate` | Index, wavelength and tangential index limits warn, also near the edge where the tangential index reaches the index (the slope there is infinite). |
+| `bragg_reflectance` | `bragg_reflectance_u`, `bragg_reflectance_propagate` | Positive index limits warn. The pair count stays an integer. The formula is smooth, also at equal indices. |
+| `ideal_ar_index` | `ideal_ar_index_u`, `ideal_ar_index_propagate` | Positive index limits warn; the formula is smooth. |
+| `quarter_wave_ar_reflectance` | `quarter_wave_ar_reflectance_u`, `quarter_wave_ar_reflectance_propagate` | Positive index limits warn; the formula is smooth. |
+| `v_coat_thicknesses` | `v_coat_thicknesses_u`, `v_coat_thicknesses_propagate` | Positive limits and the edges of the solution region warn. The all-equal point has no single slope: near it, with an uncertain index, both outputs are unavailable and the call is an error. |
+| `bragg_bandwidth` | `bragg_bandwidth_u`, `bragg_bandwidth_propagate` | Positive index limits warn. Equal indices are a corner: the call warns and gives the larger one-sided standard deviation. |
+| `pseudo_dielectric` | `pseudo_dielectric_u`, `pseudo_dielectric_propagate` | Angle and ambient limits warn. Near the poles r_s = 0 and r_p + r_s = 0 the call warns. |
+| `rho_from_angles` | `rho_from_angles_u`, `rho_from_angles_propagate` | Psi near 0 or pi/2 warns; the formula is smooth. |
+| `ellipsometric_nsc` | `ellipsometric_nsc_u`, `ellipsometric_nsc_propagate` | Psi near 0 or pi/2 warns; the formula is smooth. |
+| `pseudo_dielectric_from_angles` | `pseudo_dielectric_from_angles_u`, `pseudo_dielectric_from_angles_propagate` | Angle, ambient and psi limits warn. Near the pole rho = -1 the call warns. |
 
 There is no finite value jump in these functions. Reaching the multidimensional critical-root point within two standard deviations is
 unavailable because its slope depends on direction. A singular active derivative makes its

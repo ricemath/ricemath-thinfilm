@@ -6,8 +6,8 @@
 )]
 use super::film::{D, Z, seeds};
 use super::{
-    ComplexPropagated, ComplexUncertain, Field, Measured, Propagated, Uncertain, UncertainError,
-    Unavailable, Warning, deviation, factor, output, unavailable, warn,
+    ComplexPropagated, ComplexUncertain, Field, Measured, Propagated, Unavailable, Uncertain,
+    UncertainError, Warning, deviation, factor, output, unavailable, warn,
 };
 use crate::{Complex, Float};
 use core::f64::consts::{FRAC_PI_2, PI};
@@ -344,8 +344,7 @@ pub fn quarter_wave_ar_reflectance_propagate<T: Float>(
     std_dev: [T; 3],
     correlation: Option<[[T; 3]; 3]>,
 ) -> Result<Propagated<T, 3>, UncertainError> {
-    let nominal =
-        crate::quarterwave::quarter_wave_ar_reflectance(values[0], values[1], values[2])?;
+    let nominal = crate::quarterwave::quarter_wave_ar_reflectance(values[0], values[1], values[2])?;
     let run = Run::new(values, std_dev, correlation, QAR, true)?;
     let x = seeds(values);
     let m = x[0].sqrt() * x[2].sqrt();
@@ -406,7 +405,11 @@ pub fn bragg_bandwidth_propagate<T: Float>(
     // A seam within two standard deviations of the difference: the larger side gives u (step 0).
     let near = diff.v.abs() <= 2.0 * run.sd(&diff);
     let chosen = if near {
-        if run.sd(&neg) > run.sd(&pos) { neg } else { pos }
+        if run.sd(&neg) > run.sd(&pos) {
+            neg
+        } else {
+            pos
+        }
     } else if diff.v > 0.0 {
         pos
     } else {
@@ -505,9 +508,10 @@ fn v_coat_run<T: Float>(
             d.v.abs() <= 2.0 * run.sd(&d)
         });
     if near_equal {
-        return Err(
-            unavailable("ambient, outer, inner, substrate: equal point has no single slope").into(),
-        );
+        return Err(unavailable(
+            "ambient, outer, inner, substrate: equal point has no single slope",
+        )
+        .into());
     }
     let (t1, t2, w);
     if equal4 {

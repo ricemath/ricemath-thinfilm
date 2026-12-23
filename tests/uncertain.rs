@@ -181,7 +181,11 @@ fn mpmath_reference_replay() -> Result<(), Box<dyn core::error::Error>> {
                     reference(u)?,
                     Some(matrix(rho)),
                 )?;
-                verify(if component == "0" { x.outer? } else { x.inner? }, gradient, sd)?;
+                verify(
+                    if component == "0" { x.outer? } else { x.inner? },
+                    gradient,
+                    sd,
+                )?;
             }
             "rho_from_angles" => complex!(rho_from_angles_propagate, 2),
             "pseudo_dielectric" => complex!(pseudo_dielectric_propagate, 6),
@@ -768,7 +772,7 @@ fn part2_bits_exact_inputs_and_near_limit() -> Result<(), UncertainError> {
 
 #[test]
 fn part3_bits_exact_inputs_and_near_limit() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_thinfilm::{ellipsometry, incoherent, quarterwave, Layer};
+    use ricemath_thinfilm::{Layer, ellipsometry, incoherent, quarterwave};
     let m = Measured::<f64>::exact;
     let slab = Layer::new_u(Complex::new_u(m(1.5), m(0.001)), m(1000.0));
     let t = slab_transmittance_u(Polarization::P, m(1.0), slab, m(1.0), m(550.0), m(0.3))?;
@@ -822,13 +826,7 @@ fn part3_bits_exact_inputs_and_near_limit() -> Result<(), Box<dyn core::error::E
     assert!(c.std_dev >= 0.99 * (sum / 29_999.0).sqrt());
     // Invalid standard deviation names itself; a V coat at the all-equal point is unavailable.
     assert!(bragg_bandwidth_propagate([2.0, 1.0], [-1.0, 0.0], None).is_err());
-    let flat = v_coat_thicknesses_u(
-        Measured::new(1.5, 0.01)?,
-        m(1.5),
-        m(1.5),
-        m(1.5),
-        m(550.0),
-    );
+    let flat = v_coat_thicknesses_u(Measured::new(1.5, 0.01)?, m(1.5), m(1.5), m(1.5), m(550.0));
     assert!(matches!(flat, Err(UncertainError::Unavailable(_))));
     let exact = v_coat_thicknesses_u(m(1.5), m(1.5), m(1.5), m(1.5), m(550.0))?;
     assert_eq!(exact.outer?.std_dev.to_bits(), 0.0_f64.to_bits());

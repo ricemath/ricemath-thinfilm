@@ -83,14 +83,28 @@ fn snapshot() -> std::io::Result<Pins> {
             line.chars().filter(|c| !c.is_whitespace()).collect(),
         );
     }
-    let exports = fs::read_to_string("src/lib.rs")?;
-    for export in exports.split("pub use ").skip(1) {
-        let declaration = export.split(';').next().unwrap_or(export);
-        let normalized: String = declaration.chars().filter(|c| !c.is_whitespace()).collect();
-        pins.insert(format!("EXPORT\t{normalized}"), normalized);
-    }
+    export_pins(&fs::read_to_string("src/lib.rs")?, &mut pins);
     calls::results(&mut pins);
     Ok(pins)
+}
+
+fn export_pins(source: &str, pins: &mut Pins) {
+    for export in source.split("pub use ").skip(1) {
+        let declaration = export.split(';').next().unwrap_or(export);
+        let normalized: String = declaration.chars().filter(|c| !c.is_whitespace()).collect();
+        if let Some((module, names)) = normalized.split_once("::{") {
+            for name in names
+                .trim_end_matches('}')
+                .split(',')
+                .filter(|name| !name.is_empty())
+            {
+                let path = format!("{module}::{name}");
+                pins.insert(format!("EXPORT\t{path}"), path);
+            }
+        } else {
+            pins.insert(format!("EXPORT\t{normalized}"), normalized);
+        }
+    }
 }
 
 fn differences(expected: &Pins, actual: &Pins) -> Vec<String> {
@@ -121,6 +135,11 @@ fn plain_signatures_and_bits_are_unchanged() -> Result<(), Box<dyn core::error::
 
 #[test]
 fn signature_and_result_mutations_name_the_function() -> std::io::Result<()> {
+    let mut before = Pins::new();
+    let mut after = Pins::new();
+    export_pins("pub use angles::{brewster_angle};", &mut before);
+    export_pins("pub use angles::{brewster_angle, new_angle};", &mut after);
+    assert_eq!(differences(&before, &after), Vec::<String>::new());
     let baseline = snapshot()?;
     for key in [
         "RUST\tsrc/angles.rs::brewster_angle",

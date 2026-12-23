@@ -66,7 +66,9 @@ Each batch result has the same bits as its scalar result.
 ## Plain scalar calls
 
 Measured on 2026-12-23 from the unchanged library sources at this head, with the release
-profile and no target CPU flags. No usage telemetry exists in this repository; these three
+profile and no target CPU flags. Library source revision:
+`17c61a2ab97bdd18d31cd0d3180a8d23f5229f72`.
+No usage telemetry exists in this repository; these three
 common entry points represent an angle, an interface, and a single film calculation.
 Compiler: `rustc 1.100.0`.
 

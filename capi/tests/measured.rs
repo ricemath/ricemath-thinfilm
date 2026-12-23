@@ -306,7 +306,7 @@ fn four_threads_get_independent_results() {
 /// Dispatch one reference function by name through its measured export.
 #[allow(clippy::too_many_lines, clippy::cast_possible_truncation)]
 fn call_f64(name: &str, pol: i32, v: &[f64], u: &[f64], out: &mut [Measured<f64>], note: &mut [i32]) -> Option<i32> {
-    let m = |i: usize| Measured { value: v[i] as f64, std_dev: u[i] as f64 };
+    let m = |i: usize| Measured { value: v[i], std_dev: u[i] };
     Some(match name {
         "brewster_angle" => {
             let incident = m(0);

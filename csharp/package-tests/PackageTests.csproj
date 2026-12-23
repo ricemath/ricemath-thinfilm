@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The same replay as csharp/tests, but against the NuGet package (no project reference). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <StartupObject>Tests.Program</StartupObject>
+    <RootNamespace>Tests</RootNamespace>
+    <PackageVersion Condition="'$(PackageVersion)' == ''">0.0.0</PackageVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../tests/*.cs" />
+    <PackageReference Include="RiceMath.Thinfilm" Version="$(PackageVersion)" />
+  </ItemGroup>
+
+</Project>

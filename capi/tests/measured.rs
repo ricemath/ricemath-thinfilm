@@ -1,10 +1,6 @@
 //! Measured `_u` and `_f32_u` C exports: coverage, reference replay, atomic errors, notes,
 //! frozen layouts, shared guarded types in C99 and C++, and four-thread use.
 //! The dispatchers at the end are generated from the plain prototypes.
-#![allow(
-    clippy::too_many_lines,
-    reason = "generated dispatchers: one flat table of calls per arity"
-)]
 #[cfg(test)]
 mod tests {
     use core::mem::{offset_of, size_of};

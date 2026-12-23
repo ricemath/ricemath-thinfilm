@@ -189,10 +189,19 @@ def seam_numbers() -> str:
 
 def edge_functions(n: mp.mpf, critical: mp.mpf, h: mp.mpf) -> list:
     """Independent local relations on the valid side of each kind of domain edge."""
-    q = lambda x: mp.sqrt(n * n - x * x)
-    w = lambda angle: mp.sqrt(mp.sin(angle) ** 2 - (1 / n) ** 2)
-    phase_s = lambda angle: -2 * mp.atan2(w(angle), mp.cos(angle))
-    phase_p = lambda angle: -2 * mp.atan2(w(angle), mp.cos(angle) / (n * n))
+
+    def q(x: mp.mpf) -> mp.mpf:
+        return mp.sqrt(n * n - x * x)
+
+    def w(angle: mp.mpf) -> mp.mpf:
+        return mp.sqrt(mp.sin(angle) ** 2 - (1 / n) ** 2)
+
+    def phase_s(angle: mp.mpf) -> mp.mpf:
+        return -2 * mp.atan2(w(angle), mp.cos(angle))
+
+    def phase_p(angle: mp.mpf) -> mp.mpf:
+        return -2 * mp.atan2(w(angle), mp.cos(angle) / (n * n))
+
     return [
         ("S1: transmitted -> incident=1.5", lambda x: mp.asin(x / n), n - h, "left"),
         (

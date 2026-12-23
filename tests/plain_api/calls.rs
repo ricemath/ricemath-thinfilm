@@ -756,7 +756,136 @@ macro_rules! run {
     };
 }
 
+macro_rules! helpers {
+    ($pins:ident, $ty:ty) => {
+        for point in 0_u16..3 {
+            let x: $ty = <$ty>::from(point) * 0.025;
+            let z = Complex::new(1.5 + x, 0.2 + x);
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "Complex::new",
+                complex,
+                Ok::<_, ricemath_thinfilm::Error>(z)
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "Complex::real",
+                complex,
+                Ok::<_, ricemath_thinfilm::Error>(Complex::real(x))
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "Complex::conj",
+                complex,
+                Ok::<_, ricemath_thinfilm::Error>(z.conj())
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "Complex::norm_sqr",
+                scalar,
+                Ok::<_, ricemath_thinfilm::Error>(z.norm_sqr())
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "Complex::abs",
+                scalar,
+                Ok::<_, ricemath_thinfilm::Error>(z.abs())
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "Complex::scale",
+                complex,
+                Ok::<_, ricemath_thinfilm::Error>(z.scale(2.0 + x))
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "Complex::sqrt",
+                complex,
+                Ok::<_, ricemath_thinfilm::Error>(z.sqrt())
+            );
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "Complex::cis",
+                complex,
+                Ok::<_, ricemath_thinfilm::Error>(z.cis())
+            );
+            let layer = Layer::new(z, 100.0 + x);
+            pin!(
+                $pins,
+                $ty,
+                point,
+                "Layer::new",
+                array,
+                Ok::<_, ricemath_thinfilm::Error>([
+                    layer.index.re,
+                    layer.index.im,
+                    layer.thickness
+                ])
+            );
+            float_helpers!($pins, $ty, point, x);
+        }
+    };
+}
+
+macro_rules! float_helpers {
+    ($pins:ident, $ty:ty, $point:ident, $x:ident) => {
+        for (name, value) in [
+            ("abs", <$ty as ricemath_thinfilm::Float>::abs(-1.0 - $x)),
+            ("min", <$ty as ricemath_thinfilm::Float>::min(1.0 + $x, 2.0)),
+            ("max", <$ty as ricemath_thinfilm::Float>::max(1.0 + $x, 2.0)),
+            ("sqrt", <$ty as ricemath_thinfilm::Float>::sqrt(1.0 + $x)),
+            ("cbrt", <$ty as ricemath_thinfilm::Float>::cbrt(1.0 + $x)),
+            ("exp", <$ty as ricemath_thinfilm::Float>::exp(1.0 + $x)),
+            ("ln", <$ty as ricemath_thinfilm::Float>::ln(1.0 + $x)),
+            ("sin", <$ty as ricemath_thinfilm::Float>::sin(1.0 + $x)),
+            ("cos", <$ty as ricemath_thinfilm::Float>::cos(1.0 + $x)),
+            ("tanh", <$ty as ricemath_thinfilm::Float>::tanh(1.0 + $x)),
+            ("asin", <$ty as ricemath_thinfilm::Float>::asin(0.5 + $x)),
+            (
+                "atan2",
+                <$ty as ricemath_thinfilm::Float>::atan2(1.0 + $x, 2.0),
+            ),
+            (
+                "hypot",
+                <$ty as ricemath_thinfilm::Float>::hypot(1.0 + $x, 2.0),
+            ),
+            (
+                "from_f64",
+                <$ty as ricemath_thinfilm::Float>::from_f64(1.5 + f64::from($point) * 0.025),
+            ),
+        ] {
+            $pins.insert(
+                format!("BITS\tFloat::{}/{}/{}", name, stringify!($ty), $point),
+                format!("{:x}", value.to_bits()),
+            );
+        }
+        let converted = <$ty as ricemath_thinfilm::Float>::to_f64(1.0 + $x);
+        $pins.insert(
+            format!("BITS\tFloat::to_f64/{}/{}", stringify!($ty), $point),
+            format!("{:x}", converted.to_bits()),
+        );
+    };
+}
+
 pub(super) fn results(pins: &mut BTreeMap<String, String>) {
     run!(pins, f64);
     run!(pins, f32);
+    helpers!(pins, f64);
+    helpers!(pins, f32);
 }

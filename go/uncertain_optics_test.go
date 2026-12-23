@@ -14,18 +14,42 @@ func TestUncertainOpticsMatchPlainAndDerivatives(t *testing.T) {
 		plain func(v []float64) (float64, error)
 		prop  func(v, u []float64) (Result[float64], error)
 	}{
-		{"qwt", []float64{2.1, 550, 0.4}, func(v []float64) (float64, error) { return QuarterWaveThickness(v[0], v[1], v[2]) },
-			func(v, u []float64) (Result[float64], error) { return QuarterWaveThicknessPropagate(v, u, nil) }},
-		{"bragg", []float64{2.3, 1.45, 1.0, 1.52}, func(v []float64) (float64, error) { return BraggReflectance(v[0], v[1], 4, v[2], v[3]) },
-			func(v, u []float64) (Result[float64], error) { return BraggReflectancePropagate(4, v, u, nil) }},
-		{"bragg0", []float64{2.3, 1.45, 1.0, 1.52}, func(v []float64) (float64, error) { return BraggReflectance(v[0], v[1], 0, v[2], v[3]) },
-			func(v, u []float64) (Result[float64], error) { return BraggReflectancePropagate(0, v, u, nil) }},
-		{"idealar", []float64{1, 1.52}, func(v []float64) (float64, error) { return IdealArIndex(v[0], v[1]) },
-			func(v, u []float64) (Result[float64], error) { return IdealArIndexPropagate(v, u, nil) }},
-		{"qwar", []float64{1, 1.38, 1.52}, func(v []float64) (float64, error) { return QuarterWaveArReflectance(v[0], v[1], v[2]) },
-			func(v, u []float64) (Result[float64], error) { return QuarterWaveArReflectancePropagate(v, u, nil) }},
-		{"bandwidth", []float64{2.3, 1.45}, func(v []float64) (float64, error) { return BraggBandwidth(v[0], v[1]) },
-			func(v, u []float64) (Result[float64], error) { return BraggBandwidthPropagate(v, u, nil) }},
+		{
+			"qwt",
+			[]float64{2.1, 550, 0.4},
+			func(v []float64) (float64, error) { return QuarterWaveThickness(v[0], v[1], v[2]) },
+			func(v, u []float64) (Result[float64], error) { return QuarterWaveThicknessPropagate(v, u, nil) },
+		},
+		{
+			"bragg",
+			[]float64{2.3, 1.45, 1.0, 1.52},
+			func(v []float64) (float64, error) { return BraggReflectance(v[0], v[1], 4, v[2], v[3]) },
+			func(v, u []float64) (Result[float64], error) { return BraggReflectancePropagate(4, v, u, nil) },
+		},
+		{
+			"bragg0",
+			[]float64{2.3, 1.45, 1.0, 1.52},
+			func(v []float64) (float64, error) { return BraggReflectance(v[0], v[1], 0, v[2], v[3]) },
+			func(v, u []float64) (Result[float64], error) { return BraggReflectancePropagate(0, v, u, nil) },
+		},
+		{
+			"idealar",
+			[]float64{1, 1.52},
+			func(v []float64) (float64, error) { return IdealArIndex(v[0], v[1]) },
+			func(v, u []float64) (Result[float64], error) { return IdealArIndexPropagate(v, u, nil) },
+		},
+		{
+			"qwar",
+			[]float64{1, 1.38, 1.52},
+			func(v []float64) (float64, error) { return QuarterWaveArReflectance(v[0], v[1], v[2]) },
+			func(v, u []float64) (Result[float64], error) { return QuarterWaveArReflectancePropagate(v, u, nil) },
+		},
+		{
+			"bandwidth",
+			[]float64{2.3, 1.45},
+			func(v []float64) (float64, error) { return BraggBandwidth(v[0], v[1]) },
+			func(v, u []float64) (Result[float64], error) { return BraggBandwidthPropagate(v, u, nil) },
+		},
 	}
 	for _, c := range cases {
 		want, err := c.plain(c.v)

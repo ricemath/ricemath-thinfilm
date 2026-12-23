@@ -9,11 +9,13 @@ func realQDual(ambient, n, angle dual) (q, gap dual) {
 }
 
 func filmGapSpec[T Float](names []string, angle int, plain func(v []T) (T, error), f func(x []dual) (dual, dual)) runSpec[T] {
-	s := runSpec[T]{names: names, angle: angle, plainFirst: true, plain: plain, seam: "film_index",
+	s := runSpec[T]{
+		names: names, angle: angle, plainFirst: true, plain: plain, seam: "film_index",
 		slope: func(v []float64, _ func([]float64) float64) []float64 {
 			d, _ := f(dualSeeds(v))
 			return d.g
-		}}
+		},
+	}
 	s.edge = func(v []float64) (float64, []float64) {
 		_, gap := f(dualSeeds(v))
 		return gap.v, gap.g

@@ -14,16 +14,20 @@ func cascadeT(ft, frb, br, bt, in dual) dual {
 }
 
 func cascadeRSpec[T Float]() runSpec[T] {
-	s := opticsSpec([]string{"front_reflectance", "front_transmittance", "front_reflectance_back",
-		"front_transmittance_back", "back_reflectance", "internal"},
+	s := opticsSpec([]string{
+		"front_reflectance", "front_transmittance", "front_reflectance_back",
+		"front_transmittance_back", "back_reflectance", "internal",
+	},
 		func(v []T) (T, error) { return CascadeReflectance(v[0], v[1], v[2], v[3], v[4], v[5]) }, cascadeR)
 	s.unit = true
 	return s
 }
 
 func cascadeTSpec[T Float]() runSpec[T] {
-	s := opticsSpec([]string{"front_transmittance", "front_reflectance_back", "back_reflectance",
-		"back_transmittance", "internal"},
+	s := opticsSpec([]string{
+		"front_transmittance", "front_reflectance_back", "back_reflectance",
+		"back_transmittance", "internal",
+	},
 		func(v []T) (T, error) { return CascadeTransmittance(v[0], v[1], v[2], v[3], v[4]) },
 		func(x []dual) dual { return cascadeT(x[0], x[1], x[2], x[3], x[4]) })
 	s.unit = true

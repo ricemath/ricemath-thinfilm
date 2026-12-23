@@ -16,8 +16,10 @@ func dualOf(f func(x []dual) dual) func(v []float64) dual {
 
 func opticsSpec[T Float](names []string, plain func(v []T) (T, error), f func(x []dual) dual) runSpec[T] {
 	d := dualOf(f)
-	return runSpec[T]{names: names, angle: -1, plainFirst: true, plain: plain,
-		slope: func(v []float64, _ func([]float64) float64) []float64 { return d(v).g }}
+	return runSpec[T]{
+		names: names, angle: -1, plainFirst: true, plain: plain,
+		slope: func(v []float64, _ func([]float64) float64) []float64 { return d(v).g },
+	}
 }
 
 func qwtSpec[T Float]() runSpec[T] {
@@ -76,8 +78,10 @@ func bandwidthSpec[T Float]() runSpec[T] {
 		diff, den := bandwidthDiff(x)
 		return diff.scale(sign).atan2(den).scale(4 / math.Pi)
 	}
-	s := runSpec[T]{names: []string{"high", "low"}, angle: -1, plainFirst: true, seam: "high",
-		plain: func(v []T) (T, error) { return BraggBandwidth(v[0], v[1]) }}
+	s := runSpec[T]{
+		names: []string{"high", "low"}, angle: -1, plainFirst: true, seam: "high",
+		plain: func(v []T) (T, error) { return BraggBandwidth(v[0], v[1]) },
+	}
 	s.edge = func(v []float64) (float64, []float64) {
 		diff, _ := bandwidthDiff(dualSeeds(v))
 		return diff.v, diff.g

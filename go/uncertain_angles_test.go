@@ -17,18 +17,38 @@ type angleCase struct {
 
 func angleCases() []angleCase {
 	return []angleCase{
-		{"brewster", []float64{1, 1.5}, func(v []float64) (float64, error) { return BrewsterAngle(v[0], v[1]) },
-			BrewsterAnglePropagate[float64], func(m []Measured[float64]) (Result[float64], error) { return BrewsterAngleU(m[0], m[1]) }, true},
-		{"critical", []float64{1.5, 1}, func(v []float64) (float64, error) { return CriticalAngle(v[0], v[1]) },
-			CriticalAnglePropagate[float64], func(m []Measured[float64]) (Result[float64], error) { return CriticalAngleU(m[0], m[1]) }, true},
-		{"refraction", []float64{1, 1.5, 0.3}, func(v []float64) (float64, error) { return RefractionAngle(v[0], v[1], v[2]) },
-			RefractionAnglePropagate[float64], func(m []Measured[float64]) (Result[float64], error) { return RefractionAngleU(m[0], m[1], m[2]) }, true},
-		{"difference", []float64{1.5, 1, 1}, func(v []float64) (float64, error) { return TirPhaseDifference(v[0], v[1], v[2]) },
-			TirPhaseDifferencePropagate[float64], func(m []Measured[float64]) (Result[float64], error) { return TirPhaseDifferenceU(m[0], m[1], m[2]) }, true},
-		{"depth", []float64{1.5, 1, 1, 550}, func(v []float64) (float64, error) { return PenetrationDepth(v[0], v[1], v[2], v[3]) },
+		{
+			"brewster",
+			[]float64{1, 1.5},
+			func(v []float64) (float64, error) { return BrewsterAngle(v[0], v[1]) },
+			BrewsterAnglePropagate[float64], func(m []Measured[float64]) (Result[float64], error) { return BrewsterAngleU(m[0], m[1]) }, true,
+		},
+		{
+			"critical",
+			[]float64{1.5, 1},
+			func(v []float64) (float64, error) { return CriticalAngle(v[0], v[1]) },
+			CriticalAnglePropagate[float64], func(m []Measured[float64]) (Result[float64], error) { return CriticalAngleU(m[0], m[1]) }, true,
+		},
+		{
+			"refraction",
+			[]float64{1, 1.5, 0.3},
+			func(v []float64) (float64, error) { return RefractionAngle(v[0], v[1], v[2]) },
+			RefractionAnglePropagate[float64], func(m []Measured[float64]) (Result[float64], error) { return RefractionAngleU(m[0], m[1], m[2]) }, true,
+		},
+		{
+			"difference",
+			[]float64{1.5, 1, 1},
+			func(v []float64) (float64, error) { return TirPhaseDifference(v[0], v[1], v[2]) },
+			TirPhaseDifferencePropagate[float64], func(m []Measured[float64]) (Result[float64], error) { return TirPhaseDifferenceU(m[0], m[1], m[2]) }, true,
+		},
+		{
+			"depth",
+			[]float64{1.5, 1, 1, 550},
+			func(v []float64) (float64, error) { return PenetrationDepth(v[0], v[1], v[2], v[3]) },
 			PenetrationDepthPropagate[float64], func(m []Measured[float64]) (Result[float64], error) {
 				return PenetrationDepthU(m[0], m[1], m[2], m[3])
-			}, true},
+			}, true,
+		},
 	}
 }
 

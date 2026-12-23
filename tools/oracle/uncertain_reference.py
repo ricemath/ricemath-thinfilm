@@ -6,8 +6,8 @@ Run: python3 tools/oracle/uncertain_reference.py
 """
 
 import sys
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
@@ -222,7 +222,9 @@ def generate() -> str:
         "rough_reflection",
         "debye_waller_reflection",
     ):
-        values = [1.5, 0.1, 0.3] if name == "normal_index" else [1.1, 0.02, 1.5, 0.1, 0.3]
+        values = (
+            [1.5, 0.1, 0.3] if name == "normal_index" else [1.1, 0.02, 1.5, 0.1, 0.3]
+        )
         if name in ("rough_reflection", "debye_waller_reflection"):
             values += [550, 2]
         cases.append((name, values))
@@ -243,9 +245,9 @@ def generate() -> str:
             for component in range(len(evaluate(*x))):
                 gradient = [
                     mp.diff(
-                        lambda z, x=x, i=i, component=component: evaluate(*x[:i], z, *x[i + 1 :])[
-                            component
-                        ],
+                        lambda z, x=x, i=i, component=component: evaluate(
+                            *x[:i], z, *x[i + 1 :]
+                        )[component],
                         x[i],
                     )
                     for i in range(len(x))

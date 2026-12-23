@@ -6,7 +6,6 @@ import runpy
 from collections.abc import Iterator
 
 import mpmath as mp
-from numbers import Real
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -177,9 +176,7 @@ def seam_numbers() -> str:
         "| Edge and crossing variable | Value at valid probe | Left slope | Right slope | Result |",
         "|---|---:|---:|---:|---|",
     ]
-    edge_h = mp.mpf("1e-20")
-    critical = mp.asin(1 / n)
-    for name, fn, at, valid_side in edge_functions(n, critical, edge_h):
+    for name, fn, at, valid_side in edge_functions():
         value = mp.nstr(fn(at), 18)
         slope = mp.nstr(mp.diff(fn, at), 18)
         left, right = (slope, "N/A") if valid_side == "left" else ("N/A", slope)
@@ -187,19 +184,23 @@ def seam_numbers() -> str:
     return "\n".join(lines)
 
 
-def edge_functions(n: Real, critical: Real, h: Real) -> list:
+def edge_functions() -> list:
     """Independent local relations on the valid side of each kind of domain edge."""
+    n = mp.mpf("1.5")
+    critical = mp.asin(1 / n)
+    h = mp.mpf("1e-20")
 
-    def q(x: Real) -> Real:
-        return mp.sqrt(n * n - x * x)
+    def q(x: object) -> object:
+        value = mp.mpf(x)
+        return mp.sqrt(n * n - value * value)
 
-    def w(angle: Real) -> Real:
+    def w(angle: object) -> object:
         return mp.sqrt(mp.sin(angle) ** 2 - (1 / n) ** 2)
 
-    def phase_s(angle: Real) -> Real:
+    def phase_s(angle: object) -> object:
         return -2 * mp.atan2(w(angle), mp.cos(angle))
 
-    def phase_p(angle: Real) -> Real:
+    def phase_p(angle: object) -> object:
         return -2 * mp.atan2(w(angle), mp.cos(angle) / (n * n))
 
     return [
@@ -214,18 +215,18 @@ def edge_functions(n: Real, critical: Real, h: Real) -> list:
         ("S3: p phase, angle -> critical", phase_p, critical + h, "right"),
         (
             "S3: phase difference, angle -> critical",
-            lambda x: phase_p(x) - phase_s(x),
+            lambda x: mp.mpf(phase_p(x)) - mp.mpf(phase_s(x)),
             critical + h,
             "right",
         ),
         (
             "S3: penetration depth, wavelength=550",
-            lambda x: 550 / (2 * mp.pi * n * w(x)),
+            lambda x: 550 / (2 * mp.pi * n * mp.mpf(w(x))),
             critical + h,
             "right",
         ),
-        ("S9: quarter-wave thickness, xi -> 1.5", lambda x: 550 / (4 * q(x)), n - h, "left"),
-        ("S9: extremum wavelength, d=100 order=2", lambda x: 200 * q(x), n - h, "left"),
+        ("S9: quarter-wave thickness, xi -> 1.5", lambda x: 550 / (4 * mp.mpf(q(x))), n - h, "left"),
+        ("S9: extremum wavelength, d=100 order=2", lambda x: 200 * mp.mpf(q(x)), n - h, "left"),
         (
             "S9: fringe wavelength_1 -> wavelength_2=550, q=1",
             lambda x: x * 550 / (2 * abs(x - 550)),

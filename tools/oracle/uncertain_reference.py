@@ -6,15 +6,17 @@ Run: python3 tools/oracle/uncertain_reference.py
 """
 
 import sys
+from typing import Any
 from pathlib import Path
 
 import mpmath as mp
 
 mp.mp.dps = 50
+Num = Any  # mpmath numbers have no static type
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def angles(name: str, x: tuple[mp.mpf, ...]) -> list[mp.mpf]:
+def angles(name: str, x: tuple[Num, ...]) -> list[Num]:
     """Evaluate the lossless angle definitions of spec/angles and extensions."""
     a, b = x[:2]
     if name == "brewster_angle":
@@ -35,7 +37,7 @@ def angles(name: str, x: tuple[mp.mpf, ...]) -> list[mp.mpf]:
     return [x[3] / (2 * mp.pi * a * w)]
 
 
-def interface(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
+def interface(name: str, x: tuple[Num, ...], pol: str) -> list[Num]:
     """Evaluate complex boundary equations of spec/interface and roughness specs."""
     ni = mp.mpc(x[0], x[1])
     if name == "normal_index":
@@ -64,7 +66,7 @@ def interface(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
     return [z.real, z.imag]
 
 
-def boundary(ni: mp.mpc, nt: mp.mpc, xi: mp.mpf, pol: str) -> tuple:
+def boundary(ni: Num, nt: Num, xi: Num, pol: str) -> tuple:
     """Return r, t, the two flux factors and the two normal indices of one boundary."""
     qi = mp.sqrt(ni**2 - xi**2)
     qt = mp.sqrt(nt**2 - xi**2)
@@ -76,7 +78,7 @@ def boundary(ni: mp.mpc, nt: mp.mpc, xi: mp.mpf, pol: str) -> tuple:
     return (nt**2 * qi - ni**2 * qt) / den, 2 * ni * nt * qi / den, fi, ft, qi, qt
 
 
-def rough_rel(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
+def rough_rel(name: str, x: tuple[Num, ...], pol: str) -> list[Num]:
     """Evaluate the two rough-interface relations."""
     if name in ("rough_transmission", "rough_interface_reflectance"):
         r, t, _, _, qi, qt = boundary(mp.mpc(x[0], x[1]), mp.mpc(x[2], x[3]), x[4], pol)
@@ -88,7 +90,7 @@ def rough_rel(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
     return []
 
 
-def simple_rel(name: str, x: tuple[mp.mpf, ...]) -> list[mp.mpf]:
+def simple_rel(name: str, x: tuple[Num, ...]) -> list[Num]:
     """Evaluate the single-formula relations."""
     if name == "film_extremum_wavelength":
         return [x[2] * mp.sqrt(x[1] ** 2 - (x[0] * mp.sin(x[3])) ** 2)]
@@ -108,7 +110,7 @@ def simple_rel(name: str, x: tuple[mp.mpf, ...]) -> list[mp.mpf]:
     return [x[0] * x[3] * x[4] / (1 - x[1] * x[2] * x[4] ** 2)]
 
 
-def slab_rel(x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
+def slab_rel(x: tuple[Num, ...], pol: str) -> list[Num]:
     """Evaluate the slab reflectance."""
     n0, ne, ns = mp.mpc(x[0]), mp.mpc(x[4]), mp.mpc(x[1], x[2])
     xi = x[0] * mp.sin(x[6])
@@ -121,7 +123,7 @@ def slab_rel(x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
     return [rf + tf * tb * rx * a**2 / (1 - rb * rx * a**2)]
 
 
-def film_rel(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
+def film_rel(name: str, x: tuple[Num, ...], pol: str) -> list[Num]:
     """Evaluate the four film relations."""
     ns = mp.mpc(x[4], x[5])
     xi = x[0] * mp.sin(x[7])
@@ -140,7 +142,7 @@ def film_rel(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
     return [abs(t) ** 2 * fs / f0]
 
 
-def extra(name: str, x: tuple[mp.mpf, ...], pol: str) -> list[mp.mpf]:
+def extra(name: str, x: tuple[Num, ...], pol: str) -> list[Num]:
     """Evaluate the film, incoherent and rough-extension relations of spec/."""
     if name.startswith("rough_"):
         return rough_rel(name, x, pol)
@@ -189,7 +191,7 @@ EXTRAS = {
 }
 
 
-def vector(xs: list[mp.mpf]) -> str:
+def vector(xs: list[Num]) -> str:
     """Format a reference vector without losing derivative precision."""
     return ";".join(mp.nstr(v, 40) for v in xs)
 
@@ -229,7 +231,7 @@ def generate() -> str:
         x = [mp.mpf(str(v)) for v in values]
         for pol in ["S", "P"] if name in POLED else ["S"]:
 
-            def evaluate(*args: mp.mpf, name: str = name, pol: str = pol) -> list[mp.mpf]:
+            def evaluate(*args: Num, name: str = name, pol: str = pol) -> list[Num]:
                 if name in EXTRAS:
                     return extra(name, args, pol)
                 return (

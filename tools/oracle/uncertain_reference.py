@@ -142,56 +142,81 @@ def film_rel(name: str, x: tuple[Num, ...], pol: str) -> list[Num]:
     return [abs(t) ** 2 * fs / f0]
 
 
-def part3_rel(name: str, x: tuple[Num, ...], pol: str) -> list[Num]:
-    """Evaluate the incoherent, quarter-wave and ellipsometry relations of spec/."""
-    if name == "slab_transmittance":
-        n0, ne, ns = mp.mpc(x[0]), mp.mpc(x[4]), mp.mpc(x[1], x[2])
-        xi = x[0] * mp.sin(x[6])
-        fr, ftr = boundary(n0, ns, xi, pol), boundary(ns, n0, xi, pol)
-        br = boundary(ns, ne, xi, pol)
-        a = mp.exp(-4 * mp.pi * x[3] / x[5] * mp.sqrt(ns**2 - xi**2).imag)
-        tf = abs(fr[1]) ** 2 * fr[3] / fr[2]
-        rb = abs(ftr[0]) ** 2
-        rx, tx = abs(br[0]) ** 2, abs(br[1]) ** 2 * br[3] / br[2]
-        return [tf * tx * a / (1 - rb * rx * a**2)]
-    if name == "quarter_wave_thickness":
-        return [x[1] / (4 * mp.sqrt(x[0] ** 2 - x[2] ** 2))]
-    if name == "bragg_reflectance":
-        y = x[3] / x[2] * (x[0] / x[1]) ** (2 * 4)
-        return [((y - 1) / (y + 1)) ** 2]
-    if name == "ideal_ar_index":
-        return [mp.sqrt(x[0] * x[1])]
-    if name == "quarter_wave_ar_reflectance":
-        return [((x[0] * x[2] - x[1] ** 2) / (x[0] * x[2] + x[1] ** 2)) ** 2]
-    if name == "bragg_bandwidth":
-        return [4 / mp.pi * mp.asin(abs(x[0] - x[1]) / (x[0] + x[1]))]
-    if name == "v_coat_thicknesses":
-        a, o, i, s, wl = x
-        m = mp.sqrt(a * s)
-        qa, qb, qc = abs(s - a), abs(i - m), abs(m - o)
-        qe = abs(o * mp.sqrt(s) - i * mp.sqrt(a))
-        k = o * mp.sqrt(s) + i * mp.sqrt(a)
-        t1 = mp.atan(o * mp.sqrt(qa * qb * (i + m) / (qe * k * qc * (m + o))))
-        t2 = mp.atan(i * mp.sqrt(qa * qc * (m + o) / (qe * k * qb * (i + m))))
-        return [t1 / (2 * mp.pi * o) * wl, t2 / (2 * mp.pi * i) * wl]
-    if name == "rho_from_angles":
-        return [mp.tan(x[0]) * mp.cos(x[1]), mp.tan(x[0]) * mp.sin(x[1])]
-    if name == "ellipsometric_nsc":
-        t2 = mp.tan(x[0]) ** 2
-        return [
-            (1 - t2) / (1 + t2),
-            2 * mp.tan(x[0]) / (1 + t2) * mp.cos(x[1]),
-            2 * mp.tan(x[0]) / (1 + t2) * mp.sin(x[1]),
-        ]
-    if name == "pseudo_dielectric":
-        rho = mp.mpc(x[0], x[1]) / mp.mpc(x[2], x[3])
-        amb, ang = x[4], x[5]
-    else:
-        rho = mp.tan(x[0]) * mp.expj(x[1])
-        amb, ang = x[2], x[3]
+def _slab_t(x: tuple[Num, ...], pol: str) -> list[Num]:
+    n0, ne, ns = mp.mpc(x[0]), mp.mpc(x[4]), mp.mpc(x[1], x[2])
+    xi = x[0] * mp.sin(x[6])
+    fr, ftr = boundary(n0, ns, xi, pol), boundary(ns, n0, xi, pol)
+    br = boundary(ns, ne, xi, pol)
+    a = mp.exp(-4 * mp.pi * x[3] / x[5] * mp.sqrt(ns**2 - xi**2).imag)
+    tf = abs(fr[1]) ** 2 * fr[3] / fr[2]
+    rb = abs(ftr[0]) ** 2
+    rx, tx = abs(br[0]) ** 2, abs(br[1]) ** 2 * br[3] / br[2]
+    return [tf * tx * a / (1 - rb * rx * a**2)]
+
+
+def _bragg(x: tuple[Num, ...], _pol: str) -> list[Num]:
+    y = x[3] / x[2] * (x[0] / x[1]) ** (2 * 4)
+    return [((y - 1) / (y + 1)) ** 2]
+
+
+def _v_coat(x: tuple[Num, ...], _pol: str) -> list[Num]:
+    a, o, i, s, wl = x
+    m = mp.sqrt(a * s)
+    qa, qb, qc = abs(s - a), abs(i - m), abs(m - o)
+    qe = abs(o * mp.sqrt(s) - i * mp.sqrt(a))
+    k = o * mp.sqrt(s) + i * mp.sqrt(a)
+    t1 = mp.atan(o * mp.sqrt(qa * qb * (i + m) / (qe * k * qc * (m + o))))
+    t2 = mp.atan(i * mp.sqrt(qa * qc * (m + o) / (qe * k * qb * (i + m))))
+    return [t1 / (2 * mp.pi * o) * wl, t2 / (2 * mp.pi * i) * wl]
+
+
+def _nsc(x: tuple[Num, ...], _pol: str) -> list[Num]:
+    t2 = mp.tan(x[0]) ** 2
+    s = 2 * mp.tan(x[0]) / (1 + t2)
+    return [(1 - t2) / (1 + t2), s * mp.cos(x[1]), s * mp.sin(x[1])]
+
+
+def _eps(rho: Num, amb: Num, ang: Num) -> list[Num]:
     g = (1 - rho) / (1 + rho)
     eps = (amb * mp.sin(ang)) ** 2 * (1 + g**2 * mp.tan(ang) ** 2)
     return [mp.re(eps), mp.im(eps)]
+
+
+def _pseudo(x: tuple[Num, ...], _pol: str) -> list[Num]:
+    return _eps(mp.mpc(x[0], x[1]) / mp.mpc(x[2], x[3]), x[4], x[5])
+
+
+def _pseudo_angles(x: tuple[Num, ...], _pol: str) -> list[Num]:
+    return _eps(mp.tan(x[0]) * mp.expj(x[1]), x[2], x[3])
+
+
+PART3_REL = {
+    "slab_transmittance": _slab_t,
+    "quarter_wave_thickness": lambda x, _p: [
+        x[1] / (4 * mp.sqrt(x[0] ** 2 - x[2] ** 2))
+    ],
+    "bragg_reflectance": _bragg,
+    "ideal_ar_index": lambda x, _p: [mp.sqrt(x[0] * x[1])],
+    "quarter_wave_ar_reflectance": lambda x, _p: [
+        ((x[0] * x[2] - x[1] ** 2) / (x[0] * x[2] + x[1] ** 2)) ** 2
+    ],
+    "bragg_bandwidth": lambda x, _p: [
+        4 / mp.pi * mp.asin(abs(x[0] - x[1]) / (x[0] + x[1]))
+    ],
+    "v_coat_thicknesses": _v_coat,
+    "rho_from_angles": lambda x, _p: [
+        mp.tan(x[0]) * mp.cos(x[1]),
+        mp.tan(x[0]) * mp.sin(x[1]),
+    ],
+    "ellipsometric_nsc": _nsc,
+    "pseudo_dielectric": _pseudo,
+    "pseudo_dielectric_from_angles": _pseudo_angles,
+}
+
+
+def part3_rel(name: str, x: tuple[Num, ...], pol: str) -> list[Num]:
+    """Evaluate the incoherent, quarter-wave and ellipsometry relations of spec/."""
+    return PART3_REL[name](x, pol)
 
 
 PART3 = {

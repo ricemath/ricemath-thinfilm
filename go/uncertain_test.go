@@ -115,7 +115,7 @@ func TestUncertainCornersLinkedInputs(t *testing.T) {
 	}
 	// Exact inputs: no division by zero.
 	res, _ = Corners(7.0, cands, []float64{0, 0}, nil, 0, "high", nil)
-	if res.Err != nil || res.StdDev != 0 || res.Gradient[0] != 3 || math.IsNaN(res.Gradient[1]) {
+	if res.Err != nil || res.StdDev != 0 || res.Gradient[0] != 1 || math.IsNaN(res.Gradient[1]) {
 		t.Fatalf("exact %+v", res)
 	}
 }

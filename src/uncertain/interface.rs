@@ -1,20 +1,51 @@
 //! Analytic real-component derivatives of passive optical interfaces.
-use super::{Measured, Uncertain, UncertainError, Propagated, ComplexUncertain, ComplexPropagated, Warning, factor, output, limits, warn, unavailable, deviation};
+use super::{
+    ComplexPropagated, ComplexUncertain, Measured, Propagated, Uncertain, UncertainError, Warning,
+    deviation, factor, limits, output, unavailable, warn,
+};
 use crate::{Complex, Float, Polarization};
 
 #[derive(Clone, Copy)]
-enum Kind { Normal, Reflection, Transmission, Reflectance, Transmittance, Rough, Debye }
+enum Kind {
+    Normal,
+    Reflection,
+    Transmission,
+    Reflectance,
+    Transmittance,
+    Rough,
+    Debye,
+}
 
-fn root_derivative(n: Complex<f64>, q: Complex<f64>, xi: f64, dn: Complex<f64>, dx: f64) -> Complex<f64> {
+fn root_derivative(
+    n: Complex<f64>,
+    q: Complex<f64>,
+    xi: f64,
+    dn: Complex<f64>,
+    dx: f64,
+) -> Complex<f64> {
     let top = n * dn - Complex::real(xi * dx);
-    if top.re.abs() + top.im.abs() <= 0.0 { return Complex::real(0.0); }
-    if q.abs() <= 0.0 { return Complex::new(f64::NAN, f64::NAN); }
+    if top.re.abs() + top.im.abs() <= 0.0 {
+        return Complex::real(0.0);
+    }
+    if q.abs() <= 0.0 {
+        return Complex::new(f64::NAN, f64::NAN);
+    }
     top / q
 }
-fn flux_derivative(p: Polarization, n: Complex<f64>, q: Complex<f64>, dn: Complex<f64>, dq: Complex<f64>) -> f64 {
+fn flux_derivative(
+    p: Polarization,
+    n: Complex<f64>,
+    q: Complex<f64>,
+    dn: Complex<f64>,
+    dq: Complex<f64>,
+) -> f64 {
     match p {
         Polarization::S => dq.re,
-        Polarization::P => (((dn * q.conj() + n * dq.conj()) * n.conj() - (n * q.conj()) * dn.conj()) / (n.conj() * n.conj())).re,
+        Polarization::P => {
+            (((dn * q.conj() + n * dq.conj()) * n.conj() - (n * q.conj()) * dn.conj())
+                / (n.conj() * n.conj()))
+            .re
+        }
     }
 }
 // Differentiate the mathematical coefficients, never the floating-point implementation's branches.
@@ -28,13 +59,20 @@ fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
     let qi = crate::interface::q_of(ni, xi);
     let qt = crate::interface::q_of(nt, xi);
     let dqi = root_derivative(ni, qi, xi, dni, unit(4));
-    if matches!(kind, Kind::Normal) { return dqi; }
+    if matches!(kind, Kind::Normal) {
+        return dqi;
+    }
     let dqt = root_derivative(nt, qt, xi, dnt, unit(4));
     let (u, du, z, dz, numerator, dnumerator) = match p {
         Polarization::S => (qi, dqi, qt, dqt, qi.scale(2.0), dqi.scale(2.0)),
-        Polarization::P => ((nt * nt) * qi, (nt * dnt * qi).scale(2.0) + (nt * nt) * dqi,
-            (ni * ni) * qt, (ni * dni * qt).scale(2.0) + (ni * ni) * dqt,
-            (ni * nt * qi).scale(2.0), ((dni * nt + ni * dnt) * qi + ni * nt * dqi).scale(2.0)),
+        Polarization::P => (
+            (nt * nt) * qi,
+            (nt * dnt * qi).scale(2.0) + (nt * nt) * dqi,
+            (ni * ni) * qt,
+            (ni * dni * qt).scale(2.0) + (ni * ni) * dqt,
+            (ni * nt * qi).scale(2.0),
+            ((dni * nt + ni * dnt) * qi + ni * nt * dqi).scale(2.0),
+        ),
     };
     let den = u + z;
     let denominator_slope = du + dz;
@@ -43,22 +81,37 @@ fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
     let t = numerator / den;
     let dt = (dnumerator - t * denominator_slope) / den;
     match kind {
-        Kind::Reflection => dr, Kind::Transmission => dt,
+        Kind::Reflection => dr,
+        Kind::Transmission => dt,
         Kind::Reflectance => Complex::real(2.0 * (r.conj() * dr).re),
         Kind::Transmittance => {
             let fi = crate::interface::flux(p, ni, qi);
             let ft = crate::interface::flux(p, nt, qt);
             let dfi = flux_derivative(p, ni, qi, dni, dqi);
             let dft = flux_derivative(p, nt, qt, dnt, dqt);
-            Complex::real(2.0 * (t.conj() * dt).re * (ft / fi) + t.norm_sqr() * (dft / fi - (ft / fi) * (dfi / fi)))
+            Complex::real(
+                2.0 * (t.conj() * dt).re * (ft / fi)
+                    + t.norm_sqr() * (dft / fi - (ft / fi) * (dfi / fi)),
+            )
         }
         Kind::Rough | Kind::Debye => {
-            let product = if matches!(kind, Kind::Rough) { qi * qt } else { qi * qi };
-            let dproduct = if matches!(kind, Kind::Rough) { dqi * qt + qi * dqt } else { (qi * dqi).scale(2.0) };
+            let product = if matches!(kind, Kind::Rough) {
+                qi * qt
+            } else {
+                qi * qi
+            };
+            let dproduct = if matches!(kind, Kind::Rough) {
+                dqi * qt + qi * dqt
+            } else {
+                (qi * dqi).scale(2.0)
+            };
             let scale = 2.0 * core::f64::consts::PI * roughness / wavelength;
-            let dscale = 2.0 * core::f64::consts::PI * (unit(6) / wavelength - (roughness / wavelength) * unit(5) / wavelength);
+            let dscale = 2.0
+                * core::f64::consts::PI
+                * (unit(6) / wavelength - (roughness / wavelength) * unit(5) / wavelength);
             let exponent = product.scale(-2.0 * scale * scale);
-            let dexponent = dproduct.scale(-2.0 * scale * scale) + product.scale(-4.0 * scale * dscale);
+            let dexponent =
+                dproduct.scale(-2.0 * scale * scale) + product.scale(-4.0 * scale * dscale);
             let e = Complex::new(exponent.im, -exponent.re).cis();
             (dr + r * dexponent) * e
         }
@@ -66,41 +119,100 @@ fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
     }
 }
 
-fn warning<T: Float, const N: usize>(kind: Kind, v: [T; N], u: [T; N], l: &[[f64; N]; N]) -> Option<Warning> {
+fn warning<T: Float, const N: usize>(
+    kind: Kind,
+    v: [T; N],
+    u: [T; N],
+    l: &[[f64; N]; N],
+) -> Option<Warning> {
     let names = names::<N>(kind);
     let mut w = limits(v, u, names, None);
     let xi_pos = if matches!(kind, Kind::Normal) { 2 } else { 4 };
     let xi = v.get(xi_pos).copied().unwrap_or(T::ZERO).to_f64();
-    for (n_pos, k_pos, name) in [(0, 1, "index/tangential_index"), (2, 3, "transmitted/tangential_index")] {
-        if matches!(kind, Kind::Normal) && n_pos > 0 { break; }
+    for (n_pos, k_pos, name) in [
+        (0, 1, "index/tangential_index"),
+        (2, 3, "transmitted/tangential_index"),
+    ] {
+        if matches!(kind, Kind::Normal) && n_pos > 0 {
+            break;
+        }
         let n = v.get(n_pos).copied().unwrap_or(T::ONE).to_f64();
         let k = v.get(k_pos).copied().unwrap_or(T::ZERO).to_f64();
-        let gap = core::array::from_fn(|i| if i == n_pos { 1.0 } else if i == xi_pos { -1.0 } else { 0.0 });
-        if k <= 2.0 * u.get(k_pos).copied().unwrap_or(T::ZERO).to_f64() && (n-xi).abs() <= 2.0 * deviation(gap, u, l) && u.iter().any(|sd| *sd > T::ZERO) {
+        let gap = core::array::from_fn(|i| {
+            if i == n_pos {
+                1.0
+            } else if i == xi_pos {
+                -1.0
+            } else {
+                0.0
+            }
+        });
+        if k <= 2.0 * u.get(k_pos).copied().unwrap_or(T::ZERO).to_f64()
+            && (n - xi).abs() <= 2.0 * deviation(gap, u, l)
+            && u.iter().any(|sd| *sd > T::ZERO)
+        {
             w = w.or(Some(warn(name)));
         }
     }
     w
 }
 fn names<const N: usize>(kind: Kind) -> [&'static str; N] {
-    core::array::from_fn(|i| if matches!(kind, Kind::Normal) {
-        match i { 0 => "index.re", 1 => "index.im", _ => "tangential_index" }
-    } else {
-        match i { 0 => "incident.re", 1 => "incident.im", 2 => "transmitted.re", 3 => "transmitted.im", 4 => "tangential_index", 5 => "wavelength", _ => "roughness" }
+    core::array::from_fn(|i| {
+        if matches!(kind, Kind::Normal) {
+            match i {
+                0 => "index.re",
+                1 => "index.im",
+                _ => "tangential_index",
+            }
+        } else {
+            match i {
+                0 => "incident.re",
+                1 => "incident.im",
+                2 => "transmitted.re",
+                3 => "transmitted.im",
+                4 => "tangential_index",
+                5 => "wavelength",
+                _ => "roughness",
+            }
+        }
     })
 }
-fn run<T: Float, const N: usize>(kind: Kind, p: Polarization, v: [T; N], u: [T; N], r: Option<[[T; N]; N]>, nominal: Complex<T>, full: bool) -> Result<ComplexPropagated<T, N>, UncertainError> {
+fn run<T: Float, const N: usize>(
+    kind: Kind,
+    p: Polarization,
+    v: [T; N],
+    u: [T; N],
+    r: Option<[[T; N]; N]>,
+    nominal: Complex<T>,
+    full: bool,
+) -> Result<ComplexPropagated<T, N>, UncertainError> {
     let l = factor(u, r, names(kind))?;
     let get = |i, default| v.get(i).copied().map_or(default, Float::to_f64);
-    let vv = if matches!(kind, Kind::Normal) { [get(0,1.0), get(1,0.0), 1.0, 0.0, get(2,0.0), 1.0, 0.0] }
-        else { core::array::from_fn(|i| get(i, if i == 5 { 1.0 } else { 0.0 })) };
-    let g: [Complex<f64>; N] = core::array::from_fn(|i| slope(kind, p, vv, if matches!(kind, Kind::Normal) && i == 2 { 4 } else { i }));
+    let vv = if matches!(kind, Kind::Normal) {
+        [get(0, 1.0), get(1, 0.0), 1.0, 0.0, get(2, 0.0), 1.0, 0.0]
+    } else {
+        core::array::from_fn(|i| get(i, if i == 5 { 1.0 } else { 0.0 }))
+    };
+    let g: [Complex<f64>; N] = core::array::from_fn(|i| {
+        slope(
+            kind,
+            p,
+            vv,
+            if matches!(kind, Kind::Normal) && i == 2 {
+                4
+            } else {
+                i
+            },
+        )
+    });
     let w = warning(kind, v, u, &l);
     let result = ComplexPropagated {
         re: output(nominal.re, g.map(|z| z.re), u, &l, w, full),
         im: output(nominal.im, g.map(|z| z.im), u, &l, w, full),
     };
-    if result.re.is_err() && result.im.is_err() { return Err(unavailable("index/tangential_index has no finite single derivative").into()); }
+    if result.re.is_err() && result.im.is_err() {
+        return Err(unavailable("index/tangential_index has no finite single derivative").into());
+    }
     Ok(result)
 }
 /// Normal index with analytic uncertainty propagation.
@@ -119,14 +231,32 @@ fn run<T: Float, const N: usize>(kind: Kind, p: Polarization, v: [T; N], u: [T; 
 /// ```
 /// # See also
 /// [`crate::interface::normal_index`].
-pub fn normal_index_u<T: Float>(index: Complex<Measured<T>>, tangential_index: Measured<T>) -> Result<ComplexUncertain<T>, UncertainError> {
-    let values = [index.re.value(), index.im.value(), `tangential_index`.value()];
-    let std_dev = [index.re.std_dev(), index.im.std_dev(), `tangential_index`.std_dev()];
+pub fn normal_index_u<T: Float>(
+    index: Complex<Measured<T>>,
+    tangential_index: Measured<T>,
+) -> Result<ComplexUncertain<T>, UncertainError> {
+    let values = [index.re.value(), index.im.value(), tangential_index.value()];
+    let std_dev = [
+        index.re.std_dev(),
+        index.im.std_dev(),
+        tangential_index.std_dev(),
+    ];
     let correlation = None;
     let [nr, nk, xi] = values;
     let nominal = crate::interface::normal_index(Complex::new(nr, nk), xi)?;
-    let result = run(Kind::Normal, Polarization::S, values, std_dev, correlation, nominal, false)?;
-    Ok(ComplexUncertain { re: result.re.map(|x| x.output), im: result.im.map(|x| x.output) })
+    let result = run(
+        Kind::Normal,
+        Polarization::S,
+        values,
+        std_dev,
+        correlation,
+        nominal,
+        false,
+    )?;
+    Ok(ComplexUncertain {
+        re: result.re.map(|x| x.output),
+        im: result.im.map(|x| x.output),
+    })
 }
 /// Normal index with analytic uncertainty propagation.
 /// # Usage
@@ -144,10 +274,22 @@ pub fn normal_index_u<T: Float>(index: Complex<Measured<T>>, tangential_index: M
 /// ```
 /// # See also
 /// [`crate::interface::normal_index`].
-pub fn normal_index_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<ComplexPropagated<T, 3>, UncertainError> {
+pub fn normal_index_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<ComplexPropagated<T, 3>, UncertainError> {
     let [nr, nk, xi] = values;
     let nominal = crate::interface::normal_index(Complex::new(nr, nk), xi)?;
-    let result = run(Kind::Normal, Polarization::S, values, std_dev, correlation, nominal, true)?;
+    let result = run(
+        Kind::Normal,
+        Polarization::S,
+        values,
+        std_dev,
+        correlation,
+        nominal,
+        true,
+    )?;
     Ok(result)
 }
 /// Fresnel reflection with analytic uncertainty propagation.
@@ -166,14 +308,47 @@ pub fn normal_index_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correla
 /// ```
 /// # See also
 /// [`crate::interface::fresnel_reflection`].
-pub fn fresnel_reflection_u<T: Float>(polarization: Polarization, incident: Complex<Measured<T>>, transmitted: Complex<Measured<T>>, tangential_index: Measured<T>) -> Result<ComplexUncertain<T>, UncertainError> {
-    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), `tangential_index`.value()];
-    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), `tangential_index`.std_dev()];
+pub fn fresnel_reflection_u<T: Float>(
+    polarization: Polarization,
+    incident: Complex<Measured<T>>,
+    transmitted: Complex<Measured<T>>,
+    tangential_index: Measured<T>,
+) -> Result<ComplexUncertain<T>, UncertainError> {
+    let values = [
+        incident.re.value(),
+        incident.im.value(),
+        transmitted.re.value(),
+        transmitted.im.value(),
+        tangential_index.value(),
+    ];
+    let std_dev = [
+        incident.re.std_dev(),
+        incident.im.std_dev(),
+        transmitted.re.std_dev(),
+        transmitted.im.std_dev(),
+        tangential_index.std_dev(),
+    ];
     let correlation = None;
     let [nr, nk, tr, tk, xi] = values;
-    let nominal = crate::interface::fresnel_reflection(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi)?;
-    let result = run(Kind::Reflection, polarization, values, std_dev, correlation, nominal, false)?;
-    Ok(ComplexUncertain { re: result.re.map(|x| x.output), im: result.im.map(|x| x.output) })
+    let nominal = crate::interface::fresnel_reflection(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+    )?;
+    let result = run(
+        Kind::Reflection,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        nominal,
+        false,
+    )?;
+    Ok(ComplexUncertain {
+        re: result.re.map(|x| x.output),
+        im: result.im.map(|x| x.output),
+    })
 }
 /// Fresnel reflection with analytic uncertainty propagation.
 /// # Usage
@@ -191,10 +366,28 @@ pub fn fresnel_reflection_u<T: Float>(polarization: Polarization, incident: Comp
 /// ```
 /// # See also
 /// [`crate::interface::fresnel_reflection`].
-pub fn fresnel_reflection_propagate<T: Float>(polarization: Polarization, values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>) -> Result<ComplexPropagated<T, 5>, UncertainError> {
+pub fn fresnel_reflection_propagate<T: Float>(
+    polarization: Polarization,
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<ComplexPropagated<T, 5>, UncertainError> {
     let [nr, nk, tr, tk, xi] = values;
-    let nominal = crate::interface::fresnel_reflection(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi)?;
-    let result = run(Kind::Reflection, polarization, values, std_dev, correlation, nominal, true)?;
+    let nominal = crate::interface::fresnel_reflection(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+    )?;
+    let result = run(
+        Kind::Reflection,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        nominal,
+        true,
+    )?;
     Ok(result)
 }
 /// Fresnel transmission with analytic uncertainty propagation.
@@ -213,14 +406,47 @@ pub fn fresnel_reflection_propagate<T: Float>(polarization: Polarization, values
 /// ```
 /// # See also
 /// [`crate::interface::fresnel_transmission`].
-pub fn fresnel_transmission_u<T: Float>(polarization: Polarization, incident: Complex<Measured<T>>, transmitted: Complex<Measured<T>>, tangential_index: Measured<T>) -> Result<ComplexUncertain<T>, UncertainError> {
-    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), `tangential_index`.value()];
-    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), `tangential_index`.std_dev()];
+pub fn fresnel_transmission_u<T: Float>(
+    polarization: Polarization,
+    incident: Complex<Measured<T>>,
+    transmitted: Complex<Measured<T>>,
+    tangential_index: Measured<T>,
+) -> Result<ComplexUncertain<T>, UncertainError> {
+    let values = [
+        incident.re.value(),
+        incident.im.value(),
+        transmitted.re.value(),
+        transmitted.im.value(),
+        tangential_index.value(),
+    ];
+    let std_dev = [
+        incident.re.std_dev(),
+        incident.im.std_dev(),
+        transmitted.re.std_dev(),
+        transmitted.im.std_dev(),
+        tangential_index.std_dev(),
+    ];
     let correlation = None;
     let [nr, nk, tr, tk, xi] = values;
-    let nominal = crate::interface::fresnel_transmission(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi)?;
-    let result = run(Kind::Transmission, polarization, values, std_dev, correlation, nominal, false)?;
-    Ok(ComplexUncertain { re: result.re.map(|x| x.output), im: result.im.map(|x| x.output) })
+    let nominal = crate::interface::fresnel_transmission(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+    )?;
+    let result = run(
+        Kind::Transmission,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        nominal,
+        false,
+    )?;
+    Ok(ComplexUncertain {
+        re: result.re.map(|x| x.output),
+        im: result.im.map(|x| x.output),
+    })
 }
 /// Fresnel transmission with analytic uncertainty propagation.
 /// # Usage
@@ -238,10 +464,28 @@ pub fn fresnel_transmission_u<T: Float>(polarization: Polarization, incident: Co
 /// ```
 /// # See also
 /// [`crate::interface::fresnel_transmission`].
-pub fn fresnel_transmission_propagate<T: Float>(polarization: Polarization, values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>) -> Result<ComplexPropagated<T, 5>, UncertainError> {
+pub fn fresnel_transmission_propagate<T: Float>(
+    polarization: Polarization,
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<ComplexPropagated<T, 5>, UncertainError> {
     let [nr, nk, tr, tk, xi] = values;
-    let nominal = crate::interface::fresnel_transmission(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi)?;
-    let result = run(Kind::Transmission, polarization, values, std_dev, correlation, nominal, true)?;
+    let nominal = crate::interface::fresnel_transmission(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+    )?;
+    let result = run(
+        Kind::Transmission,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        nominal,
+        true,
+    )?;
     Ok(result)
 }
 /// Interface reflectance with analytic uncertainty propagation.
@@ -260,13 +504,43 @@ pub fn fresnel_transmission_propagate<T: Float>(polarization: Polarization, valu
 /// ```
 /// # See also
 /// [`crate::interface::interface_reflectance`].
-pub fn interface_reflectance_u<T: Float>(polarization: Polarization, incident: Complex<Measured<T>>, transmitted: Complex<Measured<T>>, tangential_index: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), `tangential_index`.value()];
-    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), `tangential_index`.std_dev()];
+pub fn interface_reflectance_u<T: Float>(
+    polarization: Polarization,
+    incident: Complex<Measured<T>>,
+    transmitted: Complex<Measured<T>>,
+    tangential_index: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let values = [
+        incident.re.value(),
+        incident.im.value(),
+        transmitted.re.value(),
+        transmitted.im.value(),
+        tangential_index.value(),
+    ];
+    let std_dev = [
+        incident.re.std_dev(),
+        incident.im.std_dev(),
+        transmitted.re.std_dev(),
+        transmitted.im.std_dev(),
+        tangential_index.std_dev(),
+    ];
     let correlation = None;
     let [nr, nk, tr, tk, xi] = values;
-    let nominal = crate::interface::interface_reflectance(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi)?;
-    let result = run(Kind::Reflectance, polarization, values, std_dev, correlation, Complex::real(nominal), false)?;
+    let nominal = crate::interface::interface_reflectance(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+    )?;
+    let result = run(
+        Kind::Reflectance,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        Complex::real(nominal),
+        false,
+    )?;
     Ok(result.re?.output)
 }
 /// Interface reflectance with analytic uncertainty propagation.
@@ -285,10 +559,28 @@ pub fn interface_reflectance_u<T: Float>(polarization: Polarization, incident: C
 /// ```
 /// # See also
 /// [`crate::interface::interface_reflectance`].
-pub fn interface_reflectance_propagate<T: Float>(polarization: Polarization, values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>) -> Result<Propagated<T, 5>, UncertainError> {
+pub fn interface_reflectance_propagate<T: Float>(
+    polarization: Polarization,
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
     let [nr, nk, tr, tk, xi] = values;
-    let nominal = crate::interface::interface_reflectance(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi)?;
-    let result = run(Kind::Reflectance, polarization, values, std_dev, correlation, Complex::real(nominal), true)?;
+    let nominal = crate::interface::interface_reflectance(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+    )?;
+    let result = run(
+        Kind::Reflectance,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        Complex::real(nominal),
+        true,
+    )?;
     Ok(result.re?)
 }
 /// Interface transmittance with analytic uncertainty propagation.
@@ -307,13 +599,43 @@ pub fn interface_reflectance_propagate<T: Float>(polarization: Polarization, val
 /// ```
 /// # See also
 /// [`crate::interface::interface_transmittance`].
-pub fn interface_transmittance_u<T: Float>(polarization: Polarization, incident: Complex<Measured<T>>, transmitted: Complex<Measured<T>>, tangential_index: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), `tangential_index`.value()];
-    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), `tangential_index`.std_dev()];
+pub fn interface_transmittance_u<T: Float>(
+    polarization: Polarization,
+    incident: Complex<Measured<T>>,
+    transmitted: Complex<Measured<T>>,
+    tangential_index: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let values = [
+        incident.re.value(),
+        incident.im.value(),
+        transmitted.re.value(),
+        transmitted.im.value(),
+        tangential_index.value(),
+    ];
+    let std_dev = [
+        incident.re.std_dev(),
+        incident.im.std_dev(),
+        transmitted.re.std_dev(),
+        transmitted.im.std_dev(),
+        tangential_index.std_dev(),
+    ];
     let correlation = None;
     let [nr, nk, tr, tk, xi] = values;
-    let nominal = crate::interface::interface_transmittance(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi)?;
-    let result = run(Kind::Transmittance, polarization, values, std_dev, correlation, Complex::real(nominal), false)?;
+    let nominal = crate::interface::interface_transmittance(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+    )?;
+    let result = run(
+        Kind::Transmittance,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        Complex::real(nominal),
+        false,
+    )?;
     Ok(result.re?.output)
 }
 /// Interface transmittance with analytic uncertainty propagation.
@@ -332,10 +654,28 @@ pub fn interface_transmittance_u<T: Float>(polarization: Polarization, incident:
 /// ```
 /// # See also
 /// [`crate::interface::interface_transmittance`].
-pub fn interface_transmittance_propagate<T: Float>(polarization: Polarization, values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>) -> Result<Propagated<T, 5>, UncertainError> {
+pub fn interface_transmittance_propagate<T: Float>(
+    polarization: Polarization,
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
     let [nr, nk, tr, tk, xi] = values;
-    let nominal = crate::interface::interface_transmittance(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi)?;
-    let result = run(Kind::Transmittance, polarization, values, std_dev, correlation, Complex::real(nominal), true)?;
+    let nominal = crate::interface::interface_transmittance(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+    )?;
+    let result = run(
+        Kind::Transmittance,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        Complex::real(nominal),
+        true,
+    )?;
     Ok(result.re?)
 }
 /// Rough reflection with analytic uncertainty propagation.
@@ -354,14 +694,55 @@ pub fn interface_transmittance_propagate<T: Float>(polarization: Polarization, v
 /// ```
 /// # See also
 /// [`crate::interface::rough_reflection`].
-pub fn rough_reflection_u<T: Float>(polarization: Polarization, incident: Complex<Measured<T>>, transmitted: Complex<Measured<T>>, tangential_index: Measured<T>, wavelength: Measured<T>, roughness: Measured<T>) -> Result<ComplexUncertain<T>, UncertainError> {
-    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), `tangential_index`.value(), wavelength.value(), roughness.value()];
-    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), `tangential_index`.std_dev(), wavelength.std_dev(), roughness.std_dev()];
+pub fn rough_reflection_u<T: Float>(
+    polarization: Polarization,
+    incident: Complex<Measured<T>>,
+    transmitted: Complex<Measured<T>>,
+    tangential_index: Measured<T>,
+    wavelength: Measured<T>,
+    roughness: Measured<T>,
+) -> Result<ComplexUncertain<T>, UncertainError> {
+    let values = [
+        incident.re.value(),
+        incident.im.value(),
+        transmitted.re.value(),
+        transmitted.im.value(),
+        tangential_index.value(),
+        wavelength.value(),
+        roughness.value(),
+    ];
+    let std_dev = [
+        incident.re.std_dev(),
+        incident.im.std_dev(),
+        transmitted.re.std_dev(),
+        transmitted.im.std_dev(),
+        tangential_index.std_dev(),
+        wavelength.std_dev(),
+        roughness.std_dev(),
+    ];
     let correlation = None;
     let [nr, nk, tr, tk, xi, wavelength, roughness] = values;
-    let nominal = crate::interface::rough_reflection(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi, wavelength, roughness)?;
-    let result = run(Kind::Rough, polarization, values, std_dev, correlation, nominal, false)?;
-    Ok(ComplexUncertain { re: result.re.map(|x| x.output), im: result.im.map(|x| x.output) })
+    let nominal = crate::interface::rough_reflection(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+        wavelength,
+        roughness,
+    )?;
+    let result = run(
+        Kind::Rough,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        nominal,
+        false,
+    )?;
+    Ok(ComplexUncertain {
+        re: result.re.map(|x| x.output),
+        im: result.im.map(|x| x.output),
+    })
 }
 /// Rough reflection with analytic uncertainty propagation.
 /// # Usage
@@ -379,10 +760,30 @@ pub fn rough_reflection_u<T: Float>(polarization: Polarization, incident: Comple
 /// ```
 /// # See also
 /// [`crate::interface::rough_reflection`].
-pub fn rough_reflection_propagate<T: Float>(polarization: Polarization, values: [T; 7], std_dev: [T; 7], correlation: Option<[[T; 7]; 7]>) -> Result<ComplexPropagated<T, 7>, UncertainError> {
+pub fn rough_reflection_propagate<T: Float>(
+    polarization: Polarization,
+    values: [T; 7],
+    std_dev: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+) -> Result<ComplexPropagated<T, 7>, UncertainError> {
     let [nr, nk, tr, tk, xi, wavelength, roughness] = values;
-    let nominal = crate::interface::rough_reflection(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi, wavelength, roughness)?;
-    let result = run(Kind::Rough, polarization, values, std_dev, correlation, nominal, true)?;
+    let nominal = crate::interface::rough_reflection(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+        wavelength,
+        roughness,
+    )?;
+    let result = run(
+        Kind::Rough,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        nominal,
+        true,
+    )?;
     Ok(result)
 }
 /// Debye waller reflection with analytic uncertainty propagation.
@@ -401,14 +802,55 @@ pub fn rough_reflection_propagate<T: Float>(polarization: Polarization, values: 
 /// ```
 /// # See also
 /// [`crate::interface::debye_waller_reflection`].
-pub fn debye_waller_reflection_u<T: Float>(polarization: Polarization, incident: Complex<Measured<T>>, transmitted: Complex<Measured<T>>, tangential_index: Measured<T>, wavelength: Measured<T>, roughness: Measured<T>) -> Result<ComplexUncertain<T>, UncertainError> {
-    let values = [incident.re.value(), incident.im.value(), transmitted.re.value(), transmitted.im.value(), `tangential_index`.value(), wavelength.value(), roughness.value()];
-    let std_dev = [incident.re.std_dev(), incident.im.std_dev(), transmitted.re.std_dev(), transmitted.im.std_dev(), `tangential_index`.std_dev(), wavelength.std_dev(), roughness.std_dev()];
+pub fn debye_waller_reflection_u<T: Float>(
+    polarization: Polarization,
+    incident: Complex<Measured<T>>,
+    transmitted: Complex<Measured<T>>,
+    tangential_index: Measured<T>,
+    wavelength: Measured<T>,
+    roughness: Measured<T>,
+) -> Result<ComplexUncertain<T>, UncertainError> {
+    let values = [
+        incident.re.value(),
+        incident.im.value(),
+        transmitted.re.value(),
+        transmitted.im.value(),
+        tangential_index.value(),
+        wavelength.value(),
+        roughness.value(),
+    ];
+    let std_dev = [
+        incident.re.std_dev(),
+        incident.im.std_dev(),
+        transmitted.re.std_dev(),
+        transmitted.im.std_dev(),
+        tangential_index.std_dev(),
+        wavelength.std_dev(),
+        roughness.std_dev(),
+    ];
     let correlation = None;
     let [nr, nk, tr, tk, xi, wavelength, roughness] = values;
-    let nominal = crate::interface::debye_waller_reflection(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi, wavelength, roughness)?;
-    let result = run(Kind::Debye, polarization, values, std_dev, correlation, nominal, false)?;
-    Ok(ComplexUncertain { re: result.re.map(|x| x.output), im: result.im.map(|x| x.output) })
+    let nominal = crate::interface::debye_waller_reflection(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+        wavelength,
+        roughness,
+    )?;
+    let result = run(
+        Kind::Debye,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        nominal,
+        false,
+    )?;
+    Ok(ComplexUncertain {
+        re: result.re.map(|x| x.output),
+        im: result.im.map(|x| x.output),
+    })
 }
 /// Debye waller reflection with analytic uncertainty propagation.
 /// # Usage
@@ -426,9 +868,29 @@ pub fn debye_waller_reflection_u<T: Float>(polarization: Polarization, incident:
 /// ```
 /// # See also
 /// [`crate::interface::debye_waller_reflection`].
-pub fn debye_waller_reflection_propagate<T: Float>(polarization: Polarization, values: [T; 7], std_dev: [T; 7], correlation: Option<[[T; 7]; 7]>) -> Result<ComplexPropagated<T, 7>, UncertainError> {
+pub fn debye_waller_reflection_propagate<T: Float>(
+    polarization: Polarization,
+    values: [T; 7],
+    std_dev: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+) -> Result<ComplexPropagated<T, 7>, UncertainError> {
     let [nr, nk, tr, tk, xi, wavelength, roughness] = values;
-    let nominal = crate::interface::debye_waller_reflection(polarization, Complex::new(nr, nk), Complex::new(tr, tk), xi, wavelength, roughness)?;
-    let result = run(Kind::Debye, polarization, values, std_dev, correlation, nominal, true)?;
+    let nominal = crate::interface::debye_waller_reflection(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+        wavelength,
+        roughness,
+    )?;
+    let result = run(
+        Kind::Debye,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        nominal,
+        true,
+    )?;
     Ok(result)
 }

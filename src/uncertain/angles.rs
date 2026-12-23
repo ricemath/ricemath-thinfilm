@@ -1,9 +1,20 @@
 //! Analytic derivatives of lossless-interface angles.
-use super::{Measured, Uncertain, UncertainError, Propagated, PhaseShifts, PhasePropagated, factor, deviation, output, limits, warn};
+use super::{
+    Measured, PhasePropagated, PhaseShifts, Propagated, Uncertain, UncertainError, deviation,
+    factor, limits, output, warn,
+};
 use crate::Float;
 
 #[derive(Clone, Copy)]
-enum Kind { Brewster, Critical, Refraction, PhaseS, PhaseP, Difference, Depth }
+enum Kind {
+    Brewster,
+    Critical,
+    Refraction,
+    PhaseS,
+    PhaseP,
+    Difference,
+    Depth,
+}
 
 fn slopes(kind: Kind, v: [f64; 4]) -> [f64; 4] {
     let [a, b, angle, wavelength] = v;
@@ -29,22 +40,48 @@ fn slopes(kind: Kind, v: [f64; 4]) -> [f64; 4] {
     let mut gp = [0.0; 4];
     let mut depth = [0.0; 4];
     let y = wavelength / (2.0 * core::f64::consts::PI * a * w);
-    for (i, (((slope_s, slope_p), slope_d), dn)) in gs.iter_mut().zip(&mut gp).zip(&mut depth).zip(dn).enumerate() {
+    for (i, (((slope_s, slope_p), slope_d), dn)) in gs
+        .iter_mut()
+        .zip(&mut gp)
+        .zip(&mut depth)
+        .zip(dn)
+        .enumerate()
+    {
         let da = if i == 2 { 1.0 } else { 0.0 };
         let dw = (sin * cos * da - n * dn) / w;
         *slope_s = -2.0 * (cos * dw + w * sin * da) / (cos * cos + w * w);
         let d = n * n * cos;
         *slope_p = -2.0 * (d * dw - w * (2.0 * n * cos * dn - n * n * sin * da)) / (d * d + w * w);
-        *slope_d = -y * dw / w - if i == 0 { y / a } else { 0.0 } + if i == 3 { 1.0 / (2.0 * core::f64::consts::PI * a * w) } else { 0.0 };
+        *slope_d = -y * dw / w - if i == 0 { y / a } else { 0.0 }
+            + if i == 3 {
+                1.0 / (2.0 * core::f64::consts::PI * a * w)
+            } else {
+                0.0
+            };
     }
     match kind {
-        Kind::PhaseS => gs, Kind::PhaseP => gp,
-        Kind::Difference => core::array::from_fn(|i| gp.get(i).copied().unwrap_or(0.0) - gs.get(i).copied().unwrap_or(0.0)),
+        Kind::PhaseS => gs,
+        Kind::PhaseP => gp,
+        Kind::Difference => core::array::from_fn(|i| {
+            gp.get(i).copied().unwrap_or(0.0) - gs.get(i).copied().unwrap_or(0.0)
+        }),
         _ => depth,
     }
 }
-fn run<T: Float, const N: usize>(kind: Kind, v: [T; N], u: [T; N], r: Option<[[T; N]; N]>, plain: impl FnOnce([T; N]) -> Result<T, crate::Error>, full: bool) -> Result<Propagated<T, N>, UncertainError> {
-    let names = core::array::from_fn(|i| match i { 0 => "incident", 1 => "transmitted", 2 => "angle", _ => "wavelength" });
+fn run<T: Float, const N: usize>(
+    kind: Kind,
+    v: [T; N],
+    u: [T; N],
+    r: Option<[[T; N]; N]>,
+    plain: impl FnOnce([T; N]) -> Result<T, crate::Error>,
+    full: bool,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let names = core::array::from_fn(|i| match i {
+        0 => "incident",
+        1 => "transmitted",
+        2 => "angle",
+        _ => "wavelength",
+    });
     let l = factor(u, r, names)?;
     let nominal = plain(v)?;
     let a = v.first().copied().unwrap_or(T::ONE).to_f64();
@@ -56,9 +93,12 @@ fn run<T: Float, const N: usize>(kind: Kind, v: [T; N], u: [T; N], r: Option<[[T
     let mut warning = limits(v, u, names, if N >= 3 { Some(2) } else { None });
     if !matches!(kind, Kind::Brewster) {
         let (distance, edge_gradient) = if matches!(kind, Kind::Critical) {
-            (a-b, [-1.0, 1.0, 0.0, 0.0])
+            (a - b, [-1.0, 1.0, 0.0, 0.0])
         } else {
-            (b-a*libm::sin(angle), [-libm::sin(angle), 1.0, -a*libm::cos(angle), 0.0])
+            (
+                b - a * libm::sin(angle),
+                [-libm::sin(angle), 1.0, -a * libm::cos(angle), 0.0],
+            )
         };
         let edge = core::array::from_fn(|i| edge_gradient.get(i).copied().unwrap_or(0.0));
         if distance.abs() <= 2.0 * deviation(edge, u, &l) && u.iter().any(|sd| *sd > T::ZERO) {
@@ -82,8 +122,19 @@ fn run<T: Float, const N: usize>(kind: Kind, v: [T; N], u: [T; N], r: Option<[[T
 /// ```
 /// # See also
 /// [`crate::angles::brewster_angle`].
-pub fn brewster_angle_u<T: Float>(incident: Measured<T>, transmitted: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Brewster, [incident.value(), transmitted.value()], [incident.std_dev(), transmitted.std_dev()], None, |[incident, transmitted]| crate::angles::brewster_angle(incident, transmitted), false)?.output)
+pub fn brewster_angle_u<T: Float>(
+    incident: Measured<T>,
+    transmitted: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(run(
+        Kind::Brewster,
+        [incident.value(), transmitted.value()],
+        [incident.std_dev(), transmitted.std_dev()],
+        None,
+        |[incident, transmitted]| crate::angles::brewster_angle(incident, transmitted),
+        false,
+    )?
+    .output)
 }
 /// Brewster angle with the full analytic gradient.
 /// # Usage
@@ -100,8 +151,19 @@ pub fn brewster_angle_u<T: Float>(incident: Measured<T>, transmitted: Measured<T
 /// ```
 /// # See also
 /// [`crate::angles::brewster_angle`].
-pub fn brewster_angle_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
-    run(Kind::Brewster, values, std_dev, correlation, |[incident, transmitted]| crate::angles::brewster_angle(incident, transmitted), true)
+pub fn brewster_angle_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    run(
+        Kind::Brewster,
+        values,
+        std_dev,
+        correlation,
+        |[incident, transmitted]| crate::angles::brewster_angle(incident, transmitted),
+        true,
+    )
 }
 /// Critical angle with independent measured inputs.
 /// # Usage
@@ -118,8 +180,19 @@ pub fn brewster_angle_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], corre
 /// ```
 /// # See also
 /// [`crate::angles::critical_angle`].
-pub fn critical_angle_u<T: Float>(incident: Measured<T>, transmitted: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Critical, [incident.value(), transmitted.value()], [incident.std_dev(), transmitted.std_dev()], None, |[incident, transmitted]| crate::angles::critical_angle(incident, transmitted), false)?.output)
+pub fn critical_angle_u<T: Float>(
+    incident: Measured<T>,
+    transmitted: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(run(
+        Kind::Critical,
+        [incident.value(), transmitted.value()],
+        [incident.std_dev(), transmitted.std_dev()],
+        None,
+        |[incident, transmitted]| crate::angles::critical_angle(incident, transmitted),
+        false,
+    )?
+    .output)
 }
 /// Critical angle with the full analytic gradient.
 /// # Usage
@@ -136,8 +209,19 @@ pub fn critical_angle_u<T: Float>(incident: Measured<T>, transmitted: Measured<T
 /// ```
 /// # See also
 /// [`crate::angles::critical_angle`].
-pub fn critical_angle_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
-    run(Kind::Critical, values, std_dev, correlation, |[incident, transmitted]| crate::angles::critical_angle(incident, transmitted), true)
+pub fn critical_angle_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    run(
+        Kind::Critical,
+        values,
+        std_dev,
+        correlation,
+        |[incident, transmitted]| crate::angles::critical_angle(incident, transmitted),
+        true,
+    )
 }
 /// Refraction angle with independent measured inputs.
 /// # Usage
@@ -154,8 +238,22 @@ pub fn critical_angle_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], corre
 /// ```
 /// # See also
 /// [`crate::angles::refraction_angle`].
-pub fn refraction_angle_u<T: Float>(incident: Measured<T>, transmitted: Measured<T>, angle: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Refraction, [incident.value(), transmitted.value(), angle.value()], [incident.std_dev(), transmitted.std_dev(), angle.std_dev()], None, |[incident, transmitted, angle]| crate::angles::refraction_angle(incident, transmitted, angle), false)?.output)
+pub fn refraction_angle_u<T: Float>(
+    incident: Measured<T>,
+    transmitted: Measured<T>,
+    angle: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(run(
+        Kind::Refraction,
+        [incident.value(), transmitted.value(), angle.value()],
+        [incident.std_dev(), transmitted.std_dev(), angle.std_dev()],
+        None,
+        |[incident, transmitted, angle]| {
+            crate::angles::refraction_angle(incident, transmitted, angle)
+        },
+        false,
+    )?
+    .output)
 }
 /// Refraction angle with the full analytic gradient.
 /// # Usage
@@ -172,8 +270,21 @@ pub fn refraction_angle_u<T: Float>(incident: Measured<T>, transmitted: Measured
 /// ```
 /// # See also
 /// [`crate::angles::refraction_angle`].
-pub fn refraction_angle_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError> {
-    run(Kind::Refraction, values, std_dev, correlation, |[incident, transmitted, angle]| crate::angles::refraction_angle(incident, transmitted, angle), true)
+pub fn refraction_angle_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    run(
+        Kind::Refraction,
+        values,
+        std_dev,
+        correlation,
+        |[incident, transmitted, angle]| {
+            crate::angles::refraction_angle(incident, transmitted, angle)
+        },
+        true,
+    )
 }
 /// Tir phase difference with independent measured inputs.
 /// # Usage
@@ -190,8 +301,22 @@ pub fn refraction_angle_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], cor
 /// ```
 /// # See also
 /// [`crate::angles::tir_phase_difference`].
-pub fn tir_phase_difference_u<T: Float>(incident: Measured<T>, transmitted: Measured<T>, angle: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Difference, [incident.value(), transmitted.value(), angle.value()], [incident.std_dev(), transmitted.std_dev(), angle.std_dev()], None, |[incident, transmitted, angle]| crate::angles::tir_phase_difference(incident, transmitted, angle), false)?.output)
+pub fn tir_phase_difference_u<T: Float>(
+    incident: Measured<T>,
+    transmitted: Measured<T>,
+    angle: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(run(
+        Kind::Difference,
+        [incident.value(), transmitted.value(), angle.value()],
+        [incident.std_dev(), transmitted.std_dev(), angle.std_dev()],
+        None,
+        |[incident, transmitted, angle]| {
+            crate::angles::tir_phase_difference(incident, transmitted, angle)
+        },
+        false,
+    )?
+    .output)
 }
 /// Tir phase difference with the full analytic gradient.
 /// # Usage
@@ -208,8 +333,21 @@ pub fn tir_phase_difference_u<T: Float>(incident: Measured<T>, transmitted: Meas
 /// ```
 /// # See also
 /// [`crate::angles::tir_phase_difference`].
-pub fn tir_phase_difference_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError> {
-    run(Kind::Difference, values, std_dev, correlation, |[incident, transmitted, angle]| crate::angles::tir_phase_difference(incident, transmitted, angle), true)
+pub fn tir_phase_difference_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    run(
+        Kind::Difference,
+        values,
+        std_dev,
+        correlation,
+        |[incident, transmitted, angle]| {
+            crate::angles::tir_phase_difference(incident, transmitted, angle)
+        },
+        true,
+    )
 }
 /// Penetration depth with independent measured inputs.
 /// # Usage
@@ -226,8 +364,33 @@ pub fn tir_phase_difference_propagate<T: Float>(values: [T; 3], std_dev: [T; 3],
 /// ```
 /// # See also
 /// [`crate::angles::penetration_depth`].
-pub fn penetration_depth_u<T: Float>(incident: Measured<T>, transmitted: Measured<T>, angle: Measured<T>, wavelength: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Depth, [incident.value(), transmitted.value(), angle.value(), wavelength.value()], [incident.std_dev(), transmitted.std_dev(), angle.std_dev(), wavelength.std_dev()], None, |[incident, transmitted, angle, wavelength]| crate::angles::penetration_depth(incident, transmitted, angle, wavelength), false)?.output)
+pub fn penetration_depth_u<T: Float>(
+    incident: Measured<T>,
+    transmitted: Measured<T>,
+    angle: Measured<T>,
+    wavelength: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(run(
+        Kind::Depth,
+        [
+            incident.value(),
+            transmitted.value(),
+            angle.value(),
+            wavelength.value(),
+        ],
+        [
+            incident.std_dev(),
+            transmitted.std_dev(),
+            angle.std_dev(),
+            wavelength.std_dev(),
+        ],
+        None,
+        |[incident, transmitted, angle, wavelength]| {
+            crate::angles::penetration_depth(incident, transmitted, angle, wavelength)
+        },
+        false,
+    )?
+    .output)
 }
 /// Penetration depth with the full analytic gradient.
 /// # Usage
@@ -244,8 +407,21 @@ pub fn penetration_depth_u<T: Float>(incident: Measured<T>, transmitted: Measure
 /// ```
 /// # See also
 /// [`crate::angles::penetration_depth`].
-pub fn penetration_depth_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError> {
-    run(Kind::Depth, values, std_dev, correlation, |[incident, transmitted, angle, wavelength]| crate::angles::penetration_depth(incident, transmitted, angle, wavelength), true)
+pub fn penetration_depth_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    run(
+        Kind::Depth,
+        values,
+        std_dev,
+        correlation,
+        |[incident, transmitted, angle, wavelength]| {
+            crate::angles::penetration_depth(incident, transmitted, angle, wavelength)
+        },
+        true,
+    )
 }
 /// Independently available s and p phase shifts with uncertainty.
 /// # Usage
@@ -261,13 +437,34 @@ pub fn penetration_depth_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], co
 /// ```
 /// # See also
 /// [`crate::angles::tir_phase_shifts`].
-pub fn tir_phase_shifts_u<T: Float>(incident: Measured<T>, transmitted: Measured<T>, angle: Measured<T>) -> Result<PhaseShifts<T>, UncertainError> {
+pub fn tir_phase_shifts_u<T: Float>(
+    incident: Measured<T>,
+    transmitted: Measured<T>,
+    angle: Measured<T>,
+) -> Result<PhaseShifts<T>, UncertainError> {
     let values = [incident.value(), transmitted.value(), angle.value()];
     let std_dev = [incident.std_dev(), transmitted.std_dev(), angle.std_dev()];
     let correlation = None;
-    let s = run(Kind::PhaseS, values, std_dev, correlation, |[a,b,c]| Ok(crate::angles::tir_phase_shifts(a,b,c)?[0]), false)?;
-    let p = run(Kind::PhaseP, values, std_dev, correlation, |[a,b,c]| Ok(crate::angles::tir_phase_shifts(a,b,c)?[1]), false)?;
-    Ok(PhaseShifts { s: Ok(s.output), p: Ok(p.output) })
+    let s = run(
+        Kind::PhaseS,
+        values,
+        std_dev,
+        correlation,
+        |[a, b, c]| Ok(crate::angles::tir_phase_shifts(a, b, c)?[0]),
+        false,
+    )?;
+    let p = run(
+        Kind::PhaseP,
+        values,
+        std_dev,
+        correlation,
+        |[a, b, c]| Ok(crate::angles::tir_phase_shifts(a, b, c)?[1]),
+        false,
+    )?;
+    Ok(PhaseShifts {
+        s: Ok(s.output),
+        p: Ok(p.output),
+    })
 }
 /// Independently available s and p phase shifts with uncertainty.
 /// # Usage
@@ -283,8 +480,26 @@ pub fn tir_phase_shifts_u<T: Float>(incident: Measured<T>, transmitted: Measured
 /// ```
 /// # See also
 /// [`crate::angles::tir_phase_shifts`].
-pub fn tir_phase_shifts_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<PhasePropagated<T>, UncertainError> {
-    let s = run(Kind::PhaseS, values, std_dev, correlation, |[a,b,c]| Ok(crate::angles::tir_phase_shifts(a,b,c)?[0]), true)?;
-    let p = run(Kind::PhaseP, values, std_dev, correlation, |[a,b,c]| Ok(crate::angles::tir_phase_shifts(a,b,c)?[1]), true)?;
+pub fn tir_phase_shifts_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<PhasePropagated<T>, UncertainError> {
+    let s = run(
+        Kind::PhaseS,
+        values,
+        std_dev,
+        correlation,
+        |[a, b, c]| Ok(crate::angles::tir_phase_shifts(a, b, c)?[0]),
+        true,
+    )?;
+    let p = run(
+        Kind::PhaseP,
+        values,
+        std_dev,
+        correlation,
+        |[a, b, c]| Ok(crate::angles::tir_phase_shifts(a, b, c)?[1]),
+        true,
+    )?;
     Ok(PhasePropagated { s: Ok(s), p: Ok(p) })
 }

@@ -318,4 +318,9 @@ pub fn penetration_depth<T: Float>(
 }
 
 // Uncertainty entry points share the plain module namespace.
-pub use crate::uncertain::{brewster_angle_u, brewster_angle_propagate, critical_angle_u, critical_angle_propagate, refraction_angle_u, refraction_angle_propagate, tir_phase_difference_u, tir_phase_difference_propagate, penetration_depth_u, penetration_depth_propagate, tir_phase_shifts_u, tir_phase_shifts_propagate};
+pub use crate::uncertain::{
+    brewster_angle_propagate, brewster_angle_u, critical_angle_propagate, critical_angle_u,
+    penetration_depth_propagate, penetration_depth_u, refraction_angle_propagate,
+    refraction_angle_u, tir_phase_difference_propagate, tir_phase_difference_u,
+    tir_phase_shifts_propagate, tir_phase_shifts_u,
+};

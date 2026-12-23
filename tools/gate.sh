@@ -407,6 +407,15 @@ if [ -n "$platform" ]; then
   env -u RICEMATH_THINFILM_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -Djava.library.path=/nonexistent -cp target/java/ricemath-thinfilm.jar:target/java/jar-test com.ricemath.thinfilm.BindingTest target/java/fixture_results.tsv
 fi
 
+step "C#: build with no package source, format check, header coverage, replay, threads and user page"
+require_tool dotnet
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+dotnet build csharp/tests/Tests.csproj -c Debug --configfile csharp/NuGet.config -warnaserror
+dotnet format csharp/tests/Tests.csproj --verify-no-changes --no-restore
+mkdir -p target/csharp
+cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/csharp/fixture_results.tsv
+RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" dotnet target/csharp/bin/Tests/Debug/net10.0/Tests.dll target/csharp/fixture_results.tsv
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod

@@ -2,6 +2,7 @@
 
 Run `python3 tools/check_pages.py` from the repository root, or with `--self-test`.
 """
+
 import re
 import sys
 from pathlib import Path
@@ -10,16 +11,22 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-thinfilm/blob/main/"
 _UC = BASE + "docs/pages/under-construction.md#"
 _LINKS = [
-    ("Rust", BASE + "README.md"), ("Go", BASE + "go/README.md"),
+    ("Rust", BASE + "README.md"),
+    ("Go", BASE + "go/README.md"),
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
-    ("C", BASE + "docs/c-api.md"), ("R (under construction)", _UC + "r"),
-    ("Perl", BASE + "docs/perl.md"), ("Java", BASE + "java/README.md"),
-    ("Ada (under construction)", _UC + "ada"), ("Kotlin (under construction)", _UC + "kotlin"),
+    ("C", BASE + "docs/c-api.md"),
+    ("R (under construction)", _UC + "r"),
+    ("Perl", BASE + "docs/perl.md"),
+    ("Java", BASE + "java/README.md"),
+    ("Ada (under construction)", _UC + "ada"),
+    ("Kotlin (under construction)", _UC + "kotlin"),
     ("Fortran (under construction)", _UC + "fortran"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
-    ("C# and .NET (under construction)", _UC + "csharp"), ("Excel", BASE + "docs/excel.md"),
-    ("PHP (under construction)", _UC + "php"), ("Swift (under construction)", _UC + "swift"),
+    ("C# and .NET", BASE + "csharp/README.md"),
+    ("Excel", BASE + "docs/excel.md"),
+    ("PHP (under construction)", _UC + "php"),
+    ("Swift (under construction)", _UC + "swift"),
     ("Visual Basic (under construction)", _UC + "vb"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LINKS)
@@ -32,9 +39,26 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
-          "route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["java/README.md", "README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+BANNED = [
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+]
+PAGES = [
+    "java/README.md",
+    "csharp/README.md",
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+]
 PLAIN = "**In plain words:**"
 NOT_IN = re.compile(r"^Not in this language:(.*)$", re.MULTILINE)
 
@@ -145,14 +169,28 @@ def run(root: Path) -> list[str]:
 def self_test() -> None:
     """Check that each kind of fault is found."""
     funcs = ["rafter_length", "roof_pitch"]
-    base = ("# t\n" + LANGUAGES + "\n\n## Group\n\n### rafter_length\n\n" + PLAIN
-            + " Tells you a length.\n\n### roof_pitch\n\n" + PLAIN + " Tells you a slope.\n\n"
-            + FOOTER + "\n")
+    base = (
+        "# t\n"
+        + LANGUAGES
+        + "\n\n## Group\n\n### rafter_length\n\n"
+        + PLAIN
+        + " Tells you a length.\n\n### roof_pitch\n\n"
+        + PLAIN
+        + " Tells you a slope.\n\n"
+        + FOOTER
+        + "\n"
+    )
     plain = plain_words(base)
     assert set(plain) == set(funcs), plain
-    page = ("# Go\n" + LANGUAGES + "\n\n## Release notes\n\n### NewRafterLength\n\n"
-            + PLAIN + " Tells you a length.\n\nNot in this language: roof_pitch\n\n"
-            + FOOTER + "\n")
+    page = (
+        "# Go\n"
+        + LANGUAGES
+        + "\n\n## Release notes\n\n### NewRafterLength\n\n"
+        + PLAIN
+        + " Tells you a length.\n\nNot in this language: roof_pitch\n\n"
+        + FOOTER
+        + "\n"
+    )
     assert check_functions_page(base, funcs) == []
     assert check_user_page("go/README.md", page, funcs, plain) == []
     cases = {

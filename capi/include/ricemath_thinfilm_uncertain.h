@@ -41,7 +41,30 @@ typedef struct rm_thinfilm_measured_f32 { float value; float std_dev; } rm_thinf
 typedef struct rm_thinfilm_measured_complex_f32 { rm_thinfilm_measured_f32 re; rm_thinfilm_measured_f32 im; } rm_thinfilm_measured_complex_f32;
 typedef struct rm_thinfilm_measured_layer_f32 { rm_thinfilm_measured_complex_f32 index; rm_thinfilm_measured_f32 thickness; } rm_thinfilm_measured_layer_f32;
 #endif
-
+/* Brewster angle with uncertainty; inputs incident, transmitted. n_in=2, n_out=1. */
+int32_t rm_thinfilm_brewster_angle_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_brewster_angle_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Critical angle with uncertainty; inputs incident, transmitted. n_in=2, n_out=1. */
+int32_t rm_thinfilm_critical_angle_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_critical_angle_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Refraction angle with uncertainty; inputs incident, transmitted, angle. n_in=3, n_out=1. */
+int32_t rm_thinfilm_refraction_angle_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_refraction_angle_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Normal index [re, im]; inputs index.re, index.im, tangential_index. n_in=3, n_out=2. */
+int32_t rm_thinfilm_normal_index_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_normal_index_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Fresnel reflection [re, im]; inputs incident (2), transmitted (2), tangential_index. n_in=5, n_out=2. */
+int32_t rm_thinfilm_fresnel_reflection_propagate(int32_t polarization, const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_fresnel_reflection_propagate_f32(int32_t polarization, const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Fresnel transmission [re, im]; inputs incident (2), transmitted (2), tangential_index. n_in=5, n_out=2. */
+int32_t rm_thinfilm_fresnel_transmission_propagate(int32_t polarization, const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_fresnel_transmission_propagate_f32(int32_t polarization, const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Interface reflectance; inputs incident (2), transmitted (2), tangential_index. n_in=5, n_out=1. */
+int32_t rm_thinfilm_interface_reflectance_propagate(int32_t polarization, const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_interface_reflectance_propagate_f32(int32_t polarization, const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Interface transmittance; inputs incident (2), transmitted (2), tangential_index. n_in=5, n_out=1. */
+int32_t rm_thinfilm_interface_transmittance_propagate(int32_t polarization, const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_interface_transmittance_propagate_f32(int32_t polarization, const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
 /* Film reflection [re, im]; inputs ambient, film.index (2), film.thickness, substrate (2), wavelength, angle. n_in=8, n_out=2. */
 int32_t rm_thinfilm_film_reflection_propagate(int32_t polarization, const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
 int32_t rm_thinfilm_film_reflection_propagate_f32(int32_t polarization, const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
@@ -54,12 +77,36 @@ int32_t rm_thinfilm_film_reflectance_propagate_f32(int32_t polarization, const f
 /* Film transmittance; inputs as film reflection. n_in=8, n_out=1. */
 int32_t rm_thinfilm_film_transmittance_propagate(int32_t polarization, const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
 int32_t rm_thinfilm_film_transmittance_propagate_f32(int32_t polarization, const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Internal transmittance; inputs layer.index (2), layer.thickness, tangential_index, wavelength. n_in=5, n_out=1. */
+int32_t rm_thinfilm_internal_transmittance_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_internal_transmittance_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Cascade reflectance; six scalar inputs in plain order. n_in=6, n_out=1. */
+int32_t rm_thinfilm_cascade_reflectance_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_cascade_reflectance_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Cascade transmittance; five scalar inputs in plain order. n_in=5, n_out=1. */
+int32_t rm_thinfilm_cascade_transmittance_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_cascade_transmittance_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
 /* Slab reflectance; inputs ambient, slab.index (2), slab.thickness, exit, wavelength, angle. n_in=7, n_out=1. */
 int32_t rm_thinfilm_slab_reflectance_propagate(int32_t polarization, const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
 int32_t rm_thinfilm_slab_reflectance_propagate_f32(int32_t polarization, const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
 /* Slab transmittance; inputs as slab reflectance. n_in=7, n_out=1. */
 int32_t rm_thinfilm_slab_transmittance_propagate(int32_t polarization, const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
 int32_t rm_thinfilm_slab_transmittance_propagate_f32(int32_t polarization, const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Pseudo dielectric function [re, im]; inputs r_p (2), r_s (2), ambient, angle. n_in=6, n_out=2. */
+int32_t rm_thinfilm_pseudo_dielectric_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_pseudo_dielectric_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Quarter-wave thickness; inputs index, wavelength, tangential_index. n_in=3, n_out=1. */
+int32_t rm_thinfilm_quarter_wave_thickness_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_quarter_wave_thickness_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Bragg reflectance; exact pairs, then inputs high, low, ambient, substrate. n_in=4, n_out=1. */
+int32_t rm_thinfilm_bragg_reflectance_propagate(uint32_t pairs, const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_bragg_reflectance_propagate_f32(uint32_t pairs, const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Bragg bandwidth; inputs high, low. n_in=2, n_out=1. */
+int32_t rm_thinfilm_bragg_bandwidth_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_bragg_bandwidth_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Ellipsometric angles [psi, delta]; inputs r_p (2), r_s (2). Delta is unavailable at the phase wrap. n_in=4, n_out=2. */
+int32_t rm_thinfilm_ellipsometric_angles_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_ellipsometric_angles_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
 /* Rough reflection [re, im]; inputs incident (2), transmitted (2), tangential_index, wavelength, roughness. n_in=7, n_out=2. */
 int32_t rm_thinfilm_rough_reflection_propagate(int32_t polarization, const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
 int32_t rm_thinfilm_rough_reflection_propagate_f32(int32_t polarization, const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
@@ -72,6 +119,42 @@ int32_t rm_thinfilm_rough_transmission_propagate_f32(int32_t polarization, const
 /* Rough interface reflectance; inputs as rough reflection. n_in=7, n_out=1. */
 int32_t rm_thinfilm_rough_interface_reflectance_propagate(int32_t polarization, const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
 int32_t rm_thinfilm_rough_interface_reflectance_propagate_f32(int32_t polarization, const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Film phase thickness [re, im]; inputs ambient, film.index (2), film.thickness, wavelength, angle. n_in=6, n_out=2. */
+int32_t rm_thinfilm_film_phase_thickness_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_film_phase_thickness_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Film extremum wavelength; exact order, then inputs ambient, film_index, thickness, angle. n_in=4, n_out=1. */
+int32_t rm_thinfilm_film_extremum_wavelength_propagate(double order, const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_film_extremum_wavelength_propagate_f32(float order, const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Film thickness from fringes; inputs ambient, film_index, angle, wavelength_1, wavelength_2. n_in=5, n_out=1. */
+int32_t rm_thinfilm_film_thickness_from_fringes_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_film_thickness_from_fringes_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Ideal anti-reflection index; inputs ambient, substrate. n_in=2, n_out=1. */
+int32_t rm_thinfilm_ideal_ar_index_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_ideal_ar_index_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Quarter-wave AR reflectance; inputs ambient, film, substrate. n_in=3, n_out=1. */
+int32_t rm_thinfilm_quarter_wave_ar_reflectance_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_quarter_wave_ar_reflectance_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* V-coat thicknesses [outer, inner]; inputs ambient, outer, inner, substrate, wavelength. n_in=5, n_out=2. */
+int32_t rm_thinfilm_v_coat_thicknesses_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_v_coat_thicknesses_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Rho from angles [re, im]; inputs psi, delta. n_in=2, n_out=2. */
+int32_t rm_thinfilm_rho_from_angles_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_rho_from_angles_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Ellipsometric n, s, c; inputs psi, delta. n_in=2, n_out=3. */
+int32_t rm_thinfilm_ellipsometric_nsc_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_ellipsometric_nsc_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Pseudo dielectric from angles [re, im]; inputs psi, delta, ambient, angle. n_in=4, n_out=2. */
+int32_t rm_thinfilm_pseudo_dielectric_from_angles_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_pseudo_dielectric_from_angles_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* TIR phase shifts [s, p]; inputs incident, transmitted, angle. n_in=3, n_out=2. */
+int32_t rm_thinfilm_tir_phase_shifts_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_tir_phase_shifts_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* TIR phase difference; inputs incident, transmitted, angle. n_in=3, n_out=1. */
+int32_t rm_thinfilm_tir_phase_difference_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_tir_phase_difference_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
+/* Penetration depth; inputs incident, transmitted, angle, wavelength. n_in=4, n_out=1. */
+int32_t rm_thinfilm_penetration_depth_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *gradient, rm_thinfilm_error_detail *detail);
+int32_t rm_thinfilm_penetration_depth_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *gradient, rm_thinfilm_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

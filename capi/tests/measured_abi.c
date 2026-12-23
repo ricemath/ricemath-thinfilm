@@ -17,6 +17,7 @@ CHECK(m32, sizeof(rm_thinfilm_measured_f32) == 8 && offsetof(rm_thinfilm_measure
 CHECK(c32, sizeof(rm_thinfilm_measured_complex_f32) == 16 && offsetof(rm_thinfilm_measured_complex_f32, im) == 8);
 CHECK(l32, sizeof(rm_thinfilm_measured_layer_f32) == 24 && offsetof(rm_thinfilm_measured_layer_f32, thickness) == 16);
 
+int measured_abi_use(void);
 int measured_abi_use(void) {
     rm_thinfilm_measured a = {1.0, 0.01}, b = {1.5, 0.01}, out;
     rm_thinfilm_measured_f32 af = {1.0f, 0.01f}, bf = {1.5f, 0.01f}, outf;

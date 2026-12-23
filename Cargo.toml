@@ -16,6 +16,7 @@ include = [
     # Read by src/lib.rs and tests/sverif.rs (docs/release-checklist-0.1.md, "crates.io package").
     "/docs/validation-report.json", "/docs/release-checklist-0.1.md", "/spec/**",
     # Tests of the repository, not of the crate: left out of the package.
+    "!/tests/plain_api_unchanged.rs", "!/tests/plain_api/**",
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
 ]
 

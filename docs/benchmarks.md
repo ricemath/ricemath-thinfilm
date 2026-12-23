@@ -62,3 +62,31 @@ A second run also showed slower SIMD paths and some large timing variation.
 These are elapsed times from a shared environment. They are not fixed performance limits.
 Measure your own workload before you enable the feature for speed.
 Each batch result has the same bits as its scalar result.
+
+## Plain scalar calls
+
+Measured on 2026-12-23 from the unchanged library sources at this head, with the release
+profile and no target CPU flags. Library source revision:
+`17c61a2ab97bdd18d31cd0d3180a8d23f5229f72`.
+No usage telemetry exists in this repository; these three
+common entry points represent an angle, an interface, and a single film calculation.
+Compiler: `rustc 1.100.0`.
+
+```sh
+nice -n 10 cargo test --offline --locked -j 2 --release --bench plain_calls -- --ignored --nocapture
+```
+
+`benches/plain_calls.rs` needs no dependency. Each value is the median of seven samples
+of 50,000 calls. Inputs vary across 251 positions; `black_box` wraps the varying input
+and the successful result. All inputs are finite and valid. Each timed sample includes
+loop and result-check overhead. The first sample warms the code; no sample is discarded.
+Elapsed times vary with load; these observations are not performance limits.
+
+| Plain function | Type | Nanoseconds per call |
+|---|---|---:|
+| brewster_angle | f64 | 19.290 |
+| interface_reflectance | f64 | 18.066 |
+| film_reflectance | f64 | 127.643 |
+| brewster_angle | f32 | 12.930 |
+| interface_reflectance | f32 | 16.946 |
+| film_reflectance | f32 | 107.985 |

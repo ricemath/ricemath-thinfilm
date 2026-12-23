@@ -2,9 +2,9 @@
 //! output per field, plus one note per output field. Each wrapper flattens the inputs, calls
 //! the matching `_propagate` export with independent inputs and no gradient, and writes the
 //! outputs and notes only after that call returned 0, so a failure leaves memory unchanged.
-use super::uncertain::*;
 use super::{Fault, RM_THINFILM_NULL_POINTER, RmThinfilmErrorDetail, finish};
 use core::ptr;
+use super::uncertain::{rm_thinfilm_brewster_angle_propagate, rm_thinfilm_brewster_angle_propagate_f32, rm_thinfilm_critical_angle_propagate, rm_thinfilm_critical_angle_propagate_f32, rm_thinfilm_refraction_angle_propagate, rm_thinfilm_refraction_angle_propagate_f32, rm_thinfilm_normal_index_propagate, rm_thinfilm_normal_index_propagate_f32, rm_thinfilm_fresnel_reflection_propagate, rm_thinfilm_fresnel_reflection_propagate_f32, rm_thinfilm_fresnel_transmission_propagate, rm_thinfilm_fresnel_transmission_propagate_f32, rm_thinfilm_interface_reflectance_propagate, rm_thinfilm_interface_reflectance_propagate_f32, rm_thinfilm_interface_transmittance_propagate, rm_thinfilm_interface_transmittance_propagate_f32, rm_thinfilm_film_reflection_propagate, rm_thinfilm_film_reflection_propagate_f32, rm_thinfilm_film_transmission_propagate, rm_thinfilm_film_transmission_propagate_f32, rm_thinfilm_film_reflectance_propagate, rm_thinfilm_film_reflectance_propagate_f32, rm_thinfilm_film_transmittance_propagate, rm_thinfilm_film_transmittance_propagate_f32, rm_thinfilm_internal_transmittance_propagate, rm_thinfilm_internal_transmittance_propagate_f32, rm_thinfilm_cascade_reflectance_propagate, rm_thinfilm_cascade_reflectance_propagate_f32, rm_thinfilm_cascade_transmittance_propagate, rm_thinfilm_cascade_transmittance_propagate_f32, rm_thinfilm_slab_reflectance_propagate, rm_thinfilm_slab_reflectance_propagate_f32, rm_thinfilm_slab_transmittance_propagate, rm_thinfilm_slab_transmittance_propagate_f32, rm_thinfilm_pseudo_dielectric_propagate, rm_thinfilm_pseudo_dielectric_propagate_f32, rm_thinfilm_quarter_wave_thickness_propagate, rm_thinfilm_quarter_wave_thickness_propagate_f32, rm_thinfilm_bragg_reflectance_propagate, rm_thinfilm_bragg_reflectance_propagate_f32, rm_thinfilm_bragg_bandwidth_propagate, rm_thinfilm_bragg_bandwidth_propagate_f32, rm_thinfilm_ellipsometric_angles_propagate, rm_thinfilm_ellipsometric_angles_propagate_f32, rm_thinfilm_rough_reflection_propagate, rm_thinfilm_rough_reflection_propagate_f32, rm_thinfilm_debye_waller_reflection_propagate, rm_thinfilm_debye_waller_reflection_propagate_f32, rm_thinfilm_rough_transmission_propagate, rm_thinfilm_rough_transmission_propagate_f32, rm_thinfilm_rough_interface_reflectance_propagate, rm_thinfilm_rough_interface_reflectance_propagate_f32, rm_thinfilm_film_phase_thickness_propagate, rm_thinfilm_film_phase_thickness_propagate_f32, rm_thinfilm_film_extremum_wavelength_propagate, rm_thinfilm_film_extremum_wavelength_propagate_f32, rm_thinfilm_film_thickness_from_fringes_propagate, rm_thinfilm_film_thickness_from_fringes_propagate_f32, rm_thinfilm_ideal_ar_index_propagate, rm_thinfilm_ideal_ar_index_propagate_f32, rm_thinfilm_quarter_wave_ar_reflectance_propagate, rm_thinfilm_quarter_wave_ar_reflectance_propagate_f32, rm_thinfilm_v_coat_thicknesses_propagate, rm_thinfilm_v_coat_thicknesses_propagate_f32, rm_thinfilm_rho_from_angles_propagate, rm_thinfilm_rho_from_angles_propagate_f32, rm_thinfilm_ellipsometric_nsc_propagate, rm_thinfilm_ellipsometric_nsc_propagate_f32, rm_thinfilm_pseudo_dielectric_from_angles_propagate, rm_thinfilm_pseudo_dielectric_from_angles_propagate_f32, rm_thinfilm_tir_phase_shifts_propagate, rm_thinfilm_tir_phase_shifts_propagate_f32, rm_thinfilm_tir_phase_difference_propagate, rm_thinfilm_tir_phase_difference_propagate_f32, rm_thinfilm_penetration_depth_propagate, rm_thinfilm_penetration_depth_propagate_f32};
 
 /// A measured real: nominal value and standard deviation (frozen layout).
 #[repr(C)]
@@ -55,9 +55,15 @@ pub unsafe extern "C" fn rm_thinfilm_brewster_angle_u(incident: Measured<f64>, t
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -83,9 +89,15 @@ pub unsafe extern "C" fn rm_thinfilm_brewster_angle_f32_u(incident: Measured<f32
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -111,9 +123,15 @@ pub unsafe extern "C" fn rm_thinfilm_critical_angle_u(incident: Measured<f64>, t
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -139,9 +157,15 @@ pub unsafe extern "C" fn rm_thinfilm_critical_angle_f32_u(incident: Measured<f32
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -167,9 +191,15 @@ pub unsafe extern "C" fn rm_thinfilm_refraction_angle_u(incident: Measured<f64>,
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -195,9 +225,15 @@ pub unsafe extern "C" fn rm_thinfilm_refraction_angle_f32_u(incident: Measured<f
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -225,9 +261,15 @@ pub unsafe extern "C" fn rm_thinfilm_normal_index_u(index: *const MeasuredComple
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -255,9 +297,15 @@ pub unsafe extern "C" fn rm_thinfilm_normal_index_f32_u(index: *const MeasuredCo
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -287,9 +335,15 @@ pub unsafe extern "C" fn rm_thinfilm_fresnel_reflection_u(polarization: i32, inc
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -319,9 +373,15 @@ pub unsafe extern "C" fn rm_thinfilm_fresnel_reflection_f32_u(polarization: i32,
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -351,9 +411,15 @@ pub unsafe extern "C" fn rm_thinfilm_fresnel_transmission_u(polarization: i32, i
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -383,9 +449,15 @@ pub unsafe extern "C" fn rm_thinfilm_fresnel_transmission_f32_u(polarization: i3
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -415,9 +487,15 @@ pub unsafe extern "C" fn rm_thinfilm_interface_reflectance_u(polarization: i32, 
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -447,9 +525,15 @@ pub unsafe extern "C" fn rm_thinfilm_interface_reflectance_f32_u(polarization: i
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -479,9 +563,15 @@ pub unsafe extern "C" fn rm_thinfilm_interface_transmittance_u(polarization: i32
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -511,9 +601,15 @@ pub unsafe extern "C" fn rm_thinfilm_interface_transmittance_f32_u(polarization:
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -543,9 +639,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_reflection_u(polarization: i32, ambien
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -575,9 +677,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_reflection_f32_u(polarization: i32, am
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -607,9 +715,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_transmission_u(polarization: i32, ambi
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -639,9 +753,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_transmission_f32_u(polarization: i32, 
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -671,9 +791,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_reflectance_u(polarization: i32, ambie
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -703,9 +829,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_reflectance_f32_u(polarization: i32, a
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -735,9 +867,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_transmittance_u(polarization: i32, amb
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -767,9 +905,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_transmittance_f32_u(polarization: i32,
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -797,9 +941,15 @@ pub unsafe extern "C" fn rm_thinfilm_internal_transmittance_u(layer: *const Meas
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -827,9 +977,15 @@ pub unsafe extern "C" fn rm_thinfilm_internal_transmittance_f32_u(layer: *const 
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -855,9 +1011,15 @@ pub unsafe extern "C" fn rm_thinfilm_cascade_reflectance_u(front_reflectance: Me
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -883,9 +1045,15 @@ pub unsafe extern "C" fn rm_thinfilm_cascade_reflectance_f32_u(front_reflectance
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -911,9 +1079,15 @@ pub unsafe extern "C" fn rm_thinfilm_cascade_transmittance_u(front_transmittance
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -939,9 +1113,15 @@ pub unsafe extern "C" fn rm_thinfilm_cascade_transmittance_f32_u(front_transmitt
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -969,9 +1149,15 @@ pub unsafe extern "C" fn rm_thinfilm_slab_reflectance_u(polarization: i32, ambie
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -999,9 +1185,15 @@ pub unsafe extern "C" fn rm_thinfilm_slab_reflectance_f32_u(polarization: i32, a
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1029,9 +1221,15 @@ pub unsafe extern "C" fn rm_thinfilm_slab_transmittance_u(polarization: i32, amb
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1059,9 +1257,15 @@ pub unsafe extern "C" fn rm_thinfilm_slab_transmittance_f32_u(polarization: i32,
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1091,9 +1295,15 @@ pub unsafe extern "C" fn rm_thinfilm_pseudo_dielectric_u(r_p: *const MeasuredCom
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1123,9 +1333,15 @@ pub unsafe extern "C" fn rm_thinfilm_pseudo_dielectric_f32_u(r_p: *const Measure
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1151,9 +1367,15 @@ pub unsafe extern "C" fn rm_thinfilm_quarter_wave_thickness_u(index: Measured<f6
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1179,9 +1401,15 @@ pub unsafe extern "C" fn rm_thinfilm_quarter_wave_thickness_f32_u(index: Measure
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1207,9 +1435,15 @@ pub unsafe extern "C" fn rm_thinfilm_bragg_reflectance_u(high: Measured<f64>, lo
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1235,9 +1469,15 @@ pub unsafe extern "C" fn rm_thinfilm_bragg_reflectance_f32_u(high: Measured<f32>
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1263,9 +1503,15 @@ pub unsafe extern "C" fn rm_thinfilm_bragg_bandwidth_u(high: Measured<f64>, low:
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1291,9 +1537,15 @@ pub unsafe extern "C" fn rm_thinfilm_bragg_bandwidth_f32_u(high: Measured<f32>, 
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1323,9 +1575,15 @@ pub unsafe extern "C" fn rm_thinfilm_ellipsometric_angles_u(r_p: *const Measured
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.cast::<[Measured<f64>; 2]>().write(core::array::from_fn(m)) };
+    unsafe {
+        out.cast::<[Measured<f64>;
+        2]>().write(o);
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1355,9 +1613,15 @@ pub unsafe extern "C" fn rm_thinfilm_ellipsometric_angles_f32_u(r_p: *const Meas
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.cast::<[Measured<f32>; 2]>().write(core::array::from_fn(m)) };
+    unsafe {
+        out.cast::<[Measured<f32>;
+        2]>().write(o);
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1387,9 +1651,15 @@ pub unsafe extern "C" fn rm_thinfilm_rough_reflection_u(polarization: i32, incid
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1419,9 +1689,15 @@ pub unsafe extern "C" fn rm_thinfilm_rough_reflection_f32_u(polarization: i32, i
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1451,9 +1727,15 @@ pub unsafe extern "C" fn rm_thinfilm_debye_waller_reflection_u(polarization: i32
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1483,9 +1765,15 @@ pub unsafe extern "C" fn rm_thinfilm_debye_waller_reflection_f32_u(polarization:
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1515,9 +1803,15 @@ pub unsafe extern "C" fn rm_thinfilm_rough_transmission_u(polarization: i32, inc
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1547,9 +1841,15 @@ pub unsafe extern "C" fn rm_thinfilm_rough_transmission_f32_u(polarization: i32,
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1579,9 +1879,15 @@ pub unsafe extern "C" fn rm_thinfilm_rough_interface_reflectance_u(polarization:
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1611,9 +1917,15 @@ pub unsafe extern "C" fn rm_thinfilm_rough_interface_reflectance_f32_u(polarizat
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1641,9 +1953,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_phase_thickness_u(ambient: Measured<f6
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1671,9 +1989,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_phase_thickness_f32_u(ambient: Measure
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1699,9 +2023,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_extremum_wavelength_u(ambient: Measure
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1727,9 +2057,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_extremum_wavelength_f32_u(ambient: Mea
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1755,9 +2091,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_thickness_from_fringes_u(ambient: Meas
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1783,9 +2125,15 @@ pub unsafe extern "C" fn rm_thinfilm_film_thickness_from_fringes_f32_u(ambient: 
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1811,9 +2159,15 @@ pub unsafe extern "C" fn rm_thinfilm_ideal_ar_index_u(ambient: Measured<f64>, su
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1839,9 +2193,15 @@ pub unsafe extern "C" fn rm_thinfilm_ideal_ar_index_f32_u(ambient: Measured<f32>
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1867,9 +2227,15 @@ pub unsafe extern "C" fn rm_thinfilm_quarter_wave_ar_reflectance_u(ambient: Meas
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1895,9 +2261,15 @@ pub unsafe extern "C" fn rm_thinfilm_quarter_wave_ar_reflectance_f32_u(ambient: 
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -1923,9 +2295,15 @@ pub unsafe extern "C" fn rm_thinfilm_v_coat_thicknesses_u(ambient: Measured<f64>
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.cast::<[Measured<f64>; 2]>().write(core::array::from_fn(m)) };
+    unsafe {
+        out.cast::<[Measured<f64>;
+        2]>().write(o);
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1951,9 +2329,15 @@ pub unsafe extern "C" fn rm_thinfilm_v_coat_thicknesses_f32_u(ambient: Measured<
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.cast::<[Measured<f32>; 2]>().write(core::array::from_fn(m)) };
+    unsafe {
+        out.cast::<[Measured<f32>;
+        2]>().write(o);
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -1979,9 +2363,15 @@ pub unsafe extern "C" fn rm_thinfilm_rho_from_angles_u(psi: Measured<f64>, delta
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -2007,9 +2397,15 @@ pub unsafe extern "C" fn rm_thinfilm_rho_from_angles_f32_u(psi: Measured<f32>, d
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -2035,9 +2431,15 @@ pub unsafe extern "C" fn rm_thinfilm_ellipsometric_nsc_u(psi: Measured<f64>, del
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 3];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.cast::<[Measured<f64>; 3]>().write(core::array::from_fn(m)) };
+    unsafe {
+        out.cast::<[Measured<f64>;
+        3]>().write(o);
+    }
     // SAFETY: non-null and writable for 3 notes.
     unsafe { note.cast::<[i32; 3]>().write(on) };
     0
@@ -2063,9 +2465,15 @@ pub unsafe extern "C" fn rm_thinfilm_ellipsometric_nsc_f32_u(psi: Measured<f32>,
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 3];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.cast::<[Measured<f32>; 3]>().write(core::array::from_fn(m)) };
+    unsafe {
+        out.cast::<[Measured<f32>;
+        3]>().write(o);
+    }
     // SAFETY: non-null and writable for 3 notes.
     unsafe { note.cast::<[i32; 3]>().write(on) };
     0
@@ -2091,9 +2499,15 @@ pub unsafe extern "C" fn rm_thinfilm_pseudo_dielectric_from_angles_u(psi: Measur
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -2119,9 +2533,15 @@ pub unsafe extern "C" fn rm_thinfilm_pseudo_dielectric_from_angles_f32_u(psi: Me
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(MeasuredComplex { re: m(0), im: m(1) }) };
+    unsafe {
+        let [re, im] = o;
+        out.write(MeasuredComplex { re, im });
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -2147,9 +2567,15 @@ pub unsafe extern "C" fn rm_thinfilm_tir_phase_shifts_u(incident: Measured<f64>,
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.cast::<[Measured<f64>; 2]>().write(core::array::from_fn(m)) };
+    unsafe {
+        out.cast::<[Measured<f64>;
+        2]>().write(o);
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -2175,9 +2601,15 @@ pub unsafe extern "C" fn rm_thinfilm_tir_phase_shifts_f32_u(incident: Measured<f
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 2];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.cast::<[Measured<f32>; 2]>().write(core::array::from_fn(m)) };
+    unsafe {
+        out.cast::<[Measured<f32>;
+        2]>().write(o);
+    }
     // SAFETY: non-null and writable for 2 notes.
     unsafe { note.cast::<[i32; 2]>().write(on) };
     0
@@ -2203,9 +2635,15 @@ pub unsafe extern "C" fn rm_thinfilm_tir_phase_difference_u(incident: Measured<f
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -2231,9 +2669,15 @@ pub unsafe extern "C" fn rm_thinfilm_tir_phase_difference_f32_u(incident: Measur
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -2259,9 +2703,15 @@ pub unsafe extern "C" fn rm_thinfilm_penetration_depth_u(incident: Measured<f64>
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f64::NAN, std_dev: f64::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0
@@ -2287,9 +2737,15 @@ pub unsafe extern "C" fn rm_thinfilm_penetration_depth_f32_u(incident: Measured<
     if code != 0 {
         return code;
     }
-    let m = |i: usize| Measured { value: ov[i], std_dev: os[i] };
+    let mut o = [Measured { value: f32::NAN, std_dev: f32::NAN }; 1];
+    for (d, (a, s)) in o.iter_mut().zip(ov.iter().zip(os.iter())) {
+        *d = Measured { value: *a, std_dev: *s };
+    }
     // SAFETY: non-null and writable for the declared extent.
-    unsafe { out.write(m(0)) };
+    unsafe {
+        let [m0] = o;
+        out.write(m0);
+    }
     // SAFETY: non-null and writable for 1 notes.
     unsafe { note.cast::<[i32; 1]>().write(on) };
     0

@@ -39,6 +39,8 @@ macro_rules! run {
             let x: $ty = <$ty>::from(point) * 0.025;
             let polarization =
                 [Polarization::S, Polarization::P, Polarization::S][usize::from(point)];
+            let layer = Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x);
+            let substrate = Complex::new(1.5 + x, 0.1 + x);
             pin!(
                 ($pins, $ty, point),
                 "brewster_angle",
@@ -148,8 +150,8 @@ macro_rules! run {
                 array,
                 ellipsometry::stack_ellipsometric_angles(
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
-                    Complex::new(1.5 + x, 0.1 + x),
+                    &[layer],
+                    substrate,
                     550.0 + x,
                     0.2 + x
                 )
@@ -176,14 +178,7 @@ macro_rules! run {
                 ($pins, $ty, point),
                 "film_reflection",
                 complex,
-                film::film_reflection(
-                    polarization,
-                    1.0 + x,
-                    Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
-                    Complex::new(1.5 + x, 0.1 + x),
-                    550.0 + x,
-                    0.2 + x
-                )
+                film::film_reflection(polarization, 1.0 + x, layer, substrate, 550.0 + x, 0.2 + x)
             );
             pin!(
                 ($pins, $ty, point),
@@ -192,8 +187,8 @@ macro_rules! run {
                 film::film_transmission(
                     polarization,
                     1.0 + x,
-                    Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
-                    Complex::new(1.5 + x, 0.1 + x),
+                    layer,
+                    substrate,
                     550.0 + x,
                     0.2 + x
                 )
@@ -202,14 +197,7 @@ macro_rules! run {
                 ($pins, $ty, point),
                 "film_reflectance",
                 scalar,
-                film::film_reflectance(
-                    polarization,
-                    1.0 + x,
-                    Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
-                    Complex::new(1.5 + x, 0.1 + x),
-                    550.0 + x,
-                    0.2 + x
-                )
+                film::film_reflectance(polarization, 1.0 + x, layer, substrate, 550.0 + x, 0.2 + x)
             );
             pin!(
                 ($pins, $ty, point),
@@ -218,8 +206,8 @@ macro_rules! run {
                 film::film_transmittance(
                     polarization,
                     1.0 + x,
-                    Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
-                    Complex::new(1.5 + x, 0.1 + x),
+                    layer,
+                    substrate,
                     550.0 + x,
                     0.2 + x
                 )
@@ -228,12 +216,7 @@ macro_rules! run {
                 ($pins, $ty, point),
                 "film_phase_thickness",
                 complex,
-                film::film_phase_thickness(
-                    1.0 + x,
-                    Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
-                    550.0 + x,
-                    0.2 + x
-                )
+                film::film_phase_thickness(1.0 + x, layer, 550.0 + x, 0.2 + x)
             );
             pin!(
                 ($pins, $ty, point),
@@ -251,11 +234,7 @@ macro_rules! run {
                 ($pins, $ty, point),
                 "internal_transmittance",
                 scalar,
-                incoherent::internal_transmittance(
-                    Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
-                    0.3 + x,
-                    550.0 + x
-                )
+                incoherent::internal_transmittance(layer, 0.3 + x, 550.0 + x)
             );
             pin!(
                 ($pins, $ty, point),
@@ -283,7 +262,7 @@ macro_rules! run {
                 incoherent::slab_reflectance(
                     polarization,
                     1.0 + x,
-                    Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
+                    layer,
                     1.0 + x,
                     550.0 + x,
                     0.2 + x
@@ -296,7 +275,7 @@ macro_rules! run {
                 incoherent::slab_transmittance(
                     polarization,
                     1.0 + x,
-                    Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
+                    layer,
                     1.0 + x,
                     550.0 + x,
                     0.2 + x
@@ -309,7 +288,7 @@ macro_rules! run {
                 incoherent::incoherent_stack_reflectance(
                     polarization,
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    &[layer],
                     1.0 + x,
                     550.0 + x,
                     0.2 + x
@@ -322,7 +301,7 @@ macro_rules! run {
                 incoherent::incoherent_stack_transmittance(
                     polarization,
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    &[layer],
                     1.0 + x,
                     550.0 + x,
                     0.2 + x
@@ -335,7 +314,7 @@ macro_rules! run {
                 incoherent::incoherent_stack_absorptance(
                     polarization,
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
+                    &[layer],
                     1.0 + x,
                     550.0 + x,
                     0.2 + x
@@ -486,8 +465,8 @@ macro_rules! run {
                 stack::stack_reflection(
                     polarization,
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
-                    Complex::new(1.5 + x, 0.1 + x),
+                    &[layer],
+                    substrate,
                     550.0 + x,
                     0.2 + x
                 )
@@ -499,8 +478,8 @@ macro_rules! run {
                 stack::stack_transmission(
                     polarization,
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
-                    Complex::new(1.5 + x, 0.1 + x),
+                    &[layer],
+                    substrate,
                     550.0 + x,
                     0.2 + x
                 )
@@ -512,8 +491,8 @@ macro_rules! run {
                 stack::stack_reflectance(
                     polarization,
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
-                    Complex::new(1.5 + x, 0.1 + x),
+                    &[layer],
+                    substrate,
                     550.0 + x,
                     0.2 + x
                 )
@@ -525,8 +504,8 @@ macro_rules! run {
                 stack::stack_transmittance(
                     polarization,
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
-                    Complex::new(1.5 + x, 0.1 + x),
+                    &[layer],
+                    substrate,
                     550.0 + x,
                     0.2 + x
                 )
@@ -538,8 +517,8 @@ macro_rules! run {
                 stack::stack_absorptance(
                     polarization,
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
-                    Complex::new(1.5 + x, 0.1 + x),
+                    &[layer],
+                    substrate,
                     550.0 + x,
                     0.2 + x
                 )
@@ -551,8 +530,8 @@ macro_rules! run {
                 stack::stack_layer_absorptance(
                     polarization,
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
-                    Complex::new(1.5 + x, 0.1 + x),
+                    &[layer],
+                    substrate,
                     550.0 + x,
                     0.2 + x,
                     0
@@ -563,8 +542,8 @@ macro_rules! run {
                 stack::stack_layer_absorptances(
                     polarization,
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
-                    Complex::new(1.5 + x, 0.1 + x),
+                    &[layer],
+                    substrate,
                     550.0 + x,
                     0.2 + x,
                     &mut out,
@@ -578,8 +557,8 @@ macro_rules! run {
                 stack::stack_flux_at(
                     polarization,
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
-                    Complex::new(1.5 + x, 0.1 + x),
+                    &[layer],
+                    substrate,
                     550.0 + x,
                     0.2 + x,
                     0,
@@ -593,8 +572,8 @@ macro_rules! run {
                 stack::stack_absorption_density(
                     polarization,
                     1.0 + x,
-                    &[Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x)],
-                    Complex::new(1.5 + x, 0.1 + x),
+                    &[layer],
+                    substrate,
                     550.0 + x,
                     0.2 + x,
                     0,

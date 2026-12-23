@@ -93,9 +93,6 @@ const fn kind_name(status: i32) -> &'static str {
         3 => "null_pointer",
         4 => "panic",
         5 => "unknown_error",
-        6 => "bad_std_dev",
-        7 => "bad_correlation",
-        8 => "unavailable",
         _ => "unknown",
     }
 }

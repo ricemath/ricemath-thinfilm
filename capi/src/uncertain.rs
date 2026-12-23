@@ -55,6 +55,54 @@ struct Args<T> {
     gradient: *mut T,
 }
 
+fn map_error<const N: usize>(e: &UncertainError, names: &[&'static str; N]) -> Fault {
+    match e {
+        UncertainError::BadStdDev { input } => Fault::new(
+            RM_THINFILM_BAD_STD_DEV + 256 * i32::try_from(slot(names, input) + 1).unwrap_or(0),
+            "std_dev",
+            "std_dev is negative, infinite or NaN",
+        ),
+        UncertainError::BadCorrelation { reason } => {
+            Fault::new(RM_THINFILM_BAD_CORRELATION, "correlation", reason)
+        }
+        UncertainError::Unavailable(u) => Fault::new(RM_THINFILM_UNAVAILABLE, "", u.reason),
+        UncertainError::Plain(p) => fault_of(p, names),
+        _ => Fault::new(5, "", "unknown uncertainty error"),
+    }
+}
+
+/// Convert every result to output arrays before any write.
+fn convert<T: Float, const N: usize, const M: usize>(
+    results: &[Res<T, N>; M],
+    names: &[&'static str; N],
+) -> ([T; M], [T; M], [i32; M], [[T; N]; M]) {
+    let nan = T::from_f64(f64::NAN);
+    let mut val = [nan; M];
+    let mut sd = [nan; M];
+    let mut note = [0_i32; M];
+    let mut grad = [[nan; N]; M];
+    let slots = val
+        .iter_mut()
+        .zip(sd.iter_mut())
+        .zip(note.iter_mut())
+        .zip(grad.iter_mut());
+    for (res, (((v, s), n), g)) in results.iter().zip(slots) {
+        match res {
+            Ok(p) => {
+                *v = p.output.value;
+                *s = p.output.std_dev;
+                *g = p.gradient;
+                if let Some(WarningKind::NearLimit) = p.output.warning.map(|w| w.kind) {
+                    let name = p.output.warning.map_or("", |w| w.input);
+                    *n = note_of(RM_THINFILM_NOTE_NEAR_LIMIT, slot(names, name));
+                }
+            }
+            Err(e) => *n = note_of(RM_THINFILM_NOTE_UNAVAILABLE, slot(names, e.reason)),
+        }
+    }
+    (val, sd, note, grad)
+}
+
 fn run_prop<T: Float, const N: usize, const M: usize>(
     lead: Option<&'static str>,
     a: &Args<T>,
@@ -111,29 +159,7 @@ fn run_prop<T: Float, const N: usize, const M: usize>(
             ));
         }
     }
-    let results = match call(v, u, r)? {
-        Ok(x) => x,
-        Err(UncertainError::BadStdDev { input }) => {
-            let pos = slot(&names, input);
-            return Err(Fault::new(
-                RM_THINFILM_BAD_STD_DEV + 256 * i32::try_from(pos + 1).unwrap_or(0),
-                "std_dev",
-                "std_dev is negative, infinite or NaN",
-            ));
-        }
-        Err(UncertainError::BadCorrelation { reason }) => {
-            return Err(Fault::new(
-                RM_THINFILM_BAD_CORRELATION,
-                "correlation",
-                reason,
-            ));
-        }
-        Err(UncertainError::Unavailable(e)) => {
-            return Err(Fault::new(RM_THINFILM_UNAVAILABLE, "", e.reason));
-        }
-        Err(UncertainError::Plain(e)) => return Err(fault_of(&e, &names)),
-        Err(_) => return Err(Fault::new(5, "", "unknown uncertainty error")),
-    };
+    let results = call(v, u, r)?.map_err(|e| map_error(&e, &names))?;
     if results.iter().all(Result::is_err) {
         let reason = results
             .iter()
@@ -141,36 +167,16 @@ fn run_prop<T: Float, const N: usize, const M: usize>(
             .unwrap_or("no output");
         return Err(Fault::new(RM_THINFILM_UNAVAILABLE, "", reason));
     }
-    let nan = T::from_f64(f64::NAN);
-    let mut val = [nan; M];
-    let mut sd = [nan; M];
-    let mut note = [0_i32; M];
-    let mut grad = [[nan; N]; M];
-    for (j, res) in results.iter().enumerate() {
-        match res {
-            Ok(p) => {
-                val[j] = p.output.value;
-                sd[j] = p.output.std_dev;
-                grad[j] = p.gradient;
-                if let Some(w) = p.output.warning {
-                    // Only `near_limit` exists; the kind is non-exhaustive.
-                    let WarningKind::NearLimit = w.kind else {
-                        continue;
-                    };
-                    note[j] = note_of(RM_THINFILM_NOTE_NEAR_LIMIT, slot(&names, w.input));
-                }
-            }
-            Err(e) => note[j] = note_of(RM_THINFILM_NOTE_UNAVAILABLE, slot(&names, e.reason)),
-        }
-    }
-    // SAFETY: null was rejected; the caller provides M aligned writable values for each output.
-    unsafe {
-        a.out_value.cast::<[T; M]>().write(val);
-        a.out_std_dev.cast::<[T; M]>().write(sd);
-        a.out_note.cast::<[i32; M]>().write(note);
-        if !a.gradient.is_null() {
-            a.gradient.cast::<[[T; N]; M]>().write(grad);
-        }
+    let (val, sd, note, grad) = convert(&results, &names);
+    // SAFETY: null was rejected; the caller provides M aligned writable values.
+    unsafe { a.out_value.cast::<[T; M]>().write(val) };
+    // SAFETY: as above, for the standard deviations.
+    unsafe { a.out_std_dev.cast::<[T; M]>().write(sd) };
+    // SAFETY: as above, for the notes.
+    unsafe { a.out_note.cast::<[i32; M]>().write(note) };
+    if !a.gradient.is_null() {
+        // SAFETY: non-null; the caller provides M * N aligned writable values, row-major.
+        unsafe { a.gradient.cast::<[[T; N]; M]>().write(grad) };
     }
     Ok(())
 }
@@ -270,7 +276,7 @@ prop_export!(
     |v, u, r| Ok(uncertain::refraction_angle_propagate(v, u, r).map(one))
 );
 prop_export!(
-    "Normal index [re, im]; inputs index.re, index.im, tangential_index.",
+    "Normal index [re, im]; inputs index.re, index.im, tangential index.",
     rm_thinfilm_normal_index_propagate,
     rm_thinfilm_normal_index_propagate_f32,
     3,
@@ -279,10 +285,10 @@ prop_export!(
     [],
     |v, u, r| Ok(uncertain::normal_index_propagate(v, u, r).map(cx))
 );
-prop_export!("Fresnel reflection [re, im]; inputs incident (2), transmitted (2), tangential_index.", rm_thinfilm_fresnel_reflection_propagate, rm_thinfilm_fresnel_reflection_propagate_f32, 5, 2, ["incident", "incident", "transmitted", "transmitted", "tangential_index"], [polarization: i32], |v, u, r| Ok(uncertain::fresnel_reflection_propagate(pol_of(polarization)?, v, u, r).map(cx)));
-prop_export!("Fresnel transmission [re, im]; inputs incident (2), transmitted (2), tangential_index.", rm_thinfilm_fresnel_transmission_propagate, rm_thinfilm_fresnel_transmission_propagate_f32, 5, 2, ["incident", "incident", "transmitted", "transmitted", "tangential_index"], [polarization: i32], |v, u, r| Ok(uncertain::fresnel_transmission_propagate(pol_of(polarization)?, v, u, r).map(cx)));
-prop_export!("Interface reflectance; inputs incident (2), transmitted (2), tangential_index.", rm_thinfilm_interface_reflectance_propagate, rm_thinfilm_interface_reflectance_propagate_f32, 5, 1, ["incident", "incident", "transmitted", "transmitted", "tangential_index"], [polarization: i32], |v, u, r| Ok(uncertain::interface_reflectance_propagate(pol_of(polarization)?, v, u, r).map(one)));
-prop_export!("Interface transmittance; inputs incident (2), transmitted (2), tangential_index.", rm_thinfilm_interface_transmittance_propagate, rm_thinfilm_interface_transmittance_propagate_f32, 5, 1, ["incident", "incident", "transmitted", "transmitted", "tangential_index"], [polarization: i32], |v, u, r| Ok(uncertain::interface_transmittance_propagate(pol_of(polarization)?, v, u, r).map(one)));
+prop_export!("Fresnel reflection [re, im]; inputs incident (2), transmitted (2), tangential index.", rm_thinfilm_fresnel_reflection_propagate, rm_thinfilm_fresnel_reflection_propagate_f32, 5, 2, ["incident", "incident", "transmitted", "transmitted", "tangential_index"], [polarization: i32], |v, u, r| Ok(uncertain::fresnel_reflection_propagate(pol_of(polarization)?, v, u, r).map(cx)));
+prop_export!("Fresnel transmission [re, im]; inputs incident (2), transmitted (2), tangential index.", rm_thinfilm_fresnel_transmission_propagate, rm_thinfilm_fresnel_transmission_propagate_f32, 5, 2, ["incident", "incident", "transmitted", "transmitted", "tangential_index"], [polarization: i32], |v, u, r| Ok(uncertain::fresnel_transmission_propagate(pol_of(polarization)?, v, u, r).map(cx)));
+prop_export!("Interface reflectance; inputs incident (2), transmitted (2), tangential index.", rm_thinfilm_interface_reflectance_propagate, rm_thinfilm_interface_reflectance_propagate_f32, 5, 1, ["incident", "incident", "transmitted", "transmitted", "tangential_index"], [polarization: i32], |v, u, r| Ok(uncertain::interface_reflectance_propagate(pol_of(polarization)?, v, u, r).map(one)));
+prop_export!("Interface transmittance; inputs incident (2), transmitted (2), tangential index.", rm_thinfilm_interface_transmittance_propagate, rm_thinfilm_interface_transmittance_propagate_f32, 5, 1, ["incident", "incident", "transmitted", "transmitted", "tangential_index"], [polarization: i32], |v, u, r| Ok(uncertain::interface_transmittance_propagate(pol_of(polarization)?, v, u, r).map(one)));
 const FILM: [&str; 8] = [
     "ambient",
     "film",
@@ -298,7 +304,7 @@ prop_export!("Film transmission [re, im]; inputs as film reflection.", rm_thinfi
 prop_export!("Film reflectance; inputs as film reflection.", rm_thinfilm_film_reflectance_propagate, rm_thinfilm_film_reflectance_propagate_f32, 8, 1, FILM, [polarization: i32], |v, u, r| Ok(uncertain::film_reflectance_propagate(pol_of(polarization)?, v, u, r).map(one)));
 prop_export!("Film transmittance; inputs as film reflection.", rm_thinfilm_film_transmittance_propagate, rm_thinfilm_film_transmittance_propagate_f32, 8, 1, FILM, [polarization: i32], |v, u, r| Ok(uncertain::film_transmittance_propagate(pol_of(polarization)?, v, u, r).map(one)));
 prop_export!(
-    "Internal transmittance; inputs layer.index (2), layer.thickness, tangential_index, wavelength.",
+    "Internal transmittance; inputs layer.index (2), layer.thickness, tangential index, wavelength.",
     rm_thinfilm_internal_transmittance_propagate,
     rm_thinfilm_internal_transmittance_propagate_f32,
     5,
@@ -352,7 +358,7 @@ const SLAB: [&str; 7] = [
 prop_export!("Slab reflectance; inputs ambient, slab.index (2), slab.thickness, exit, wavelength, angle.", rm_thinfilm_slab_reflectance_propagate, rm_thinfilm_slab_reflectance_propagate_f32, 7, 1, SLAB, [polarization: i32], |v, u, r| Ok(uncertain::slab_reflectance_propagate(pol_of(polarization)?, v, u, r).map(one)));
 prop_export!("Slab transmittance; inputs as slab reflectance.", rm_thinfilm_slab_transmittance_propagate, rm_thinfilm_slab_transmittance_propagate_f32, 7, 1, SLAB, [polarization: i32], |v, u, r| Ok(uncertain::slab_transmittance_propagate(pol_of(polarization)?, v, u, r).map(one)));
 prop_export!(
-    "Pseudo dielectric function [re, im]; inputs r_p (2), r_s (2), ambient, angle.",
+    "Pseudo dielectric function [re, im]; inputs r p (2), r s (2), ambient, angle.",
     rm_thinfilm_pseudo_dielectric_propagate,
     rm_thinfilm_pseudo_dielectric_propagate_f32,
     6,
@@ -362,7 +368,7 @@ prop_export!(
     |v, u, r| Ok(uncertain::pseudo_dielectric_propagate(v, u, r).map(cx))
 );
 prop_export!(
-    "Quarter-wave thickness; inputs index, wavelength, tangential_index.",
+    "Quarter-wave thickness; inputs index, wavelength, tangential index.",
     rm_thinfilm_quarter_wave_thickness_propagate,
     rm_thinfilm_quarter_wave_thickness_propagate_f32,
     3,
@@ -404,8 +410,8 @@ fn bad_correlation<T: Float, const N: usize>(r: &[[T; N]; N]) -> Option<&'static
     None
 }
 
-/// First-order propagation of `ellipsometric_angles`: inputs r_p.re, r_p.im, r_s.re, r_s.im.
-/// Delta wraps at the negative real axis of r_p conj(r_s); an interval that reaches the wrap
+/// First-order propagation of `ellipsometric_angles`: inputs `r_p.re`, `r_p.im`, `r_s.re`, `r_s.im`.
+/// Delta wraps at the negative real axis of `r_p conj(r_s)`; an interval that reaches the wrap
 /// makes delta unavailable (jump). Psi is smooth.
 fn ellipsometric_angles_prop<T: Float>(
     v: [T; 4],
@@ -483,7 +489,7 @@ fn ellipsometric_angles_prop<T: Float>(
     Ok([Ok(p_psi), p_delta])
 }
 prop_export!(
-    "Ellipsometric angles [psi, delta]; inputs r_p (2), r_s (2). Delta is unavailable at the phase wrap.",
+    "Ellipsometric angles [psi, delta]; inputs r p (2), r s (2). Delta is unavailable at the phase wrap.",
     rm_thinfilm_ellipsometric_angles_propagate,
     rm_thinfilm_ellipsometric_angles_propagate_f32,
     4,
@@ -502,7 +508,7 @@ const ROUGH: [&str; 7] = [
     "wavelength",
     "roughness",
 ];
-prop_export!("Rough reflection [re, im]; inputs incident (2), transmitted (2), tangential_index, wavelength, roughness.", rm_thinfilm_rough_reflection_propagate, rm_thinfilm_rough_reflection_propagate_f32, 7, 2, ROUGH, [polarization: i32], |v, u, r| Ok(uncertain::rough_reflection_propagate(pol_of(polarization)?, v, u, r).map(cx)));
+prop_export!("Rough reflection [re, im]; inputs incident (2), transmitted (2), tangential index, wavelength, roughness.", rm_thinfilm_rough_reflection_propagate, rm_thinfilm_rough_reflection_propagate_f32, 7, 2, ROUGH, [polarization: i32], |v, u, r| Ok(uncertain::rough_reflection_propagate(pol_of(polarization)?, v, u, r).map(cx)));
 prop_export!("Debye-Waller reflection [re, im]; inputs as rough reflection.", rm_thinfilm_debye_waller_reflection_propagate, rm_thinfilm_debye_waller_reflection_propagate_f32, 7, 2, ROUGH, [polarization: i32], |v, u, r| Ok(uncertain::debye_waller_reflection_propagate(pol_of(polarization)?, v, u, r).map(cx)));
 prop_export!("Rough transmission [re, im]; inputs as rough reflection.", rm_thinfilm_rough_transmission_propagate, rm_thinfilm_rough_transmission_propagate_f32, 7, 2, ROUGH, [polarization: i32], |v, u, r| Ok(uncertain::rough_transmission_propagate(pol_of(polarization)?, v, u, r).map(cx)));
 prop_export!("Rough interface reflectance; inputs as rough reflection.", rm_thinfilm_rough_interface_reflectance_propagate, rm_thinfilm_rough_interface_reflectance_propagate_f32, 7, 1, ROUGH, [polarization: i32], |v, u, r| Ok(uncertain::rough_interface_reflectance_propagate(pol_of(polarization)?, v, u, r).map(one)));
@@ -516,9 +522,9 @@ prop_export!(
     [],
     |v, u, r| Ok(uncertain::film_phase_thickness_propagate(v, u, r).map(cx))
 );
-prop_export!("Film extremum wavelength; exact order, then inputs ambient, film_index, thickness, angle.", rm_thinfilm_film_extremum_wavelength_propagate, rm_thinfilm_film_extremum_wavelength_propagate_f32, 4, 1, ["ambient", "film_index", "thickness", "angle"], [order: real], |v, u, r| Ok(uncertain::film_extremum_wavelength_propagate(v, u, order, r).map(one)));
+prop_export!("Film extremum wavelength; exact order, then inputs ambient, film index, thickness, angle.", rm_thinfilm_film_extremum_wavelength_propagate, rm_thinfilm_film_extremum_wavelength_propagate_f32, 4, 1, ["ambient", "film_index", "thickness", "angle"], [order: real], |v, u, r| Ok(uncertain::film_extremum_wavelength_propagate(v, u, order, r).map(one)));
 prop_export!(
-    "Film thickness from fringes; inputs ambient, film_index, angle, wavelength_1, wavelength_2.",
+    "Film thickness from fringes; inputs ambient, film index, angle, wavelength 1, wavelength 2.",
     rm_thinfilm_film_thickness_from_fringes_propagate,
     rm_thinfilm_film_thickness_from_fringes_propagate_f32,
     5,

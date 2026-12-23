@@ -364,6 +364,8 @@ def fixture_data() -> tuple[set[tuple], dict[tuple[str, str], float]]:
     keys, bounds = set(), {}
     for folder in (FIX, ROOT / "tests" / "data"):
         for path in sorted(folder.glob("*.tsv")):
+            if path.name == "uncertain_reference.tsv":
+                continue  # tests/uncertain.rs replays this file; it holds no plain rows
             lines = [line for line in path.read_text().splitlines() if not line.startswith("#")]
             if not lines or not lines[0].startswith("function\t"):
                 continue

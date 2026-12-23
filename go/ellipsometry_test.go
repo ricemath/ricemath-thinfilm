@@ -185,6 +185,77 @@ func TestEllipsometricAnglesErrorNamesAndPrecedence(t *testing.T) {
 	}
 }
 
+// pendingGo lists the Rust functions for numbers with an uncertainty (the _u and _propagate
+// forms) that Go does not have yet. The Go row for uncertain numbers empties this list.
+var pendingGo = []string{
+	"bragg_bandwidth_propagate",
+	"bragg_bandwidth_u",
+	"bragg_reflectance_propagate",
+	"bragg_reflectance_u",
+	"brewster_angle_propagate",
+	"brewster_angle_u",
+	"cascade_reflectance_propagate",
+	"cascade_reflectance_u",
+	"cascade_transmittance_propagate",
+	"cascade_transmittance_u",
+	"critical_angle_propagate",
+	"critical_angle_u",
+	"debye_waller_reflection_propagate",
+	"debye_waller_reflection_u",
+	"ellipsometric_nsc_propagate",
+	"ellipsometric_nsc_u",
+	"film_extremum_wavelength_propagate",
+	"film_extremum_wavelength_u",
+	"film_phase_thickness_propagate",
+	"film_phase_thickness_u",
+	"film_thickness_from_fringes_propagate",
+	"film_thickness_from_fringes_u",
+	"fresnel_reflection_propagate",
+	"fresnel_reflection_u",
+	"fresnel_transmission_propagate",
+	"fresnel_transmission_u",
+	"ideal_ar_index_propagate",
+	"ideal_ar_index_u",
+	"interface_reflectance_propagate",
+	"interface_reflectance_u",
+	"interface_transmittance_propagate",
+	"interface_transmittance_u",
+	"internal_transmittance_propagate",
+	"internal_transmittance_u",
+	"normal_index_propagate",
+	"normal_index_u",
+	"penetration_depth_propagate",
+	"penetration_depth_u",
+	"pseudo_dielectric_from_angles_propagate",
+	"pseudo_dielectric_from_angles_u",
+	"pseudo_dielectric_propagate",
+	"pseudo_dielectric_u",
+	"quarter_wave_ar_reflectance_propagate",
+	"quarter_wave_ar_reflectance_u",
+	"quarter_wave_thickness_propagate",
+	"quarter_wave_thickness_u",
+	"refraction_angle_propagate",
+	"refraction_angle_u",
+	"rho_from_angles_propagate",
+	"rho_from_angles_u",
+	"rough_interface_reflectance_propagate",
+	"rough_interface_reflectance_u",
+	"rough_reflection_propagate",
+	"rough_reflection_u",
+	"rough_transmission_propagate",
+	"rough_transmission_u",
+	"slab_reflectance_propagate",
+	"slab_reflectance_u",
+	"slab_transmittance_propagate",
+	"slab_transmittance_u",
+	"tir_phase_difference_propagate",
+	"tir_phase_difference_u",
+	"tir_phase_shifts_propagate",
+	"tir_phase_shifts_u",
+	"v_coat_thicknesses_propagate",
+	"v_coat_thicknesses_u",
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"brewster_angle":                 BrewsterAngle[float64],
@@ -249,13 +320,17 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	require(t, len(ports) == 58, "58 public Rust functions")
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	for _, module := range []string{"angles", "color", "ellipsometry", "film", "incoherent", "interface", "quarterwave", "stack"} {
+	pending := map[string]bool{}
+	for _, name := range pendingGo {
+		pending[name] = true
+	}
+	for _, module := range []string{"angles", "color", "ellipsometry", "film", "incoherent", "interface", "quarterwave", "stack", "uncertain/angles", "uncertain/film", "uncertain/interface", "uncertain/optics"} {
 		source := repoFile(t, "src/"+module+".rs")
 		sourceText := strings.SplitN(string(source), "#[cfg(test)]", 2)[0]
 		for _, match := range pattern.FindAllStringSubmatch(sourceText, -1) {
 			name := match[1]
 			names[name] = true
-			if f, ok := ports[name]; !ok || f == nil {
+			if f, ok := ports[name]; (!ok || f == nil) && !pending[name] {
 				t.Errorf("Rust function %s has no Go port", name)
 			}
 		}
@@ -263,6 +338,14 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for name := range ports {
 		if !names[name] {
 			t.Errorf("Go port map has no Rust function %s", name)
+		}
+	}
+	for name := range pending {
+		if _, ok := ports[name]; ok {
+			t.Errorf("pendingGo lists %s, which has a Go port", name)
+		}
+		if !names[name] {
+			t.Errorf("pendingGo lists %s, which is no longer in Rust", name)
 		}
 	}
 }

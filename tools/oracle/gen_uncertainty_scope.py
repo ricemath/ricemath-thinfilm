@@ -6,7 +6,7 @@ import runpy
 from collections.abc import Iterator
 
 import mpmath as mp
-from mpmath.ctx_mp_python import mpf
+from numbers import Real
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -187,19 +187,19 @@ def seam_numbers() -> str:
     return "\n".join(lines)
 
 
-def edge_functions(n: mpf, critical: mpf, h: mpf) -> list:
+def edge_functions(n: Real, critical: Real, h: Real) -> list:
     """Independent local relations on the valid side of each kind of domain edge."""
 
-    def q(x: mpf) -> mpf:
+    def q(x: Real) -> Real:
         return mp.sqrt(n * n - x * x)
 
-    def w(angle: mpf) -> mpf:
+    def w(angle: Real) -> Real:
         return mp.sqrt(mp.sin(angle) ** 2 - (1 / n) ** 2)
 
-    def phase_s(angle: mpf) -> mpf:
+    def phase_s(angle: Real) -> Real:
         return -2 * mp.atan2(w(angle), mp.cos(angle))
 
-    def phase_p(angle: mpf) -> mpf:
+    def phase_p(angle: Real) -> Real:
         return -2 * mp.atan2(w(angle), mp.cos(angle) / (n * n))
 
     return [

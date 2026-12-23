@@ -98,6 +98,34 @@ func checkStdDev[T Float](input string, sd T) error {
 	return nil
 }
 
+func validateMatrix[T Float](r [][]T, n int) error {
+	bad := func(reason string) error { return &BadCorrelationError{Reason: reason} }
+	if len(r) != n {
+		return bad("has invalid dimensions")
+	}
+	for _, row := range r {
+		if len(row) != n {
+			return bad("has invalid dimensions")
+		}
+	}
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			e := r[i][j]
+			switch {
+			case !isFinite(e):
+				return bad("is not finite")
+			case e != r[j][i]:
+				return bad("is not symmetric")
+			case i == j && e != 1:
+				return bad("diagonal is not 1")
+			case abs(e) > 1:
+				return bad("is not positive semidefinite")
+			}
+		}
+	}
+	return nil
+}
+
 // checkCorrelation validates r and returns its lower Cholesky factor. A zero
 // pivot allows a zero residual column (positive semidefinite, including rank one).
 func checkCorrelation[T Float](r [][]T, n int) ([][]float64, error) {
@@ -111,30 +139,10 @@ func checkCorrelation[T Float](r [][]T, n int) ([][]float64, error) {
 		}
 		return l, nil
 	}
+	if err := validateMatrix(r, n); err != nil {
+		return nil, err
+	}
 	bad := func(reason string) error { return &BadCorrelationError{Reason: reason} }
-	if len(r) != n {
-		return nil, bad("has invalid dimensions")
-	}
-	for _, row := range r {
-		if len(row) != n {
-			return nil, bad("has invalid dimensions")
-		}
-	}
-	for i := 0; i < n; i++ {
-		for j := 0; j < n; j++ {
-			e := r[i][j]
-			switch {
-			case !isFinite(e):
-				return nil, bad("is not finite")
-			case e != r[j][i]:
-				return nil, bad("is not symmetric")
-			case i == j && e != 1:
-				return nil, bad("diagonal is not 1")
-			case abs(e) > 1:
-				return nil, bad("is not positive semidefinite")
-			}
-		}
-	}
 	const tol = 64 * 0x1p-52
 	for i := 0; i < n; i++ {
 		for j := 0; j <= i; j++ {

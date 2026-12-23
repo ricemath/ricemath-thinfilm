@@ -57,3 +57,32 @@ fn time_plain_calls() {
     run!(f64);
     run!(f32);
 }
+
+#[test]
+fn plain_benchmark_table_has_each_function_and_precision() {
+    let doc = include_str!("../docs/benchmarks.md");
+    assert!(doc.contains("--release --bench plain_calls -- --ignored --nocapture"));
+    for name in [
+        "brewster_angle",
+        "interface_reflectance",
+        "film_reflectance",
+    ] {
+        for kind in ["f64", "f32"] {
+            let prefix = format!("| {name} | {kind} | ");
+            let rows: Vec<_> = doc.lines().filter(|row| row.starts_with(&prefix)).collect();
+            assert_eq!(rows.len(), 1, "missing or duplicate timing: {name} {kind}");
+            let value: f64 = rows[0]
+                .trim_end_matches('|')
+                .rsplit('|')
+                .next()
+                .unwrap()
+                .trim()
+                .parse()
+                .unwrap();
+            assert!(
+                value.is_finite() && value > 0.0,
+                "invalid timing: {name} {kind}"
+            );
+        }
+    }
+}

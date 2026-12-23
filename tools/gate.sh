@@ -282,6 +282,9 @@ step "cargo test and clippy with the feature simd"
 cargo test --offline --locked $J -p ricemath-thinfilm --features simd
 cargo clippy --offline --locked $J -p ricemath-thinfilm --all-targets --features simd -- -D warnings
 
+step "plain scalar benchmark document checks"
+cargo test --offline --locked $J -p ricemath-thinfilm --bench plain_calls
+
 step "batch benchmark document and README checks"
 cargo test --offline --locked $J -p ricemath-thinfilm --bench batch --features simd
 

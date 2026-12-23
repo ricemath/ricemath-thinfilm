@@ -83,6 +83,12 @@ fn snapshot() -> std::io::Result<Pins> {
             line.chars().filter(|c| !c.is_whitespace()).collect(),
         );
     }
+    let exports = fs::read_to_string("src/lib.rs")?;
+    for export in exports.split("pub use ").skip(1) {
+        let declaration = export.split(';').next().unwrap_or(export);
+        let normalized: String = declaration.chars().filter(|c| !c.is_whitespace()).collect();
+        pins.insert(format!("EXPORT\t{normalized}"), normalized);
+    }
     calls::results(&mut pins);
     Ok(pins)
 }
@@ -114,13 +120,14 @@ fn plain_signatures_and_bits_are_unchanged() -> Result<(), Box<dyn core::error::
 }
 
 #[test]
-fn signature_and_result_mutations_name_the_function() {
+fn signature_and_result_mutations_name_the_function() -> std::io::Result<()> {
+    let baseline = snapshot()?;
     for key in [
         "RUST\tsrc/angles.rs::brewster_angle",
         "C\trm_thinfilm_brewster_angle",
         "BITS\tbrewster_angle/f64/0",
     ] {
-        let expected = Pins::from([(key.to_owned(), "original".to_owned())]);
+        let expected = Pins::from([(key.to_owned(), baseline.get(key).unwrap().clone())]);
         let mut actual = expected.clone();
         actual.insert("RUST\tnew_function".to_owned(), "new".to_owned());
         assert_eq!(differences(&expected, &actual), Vec::<String>::new());
@@ -129,6 +136,7 @@ fn signature_and_result_mutations_name_the_function() {
         actual.remove(key);
         assert!(differences(&expected, &actual)[0].contains("brewster_angle"));
     }
+    Ok(())
 }
 
 #[test]

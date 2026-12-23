@@ -201,6 +201,8 @@ fn mpmath_reference_replay() -> Result<(), Box<dyn core::error::Error>> {
                 let k: usize = component.parse()?;
                 verify(x[k]?, gradient, sd)?;
             }
+            // Hand-written in the C layer; replayed in `capi/tests/propagate.rs`.
+            "ellipsometric_angles" => {}
             _ => return Err("unknown reference function".into()),
         }
     }

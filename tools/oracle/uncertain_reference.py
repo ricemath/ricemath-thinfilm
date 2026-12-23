@@ -190,7 +190,14 @@ def _pseudo_angles(x: tuple[Num, ...], _pol: str) -> list[Num]:
     return _eps(mp.tan(x[0]) * mp.expj(x[1]), x[2], x[3])
 
 
+def _ellipsometric_angles(x: tuple[Num, ...], _pol: str) -> list[Num]:
+    """Psi and Delta from the ratio r_p / r_s, written from the definition."""
+    rho = mp.mpc(x[0], x[1]) / mp.mpc(x[2], x[3])
+    return [mp.atan(abs(rho)), mp.arg(rho)]
+
+
 PART3_REL = {
+    "ellipsometric_angles": _ellipsometric_angles,
     "slab_transmittance": _slab_t,
     "quarter_wave_thickness": lambda x, _p: [
         x[1] / (4 * mp.sqrt(x[0] ** 2 - x[2] ** 2))
@@ -230,6 +237,7 @@ PART3 = {
     "pseudo_dielectric": [-0.2, 0.1, -0.4, 0.05, 1.0, 1.0],
     "rho_from_angles": [0.5, 1.0],
     "ellipsometric_nsc": [0.5, 1.0],
+    "ellipsometric_angles": [0.3, -0.2, 0.5, 0.1],
     "pseudo_dielectric_from_angles": [0.5, 1.0, 1.0, 1.0],
 }
 

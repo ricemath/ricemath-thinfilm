@@ -43,7 +43,8 @@ def test_wheel_build_config() -> None:
     crate = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text())
     assert "abi3-py311" in crate["dependencies"]["pyo3"]["features"]
     workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text()
-    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", workflow)
+    # The platform template builds with the maturin module, not with maturin-action.
+    assert "maturin build --release --locked" in workflow
     assert "cibuildwheel" not in workflow
     for platform in ("linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows"):
         assert f"name: {platform}" in workflow, platform

@@ -439,7 +439,7 @@ macro_rules! film_pair {
         /// ```
         /// use ricemath_thinfilm::{Complex, Layer, Polarization, uncertain::*};
         /// let m = Measured::exact;
-        #[doc = concat!("/// let r = ", stringify!($u), "(Polarization::S, m(1.0_f64), Layer::new_u(Complex::new_u(m(1.4), m(0.0)), m(100.0)), Complex::new_u(m(1.5), m(0.0)), m(550.0), m(0.3)).unwrap();")]
+        #[doc = concat!("let r = ", stringify!($u), "(Polarization::S, m(1.0_f64), Layer::new_u(Complex::new_u(m(1.4), m(0.0)), m(100.0)), Complex::new_u(m(1.5), m(0.0)), m(550.0), m(0.3)).unwrap();")]
         /// assert!(r.re.is_ok());
         /// ```
         /// # See also
@@ -464,7 +464,7 @@ macro_rules! film_pair {
         /// # Examples
         /// ```
         /// use ricemath_thinfilm::{Polarization, uncertain::*};
-        #[doc = concat!("/// let r = ", stringify!($prop), "(Polarization::S, [1.0_f64, 1.4, 0.0, 100.0, 1.5, 0.0, 550.0, 0.3], [0.001; 8], None).unwrap();")]
+        #[doc = concat!("let r = ", stringify!($prop), "(Polarization::S, [1.0_f64, 1.4, 0.0, 100.0, 1.5, 0.0, 550.0, 0.3], [0.001; 8], None).unwrap();")]
         /// assert!(r.re.is_ok());
         /// ```
         /// # See also
@@ -492,7 +492,7 @@ macro_rules! film_pair {
         /// ```
         /// use ricemath_thinfilm::{Complex, Layer, Polarization, uncertain::*};
         /// let m = Measured::exact;
-        #[doc = concat!("/// let r = ", stringify!($u), "(Polarization::S, m(1.0_f64), Layer::new_u(Complex::new_u(m(1.4), m(0.0)), m(100.0)), Complex::new_u(m(1.5), m(0.0)), m(550.0), m(0.3)).unwrap();")]
+        #[doc = concat!("let r = ", stringify!($u), "(Polarization::S, m(1.0_f64), Layer::new_u(Complex::new_u(m(1.4), m(0.0)), m(100.0)), Complex::new_u(m(1.5), m(0.0)), m(550.0), m(0.3)).unwrap();")]
         /// assert!(r.std_dev >= 0.0);
         /// ```
         /// # See also
@@ -517,7 +517,7 @@ macro_rules! film_pair {
         /// # Examples
         /// ```
         /// use ricemath_thinfilm::{Polarization, uncertain::*};
-        #[doc = concat!("/// let r = ", stringify!($prop), "(Polarization::S, [1.0_f64, 1.4, 0.0, 100.0, 1.5, 0.0, 550.0, 0.3], [0.001; 8], None).unwrap();")]
+        #[doc = concat!("let r = ", stringify!($prop), "(Polarization::S, [1.0_f64, 1.4, 0.0, 100.0, 1.5, 0.0, 550.0, 0.3], [0.001; 8], None).unwrap();")]
         /// assert!(r.output.std_dev >= 0.0);
         /// ```
         /// # See also

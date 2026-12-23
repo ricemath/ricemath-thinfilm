@@ -287,8 +287,10 @@ func Corners[T Float](value T, candidates [][]T, u []T, r [][]T, step T, seam st
 			g[i] = s * scale
 		}
 	}
-	return Result[T]{Value: value, StdDev: bestU + step, Gradient: g,
-		Warning: &Warning{Kind: WarningNearLimit, Input: seam}}, nil
+	return Result[T]{
+		Value: value, StdDev: bestU + step, Gradient: g,
+		Warning: &Warning{Kind: WarningNearLimit, Input: seam},
+	}, nil
 }
 
 // Available returns results unchanged if at least one has no Err. Otherwise it

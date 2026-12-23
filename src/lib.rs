@@ -63,6 +63,7 @@ pub mod incoherent;
 pub mod interface;
 pub mod quarterwave;
 pub mod stack;
+pub mod uncertain;
 
 pub use complex::Complex;
 pub use error::Error;

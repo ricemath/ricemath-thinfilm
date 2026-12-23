@@ -8,7 +8,7 @@ func realQDual(ambient, n, angle dual) (q, gap dual) {
 	return gap.sqrt(), gap
 }
 
-func filmGapSpec[T Float](names []string, angle int, plain func(v []T) (T, error), f func(x []dual) (dual, dual), gapOf func(x []dual) dual) runSpec[T] {
+func filmGapSpec[T Float](names []string, angle int, plain func(v []T) (T, error), f func(x []dual) (dual, dual)) runSpec[T] {
 	s := runSpec[T]{names: names, angle: angle, plainFirst: true, plain: plain, seam: "film_index",
 		slope: func(v []float64, _ func([]float64) float64) []float64 {
 			d, _ := f(dualSeeds(v))
@@ -27,7 +27,7 @@ func extremumSpec[T Float](order T) runSpec[T] {
 		func(x []dual) (dual, dual) {
 			q, gap := realQDual(x[0], x[1], x[3])
 			return dualConst(4, len(x)).mul(x[2]).mul(q).div(dualConst(float64(order), len(x))), gap
-		}, nil)
+		})
 }
 
 func fringesSpec[T Float]() runSpec[T] {
@@ -41,7 +41,7 @@ func fringesSpec[T Float]() runSpec[T] {
 			}
 			n := len(x)
 			return x[3].mul(x[4]).div(dualConst(2, n).mul(q).mul(diff)), gap
-		}, nil)
+		})
 }
 
 // FilmExtremumWavelengthU propagates measured inputs through FilmExtremumWavelength; order is exact.

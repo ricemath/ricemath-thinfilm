@@ -10,10 +10,20 @@ Source and releases: https://github.com/ricemath/ricemath-thinfilm/tree/main/csh
 
 ## Install
 
-The assembly `RiceMath.Thinfilm` calls the C library `ricemath_thinfilm_capi`. Build
-the C library for your platform with Cargo, then build the assembly. Its file name is
-`libricemath_thinfilm_capi.so` on Linux, `libricemath_thinfilm_capi.dylib` on macOS or
-`ricemath_thinfilm_capi.dll` on Windows. From the source directory:
+```sh
+dotnet add package RiceMath.Thinfilm
+```
+
+The package has no dependency and holds the C library `ricemath_thinfilm_capi` in
+`runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64,
+osx-arm64 and win-x64. The package has no library for win-arm64, because no release
+workflow builds that platform. On win-arm64, build the C library yourself and set
+`RICEMATH_THINFILM_LIB`.
+
+To build from source instead, build the C library for your platform with Cargo, then
+the assembly. The file name is `libricemath_thinfilm_capi.so` on Linux,
+`libricemath_thinfilm_capi.dylib` on macOS or `ricemath_thinfilm_capi.dll` on Windows.
+From the source directory:
 
 ```sh
 cargo build --offline --locked --release -p ricemath-thinfilm-capi
@@ -24,7 +34,7 @@ Add a reference to the built `RiceMath.Thinfilm.dll` from your project. The load
 tries these locations in order:
 
 1. The file named by the environment variable `RICEMATH_THINFILM_LIB`.
-2. The library that sits next to the assembly (the package of the library).
+2. The library in `runtimes/<rid>/native/` or next to the assembly (the NuGet package puts it there).
 3. The system library search path.
 
 If none works, the error message names the variable `RICEMATH_THINFILM_LIB` and the

@@ -238,7 +238,12 @@ internal static class Program
         using Process process = Process.Start(info)!;
         string output = process.StandardOutput.ReadToEnd();
         process.WaitForExit();
+#if PACKAGE_TEST
+        // The package holds the library: a bad variable falls back to runtimes/RID/native.
+        Check(process.ExitCode == 2 && output.StartsWith("loaded ", StringComparison.Ordinal), "package fallback: " + output);
+#else
         Check(process.ExitCode == 0 && output.Contains("RICEMATH_THINFILM_LIB", StringComparison.Ordinal) && output.Contains("ricemath_thinfilm_capi", StringComparison.Ordinal), "loader message: " + output);
+#endif
         Console.WriteLine("C# loader message passed");
     }
 
@@ -248,8 +253,13 @@ internal static class Program
         {
             try
             {
+#if PACKAGE_TEST
+                Console.WriteLine("loaded " + Thinfilm.Version());
+                return 2;
+#else
                 Thinfilm.Version();
                 return 1;
+#endif
             }
             catch (DllNotFoundException error)
             {

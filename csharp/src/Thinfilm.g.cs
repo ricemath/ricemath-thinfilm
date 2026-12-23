@@ -835,26 +835,28 @@ public static unsafe class Thinfilm
             return result;
         }
     }
-    public static double StackLayerAbsorptances(Polarization polarization, double ambient, ReadOnlySpan<Layer> layers, Complex substrate, double wavelength, double angle)
+    public static double[] StackLayerAbsorptances(Polarization polarization, double ambient, ReadOnlySpan<Layer> layers, Complex substrate, double wavelength, double angle)
     {
-        double result;
+        var result = new double[layers.Length];
         ErrorDetail detail = default;
         Layer layersEmpty = default;
+        fixed (double* resultPtr = result)
         fixed (Layer* layersPtr = layers)
         {
-            int code = Native.rm_thinfilm_stack_layer_absorptances((int)polarization, ambient, (layers.Length == 0 ? &layersEmpty : layersPtr), (nuint)layers.Length, &substrate, wavelength, angle, &result, &detail);
+            int code = Native.rm_thinfilm_stack_layer_absorptances((int)polarization, ambient, (layers.Length == 0 ? &layersEmpty : layersPtr), (nuint)layers.Length, &substrate, wavelength, angle, resultPtr, &detail);
             if (code != 0) throw new ThinfilmException(code, in detail);
             return result;
         }
     }
-    public static float StackLayerAbsorptances(Polarization polarization, float ambient, ReadOnlySpan<LayerF32> layers, ComplexF32 substrate, float wavelength, float angle)
+    public static float[] StackLayerAbsorptances(Polarization polarization, float ambient, ReadOnlySpan<LayerF32> layers, ComplexF32 substrate, float wavelength, float angle)
     {
-        float result;
+        var result = new float[layers.Length];
         ErrorDetail detail = default;
         LayerF32 layersEmpty = default;
+        fixed (float* resultPtr = result)
         fixed (LayerF32* layersPtr = layers)
         {
-            int code = Native.rm_thinfilm_stack_layer_absorptances_f32((int)polarization, ambient, (layers.Length == 0 ? &layersEmpty : layersPtr), (nuint)layers.Length, &substrate, wavelength, angle, &result, &detail);
+            int code = Native.rm_thinfilm_stack_layer_absorptances_f32((int)polarization, ambient, (layers.Length == 0 ? &layersEmpty : layersPtr), (nuint)layers.Length, &substrate, wavelength, angle, resultPtr, &detail);
             if (code != 0) throw new ThinfilmException(code, in detail);
             return result;
         }

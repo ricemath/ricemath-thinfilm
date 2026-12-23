@@ -50,7 +50,7 @@ impl<const N: usize> D<N> {
 }
 impl<const N: usize> Add for D<N> {
     type Output = Self;
-    pub(super) fn add(self, o: Self) -> Self {
+    fn add(self, o: Self) -> Self {
         Self {
             v: self.v + o.v,
             g: core::array::from_fn(|k| self.g[k] + o.g[k]),
@@ -131,7 +131,7 @@ impl<const N: usize> Z<N> {
 }
 impl<const N: usize> Add for Z<N> {
     type Output = Self;
-    pub(super) fn add(self, o: Self) -> Self {
+    fn add(self, o: Self) -> Self {
         Self {
             re: self.re + o.re,
             im: self.im + o.im,
@@ -1138,4 +1138,95 @@ pub fn slab_reflectance_propagate<T: Float>(
     let int = internal_dual(slab, x[3], xi, x[5]);
     let d = cascade_r(&[fr, ft, frb, ftb, br, int]);
     cx.real(nominal, d, None)
+}
+
+/// Uncertain form of [`crate::incoherent::slab_transmittance`] with analytic derivatives.
+/// # Usage
+/// One measured number for each real input, in the order of the plain function.
+/// A limit within two standard deviations gives the `near_limit` warning.
+/// # Errors
+/// Rejects invalid nominal inputs or standard deviations.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Complex, Layer, Polarization, uncertain::*};
+/// let m = Measured::exact;
+/// let r = slab_transmittance_u(Polarization::S, m(1.0_f64), Layer::new_u(Complex::new_u(m(1.5), m(0.001)), m(1000.0)), m(1.0), m(550.0), m(0.3)).unwrap();
+/// assert!(r.value > 0.0);
+/// ```
+/// # See also
+/// [`crate::incoherent::slab_transmittance`].
+pub fn slab_transmittance_u<T: Float>(
+    polarization: Polarization,
+    ambient: Measured<T>,
+    slab: Layer<Measured<T>>,
+    exit: Measured<T>,
+    wavelength: Measured<T>,
+    angle: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let all = [
+        ambient,
+        slab.index.re,
+        slab.index.im,
+        slab.thickness,
+        exit,
+        wavelength,
+        angle,
+    ];
+    Ok(slab_transmittance_propagate(
+        polarization,
+        all.map(Measured::value),
+        all.map(Measured::std_dev),
+        None,
+    )?
+    .output)
+}
+/// Lower-level form of [`slab_transmittance_u`] with the full gradient.
+/// # Usage
+/// Order: ambient, slab.re, slab.im, thickness, exit, wavelength, angle. The correlation is optional.
+/// # Errors
+/// Rejects invalid nominal inputs, standard deviations or correlations.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Polarization, uncertain::*};
+/// let r = slab_transmittance_propagate(Polarization::S, [1.0_f64, 1.5, 0.001, 1000.0, 1.0, 550.0, 0.3], [0.001; 7], None).unwrap();
+/// assert!(r.output.std_dev >= 0.0);
+/// ```
+/// # See also
+/// [`crate::incoherent::slab_transmittance`].
+pub fn slab_transmittance_propagate<T: Float>(
+    polarization: Polarization,
+    values: [T; 7],
+    std_dev: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+) -> Result<Propagated<T, 7>, UncertainError> {
+    let [a, nr, nk, d, e, wl, ang] = values;
+    let nominal = crate::incoherent::slab_transmittance(
+        polarization,
+        a,
+        Layer::new(Complex::new(nr, nk), d),
+        e,
+        wl,
+        ang,
+    )?;
+    let cx = Ctx {
+        v: values,
+        u: std_dev,
+        r: correlation,
+        names: SLAB,
+        angle: Some(6),
+        full: true,
+        unit: false,
+    };
+    let x = seeds(values);
+    let xi = x[0] * x[6].sin();
+    let (n0, ne, slab) = (Z::real(x[0]), Z::real(x[4]), Z { re: x[1], im: x[2] });
+    let bare = |ni: Z<7>, nt: Z<7>| {
+        let (r, t) = coeffs(polarization, ni, nt, xi);
+        (r.norm_sqr(), power(polarization, t, ni, nt, xi))
+    };
+    let (_, ft) = bare(n0, slab);
+    let (frb, _) = bare(slab, n0);
+    let (br, bt) = bare(slab, ne);
+    let int = internal_dual(slab, x[3], xi, x[5]);
+    cx.real(nominal, cascade_t(ft, frb, br, bt, int), None)
 }

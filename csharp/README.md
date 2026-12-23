@@ -148,8 +148,6 @@ Every C function has a C# method, except the ones in the line that starts with
 
 **It fails when:** An input is outside the limits above. The result is not finite.
 
-**Method:** It takes the square root of the index squared minus the tangential index squared, and picks the root of the wave that goes forward.
-
 ### FresnelReflection
 
 `Complex FresnelReflection(Polarization polarization, Complex incident, Complex transmitted, double tangentialIndex)`
@@ -165,8 +163,6 @@ Every C function has a C# method, except the ones in the line that starts with
 **Result:** A complex number: the Fresnel amplitude reflection coefficient.
 
 **It fails when:** An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number.
-
-**Method:** It uses the Fresnel formulas with the normal indices of the two media.
 
 ### FresnelTransmission
 
@@ -184,8 +180,6 @@ Every C function has a C# method, except the ones in the line that starts with
 
 **It fails when:** An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number.
 
-**Method:** It uses the Fresnel formulas with the normal indices of the two media.
-
 ### InterfaceReflectance
 
 `double InterfaceReflectance(Polarization polarization, Complex incident, Complex transmitted, double tangentialIndex)`
@@ -201,8 +195,6 @@ Every C function has a C# method, except the ones in the line that starts with
 **Result:** A number from 0 to 1.
 
 **It fails when:** An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number.
-
-**Method:** It takes the square of the size of the Fresnel reflection coefficient.
 
 ### InterfaceTransmittance
 
@@ -220,8 +212,6 @@ Every C function has a C# method, except the ones in the line that starts with
 
 **It fails when:** An input is outside the limits above. The Fresnel denominator is 0, or the light power in the first medium is 0 or less. A result that is not a finite number.
 
-**Method:** It takes the square of the size of the Fresnel transmission coefficient, with the correction for the power in the two media.
-
 ### BrewsterAngle
 
 `double BrewsterAngle(double incident, double transmitted)`
@@ -235,8 +225,6 @@ Every C function has a C# method, except the ones in the line that starts with
 **Result:** The angle in radians, above 0 and below pi/2.
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
-
-**Method:** It takes the arctangent of the ratio of the two indices.
 
 ### CriticalAngle
 
@@ -252,8 +240,6 @@ Every C function has a C# method, except the ones in the line that starts with
 
 **It fails when:** An input is outside the limits above. `transmitted` is equal to or more than `incident` (there is no such angle). A result that is not a finite number.
 
-**Method:** It takes the arcsine of the ratio of the two indices, in a form that stays exact near 90 degrees.
-
 ### RefractionAngle
 
 `double RefractionAngle(double incident, double transmitted, double angle)`
@@ -268,8 +254,6 @@ Every C function has a C# method, except the ones in the line that starts with
 **Result:** The angle of the bent ray in radians, from the normal.
 
 **It fails when:** An input is outside the limits above. The light cannot enter (total internal reflection). A result that is not a finite number.
-
-**Method:** It uses Snell's law, which links the two angles and the two indices.
 
 ### FilmReflection
 
@@ -289,8 +273,6 @@ Every C function has a C# method, except the ones in the line that starts with
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
 
-**Method:** It adds the reflections inside the film with the Airy formula.
-
 ### FilmTransmission
 
 `Complex FilmTransmission(Polarization polarization, double ambient, Layer film, Complex substrate, double wavelength, double angle)`
@@ -308,8 +290,6 @@ Every C function has a C# method, except the ones in the line that starts with
 **Result:** A complex number: the amplitude transmission coefficient.
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
-
-**Method:** It adds the transmitted waves inside the film with the Airy formula.
 
 ### FilmReflectance
 
@@ -329,8 +309,6 @@ Every C function has a C# method, except the ones in the line that starts with
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
 
-**Method:** It takes the square of the size of the Airy reflection coefficient.
-
 ### FilmTransmittance
 
 `double FilmTransmittance(Polarization polarization, double ambient, Layer film, Complex substrate, double wavelength, double angle)`
@@ -349,8 +327,6 @@ Every C function has a C# method, except the ones in the line that starts with
 
 **It fails when:** An input is outside the limits above. The light power in the ambient is 0 or less. A result that is not a finite number.
 
-**Method:** It takes the square of the size of the Airy transmission coefficient, with the correction for the two media.
-
 ### InternalTransmittance
 
 `double InternalTransmittance(Layer layer, double tangentialIndex, double wavelength)`
@@ -365,8 +341,6 @@ Every C function has a C# method, except the ones in the line that starts with
 **Result:** A number from 0 to 1.
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
-
-**Method:** It takes the exponential of minus the absorption along the path in the layer.
 
 ### CascadeReflectance
 
@@ -386,8 +360,6 @@ Every C function has a C# method, except the ones in the line that starts with
 
 **It fails when:** An input is not finite or is outside 0 to 1. The result is not finite.
 
-**Method:** It adds the power of all bounces between the two surfaces.
-
 ### CascadeTransmittance
 
 `double CascadeTransmittance(double frontTransmittance, double frontReflectanceBack, double backReflectance, double backTransmittance, double internalTransmittance)`
@@ -404,8 +376,6 @@ Every C function has a C# method, except the ones in the line that starts with
 **Result:** A number: the total transmittance.
 
 **It fails when:** An input is not finite or is outside 0 to 1. The result is not finite.
-
-**Method:** It adds the power of all bounces between the two surfaces.
 
 ### SlabReflectance
 
@@ -425,8 +395,6 @@ Every C function has a C# method, except the ones in the line that starts with
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
 
-**Method:** It adds the power of all bounces between the two faces of the plate.
-
 ### SlabTransmittance
 
 `double SlabTransmittance(Polarization polarization, double ambient, Layer slab, double exit, double wavelength, double angle)`
@@ -445,8 +413,6 @@ Every C function has a C# method, except the ones in the line that starts with
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
 
-**Method:** It adds the power of all bounces between the two faces of the plate.
-
 ### PseudoDielectric
 
 `Complex PseudoDielectric(Complex rP, Complex rS, double ambient, double angle)`
@@ -463,8 +429,6 @@ Every C function has a C# method, except the ones in the line that starts with
 
 **It fails when:** A part is not finite. `r_s` is 0 or `r_p / r_s` is -1. A result that is not a finite number.
 
-**Method:** It inverts the two-phase ellipsometry formula for one bare substrate.
-
 ### QuarterWaveThickness
 
 `double QuarterWaveThickness(double index, double wavelength, double tangentialIndex)`
@@ -479,8 +443,6 @@ Every C function has a C# method, except the ones in the line that starts with
 **Result:** The thickness, in the same length unit as the wavelength.
 
 **It fails when:** An input is outside the limits above. `tangential_index` is equal to or more than `index`. A result that is not a finite number.
-
-**Method:** It divides the wavelength by four times the normal index.
 
 ### BraggReflectance
 
@@ -499,8 +461,6 @@ Every C function has a C# method, except the ones in the line that starts with
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
 
-**Method:** It uses the closed form of the reflection of a quarter-wave stack, in a form that does not overflow for many pairs.
-
 ### BraggBandwidth
 
 `double BraggBandwidth(double high, double low)`
@@ -514,8 +474,6 @@ Every C function has a C# method, except the ones in the line that starts with
 **Result:** The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength).
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
-
-**Method:** It takes four over pi times the arcsine of the index difference over the index sum.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
@@ -538,8 +496,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** A part is not finite. `r_p` or `r_s` is 0. A result that is not a finite number.
 
-**Method:** It takes the size ratio and the phase difference of `r_p` and `r_s`.
-
 ### Chromaticity
 
 `double[] Chromaticity(ReadOnlySpan<double> xyz)`
@@ -552,8 +508,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** Two numbers `[x, y]`.
 
 **It fails when:** A value is not finite. X + Y + Z is 0. A result that is not a finite number.
-
-**Method:** It divides X and Y by the sum X + Y + Z.
 
 ### Cielab
 
@@ -568,8 +522,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** Three numbers `[L*, a*, b*]`: lightness, green-red and blue-yellow.
 
 **It fails when:** `xyz` has a value below 0 or not finite. `white` has a value that is 0 or less. A result that is not a finite number.
-
-**Method:** It applies the CIE cube-root formula to each value divided by the white value.
 
 ### StackReflection
 
@@ -589,8 +541,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
 
-**Method:** It works from the substrate up, one layer at a time (the Airy recursion).
-
 ### StackTransmission
 
 `Complex StackTransmission(Polarization polarization, double ambient, ReadOnlySpan<Layer> layers, Complex substrate, double wavelength, double angle)`
@@ -608,8 +558,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** A complex number: the amplitude transmission coefficient.
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
-
-**Method:** It works from the substrate up, one layer at a time (the Airy recursion).
 
 ### StackReflectance
 
@@ -629,8 +577,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
 
-**Method:** It takes the square of the size of the stack reflection coefficient.
-
 ### StackTransmittance
 
 `double StackTransmittance(Polarization polarization, double ambient, ReadOnlySpan<Layer> layers, Complex substrate, double wavelength, double angle)`
@@ -648,8 +594,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** A number from 0 to 1.
 
 **It fails when:** An input is outside the limits above. The light power in the ambient is 0 or less. A result that is not a finite number.
-
-**Method:** It takes the square of the size of the stack transmission coefficient, with the correction for the two media.
 
 ### StackAbsorptance
 
@@ -669,8 +613,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
 
-**Method:** It subtracts the reflected and the transmitted power from the incoming power.
-
 ### Tristimulus
 
 `double Tristimulus(ReadOnlySpan<double> spectrum, ReadOnlySpan<double> xWeights, ReadOnlySpan<double> yWeights, ReadOnlySpan<double> zWeights)`
@@ -686,8 +628,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** Three numbers `[X, Y, Z]`. A perfect reflector gives Y = 100.
 
 **It fails when:** A list is empty, a list has a different length or has a number that is not finite. The sum of the Y weights is 0. A result that is not a finite number.
-
-**Method:** It sums the spectrum times each weight list and scales the sums so that a perfect reflector has Y = 100.
 
 ### IdealArIndex
 

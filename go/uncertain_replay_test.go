@@ -58,6 +58,18 @@ func replayFloats(t *testing.T, s string) []float64 {
 	return out
 }
 
+func replayCorrelation(n int, rho float64) [][]float64 {
+	r := make([][]float64, n)
+	for i := range r {
+		r[i] = make([]float64, n)
+		for j := range r[i] {
+			r[i][j] = rho
+		}
+		r[i][i] = 1
+	}
+	return r
+}
+
 func replayClose(got, want float64) bool {
 	return math.Abs(got-want) <= 1e-9*math.Max(math.Abs(want), 1e-20)
 }
@@ -88,15 +100,7 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		comp, _ := strconv.Atoi(f[1])
 		v, u := replayFloats(t, f[3]), replayFloats(t, f[4])
 		rho := replayFloats(t, f[5])[0]
-		r := make([][]float64, len(v))
-		for i := range r {
-			r[i] = make([]float64, len(v))
-			for j := range r[i] {
-				r[i][j] = rho
-			}
-			r[i][i] = 1
-		}
-		got, err := fn(v, u, r, comp)
+		got, err := fn(v, u, replayCorrelation(len(v), rho), comp)
 		if err != nil {
 			t.Fatalf("%s: %v", f[0], err)
 		}

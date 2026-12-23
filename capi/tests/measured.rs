@@ -216,6 +216,8 @@ mod tests {
             let r = run64("brewster_angle", 0, &[1.0, 1.5], &[0.1, bad]).unwrap();
             assert_eq!(r.code, 6 + 256 * 2);
             assert!(!r.touched);
+        }
+        for bad in [-1.0, f32::INFINITY, f32::NAN] {
             let r = run32("brewster_angle", 0, &[1.0, 1.5], &[0.1, bad]).unwrap();
             assert_eq!(r.code, 6 + 256 * 2);
             assert!(!r.touched);
@@ -499,6 +501,7 @@ mod tests {
         out: &mut [Measured<f64>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -574,6 +577,7 @@ mod tests {
         out: &mut [Measured<f64>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -659,6 +663,7 @@ mod tests {
         out: &mut [Measured<f64>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -772,6 +777,7 @@ mod tests {
         out: &mut [Measured<f64>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -874,6 +880,7 @@ mod tests {
         out: &mut [Measured<f64>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -968,6 +975,7 @@ mod tests {
         out: &mut [Measured<f64>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -1055,6 +1063,7 @@ mod tests {
         out: &mut [Measured<f64>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -1154,6 +1163,7 @@ mod tests {
         out: &mut [Measured<f64>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -1241,6 +1251,7 @@ mod tests {
         out: &mut [Measured<f64>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -1320,6 +1331,7 @@ mod tests {
         out: &mut [Measured<f64>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -1391,6 +1403,7 @@ mod tests {
         out: &mut [Measured<f32>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -1466,6 +1479,7 @@ mod tests {
         out: &mut [Measured<f32>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -1551,6 +1565,7 @@ mod tests {
         out: &mut [Measured<f32>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -1664,6 +1679,7 @@ mod tests {
         out: &mut [Measured<f32>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -1766,6 +1782,7 @@ mod tests {
         out: &mut [Measured<f32>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -1860,6 +1877,7 @@ mod tests {
         out: &mut [Measured<f32>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -1947,6 +1965,7 @@ mod tests {
         out: &mut [Measured<f32>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -2046,6 +2065,7 @@ mod tests {
         out: &mut [Measured<f32>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -2133,6 +2153,7 @@ mod tests {
         out: &mut [Measured<f32>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],
@@ -2212,6 +2233,7 @@ mod tests {
         out: &mut [Measured<f32>],
         note: &mut [i32],
     ) -> Option<i32> {
+        let _ = pol;
         let m = |i: usize| Measured {
             value: v[i],
             std_dev: u[i],

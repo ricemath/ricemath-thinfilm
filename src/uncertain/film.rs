@@ -1,5 +1,10 @@
 //! Analytic derivatives of film, incoherent and cascade functions (forward mode, f64).
 //! Nominal values always come from the plain functions; the private dual type only gives slopes.
+#![expect(
+    clippy::indexing_slicing,
+    clippy::suspicious_arithmetic_impl,
+    reason = "fixed-size gradient arrays are indexed below their const length"
+)]
 use super::{
     ComplexPropagated, ComplexUncertain, Measured, Propagated, Uncertain, UncertainError, Warning,
     deviation, factor, limits, output, unavailable, warn,
@@ -359,6 +364,8 @@ fn film_nominal<T: Float>(
     )?)
 }
 // kind 0: reflection, 1: transmission, 2: reflectance, 3: transmittance
+type FilmRun<T> =
+    Result<(Option<ComplexPropagated<T, 8>>, Option<Propagated<T, 8>>), UncertainError>;
 fn film_run<T: Float>(
     kind: u8,
     p: Polarization,
@@ -366,7 +373,7 @@ fn film_run<T: Float>(
     u: [T; 8],
     r: Option<[[T; 8]; 8]>,
     full: bool,
-) -> Result<(Option<ComplexPropagated<T, 8>>, Option<Propagated<T, 8>>), UncertainError> {
+) -> FilmRun<T> {
     let cx = Ctx {
         v,
         u,
@@ -425,7 +432,7 @@ macro_rules! film_pair {
         /// # Usage
         /// One measured number for each real input, in the order of the plain function.
         /// Nominal units and ranges match the plain function; a seam or limit within two
-        /// standard deviations gives the near_limit warning.
+        /// standard deviations gives the `near_limit` warning.
         /// # Errors
         /// Rejects invalid nominal inputs, standard deviations, or all-unavailable outputs.
         /// # Examples
@@ -478,7 +485,7 @@ macro_rules! film_pair {
         /// # Usage
         /// One measured number for each real input, in the order of the plain function.
         /// Nominal units and ranges match the plain function; a limit within two standard
-        /// deviations gives the near_limit warning.
+        /// deviations gives the `near_limit` warning.
         /// # Errors
         /// Rejects invalid nominal inputs or standard deviations.
         /// # Examples
@@ -645,7 +652,7 @@ fn real_q<const N: usize>(ambient: D<N>, n: D<N>, angle: D<N>) -> (D<N>, D<N>) {
 /// Uncertain form of [`crate::film::film_extremum_wavelength`] with analytic derivatives.
 /// # Usage
 /// Measured ambient, film index, thickness and angle; the whole `order` stays a plain number.
-/// A film index within two standard deviations of the ambient sine gives the near_limit warning.
+/// A film index within two standard deviations of the ambient sine gives the `near_limit` warning.
 /// # Errors
 /// Rejects invalid nominal inputs or standard deviations.
 /// # Examples
@@ -675,7 +682,7 @@ pub fn film_extremum_wavelength_u<T: Float>(
 }
 /// Lower-level form of [`film_extremum_wavelength_u`] with the full gradient.
 /// # Usage
-/// Order: ambient, film_index, thickness, angle; `order` is plain. The correlation is optional.
+/// Order: ambient, `film_index`, thickness, angle; `order` is plain. The correlation is optional.
 /// # Errors
 /// Rejects invalid nominal inputs, standard deviations or correlations.
 /// # Examples
@@ -741,7 +748,7 @@ pub fn film_thickness_from_fringes_u<T: Float>(
 }
 /// Lower-level form of [`film_thickness_from_fringes_u`] with the full gradient.
 /// # Usage
-/// Order: ambient, film_index, angle, wavelength_1, wavelength_2. The correlation is optional.
+/// Order: ambient, `film_index`, angle, `wavelength_1`, `wavelength_2`. The correlation is optional.
 /// # Errors
 /// Rejects invalid nominal inputs, standard deviations or correlations.
 /// # Examples
@@ -794,7 +801,7 @@ fn internal_dual<const N: usize>(index: Z<N>, d: D<N>, xi: D<N>, wl: D<N>) -> D<
 /// Uncertain form of [`crate::incoherent::internal_transmittance`] with analytic derivatives.
 /// # Usage
 /// One measured number for each real input: layer index (re, im), thickness, `tangential_index`, wavelength.
-/// A quantity within two standard deviations of zero gives the near_limit warning.
+/// A quantity within two standard deviations of zero gives the `near_limit` warning.
 /// # Errors
 /// Rejects invalid nominal inputs or standard deviations.
 /// # Examples
@@ -872,7 +879,7 @@ pub fn internal_transmittance_propagate<T: Float>(
 /// Uncertain form of [`crate::incoherent::cascade_reflectance`] with analytic derivatives.
 /// # Usage
 /// One measured flux fraction for each input, in the order of the plain function.
-/// A value within two standard deviations of 0 or 1 gives the near_limit warning.
+/// A value within two standard deviations of 0 or 1 gives the `near_limit` warning.
 /// # Errors
 /// Rejects invalid nominal inputs or standard deviations.
 /// # Examples
@@ -957,7 +964,7 @@ fn cascade_t<const N: usize>(ft: D<N>, frb: D<N>, br: D<N>, bt: D<N>, int: D<N>)
 /// Uncertain form of [`crate::incoherent::cascade_transmittance`] with analytic derivatives.
 /// # Usage
 /// One measured flux fraction for each input, in the order of the plain function.
-/// A value within two standard deviations of 0 or 1 gives the near_limit warning.
+/// A value within two standard deviations of 0 or 1 gives the `near_limit` warning.
 /// # Errors
 /// Rejects invalid nominal inputs or standard deviations.
 /// # Examples
@@ -1044,7 +1051,7 @@ const SLAB: [&str; 7] = [
 /// Uncertain form of [`crate::incoherent::slab_reflectance`] with analytic derivatives.
 /// # Usage
 /// One measured number for each real input, in the order of the plain function.
-/// A limit within two standard deviations gives the near_limit warning.
+/// A limit within two standard deviations gives the `near_limit` warning.
 /// # Errors
 /// Rejects invalid nominal inputs or standard deviations.
 /// # Examples

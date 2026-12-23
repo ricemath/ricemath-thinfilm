@@ -3,3 +3,5 @@
 # exception adds its line in the same change.
 src/float.rs 1
 src/simd.rs 1
+src/uncertain/film.rs 2
+src/uncertain/interface.rs 1

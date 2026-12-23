@@ -51,6 +51,10 @@ fn flux_derivative(
     }
 }
 // Differentiate the mathematical coefficients, never the floating-point implementation's branches.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table of closed-form slopes for each coefficient kind"
+)]
 fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
     let [nr, nk, tr, tk, xi, wavelength, roughness] = v;
     let ni = Complex::new(nr, nk);
@@ -102,10 +106,10 @@ fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
                 * core::f64::consts::PI
                 * (unit(6) / wavelength - (roughness / wavelength) * unit(5) / wavelength);
             let diff = qi - qt;
-            let ddiff = dqi - dqt;
+            let slope_diff = dqi - dqt;
             let exponent = (diff * diff).scale(0.5 * scale * scale);
             let dexponent =
-                (diff * ddiff).scale(scale * scale) + (diff * diff).scale(scale * dscale);
+                (diff * slope_diff).scale(scale * scale) + (diff * diff).scale(scale * dscale);
             let e = Complex::new(exponent.im, -exponent.re).cis();
             (dt + t * dexponent) * e
         }

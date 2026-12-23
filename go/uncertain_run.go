@@ -22,6 +22,8 @@ type runSpec[T Float] struct {
 	seam  string
 	// plainFirst calls the plain function before the standard deviation check.
 	plainFirst bool
+	// unit adds a warning for an interval that reaches 1 (unit-interval inputs).
+	unit bool
 }
 
 func measuredSplit[T Float](m ...Measured[T]) (v, u []T) {
@@ -126,6 +128,11 @@ func propagateOne[T Float](s runSpec[T], v, u []T, r [][]T, full bool) (Result[T
 	vv := toF64(v)
 	g := s.slope(vv, func(g []float64) float64 { return deviation64(g[:n], u, l) })[:n]
 	w := limits(v, u, s.names, s.angle)
+	for i := 0; w == nil && s.unit && i < n; i++ {
+		if u[i] > 0 && float64(v[i])+2*float64(u[i]) >= 1 {
+			w = &Warning{Kind: WarningNearLimit, Input: s.names[i]}
+		}
+	}
 	if s.edge != nil {
 		d, eg := s.edge(vv)
 		anyU := false

@@ -1,7 +1,6 @@
 //! Measured `_u` and `_f32_u` C exports: coverage, reference replay, atomic errors, notes,
 //! frozen layouts, shared guarded types in C99 and C++, and four-thread use.
 //! The dispatchers at the end are generated from the plain prototypes.
-#![allow(clippy::float_cmp, clippy::cast_possible_truncation, clippy::unwrap_used)]
 use core::mem::{offset_of, size_of};
 use core::ptr;
 use ricemath_thinfilm_capi as c;
@@ -304,7 +303,6 @@ fn four_threads_get_independent_results() {
 }
 
 /// Dispatch one reference function by name through its measured export.
-#[allow(clippy::too_many_lines, clippy::cast_possible_truncation)]
 fn call_f64(name: &str, pol: i32, v: &[f64], u: &[f64], out: &mut [Measured<f64>], note: &mut [i32]) -> Option<i32> {
     let m = |i: usize| Measured { value: v[i], std_dev: u[i] };
     Some(match name {
@@ -567,7 +565,6 @@ fn call_f64(name: &str, pol: i32, v: &[f64], u: &[f64], out: &mut [Measured<f64>
     })
 }
 /// Dispatch one reference function by name through its measured export.
-#[allow(clippy::too_many_lines, clippy::cast_possible_truncation)]
 fn call_f32(name: &str, pol: i32, v: &[f64], u: &[f64], out: &mut [Measured<f32>], note: &mut [i32]) -> Option<i32> {
     let m = |i: usize| Measured { value: v[i] as f32, std_dev: u[i] as f32 };
     Some(match name {

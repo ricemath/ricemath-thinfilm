@@ -2,7 +2,6 @@
 //! output per field, plus one note per output field. Each wrapper flattens the inputs, calls
 //! the matching `_propagate` export with independent inputs and no gradient, and writes the
 //! outputs and notes only after that call returned 0, so a failure leaves memory unchanged.
-#![allow(clippy::too_many_arguments, clippy::missing_safety_doc, clippy::too_many_lines)]
 use super::uncertain::*;
 use super::{Fault, RM_THINFILM_NULL_POINTER, RmThinfilmErrorDetail, finish};
 use core::ptr;

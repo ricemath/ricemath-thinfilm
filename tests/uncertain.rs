@@ -714,7 +714,13 @@ fn part2_bits_exact_inputs_and_near_limit() -> Result<(), UncertainError> {
     let layer = Layer::new_u(index, m(0.001, 0.01)?);
     let i = internal_transmittance_u(layer, m(0.2, 0.0)?, m(550.0, 0.0)?)?;
     assert!(i.warning.is_some());
-    let x = film_extremum_wavelength_u(m(1.0, 0.0)?, m(1.01, 0.01)?, m(275.0, 0.0)?, m(1.5, 0.0)?, 4.0)?;
+    let x = film_extremum_wavelength_u(
+        m(1.0, 0.0)?,
+        m(1.01, 0.01)?,
+        m(275.0, 0.0)?,
+        m(1.5, 0.0)?,
+        4.0,
+    )?;
     assert!(x.warning.is_some());
     Ok(())
 }

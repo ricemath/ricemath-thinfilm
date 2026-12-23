@@ -25,7 +25,7 @@ fn valid_workflow(text: &str) -> bool {
         && build.contains("permissions:\n  contents: read\n")
         && build.contains("fail-fast: false")
         && TARGETS.iter().all(|target| build.contains(target))
-        && pins.len() == 4
+        && pins.len() == 5
         && pins.iter().all(|pin| {
             pin.split_once('@').is_some_and(|(_, rest)| {
                 rest.split_whitespace().next().is_some_and(|sha| {

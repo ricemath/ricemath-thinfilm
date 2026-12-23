@@ -237,7 +237,7 @@ function checkPypi(t, text) {
   });
 }
 const wheelsText = readFileSync(join(root, '.github/workflows/wheels.yml'), 'utf8');
-const maturinPin = /PyO3\/maturin-action@[0-9a-f]{40} # v1\.51\.0/;
+const toolchainPin = /dtolnay\/rust-toolchain@[0-9a-f]{40} # stable/;
 for (const [name, text, status] of [
   ['real wheels.yml', wheelsText, 0],
   ['publish job removed', wheelsText.replace(/\n  publish:[\s\S]*$/, '\n'), 1],
@@ -252,9 +252,9 @@ for (const [name, text, status] of [
     if (status !== 0) assert.match(result.stderr, /PyPI publish job:/);
   });
 }
-test('PyPI publish check: unpinned maturin action fails the pin step', (t) => {
-  assert.match(wheelsText, maturinPin);
-  const result = checkWorkflow(t, wheelsText.replace(maturinPin, 'PyO3/maturin-action@v1.51.0 # v1.51.0'));
+test('PyPI publish check: unpinned toolchain action fails the pin step', (t) => {
+  assert.match(wheelsText, toolchainPin);
+  const result = checkWorkflow(t, wheelsText.replace(toolchainPin, 'dtolnay/rust-toolchain@stable # stable'));
   assert.ifError(result.error);
   assert.equal(result.status, 1, result.stdout + result.stderr);
 });

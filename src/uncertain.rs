@@ -8,8 +8,10 @@ use crate::{Complex, Error, Float};
 use core::fmt;
 
 mod angles;
+mod film;
 mod interface;
 pub use angles::*;
+pub use film::*;
 pub use interface::*;
 
 /// A nominal value and a finite, nonnegative standard deviation.

@@ -65,6 +65,10 @@ fn verify<const N: usize>(
 }
 
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one replay table, one arm for each reference function"
+)]
 fn mpmath_reference_replay() -> Result<(), Box<dyn core::error::Error>> {
     for row in include_str!("data/uncertain_reference.tsv")
         .lines()
@@ -134,6 +138,28 @@ fn mpmath_reference_replay() -> Result<(), Box<dyn core::error::Error>> {
             "interface_transmittance" => scalar!(interface_transmittance_propagate, 5, pol),
             "rough_reflection" => complex!(rough_reflection_propagate, 7, pol),
             "debye_waller_reflection" => complex!(debye_waller_reflection_propagate, 7, pol),
+            "rough_transmission" => complex!(rough_transmission_propagate, 7, pol),
+            "rough_interface_reflectance" => scalar!(rough_interface_reflectance_propagate, 7, pol),
+            "film_reflection" => complex!(film_reflection_propagate, 8, pol),
+            "film_transmission" => complex!(film_transmission_propagate, 8, pol),
+            "film_reflectance" => scalar!(film_reflectance_propagate, 8, pol),
+            "film_transmittance" => scalar!(film_transmittance_propagate, 8, pol),
+            "film_phase_thickness" => complex!(film_phase_thickness_propagate, 6),
+            "film_extremum_wavelength" => verify(
+                film_extremum_wavelength_propagate(
+                    reference::<4>(values)?,
+                    reference::<4>(u)?,
+                    4.0,
+                    Some(matrix::<4>(rho)),
+                )?,
+                gradient,
+                sd,
+            )?,
+            "film_thickness_from_fringes" => scalar!(film_thickness_from_fringes_propagate, 5),
+            "internal_transmittance" => scalar!(internal_transmittance_propagate, 5),
+            "cascade_reflectance" => scalar!(cascade_reflectance_propagate, 6),
+            "cascade_transmittance" => scalar!(cascade_transmittance_propagate, 5),
+            "slab_reflectance" => scalar!(slab_reflectance_propagate, 7, pol),
             _ => return Err("unknown reference function".into()),
         }
     }
@@ -646,5 +672,59 @@ fn representation_seams_and_roughness_corner() -> Result<(), UncertainError> {
         assert!(linked.re?.output.warning.is_some());
         assert!(linked.im?.output.warning.is_some());
     }
+    Ok(())
+}
+
+#[test]
+fn part2_bits_exact_inputs_and_near_limit() -> Result<(), UncertainError> {
+    use ricemath_thinfilm::{Layer, film, incoherent, interface};
+    let p = Polarization::P;
+    for sd in [0.0, 1e-4] {
+        let m = |v: f64| Measured::new(v, sd);
+        let layer = Layer::new_u(Complex::new_u(m(1.4)?, m(0.01)?), m(100.0)?);
+        let sub = Complex::new_u(m(1.5)?, m(0.1)?);
+        let plain_layer = Layer::new(Complex::new(1.4, 0.01), 100.0);
+        let plain_sub = Complex::new(1.5, 0.1);
+        let r = film_reflectance_u(p, m(1.1)?, layer, sub, m(550.0)?, m(0.3)?)?;
+        let want = film::film_reflectance(p, 1.1_f64, plain_layer, plain_sub, 550.0, 0.3)?;
+        assert_eq!(r.value.to_bits(), want.to_bits());
+        let t = film_transmittance_u(p, m(1.1)?, layer, sub, m(550.0)?, m(0.3)?)?;
+        let want = film::film_transmittance(p, 1.1_f64, plain_layer, plain_sub, 550.0, 0.3)?;
+        assert_eq!(t.value.to_bits(), want.to_bits());
+        let c = cascade_reflectance_u(m(0.04)?, m(0.96)?, m(0.04)?, m(0.96)?, m(0.04)?, m(0.9)?)?;
+        let want = incoherent::cascade_reflectance(0.04_f64, 0.96, 0.04, 0.96, 0.04, 0.9)?;
+        assert_eq!(c.value.to_bits(), want.to_bits());
+        let s = slab_reflectance_u(p, m(1.1)?, layer, m(1.0)?, m(550.0)?, m(0.3)?)?;
+        let want = incoherent::slab_reflectance(p, 1.1_f64, plain_layer, 1.0, 550.0, 0.3)?;
+        assert_eq!(s.value.to_bits(), want.to_bits());
+        let inc = Complex::new_u(m(1.1)?, m(0.0)?);
+        let w = rough_interface_reflectance_u(p, inc, sub, m(0.3)?, m(550.0)?, m(2.0)?)?;
+        let plain_inc = Complex::new(1.1, 0.0);
+        let want =
+            interface::rough_interface_reflectance(p, plain_inc, plain_sub, 0.3_f64, 550.0, 2.0)?;
+        assert_eq!(w.value.to_bits(), want.to_bits());
+        if sd == 0.0 {
+            for x in [r, t, c, s, w] {
+                assert_eq!(x.std_dev.to_bits(), 0.0_f64.to_bits());
+            }
+        }
+    }
+    // near_limit: a cascade input within 2 sd of 1, and a thickness within 2 sd of 0.
+    let m = |v: f64, u: f64| Measured::new(v, u);
+    let e = m(0.04, 0.0)?;
+    let c = cascade_transmittance_u(m(0.96, 0.0)?, e, e, m(0.96, 0.0)?, m(0.99, 0.01)?)?;
+    assert!(c.warning.is_some());
+    let index = Complex::new_u(m(1.5, 0.0)?, m(0.01, 0.0)?);
+    let layer = Layer::new_u(index, m(0.001, 0.01)?);
+    let i = internal_transmittance_u(layer, m(0.2, 0.0)?, m(550.0, 0.0)?)?;
+    assert!(i.warning.is_some());
+    let x = film_extremum_wavelength_u(
+        m(1.0, 0.0)?,
+        m(1.01, 0.01)?,
+        m(275.0, 0.0)?,
+        m(1.5, 0.0)?,
+        4.0,
+    )?;
+    assert!(x.warning.is_some());
     Ok(())
 }

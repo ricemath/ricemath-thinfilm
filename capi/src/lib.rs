@@ -941,6 +941,9 @@ pub extern "C" fn rm_thinfilm_error_kind_name(code: i32) -> *const c_char {
         3 => c"null_pointer",
         4 => c"panic",
         5 => c"unknown_error",
+        uncertain::RM_THINFILM_BAD_STD_DEV => c"bad_std_dev",
+        uncertain::RM_THINFILM_BAD_CORRELATION => c"bad_correlation",
+        uncertain::RM_THINFILM_UNAVAILABLE => c"unavailable",
         _ => c"unknown",
     }
     .as_ptr()

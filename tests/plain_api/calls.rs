@@ -193,11 +193,7 @@ macro_rules! run {
                 "film_reflection",
                 complex,
                 ricemath_thinfilm::film::film_reflection(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     1.0 + x,
                     Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
                     Complex::new(1.5 + x, 0.1 + x),
@@ -212,11 +208,7 @@ macro_rules! run {
                 "film_transmission",
                 complex,
                 ricemath_thinfilm::film::film_transmission(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     1.0 + x,
                     Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
                     Complex::new(1.5 + x, 0.1 + x),
@@ -231,11 +223,7 @@ macro_rules! run {
                 "film_reflectance",
                 scalar,
                 ricemath_thinfilm::film::film_reflectance(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     1.0 + x,
                     Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
                     Complex::new(1.5 + x, 0.1 + x),
@@ -250,11 +238,7 @@ macro_rules! run {
                 "film_transmittance",
                 scalar,
                 ricemath_thinfilm::film::film_transmittance(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     1.0 + x,
                     Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
                     Complex::new(1.5 + x, 0.1 + x),
@@ -351,11 +335,7 @@ macro_rules! run {
                 "slab_reflectance",
                 scalar,
                 ricemath_thinfilm::incoherent::slab_reflectance(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     1.0 + x,
                     Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
                     1.0 + x,
@@ -370,11 +350,7 @@ macro_rules! run {
                 "slab_transmittance",
                 scalar,
                 ricemath_thinfilm::incoherent::slab_transmittance(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     1.0 + x,
                     Layer::new(Complex::new(2.0 + x, 0.05), 100.0 + x),
                     1.0 + x,
@@ -397,11 +373,7 @@ macro_rules! run {
                 "fresnel_reflection",
                 complex,
                 ricemath_thinfilm::interface::fresnel_reflection(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     Complex::new(1.8 + x, 0.0),
                     Complex::new(1.4 + x, 0.1 + x),
                     0.3 + x
@@ -414,11 +386,7 @@ macro_rules! run {
                 "fresnel_transmission",
                 complex,
                 ricemath_thinfilm::interface::fresnel_transmission(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     Complex::new(1.8 + x, 0.0),
                     Complex::new(1.4 + x, 0.1 + x),
                     0.3 + x
@@ -431,11 +399,7 @@ macro_rules! run {
                 "interface_reflectance",
                 scalar,
                 ricemath_thinfilm::interface::interface_reflectance(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     Complex::new(1.8 + x, 0.0),
                     Complex::new(1.4 + x, 0.1 + x),
                     0.3 + x
@@ -448,11 +412,7 @@ macro_rules! run {
                 "interface_transmittance",
                 scalar,
                 ricemath_thinfilm::interface::interface_transmittance(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     Complex::new(1.8 + x, 0.0),
                     Complex::new(1.4 + x, 0.1 + x),
                     0.3 + x
@@ -465,11 +425,7 @@ macro_rules! run {
                 "rough_reflection",
                 complex,
                 ricemath_thinfilm::interface::rough_reflection(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     Complex::new(1.8 + x, 0.0),
                     Complex::new(1.4 + x, 0.1 + x),
                     0.3 + x,
@@ -484,11 +440,7 @@ macro_rules! run {
                 "debye_waller_reflection",
                 complex,
                 ricemath_thinfilm::interface::debye_waller_reflection(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     Complex::new(1.8 + x, 0.0),
                     Complex::new(1.4 + x, 0.1 + x),
                     0.3 + x,
@@ -503,11 +455,7 @@ macro_rules! run {
                 "rough_transmission",
                 complex,
                 ricemath_thinfilm::interface::rough_transmission(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     Complex::new(1.8 + x, 0.0),
                     Complex::new(1.4 + x, 0.1 + x),
                     0.3 + x,
@@ -522,11 +470,7 @@ macro_rules! run {
                 "rough_interface_reflectance",
                 scalar,
                 ricemath_thinfilm::interface::rough_interface_reflectance(
-                    if point % 2 == 0 {
-                        Polarization::S
-                    } else {
-                        Polarization::P
-                    },
+                    [Polarization::S, Polarization::P, Polarization::S][usize::from(point)],
                     Complex::new(1.8 + x, 0.0),
                     Complex::new(1.4 + x, 0.1 + x),
                     0.3 + x,

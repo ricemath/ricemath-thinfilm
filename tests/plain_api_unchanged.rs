@@ -90,10 +90,8 @@ fn snapshot() -> std::io::Result<Pins> {
 fn differences(expected: &Pins, actual: &Pins) -> Vec<String> {
     expected
         .iter()
-        .filter_map(|(name, value)| {
-            (actual.get(name) != Some(value))
-                .then(|| format!("{name}: pinned {value}; current {:?}", actual.get(name)))
-        })
+        .filter(|(name, value)| actual.get(*name) != Some(*value))
+        .map(|(name, value)| format!("{name}: pinned {value}; current {:?}", actual.get(name)))
         .collect()
 }
 
@@ -125,7 +123,7 @@ fn signature_and_result_mutations_name_the_function() {
         let expected = Pins::from([(key.to_owned(), "original".to_owned())]);
         let mut actual = expected.clone();
         actual.insert("RUST\tnew_function".to_owned(), "new".to_owned());
-        assert!(differences(&expected, &actual).is_empty());
+        assert_eq!(differences(&expected, &actual), Vec::<String>::new());
         actual.insert(key.to_owned(), "changed".to_owned());
         assert!(differences(&expected, &actual)[0].contains("brewster_angle"));
         actual.remove(key);

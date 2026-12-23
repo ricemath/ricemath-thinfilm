@@ -10,8 +10,10 @@ mod common;
 #[ignore = "elapsed timings are observations, not a gate threshold"]
 fn time_plain_calls() {
     use core::hint::black_box;
+    use ricemath_thinfilm::{
+        Complex, Layer, Polarization, brewster_angle, film_reflectance, interface_reflectance,
+    };
     use std::time::Instant;
-    use ricemath_thinfilm::{Complex, Layer, Polarization, brewster_angle, film_reflectance, interface_reflectance};
 
     macro_rules! measure {
         ($ty:ty, $name:literal, $call:expr) => {{
@@ -32,8 +34,24 @@ fn time_plain_calls() {
     macro_rules! run {
         ($ty:ty) => {
             measure!($ty, "brewster_angle", |x: $ty| brewster_angle(1.0 + x, 1.5));
-            measure!($ty, "interface_reflectance", |x: $ty| interface_reflectance(Polarization::S, Complex::real(1.0 + x), Complex::new(1.5, 0.1), 0.3));
-            measure!($ty, "film_reflectance", |x: $ty| film_reflectance(Polarization::S, 1.0 + x, Layer::new(Complex::new(2.0, 0.05), 100.0), Complex::real(1.5), 550.0, 0.3));
+            measure!(
+                $ty,
+                "interface_reflectance",
+                |x: $ty| interface_reflectance(
+                    Polarization::S,
+                    Complex::real(1.0 + x),
+                    Complex::new(1.5, 0.1),
+                    0.3
+                )
+            );
+            measure!($ty, "film_reflectance", |x: $ty| film_reflectance(
+                Polarization::S,
+                1.0 + x,
+                Layer::new(Complex::new(2.0, 0.05), 100.0),
+                Complex::real(1.5),
+                550.0,
+                0.3
+            ));
         };
     }
     run!(f64);

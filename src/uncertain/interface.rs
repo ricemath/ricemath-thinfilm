@@ -14,6 +14,8 @@ enum Kind {
     Transmittance,
     Rough,
     Debye,
+    RoughT,
+    RoughR,
 }
 
 fn root_derivative(
@@ -49,6 +51,10 @@ fn flux_derivative(
     }
 }
 // Differentiate the mathematical coefficients, never the floating-point implementation's branches.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table of closed-form slopes for each coefficient kind"
+)]
 fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
     let [nr, nk, tr, tk, xi, wavelength, roughness] = v;
     let ni = Complex::new(nr, nk);
@@ -93,6 +99,33 @@ fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
                 2.0 * (t.conj() * dt).re * (ft / fi)
                     + t.norm_sqr() * (dft / fi - (ft / fi) * (dfi / fi)),
             )
+        }
+        Kind::RoughT => {
+            let scale = 2.0 * core::f64::consts::PI * roughness / wavelength;
+            let dscale = 2.0
+                * core::f64::consts::PI
+                * (unit(6) / wavelength - (roughness / wavelength) * unit(5) / wavelength);
+            let diff = qi - qt;
+            let slope_diff = dqi - dqt;
+            let exponent = (diff * diff).scale(0.5 * scale * scale);
+            let dexponent =
+                (diff * slope_diff).scale(scale * scale) + (diff * diff).scale(scale * dscale);
+            let e = Complex::new(exponent.im, -exponent.re).cis();
+            (dt + t * dexponent) * e
+        }
+        Kind::RoughR => {
+            let product = qi * qt;
+            let scale = 2.0 * core::f64::consts::PI * roughness / wavelength;
+            let dscale = 2.0
+                * core::f64::consts::PI
+                * (unit(6) / wavelength - (roughness / wavelength) * unit(5) / wavelength);
+            let exponent = product.scale(-2.0 * scale * scale);
+            let dexponent = (dqi * qt + qi * dqt).scale(-2.0 * scale * scale)
+                + product.scale(-4.0 * scale * dscale);
+            let e = Complex::new(exponent.im, -exponent.re).cis();
+            let z = r * e;
+            let dz = (dr + r * dexponent) * e;
+            Complex::real(2.0 * (z.conj() * dz).re)
         }
         Kind::Rough | Kind::Debye => {
             let product = if matches!(kind, Kind::Rough) {
@@ -925,4 +958,179 @@ pub fn debye_waller_reflection_propagate<T: Float>(
         true,
     )?;
     Ok(result)
+}
+
+/// Rough transmission with analytic uncertainty propagation.
+/// # Usage
+/// Measured inputs follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`, wavelength, roughness.
+/// Nominal units and ranges match [`crate::interface::rough_transmission`].
+/// Real and imaginary components report availability independently.
+/// # Errors
+/// Rejects invalid nominal inputs, standard deviations, or all-unavailable outputs.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Complex, Polarization, uncertain::*};
+/// let m = |x| Measured::exact(x);
+/// let result = rough_transmission_u(Polarization::S, Complex::new_u(m(1.0_f64), m(0.0)), Complex::new_u(m(1.5), m(0.0)), m(0.3), m(550.0), m(2.0)).unwrap();
+/// assert!(result.re.is_ok());
+/// ```
+/// # See also
+/// [`crate::interface::rough_transmission`].
+pub fn rough_transmission_u<T: Float>(
+    polarization: Polarization,
+    incident: Complex<Measured<T>>,
+    transmitted: Complex<Measured<T>>,
+    tangential_index: Measured<T>,
+    wavelength: Measured<T>,
+    roughness: Measured<T>,
+) -> Result<ComplexUncertain<T>, UncertainError> {
+    let (v, u) = rough_arrays(
+        incident,
+        transmitted,
+        tangential_index,
+        wavelength,
+        roughness,
+    );
+    let r = rough_transmission_propagate(polarization, v, u, None)?;
+    Ok(ComplexUncertain {
+        re: r.re.map(|x| x.output),
+        im: r.im.map(|x| x.output),
+    })
+}
+/// Rough transmission with analytic uncertainty propagation and full gradients.
+/// # Usage
+/// Real input components follow the plain signature; the matrix is optional.
+/// # Errors
+/// Rejects invalid nominal inputs, standard deviations, correlations, or all-unavailable outputs.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Polarization, uncertain::*};
+/// let r = rough_transmission_propagate(Polarization::S, [1.0_f64, 0.0, 1.5, 0.0, 0.3, 550.0, 2.0], [0.001; 7], None).unwrap();
+/// assert!(r.re.is_ok());
+/// ```
+/// # See also
+/// [`crate::interface::rough_transmission`].
+pub fn rough_transmission_propagate<T: Float>(
+    polarization: Polarization,
+    values: [T; 7],
+    std_dev: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+) -> Result<ComplexPropagated<T, 7>, UncertainError> {
+    let [nr, nk, tr, tk, xi, wl, sg] = values;
+    let nominal = crate::interface::rough_transmission(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+        wl,
+        sg,
+    )?;
+    run(
+        Kind::RoughT,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        nominal,
+        true,
+    )
+}
+/// Rough interface reflectance with analytic uncertainty propagation.
+/// # Usage
+/// Measured inputs follow the plain signature: incident.re, incident.im, transmitted.re, transmitted.im, `tangential_index`, wavelength, roughness.
+/// Nominal units and ranges match [`crate::interface::rough_interface_reflectance`].
+/// # Errors
+/// Rejects invalid nominal inputs, standard deviations, or an unavailable output.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Complex, Polarization, uncertain::*};
+/// let m = |x| Measured::exact(x);
+/// let result = rough_interface_reflectance_u(Polarization::S, Complex::new_u(m(1.0_f64), m(0.0)), Complex::new_u(m(1.5), m(0.0)), m(0.3), m(550.0), m(2.0)).unwrap();
+/// assert!(result.std_dev >= 0.0);
+/// ```
+/// # See also
+/// [`crate::interface::rough_interface_reflectance`].
+pub fn rough_interface_reflectance_u<T: Float>(
+    polarization: Polarization,
+    incident: Complex<Measured<T>>,
+    transmitted: Complex<Measured<T>>,
+    tangential_index: Measured<T>,
+    wavelength: Measured<T>,
+    roughness: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (v, u) = rough_arrays(
+        incident,
+        transmitted,
+        tangential_index,
+        wavelength,
+        roughness,
+    );
+    Ok(rough_interface_reflectance_propagate(polarization, v, u, None)?.output)
+}
+/// Rough interface reflectance with analytic uncertainty propagation and full gradient.
+/// # Usage
+/// Real input components follow the plain signature; the matrix is optional.
+/// # Errors
+/// Rejects invalid nominal inputs, standard deviations, correlations, or an unavailable output.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Polarization, uncertain::*};
+/// let r = rough_interface_reflectance_propagate(Polarization::S, [1.0_f64, 0.0, 1.5, 0.0, 0.3, 550.0, 2.0], [0.001; 7], None).unwrap();
+/// assert!(r.output.std_dev >= 0.0);
+/// ```
+/// # See also
+/// [`crate::interface::rough_interface_reflectance`].
+pub fn rough_interface_reflectance_propagate<T: Float>(
+    polarization: Polarization,
+    values: [T; 7],
+    std_dev: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+) -> Result<Propagated<T, 7>, UncertainError> {
+    let [nr, nk, tr, tk, xi, wl, sg] = values;
+    let nominal = crate::interface::rough_interface_reflectance(
+        polarization,
+        Complex::new(nr, nk),
+        Complex::new(tr, tk),
+        xi,
+        wl,
+        sg,
+    )?;
+    let result = run(
+        Kind::RoughR,
+        polarization,
+        values,
+        std_dev,
+        correlation,
+        Complex::real(nominal),
+        true,
+    )?;
+    Ok(result.re?)
+}
+fn rough_arrays<T: Float>(
+    incident: Complex<Measured<T>>,
+    transmitted: Complex<Measured<T>>,
+    xi: Measured<T>,
+    wavelength: Measured<T>,
+    roughness: Measured<T>,
+) -> ([T; 7], [T; 7]) {
+    (
+        [
+            incident.re.value(),
+            incident.im.value(),
+            transmitted.re.value(),
+            transmitted.im.value(),
+            xi.value(),
+            wavelength.value(),
+            roughness.value(),
+        ],
+        [
+            incident.re.std_dev(),
+            incident.im.std_dev(),
+            transmitted.re.std_dev(),
+            transmitted.im.std_dev(),
+            xi.std_dev(),
+            wavelength.std_dev(),
+            roughness.std_dev(),
+        ],
+    )
 }

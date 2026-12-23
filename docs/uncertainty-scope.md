@@ -291,6 +291,27 @@ The sealed Float methods are listed for completeness; private implementation met
 | `src/uncertain.rs::value` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain.rs::std_dev` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain.rs::new_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::rough_transmission_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::rough_transmission_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::rough_interface_reflectance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::rough_interface_reflectance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::new_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::$u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::$prop` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::film_phase_thickness_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::film_phase_thickness_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::film_extremum_wavelength_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::film_extremum_wavelength_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::film_thickness_from_fringes_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::film_thickness_from_fringes_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::internal_transmittance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::internal_transmittance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::cascade_reflectance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::cascade_reflectance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::cascade_transmittance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::cascade_transmittance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::slab_reflectance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/film.rs::slab_reflectance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 
 ## Seam definitions and domain edges
 

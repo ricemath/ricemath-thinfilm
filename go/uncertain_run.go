@@ -16,9 +16,12 @@ type runSpec[T Float] struct {
 	names []string
 	angle int // index of the angle input, or -1
 	plain func(v []T) (T, error)
-	slope func(v []float64) []float64
+	// slope returns the gradient; dev gives the standard deviation of a gradient.
+	slope func(v []float64, dev func(g []float64) float64) []float64
 	edge  edgeFunc // nil when there is no seam warning
 	seam  string
+	// plainFirst calls the plain function before the standard deviation check.
+	plainFirst bool
 }
 
 func measuredSplit[T Float](m ...Measured[T]) (v, u []T) {
@@ -104,16 +107,24 @@ func propagateOne[T Float](s runSpec[T], v, u []T, r [][]T, full bool) (Result[T
 	if len(v) != n || len(u) != n {
 		return Result[T]{}, &InvalidInputError{Name: "values", Reason: "length differs from the input count"}
 	}
+	var nominal T
+	var err error
+	if s.plainFirst {
+		if nominal, err = s.plain(v); err != nil {
+			return Result[T]{}, err
+		}
+	}
 	l, err := factorU(u, r, s.names)
 	if err != nil {
 		return Result[T]{}, err
 	}
-	nominal, err := s.plain(v)
-	if err != nil {
-		return Result[T]{}, err
+	if !s.plainFirst {
+		if nominal, err = s.plain(v); err != nil {
+			return Result[T]{}, err
+		}
 	}
 	vv := toF64(v)
-	g := s.slope(vv)[:n]
+	g := s.slope(vv, func(g []float64) float64 { return deviation64(g[:n], u, l) })[:n]
 	w := limits(v, u, s.names, s.angle)
 	if s.edge != nil {
 		d, eg := s.edge(vv)

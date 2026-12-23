@@ -82,7 +82,7 @@ func angleSlopes(kind angleKind, v []float64) []float64 {
 
 func angleSpec[T Float](kind angleKind, n int, plain func(v []T) (T, error)) runSpec[T] {
 	s := runSpec[T]{names: angleNames[:n], angle: -1, plain: plain, seam: "incident sin(angle) = transmitted",
-		slope: func(v []float64) []float64 { return angleSlopes(kind, v) }}
+		slope: func(v []float64, _ func([]float64) float64) []float64 { return angleSlopes(kind, v) }}
 	if n >= 3 {
 		s.angle = 2
 	}

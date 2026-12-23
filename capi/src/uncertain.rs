@@ -9,7 +9,7 @@ use core::ffi::c_char;
 use ricemath_thinfilm::uncertain::{
     ComplexPropagated, Propagated, Unavailable, UncertainError, WarningKind,
 };
-use ricemath_thinfilm::{Float, Polarization, uncertain};
+use ricemath_thinfilm::{Complex, Float, Polarization, uncertain};
 
 /// A standard deviation is negative, infinite or NaN; position + 1 in the high bytes.
 pub const RM_THINFILM_BAD_STD_DEV: i32 = 6;
@@ -155,12 +155,8 @@ fn run_prop<T: Float, const N: usize, const M: usize>(
                 grad[j] = p.gradient;
                 if let Some(w) = p.output.warning {
                     // Only `near_limit` exists; the kind is non-exhaustive.
-                    let kind = if matches!(w.kind, WarningKind::NearLimit) {
-                        RM_THINFILM_NOTE_NEAR_LIMIT
-                    } else {
-                        RM_THINFILM_NOTE_NEAR_LIMIT
-                    };
-                    note[j] = note_of(kind, slot(&names, w.input));
+                    let WarningKind::NearLimit = w.kind else { continue };
+                    note[j] = note_of(RM_THINFILM_NOTE_NEAR_LIMIT, slot(&names, w.input));
                 }
             }
             Err(e) => note[j] = note_of(RM_THINFILM_NOTE_UNAVAILABLE, slot(&names, e.reason)),
@@ -250,3 +246,104 @@ prop_export!("Pseudo dielectric function [re, im]; inputs r_p (2), r_s (2), ambi
 prop_export!("Quarter-wave thickness; inputs index, wavelength, tangential_index.", rm_thinfilm_quarter_wave_thickness_propagate, rm_thinfilm_quarter_wave_thickness_propagate_f32, 3, 1, ["index", "wavelength", "tangential_index"], [], |v, u, r| Ok(uncertain::quarter_wave_thickness_propagate(v, u, r).map(one)));
 prop_export!("Bragg reflectance; exact pairs, then inputs high, low, ambient, substrate.", rm_thinfilm_bragg_reflectance_propagate, rm_thinfilm_bragg_reflectance_propagate_f32, 4, 1, ["high", "low", "ambient", "substrate"], [pairs: u32], |v, u, r| Ok(uncertain::bragg_reflectance_propagate(pairs, v, u, r).map(one)));
 prop_export!("Bragg bandwidth; inputs high, low.", rm_thinfilm_bragg_bandwidth_propagate, rm_thinfilm_bragg_bandwidth_propagate_f32, 2, 1, ["high", "low"], [], |v, u, r| Ok(uncertain::bragg_bandwidth_propagate(v, u, r).map(one)));
+
+fn bad_correlation<T: Float, const N: usize>(r: &[[T; N]; N]) -> Option<&'static str> {
+    for (i, row) in r.iter().enumerate() {
+        for (j, x) in row.iter().enumerate() {
+            let other = r.get(j).and_then(|q| q.get(i)).copied()?;
+            if !x.is_finite() {
+                return Some("is not finite");
+            }
+            if *x != other {
+                return Some("is not symmetric");
+            }
+            if i == j && *x != T::ONE {
+                return Some("diagonal is not 1");
+            }
+            if x.abs() > T::ONE {
+                return Some("is not positive semidefinite");
+            }
+        }
+    }
+    None
+}
+
+/// First-order propagation of `ellipsometric_angles`: inputs r_p.re, r_p.im, r_s.re, r_s.im.
+/// Delta wraps at the negative real axis of r_p conj(r_s); an interval that reaches the wrap
+/// makes delta unavailable (jump). Psi is smooth.
+fn ellipsometric_angles_prop<T: Float>(
+    v: [T; 4],
+    u: [T; 4],
+    r: Option<[[T; 4]; 4]>,
+) -> Result<[Res<T, 4>; 2], UncertainError> {
+    let [a, b, c, d] = v;
+    let [psi, delta] = ricemath_thinfilm::ellipsometry::ellipsometric_angles(
+        Complex::new(a, b),
+        Complex::new(c, d),
+    )?;
+    if let Some(reason) = r.as_ref().and_then(bad_correlation) {
+        return Err(UncertainError::BadCorrelation { reason });
+    }
+    let (a, b, c, d) = (a.to_f64(), b.to_f64(), c.to_f64(), d.to_f64());
+    let mp = T::from_f64(a).hypot(T::from_f64(b)).to_f64();
+    let ms = T::from_f64(c).hypot(T::from_f64(d)).to_f64();
+    let mut r2 = mp * mp + ms * ms;
+    if !(r2.is_finite() && r2 > 0.0) {
+        r2 = 1.0;
+    }
+    let (mp2, ms2) = (mp * mp, ms * ms);
+    let gpsi = [
+        ms / r2 * a / mp,
+        ms / r2 * b / mp,
+        -mp / r2 * c / ms,
+        -mp / r2 * d / ms,
+    ];
+    let gdel = [-b / mp2, a / mp2, d / ms2, -c / ms2];
+    let sds = u.map(Float::to_f64);
+    let sd_of = |g: &[f64; 4]| {
+        let mut var = 0.0;
+        for i in 0..4 {
+            for j in 0..4 {
+                let rho = match (&r, i == j) {
+                    (_, true) => 1.0,
+                    (Some(m), false) => m.get(i).and_then(|q| q.get(j)).map_or(0.0, |x| x.to_f64()),
+                    (None, false) => 0.0,
+                };
+                var += g.get(i).copied().unwrap_or(0.0)
+                    * g.get(j).copied().unwrap_or(0.0)
+                    * rho
+                    * sds.get(i).copied().unwrap_or(0.0)
+                    * sds.get(j).copied().unwrap_or(0.0);
+            }
+        }
+        T::from_f64(var.max(0.0)).sqrt()
+    };
+    let to_t = |g: [f64; 4]| g.map(T::from_f64);
+    let p_psi = Propagated {
+        output: uncertain::Uncertain {
+            value: psi,
+            std_dev: sd_of(&gpsi),
+            warning: None,
+        },
+        gradient: to_t(gpsi),
+    };
+    let sd_delta = sd_of(&gdel);
+    let wrap = core::f64::consts::PI - delta.to_f64().abs();
+    let jump = u.iter().any(|x| *x > T::ZERO) && 2.0 * sd_delta.to_f64() >= wrap;
+    let p_delta = if jump {
+        Err(Unavailable {
+            reason: "r_p conj(r_s) crosses the negative real axis within two standard deviations",
+        })
+    } else {
+        Ok(Propagated {
+            output: uncertain::Uncertain {
+                value: delta,
+                std_dev: sd_delta,
+                warning: None,
+            },
+            gradient: to_t(gdel),
+        })
+    };
+    Ok([Ok(p_psi), p_delta])
+}
+prop_export!("Ellipsometric angles [psi, delta]; inputs r_p (2), r_s (2). Delta is unavailable at the phase wrap.", rm_thinfilm_ellipsometric_angles_propagate, rm_thinfilm_ellipsometric_angles_propagate_f32, 4, 2, ["r_p", "r_p", "r_s", "r_s"], [], |v, u, r| Ok(ellipsometric_angles_prop(v, u, r)));

@@ -1,3 +1,0 @@
-THINFILM-UNCERTAIN-07-GO-2: fix exhaustive and funlen lint in uncertain_angles.go
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

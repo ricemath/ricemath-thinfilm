@@ -416,6 +416,61 @@ mkdir -p target/csharp
 cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/csharp/fixture_results.tsv
 RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" dotnet target/csharp/bin/Tests/Debug/net10.0/Tests.dll target/csharp/fixture_results.tsv
 
+step "C#: NuGet package for this platform, replay from the local package with no library variable"
+python3 -I - <<'PYTHON'
+import re, sys
+from pathlib import Path
+import xml.etree.ElementTree as ET
+cargo = re.search(r'^version = "([^"]*)"', Path("Cargo.toml").read_text(), re.M).group(1)
+root = ET.parse("csharp/src/RiceMath.Thinfilm.csproj").getroot()
+def prop(name):
+    for node in root.iter(name):
+        return (node.text or "").strip()
+    return ""
+if prop("Version") != cargo:
+    sys.exit("gate: ERROR: csharp version is not the Cargo.toml version " + cargo)
+for name, want in (("PackageId", "RiceMath.Thinfilm"), ("PackageLicenseExpression", "MIT OR Apache-2.0"),
+                   ("PackageProjectUrl", "https://ricemath.com"), ("PackageReadmeFile", "README.md")):
+    if prop(name) != want:
+        sys.exit("gate: ERROR: csharp package field %s is not %s" % (name, want))
+for name in ("RepositoryUrl", "Description", "GenerateDocumentationFile"):
+    if not prop(name):
+        sys.exit("gate: ERROR: csharp package field %s is missing" % name)
+if list(root.iter("PackageReference")):
+    sys.exit("gate: ERROR: the csharp package must have no package dependency")
+workflow = Path(".github/workflows/nuget.yml").read_text()
+uses = [l for l in workflow.splitlines() if l.strip().lstrip("- ").startswith("uses:")]
+if not uses or any("ricemath/" in l for l in uses):
+    sys.exit("gate: ERROR: nuget.yml uses a workflow of another repository")
+if any(not re.search(r"@[0-9a-f]{40}\b", l) for l in uses):
+    sys.exit("gate: ERROR: nuget.yml has an action that is not pinned to a full commit id")
+if "tags: ['v*']" not in workflow or "environment: nuget" not in workflow:
+    sys.exit("gate: ERROR: nuget.yml must publish on v* tags from the environment nuget")
+PYTHON
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) nuget_rid=linux-x64 ;;
+  Linux-aarch64) nuget_rid=linux-arm64 ;;
+  *) nuget_rid= ;;
+esac
+if [ -n "$nuget_rid" ]; then
+  cargo_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+  rm -rf target/csharp/native-stage target/csharp/packages target/csharp/nuget-cache target/csharp/bin/PackageTests target/csharp/obj/PackageTests
+  mkdir -p "target/csharp/native-stage/runtimes/$nuget_rid/native" target/csharp/packages
+  cp target/release/libricemath_thinfilm_capi.so "target/csharp/native-stage/runtimes/$nuget_rid/native/"
+  dotnet pack csharp/src/RiceMath.Thinfilm.csproj -c Release --configfile csharp/NuGet.config -o target/csharp/packages "-p:NativeStaging=$PWD/target/csharp/native-stage"
+  package="target/csharp/packages/RiceMath.Thinfilm.$cargo_version.nupkg"
+  test -f "$package" || fail "the NuGet package for version $cargo_version was not made"
+  python3 -I - "$package" "$nuget_rid" <<'PYTHON'
+import sys, zipfile
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+for want in ("runtimes/%s/native/libricemath_thinfilm_capi.so" % sys.argv[2], "README.md", "RiceMath.Thinfilm.nuspec"):
+    if want not in names:
+        sys.exit("gate: ERROR: the NuGet package lacks " + want)
+PYTHON
+  env -u RICEMATH_THINFILM_LIB -u LD_LIBRARY_PATH dotnet build csharp/package-tests/PackageTests.csproj -c Release --configfile csharp/NuGet.config "-p:RestoreSources=$PWD/target/csharp/packages" "-p:RestorePackagesPath=$PWD/target/csharp/nuget-cache" "-p:PackageVersion=$cargo_version" -warnaserror
+  env -u RICEMATH_THINFILM_LIB -u LD_LIBRARY_PATH dotnet target/csharp/bin/PackageTests/Release/net10.0/PackageTests.dll target/csharp/fixture_results.tsv
+fi
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod

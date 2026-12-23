@@ -317,6 +317,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"stack_flux_at":                  StackFluxAt[float64],
 		"stack_absorption_density":       StackAbsorptionDensity[float64],
 	}
+	checkGoPorts(t, ports)
+}
+
+func checkGoPorts(t *testing.T, ports map[string]any) {
+	t.Helper()
 	require(t, len(ports) == 58, "58 public Rust functions")
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)

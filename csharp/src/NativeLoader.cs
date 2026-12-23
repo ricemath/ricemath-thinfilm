@@ -19,6 +19,11 @@ internal static unsafe partial class Native
         : OperatingSystem.IsMacOS() ? "libricemath_thinfilm_capi.dylib"
         : "libricemath_thinfilm_capi.so";
 
+    // The folder name in the package: linux-x64, osx-arm64, win-x64 and so on.
+    private static string PortableRuntime =>
+        (OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux")
+        + "-" + RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
+
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != Lib)
@@ -33,10 +38,10 @@ internal static unsafe partial class Native
         }
 
         string folder = AppContext.BaseDirectory;
-        string runtime = RuntimeInformation.RuntimeIdentifier;
         foreach (string candidate in new[]
         {
-            Path.Combine(folder, "runtimes", runtime, "native", FileName),
+            Path.Combine(folder, "runtimes", PortableRuntime, "native", FileName),
+            Path.Combine(folder, "runtimes", RuntimeInformation.RuntimeIdentifier, "native", FileName),
             Path.Combine(folder, FileName),
         })
         {

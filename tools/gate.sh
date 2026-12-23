@@ -437,7 +437,7 @@ for name in ("RepositoryUrl", "Description", "GenerateDocumentationFile"):
     if not prop(name):
         sys.exit("gate: ERROR: csharp package field %s is missing" % name)
 if list(root.iter("PackageReference")):
-    sys.exit("gate: ERROR: the csharp package must have no package dependency")
+    sys.exit("gate: ERROR: the csharp package needs no package dependency")
 workflow = Path(".github/workflows/nuget.yml").read_text()
 uses = [l for l in workflow.splitlines() if l.strip().lstrip("- ").startswith("uses:")]
 if not uses or any("ricemath/" in l for l in uses):

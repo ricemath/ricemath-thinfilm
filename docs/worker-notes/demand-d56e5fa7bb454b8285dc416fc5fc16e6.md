@@ -1,3 +1,4 @@
 - Plan: Ada is a pure Ada port (errors are values). Task too large for 40 min; do the Angles group (6 functions) fully, with overloads, Note, Image, tests, docs, gate, changelog.
 - Remaining groups (film, plane_interface, stack, incoherent, quarterwave, ellipsometry) go to a continuation: report PARTIAL.
 - 2026-12-24T02:17:48Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-d56e5fa7bb454b8285dc416fc5fc16e6.md.
+- Done: angles group overloads, AUnit case Uncertain_Tests (built, not run: running test_runner needed approval), docs/ada.md section, CHANGELOG. Remaining: film, plane_interface, stack, incoherent, quarterwave, ellipsometry groups; seams; functions.md.

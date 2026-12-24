@@ -234,7 +234,7 @@ body.extend(("\ncontains\n", """  function c_text(code) result(text)
     end if
   end function note_text_complex
 
-""")
+"""))
 
 
 def flat_expr(f, field):

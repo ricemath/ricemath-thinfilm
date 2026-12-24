@@ -2,6 +2,8 @@
 use core::{cell::RefCell, ffi::CStr};
 use ricemath_thinfilm::{self as optics, Complex, Error, Float, Layer, Polarization};
 use ricemath_thinfilm_capi as capi;
+mod propagate;
+use propagate::Precision;
 /// Malformed call status.
 pub const RM_THINFILM_WASM_BAD_CALL: i32 = 100;
 macro_rules! names {
@@ -369,6 +371,66 @@ pub extern "C" fn rm_thinfilm_wasm_args(count: u32) -> u32 {
         address(s.args.as_ptr())
     })
 }
+/// Uncertain call. Arguments: the lead value (only for functions that have one), the nominal
+/// values, then the standard deviations. Result: values, standard deviations, notes, then the
+/// gradient row by row. Notes are `kind + 256 * (input position + 1)`.
+fn propagate_call<T: Precision>(function: u32, s: &mut State) -> i32 {
+    fn fail(s: &mut State, reason: &'static str) -> i32 {
+        s.out.clear();
+        s.detail = detail(Fault::BadCall(reason));
+        s.detail.code
+    }
+    let Some(name) = FUNCTION_NAMES
+        .get(usize::try_from(function).unwrap_or(usize::MAX))
+        .and_then(|n| n.to_str().ok())
+    else {
+        return fail(s, "unknown function");
+    };
+    let Some((kind, n, m)) = propagate::lookup(name) else {
+        return fail(s, "the function has no uncertain form");
+    };
+    let lead_count = usize::from(kind != 0);
+    if s.args.len() != lead_count + 2 * n {
+        return fail(s, "invalid argument count");
+    }
+    let lead = if kind == 0 { 0.0 } else { s.args[0] };
+    let whole = lead.is_finite() && lead.fract() == 0.0;
+    if (kind == 2 && !(whole && (0.0..=4_294_967_295.0).contains(&lead)))
+        || (kind == 1 && !(whole && lead.abs() < 2.0e9))
+    {
+        return fail(s, "invalid lead argument");
+    }
+    let body: Vec<T> = s.args[lead_count..].iter().map(|x| T::wire(*x)).collect();
+    let (v, sd) = body.split_at(n);
+    let mut ov = vec![T::wire(f64::NAN); m];
+    let mut os = ov.clone();
+    let mut on = vec![0_i32; m];
+    let mut g = vec![T::wire(f64::NAN); m * n];
+    s.detail = zero_detail();
+    let detail_ptr = &raw mut s.detail;
+    let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
+        // SAFETY: the buffers have the extents the table gives for this function.
+        unsafe {
+            T::go(name, lead, v.as_ptr(), sd.as_ptr(), ov.as_mut_ptr(), os.as_mut_ptr(), on.as_mut_ptr(), g.as_mut_ptr(), detail_ptr)
+        }
+    }));
+    let code = match result {
+        Ok(Some(code)) => code,
+        _ => return fail(s, "the function has no uncertain form"),
+    };
+    s.out.clear();
+    if code != 0 {
+        return code;
+    }
+    s.out.extend(ov.iter().map(|x| x.back()));
+    s.out.extend(os.iter().map(|x| x.back()));
+    s.out.extend(on.iter().map(|x| f64::from(*x)));
+    s.out.extend(g.iter().map(|x| x.back()));
+    0
+}
+fn run_propagate<T: Precision>(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| propagate_call::<T>(function, s))
+}
 macro_rules! export {
     ($name:ident($($arg:ident: $ty:ty),*) -> $out:ty => $body:expr) => {
         #[doc = concat!("Module ABI: `", stringify!($name), "`; see docs/wasm.md.")]
@@ -378,6 +440,9 @@ macro_rules! export {
 }
 export!( rm_thinfilm_wasm_call(function: u32) -> i32 => run::<f64>(function) );
 export!( rm_thinfilm_wasm_call_f32(function: u32) -> i32 => run::<f32>(function) );
+export!( rm_thinfilm_wasm_propagate(function: u32) -> i32 => run_propagate::<f64>(function) );
+export!( rm_thinfilm_wasm_propagate_f32(function: u32) -> i32 => run_propagate::<f32>(function) );
+export!( rm_thinfilm_wasm_note_text(note: i32) -> u32 => address(capi::rm_thinfilm_uncertain_note_text(note)) );
 export!(rm_thinfilm_wasm_result_ptr() -> u32 => STATE.with_borrow(|s| address(s.out.as_ptr())));
 export!(rm_thinfilm_wasm_result_len() -> u32 => STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)));
 export!(rm_thinfilm_wasm_error_ptr() -> u32 => STATE.with_borrow(|s| address(&raw const s.detail)));

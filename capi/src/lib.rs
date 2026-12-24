@@ -5,7 +5,9 @@
 extern crate std;
 use core::ffi::c_char;
 use ricemath_thinfilm::{Complex, Error, Float, Layer, Polarization};
+mod measured;
 mod uncertain;
+pub use measured::*;
 pub use uncertain::*;
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]

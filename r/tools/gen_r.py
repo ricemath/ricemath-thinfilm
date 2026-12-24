@@ -178,6 +178,8 @@ def build(
     body, args, rargs = [], [], []
     ins = params[:-2]  # the last two are out and detail
     out_t = params[-2][0]
+    if name == "tristimulus":  # the header declares a plain pointer; the C library writes X, Y and Z
+        out_t = "float out[3]" if f32 else "double out[3]"
     i = 0
     while i < len(ins):
         ctype, cname = ins[i]

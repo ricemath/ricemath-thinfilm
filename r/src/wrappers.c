@@ -1571,11 +1571,11 @@ static SEXP w_tristimulus(SEXP a_spectrum, SEXP a_x_weights, SEXP a_y_weights, S
   const double *v_y_weights = real_vec_d(a_y_weights);
   const double *v_z_weights = real_vec_d(a_z_weights);
   size_t len = spec_len(a_spectrum, a_x_weights, a_y_weights, a_z_weights);
-  double out = 0;
+  double out[3] = {0};
   rm_thinfilm_error_detail detail;
   memset(&detail, 0, sizeof detail);
-  int32_t status = rm_thinfilm_tristimulus(v_spectrum, v_x_weights, v_y_weights, v_z_weights, len, &out, &detail);
-  return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+  int32_t status = rm_thinfilm_tristimulus(v_spectrum, v_x_weights, v_y_weights, v_z_weights, len, out, &detail);
+  return finish(status, &detail, status == 0 ? mk_vector_d(out, 3) : R_NilValue);
 }
 
 static SEXP w_tristimulus_f32(SEXP a_spectrum, SEXP a_x_weights, SEXP a_y_weights, SEXP a_z_weights) {
@@ -1584,11 +1584,11 @@ static SEXP w_tristimulus_f32(SEXP a_spectrum, SEXP a_x_weights, SEXP a_y_weight
   const float *v_y_weights = real_vec_f(a_y_weights);
   const float *v_z_weights = real_vec_f(a_z_weights);
   size_t len = spec_len(a_spectrum, a_x_weights, a_y_weights, a_z_weights);
-  float out = 0;
+  float out[3] = {0};
   rm_thinfilm_error_detail detail;
   memset(&detail, 0, sizeof detail);
-  int32_t status = rm_thinfilm_tristimulus_f32(v_spectrum, v_x_weights, v_y_weights, v_z_weights, len, &out, &detail);
-  return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+  int32_t status = rm_thinfilm_tristimulus_f32(v_spectrum, v_x_weights, v_y_weights, v_z_weights, len, out, &detail);
+  return finish(status, &detail, status == 0 ? mk_vector_f(out, 3) : R_NilValue);
 }
 
 static SEXP w_ideal_ar_index(SEXP a_ambient, SEXP a_substrate) {

@@ -686,7 +686,7 @@ tristimulus <- function(spectrum, x_weights, y_weights, z_weights) {
   if (.rm_may(spectrum) || .rm_may(x_weights) || .rm_may(y_weights) || .rm_may(z_weights))
     return(.rm_object("tristimulus", function() .rm_result(.Call(C_tristimulus, spectrum, x_weights, y_weights, z_weights)), NULL,
       "A A A A", c("spectrum", "x_weights", "y_weights", "z_weights"),
-      list(spectrum, x_weights, y_weights, z_weights), "T"))
+      list(spectrum, x_weights, y_weights, z_weights), "3"))
   .rm_result(.Call(C_tristimulus, spectrum, x_weights, y_weights, z_weights))
 }
 
@@ -694,7 +694,7 @@ tristimulus_f32 <- function(spectrum, x_weights, y_weights, z_weights) {
   if (.rm_may(spectrum) || .rm_may(x_weights) || .rm_may(y_weights) || .rm_may(z_weights))
     return(.rm_object("tristimulus", function() .rm_result(.Call(C_tristimulus_f32, spectrum, x_weights, y_weights, z_weights)), NULL,
       "A A A A", c("spectrum", "x_weights", "y_weights", "z_weights"),
-      list(spectrum, x_weights, y_weights, z_weights), "T"))
+      list(spectrum, x_weights, y_weights, z_weights), "3"))
   .rm_result(.Call(C_tristimulus_f32, spectrum, x_weights, y_weights, z_weights))
 }
 

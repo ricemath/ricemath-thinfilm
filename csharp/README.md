@@ -175,8 +175,7 @@ Warnings: 1
 ```
 
 A warning (`near_limit`) means that the value plus or minus 2 standard deviations of an input leaves its range.
-You get the full result and the warning, which names the input. `ToString` shows it, for example
-`0.9827937232473291 +/- 0.4 [near_limit ... [input incident]]`. A nominal value outside its range is an error,
+You get the full result and the warning, which names the input. `ToString` shows it after the value and the standard deviation, in square brackets. A nominal value outside its range is an error,
 as in the plain call. If a result is next to a place where the formula changes, a jump makes that output
 unavailable: `IsAvailable` is false, and reading `Value`, `StdDev` or `Gradient` throws `ThinfilmException`
 with `Kind` `Unavailable` and the reason. A standard deviation that is negative, infinite or not a number

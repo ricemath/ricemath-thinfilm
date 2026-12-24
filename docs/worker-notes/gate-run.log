@@ -690,3 +690,18 @@ lint standard v1: self-test ok
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/capi/examples/example.c.
 1452 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/capi/tests/smoke.c.
+5576 warnings generated.
+
+== Python: package name prefix is pyrmath
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work)
+   Compiling ricemath-thinfilm-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/capi)
+   Compiling ricemath-thinfilm-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/wasm)

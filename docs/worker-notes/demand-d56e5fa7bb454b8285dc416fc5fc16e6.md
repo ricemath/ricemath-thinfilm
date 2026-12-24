@@ -1,0 +1,2 @@
+- Plan: Ada is a pure Ada port (errors are values). Task too large for 40 min; do the Angles group (6 functions) fully, with overloads, Note, Image, tests, docs, gate, changelog.
+- Remaining groups (film, plane_interface, stack, incoherent, quarterwave, ellipsometry) go to a continuation: report PARTIAL.

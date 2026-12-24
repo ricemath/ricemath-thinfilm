@@ -31,6 +31,8 @@ def parse() -> list[tuple[str, bool, list[tuple[str, str]]]]:
         plist = []
         for raw in params.split(", "):
             mm = re.match(r"^(.*?)\s*(\*?)(\w+)(\[\d\])?$", raw.strip())
+            if mm is None:
+                raise SystemExit(f"cannot parse the argument {raw!r} of {name}")
             ctype = (mm.group(1) + (" *" if mm.group(2) else "") + (mm.group(4) or "")).strip()
             plist.append((ctype, mm.group(3)))
         out.append((name[:-4] if f32 else name, f32, plist))
@@ -50,6 +52,8 @@ def parse_propagate() -> dict[tuple[str, bool], tuple[list[tuple[str, str]], int
             if raw.startswith("const "):
                 break
             mm = re.match(r"^(\w+)\s+(\w+)$", raw.strip())
+            if mm is None:
+                raise SystemExit(f"cannot parse the argument {raw!r} of {name}")
             leads.append((mm.group(1), mm.group(2)))
         out[(name, f32)] = (leads, *counts[name])
     return out
@@ -214,8 +218,9 @@ def build(
         f"      list({', '.join(conv)}), \"{out_kind}\"))",
         f"  {plain}", "}"))
     ctext = "\n".join(text)
-    if can:
-        ctext += "\n" + build_propagate(name, f32, *entry)
+    if can and entry is not None:
+        leads, n_in, n_out = entry
+        ctext += "\n" + build_propagate(name, f32, leads, n_in, n_out)
     return ctext, "\n".join(rcode), rname, len(rargs), (rname + "_propagate") if can else None
 
 

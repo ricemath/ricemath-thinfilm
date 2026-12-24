@@ -2088,11 +2088,11 @@ static SEXP w_stack_layer_absorptances(SEXP a_polarization, SEXP a_ambient, SEXP
   rm_thinfilm_complex v_substrate; one_complex_d(a_substrate, &v_substrate);
   double v_wavelength = (double)number_arg(a_wavelength);
   double v_angle = (double)number_arg(a_angle);
-  double out = 0;
+  double *out = (double *)R_alloc(n_layers ? n_layers : 1, sizeof(double));
   rm_thinfilm_error_detail detail;
   memset(&detail, 0, sizeof detail);
-  int32_t status = rm_thinfilm_stack_layer_absorptances(v_polarization, v_ambient, v_layers, n_layers, &v_substrate, v_wavelength, v_angle, &out, &detail);
-  return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+  int32_t status = rm_thinfilm_stack_layer_absorptances(v_polarization, v_ambient, v_layers, n_layers, &v_substrate, v_wavelength, v_angle, out, &detail);
+  return finish(status, &detail, status == 0 ? mk_vector_d(out, (int)n_layers) : R_NilValue);
 }
 
 static SEXP w_stack_layer_absorptances_f32(SEXP a_polarization, SEXP a_ambient, SEXP a_layers, SEXP a_substrate, SEXP a_wavelength, SEXP a_angle) {
@@ -2102,11 +2102,11 @@ static SEXP w_stack_layer_absorptances_f32(SEXP a_polarization, SEXP a_ambient, 
   rm_thinfilm_complex_f32 v_substrate; one_complex_f(a_substrate, &v_substrate);
   float v_wavelength = (float)number_arg(a_wavelength);
   float v_angle = (float)number_arg(a_angle);
-  float out = 0;
+  float *out = (float *)R_alloc(n_layers ? n_layers : 1, sizeof(float));
   rm_thinfilm_error_detail detail;
   memset(&detail, 0, sizeof detail);
-  int32_t status = rm_thinfilm_stack_layer_absorptances_f32(v_polarization, v_ambient, v_layers, n_layers, &v_substrate, v_wavelength, v_angle, &out, &detail);
-  return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+  int32_t status = rm_thinfilm_stack_layer_absorptances_f32(v_polarization, v_ambient, v_layers, n_layers, &v_substrate, v_wavelength, v_angle, out, &detail);
+  return finish(status, &detail, status == 0 ? mk_vector_f(out, (int)n_layers) : R_NilValue);
 }
 
 static SEXP w_stack_ellipsometric_angles(SEXP a_ambient, SEXP a_layers, SEXP a_substrate, SEXP a_wavelength, SEXP a_angle) {

@@ -6,10 +6,8 @@ use warnings;
 use FindBin qw($Bin);
 use lib "$Bin/../lib";
 
-require Test2::V0;
-Test2::V0->import;
-require Math::RiceMath::Thinfilm;
-Math::RiceMath::Thinfilm->import(qw(brewster_angle fresnel_reflection rho_from_angles ellipsometric_angles));
+use Test2::V0;
+use Math::RiceMath::Thinfilm qw(brewster_angle fresnel_reflection rho_from_angles ellipsometric_angles);
 
 # Proof of tests/features/uncertain_perl.feature; the reference rows come from tests/data.
 my %INFO = %Math::RiceMath::Thinfilm::INFO;

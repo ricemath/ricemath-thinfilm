@@ -9,6 +9,7 @@
 ## 0.1.2 (2026-12-14)
 
 - JavaScript: the functions accept { value, stdDev } records for uncertain results; plain calls do not change.
+- Perl: the functions accept { value => ..., std_dev => ... } hash records for uncertain results; plain calls do not change.
 - Ada: the angles package has an uncertain overload for each of its six functions (a `Measured` number for each input, a `Note` with an `Image`). Plain calls do not change. The other Ada packages follow in a later release.
 
 ## 0.1.1 (2026-12-09)

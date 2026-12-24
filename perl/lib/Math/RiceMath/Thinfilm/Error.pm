@@ -9,11 +9,14 @@ our $VERSION = 'v0.1.2';
 
 # C kind number => [ kind name, class suffix ].
 my %KIND = (
-    1 => [ 'invalid_input', 'InvalidInput' ],
-    2 => [ 'no_value',      'NoValue' ],
-    3 => [ 'null_pointer',  'NullPointer' ],
-    4 => [ 'panic',         'Panic' ],
-    5 => [ 'unknown_error', 'UnknownError' ],
+    1 => [ 'invalid_input',   'InvalidInput' ],
+    2 => [ 'no_value',        'NoValue' ],
+    3 => [ 'null_pointer',    'NullPointer' ],
+    4 => [ 'panic',           'Panic' ],
+    5 => [ 'unknown_error',   'UnknownError' ],
+    6 => [ 'bad_std_dev',     'BadStdDev' ],
+    7 => [ 'bad_correlation', 'BadCorrelation' ],
+    8 => [ 'unavailable',     'Unavailable' ],
 );
 my @NUMBERS = qw(expected found index expected_value found_value);
 

@@ -101,7 +101,9 @@ What to do: move the nominal value away from the jump, or give a smaller `std_de
 
 ## Correlated inputs
 
-When two inputs share an error (for example two thicknesses from one calibration), their errors are not independent. Give the correlation matrix to the `_propagate` form of the function. The matrix has one row and one column for each input, in the order of the plain function, with 1 on the diagonal. In Rust, Go and Python the `std_dev` then follows the formula above with your r. Use the same measured number in two calls and subtract the results only through one call that takes both: the errors of two separate results are not independent.
+When two inputs share an error (for example two thicknesses from one calibration), their errors are not independent. Give the correlation matrix to the `_propagate` form of the function (Rust) or the `Propagate` form (Go). The matrix has one row and one column for each input, in the order of the plain function, with 1 on the diagonal. The `std_dev` then follows the formula above with your r. In the other languages, the page of the language says how to pass a correlation, or how to correct the `std_dev` with the gradient.
+
+If you use one measured number in two calls and subtract the results, do not combine the two `std_dev` values as if they were independent: the errors are the same errors. Make one call that takes the inputs and gives the difference.
 
 ## The method is first order
 

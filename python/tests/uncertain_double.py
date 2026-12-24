@@ -39,7 +39,7 @@ class U:
     def __add__(self, other: U | float) -> U:
         """Add; the base variables combine."""
         other = self._lift(other)
-        terms = dict(self._terms)
+        terms = self._terms.copy()
         for key, (c, s) in other._terms.items():
             terms[key] = (terms[key][0] + c, s) if key in terms else (c, s)
         return U(self.nominal + other.nominal, _terms=terms)

@@ -54,7 +54,7 @@ class BadStd:
 
 def bits(x: float) -> bytes:
     """Bits of a double."""
-    return struct.pack("<d", float(x))
+    return struct.pack("<d", x)
 
 
 def flat(result: object) -> list[Any]:

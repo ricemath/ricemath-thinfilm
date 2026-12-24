@@ -2164,6 +2164,8 @@ print(f"{uncertain.nominal:.6f} {uncertain.std_dev:.6f}")
 - A point where the C function gives an error raises the same error class as a plain call. The message names the input or output. Near a corner or an input limit (within 2 `std_dev`), you get the result and a `NearLimitWarning` that names the input.
 - Array inputs and integer parameters do not take uncertain numbers.
 
+For a worked example, warnings, unavailable outputs and correlated inputs, read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-thinfilm/blob/main/CHANGELOG.md) has every change.

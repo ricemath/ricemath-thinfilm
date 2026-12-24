@@ -1991,6 +1991,7 @@ std_dev = sqrt((g .* u) * r * (g .* u)');
 
 An `Uncertain` value of the RiceMath uncertain library is a handle held in a plain double in MATLAB. It cannot be recognized, so this library does not try to detect it: pass `value` and `std_dev` as a struct.
 
+For a worked example, warnings, unavailable outputs and correlated inputs, read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Errors
 

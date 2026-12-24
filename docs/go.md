@@ -152,6 +152,8 @@ The plain functions above do not change: their names, signatures and results are
 
 The Go replay test reads `tests/data/uncertain_reference.tsv` directly and checks the gradient and standard deviation of each ported function against it.
 
+For a worked example, warnings, unavailable outputs and correlated inputs, read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Tests
 
 Tests replay the generated files in `tests/fixtures/`: `values.tsv`, `values_f32.tsv`. They also replay the `tests/data/` tables `rough`, `tir`, `ar_design`, `color2`, `inc_stack`, `layer_abs`, `profile` and `ellips2`, each with `.tsv` and `_f32.tsv` variants. The generator sources and manifest remain the reference for fixture values. Property tests cover limiting cases and error handling in both precisions. `TestEveryRustFunctionHasAGoFunction` checks all 58 Rust functions against the Go port map. `TestDocsGoNamesEveryFunction` uses that map to check this document. `TestDocsGoHoldsTheExample` checks the marked code blocks and expected output, and verifies that changing an output line reports the document line number.

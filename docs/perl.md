@@ -1531,3 +1531,6 @@ my $std_dev = sqrt $variance;
 - An `Uncertain` object of the RiceMath uncertain library dies with an error, because its correlations would be lost. Pass `{ value => ..., std_dev => ... }` records.
 
 The calculation is the one of the core, through the `_propagate` exports of the C library. No formula is written in Perl.
+
+For a worked example, warnings, unavailable outputs and correlated inputs, read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+

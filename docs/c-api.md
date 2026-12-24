@@ -40,6 +40,7 @@ LD_LIBRARY_PATH=target/release ./prog
 
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-thinfilm/releases).
 Each archive contains the C99 header in `include/` and the libraries in `lib/`.
+The optional header `ricemath_thinfilm_uncertain.h` is in `include/` too.
 It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 
 The archive name is `ricemath-thinfilm-capi-<version>-<target>.tar.gz`.
@@ -3289,6 +3290,71 @@ The validation report records 30 functions. It compares each result with a calcu
 The report shows measurements of its own rows. It is not a bound for every input. The [validation report](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/validation-report.json) has the numbers for each function.
 
 Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
+
+## Numbers with an uncertainty
+
+The calls above take plain numbers. The optional header `ricemath_thinfilm_uncertain.h` adds calls that take a number and its standard deviation. It includes `ricemath_thinfilm.h`, and the plain calls do not change. The archive has both headers in `include/`, and the same library has both sets of calls.
+
+A measured number is a `rm_thinfilm_measured` with `value` then `std_dev`. A measured call has the name of the plain call with `_u` at the end (`_f32_u` for `float`). It takes measured inputs, writes a measured output, and adds `int32_t *note` (one entry for each output) before `detail`.
+
+This program makes the plain call and the measured call side by side. The measured call has the same `value`. It also gives `std_dev`.
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+#include "ricemath_thinfilm_uncertain.h"
+
+int main(void) {
+    double plain;
+    rm_thinfilm_measured in = {1.0, 0.01};
+    rm_thinfilm_measured glass = {1.5, 0.01};
+    rm_thinfilm_measured out;
+    int32_t note[1] = {0};
+    int32_t code = rm_thinfilm_brewster_angle(1.0, 1.5, &plain, NULL);
+    if (code != RM_THINFILM_OK) {
+        printf("error: %s\n", rm_thinfilm_error_kind_name(code));
+        return 1;
+    }
+    code = rm_thinfilm_brewster_angle_u(in, glass, &out, note, NULL);
+    if (code != RM_THINFILM_OK) {
+        printf("error: %s\n", rm_thinfilm_error_kind_name(code));
+        return 1;
+    }
+    printf("plain: %.6f rad\n", plain);
+    printf("measured: %.6f +- %.6f rad\n", out.value, out.std_dev);
+    printf("same value: %d\n", plain == out.value);
+    if (note[0] != 0) {
+        printf("note: %s\n", rm_thinfilm_uncertain_note_text(note[0]));
+    } else {
+        printf("note: none\n");
+    }
+    return 0;
+}
+```
+
+```text
+plain: 0.982794 rad
+measured: 0.982794 +- 0.005120 rad
+same value: 1
+note: none
+```
+
+### Inspect the notes
+
+A call with a good result returns 0 even when it has a note. Always read `note` after status 0. A note is `kind + 256 * (input position + 1)`. The low byte is the kind:
+
+- `RM_THINFILM_NOTE_NEAR_LIMIT` (1): a corner or an input limit is within 2 standard deviations. This is a warning. The value and `std_dev` are valid.
+- `RM_THINFILM_NOTE_UNAVAILABLE` (2): this one output has no result when the call has other outputs. Its value, `std_dev` and gradient row are NaN. The other outputs are valid. This is partial availability, not a failure.
+
+Use `rm_thinfilm_uncertain_note_text(note)` for a static text. Do not free it.
+
+### Warning and error
+
+A warning is a note with status 0. An error is a nonzero status. The kinds 1 to 5 are the same as in the plain calls. The new kinds are `RM_THINFILM_BAD_STD_DEV` (6, a standard deviation that is negative or not finite), `RM_THINFILM_BAD_CORRELATION` (7) and `RM_THINFILM_UNAVAILABLE` (8, no output remains). A nominal value outside its range is an error, and so is a jump of the only output. After an error, the output memory is unchanged.
+
+### Correlated inputs
+
+The lower-level `_propagate` calls take plain arrays: `value`, `std_dev`, then `correlation` (`NULL` for no correlation, or an n by n matrix in row-major order). They write `out_value`, `out_std_dev`, `out_note` and, when you ask, the `gradient` (outputs by inputs, row-major). For example, `rm_thinfilm_brewster_angle_propagate` has two inputs. Use this form when two inputs are correlated.
 
 ## Release notes
 

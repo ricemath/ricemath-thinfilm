@@ -53,8 +53,24 @@ Windows uses `ricemath-thinfilm-capi-<version>-<target>.zip`.
 | `x86_64-apple-darwin` | Shared `.dylib` and static `.a` |
 | `aarch64-apple-darwin` | Shared `.dylib` and static `.a` |
 | `x86_64-pc-windows-msvc` | Shared `.dll`, import `.dll.lib`, and static `.lib` when produced |
+| `aarch64-pc-windows-msvc` | Shared `.dll`, import `.dll.lib`, and static `.lib` when produced |
 
-Download all five archives and `SHA256SUMS.txt` from the same release.
+The normal archive is the baseline build. It runs on every processor of its target, and it is the recommended download.
+The level archives are for Linux and Windows on x86-64 only.
+Their name is `ricemath-thinfilm-capi-<version>-<target>-<level>.tar.gz` (`.zip` on Windows).
+
+| Archive | Level | Use |
+|---|---|---|
+| Normal (recommended) | baseline | Every processor of the target. Name without a level. |
+| `x86-64-v3` | AVX2 class | Processors with avx, avx2, bmi1, bmi2, f16c, fma, lzcnt and movbe. |
+| `x86-64-v4` | AVX-512 class | v3 and avx512f, avx512bw, avx512cd, avx512dq and avx512vl. |
+
+The level builds do not use fused multiply-add, so the results are bit-equal to the baseline results.
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help` and read the list of supported levels.
+A program stops on a processor below the level of its archive. Use the normal archive if you are not sure.
+A release text can say `built and not run` for a level: the build machine had no such processor, so that archive was not tested.
+
+Download all ten archives and `SHA256SUMS.txt` from the same release.
 Put them in one directory.
 Run this command in that directory before you extract an archive:
 

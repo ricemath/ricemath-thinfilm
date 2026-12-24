@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C release: new archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off and replayed against the baseline results). The normal archives do not change. See `docs/c-api.md`.
 - Excel add-in and XLL: 38 new functions with the suffix `_U` (for example `THINFILM.BREWSTER_ANGLE_U`). The arguments are the plain arguments, then one standard deviation for each measured input. The result has one row for each output: value, std_dev and note. Plain formulas do not change. `tools/excel/gen_uncertain.py` generates the code and the table in `docs/excel.md` and `docs/excel-xll.md`.
 - Python: the functions accept numbers with the attributes `nominal` and `std_dev` for uncertain results (a result of the same kind, the usual record with an `unavailable` dictionary for several outputs, a `NearLimitWarning` that names the input). Plain calls do not change and no uncertainty package is imported. `python/README.md`, `docs/python.md` and the new `r/README.md` show the plain call and the uncertain call side by side.
 - Java: each in-scope method has a same-name overload that takes `Measured` inputs and returns `UncertainResult` with value, standard deviation, gradient and `near_limit` warnings; plain calls do not change. New tests: `AmbiguityTest` and `ReplayTest`.

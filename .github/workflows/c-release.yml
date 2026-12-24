@@ -175,9 +175,6 @@ jobs:
           RICEMATH_THINFILM_LIB="$PWD/python/pyrmaththinfilm/_lib/$SHARED" RICEMATH_THINFILM_RESULTS="$RUNNER_TEMP/fixture_results.tsv" \
             python -m pytest -q -p no:cacheprovider python/tests/test_replay.py
           rm -rf python/pyrmaththinfilm/_lib
-      - name: Keep the not-run note
-        if: steps.cpu.outputs.run == 'no'
-        run: echo ok
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.cpu.outputs.run == 'no'
         with:
@@ -286,5 +283,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "$(printf 'Prebuilt C libraries. Verify the archives with SHA256SUMS.txt.\n\n'; cat ../notes/*.txt 2>/dev/null || true)"
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "$(printf 'Prebuilt C libraries. Verify the archives with SHA256SUMS.txt.\n\n'; cat notes/*.txt 2>/dev/null || true)"
           gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt --clobber

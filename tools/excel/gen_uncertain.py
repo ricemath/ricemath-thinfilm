@@ -194,8 +194,14 @@ def typescript(rows: list[Row]) -> str:
             out.append("  return uncertain(")
             out.append(f'    "{camel(r["name"])}",')
             out.append(f'    "{r["enc"]}",')
-            out.append(f"    [{values}],")
-            out.append(f"    [{', '.join(devs)}],")
+            for items in (list(pn for pn, _ in r["params"]), devs):
+                line = f"    [{', '.join(items)}],"
+                if len(line) <= 100:
+                    out.append(line)
+                else:
+                    out.append("    [")
+                    out.extend(f"      {i}," for i in items)
+                    out.append("    ],")
             out.append("  );")
         out.append("}")
     return "\n".join(out) + "\n"

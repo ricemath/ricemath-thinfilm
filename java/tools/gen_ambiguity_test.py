@@ -12,7 +12,7 @@ SOURCE = ROOT / 'java/src/main/java/com/ricemath/thinfilm/Thinfilm.java'
 TARGET = ROOT / 'java/src/test/java/com/ricemath/thinfilm/AmbiguityTest.java'
 
 VALUES = {
-    'incident': '1.5', 'transmitted': '1.0', 'ambient': '1.0', 'substrate': '1.5', 'film': None,
+    'incident': '1.5', 'transmitted': '1.0', 'ambient': '1.0', 'substrate': '1.5', 'film': '1.38',
     'filmIndex': '1.4', 'index': '1.5', 'thickness': '100.0', 'wavelength': '550.0', 'angle': '0.3',
     'tangentialIndex': '0.2', 'roughness': '2.0', 'high': '2.3', 'low': '1.45', 'order': '4.0',
     'outer': '1.3', 'inner': '1.7', 'psi': '0.5', 'delta': '1.0', 'wavelength1': '500.0',
@@ -33,6 +33,7 @@ def argument(kind, name, single):
     if kind == 'long':
         return '4'
     if kind in ('double', 'float'):
+        assert VALUES.get(name), name
         return VALUES[name] + suffix
     if kind in ('Complex', 'ComplexF32'):
         re_, im = COMPLEX[name]
@@ -58,12 +59,9 @@ def measured_argument(kind, name):
 
 def main():
     text = SOURCE.read_text()
-    measured = set(re.findall(r'public static UncertainResult(?:\[\])? (\w+)\(', text)) - {
-        n for n in re.findall(r'public static UncertainResult(?:\[\])? (\w+)Propagate\(', text)}
+    measured = set(re.findall(r'public static UncertainResult(?:\[\])? (\w+)\(', text))
     lines = []
     count = 0
-    for name in re.findall(r'public static (?:double|Complex|double\[\]) (\w+)\(([^)]*)\)', text):
-        pass
     for kind_out, name, params in re.findall(r'public static (double\[\]|double|Complex) (\w+)\(([^)]*)\) \{', text):
         if name not in measured or name.endswith('Propagate'):
             continue

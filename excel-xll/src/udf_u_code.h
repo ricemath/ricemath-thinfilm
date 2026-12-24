@@ -3,7 +3,7 @@ static int32_t adapt_brewster_angle(double lead, const double *v, const double *
     (void)lead;
     return rm_thinfilm_brewster_angle_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_brewster_angle = {"ss", 4, 2, 1, "incident,transmitted", adapt_brewster_angle};
+static const struct USpec spec_brewster_angle = {"ss", 2, 1, "incident,transmitted", adapt_brewster_angle};
 __declspec(dllexport) XLOPER12 *WINAPI xll_brewster_angle_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3);
 __declspec(dllexport) XLOPER12 *WINAPI xll_brewster_angle_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3) {
     const XLOPER12 *args[] = {a0, a1, a2, a3};
@@ -13,7 +13,7 @@ static int32_t adapt_critical_angle(double lead, const double *v, const double *
     (void)lead;
     return rm_thinfilm_critical_angle_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_critical_angle = {"ss", 4, 2, 1, "incident,transmitted", adapt_critical_angle};
+static const struct USpec spec_critical_angle = {"ss", 2, 1, "incident,transmitted", adapt_critical_angle};
 __declspec(dllexport) XLOPER12 *WINAPI xll_critical_angle_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3);
 __declspec(dllexport) XLOPER12 *WINAPI xll_critical_angle_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3) {
     const XLOPER12 *args[] = {a0, a1, a2, a3};
@@ -23,7 +23,7 @@ static int32_t adapt_refraction_angle(double lead, const double *v, const double
     (void)lead;
     return rm_thinfilm_refraction_angle_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_refraction_angle = {"sss", 6, 3, 1, "incident,transmitted,angle", adapt_refraction_angle};
+static const struct USpec spec_refraction_angle = {"sss", 3, 1, "incident,transmitted,angle", adapt_refraction_angle};
 __declspec(dllexport) XLOPER12 *WINAPI xll_refraction_angle_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5);
 __declspec(dllexport) XLOPER12 *WINAPI xll_refraction_angle_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5};
@@ -33,7 +33,7 @@ static int32_t adapt_tir_phase_shifts(double lead, const double *v, const double
     (void)lead;
     return rm_thinfilm_tir_phase_shifts_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_tir_phase_shifts = {"sss", 6, 3, 2, "incident,transmitted,angle", adapt_tir_phase_shifts};
+static const struct USpec spec_tir_phase_shifts = {"sss", 3, 2, "incident,transmitted,angle", adapt_tir_phase_shifts};
 __declspec(dllexport) XLOPER12 *WINAPI xll_tir_phase_shifts_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5);
 __declspec(dllexport) XLOPER12 *WINAPI xll_tir_phase_shifts_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5};
@@ -43,7 +43,7 @@ static int32_t adapt_tir_phase_difference(double lead, const double *v, const do
     (void)lead;
     return rm_thinfilm_tir_phase_difference_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_tir_phase_difference = {"sss", 6, 3, 1, "incident,transmitted,angle", adapt_tir_phase_difference};
+static const struct USpec spec_tir_phase_difference = {"sss", 3, 1, "incident,transmitted,angle", adapt_tir_phase_difference};
 __declspec(dllexport) XLOPER12 *WINAPI xll_tir_phase_difference_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5);
 __declspec(dllexport) XLOPER12 *WINAPI xll_tir_phase_difference_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5};
@@ -53,7 +53,7 @@ static int32_t adapt_penetration_depth(double lead, const double *v, const doubl
     (void)lead;
     return rm_thinfilm_penetration_depth_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_penetration_depth = {"ssss", 8, 4, 1, "incident,transmitted,angle,wavelength", adapt_penetration_depth};
+static const struct USpec spec_penetration_depth = {"ssss", 4, 1, "incident,transmitted,angle,wavelength", adapt_penetration_depth};
 __declspec(dllexport) XLOPER12 *WINAPI xll_penetration_depth_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7);
 __declspec(dllexport) XLOPER12 *WINAPI xll_penetration_depth_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7};
@@ -63,7 +63,7 @@ static int32_t adapt_normal_index(double lead, const double *v, const double *s,
     (void)lead;
     return rm_thinfilm_normal_index_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_normal_index = {"cs", 4, 3, 2, "index.re,index.im,tangential_index", adapt_normal_index};
+static const struct USpec spec_normal_index = {"cs", 3, 2, "index.re,index.im,tangential_index", adapt_normal_index};
 __declspec(dllexport) XLOPER12 *WINAPI xll_normal_index_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3);
 __declspec(dllexport) XLOPER12 *WINAPI xll_normal_index_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3) {
     const XLOPER12 *args[] = {a0, a1, a2, a3};
@@ -72,7 +72,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_normal_index_u(const XLOPER12 *a0, co
 static int32_t adapt_fresnel_reflection(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_fresnel_reflection_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_fresnel_reflection = {"pccs", 7, 5, 2, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index", adapt_fresnel_reflection};
+static const struct USpec spec_fresnel_reflection = {"pccs", 5, 2, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index", adapt_fresnel_reflection};
 __declspec(dllexport) XLOPER12 *WINAPI xll_fresnel_reflection_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6);
 __declspec(dllexport) XLOPER12 *WINAPI xll_fresnel_reflection_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6};
@@ -81,7 +81,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_fresnel_reflection_u(const XLOPER12 *
 static int32_t adapt_fresnel_transmission(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_fresnel_transmission_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_fresnel_transmission = {"pccs", 7, 5, 2, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index", adapt_fresnel_transmission};
+static const struct USpec spec_fresnel_transmission = {"pccs", 5, 2, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index", adapt_fresnel_transmission};
 __declspec(dllexport) XLOPER12 *WINAPI xll_fresnel_transmission_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6);
 __declspec(dllexport) XLOPER12 *WINAPI xll_fresnel_transmission_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6};
@@ -90,7 +90,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_fresnel_transmission_u(const XLOPER12
 static int32_t adapt_interface_reflectance(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_interface_reflectance_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_interface_reflectance = {"pccs", 7, 5, 1, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index", adapt_interface_reflectance};
+static const struct USpec spec_interface_reflectance = {"pccs", 5, 1, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index", adapt_interface_reflectance};
 __declspec(dllexport) XLOPER12 *WINAPI xll_interface_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6);
 __declspec(dllexport) XLOPER12 *WINAPI xll_interface_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6};
@@ -99,7 +99,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_interface_reflectance_u(const XLOPER1
 static int32_t adapt_interface_transmittance(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_interface_transmittance_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_interface_transmittance = {"pccs", 7, 5, 1, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index", adapt_interface_transmittance};
+static const struct USpec spec_interface_transmittance = {"pccs", 5, 1, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index", adapt_interface_transmittance};
 __declspec(dllexport) XLOPER12 *WINAPI xll_interface_transmittance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6);
 __declspec(dllexport) XLOPER12 *WINAPI xll_interface_transmittance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6};
@@ -108,7 +108,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_interface_transmittance_u(const XLOPE
 static int32_t adapt_rough_reflection(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_rough_reflection_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_rough_reflection = {"pccsss", 11, 7, 2, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index,wavelength,roughness", adapt_rough_reflection};
+static const struct USpec spec_rough_reflection = {"pccsss", 7, 2, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index,wavelength,roughness", adapt_rough_reflection};
 __declspec(dllexport) XLOPER12 *WINAPI xll_rough_reflection_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10);
 __declspec(dllexport) XLOPER12 *WINAPI xll_rough_reflection_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
@@ -117,7 +117,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_rough_reflection_u(const XLOPER12 *a0
 static int32_t adapt_debye_waller_reflection(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_debye_waller_reflection_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_debye_waller_reflection = {"pccsss", 11, 7, 2, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index,wavelength,roughness", adapt_debye_waller_reflection};
+static const struct USpec spec_debye_waller_reflection = {"pccsss", 7, 2, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index,wavelength,roughness", adapt_debye_waller_reflection};
 __declspec(dllexport) XLOPER12 *WINAPI xll_debye_waller_reflection_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10);
 __declspec(dllexport) XLOPER12 *WINAPI xll_debye_waller_reflection_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
@@ -126,7 +126,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_debye_waller_reflection_u(const XLOPE
 static int32_t adapt_rough_transmission(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_rough_transmission_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_rough_transmission = {"pccsss", 11, 7, 2, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index,wavelength,roughness", adapt_rough_transmission};
+static const struct USpec spec_rough_transmission = {"pccsss", 7, 2, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index,wavelength,roughness", adapt_rough_transmission};
 __declspec(dllexport) XLOPER12 *WINAPI xll_rough_transmission_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10);
 __declspec(dllexport) XLOPER12 *WINAPI xll_rough_transmission_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
@@ -135,7 +135,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_rough_transmission_u(const XLOPER12 *
 static int32_t adapt_rough_interface_reflectance(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_rough_interface_reflectance_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_rough_interface_reflectance = {"pccsss", 11, 7, 1, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index,wavelength,roughness", adapt_rough_interface_reflectance};
+static const struct USpec spec_rough_interface_reflectance = {"pccsss", 7, 1, "incident.re,incident.im,transmitted.re,transmitted.im,tangential_index,wavelength,roughness", adapt_rough_interface_reflectance};
 __declspec(dllexport) XLOPER12 *WINAPI xll_rough_interface_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10);
 __declspec(dllexport) XLOPER12 *WINAPI xll_rough_interface_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
@@ -144,7 +144,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_rough_interface_reflectance_u(const X
 static int32_t adapt_film_reflection(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_film_reflection_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_film_reflection = {"pslcss", 11, 8, 2, "ambient,film.index.re,film.index.im,film.thickness,substrate.re,substrate.im,wavelength,angle", adapt_film_reflection};
+static const struct USpec spec_film_reflection = {"pslcss", 8, 2, "ambient,film.index.re,film.index.im,film.thickness,substrate.re,substrate.im,wavelength,angle", adapt_film_reflection};
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_reflection_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10);
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_reflection_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
@@ -153,7 +153,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_film_reflection_u(const XLOPER12 *a0,
 static int32_t adapt_film_transmission(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_film_transmission_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_film_transmission = {"pslcss", 11, 8, 2, "ambient,film.index.re,film.index.im,film.thickness,substrate.re,substrate.im,wavelength,angle", adapt_film_transmission};
+static const struct USpec spec_film_transmission = {"pslcss", 8, 2, "ambient,film.index.re,film.index.im,film.thickness,substrate.re,substrate.im,wavelength,angle", adapt_film_transmission};
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_transmission_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10);
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_transmission_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
@@ -162,7 +162,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_film_transmission_u(const XLOPER12 *a
 static int32_t adapt_film_reflectance(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_film_reflectance_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_film_reflectance = {"pslcss", 11, 8, 1, "ambient,film.index.re,film.index.im,film.thickness,substrate.re,substrate.im,wavelength,angle", adapt_film_reflectance};
+static const struct USpec spec_film_reflectance = {"pslcss", 8, 1, "ambient,film.index.re,film.index.im,film.thickness,substrate.re,substrate.im,wavelength,angle", adapt_film_reflectance};
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10);
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
@@ -171,7 +171,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_film_reflectance_u(const XLOPER12 *a0
 static int32_t adapt_film_transmittance(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_film_transmittance_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_film_transmittance = {"pslcss", 11, 8, 1, "ambient,film.index.re,film.index.im,film.thickness,substrate.re,substrate.im,wavelength,angle", adapt_film_transmittance};
+static const struct USpec spec_film_transmittance = {"pslcss", 8, 1, "ambient,film.index.re,film.index.im,film.thickness,substrate.re,substrate.im,wavelength,angle", adapt_film_transmittance};
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_transmittance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10);
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_transmittance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
@@ -181,7 +181,7 @@ static int32_t adapt_film_phase_thickness(double lead, const double *v, const do
     (void)lead;
     return rm_thinfilm_film_phase_thickness_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_film_phase_thickness = {"slss", 8, 6, 2, "ambient,film.index.re,film.index.im,film.thickness,wavelength,angle", adapt_film_phase_thickness};
+static const struct USpec spec_film_phase_thickness = {"slss", 6, 2, "ambient,film.index.re,film.index.im,film.thickness,wavelength,angle", adapt_film_phase_thickness};
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_phase_thickness_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7);
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_phase_thickness_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7};
@@ -190,7 +190,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_film_phase_thickness_u(const XLOPER12
 static int32_t adapt_film_extremum_wavelength(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_film_extremum_wavelength_propagate(lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_film_extremum_wavelength = {"sssso", 9, 4, 1, "ambient,film_index,thickness,angle", adapt_film_extremum_wavelength};
+static const struct USpec spec_film_extremum_wavelength = {"sssso", 4, 1, "ambient,film_index,thickness,angle", adapt_film_extremum_wavelength};
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_extremum_wavelength_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8);
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_extremum_wavelength_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8};
@@ -200,7 +200,7 @@ static int32_t adapt_film_thickness_from_fringes(double lead, const double *v, c
     (void)lead;
     return rm_thinfilm_film_thickness_from_fringes_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_film_thickness_from_fringes = {"sssss", 10, 5, 1, "ambient,film_index,angle,wavelength_1,wavelength_2", adapt_film_thickness_from_fringes};
+static const struct USpec spec_film_thickness_from_fringes = {"sssss", 5, 1, "ambient,film_index,angle,wavelength_1,wavelength_2", adapt_film_thickness_from_fringes};
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_thickness_from_fringes_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9);
 __declspec(dllexport) XLOPER12 *WINAPI xll_film_thickness_from_fringes_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9};
@@ -210,7 +210,7 @@ static int32_t adapt_internal_transmittance(double lead, const double *v, const 
     (void)lead;
     return rm_thinfilm_internal_transmittance_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_internal_transmittance = {"lss", 6, 5, 1, "layer.index.re,layer.index.im,layer.thickness,tangential_index,wavelength", adapt_internal_transmittance};
+static const struct USpec spec_internal_transmittance = {"lss", 5, 1, "layer.index.re,layer.index.im,layer.thickness,tangential_index,wavelength", adapt_internal_transmittance};
 __declspec(dllexport) XLOPER12 *WINAPI xll_internal_transmittance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5);
 __declspec(dllexport) XLOPER12 *WINAPI xll_internal_transmittance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5};
@@ -220,7 +220,7 @@ static int32_t adapt_cascade_reflectance(double lead, const double *v, const dou
     (void)lead;
     return rm_thinfilm_cascade_reflectance_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_cascade_reflectance = {"ssssss", 12, 6, 1, "front_reflectance,front_transmittance,front_reflectance_back,front_transmittance_back,back_reflectance,internal", adapt_cascade_reflectance};
+static const struct USpec spec_cascade_reflectance = {"ssssss", 6, 1, "front_reflectance,front_transmittance,front_reflectance_back,front_transmittance_back,back_reflectance,internal", adapt_cascade_reflectance};
 __declspec(dllexport) XLOPER12 *WINAPI xll_cascade_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10, const XLOPER12 *a11);
 __declspec(dllexport) XLOPER12 *WINAPI xll_cascade_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10, const XLOPER12 *a11) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11};
@@ -230,7 +230,7 @@ static int32_t adapt_cascade_transmittance(double lead, const double *v, const d
     (void)lead;
     return rm_thinfilm_cascade_transmittance_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_cascade_transmittance = {"sssss", 10, 5, 1, "front_transmittance,front_reflectance_back,back_reflectance,back_transmittance,internal", adapt_cascade_transmittance};
+static const struct USpec spec_cascade_transmittance = {"sssss", 5, 1, "front_transmittance,front_reflectance_back,back_reflectance,back_transmittance,internal", adapt_cascade_transmittance};
 __declspec(dllexport) XLOPER12 *WINAPI xll_cascade_transmittance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9);
 __declspec(dllexport) XLOPER12 *WINAPI xll_cascade_transmittance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9};
@@ -239,7 +239,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_cascade_transmittance_u(const XLOPER1
 static int32_t adapt_slab_reflectance(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_slab_reflectance_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_slab_reflectance = {"pslsss", 11, 7, 1, "ambient,slab.index.re,slab.index.im,slab.thickness,exit,wavelength,angle", adapt_slab_reflectance};
+static const struct USpec spec_slab_reflectance = {"pslsss", 7, 1, "ambient,slab.index.re,slab.index.im,slab.thickness,exit,wavelength,angle", adapt_slab_reflectance};
 __declspec(dllexport) XLOPER12 *WINAPI xll_slab_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10);
 __declspec(dllexport) XLOPER12 *WINAPI xll_slab_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
@@ -248,7 +248,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_slab_reflectance_u(const XLOPER12 *a0
 static int32_t adapt_slab_transmittance(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_slab_transmittance_propagate((int32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_slab_transmittance = {"pslsss", 11, 7, 1, "ambient,slab.index.re,slab.index.im,slab.thickness,exit,wavelength,angle", adapt_slab_transmittance};
+static const struct USpec spec_slab_transmittance = {"pslsss", 7, 1, "ambient,slab.index.re,slab.index.im,slab.thickness,exit,wavelength,angle", adapt_slab_transmittance};
 __declspec(dllexport) XLOPER12 *WINAPI xll_slab_transmittance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10);
 __declspec(dllexport) XLOPER12 *WINAPI xll_slab_transmittance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9, const XLOPER12 *a10) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
@@ -258,7 +258,7 @@ static int32_t adapt_quarter_wave_thickness(double lead, const double *v, const 
     (void)lead;
     return rm_thinfilm_quarter_wave_thickness_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_quarter_wave_thickness = {"sss", 6, 3, 1, "index,wavelength,tangential_index", adapt_quarter_wave_thickness};
+static const struct USpec spec_quarter_wave_thickness = {"sss", 3, 1, "index,wavelength,tangential_index", adapt_quarter_wave_thickness};
 __declspec(dllexport) XLOPER12 *WINAPI xll_quarter_wave_thickness_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5);
 __declspec(dllexport) XLOPER12 *WINAPI xll_quarter_wave_thickness_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5};
@@ -267,7 +267,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_quarter_wave_thickness_u(const XLOPER
 static int32_t adapt_bragg_reflectance(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {
     return rm_thinfilm_bragg_reflectance_propagate((uint32_t)lead, v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_bragg_reflectance = {"ssnss", 9, 4, 1, "high,low,ambient,substrate", adapt_bragg_reflectance};
+static const struct USpec spec_bragg_reflectance = {"ssnss", 4, 1, "high,low,ambient,substrate", adapt_bragg_reflectance};
 __declspec(dllexport) XLOPER12 *WINAPI xll_bragg_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8);
 __declspec(dllexport) XLOPER12 *WINAPI xll_bragg_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8};
@@ -277,7 +277,7 @@ static int32_t adapt_ideal_ar_index(double lead, const double *v, const double *
     (void)lead;
     return rm_thinfilm_ideal_ar_index_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_ideal_ar_index = {"ss", 4, 2, 1, "ambient,substrate", adapt_ideal_ar_index};
+static const struct USpec spec_ideal_ar_index = {"ss", 2, 1, "ambient,substrate", adapt_ideal_ar_index};
 __declspec(dllexport) XLOPER12 *WINAPI xll_ideal_ar_index_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3);
 __declspec(dllexport) XLOPER12 *WINAPI xll_ideal_ar_index_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3) {
     const XLOPER12 *args[] = {a0, a1, a2, a3};
@@ -287,7 +287,7 @@ static int32_t adapt_quarter_wave_ar_reflectance(double lead, const double *v, c
     (void)lead;
     return rm_thinfilm_quarter_wave_ar_reflectance_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_quarter_wave_ar_reflectance = {"sss", 6, 3, 1, "ambient,film,substrate", adapt_quarter_wave_ar_reflectance};
+static const struct USpec spec_quarter_wave_ar_reflectance = {"sss", 3, 1, "ambient,film,substrate", adapt_quarter_wave_ar_reflectance};
 __declspec(dllexport) XLOPER12 *WINAPI xll_quarter_wave_ar_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5);
 __declspec(dllexport) XLOPER12 *WINAPI xll_quarter_wave_ar_reflectance_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5};
@@ -297,7 +297,7 @@ static int32_t adapt_v_coat_thicknesses(double lead, const double *v, const doub
     (void)lead;
     return rm_thinfilm_v_coat_thicknesses_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_v_coat_thicknesses = {"sssss", 10, 5, 2, "ambient,outer,inner,substrate,wavelength", adapt_v_coat_thicknesses};
+static const struct USpec spec_v_coat_thicknesses = {"sssss", 5, 2, "ambient,outer,inner,substrate,wavelength", adapt_v_coat_thicknesses};
 __declspec(dllexport) XLOPER12 *WINAPI xll_v_coat_thicknesses_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9);
 __declspec(dllexport) XLOPER12 *WINAPI xll_v_coat_thicknesses_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7, const XLOPER12 *a8, const XLOPER12 *a9) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9};
@@ -307,7 +307,7 @@ static int32_t adapt_bragg_bandwidth(double lead, const double *v, const double 
     (void)lead;
     return rm_thinfilm_bragg_bandwidth_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_bragg_bandwidth = {"ss", 4, 2, 1, "high,low", adapt_bragg_bandwidth};
+static const struct USpec spec_bragg_bandwidth = {"ss", 2, 1, "high,low", adapt_bragg_bandwidth};
 __declspec(dllexport) XLOPER12 *WINAPI xll_bragg_bandwidth_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3);
 __declspec(dllexport) XLOPER12 *WINAPI xll_bragg_bandwidth_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3) {
     const XLOPER12 *args[] = {a0, a1, a2, a3};
@@ -317,7 +317,7 @@ static int32_t adapt_ellipsometric_angles(double lead, const double *v, const do
     (void)lead;
     return rm_thinfilm_ellipsometric_angles_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_ellipsometric_angles = {"cc", 4, 4, 2, "r_p.re,r_p.im,r_s.re,r_s.im", adapt_ellipsometric_angles};
+static const struct USpec spec_ellipsometric_angles = {"cc", 4, 2, "r_p.re,r_p.im,r_s.re,r_s.im", adapt_ellipsometric_angles};
 __declspec(dllexport) XLOPER12 *WINAPI xll_ellipsometric_angles_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3);
 __declspec(dllexport) XLOPER12 *WINAPI xll_ellipsometric_angles_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3) {
     const XLOPER12 *args[] = {a0, a1, a2, a3};
@@ -327,7 +327,7 @@ static int32_t adapt_pseudo_dielectric(double lead, const double *v, const doubl
     (void)lead;
     return rm_thinfilm_pseudo_dielectric_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_pseudo_dielectric = {"ccss", 8, 6, 2, "r_p.re,r_p.im,r_s.re,r_s.im,ambient,angle", adapt_pseudo_dielectric};
+static const struct USpec spec_pseudo_dielectric = {"ccss", 6, 2, "r_p.re,r_p.im,r_s.re,r_s.im,ambient,angle", adapt_pseudo_dielectric};
 __declspec(dllexport) XLOPER12 *WINAPI xll_pseudo_dielectric_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7);
 __declspec(dllexport) XLOPER12 *WINAPI xll_pseudo_dielectric_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7};
@@ -337,7 +337,7 @@ static int32_t adapt_rho_from_angles(double lead, const double *v, const double 
     (void)lead;
     return rm_thinfilm_rho_from_angles_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_rho_from_angles = {"ss", 4, 2, 2, "psi,delta", adapt_rho_from_angles};
+static const struct USpec spec_rho_from_angles = {"ss", 2, 2, "psi,delta", adapt_rho_from_angles};
 __declspec(dllexport) XLOPER12 *WINAPI xll_rho_from_angles_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3);
 __declspec(dllexport) XLOPER12 *WINAPI xll_rho_from_angles_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3) {
     const XLOPER12 *args[] = {a0, a1, a2, a3};
@@ -347,7 +347,7 @@ static int32_t adapt_ellipsometric_nsc(double lead, const double *v, const doubl
     (void)lead;
     return rm_thinfilm_ellipsometric_nsc_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_ellipsometric_nsc = {"ss", 4, 2, 3, "psi,delta", adapt_ellipsometric_nsc};
+static const struct USpec spec_ellipsometric_nsc = {"ss", 2, 3, "psi,delta", adapt_ellipsometric_nsc};
 __declspec(dllexport) XLOPER12 *WINAPI xll_ellipsometric_nsc_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3);
 __declspec(dllexport) XLOPER12 *WINAPI xll_ellipsometric_nsc_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3) {
     const XLOPER12 *args[] = {a0, a1, a2, a3};
@@ -357,7 +357,7 @@ static int32_t adapt_pseudo_dielectric_from_angles(double lead, const double *v,
     (void)lead;
     return rm_thinfilm_pseudo_dielectric_from_angles_propagate(v, s, NULL, ov, os, on, NULL, NULL);
 }
-static const struct USpec spec_pseudo_dielectric_from_angles = {"ssss", 8, 4, 2, "psi,delta,ambient,angle", adapt_pseudo_dielectric_from_angles};
+static const struct USpec spec_pseudo_dielectric_from_angles = {"ssss", 4, 2, "psi,delta,ambient,angle", adapt_pseudo_dielectric_from_angles};
 __declspec(dllexport) XLOPER12 *WINAPI xll_pseudo_dielectric_from_angles_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7);
 __declspec(dllexport) XLOPER12 *WINAPI xll_pseudo_dielectric_from_angles_u(const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2, const XLOPER12 *a3, const XLOPER12 *a4, const XLOPER12 *a5, const XLOPER12 *a6, const XLOPER12 *a7) {
     const XLOPER12 *args[] = {a0, a1, a2, a3, a4, a5, a6, a7};

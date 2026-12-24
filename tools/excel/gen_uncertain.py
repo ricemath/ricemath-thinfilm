@@ -267,7 +267,7 @@ def xll_code(rows: list[Row]) -> str:
         out.append("}")
         out.append(
             f"static const struct USpec spec_{name} = "
-            f'{{"{r["enc"]}", {n}, {r["n_in"]}, {r["n_out"]}, "{names}", adapt_{name}}};'
+            f'{{"{r["enc"]}", {r["n_in"]}, {r["n_out"]}, "{names}", adapt_{name}}};'
         )
         params = ", ".join(f"const XLOPER12 *a{i}" for i in range(n))
         out.append(f"__declspec(dllexport) XLOPER12 *WINAPI xll_{name}_u({params});")

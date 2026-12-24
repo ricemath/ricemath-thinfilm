@@ -8,6 +8,7 @@
 #include "xll_abi.h"
 #include "ricemath_thinfilm.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
 #include <stddef.h>
@@ -125,7 +126,7 @@ const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, siz
 /* Given the reference table, every _U function must give the std_dev of the table. */
 static size_t split_numbers(char *text, double *out, size_t capacity) {
     size_t count = 0;
-    for (char *part = strtok(text, ";"); part != NULL && count < capacity; part = strtok(NULL, ";")) { out[count++] = strtod(part, NULL); }
+    for (const char *part = strtok(text, ";"); part != NULL && count < capacity; part = strtok(NULL, ";")) { out[count++] = strtod(part, NULL); }
     return count;
 }
 struct UArgs { XLOPER12 operands[32]; XLOPER12 cells[64]; size_t used; size_t cell_used; const XLOPER12 *list[32]; size_t count; };
@@ -140,40 +141,54 @@ static void u_range(struct UArgs *a, const double *values, size_t width) {
     for (size_t i = 0; i < width; ++i) { a->cells[a->cell_used].xltype = xltypeNum; a->cells[a->cell_used++].val.num = values[i]; }
     a->list[a->count++] = operand;
 }
-static int u_row(HMODULE module, char *line, size_t *seen) {
-    char *field[8] = {0};
-    size_t found = 0;
-    for (char *part = strtok(line, "\t"); part != NULL && found < 8; part = strtok(NULL, "\t")) { field[found++] = part; }
-    if (found != 8 || strtod(field[5], NULL) != 0.0) { return 0; }
-    const struct UCall *entry = NULL;
-    for (size_t i = 0; i < sizeof(ucalls) / sizeof(ucalls[0]); ++i) { if (strcmp(ucalls[i].name, field[0]) == 0) { entry = &ucalls[i]; } }
-    if (entry == NULL) { return 0; }
-    double values[32] = {0};
-    double devs[32] = {0};
-    if (split_numbers(field[3], values, 32) != entry->n_in || split_numbers(field[4], devs, 32) != entry->n_in) { fprintf(stderr, "reference row width: %s\n", entry->name); return 1; }
+static size_t u_width(char kind) {
+    if (kind == 's') { return 1; }
+    return kind == 'c' ? 2U : 3U;
+}
+static void u_build(const struct UCall *entry, char polarization, const double *values, const double *devs, const XLOPER12 **args) {
     struct UArgs plain = {0};
     struct UArgs spread = {0};
     size_t at = 0;
     for (const char *kind = entry->enc; *kind != '\0'; ++kind) {
-        if (*kind == 'p') { u_scalar(&plain, field[2][0] == 'S' ? 0.0 : 1.0); continue; }
+        if (*kind == 'p') { u_scalar(&plain, polarization == 'S' ? 0.0 : 1.0); continue; }
         if (*kind == 'n' || *kind == 'o') { u_scalar(&plain, 4.0); continue; }
-        size_t width = *kind == 's' ? 1U : (*kind == 'c' ? 2U : 3U);
-        if (width == 1) { u_scalar(&plain, values[at]); u_scalar(&spread, devs[at]); } else { u_range(&plain, &values[at], width); u_range(&spread, &devs[at], width); }
+        size_t width = u_width(*kind);
+        if (width == 1) { u_scalar(&plain, values[at]); u_scalar(&spread, devs[at]); }
+        else { u_range(&plain, &values[at], width); u_range(&spread, &devs[at], width); }
         at += width;
     }
-    const XLOPER12 *args[32] = {0};
     for (size_t i = 0; i < plain.count; ++i) { args[i] = plain.list[i]; }
     for (size_t i = 0; i < spread.count; ++i) { args[plain.count + i] = spread.list[i]; }
-    const XLOPER12 *got = entry->function(module, args);
-    size_t component = (size_t)strtoul(field[1], NULL, 10);
-    double want = strtod(field[7], NULL);
-    ++*seen;
-    if (got == NULL || got->xltype != xltypeMulti || got->val.array.rows != (int32_t)entry->n_out || got->val.array.columns != 3) { fprintf(stderr, "reference shape: %s\n", entry->name); return 1; }
-    const XLOPER12 *row = &got->val.array.lparray[component * 3];
-    double diff = row[1].val.num - want;
+}
+static int u_close(double got, double want) {
+    double diff = got - want;
     if (diff < 0) { diff = -diff; }
     double scale = want < 0 ? -want : want;
-    if (row[1].xltype != xltypeNum || row[2].xltype != xltypeStr || diff > 1e-9 * (scale > 1e-20 ? scale : 1e-20)) { fprintf(stderr, "reference std_dev: %s component %u\n", entry->name, (unsigned int)component); return 1; }
+    if (scale < 1e-20) { scale = 1e-20; }
+    return diff <= 1e-9 * scale;
+}
+static int u_row(HMODULE module, char *line, size_t *seen) {
+    const char *field[8] = {0};
+    size_t found = 0;
+    for (const char *part = strtok(line, "\t\r\n"); part != NULL && found < 8; part = strtok(NULL, "\t\r\n")) { field[found++] = part; }
+    if (found != 8 || strtod(field[5], NULL) != 0.0) { return 0; }
+    const struct UCall *entry = NULL;
+    for (size_t i = 0; i < sizeof(ucalls) / sizeof(ucalls[0]); ++i) { if (strcmp(ucalls[i].name, field[0]) == 0) { entry = &ucalls[i]; } }
+    if (entry == NULL) { return 0; }
+    char numbers[2][1024] = {{0}, {0}};
+    (void)strncpy(numbers[0], field[3], sizeof(numbers[0]) - 1U);
+    (void)strncpy(numbers[1], field[4], sizeof(numbers[1]) - 1U);
+    double values[32] = {0};
+    double devs[32] = {0};
+    if (split_numbers(numbers[0], values, 32) != entry->n_in || split_numbers(numbers[1], devs, 32) != entry->n_in) { fprintf(stderr, "reference row width: %s\n", entry->name); return 1; }
+    const XLOPER12 *args[32] = {0};
+    u_build(entry, field[2][0], values, devs, args);
+    const XLOPER12 *got = entry->function(module, args);
+    unsigned int component = (unsigned int)strtoul(field[1], NULL, 10);
+    ++*seen;
+    if (got == NULL || got->xltype != xltypeMulti || got->val.array.rows != (int32_t)entry->n_out || got->val.array.columns != 3 || component >= entry->n_out) { fprintf(stderr, "reference shape: %s\n", entry->name); return 1; }
+    const XLOPER12 *row = &got->val.array.lparray[component * 3U];
+    if (row[1].xltype != xltypeNum || row[2].xltype != xltypeStr || !u_close(row[1].val.num, strtod(field[7], NULL))) { fprintf(stderr, "reference std_dev: %s component %u\n", entry->name, component); return 1; }
     return 0;
 }
 static int test_uncertain(HMODULE module) {
@@ -183,8 +198,7 @@ static int test_uncertain(HMODULE module) {
     size_t seen = 0;
     int bad = 0;
     while (fgets(line, (int)sizeof(line), file) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0';
-        if (line[0] != '#' && line[0] != '\0') { bad += u_row(module, line, &seen); }
+        if (line[0] != '#' && line[0] != '\n' && line[0] != '\0') { bad += u_row(module, line, &seen); }
     }
     (void)fclose(file);
     if (seen < 50) { fprintf(stderr, "FAIL: only %u reference rows replayed\n", (unsigned int)seen); ++bad; }

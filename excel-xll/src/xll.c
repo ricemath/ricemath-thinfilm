@@ -29,6 +29,13 @@ static XLOPER12 *finish(int32_t code, const double *values, int count) {
     return &result;
 }
 /* Coercions are per-call and released after copying row-major numeric cells. */
+/* One cell of a coerced array: a number, or a blank cell that counts as 0. */
+static int cell_number(const XLOPER12 *cell, double *out, int blank_zero) {
+    if (cell->xltype == xltypeNum) { *out = cell->val.num; return 1; }
+    if (cell->xltype == xltypeInt) { *out = (double)cell->val.w; return 1; }
+    if (blank_zero != 0 && (cell->xltype == xltypeNil || cell->xltype == xltypeMissing)) { *out = 0; return 1; }
+    return 0;
+}
 static int vector_impl(const XLOPER12 *input, double *out, size_t capacity, size_t *length, int blank_zero) {
     if (input == NULL || callback == NULL) { return 0; }
     XLOPER12 converted = {0}; XLOPER12 desired = {.val.w = xltypeMulti, .xltype = xltypeInt};
@@ -41,11 +48,7 @@ static int vector_impl(const XLOPER12 *input, double *out, size_t capacity, size
         if (count <= capacity && converted.val.array.lparray != NULL) {
             success = 1; *length = count;
             for (size_t i = 0; i < count; ++i) {
-                const XLOPER12 *cell = &converted.val.array.lparray[i];
-                if (cell->xltype == xltypeNum) { out[i] = cell->val.num; }
-                else if (cell->xltype == xltypeInt) { out[i] = (double)cell->val.w; }
-                else if (blank_zero != 0 && (cell->xltype == xltypeNil || cell->xltype == xltypeMissing)) { out[i] = 0; }
-                else { success = 0; break; }
+                if (!cell_number(&converted.val.array.lparray[i], &out[i], blank_zero)) { success = 0; break; }
             }
         }
     }
@@ -74,7 +77,6 @@ static int scalar_cell(const XLOPER12 *input, double *out, int blank_zero) {
 /* Calls with uncertainty: one row of value, std_dev and note for each output. */
 struct USpec {
     const char *enc;   /* s scalar, c complex, l layer; p polarization, n pair count, o order (exact) */
-    size_t args;
     size_t n_in;
     size_t n_out;
     const char *names; /* input names, comma separated */
@@ -121,34 +123,45 @@ static void note_cell(XLOPER12 *cell, XCHAR *buffer, const struct USpec *spec, i
     cell->xltype = xltypeStr;
     cell->val.str = buffer;
 }
-static XLOPER12 *run_uncertain(const struct USpec *spec, const XLOPER12 *const *args) {
-    double lead = 0;
-    double v[32] = {0};
-    double s[32] = {0};
+static size_t width_of(char kind) {
+    if (kind == 's') { return 1; }
+    return kind == 'c' ? 2U : 3U;
+}
+/* An exact argument: the polarization, the pair count or the order. */
+static int read_exact(char kind, const XLOPER12 *cell, double *lead) {
+    if (!scalar_cell(cell, lead, 0)) { return 0; }
+    if (kind == 'p') { return *lead == 0 || *lead == 1; }
+    return kind == 'o' || integer(*lead, UINT32_MAX);
+}
+/* A measured argument and its standard deviation: one cell or one range. */
+static int read_measured(size_t width, const XLOPER12 *value, const XLOPER12 *dev, double *v, double *s) {
+    if (width == 1) { return scalar_cell(value, v, 0) && scalar_cell(dev, s, 1); }
+    size_t got = 0;
+    if (!vector_impl(value, v, width, &got, 0) || got != width) { return 0; }
+    got = 0;
+    return vector_impl(dev, s, width, &got, 1) && got == width;
+}
+static int read_inputs(const struct USpec *spec, const XLOPER12 *const *args, double *lead, double *v, double *s) {
     size_t n = 0;
     size_t dev = strlen(spec->enc);
     for (size_t k = 0; spec->enc[k] != '\0'; ++k) {
         char kind = spec->enc[k];
         if (kind == 'p' || kind == 'n' || kind == 'o') {
-            if (!scalar_cell(args[k], &lead, 0)) { return fail_u(1); }
-            if (kind == 'p' && !(lead == 0 || lead == 1)) { return fail_u(1); }
-            if (kind == 'n' && !integer(lead, UINT32_MAX)) { return fail_u(1); }
+            if (!read_exact(kind, args[k], lead)) { return 0; }
             continue;
         }
-        size_t width = kind == 's' ? 1U : (kind == 'c' ? 2U : 3U);
-        if (n + width > 32) { return fail_u(1); }
-        if (width == 1) {
-            if (!scalar_cell(args[k], &v[n], 0) || !scalar_cell(args[dev], &s[n], 1)) { return fail_u(1); }
-        } else {
-            size_t got = 0;
-            if (!vector_impl(args[k], &v[n], width, &got, 0) || got != width) { return fail_u(1); }
-            got = 0;
-            if (!vector_impl(args[dev], &s[n], width, &got, 1) || got != width) { return fail_u(1); }
-        }
+        size_t width = width_of(kind);
+        if (n + width > 32 || !read_measured(width, args[k], args[dev], &v[n], &s[n])) { return 0; }
         ++dev;
         n += width;
     }
-    if (n != spec->n_in) { return fail_u(1); }
+    return n == spec->n_in;
+}
+static XLOPER12 *run_uncertain(const struct USpec *spec, const XLOPER12 *const *args) {
+    double lead = 0;
+    double v[32] = {0};
+    double s[32] = {0};
+    if (!read_inputs(spec, args, &lead, v, s)) { return fail_u(1); }
     double out_value[4] = {0};
     double out_std[4] = {0};
     int32_t out_note[4] = {0};

@@ -279,3 +279,6 @@ const stdDev = Math.sqrt(variance);
 - An `Uncertain` object of the RiceMath uncertain library gives an error, because its correlations would be lost. Pass `{ value, stdDev }` records.
 
 The module has the extra exports `rm_thinfilm_wasm_propagate`, `rm_thinfilm_wasm_propagate_f32` and `rm_thinfilm_wasm_note_text`. A propagate call takes the exact lead argument (polarization, pair count or order, only for functions that have one), the nominal values, then the standard deviations. The result slots hold the values, the standard deviations, the notes and the gradient row by row. They forward to the `_propagate` exports of the C library.
+
+For a worked example, warnings, unavailable outputs and correlated inputs, read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+

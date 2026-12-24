@@ -100,6 +100,75 @@ integer. Layer selection is zero-based; Bragg pair counts are integers from
 | `THINFILM.ROUGH_TRANSMISSION` | `polarization`: Dimensionless enum integer: 0 = S, 1 = P.<br>`incident`: Dimensionless n, k range, finite n > 0 and k >= 0.<br>`transmitted`: Dimensionless n, k range, finite n > 0 and k >= 0.<br>`tangential_index`: Dimensionless finite tangential index >= 0.<br>`wavelength`: Finite vacuum wavelength > 0, in the thickness unit.<br>`roughness`: Finite RMS roughness >= 0, in the wavelength unit. | `rm_thinfilm_rough_transmission` |
 | `THINFILM.ROUGH_INTERFACE_REFLECTANCE` | `polarization`: Dimensionless enum integer: 0 = S, 1 = P.<br>`incident`: Dimensionless n, k range, finite n > 0 and k >= 0.<br>`transmitted`: Dimensionless n, k range, finite n > 0 and k >= 0.<br>`tangential_index`: Dimensionless finite tangential index >= 0.<br>`wavelength`: Finite vacuum wavelength > 0, in the thickness unit.<br>`roughness`: Finite RMS roughness >= 0, in the wavelength unit. | `rm_thinfilm_rough_interface_reflectance` |
 
+## Uncertainty
+
+This section is for a user who has measured inputs with a standard deviation. The plain functions above do not change. Existing formulas do not change.
+
+A formula with the suffix `_U` has the same name as the plain function and `_U` at the end. The arguments are cells or ranges. A complex number is a range of two cells and a layer is a range of three cells; its standard deviations are a range of the same size. The plain name cannot work for this, because one cell holds one number. A `_U` formula returns a row of three cells for each output: the value, the standard deviation (`std_dev`) and a note.
+
+- The arguments are the plain arguments in the same order. After them come one standard deviation for each measured input, in the same order. The polarization, the pair count and the order are exact: they have no standard deviation.
+- A standard deviation has the unit of its input. For a temperature it is a difference. A standard deviation of 0 is an exact input. An empty standard deviation cell counts as 0.
+- The value has the same bits as the value of the plain formula.
+- The note cell is empty. If the input, plus or minus 2 standard deviations, leaves its range, the note has the `near_limit` warning with the name of the input. The result is complete and is not a failure.
+- An output that is not available has `#N/A` in the first two cells and the reason in the note cell. The other outputs are normal.
+- A standard deviation that is negative, infinite or not a number gives `#NUM!`. Excel cannot show a reason text for a cell error in an XLL; the add-in of the same functions in `docs/excel.md` shows the message that names the standard deviation.
+
+Plain formula and `_U` formula side by side (the index of air is 1, the index of glass is 1.5, each with a standard deviation of 0.001):
+
+```text
+=THINFILM.BREWSTER_ANGLE(1,1.5)
+=THINFILM.BREWSTER_ANGLE_U(1,1.5,0.001,0.001)
+```
+
+The plain formula gives one number, 0.982793723247. The `_U` formula gives one row: 0.982793723247, 0.000554700196 and an empty note.
+
+Every function of the table below has a plain function with the same name without `_U`. The functions that the add-in has and that have no `_U` form are the stack, incoherent stack, colour and tristimulus functions. The uncertainty scope of the library does not include them. Every function that the scope includes is in the add-in, so no function is missing.
+
+<!-- BEGIN _U TABLE (tools/excel/gen_uncertain.py) -->
+
+| Excel name | Plain function | Arguments after the plain ones | Result rows |
+|---|---|---|---|
+| `THINFILM.BREWSTER_ANGLE_U` | `THINFILM.BREWSTER_ANGLE` | incident_sd, transmitted_sd | 1 |
+| `THINFILM.CRITICAL_ANGLE_U` | `THINFILM.CRITICAL_ANGLE` | incident_sd, transmitted_sd | 1 |
+| `THINFILM.REFRACTION_ANGLE_U` | `THINFILM.REFRACTION_ANGLE` | incident_sd, transmitted_sd, angle_sd | 1 |
+| `THINFILM.TIR_PHASE_SHIFTS_U` | `THINFILM.TIR_PHASE_SHIFTS` | incident_sd, transmitted_sd, angle_sd | 2 |
+| `THINFILM.TIR_PHASE_DIFFERENCE_U` | `THINFILM.TIR_PHASE_DIFFERENCE` | incident_sd, transmitted_sd, angle_sd | 1 |
+| `THINFILM.PENETRATION_DEPTH_U` | `THINFILM.PENETRATION_DEPTH` | incident_sd, transmitted_sd, angle_sd, wavelength_sd | 1 |
+| `THINFILM.NORMAL_INDEX_U` | `THINFILM.NORMAL_INDEX` | index_sd, tangential_index_sd | 2 |
+| `THINFILM.FRESNEL_REFLECTION_U` | `THINFILM.FRESNEL_REFLECTION` | incident_sd, transmitted_sd, tangential_index_sd | 2 |
+| `THINFILM.FRESNEL_TRANSMISSION_U` | `THINFILM.FRESNEL_TRANSMISSION` | incident_sd, transmitted_sd, tangential_index_sd | 2 |
+| `THINFILM.INTERFACE_REFLECTANCE_U` | `THINFILM.INTERFACE_REFLECTANCE` | incident_sd, transmitted_sd, tangential_index_sd | 1 |
+| `THINFILM.INTERFACE_TRANSMITTANCE_U` | `THINFILM.INTERFACE_TRANSMITTANCE` | incident_sd, transmitted_sd, tangential_index_sd | 1 |
+| `THINFILM.ROUGH_REFLECTION_U` | `THINFILM.ROUGH_REFLECTION` | incident_sd, transmitted_sd, tangential_index_sd, wavelength_sd, roughness_sd | 2 |
+| `THINFILM.DEBYE_WALLER_REFLECTION_U` | `THINFILM.DEBYE_WALLER_REFLECTION` | incident_sd, transmitted_sd, tangential_index_sd, wavelength_sd, roughness_sd | 2 |
+| `THINFILM.ROUGH_TRANSMISSION_U` | `THINFILM.ROUGH_TRANSMISSION` | incident_sd, transmitted_sd, tangential_index_sd, wavelength_sd, roughness_sd | 2 |
+| `THINFILM.ROUGH_INTERFACE_REFLECTANCE_U` | `THINFILM.ROUGH_INTERFACE_REFLECTANCE` | incident_sd, transmitted_sd, tangential_index_sd, wavelength_sd, roughness_sd | 1 |
+| `THINFILM.FILM_REFLECTION_U` | `THINFILM.FILM_REFLECTION` | ambient_sd, film_sd, substrate_sd, wavelength_sd, angle_sd | 2 |
+| `THINFILM.FILM_TRANSMISSION_U` | `THINFILM.FILM_TRANSMISSION` | ambient_sd, film_sd, substrate_sd, wavelength_sd, angle_sd | 2 |
+| `THINFILM.FILM_REFLECTANCE_U` | `THINFILM.FILM_REFLECTANCE` | ambient_sd, film_sd, substrate_sd, wavelength_sd, angle_sd | 1 |
+| `THINFILM.FILM_TRANSMITTANCE_U` | `THINFILM.FILM_TRANSMITTANCE` | ambient_sd, film_sd, substrate_sd, wavelength_sd, angle_sd | 1 |
+| `THINFILM.FILM_PHASE_THICKNESS_U` | `THINFILM.FILM_PHASE_THICKNESS` | ambient_sd, film_sd, wavelength_sd, angle_sd | 2 |
+| `THINFILM.FILM_EXTREMUM_WAVELENGTH_U` | `THINFILM.FILM_EXTREMUM_WAVELENGTH` | ambient_sd, film_index_sd, thickness_sd, angle_sd | 1 |
+| `THINFILM.FILM_THICKNESS_FROM_FRINGES_U` | `THINFILM.FILM_THICKNESS_FROM_FRINGES` | ambient_sd, film_index_sd, angle_sd, wavelength_1_sd, wavelength_2_sd | 1 |
+| `THINFILM.INTERNAL_TRANSMITTANCE_U` | `THINFILM.INTERNAL_TRANSMITTANCE` | layer_sd, tangential_index_sd, wavelength_sd | 1 |
+| `THINFILM.CASCADE_REFLECTANCE_U` | `THINFILM.CASCADE_REFLECTANCE` | front_reflectance_sd, front_transmittance_sd, front_reflectance_back_sd, front_transmittance_back_sd, back_reflectance_sd, internal_sd | 1 |
+| `THINFILM.CASCADE_TRANSMITTANCE_U` | `THINFILM.CASCADE_TRANSMITTANCE` | front_transmittance_sd, front_reflectance_back_sd, back_reflectance_sd, back_transmittance_sd, internal_sd | 1 |
+| `THINFILM.SLAB_REFLECTANCE_U` | `THINFILM.SLAB_REFLECTANCE` | ambient_sd, slab_sd, exit_sd, wavelength_sd, angle_sd | 1 |
+| `THINFILM.SLAB_TRANSMITTANCE_U` | `THINFILM.SLAB_TRANSMITTANCE` | ambient_sd, slab_sd, exit_sd, wavelength_sd, angle_sd | 1 |
+| `THINFILM.QUARTER_WAVE_THICKNESS_U` | `THINFILM.QUARTER_WAVE_THICKNESS` | index_sd, wavelength_sd, tangential_index_sd | 1 |
+| `THINFILM.BRAGG_REFLECTANCE_U` | `THINFILM.BRAGG_REFLECTANCE` | high_sd, low_sd, ambient_sd, substrate_sd | 1 |
+| `THINFILM.IDEAL_AR_INDEX_U` | `THINFILM.IDEAL_AR_INDEX` | ambient_sd, substrate_sd | 1 |
+| `THINFILM.QUARTER_WAVE_AR_REFLECTANCE_U` | `THINFILM.QUARTER_WAVE_AR_REFLECTANCE` | ambient_sd, film_sd, substrate_sd | 1 |
+| `THINFILM.V_COAT_THICKNESSES_U` | `THINFILM.V_COAT_THICKNESSES` | ambient_sd, outer_sd, inner_sd, substrate_sd, wavelength_sd | 2 |
+| `THINFILM.BRAGG_BANDWIDTH_U` | `THINFILM.BRAGG_BANDWIDTH` | high_sd, low_sd | 1 |
+| `THINFILM.ELLIPSOMETRIC_ANGLES_U` | `THINFILM.ELLIPSOMETRIC_ANGLES` | r_p_sd, r_s_sd | 2 |
+| `THINFILM.PSEUDO_DIELECTRIC_U` | `THINFILM.PSEUDO_DIELECTRIC` | r_p_sd, r_s_sd, ambient_sd, angle_sd | 2 |
+| `THINFILM.RHO_FROM_ANGLES_U` | `THINFILM.RHO_FROM_ANGLES` | psi_sd, delta_sd | 2 |
+| `THINFILM.ELLIPSOMETRIC_NSC_U` | `THINFILM.ELLIPSOMETRIC_NSC` | psi_sd, delta_sd | 3 |
+| `THINFILM.PSEUDO_DIELECTRIC_FROM_ANGLES_U` | `THINFILM.PSEUDO_DIELECTRIC_FROM_ANGLES` | psi_sd, delta_sd, ambient_sd, angle_sd | 2 |
+
+<!-- END _U TABLE -->
+
 ## Errors
 
 `#NUM!` means invalid numeric input or an undefined optical result

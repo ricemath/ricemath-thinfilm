@@ -70,10 +70,14 @@ fn readme_and_guide_links_resolve() -> std::io::Result<()> {
     for path in guide_paths()? {
         let is_readme = path.ends_with("README.md");
         let text = std::fs::read_to_string(&path)?;
-        // The Languages line is fixed text of the page check: its pages may be absent here.
+        // The Languages line and the footer is fixed text of the page check: its pages may be absent here.
         let text: String = text
             .lines()
-            .filter(|line| !(is_readme && line.starts_with("**Languages:**")))
+            .filter(|line| {
+                !(line.starts_with("**Languages:**")
+                    || line.starts_with("**[justanyone.com]")
+                    || line.starts_with("Copyright (c)"))
+            })
             .collect::<Vec<_>>()
             .join("\n");
         for link in text.split("](").skip(1) {
@@ -774,4 +778,41 @@ fn quarter_wave_coatings_and_bragg_mirrors_block_1() -> Result<(), ricemath_thin
     assert_eq!(d_low.to_bits(), 100.0_f64.to_bits());
     assert!(bandwidth > 0.0);
     Ok(())
+}
+
+#[test]
+fn numbers_with_an_uncertainty_block_1() {
+    use ricemath_thinfilm::{Complex, Layer, Polarization, film_reflectance};
+    let glass = Complex::real(1.5_f64);
+    let film = Layer::new(Complex::real(1.38), 100.0);
+    let r = film_reflectance(Polarization::S, 1.0, film, glass, 550.0, 0.0).unwrap();
+    println!("R = {r:.6}");
+}
+
+#[test]
+fn numbers_with_an_uncertainty_block_2() {
+    use ricemath_thinfilm::uncertain::{Measured, film_reflectance_u};
+    use ricemath_thinfilm::{Complex, Layer, Polarization};
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let glass = Complex::new_u(m(1.5, 0.0), m(0.0, 0.0));
+    let film = Layer::new_u(Complex::new_u(m(1.38, 0.0), m(0.0, 0.0)), m(100.0, 2.0));
+    let r = film_reflectance_u(
+        Polarization::S,
+        m(1.0, 0.0),
+        film,
+        glass,
+        m(550.0, 0.0),
+        m(0.0, 0.0),
+    )
+    .unwrap();
+    println!("R = {:.6} +/- {:.6}", r.value, r.std_dev);
+}
+
+#[test]
+fn numbers_with_an_uncertainty_block_3() {
+    use ricemath_thinfilm::uncertain::{Measured, brewster_angle_u};
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = brewster_angle_u(m(1.0, 0.001), m(0.001, 0.001)).unwrap();
+    println!("{:.6} +/- {:.6}", r.value, r.std_dev);
+    println!("{}", r.warning.unwrap());
 }

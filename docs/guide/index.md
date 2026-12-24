@@ -13,6 +13,7 @@ These pages follow the task groups in the [README](../../README.md).
 - [Compute Brewster, critical and refraction angles](brewster-critical-and-refraction-angles.md): calculate lossless-interface angles in radians using Brewster and Snell relations.
 - [Compute CIE tristimulus values, chromaticity and CIELAB](cie-tristimulus-chromaticity-and-cielab.md): integrate caller-weighted spectra into XYZ and convert to xy or L*, a*, b*.
 - [Design quarter-wave coatings and Bragg mirrors](quarter-wave-coatings-and-bragg-mirrors.md): size lossless layers and compute design-wavelength mirror reflectance and fractional band width.
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): use measured inputs with a standard deviation and read the result with its `std_dev`. The plain calls do not change.
 
 ## Which function do I need?
 

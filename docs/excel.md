@@ -1,6 +1,6 @@
 # ricemath-thinfilm, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-thinfilm/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-thinfilm/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-thinfilm/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-thinfilm/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-thinfilm/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-thinfilm/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-thinfilm/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-thinfilm/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-thinfilm/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-thinfilm/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-thinfilm/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-thinfilm/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-thinfilm/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-thinfilm/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-thinfilm/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#vb)
 
 Many things have a very thin coating: camera lenses, eyeglasses, solar panels and mirrors. Light that hits a coating bounces between its surfaces. The light waves then add up or cancel out. This library calculates that effect. You give it the materials, the thickness of each layer, the colour of the light and the angle. It tells you how much light the coating reflects, how much goes through and how much the coating absorbs. Engineers and scientists use it to design coatings and to read measurements. For example, you can find the layer thickness that makes a lens reflect almost no green light.
 
@@ -1542,6 +1542,75 @@ A result of several numbers spills into the cells next to the formula. Leave tho
   ```
 
 - **Method:** The add-in calls the library function `pseudo_dielectric_from_angles`. The Rust specification gives its formula.
+
+## Uncertainty
+
+This section is for a user who has measured inputs with a standard deviation. The plain functions above do not change. Existing formulas do not change.
+
+A formula with the suffix `_U` has the same name as the plain function and `_U` at the end. The plain name cannot work for this, because one cell holds one number. A `_U` formula returns a row of three cells for each output: the value, the standard deviation (`std_dev`) and a note.
+
+- The arguments are the plain arguments in the same order. After them come one standard deviation for each measured input, in the same order. The polarization, the pair count and the order are exact: they have no standard deviation.
+- A standard deviation has the unit of its input. For a temperature it is a difference. A standard deviation of 0 is an exact input. An empty standard deviation cell counts as 0.
+- The value has the same bits as the value of the plain formula.
+- The note cell is empty. If the input, plus or minus 2 standard deviations, leaves its range, the note has the `near_limit` warning with the name of the input. The result is complete and is not a failure.
+- An output that is not available has `#N/A` in the first two cells and the reason in the note cell. The other outputs are normal.
+- A standard deviation that is negative, infinite or not a number gives the same error as other bad input. The message names the standard deviation.
+
+Plain formula and `_U` formula side by side (the index of air is 1, the index of glass is 1.5, each with a standard deviation of 0.001):
+
+```text
+=THINFILM.BREWSTER_ANGLE(1,1.5)
+=THINFILM.BREWSTER_ANGLE_U(1,1.5,0.001,0.001)
+```
+
+The plain formula gives one number, 0.982793723247. The `_U` formula gives one row: 0.982793723247, 0.000554700196 and an empty note.
+
+Every function of the table below has a plain function with the same name without `_U`. The functions that the add-in has and that have no `_U` form are the stack, incoherent stack, colour and tristimulus functions. The uncertainty scope of the library does not include them. Every function that the scope includes is in the add-in, so no function is missing.
+
+<!-- BEGIN _U TABLE (tools/excel/gen_uncertain.py) -->
+
+| Excel name | Plain function | Arguments after the plain ones | Result rows |
+|---|---|---|---|
+| `THINFILM.BREWSTER_ANGLE_U` | `THINFILM.BREWSTER_ANGLE` | incident_std_dev, transmitted_std_dev | 1 |
+| `THINFILM.CRITICAL_ANGLE_U` | `THINFILM.CRITICAL_ANGLE` | incident_std_dev, transmitted_std_dev | 1 |
+| `THINFILM.REFRACTION_ANGLE_U` | `THINFILM.REFRACTION_ANGLE` | incident_std_dev, transmitted_std_dev, angle_std_dev | 1 |
+| `THINFILM.TIR_PHASE_SHIFTS_U` | `THINFILM.TIR_PHASE_SHIFTS` | incident_std_dev, transmitted_std_dev, angle_std_dev | 2 |
+| `THINFILM.TIR_PHASE_DIFFERENCE_U` | `THINFILM.TIR_PHASE_DIFFERENCE` | incident_std_dev, transmitted_std_dev, angle_std_dev | 1 |
+| `THINFILM.PENETRATION_DEPTH_U` | `THINFILM.PENETRATION_DEPTH` | incident_std_dev, transmitted_std_dev, angle_std_dev, wavelength_std_dev | 1 |
+| `THINFILM.NORMAL_INDEX_U` | `THINFILM.NORMAL_INDEX` | index_std_dev, tangential_index_std_dev | 2 |
+| `THINFILM.FRESNEL_REFLECTION_U` | `THINFILM.FRESNEL_REFLECTION` | incident_std_dev, transmitted_std_dev, tangential_index_std_dev | 2 |
+| `THINFILM.FRESNEL_TRANSMISSION_U` | `THINFILM.FRESNEL_TRANSMISSION` | incident_std_dev, transmitted_std_dev, tangential_index_std_dev | 2 |
+| `THINFILM.INTERFACE_REFLECTANCE_U` | `THINFILM.INTERFACE_REFLECTANCE` | incident_std_dev, transmitted_std_dev, tangential_index_std_dev | 1 |
+| `THINFILM.INTERFACE_TRANSMITTANCE_U` | `THINFILM.INTERFACE_TRANSMITTANCE` | incident_std_dev, transmitted_std_dev, tangential_index_std_dev | 1 |
+| `THINFILM.ROUGH_REFLECTION_U` | `THINFILM.ROUGH_REFLECTION` | incident_std_dev, transmitted_std_dev, tangential_index_std_dev, wavelength_std_dev, roughness_std_dev | 2 |
+| `THINFILM.DEBYE_WALLER_REFLECTION_U` | `THINFILM.DEBYE_WALLER_REFLECTION` | incident_std_dev, transmitted_std_dev, tangential_index_std_dev, wavelength_std_dev, roughness_std_dev | 2 |
+| `THINFILM.ROUGH_TRANSMISSION_U` | `THINFILM.ROUGH_TRANSMISSION` | incident_std_dev, transmitted_std_dev, tangential_index_std_dev, wavelength_std_dev, roughness_std_dev | 2 |
+| `THINFILM.ROUGH_INTERFACE_REFLECTANCE_U` | `THINFILM.ROUGH_INTERFACE_REFLECTANCE` | incident_std_dev, transmitted_std_dev, tangential_index_std_dev, wavelength_std_dev, roughness_std_dev | 1 |
+| `THINFILM.FILM_REFLECTION_U` | `THINFILM.FILM_REFLECTION` | ambient_std_dev, film_std_dev, substrate_std_dev, wavelength_std_dev, angle_std_dev | 2 |
+| `THINFILM.FILM_TRANSMISSION_U` | `THINFILM.FILM_TRANSMISSION` | ambient_std_dev, film_std_dev, substrate_std_dev, wavelength_std_dev, angle_std_dev | 2 |
+| `THINFILM.FILM_REFLECTANCE_U` | `THINFILM.FILM_REFLECTANCE` | ambient_std_dev, film_std_dev, substrate_std_dev, wavelength_std_dev, angle_std_dev | 1 |
+| `THINFILM.FILM_TRANSMITTANCE_U` | `THINFILM.FILM_TRANSMITTANCE` | ambient_std_dev, film_std_dev, substrate_std_dev, wavelength_std_dev, angle_std_dev | 1 |
+| `THINFILM.FILM_PHASE_THICKNESS_U` | `THINFILM.FILM_PHASE_THICKNESS` | ambient_std_dev, film_std_dev, wavelength_std_dev, angle_std_dev | 2 |
+| `THINFILM.FILM_EXTREMUM_WAVELENGTH_U` | `THINFILM.FILM_EXTREMUM_WAVELENGTH` | ambient_std_dev, film_index_std_dev, thickness_std_dev, angle_std_dev | 1 |
+| `THINFILM.FILM_THICKNESS_FROM_FRINGES_U` | `THINFILM.FILM_THICKNESS_FROM_FRINGES` | ambient_std_dev, film_index_std_dev, angle_std_dev, wavelength_1_std_dev, wavelength_2_std_dev | 1 |
+| `THINFILM.INTERNAL_TRANSMITTANCE_U` | `THINFILM.INTERNAL_TRANSMITTANCE` | layer_std_dev, tangential_index_std_dev, wavelength_std_dev | 1 |
+| `THINFILM.CASCADE_REFLECTANCE_U` | `THINFILM.CASCADE_REFLECTANCE` | front_reflectance_std_dev, front_transmittance_std_dev, front_reflectance_back_std_dev, front_transmittance_back_std_dev, back_reflectance_std_dev, internal_std_dev | 1 |
+| `THINFILM.CASCADE_TRANSMITTANCE_U` | `THINFILM.CASCADE_TRANSMITTANCE` | front_transmittance_std_dev, front_reflectance_back_std_dev, back_reflectance_std_dev, back_transmittance_std_dev, internal_std_dev | 1 |
+| `THINFILM.SLAB_REFLECTANCE_U` | `THINFILM.SLAB_REFLECTANCE` | ambient_std_dev, slab_std_dev, exit_std_dev, wavelength_std_dev, angle_std_dev | 1 |
+| `THINFILM.SLAB_TRANSMITTANCE_U` | `THINFILM.SLAB_TRANSMITTANCE` | ambient_std_dev, slab_std_dev, exit_std_dev, wavelength_std_dev, angle_std_dev | 1 |
+| `THINFILM.QUARTER_WAVE_THICKNESS_U` | `THINFILM.QUARTER_WAVE_THICKNESS` | index_std_dev, wavelength_std_dev, tangential_index_std_dev | 1 |
+| `THINFILM.BRAGG_REFLECTANCE_U` | `THINFILM.BRAGG_REFLECTANCE` | high_std_dev, low_std_dev, ambient_std_dev, substrate_std_dev | 1 |
+| `THINFILM.IDEAL_AR_INDEX_U` | `THINFILM.IDEAL_AR_INDEX` | ambient_std_dev, substrate_std_dev | 1 |
+| `THINFILM.QUARTER_WAVE_AR_REFLECTANCE_U` | `THINFILM.QUARTER_WAVE_AR_REFLECTANCE` | ambient_std_dev, film_std_dev, substrate_std_dev | 1 |
+| `THINFILM.V_COAT_THICKNESSES_U` | `THINFILM.V_COAT_THICKNESSES` | ambient_std_dev, outer_std_dev, inner_std_dev, substrate_std_dev, wavelength_std_dev | 2 |
+| `THINFILM.BRAGG_BANDWIDTH_U` | `THINFILM.BRAGG_BANDWIDTH` | high_std_dev, low_std_dev | 1 |
+| `THINFILM.ELLIPSOMETRIC_ANGLES_U` | `THINFILM.ELLIPSOMETRIC_ANGLES` | r_p_std_dev, r_s_std_dev | 2 |
+| `THINFILM.PSEUDO_DIELECTRIC_U` | `THINFILM.PSEUDO_DIELECTRIC` | r_p_std_dev, r_s_std_dev, ambient_std_dev, angle_std_dev | 2 |
+| `THINFILM.RHO_FROM_ANGLES_U` | `THINFILM.RHO_FROM_ANGLES` | psi_std_dev, delta_std_dev | 2 |
+| `THINFILM.ELLIPSOMETRIC_NSC_U` | `THINFILM.ELLIPSOMETRIC_NSC` | psi_std_dev, delta_std_dev | 3 |
+| `THINFILM.PSEUDO_DIELECTRIC_FROM_ANGLES_U` | `THINFILM.PSEUDO_DIELECTRIC_FROM_ANGLES` | psi_std_dev, delta_std_dev, ambient_std_dev, angle_std_dev | 2 |
+
+<!-- END _U TABLE -->
 
 ## Errors
 

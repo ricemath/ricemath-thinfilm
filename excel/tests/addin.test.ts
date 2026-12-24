@@ -26,7 +26,7 @@ function rejected(dir: string, command: string, expected: RegExp): void {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, expected);
 }
-await test("Given JSDoc, when generated and checked, then all 58 ids match registration", (): void => {
+await test("Given JSDoc, when generated and checked, then all 96 ids match registration", (): void => {
   const dir = sandbox();
   run(dir, "functions-json");
   run(dir, "functions-json", "--check");
@@ -35,9 +35,13 @@ await test("Given JSDoc, when generated and checked, then all 58 ids match regis
   ) as {
     functions: { id: string; parameters: { dimensionality: string }[]; result: { type: string } }[];
   };
-  assert.equal(metadata.functions.length, 58);
-  const register = readFileSync(join(dir, "excel/src/register.ts"), "utf8");
-  const ids = [...register.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map((m) => m[1]);
+  assert.equal(metadata.functions.length, 96);
+  const register =
+    readFileSync(join(dir, "excel/src/register.ts"), "utf8") +
+    readFileSync(join(dir, "excel/src/uncertain_ids.ts"), "utf8");
+  const ids = [...register.matchAll(/^  ([A-Z_0-9]+): (?:functions|uncertain)\./gm)].map(
+    (m) => m[1],
+  );
   assert.deepEqual(ids.sort(), metadata.functions.map((f) => f.id).sort());
   assert.ok(metadata.functions.every((f) => f.result.type === "number"));
   assert.deepEqual(

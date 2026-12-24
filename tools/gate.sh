@@ -692,6 +692,19 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" RICEMATH_THINFILM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "R: build and install the package into a temporary library, run testthat (r/)"
+R_BIN="$HOME/.local/rlang/bin"
+export PATH="$PATH:$R_BIN"
+require_tool Rscript
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-thinfilm-capi
+mkdir -p target/r/lib
+cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/r/fixture_results.tsv
+RICEMATH_THINFILM_INCLUDE_DIR="$PWD/capi/include" RICEMATH_THINFILM_LIB_DIR="$PWD/target/release" \
+  R CMD INSTALL --no-docs --library=target/r/lib r
+RICEMATH_THINFILM_RESULTS="$PWD/target/r/fixture_results.tsv" LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+  R_LIBS="$PWD/target/r/lib" Rscript -e 'library(testthat); library(ricemaththinfilm); r <- as.data.frame(test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)); if (sum(r$failed) > 0 || any(r$error)) quit(status = 1)'
+
 step "Perl: standalone CPAN tarball smoke test"
 python3 -I - <<'PY_PERL_DIST'
 import os
@@ -742,6 +755,9 @@ cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixt
 # The package isolation test rejects output inside the checkout, including caller TMPDIR.
 MATLAB_TMP=$(mktemp -d /tmp/ricemath-thinfilm-matlab.XXXXXX)
 TMPDIR="$MATLAB_TMP" RICEMATH_THINFILM_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+
+step "Excel: generated _U functions match the generator"
+python3 -I tools/excel/gen_uncertain.py --check
 
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then

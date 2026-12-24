@@ -19,6 +19,10 @@ SKIP = {"error_kind", "error_kind_name", "version"}
 DECL = re.compile(r"^int32_t (rm_thinfilm_\w+)\((.*)\);$", re.MULTILINE)
 
 
+WIDE_OUTPUT = {"tristimulus": 3, "stack_ellipsometric_angles": 2}
+PER_LAYER_OUTPUT = {"stack_layer_absorptances"}  # one number for each layer
+
+
 def parse() -> list[tuple[str, bool, list[tuple[str, str]]]]:
     """Return a list of (name, is_f32, [(ctype, cname)]) for each status-returning function."""
     out = []
@@ -178,6 +182,8 @@ def build(
     body, args, rargs = [], [], []
     ins = params[:-2]  # the last two are out and detail
     out_t = params[-2][0]
+    if name in WIDE_OUTPUT:  # the header declares a plain pointer; the C library writes several numbers
+        out_t = f"{'float' if f32 else 'double'} out[{WIDE_OUTPUT[name]}]"
     i = 0
     while i < len(ins):
         ctype, cname = ins[i]
@@ -198,7 +204,13 @@ def build(
         i += 2 if kind == "layers" else 1  # skip layers_len
     cparams = ["SEXP a_" + r for r in rargs]
     decl, ret = output_arg(out_t, f32=f32)
-    args.extend(("&out" if not out_t.endswith("]") else "out", "&detail"))
+    out_arg = "&out" if not out_t.endswith("]") else "out"
+    if name in PER_LAYER_OUTPUT:
+        t = "float" if f32 else "double"
+        decl = f"  {t} *out = ({t} *)R_alloc(n_layers ? n_layers : 1, sizeof({t}));"
+        ret = f"mk_vector_{'f' if f32 else 'd'}(out, (int)n_layers)"
+        out_arg = "out"
+    args.extend((out_arg, "&detail"))
     text = [f"static SEXP w_{rname}({', '.join(cparams)}) {{", *body, decl,
             "  rm_thinfilm_error_detail detail;", "  memset(&detail, 0, sizeof detail);",
             f"  int32_t status = {cfun}({', '.join(args)});",

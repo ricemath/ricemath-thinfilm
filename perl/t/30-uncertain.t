@@ -15,6 +15,7 @@ use Math::RiceMath::Thinfilm
 # Proof of tests/features/uncertain_perl.feature; the reference rows come from tests/data.
 my %INFO = %Math::RiceMath::Thinfilm::INFO;
 my $file = "$Bin/../../tests/data/uncertain_reference.tsv";
+skip_all('repository checkout required') if !-e $file;
 open my $handle, '<', $file or die "cannot read $file: $!";
 my @rows = map { [ split /\t/xms, $_ ] } grep { length && !m{\A\#}xms } map { chomp; $_ } <$handle>;
 close $handle or die "cannot close $file: $!";

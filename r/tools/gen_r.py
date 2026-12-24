@@ -19,6 +19,9 @@ SKIP = {"error_kind", "error_kind_name", "version"}
 DECL = re.compile(r"^int32_t (rm_thinfilm_\w+)\((.*)\);$", re.MULTILINE)
 
 
+WIDE_OUTPUT = {"tristimulus": 3, "stack_ellipsometric_angles": 2}
+
+
 def parse() -> list[tuple[str, bool, list[tuple[str, str]]]]:
     """Return a list of (name, is_f32, [(ctype, cname)]) for each status-returning function."""
     out = []
@@ -178,8 +181,8 @@ def build(
     body, args, rargs = [], [], []
     ins = params[:-2]  # the last two are out and detail
     out_t = params[-2][0]
-    if name == "tristimulus":  # the header declares a plain pointer; the C library writes X, Y and Z
-        out_t = "float out[3]" if f32 else "double out[3]"
+    if name in WIDE_OUTPUT:  # the header declares a plain pointer; the C library writes several numbers
+        out_t = f"{'float' if f32 else 'double'} out[{WIDE_OUTPUT[name]}]"
     i = 0
     while i < len(ins):
         ctype, cname = ins[i]

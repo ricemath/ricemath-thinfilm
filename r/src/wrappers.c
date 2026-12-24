@@ -2115,11 +2115,11 @@ static SEXP w_stack_ellipsometric_angles(SEXP a_ambient, SEXP a_layers, SEXP a_s
   rm_thinfilm_complex v_substrate; one_complex_d(a_substrate, &v_substrate);
   double v_wavelength = (double)number_arg(a_wavelength);
   double v_angle = (double)number_arg(a_angle);
-  double out = 0;
+  double out[2] = {0};
   rm_thinfilm_error_detail detail;
   memset(&detail, 0, sizeof detail);
-  int32_t status = rm_thinfilm_stack_ellipsometric_angles(v_ambient, v_layers, n_layers, &v_substrate, v_wavelength, v_angle, &out, &detail);
-  return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+  int32_t status = rm_thinfilm_stack_ellipsometric_angles(v_ambient, v_layers, n_layers, &v_substrate, v_wavelength, v_angle, out, &detail);
+  return finish(status, &detail, status == 0 ? mk_vector_d(out, 2) : R_NilValue);
 }
 
 static SEXP w_stack_ellipsometric_angles_f32(SEXP a_ambient, SEXP a_layers, SEXP a_substrate, SEXP a_wavelength, SEXP a_angle) {
@@ -2128,11 +2128,11 @@ static SEXP w_stack_ellipsometric_angles_f32(SEXP a_ambient, SEXP a_layers, SEXP
   rm_thinfilm_complex_f32 v_substrate; one_complex_f(a_substrate, &v_substrate);
   float v_wavelength = (float)number_arg(a_wavelength);
   float v_angle = (float)number_arg(a_angle);
-  float out = 0;
+  float out[2] = {0};
   rm_thinfilm_error_detail detail;
   memset(&detail, 0, sizeof detail);
-  int32_t status = rm_thinfilm_stack_ellipsometric_angles_f32(v_ambient, v_layers, n_layers, &v_substrate, v_wavelength, v_angle, &out, &detail);
-  return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+  int32_t status = rm_thinfilm_stack_ellipsometric_angles_f32(v_ambient, v_layers, n_layers, &v_substrate, v_wavelength, v_angle, out, &detail);
+  return finish(status, &detail, status == 0 ? mk_vector_f(out, 2) : R_NilValue);
 }
 
 static SEXP w_tir_phase_shifts(SEXP a_incident, SEXP a_transmitted, SEXP a_angle) {

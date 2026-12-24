@@ -2867,3 +2867,22 @@ all doctests ran in 1.78s; merged doctests compilation took 1.73s
 == C library: no_std static library for thumbv7em-none-eabihf
    Compiling libm v0.2.16
    Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156552-f1856cae0066434c84d14578916b4882/demand-6723925e4d0b4199ab61c8f9ba2ba6fb-20261224-050020/work)
+   Compiling ricemath-thinfilm-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156552-f1856cae0066434c84d14578916b4882/demand-6723925e4d0b4199ab61c8f9ba2ba6fb-20261224-050020/work/capi)
+    Finished `release` profile [optimized] target(s) in 12.25s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Java: Java 22 FFM compile, header coverage, replay, threads and user page
+Java header coverage: 119 exports
+Java bit-exact replay: 10644 rows
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java four-thread replay passed
+Java user page and executable example passed
+Java checks passed in 1.528 s
+Java loader property, environment, jar, system path and missing-file checks passed
+MeasuredOverloadTest ok
+Java header coverage: 119 exports

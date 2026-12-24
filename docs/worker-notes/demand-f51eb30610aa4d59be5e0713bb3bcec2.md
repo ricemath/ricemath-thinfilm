@@ -1,0 +1,2 @@
+- Start: gate fails on Go test TestEveryRustFunctionHasAGoFunction for ellipsometric_angles_u/_propagate. Plan: inspect go/ test and the Rust uncertain module, add _u/_propagate, fix Go list.
+- Added ellipsometric_angles_u/_propagate to go/ellipsometry_test.go pendingGo (table already says out of scope with reason). Running gate.

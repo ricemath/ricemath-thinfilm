@@ -141,7 +141,10 @@ def std_doc(pname: str, kind: str) -> str:
         return (
             f"Standard deviation of {pname}, in the unit of {pname}; empty counts as 0."
         )
-    return f"Standard deviations of {pname}, one for each cell in the same order; empty counts as 0."
+    return (
+        f"Standard deviations of {pname}, one for each cell in the same order; "
+        "empty counts as 0."
+    )
 
 
 def first_sentence(text: str) -> str:
@@ -277,7 +280,10 @@ def xll_code(rows: list[Row]) -> str:
             out.append("    (void)lead;")
         out.extend(
             (
-                f"    return rm_thinfilm_{name}_propagate({c_lead(r)}v, s, NULL, ov, os, on, NULL, NULL);",
+                (
+                    f"    return rm_thinfilm_{name}_propagate({c_lead(r)}v, s, NULL, ov, os, on, "
+                    "NULL, NULL);"
+                ),
                 "}",
             )
         )
@@ -344,8 +350,10 @@ def xll_calls(rows: list[Row]) -> str:
         out.append("}")
     out.extend(
         (
-            "static const struct UCall { const char *name; const char *enc; size_t nargs; "
-            + "size_t n_in; size_t n_out;",
+            (
+                "static const struct UCall { const char *name; const char *enc; size_t nargs; "
+                "size_t n_in; size_t n_out;"
+            ),
             "    const XLOPER12 *(*function)(HMODULE, const XLOPER12 *const *); } ucalls[] = {",
         )
     )

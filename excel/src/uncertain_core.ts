@@ -77,7 +77,7 @@ export function uncertain(
   return call(() => {
     const wire: unknown[] = [];
     let next = 0;
-    for (const [i, kind] of [...spec].entries()) {
+    for (const [i, kind] of Array.from(spec).entries()) {
       const arg = args[i] ?? Number.NaN;
       const count = WIDTH[kind];
       if (count === undefined) {

@@ -17,6 +17,24 @@ function leadValue(kind: string, polarization: string): number {
   return kind === "p" ? (polarization === "S" ? 0 : 1) : 4;
 }
 
+function buildArgs(spec: string, pol: string, v: number[], u: number[]): { args: (number | Cells)[]; stds: (number | Cells)[] } {
+  const args: (number | Cells)[] = [];
+  const stds: (number | Cells)[] = [];
+  let at = 0;
+  for (const kind of spec) {
+    const width = WIDTH[kind];
+    if (width === undefined) {
+      args.push(leadValue(kind, pol));
+      continue;
+    }
+    const scalar = width === 1 && kind === "s";
+    args.push(scalar ? (v[at] ?? 0) : [v.slice(at, at + width)]);
+    stds.push(scalar ? (u[at] ?? 0) : [u.slice(at, at + width)]);
+    at += width;
+  }
+  return { args, stds };
+}
+
 await test("Given the reference table, when the _U functions run, then std_dev agrees", async (context: TestContext): Promise<void> => {
   assert.ok(wasmPath !== undefined && wasmPath !== "", "RICEMATH_THINFILM_WASM is not set");
   setEngine(await load(await readFile(wasmPath)));
@@ -36,19 +54,7 @@ await test("Given the reference table, when the _U functions run, then std_dev a
     const spec = specs.get(camel) ?? "";
     const v = values.split(";").map(Number);
     const u = devs.split(";").map(Number);
-    const args: (number | Cells)[] = [];
-    const stds: (number | Cells)[] = [];
-    let at = 0;
-    for (const kind of spec) {
-      const width = WIDTH[kind];
-      if (width === undefined) {
-        args.push(leadValue(kind, pol));
-      } else {
-        args.push(width === 1 && kind === "s" ? (v[at] ?? 0) : [v.slice(at, at + width)]);
-        stds.push(width === 1 && kind === "s" ? (u[at] ?? 0) : [u.slice(at, at + width)]);
-        at += width;
-      }
-    }
+    const { args, stds } = buildArgs(spec, pol, v, u);
     const fn = exported[`${camel}U`];
     assert.ok(fn !== undefined, `${name}: missing ${camel}U`);
     const rows = fn(...args, ...stds);
@@ -68,9 +74,10 @@ await test("Given edge cases, when a _U function runs, then it follows the rules
   setEngine(await load(await readFile(wasmPath)));
   const exact = uncertain.brewsterAngleU(1, 1.5, 0, 0);
   assert.equal(exact.length, 1);
-  assert.equal(exact[0]?.[0], plain.brewsterAngle(1, 1.5));
-  assert.equal(exact[0]?.[1], 0);
-  assert.equal(exact[0]?.[2], "");
+  const [exactRow = []] = exact;
+  assert.equal(exactRow[0], plain.brewsterAngle(1, 1.5));
+  assert.equal(exactRow[1], 0);
+  assert.equal(exactRow[2], "");
   const blank = uncertain.brewsterAngleU(1, 1.5, "" as unknown as number, "" as unknown as number);
   assert.equal(blank[0]?.[1], 0);
   assert.throws(() => uncertain.brewsterAngleU(1, 1.5, -0.1, 0), /incident/);

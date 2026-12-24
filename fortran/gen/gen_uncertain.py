@@ -291,11 +291,8 @@ for f in funcs:
         lname = f["lead"].split()[-1]
         leadarg = f"int({lname}, c_int32_t), " if f["lead"].split()[0] != "double" else f"{lname}, "
     cargs = leadarg + "v, s, {corr}, ov, os, nt, c_loc(g), d"
-    s += ["    c = 0", "    if (present(correlation)) then", "      c = transpose(correlation)",
-          f"      status = int(rm_thinfilm_{n}_propagate({cargs.format(corr='c_loc(c)')}))",
-          "    else",
-          f"      status = int(rm_thinfilm_{n}_propagate({cargs.format(corr='c_null_ptr')}))",
-          "    end if",
+    s += ["    if (present(correlation)) c = transpose(correlation)",
+          f"    status = int(rm_thinfilm_{n}_propagate({cargs.format(corr='merge(c_loc(c), c_null_ptr, present(correlation))')}))",
           "    if (present(detail)) detail = d",
           "    if (status /= 0) return"]
     if ok[0] == "real":

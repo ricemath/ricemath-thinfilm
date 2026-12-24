@@ -300,13 +300,8 @@ contains
     end if
     v = [incident%value, transmitted%value]
     s = [incident%std_dev, transmitted%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_brewster_angle_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_brewster_angle_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_brewster_angle_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -342,13 +337,8 @@ contains
     end if
     v = [incident%value, transmitted%value]
     s = [incident%std_dev, transmitted%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_critical_angle_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_critical_angle_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_critical_angle_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -385,13 +375,8 @@ contains
     end if
     v = [incident%value, transmitted%value, angle%value]
     s = [incident%std_dev, transmitted%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_refraction_angle_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_refraction_angle_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_refraction_angle_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -427,13 +412,8 @@ contains
     end if
     v = [index%re%value, index%im%value, tangential_index%value]
     s = [index%re%std_dev, index%im%std_dev, tangential_index%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_normal_index_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_normal_index_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_normal_index_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out%re, ov(1), os(1), nt(1), names)
@@ -475,13 +455,8 @@ contains
         transmitted%im%value, tangential_index%value]
     s = [incident%re%std_dev, incident%im%std_dev, transmitted%re%std_dev, &
         transmitted%im%std_dev, tangential_index%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_fresnel_reflection_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_fresnel_reflection_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_fresnel_reflection_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out%re, ov(1), os(1), nt(1), names)
@@ -523,13 +498,8 @@ contains
         transmitted%im%value, tangential_index%value]
     s = [incident%re%std_dev, incident%im%std_dev, transmitted%re%std_dev, &
         transmitted%im%std_dev, tangential_index%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_fresnel_transmission_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_fresnel_transmission_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_fresnel_transmission_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out%re, ov(1), os(1), nt(1), names)
@@ -571,13 +541,8 @@ contains
         transmitted%im%value, tangential_index%value]
     s = [incident%re%std_dev, incident%im%std_dev, transmitted%re%std_dev, &
         transmitted%im%std_dev, tangential_index%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_interface_reflectance_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_interface_reflectance_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_interface_reflectance_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -618,13 +583,8 @@ contains
         transmitted%im%value, tangential_index%value]
     s = [incident%re%std_dev, incident%im%std_dev, transmitted%re%std_dev, &
         transmitted%im%std_dev, tangential_index%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_interface_transmittance_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_interface_transmittance_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_interface_transmittance_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -669,13 +629,8 @@ contains
     s = [ambient%std_dev, film%index%re%std_dev, film%index%im%std_dev, &
         film%thickness%std_dev, substrate%re%std_dev, substrate%im%std_dev, &
         wavelength%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_film_reflection_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_film_reflection_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_film_reflection_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out%re, ov(1), os(1), nt(1), names)
@@ -721,13 +676,8 @@ contains
     s = [ambient%std_dev, film%index%re%std_dev, film%index%im%std_dev, &
         film%thickness%std_dev, substrate%re%std_dev, substrate%im%std_dev, &
         wavelength%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_film_transmission_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_film_transmission_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_film_transmission_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out%re, ov(1), os(1), nt(1), names)
@@ -773,13 +723,8 @@ contains
     s = [ambient%std_dev, film%index%re%std_dev, film%index%im%std_dev, &
         film%thickness%std_dev, substrate%re%std_dev, substrate%im%std_dev, &
         wavelength%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_film_reflectance_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_film_reflectance_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_film_reflectance_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -824,13 +769,8 @@ contains
     s = [ambient%std_dev, film%index%re%std_dev, film%index%im%std_dev, &
         film%thickness%std_dev, substrate%re%std_dev, substrate%im%std_dev, &
         wavelength%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_film_transmittance_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_film_transmittance_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_film_transmittance_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -870,13 +810,8 @@ contains
         tangential_index%value, wavelength%value]
     s = [layer%index%re%std_dev, layer%index%im%std_dev, layer%thickness%std_dev, &
         tangential_index%std_dev, wavelength%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_internal_transmittance_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_internal_transmittance_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_internal_transmittance_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -923,13 +858,8 @@ contains
     s = [front_reflectance%std_dev, front_transmittance%std_dev, &
         front_reflectance_back%std_dev, front_transmittance_back%std_dev, &
         back_reflectance%std_dev, internal%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_cascade_reflectance_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_cascade_reflectance_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_cascade_reflectance_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -972,13 +902,8 @@ contains
         back_reflectance%value, back_transmittance%value, internal%value]
     s = [front_transmittance%std_dev, front_reflectance_back%std_dev, &
         back_reflectance%std_dev, back_transmittance%std_dev, internal%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_cascade_transmittance_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_cascade_transmittance_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_cascade_transmittance_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -1022,13 +947,8 @@ contains
         exit%value, wavelength%value, angle%value]
     s = [ambient%std_dev, slab%index%re%std_dev, slab%index%im%std_dev, &
         slab%thickness%std_dev, exit%std_dev, wavelength%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_slab_reflectance_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_slab_reflectance_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_slab_reflectance_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -1072,13 +992,8 @@ contains
         exit%value, wavelength%value, angle%value]
     s = [ambient%std_dev, slab%index%re%std_dev, slab%index%im%std_dev, &
         slab%thickness%std_dev, exit%std_dev, wavelength%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_slab_transmittance_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_slab_transmittance_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_slab_transmittance_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -1118,13 +1033,8 @@ contains
         angle%value]
     s = [r_p%re%std_dev, r_p%im%std_dev, r_s%re%std_dev, r_s%im%std_dev, &
         ambient%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_pseudo_dielectric_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_pseudo_dielectric_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_pseudo_dielectric_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out%re, ov(1), os(1), nt(1), names)
@@ -1162,13 +1072,8 @@ contains
     end if
     v = [index%value, wavelength%value, tangential_index%value]
     s = [index%std_dev, wavelength%std_dev, tangential_index%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_quarter_wave_thickness_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_quarter_wave_thickness_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_quarter_wave_thickness_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -1207,13 +1112,8 @@ contains
     end if
     v = [high%value, low%value, ambient%value, substrate%value]
     s = [high%std_dev, low%std_dev, ambient%std_dev, substrate%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_bragg_reflectance_propagate(int(pairs, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_bragg_reflectance_propagate(int(pairs, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_bragg_reflectance_propagate(int(pairs, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -1248,13 +1148,8 @@ contains
     end if
     v = [high%value, low%value]
     s = [high%std_dev, low%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_bragg_bandwidth_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_bragg_bandwidth_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_bragg_bandwidth_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -1290,13 +1185,8 @@ contains
     end if
     v = [r_p%re%value, r_p%im%value, r_s%re%value, r_s%im%value]
     s = [r_p%re%std_dev, r_p%im%std_dev, r_s%re%std_dev, r_s%im%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_ellipsometric_angles_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_ellipsometric_angles_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_ellipsometric_angles_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out(1), ov(1), os(1), nt(1), names)
@@ -1342,13 +1232,8 @@ contains
     s = [incident%re%std_dev, incident%im%std_dev, transmitted%re%std_dev, &
         transmitted%im%std_dev, tangential_index%std_dev, wavelength%std_dev, &
         roughness%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_rough_reflection_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_rough_reflection_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_rough_reflection_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out%re, ov(1), os(1), nt(1), names)
@@ -1394,13 +1279,8 @@ contains
     s = [incident%re%std_dev, incident%im%std_dev, transmitted%re%std_dev, &
         transmitted%im%std_dev, tangential_index%std_dev, wavelength%std_dev, &
         roughness%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_debye_waller_reflection_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_debye_waller_reflection_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_debye_waller_reflection_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out%re, ov(1), os(1), nt(1), names)
@@ -1446,13 +1326,8 @@ contains
     s = [incident%re%std_dev, incident%im%std_dev, transmitted%re%std_dev, &
         transmitted%im%std_dev, tangential_index%std_dev, wavelength%std_dev, &
         roughness%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_rough_transmission_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_rough_transmission_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_rough_transmission_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out%re, ov(1), os(1), nt(1), names)
@@ -1498,13 +1373,8 @@ contains
     s = [incident%re%std_dev, incident%im%std_dev, transmitted%re%std_dev, &
         transmitted%im%std_dev, tangential_index%std_dev, wavelength%std_dev, &
         roughness%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_rough_interface_reflectance_propagate(int(polarization, c_int32_t), v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_rough_interface_reflectance_propagate(int(polarization, c_int32_t), v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_rough_interface_reflectance_propagate(int(polarization, c_int32_t), v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -1544,13 +1414,8 @@ contains
         wavelength%value, angle%value]
     s = [ambient%std_dev, film%index%re%std_dev, film%index%im%std_dev, &
         film%thickness%std_dev, wavelength%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_film_phase_thickness_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_film_phase_thickness_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_film_phase_thickness_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out%re, ov(1), os(1), nt(1), names)
@@ -1590,13 +1455,8 @@ contains
     end if
     v = [ambient%value, film_index%value, thickness%value, angle%value]
     s = [ambient%std_dev, film_index%std_dev, thickness%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_film_extremum_wavelength_propagate(order, v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_film_extremum_wavelength_propagate(order, v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_film_extremum_wavelength_propagate(order, v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -1638,13 +1498,8 @@ contains
         wavelength_2%value]
     s = [ambient%std_dev, film_index%std_dev, angle%std_dev, wavelength_1%std_dev, &
         wavelength_2%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_film_thickness_from_fringes_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_film_thickness_from_fringes_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_film_thickness_from_fringes_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -1680,13 +1535,8 @@ contains
     end if
     v = [ambient%value, substrate%value]
     s = [ambient%std_dev, substrate%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_ideal_ar_index_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_ideal_ar_index_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_ideal_ar_index_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -1723,13 +1573,8 @@ contains
     end if
     v = [ambient%value, film%value, substrate%value]
     s = [ambient%std_dev, film%std_dev, substrate%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_quarter_wave_ar_reflectance_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_quarter_wave_ar_reflectance_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_quarter_wave_ar_reflectance_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -1769,13 +1614,8 @@ contains
     v = [ambient%value, outer%value, inner%value, substrate%value, wavelength%value]
     s = [ambient%std_dev, outer%std_dev, inner%std_dev, substrate%std_dev, &
         wavelength%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_v_coat_thicknesses_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_v_coat_thicknesses_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_v_coat_thicknesses_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out(1), ov(1), os(1), nt(1), names)
@@ -1811,13 +1651,8 @@ contains
     end if
     v = [psi%value, delta%value]
     s = [psi%std_dev, delta%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_rho_from_angles_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_rho_from_angles_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_rho_from_angles_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out%re, ov(1), os(1), nt(1), names)
@@ -1853,13 +1688,8 @@ contains
     end if
     v = [psi%value, delta%value]
     s = [psi%std_dev, delta%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_ellipsometric_nsc_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_ellipsometric_nsc_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_ellipsometric_nsc_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out(1), ov(1), os(1), nt(1), names)
@@ -1899,13 +1729,8 @@ contains
     end if
     v = [psi%value, delta%value, ambient%value, angle%value]
     s = [psi%std_dev, delta%std_dev, ambient%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_pseudo_dielectric_from_angles_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_pseudo_dielectric_from_angles_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_pseudo_dielectric_from_angles_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out%re, ov(1), os(1), nt(1), names)
@@ -1943,13 +1768,8 @@ contains
     end if
     v = [incident%value, transmitted%value, angle%value]
     s = [incident%std_dev, transmitted%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_tir_phase_shifts_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_tir_phase_shifts_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_tir_phase_shifts_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out(1), ov(1), os(1), nt(1), names)
@@ -1987,13 +1807,8 @@ contains
     end if
     v = [incident%value, transmitted%value, angle%value]
     s = [incident%std_dev, transmitted%std_dev, angle%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_tir_phase_difference_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_tir_phase_difference_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_tir_phase_difference_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)
@@ -2031,13 +1846,8 @@ contains
     end if
     v = [incident%value, transmitted%value, angle%value, wavelength%value]
     s = [incident%std_dev, transmitted%std_dev, angle%std_dev, wavelength%std_dev]
-    c = 0
-    if (present(correlation)) then
-      c = transpose(correlation)
-      status = int(rm_thinfilm_penetration_depth_propagate(v, s, c_loc(c), ov, os, nt, c_loc(g), d))
-    else
-      status = int(rm_thinfilm_penetration_depth_propagate(v, s, c_null_ptr, ov, os, nt, c_loc(g), d))
-    end if
+    if (present(correlation)) c = transpose(correlation)
+    status = int(rm_thinfilm_penetration_depth_propagate(v, s, merge(c_loc(c), c_null_ptr, present(correlation)), ov, os, nt, c_loc(g), d))
     if (present(detail)) detail = d
     if (status /= 0) return
     call fill(out, ov(1), os(1), nt(1), names)

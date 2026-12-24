@@ -34,9 +34,9 @@ contains
             correlation=r(1:2, 1:2), gradient=gl)
         ps = thinfilm_brewster_angle(v(1), v(2), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:2) = gl
         end if
       end block
@@ -50,9 +50,9 @@ contains
             correlation=r(1:2, 1:2), gradient=gl)
         ps = thinfilm_critical_angle(v(1), v(2), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:2) = gl
         end if
       end block
@@ -66,9 +66,9 @@ contains
             measured(v(3), u(3)), o, correlation=r(1:3, 1:3), gradient=gl)
         ps = thinfilm_refraction_angle(v(1), v(2), v(3), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:3) = gl
         end if
       end block
@@ -83,12 +83,12 @@ contains
             measured(v(3), u(3)), o, correlation=r(1:3, 1:3), gradient=gl)
         ps = thinfilm_normal_index(cmplx(v(1), v(2), c_double), v(3), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
-              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           ov(1) = o%re%value
           os(1) = o%re%std_dev
           ov(2) = o%im%value
           os(2) = o%im%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
+              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           grad(1:2, 1:3) = gl
         end if
       end block
@@ -105,12 +105,12 @@ contains
         ps = thinfilm_fresnel_reflection(int(lead), cmplx(v(1), v(2), c_double), &
             cmplx(v(3), v(4), c_double), v(5), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
-              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           ov(1) = o%re%value
           os(1) = o%re%std_dev
           ov(2) = o%im%value
           os(2) = o%im%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
+              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           grad(1:2, 1:5) = gl
         end if
       end block
@@ -127,12 +127,12 @@ contains
         ps = thinfilm_fresnel_transmission(int(lead), cmplx(v(1), v(2), c_double), &
             cmplx(v(3), v(4), c_double), v(5), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
-              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           ov(1) = o%re%value
           os(1) = o%re%std_dev
           ov(2) = o%im%value
           os(2) = o%im%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
+              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           grad(1:2, 1:5) = gl
         end if
       end block
@@ -149,9 +149,9 @@ contains
         ps = thinfilm_interface_reflectance(int(lead), cmplx(v(1), v(2), c_double), &
             cmplx(v(3), v(4), c_double), v(5), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:5) = gl
         end if
       end block
@@ -168,9 +168,9 @@ contains
         ps = thinfilm_interface_transmittance(int(lead), cmplx(v(1), v(2), c_double), &
             cmplx(v(3), v(4), c_double), v(5), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:5) = gl
         end if
       end block
@@ -189,12 +189,12 @@ contains
             rm_layer(cmplx(v(2), v(3), c_double), v(4)), cmplx(v(5), v(6), c_double), &
             v(7), v(8), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
-              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           ov(1) = o%re%value
           os(1) = o%re%std_dev
           ov(2) = o%im%value
           os(2) = o%im%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
+              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           grad(1:2, 1:8) = gl
         end if
       end block
@@ -213,12 +213,12 @@ contains
             rm_layer(cmplx(v(2), v(3), c_double), v(4)), cmplx(v(5), v(6), c_double), &
             v(7), v(8), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
-              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           ov(1) = o%re%value
           os(1) = o%re%std_dev
           ov(2) = o%im%value
           os(2) = o%im%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
+              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           grad(1:2, 1:8) = gl
         end if
       end block
@@ -237,9 +237,9 @@ contains
             rm_layer(cmplx(v(2), v(3), c_double), v(4)), cmplx(v(5), v(6), c_double), &
             v(7), v(8), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:8) = gl
         end if
       end block
@@ -258,9 +258,9 @@ contains
             rm_layer(cmplx(v(2), v(3), c_double), v(4)), cmplx(v(5), v(6), c_double), &
             v(7), v(8), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:8) = gl
         end if
       end block
@@ -277,9 +277,9 @@ contains
         ps = thinfilm_internal_transmittance( &
             rm_layer(cmplx(v(1), v(2), c_double), v(3)), v(4), v(5), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:5) = gl
         end if
       end block
@@ -295,9 +295,9 @@ contains
             gradient=gl)
         ps = thinfilm_cascade_reflectance(v(1), v(2), v(3), v(4), v(5), v(6), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:6) = gl
         end if
       end block
@@ -312,9 +312,9 @@ contains
             measured(v(5), u(5)), o, correlation=r(1:5, 1:5), gradient=gl)
         ps = thinfilm_cascade_transmittance(v(1), v(2), v(3), v(4), v(5), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:5) = gl
         end if
       end block
@@ -331,9 +331,9 @@ contains
         ps = thinfilm_slab_reflectance(int(lead), v(1), &
             rm_layer(cmplx(v(2), v(3), c_double), v(4)), v(5), v(6), v(7), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:7) = gl
         end if
       end block
@@ -350,9 +350,9 @@ contains
         ps = thinfilm_slab_transmittance(int(lead), v(1), &
             rm_layer(cmplx(v(2), v(3), c_double), v(4)), v(5), v(6), v(7), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:7) = gl
         end if
       end block
@@ -370,12 +370,12 @@ contains
         ps = thinfilm_pseudo_dielectric(cmplx(v(1), v(2), c_double), &
             cmplx(v(3), v(4), c_double), v(5), v(6), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
-              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           ov(1) = o%re%value
           os(1) = o%re%std_dev
           ov(2) = o%im%value
           os(2) = o%im%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
+              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           grad(1:2, 1:6) = gl
         end if
       end block
@@ -390,9 +390,9 @@ contains
             gradient=gl)
         ps = thinfilm_quarter_wave_thickness(v(1), v(2), v(3), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:3) = gl
         end if
       end block
@@ -407,9 +407,9 @@ contains
             correlation=r(1:4, 1:4), gradient=gl)
         ps = thinfilm_bragg_reflectance(v(1), v(2), int(lead), v(3), v(4), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:4) = gl
         end if
       end block
@@ -423,9 +423,9 @@ contains
             o, correlation=r(1:2, 1:2), gradient=gl)
         ps = thinfilm_bragg_bandwidth(v(1), v(2), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:2) = gl
         end if
       end block
@@ -442,12 +442,12 @@ contains
         ps = thinfilm_ellipsometric_angles(cmplx(v(1), v(2), c_double), &
             cmplx(v(3), v(4), c_double), p)
         if (status == 0) then
-          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == transfer(p(i), 1_c_int64_t), &
-              i = 1, 2)])
           ov(1) = o(1)%value
           os(1) = o(1)%std_dev
           ov(2) = o(2)%value
           os(2) = o(2)%std_dev
+          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == transfer(p(i), 1_c_int64_t), &
+              i = 1, 2)])
           grad(1:2, 1:4) = gl
         end if
       end block
@@ -465,12 +465,12 @@ contains
         ps = thinfilm_rough_reflection(int(lead), cmplx(v(1), v(2), c_double), &
             cmplx(v(3), v(4), c_double), v(5), v(6), v(7), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
-              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           ov(1) = o%re%value
           os(1) = o%re%std_dev
           ov(2) = o%im%value
           os(2) = o%im%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
+              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           grad(1:2, 1:7) = gl
         end if
       end block
@@ -488,12 +488,12 @@ contains
         ps = thinfilm_debye_waller_reflection(int(lead), cmplx(v(1), v(2), c_double), &
             cmplx(v(3), v(4), c_double), v(5), v(6), v(7), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
-              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           ov(1) = o%re%value
           os(1) = o%re%std_dev
           ov(2) = o%im%value
           os(2) = o%im%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
+              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           grad(1:2, 1:7) = gl
         end if
       end block
@@ -511,12 +511,12 @@ contains
         ps = thinfilm_rough_transmission(int(lead), cmplx(v(1), v(2), c_double), &
             cmplx(v(3), v(4), c_double), v(5), v(6), v(7), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
-              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           ov(1) = o%re%value
           os(1) = o%re%std_dev
           ov(2) = o%im%value
           os(2) = o%im%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
+              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           grad(1:2, 1:7) = gl
         end if
       end block
@@ -535,9 +535,9 @@ contains
             cmplx(v(1), v(2), c_double), cmplx(v(3), v(4), c_double), v(5), v(6), v(7), &
             p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:7) = gl
         end if
       end block
@@ -554,12 +554,12 @@ contains
         ps = thinfilm_film_phase_thickness(v(1), &
             rm_layer(cmplx(v(2), v(3), c_double), v(4)), v(5), v(6), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
-              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           ov(1) = o%re%value
           os(1) = o%re%std_dev
           ov(2) = o%im%value
           os(2) = o%im%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
+              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           grad(1:2, 1:6) = gl
         end if
       end block
@@ -574,9 +574,9 @@ contains
             correlation=r(1:4, 1:4), gradient=gl)
         ps = thinfilm_film_extremum_wavelength(v(1), v(2), v(3), v(4), lead, p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:4) = gl
         end if
       end block
@@ -591,9 +591,9 @@ contains
             measured(v(5), u(5)), o, correlation=r(1:5, 1:5), gradient=gl)
         ps = thinfilm_film_thickness_from_fringes(v(1), v(2), v(3), v(4), v(5), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:5) = gl
         end if
       end block
@@ -607,9 +607,9 @@ contains
             correlation=r(1:2, 1:2), gradient=gl)
         ps = thinfilm_ideal_ar_index(v(1), v(2), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:2) = gl
         end if
       end block
@@ -624,9 +624,9 @@ contains
             gradient=gl)
         ps = thinfilm_quarter_wave_ar_reflectance(v(1), v(2), v(3), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:3) = gl
         end if
       end block
@@ -641,12 +641,12 @@ contains
             measured(v(5), u(5)), o, correlation=r(1:5, 1:5), gradient=gl)
         ps = thinfilm_v_coat_thicknesses(v(1), v(2), v(3), v(4), v(5), p)
         if (status == 0) then
-          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == transfer(p(i), 1_c_int64_t), &
-              i = 1, 2)])
           ov(1) = o(1)%value
           os(1) = o(1)%std_dev
           ov(2) = o(2)%value
           os(2) = o(2)%std_dev
+          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == transfer(p(i), 1_c_int64_t), &
+              i = 1, 2)])
           grad(1:2, 1:5) = gl
         end if
       end block
@@ -660,12 +660,12 @@ contains
             o, correlation=r(1:2, 1:2), gradient=gl)
         ps = thinfilm_rho_from_angles(v(1), v(2), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
-              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           ov(1) = o%re%value
           os(1) = o%re%std_dev
           ov(2) = o%im%value
           os(2) = o%im%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
+              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           grad(1:2, 1:2) = gl
         end if
       end block
@@ -679,14 +679,14 @@ contains
             o, correlation=r(1:2, 1:2), gradient=gl)
         ps = thinfilm_ellipsometric_nsc(v(1), v(2), p)
         if (status == 0) then
-          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == transfer(p(i), 1_c_int64_t), &
-              i = 1, 3)])
           ov(1) = o(1)%value
           os(1) = o(1)%std_dev
           ov(2) = o(2)%value
           os(2) = o(2)%std_dev
           ov(3) = o(3)%value
           os(3) = o(3)%std_dev
+          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == transfer(p(i), 1_c_int64_t), &
+              i = 1, 3)])
           grad(1:3, 1:2) = gl
         end if
       end block
@@ -701,12 +701,12 @@ contains
             correlation=r(1:4, 1:4), gradient=gl)
         ps = thinfilm_pseudo_dielectric_from_angles(v(1), v(2), v(3), v(4), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
-              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           ov(1) = o%re%value
           os(1) = o%re%std_dev
           ov(2) = o%im%value
           os(2) = o%im%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &
+              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)
           grad(1:2, 1:4) = gl
         end if
       end block
@@ -720,12 +720,12 @@ contains
             measured(v(3), u(3)), o, correlation=r(1:3, 1:3), gradient=gl)
         ps = thinfilm_tir_phase_shifts(v(1), v(2), v(3), p)
         if (status == 0) then
-          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == transfer(p(i), 1_c_int64_t), &
-              i = 1, 2)])
           ov(1) = o(1)%value
           os(1) = o(1)%std_dev
           ov(2) = o(2)%value
           os(2) = o(2)%std_dev
+          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == transfer(p(i), 1_c_int64_t), &
+              i = 1, 2)])
           grad(1:2, 1:3) = gl
         end if
       end block
@@ -740,9 +740,9 @@ contains
             gradient=gl)
         ps = thinfilm_tir_phase_difference(v(1), v(2), v(3), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:3) = gl
         end if
       end block
@@ -757,9 +757,9 @@ contains
             gradient=gl)
         ps = thinfilm_penetration_depth(v(1), v(2), v(3), v(4), p)
         if (status == 0) then
-          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           ov(1) = o%value
           os(1) = o%std_dev
+          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)
           grad(1:1, 1:4) = gl
         end if
       end block

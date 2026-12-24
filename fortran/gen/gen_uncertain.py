@@ -359,14 +359,6 @@ for f in funcs:
     t.append(wrap(pl + ["p"], f"        ps = thinfilm_{n}(", "            ") + ")")
     t.append("        if (status == 0) then")
     if ok[0] == "real":
-        t.append("          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)")
-    elif ok[0] == "complex":
-        t.append("          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &")
-        t.append("              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)")
-    else:
-        t.append("          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == transfer(p(i), 1_c_int64_t), &")
-        t.append(f"              i = 1, {ok[1]})])")
-    if ok[0] == "real":
         t += ["          ov(1) = o%value", "          os(1) = o%std_dev"]
     elif ok[0] == "complex":
         t += ["          ov(1) = o%re%value", "          os(1) = o%re%std_dev",
@@ -374,6 +366,14 @@ for f in funcs:
     else:
         for i in range(1, ok[1] + 1):
             t += [f"          ov({i}) = o({i})%value", f"          os({i}) = o({i})%std_dev"]
+    if ok[0] == "real":
+        t.append("          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)")
+    elif ok[0] == "complex":
+        t.append("          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &")
+        t.append("              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)")
+    else:
+        t.append("          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == transfer(p(i), 1_c_int64_t), &")
+        t.append(f"              i = 1, {ok[1]})])")
     t += [f"          grad(1:{no}, 1:{ni}) = gl", "        end if", "      end block"]
 t += ["    case default", "      found = .false.", "    end select", "  end subroutine call_by_name", "",
       "end module uncertain_dispatch", ""]

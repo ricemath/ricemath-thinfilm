@@ -3348,3 +3348,132 @@ perl/t/10-replay.t ......... ok
 	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
 perl/t/20-docs.t ........... ok
 perl/t/21-dist.t ........... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/22-docs-examples.t .. ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/22-pod.t ............ ok
+slab.index.re: near_limit: the two-standard-deviation interval of slab.index.re reaches a limit or seam at perl/t/30-uncertain.t line 25.
+slab.index.re: near_limit: the two-standard-deviation interval of slab.index.re reaches a limit or seam at perl/t/30-uncertain.t line 25.
+slab.index.re: near_limit: the two-standard-deviation interval of slab.index.re reaches a limit or seam at perl/t/30-uncertain.t line 25.
+slab.index.re: near_limit: the two-standard-deviation interval of slab.index.re reaches a limit or seam at perl/t/30-uncertain.t line 25.
+perl/t/30-uncertain.t ...... ok
+All tests successful.
+Files=10, Tests=452,  7 wallclock secs ( 0.17 usr  0.03 sys +  5.90 cusr  0.96 csys =  7.06 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball smoke test
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Thinfilm
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Thinfilm-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Thinfilm-v0.1.2', 'best');"
+mkdir Math-RiceMath-Thinfilm-v0.1.2
+mkdir Math-RiceMath-Thinfilm-v0.1.2/t
+mkdir Math-RiceMath-Thinfilm-v0.1.2/lib
+mkdir Math-RiceMath-Thinfilm-v0.1.2/lib/Math
+mkdir Math-RiceMath-Thinfilm-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-Thinfilm-v0.1.2/lib/Math/RiceMath/Thinfilm
+mkdir Math-RiceMath-Thinfilm-v0.1.2/examples
+mkdir Math-RiceMath-Thinfilm-v0.1.2/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Thinfilm-v0.1.2.tar Math-RiceMath-Thinfilm-v0.1.2
+Math-RiceMath-Thinfilm-v0.1.2/
+Math-RiceMath-Thinfilm-v0.1.2/META.json
+Math-RiceMath-Thinfilm-v0.1.2/META.yml
+Math-RiceMath-Thinfilm-v0.1.2/README.md
+Math-RiceMath-Thinfilm-v0.1.2/Changes
+Math-RiceMath-Thinfilm-v0.1.2/LICENSE
+Math-RiceMath-Thinfilm-v0.1.2/Makefile.PL
+Math-RiceMath-Thinfilm-v0.1.2/MANIFEST
+Math-RiceMath-Thinfilm-v0.1.2/examples/
+Math-RiceMath-Thinfilm-v0.1.2/examples/example.pl
+Math-RiceMath-Thinfilm-v0.1.2/.perlcriticrc
+Math-RiceMath-Thinfilm-v0.1.2/.perltidyrc
+Math-RiceMath-Thinfilm-v0.1.2/lib/
+Math-RiceMath-Thinfilm-v0.1.2/lib/Math/
+Math-RiceMath-Thinfilm-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-Thinfilm-v0.1.2/lib/Math/RiceMath/Thinfilm.pm
+Math-RiceMath-Thinfilm-v0.1.2/lib/Math/RiceMath/Thinfilm/
+Math-RiceMath-Thinfilm-v0.1.2/lib/Math/RiceMath/Thinfilm/FFI.pm
+Math-RiceMath-Thinfilm-v0.1.2/lib/Math/RiceMath/Thinfilm/Error.pm
+Math-RiceMath-Thinfilm-v0.1.2/lib/Math/RiceMath/Thinfilm/Uncertain.pm
+Math-RiceMath-Thinfilm-v0.1.2/t/
+Math-RiceMath-Thinfilm-v0.1.2/t/10-replay.t
+Math-RiceMath-Thinfilm-v0.1.2/t/21-dist.t
+Math-RiceMath-Thinfilm-v0.1.2/t/02-part2.t
+Math-RiceMath-Thinfilm-v0.1.2/t/lib/
+Math-RiceMath-Thinfilm-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-Thinfilm-v0.1.2/t/30-uncertain.t
+Math-RiceMath-Thinfilm-v0.1.2/t/22-docs-examples.t
+Math-RiceMath-Thinfilm-v0.1.2/t/00-dist.t
+Math-RiceMath-Thinfilm-v0.1.2/t/01-smoke.t
+Math-RiceMath-Thinfilm-v0.1.2/t/20-docs.t
+Math-RiceMath-Thinfilm-v0.1.2/t/22-pod.t
+Math-RiceMath-Thinfilm-v0.1.2/t/03-part3.t
+rm -rf Math-RiceMath-Thinfilm-v0.1.2
+gzip --best Math-RiceMath-Thinfilm-v0.1.2.tar
+Created Math-RiceMath-Thinfilm-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Thinfilm
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Thinfilm/Uncertain.pm blib/lib/Math/RiceMath/Thinfilm/Uncertain.pm
+cp lib/Math/RiceMath/Thinfilm.pm blib/lib/Math/RiceMath/Thinfilm.pm
+cp lib/Math/RiceMath/Thinfilm/FFI.pm blib/lib/Math/RiceMath/Thinfilm/FFI.pm
+cp lib/Math/RiceMath/Thinfilm/Error.pm blib/lib/Math/RiceMath/Thinfilm/Error.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+t/00-dist.t ........... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+t/01-smoke.t .......... ok
+t/02-part2.t .......... skipped: no fixture results: set RICEMATH_THINFILM_RESULTS
+t/03-part3.t .......... skipped: no fixture results: set RICEMATH_THINFILM_RESULTS
+t/10-replay.t ......... skipped: repository checkout required for fixture replay
+t/20-docs.t ........... skipped: repository checkout required
+t/21-dist.t ........... skipped: repository checkout required
+t/22-docs-examples.t .. skipped: repository checkout required
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+t/22-pod.t ............ ok
+t/30-uncertain.t ...... skipped: repository checkout required
+All tests successful.
+Files=10, Tests=59,  2 wallclock secs ( 0.06 usr  0.02 sys +  1.79 cusr  0.27 csys =  2.14 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 59 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 59 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 59 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4456 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+warning: doc_cache_create: unusable help text found in file 'ricemath_thinfilm_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 29 column 5
+    __test__ at line 3 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+

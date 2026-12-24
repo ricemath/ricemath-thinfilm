@@ -1,1 +1,2 @@
 Start: fix cobol_uncertain gate failure; cobol/tools/gen_replay.py was changed outside scope in earlier run.
+- 2026-12-24T23:06:49Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-aa7eddeb4fc443e78f898feca99f079f.md.

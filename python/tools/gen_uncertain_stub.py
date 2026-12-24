@@ -16,7 +16,7 @@ os.environ.setdefault(
     "RICEMATH_THINFILM_LIB", str(ROOT / "target/release/libricemath_thinfilm_capi.so")
 )
 sys.path.insert(0, str(ROOT / "python"))
-from pyrmaththinfilm import _native
+from pyrmaththinfilm import _native  # noqa: E402
 
 STUB = ROOT / "python/pyrmaththinfilm/__init__.pyi"
 HEADER = """
@@ -47,6 +47,7 @@ PATTERN = re.compile(r"^def (\w+)\((.*?)\) -> (.*?): \.\.\.$", re.MULTILINE | re
 
 
 def eligible(name: str) -> bool:
+    """Tell whether the function takes uncertain numbers."""
     base = name.removesuffix("_f32")
     if base not in _native.PROTOTYPES:
         return False
@@ -55,6 +56,7 @@ def eligible(name: str) -> bool:
 
 
 def rewrite(match: re.Match[str]) -> str:
+    """Return the plain signature followed by the uncertain overload."""
     name, params, ret = match.groups()
     if not eligible(name):
         return match.group(0)
@@ -69,6 +71,7 @@ def rewrite(match: re.Match[str]) -> str:
 
 
 def main() -> None:
+    """Rewrite the stub once."""
     text = STUB.read_text()
     if "UncertainNumber" in text:
         return

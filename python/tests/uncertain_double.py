@@ -12,9 +12,7 @@ _Terms = dict[int, tuple[float, float]]
 class U:
     """First-order number: nominal value plus a linear map over independent base variables."""
 
-    def __init__(
-        self, nominal: float, std_dev: float = 0.0, _terms: _Terms | None = None
-    ) -> None:
+    def __init__(self, nominal: float, std_dev: float = 0.0, _terms: _Terms | None = None) -> None:
         """Make a base variable (std_dev above 0) or an exact number."""
         self.nominal = nominal
         if _terms is None:
@@ -30,8 +28,8 @@ class U:
         """Covariance with another number of this class."""
         total = 0.0
         for key, (c, s) in self._terms.items():
-            if key in other._terms:  # noqa: SLF001
-                total += c * other._terms[key][0] * s * s  # noqa: SLF001
+            if key in other._terms:
+                total += c * other._terms[key][0] * s * s
         return total
 
     @staticmethod
@@ -42,7 +40,7 @@ class U:
         """Add; the base variables combine."""
         other = self._lift(other)
         terms = dict(self._terms)
-        for key, (c, s) in other._terms.items():  # noqa: SLF001
+        for key, (c, s) in other._terms.items():
             terms[key] = (terms[key][0] + c, s) if key in terms else (c, s)
         return U(self.nominal + other.nominal, _terms=terms)
 
@@ -64,7 +62,7 @@ class U:
         """Multiply to first order."""
         other = self._lift(other)
         terms = {k: (c * other.nominal, s) for k, (c, s) in self._terms.items()}
-        for key, (c, s) in other._terms.items():  # noqa: SLF001
+        for key, (c, s) in other._terms.items():
             same = terms[key][0] if key in terms else 0.0
             terms[key] = (same + c * self.nominal, s)
         return U(self.nominal * other.nominal, _terms=terms)

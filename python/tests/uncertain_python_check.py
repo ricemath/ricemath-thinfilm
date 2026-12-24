@@ -14,6 +14,10 @@ import struct
 import sys
 import warnings
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 ROOT = Path(__file__).resolve().parents[2]
 os.environ.setdefault(
@@ -21,9 +25,9 @@ os.environ.setdefault(
 )
 sys.path[:0] = [str(ROOT / "python"), str(ROOT / "python" / "tests")]
 
-import pyrmaththinfilm as p
-from pyrmaththinfilm import _native
-from uncertain_double import U
+import pyrmaththinfilm as p  # noqa: E402
+from pyrmaththinfilm import _native  # noqa: E402
+from uncertain_double import U  # noqa: E402
 
 SKIP = {
     "bragg_reflectance",
@@ -34,54 +38,60 @@ SKIP = {
 class UC:
     """Uncertain complex: parts with nominal and std_dev."""
 
-    def __init__(self, re, im):
+    def __init__(self, re: object, im: object) -> None:
+        """Keep the two parts."""
         self.real, self.imag = re, im
 
 
 class BadStd:
     """Has nominal and a bad std_dev."""
 
-    def __init__(self, nominal, std_dev):
+    def __init__(self, nominal: float, std_dev: float) -> None:
+        """Keep both."""
         self.nominal, self.std_dev = nominal, std_dev
 
 
-def bits(x):
+def bits(x: float) -> bytes:
+    """Bits of a double."""
     return struct.pack("<d", float(x))
 
 
-def flat(result):
+def flat(result: object) -> list[Any]:
+    """List the output fields of a result."""
     if hasattr(result, "unavailable"):
-        return [getattr(result, f.name) for f in dataclasses.fields(result)[:-1]]
-    return list(result) if hasattr(result, "__iter__") else [result]
+        return [getattr(result, f.name) for f in dataclasses.fields(result)[:-1]]  # type: ignore[arg-type]
+    return list(result) if hasattr(result, "__iter__") else [result]  # type: ignore[call-overload]
 
 
-def build(name, pol, values, std, *, uncertain):
+def build(
+    name: str, pol: int, values: list[float], std: list[float], *, uncertain: bool
+) -> list[Any]:
     """Arguments in the order of the plain function, from the flat reference values."""
     kinds = _native.PROTOTYPES[name][0].split()
     flat_in = iter(zip(values, std, strict=True))
 
-    def one():
+    def one() -> Any:  # noqa: ANN401
         v, s = next(flat_in)
         return U(v, s) if uncertain else v
 
-    args = []
+    args: list[Any] = []
     for kind in kinds:
         if kind == "P":
             args.append(pol)
         elif kind == "T":
             args.append(one())
-        elif kind == "C":
+        elif kind in "CL":
             re, im = one(), one()
-            args.append(UC(re, im) if uncertain else complex(re, im))
-        elif kind == "L":
-            re, im = one(), one()
-            args.append((UC(re, im) if uncertain else complex(re, im), one()))
+            z = UC(re, im) if uncertain else complex(re, im)
+            args.append(z if kind == "C" else (z, one()))
         else:
-            raise SystemExit(f"unsupported kind {kind} in {name}")
+            msg = f"unsupported kind {kind} in {name}"
+            raise SystemExit(msg)
     return args
 
 
-def rows():
+def rows() -> Iterator[tuple[str, int, str, list[float], list[float], float, float]]:
+    """Rows of the reference file: function, component, polarization, inputs, rho, std_dev."""
     for line in (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines():
         if line.startswith("#"):
             continue
@@ -97,111 +107,126 @@ def rows():
         )
 
 
-def plain():
+def plain() -> None:
+    """Scenario 'plain call unchanged'."""
     sys.modules.pop("pyrmathuncertain", None)
-    for name, _, pol, values, std, _, _ in rows():
+    for name, _, pol, values_, std, _, _ in rows():
         if name in SKIP:
             continue
-        args = build(name, 0 if pol == "S" else 1, values, std, uncertain=False)
-        r = getattr(p, name)(*args)
+        r = getattr(p, name)(*build(name, 0 if pol == "S" else 1, values_, std, uncertain=False))
         assert isinstance(r, (float, tuple, p.Complex, p.PhaseShifts)), (name, type(r))
     assert "pyrmathuncertain" not in sys.modules
 
 
-def values():
+def values() -> None:
+    """Scenario 'value and std_dev match the reference'."""
     seen = 0
+    warnings.simplefilter("ignore", p.NearLimitWarning)
     for name, comp, pol, vals, std, rho, out_std in rows():
         if name in SKIP or rho != 0.0:
             continue
         polarization = 0 if pol == "S" else 1
-        plain_r = flat(getattr(p, name)(*build(name, polarization, vals, std, uncertain=False)))
-        r = flat(getattr(p, name)(*build(name, polarization, vals, std, uncertain=True)))
+        function = getattr(p, name)
+        plain_r = flat(function(*build(name, polarization, vals, std, uncertain=False)))
+        r = flat(function(*build(name, polarization, vals, std, uncertain=True)))
         assert bits(plain_r[comp]) == bits(r[comp].nominal), (name, comp)
-        assert math.isclose(r[comp].std_dev, out_std, rel_tol=1e-9, abs_tol=1e-15), (
-            name,
-            comp,
-        )
+        assert math.isclose(r[comp].std_dev, out_std, rel_tol=1e-9, abs_tol=1e-15), (name, comp)
         seen += 1
     assert seen > 40, seen
 
 
-def correlation():
+def correlation() -> None:
+    """Scenario 'x minus x'."""
     x = U(1.0, 0.001)
     a, b = p.brewster_angle(x, 1.5), p.brewster_angle(x, 1.6)
     expected = abs(-1.5 / (1 + 1.5**2) + 1.6 / (1 + 1.6**2)) * 0.001
     assert math.isclose((a - b).std_dev, expected, rel_tol=1e-6)
     assert (a - b).std_dev < math.hypot(a.std_dev, b.std_dev)
     assert (a - a).std_dev == 0.0
-    # Two inputs that share one source: the type covariance goes to C as a correlation matrix.
-    y = U(1.5, 0.001)
+    # Two inputs from one source: the type covariance goes to C as a correlation matrix.
     both = p.brewster_angle(x, x + 0.5)
-    assert both.std_dev < 1e-3 and both.std_dev >= 0.0
-    assert p.brewster_angle(x, y).std_dev > 0.0
+    assert 0.0 <= both.std_dev < 1e-3
+    assert p.brewster_angle(x, U(1.5, 0.001)).std_dev > 0.0
 
 
-def limits():
+def limits() -> None:
+    """Scenario 'near limit warns, outside raises'."""
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         r = p.critical_angle(U(1.5, 0.001), U(1.0, 0.3))
     hits = [w for w in caught if issubclass(w.category, p.NearLimitWarning)]
-    assert hits and issubclass(p.NearLimitWarning, UserWarning)
+    assert hits
+    assert issubclass(p.NearLimitWarning, UserWarning)
     assert any(n in str(hits[0].message) for n in ("incident", "transmitted")), hits[0].message
-    assert math.isfinite(r.nominal) and r.std_dev > 0.0
+    assert math.isfinite(r.nominal)
+    assert r.std_dev > 0.0
+    raised = None
     try:
         p.critical_angle(U(1.0, 0.001), U(1.5, 0.001))
-    except p.ThinfilmError:
-        pass
-    else:
-        raise AssertionError("nominal outside the range must raise the plain error")
+    except p.ThinfilmError as error:
+        raised = error
+    assert raised is not None, "nominal outside the range must raise the plain error"
 
 
-def seam():
+def seam() -> None:
+    """Scenarios 'corner' and 'jump'."""
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         r = p.bragg_bandwidth(U(2.3, 0.01), U(2.3, 0.01))
     assert any(issubclass(w.category, p.NearLimitWarning) for w in caught)
-    lib, real = _native.lib, ctypes.c_double
+    real = ctypes.c_double
     out = [(real * 1)(), (real * 1)(), (ctypes.c_int32 * 1)(), (real * 2)()]
     v, s = (real * 2)(2.3, 2.3), (real * 2)(0.01, 0.01)
-    code = lib.rm_thinfilm_bragg_bandwidth_propagate(v, s, None, *out, None)
-    assert code == 0 and math.isclose(r.std_dev, out[1][0], rel_tol=1e-9)
+    code = _native.lib.rm_thinfilm_bragg_bandwidth_propagate(v, s, None, *out, None)
+    assert code == 0
+    assert math.isclose(r.std_dev, out[1][0], rel_tol=1e-9)
     # A jump: delta wraps at r_p = -1, r_s = 1; psi is still available.
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         j = p.ellipsometric_angles(
             UC(U(-1.0, 0.001), U(0.0, 0.001)), UC(U(1.0, 0.001), U(0.0, 0.001))
         )
-    assert j.delta is None and "delta" in j.unavailable and j.psi.std_dev > 0.0
-    assert "unavailable" in repr(j) and "delta" in repr(j)
-    # A function with one output and a jump raises an error.
+    assert j.delta is None
+    assert "delta" in j.unavailable
+    assert j.psi.std_dev > 0.0
+    assert "unavailable" in repr(j)
+    assert "delta" in repr(j)
+    # No output left: the call raises an error.
+    raised = None
     try:
-        p.rho_from_angles(U(0.5, 0.001), U(math.pi, 0.001))
-        p.pseudo_dielectric_from_angles(U(0.5, 0.001), U(math.pi, 0.001), 1.0, 0.3)
-    except p.ThinfilmError:
-        pass
+        p.pseudo_dielectric(
+            UC(U(-1.0, 0.001), U(0.0, 0.001)), UC(U(1.0, 0.001), U(0.0, 0.001)), 1.0, 0.3
+        )
+    except p.ThinfilmError as error:
+        raised = error
+    assert raised is not None
 
 
-def errors():
+def errors() -> None:
+    """Scenarios 'bad std_dev' and 'batch input'."""
     for bad in (-1.0, math.inf, math.nan):
+        raised = None
         try:
             p.brewster_angle(BadStd(1.0, bad), 1.5)
-        except ValueError as e:
-            assert "std_dev" in str(e), e
-        else:
-            raise AssertionError(f"std_dev {bad} must raise")
+        except ValueError as error:
+            raised = error
+        assert raised is not None, bad
+        assert "std_dev" in str(raised), raised
+    raised_type = None
     try:
         p.stack_reflectance(0, 1.0, [(1.5, U(100.0, 1.0))], 1.5, 500.0, 0.0)
-    except TypeError as e:
-        assert "array" in str(e)
-    else:
-        raise AssertionError("array input must raise a TypeError")
+    except TypeError as error:
+        raised_type = error
+    assert raised_type is not None
+    assert "array" in str(raised_type)
 
 
-def stub():
+def stub() -> None:
+    """Scenario 'plain first, overload second'."""
     text = (ROOT / "python/pyrmaththinfilm/__init__.pyi").read_text()
     head = "def brewster_angle(incident: float, transmitted: float) -> float: ..."
     assert head in text, "plain signature unchanged"
-    assert "@overload" in text and "Uncertain" in text
+    assert "@overload" in text
     assert text.index(head) < text.index("UncertainNumber", text.index("@overload"))
 
 

@@ -1,2 +1,3 @@
 Plan: gate fails on cargo fmt --check in tests/uncertain_r.rs; run rustfmt on it, then run gate.
 - 2026-12-24T13:14:22Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-3ee72945af954a43b446e2ccfbbefacb.md, tests/uncertain_r.rs.
+Ran cargo fmt (fixes tests/uncertain_r.rs); fmt check OK; gate running.

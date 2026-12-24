@@ -65,13 +65,13 @@ use core::ptr;
 use ricemath_thinfilm_capi as capi;
 
 /// Name, lead kind (0 none, 1 polarization, 2 pairs, 3 order), input count, output count.
-pub const PROPAGATED: [(&str, u8, usize, usize); {len(rows)}] = [
+pub(crate) const PROPAGATED: [(&str, u8, usize, usize); {len(rows)}] = [
 {table}
 ];
 
 /// Look a function up by name: lead kind, input count, output count.
 #[must_use]
-pub fn lookup(name: &str) -> Option<(u8, usize, usize)> {{
+pub(crate) fn lookup(name: &str) -> Option<(u8, usize, usize)> {{
     PROPAGATED.iter().find(|e| e.0 == name).map(|e| (e.1, e.2, e.3))
 }}
 /// Lead value as the polarization code; the caller has checked that it is an integer.
@@ -86,7 +86,7 @@ fn lead_u32(x: f64) -> u32 {{
 }}
 
 /// One real precision: dispatch by function name to the matching core export.
-pub trait Precision: Copy {{
+pub(crate) trait Precision: Copy {{
     /// Convert from the f64 wire value.
     fn wire(x: f64) -> Self;
     /// Convert to the f64 wire value.

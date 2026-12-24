@@ -288,7 +288,9 @@ def test_stubs_match_the_module(root: Path, ctypes_package: ModuleType, native: 
     own_tree = ast.parse((folder / "_native_pyo3.pyi").read_text(encoding="utf-8"))
     own = _stub_parameters(own_tree)
     assert any(
-        isinstance(node, ast.ImportFrom) and node.level == 1 and node.names[0].name == "*"
+        isinstance(node, ast.ImportFrom)
+        and node.level == 1
+        and {alias.name for alias in node.names} >= set(public)
         for node in own_tree.body
     )
     stubs = public | own

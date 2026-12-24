@@ -148,7 +148,7 @@ def _result_class(name: str, out_kind: str, count: int) -> type:
             + [("unavailable", dict, dataclasses.field(default_factory=dict))],
             frozen=True,
         )
-        setattr(cls, "__module__", "pyrmaththinfilm")  # noqa: B010
+        type.__setattr__(cls, "__module__", "pyrmaththinfilm")
         _CLASSES[name] = cls
     return cls
 

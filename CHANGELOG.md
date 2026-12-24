@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Java: each in-scope method has a same-name overload that takes `Measured` inputs and returns `UncertainResult` with value, standard deviation, gradient and `near_limit` warnings; plain calls do not change. New tests: `AmbiguityTest` and `ReplayTest`.
 - Fortran: module `ricemath_thinfilm_uncertain` gives each in-scope function a generic name (the plain name) that also takes `measured` inputs, an optional correlation matrix and a note on each output. Plain calls and the module `ricemath_thinfilm` do not change.
 
 ## 0.1.2 (2026-12-14)

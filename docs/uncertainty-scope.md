@@ -13,6 +13,8 @@ An integer parameter such as an interference order or pair count stays exact.
 The current plain API is pinned for both floating-point types. The scope includes scalar
 optical calculations and excludes arrays, batch calls and numeric helpers.
 
+Java has a same-name `Measured` overload for each in-scope method; plain calls do not change.
+
 ## What each calculation gives you
 
 ### brewster_angle
@@ -272,32 +274,7 @@ The sealed Float methods are listed for completeness; private implementation met
 | `src/uncertain/angles.rs::penetration_depth_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/angles.rs::tir_phase_shifts_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/angles.rs::tir_phase_shifts_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::normal_index_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::normal_index_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::fresnel_reflection_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::fresnel_reflection_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::fresnel_transmission_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::fresnel_transmission_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::interface_reflectance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::interface_reflectance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::interface_transmittance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::interface_transmittance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::rough_reflection_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::rough_reflection_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::debye_waller_reflection_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::debye_waller_reflection_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain.rs::new` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain.rs::exact` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain.rs::value` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain.rs::std_dev` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain.rs::new_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::rough_transmission_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::rough_transmission_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::rough_interface_reflectance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/interface.rs::rough_interface_reflectance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/film.rs::new_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/film.rs::$u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/film.rs::$prop` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/film.rs::film_phase_thickness_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/film.rs::film_phase_thickness_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/film.rs::film_extremum_wavelength_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
@@ -314,6 +291,24 @@ The sealed Float methods are listed for completeness; private implementation met
 | `src/uncertain/film.rs::slab_reflectance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/film.rs::slab_transmittance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/film.rs::slab_transmittance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::normal_index_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::normal_index_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::fresnel_reflection_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::fresnel_reflection_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::fresnel_transmission_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::fresnel_transmission_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::interface_reflectance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::interface_reflectance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::interface_transmittance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::interface_transmittance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::rough_reflection_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::rough_reflection_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::debye_waller_reflection_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::debye_waller_reflection_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::rough_transmission_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::rough_transmission_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::rough_interface_reflectance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/interface.rs::rough_interface_reflectance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::quarter_wave_thickness_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::quarter_wave_thickness_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::bragg_reflectance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
@@ -322,20 +317,25 @@ The sealed Float methods are listed for completeness; private implementation met
 | `src/uncertain/optics.rs::ideal_ar_index_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::quarter_wave_ar_reflectance_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::quarter_wave_ar_reflectance_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/optics.rs::v_coat_thicknesses_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/optics.rs::v_coat_thicknesses_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::bragg_bandwidth_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::bragg_bandwidth_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/optics.rs::v_coat_thicknesses_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/optics.rs::v_coat_thicknesses_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::rho_from_angles_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::rho_from_angles_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::ellipsometric_nsc_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::ellipsometric_nsc_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
-| `src/uncertain/optics.rs::ellipsometric_angles_u` | Not in scope: uncertainty API (already propagates uncertainty; S7 wrap warns) | — | — |
-| `src/uncertain/optics.rs::ellipsometric_angles_propagate` | Not in scope: uncertainty API (already propagates uncertainty; S7 wrap warns) | — | — |
+| `src/uncertain/optics.rs::ellipsometric_angles_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/optics.rs::ellipsometric_angles_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::pseudo_dielectric_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::pseudo_dielectric_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::pseudo_dielectric_from_angles_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::pseudo_dielectric_from_angles_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::new` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::exact` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::value` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::std_dev` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::new_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 
 ## Seam definitions and domain edges
 

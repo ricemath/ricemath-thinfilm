@@ -1140,6 +1140,27 @@ The input has no unit. The string is copied into Java memory.
 
 Not in this language: batch_kernel, chromaticity_batch, delta_e76_batch, ideal_ar_index_batch. These Rust batch helpers have no C export; use a Java loop over the scalar methods.
 
+## Numbers with uncertainty
+
+Plain calls do not change. Use this section only when your inputs have a standard deviation.
+Each in-scope method has a second overload with the same name. It takes `Measured`,
+`MeasuredComplex` and `MeasuredLayer` inputs and returns an `UncertainResult`
+(an array of them when the plain call returns more than one number).
+
+| Plain call | Call with uncertainty |
+| --- | --- |
+| `double angle = Thinfilm.brewsterAngle(1.0, 1.5);` | `UncertainResult angle = Thinfilm.brewsterAngle(new Measured(1.0, 0.01), new Measured(1.5, 0.02));` |
+
+`angle.value()` has the bits of the plain call. `angle.stdDev()` is the standard deviation of the
+result, `angle.gradient()` holds the derivative with respect to each input, and
+`angle.warnings()` lists notes. `Measured.exact(x)` is a value with standard deviation 0.
+Inputs are independent. A call near a corner or an input limit still gives the result, with a
+`near_limit` warning that names the input; one `System.Logger` WARNING is also written.
+An output that has no value at a jump is unavailable: `isAvailable()` is false, `reason()` says why,
+and reading it throws `ThinfilmException` with kind `UNAVAILABLE`. A bad standard deviation throws
+with kind `BAD_STD_DEV`. Other errors have the kind and the field of the plain call.
+Plain calls with `double` or `float` arguments compile without a cast and give the same bits as before.
+
 ## Release notes
 
 ### 0.1.2

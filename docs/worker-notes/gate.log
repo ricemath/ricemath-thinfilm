@@ -7,3 +7,702 @@ check_python_version tests passed
 
 == gate prerequisite regression tests
 TAP version 13
+# Subtest: all prerequisites present allow the gate to reach cargo checks
+ok 1 - all prerequisites present allow the gate to reach cargo checks
+  ---
+  duration_ms: 87.436878
+  type: 'test'
+  ...
+# Subtest: missing tool c++ fails before cargo
+ok 2 - missing tool c++ fails before cargo
+  ---
+  duration_ms: 16.568491
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before cargo
+ok 3 - missing tool cargo fails before cargo
+  ---
+  duration_ms: 19.719701
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before cargo
+ok 4 - missing tool cc fails before cargo
+  ---
+  duration_ms: 13.364858
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before cargo
+ok 5 - missing tool clang-tidy fails before cargo
+  ---
+  duration_ms: 17.156796
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before cargo
+ok 6 - missing tool cppcheck fails before cargo
+  ---
+  duration_ms: 13.39749
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before cargo
+ok 7 - missing tool g++ fails before cargo
+  ---
+  duration_ms: 13.572344
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before cargo
+ok 8 - missing tool gcc fails before cargo
+  ---
+  duration_ms: 15.437223
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before cargo
+ok 9 - missing tool go fails before cargo
+  ---
+  duration_ms: 12.02653
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before cargo
+ok 10 - missing tool gofumpt fails before cargo
+  ---
+  duration_ms: 12.533855
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before cargo
+ok 11 - missing tool goimports fails before cargo
+  ---
+  duration_ms: 12.11926
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before cargo
+ok 12 - missing tool golangci-lint fails before cargo
+  ---
+  duration_ms: 13.092815
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before cargo
+ok 13 - missing tool mh_lint fails before cargo
+  ---
+  duration_ms: 15.63451
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before cargo
+ok 14 - missing tool mh_metric fails before cargo
+  ---
+  duration_ms: 17.909189
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before cargo
+ok 15 - missing tool mh_style fails before cargo
+  ---
+  duration_ms: 16.816502
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before cargo
+ok 16 - missing tool mkoctfile fails before cargo
+  ---
+  duration_ms: 17.788512
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before cargo
+ok 17 - missing tool node fails before cargo
+  ---
+  duration_ms: 16.19606
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before cargo
+ok 18 - missing tool octave fails before cargo
+  ---
+  duration_ms: 14.910579
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before cargo
+ok 19 - missing tool perl fails before cargo
+  ---
+  duration_ms: 13.076008
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before cargo
+ok 20 - missing tool perlcritic fails before cargo
+  ---
+  duration_ms: 19.715348
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before cargo
+ok 21 - missing tool perltidy fails before cargo
+  ---
+  duration_ms: 14.822448
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before cargo
+ok 22 - missing tool prove fails before cargo
+  ---
+  duration_ms: 19.113144
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before cargo
+ok 23 - missing tool python3 fails before cargo
+  ---
+  duration_ms: 15.912933
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before cargo
+ok 24 - missing tool ruff fails before cargo
+  ---
+  duration_ms: 21.692821
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before cargo
+ok 25 - missing tool rustup fails before cargo
+  ---
+  duration_ms: 14.948482
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before cargo
+ok 26 - missing tool staticcheck fails before cargo
+  ---
+  duration_ms: 14.173712
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before cargo
+ok 27 - missing tool tsc fails before cargo
+  ---
+  duration_ms: 15.921678
+  type: 'test'
+  ...
+# Subtest: missing tool eslint fails before cargo
+ok 28 - missing tool eslint fails before cargo
+  ---
+  duration_ms: 16.130393
+  type: 'test'
+  ...
+# Subtest: missing tool prettier fails before cargo
+ok 29 - missing tool prettier fails before cargo
+  ---
+  duration_ms: 15.405629
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf fails before cargo
+ok 30 - missing target thumbv7em-none-eabihf fails before cargo
+  ---
+  duration_ms: 21.797848
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown fails before cargo
+ok 31 - missing target wasm32-unknown-unknown fails before cargo
+  ---
+  duration_ms: 18.531403
+  type: 'test'
+  ...
+# Subtest: rustup failure is reported before cargo
+ok 32 - rustup failure is reported before cargo
+  ---
+  duration_ms: 19.060288
+  type: 'test'
+  ...
+# Subtest: missing module FFI::Platypus fails before builds
+ok 33 - missing module FFI::Platypus fails before builds
+  ---
+  duration_ms: 25.959164
+  type: 'test'
+  ...
+# Subtest: missing module Test2::V0 fails before builds
+ok 34 - missing module Test2::V0 fails before builds
+  ---
+  duration_ms: 30.230035
+  type: 'test'
+  ...
+# Subtest: missing module pytest fails before builds
+ok 35 - missing module pytest fails before builds
+  ---
+  duration_ms: 29.954188
+  type: 'test'
+  ...
+# Subtest: missing module @types/node fails before builds
+ok 36 - missing module @types/node fails before builds
+  ---
+  duration_ms: 31.116843
+  type: 'test'
+  ...
+# Subtest: missing module typescript-eslint fails before builds
+ok 37 - missing module typescript-eslint fails before builds
+  ---
+  duration_ms: 32.295227
+  type: 'test'
+  ...
+# Subtest: missing Rust component rustfmt fails before builds
+ok 38 - missing Rust component rustfmt fails before builds
+  ---
+  duration_ms: 37.451129
+  type: 'test'
+  ...
+# Subtest: missing Rust component clippy fails before builds
+ok 39 - missing Rust component clippy fails before builds
+  ---
+  duration_ms: 33.694723
+  type: 'test'
+  ...
+# Subtest: only repository-file and optional cross-target skip paths remain
+ok 40 - only repository-file and optional cross-target skip paths remain
+  ---
+  duration_ms: 1.649187
+  type: 'test'
+  ...
+# Subtest: workflow check: no workflow folder
+ok 41 - workflow check: no workflow folder
+  ---
+  duration_ms: 92.030287
+  type: 'test'
+  ...
+# Subtest: workflow check: no workflow files
+ok 42 - workflow check: no workflow files
+  ---
+  duration_ms: 55.406061
+  type: 'test'
+  ...
+# Subtest: workflow check: workflow without actions
+ok 43 - workflow check: workflow without actions
+  ---
+  duration_ms: 69.32936
+  type: 'test'
+  ...
+# Subtest: workflow check: pinned action
+ok 44 - workflow check: pinned action
+  ---
+  duration_ms: 57.805252
+  type: 'test'
+  ...
+# Subtest: workflow check: pinned nested action
+ok 45 - workflow check: pinned nested action
+  ---
+  duration_ms: 76.596993
+  type: 'test'
+  ...
+# Subtest: workflow check: unpinned action
+ok 46 - workflow check: unpinned action
+  ---
+  duration_ms: 72.836077
+  type: 'test'
+  ...
+# Subtest: workflow check: pin without tag
+ok 47 - workflow check: pin without tag
+  ---
+  duration_ms: 78.042434
+  type: 'test'
+  ...
+# Subtest: workflow check: short hash
+ok 48 - workflow check: short hash
+  ---
+  duration_ms: 64.160524
+  type: 'test'
+  ...
+# Subtest: release check: real files
+ok 49 - release check: real files
+  ---
+  duration_ms: 60.561513
+  type: 'test'
+  ...
+# Subtest: release check: filled Zenodo doi
+ok 50 - release check: filled Zenodo doi
+  ---
+  duration_ms: 52.030115
+  type: 'test'
+  ...
+# Subtest: release check: filled citation doi
+ok 51 - release check: filled citation doi
+  ---
+  duration_ms: 68.014267
+  type: 'test'
+  ...
+# Subtest: release check: filled creator orcid
+ok 52 - release check: filled creator orcid
+  ---
+  duration_ms: 50.823303
+  type: 'test'
+  ...
+# Subtest: release check: filled publication date
+ok 53 - release check: filled publication date
+  ---
+  duration_ms: 78.778896
+  type: 'test'
+  ...
+# Subtest: release check: filled author orcid
+ok 54 - release check: filled author orcid
+  ---
+  duration_ms: 59.285586
+  type: 'test'
+  ...
+# Subtest: release check: filled release date
+ok 55 - release check: filled release date
+  ---
+  duration_ms: 53.403153
+  type: 'test'
+  ...
+# Subtest: release check: different title
+ok 56 - release check: different title
+  ---
+  duration_ms: 51.63088
+  type: 'test'
+  ...
+# Subtest: release check: different license
+ok 57 - release check: different license
+  ---
+  duration_ms: 90.825973
+  type: 'test'
+  ...
+# Subtest: release check: explicit empty citation fields
+ok 58 - release check: explicit empty citation fields
+  ---
+  duration_ms: 55.282052
+  type: 'test'
+  ...
+# Subtest: crates.io package check: list of this repository
+ok 59 - crates.io package check: list of this repository
+  ---
+  duration_ms: 120.632683
+  type: 'test'
+  ...
+# Subtest: crates.io package check: extra path tools/gate.sh
+ok 60 - crates.io package check: extra path tools/gate.sh
+  ---
+  duration_ms: 95.282037
+  type: 'test'
+  ...
+# Subtest: crates.io package check: missing LICENSE-MIT
+ok 61 - crates.io package check: missing LICENSE-MIT
+  ---
+  duration_ms: 98.769917
+  type: 'test'
+  ...
+# Subtest: crates.io package check: cargo exits 1
+ok 62 - crates.io package check: cargo exits 1
+  ---
+  duration_ms: 103.725436
+  type: 'test'
+  ...
+# Subtest: PyPI publish check: real wheels.yml
+ok 63 - PyPI publish check: real wheels.yml
+  ---
+  duration_ms: 51.553893
+  type: 'test'
+  ...
+# Subtest: PyPI publish check: publish job removed
+ok 64 - PyPI publish check: publish job removed
+  ---
+  duration_ms: 56.848186
+  type: 'test'
+  ...
+# Subtest: PyPI publish check: publish does not need the build
+ok 65 - PyPI publish check: publish does not need the build
+  ---
+  duration_ms: 41.793488
+  type: 'test'
+  ...
+# Subtest: PyPI publish check: no py-v tag trigger
+ok 66 - PyPI publish check: no py-v tag trigger
+  ---
+  duration_ms: 48.542406
+  type: 'test'
+  ...
+# Subtest: PyPI publish check: id-token in the build job
+ok 67 - PyPI publish check: id-token in the build job
+  ---
+  duration_ms: 50.142427
+  type: 'test'
+  ...
+# Subtest: PyPI publish check: unpinned toolchain action fails the pin step
+ok 68 - PyPI publish check: unpinned toolchain action fails the pin step
+  ---
+  duration_ms: 62.004819
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisite tests, and the gate in order with pinned actions
+ok 69 - CI runs setup, prerequisite tests, and the gate in order with pinned actions
+  ---
+  duration_ms: 90.7937
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, token only in publish step, pinned actions
+ok 70 - release workflow: tag trigger, token only in publish step, pinned actions
+  ---
+  duration_ms: 65.330249
+  type: 'test'
+  ...
+# Subtest: release workflow: token at job level fails
+ok 71 - release workflow: token at job level fails
+  ---
+  duration_ms: 3.006277
+  type: 'test'
+  ...
+# Subtest: release workflow: token at second step fails
+ok 72 - release workflow: token at second step fails
+  ---
+  duration_ms: 0.517245
+  type: 'test'
+  ...
+# Subtest: setup installs c++ or the runner image has it
+ok 73 - setup installs c++ or the runner image has it
+  ---
+  duration_ms: 0.286756
+  type: 'test'
+  ...
+# Subtest: setup installs cargo or the runner image has it
+ok 74 - setup installs cargo or the runner image has it
+  ---
+  duration_ms: 0.188479
+  type: 'test'
+  ...
+# Subtest: setup installs cc or the runner image has it
+ok 75 - setup installs cc or the runner image has it
+  ---
+  duration_ms: 0.174624
+  type: 'test'
+  ...
+# Subtest: setup installs clang-tidy or the runner image has it
+ok 76 - setup installs clang-tidy or the runner image has it
+  ---
+  duration_ms: 0.184861
+  type: 'test'
+  ...
+# Subtest: setup installs cppcheck or the runner image has it
+ok 77 - setup installs cppcheck or the runner image has it
+  ---
+  duration_ms: 0.175306
+  type: 'test'
+  ...
+# Subtest: setup installs g++ or the runner image has it
+ok 78 - setup installs g++ or the runner image has it
+  ---
+  duration_ms: 0.170828
+  type: 'test'
+  ...
+# Subtest: setup installs gcc or the runner image has it
+ok 79 - setup installs gcc or the runner image has it
+  ---
+  duration_ms: 0.162956
+  type: 'test'
+  ...
+# Subtest: setup installs go or the runner image has it
+ok 80 - setup installs go or the runner image has it
+  ---
+  duration_ms: 0.165225
+  type: 'test'
+  ...
+# Subtest: setup installs gofumpt or the runner image has it
+ok 81 - setup installs gofumpt or the runner image has it
+  ---
+  duration_ms: 0.156556
+  type: 'test'
+  ...
+# Subtest: setup installs goimports or the runner image has it
+ok 82 - setup installs goimports or the runner image has it
+  ---
+  duration_ms: 0.143667
+  type: 'test'
+  ...
+# Subtest: setup installs golangci-lint or the runner image has it
+ok 83 - setup installs golangci-lint or the runner image has it
+  ---
+  duration_ms: 0.145409
+  type: 'test'
+  ...
+# Subtest: setup installs mh_lint or the runner image has it
+ok 84 - setup installs mh_lint or the runner image has it
+  ---
+  duration_ms: 0.161665
+  type: 'test'
+  ...
+# Subtest: setup installs mh_metric or the runner image has it
+ok 85 - setup installs mh_metric or the runner image has it
+  ---
+  duration_ms: 0.161362
+  type: 'test'
+  ...
+# Subtest: setup installs mh_style or the runner image has it
+ok 86 - setup installs mh_style or the runner image has it
+  ---
+  duration_ms: 0.213403
+  type: 'test'
+  ...
+# Subtest: setup installs mkoctfile or the runner image has it
+ok 87 - setup installs mkoctfile or the runner image has it
+  ---
+  duration_ms: 0.162856
+  type: 'test'
+  ...
+# Subtest: setup installs node or the runner image has it
+ok 88 - setup installs node or the runner image has it
+  ---
+  duration_ms: 0.16441
+  type: 'test'
+  ...
+# Subtest: setup installs octave or the runner image has it
+ok 89 - setup installs octave or the runner image has it
+  ---
+  duration_ms: 0.157187
+  type: 'test'
+  ...
+# Subtest: setup installs perl or the runner image has it
+ok 90 - setup installs perl or the runner image has it
+  ---
+  duration_ms: 0.147623
+  type: 'test'
+  ...
+# Subtest: setup installs perlcritic or the runner image has it
+ok 91 - setup installs perlcritic or the runner image has it
+  ---
+  duration_ms: 0.163491
+  type: 'test'
+  ...
+# Subtest: setup installs perltidy or the runner image has it
+ok 92 - setup installs perltidy or the runner image has it
+  ---
+  duration_ms: 0.144613
+  type: 'test'
+  ...
+# Subtest: setup installs prove or the runner image has it
+ok 93 - setup installs prove or the runner image has it
+  ---
+  duration_ms: 0.146167
+  type: 'test'
+  ...
+# Subtest: setup installs python3 or the runner image has it
+ok 94 - setup installs python3 or the runner image has it
+  ---
+  duration_ms: 0.156208
+  type: 'test'
+  ...
+# Subtest: setup installs ruff or the runner image has it
+ok 95 - setup installs ruff or the runner image has it
+  ---
+  duration_ms: 0.179091
+  type: 'test'
+  ...
+# Subtest: setup installs rustup or the runner image has it
+ok 96 - setup installs rustup or the runner image has it
+  ---
+  duration_ms: 0.162503
+  type: 'test'
+  ...
+# Subtest: setup installs staticcheck or the runner image has it
+ok 97 - setup installs staticcheck or the runner image has it
+  ---
+  duration_ms: 0.161614
+  type: 'test'
+  ...
+# Subtest: setup installs tsc or the runner image has it
+ok 98 - setup installs tsc or the runner image has it
+  ---
+  duration_ms: 0.165218
+  type: 'test'
+  ...
+# Subtest: setup installs eslint or the runner image has it
+ok 99 - setup installs eslint or the runner image has it
+  ---
+  duration_ms: 0.159866
+  type: 'test'
+  ...
+# Subtest: setup installs prettier or the runner image has it
+ok 100 - setup installs prettier or the runner image has it
+  ---
+  duration_ms: 0.169274
+  type: 'test'
+  ...
+# Subtest: setup installs maturin or the runner image has it
+ok 101 - setup installs maturin or the runner image has it
+  ---
+  duration_ms: 0.148237
+  type: 'test'
+  ...
+# Subtest: setup installs pytest or the runner image has it
+ok 102 - setup installs pytest or the runner image has it
+  ---
+  duration_ms: 0.171145
+  type: 'test'
+  ...
+# Subtest: setup fetches the Cargo.lock of python/pyo3
+ok 103 - setup fetches the Cargo.lock of python/pyo3
+  ---
+  duration_ms: 0.273425
+  type: 'test'
+  ...
+# Subtest: gate requires maturin
+ok 104 - gate requires maturin
+  ---
+  duration_ms: 0.325723
+  type: 'test'
+  ...
+1..104
+# tests 104
+# suites 0
+# pass 104
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3247.210979
+
+== workflow actions are pinned by full commit hash
+
+== PyPI publish job: py-v* tag trigger, publish needs the build, pypi environment, id-token only in publish
+PyPI publish job: trigger, needs, environment, id-token and version check are in place
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 117 files, archive 506784 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 17 specs, 58 functions, 58 implemented, all consistent
+
+== GitHub Actions pins are 40-hex shas, no nonexistent publish pin (standard-library check)
+action pins: 9 workflow files, all shas are 40 lowercase hex
+check_action_pins self-test: 3 cases passed
+
+== npm workflow: publish only on npm-v tag from environment npm, manual run is a dry run (standard-library check)
+npm workflow self-test: OK
+npm workflow: OK (.github/workflows/npm.yml)
+
+== public function rustdoc sections (standard-library check)
+check_fn_docs: all public functions have required rustdoc sections
+
+== user pages: plain words, Languages line, footer (standard-library check)
+self-test ok
+pages ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Checking libm v0.2.16
+    Checking ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work)
+    Checking ricemath-thinfilm-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/capi)
+    Checking ricemath-thinfilm-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.01s
+
+== lint standard v1
+lint standard v1: ok, 7 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.07s
+[1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/capi/examples/example.c.
+1452 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/capi/tests/measured_abi.c.
+2298 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/capi/tests/smoke.c.
+6422 warnings generated.
+
+== Python: package name prefix is pyrmath
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work)
+   Compiling ricemath-thinfilm-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/capi)

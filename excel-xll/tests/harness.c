@@ -187,7 +187,7 @@ static int u_row(HMODULE module, char *line, size_t *seen) {
     unsigned int component = (unsigned int)strtoul(field[1], NULL, 10);
     ++*seen;
     if (got == NULL || got->xltype != xltypeMulti || got->val.array.rows != (int32_t)entry->n_out || got->val.array.columns != 3 || component >= entry->n_out) { fprintf(stderr, "reference shape: %s\n", entry->name); return 1; }
-    const XLOPER12 *row = &got->val.array.lparray[component * 3U];
+    const XLOPER12 *row = &got->val.array.lparray[(size_t)component * 3U];
     if (row[1].xltype != xltypeNum || row[2].xltype != xltypeStr || !u_close(row[1].val.num, strtod(field[7], NULL))) { fprintf(stderr, "reference std_dev: %s component %u\n", entry->name, component); return 1; }
     return 0;
 }

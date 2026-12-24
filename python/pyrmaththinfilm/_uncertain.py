@@ -40,6 +40,8 @@ def is_uncertain(value: object) -> bool:
 def _has_uncertain(value: object, depth: int = 2) -> bool:
     if is_uncertain(value):
         return True
+    if is_uncertain(getattr(value, "real", None)) or is_uncertain(getattr(value, "imag", None)):
+        return True
     if depth and isinstance(value, (list, tuple)):
         return any(_has_uncertain(item, depth - 1) for item in value)
     return False

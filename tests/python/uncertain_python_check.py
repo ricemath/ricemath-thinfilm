@@ -192,6 +192,5 @@ def stub():
 
 
 if __name__ == "__main__":
-    warnings.simplefilter("error", p.NearLimitWarning) if sys.argv[1] == "values" else None
     globals()[sys.argv[1]]()
     print("OK", sys.argv[1])

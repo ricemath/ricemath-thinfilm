@@ -1,2 +1,3 @@
 - Start: gate fails on Go test TestEveryRustFunctionHasAGoFunction for ellipsometric_angles_u/_propagate. Plan: inspect go/ test and the Rust uncertain module, add _u/_propagate, fix Go list.
 - Added ellipsometric_angles_u/_propagate to go/ellipsometry_test.go pendingGo (table already says out of scope with reason). Running gate.
+- 2026-12-24T01:33:11Z launcher: no commit for 62 s; 93 s elapsed. Files changed so far: capi/include/ricemath_thinfilm_uncertain.h, capi/src/lib.rs, capi/src/measured.rs, capi/tests/measured.rs, capi/tests/measured_abi.c, capi/tests/measured_abi.cpp, capi/tests/second_measured_header.h, docs/worker-notes/demand-f51eb30610aa4d59be5e0713bb3bcec2.md, tests/features/thinfilm_c_measured.feature.

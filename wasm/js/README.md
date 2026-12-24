@@ -1832,6 +1832,40 @@ A panic in the module can also show as a `WebAssembly.RuntimeError`, not a `Thin
 - Use one module instance for each thread.
 - The same inputs give the same bits on every platform.
 
+## Uncertainty
+
+Plain calls do not change. A call with plain numbers has the same signature, the same return type, the same bits and the same error messages as before. This section is for the case where your inputs come from measurements and you want to know how far the result can be off.
+
+To add an uncertainty, give an input as a record `{ value, stdDev }`. You can mix records and plain numbers in one call. A plain number counts as an exact input (`stdDev` 0). `stdDev` has the unit of its input: for a temperature, it is a difference.
+
+```js
+// plain call: a number
+m.f64.brewsterAngle(1.0, 1.5);
+// 0.982793723247329
+
+// uncertain call: the same function, with records
+const r = m.f64.brewsterAngle({ value: 1.0, stdDev: 0.001 }, { value: 1.5, stdDev: 0.001 });
+// r.value    0.982793723247329 (the same bits as the plain call)
+// r.stdDev   0.0005547001962252292
+// r.gradient [-0.46153846153846156, 0.3076923076923077]
+```
+
+The result has `value`, `stdDev`, `gradient`, `warnings`, `unavailable` and `inputs`. The `gradient` holds the derivative of each output with respect to each input, in the order of `inputs`. A complex output gives `value`, `stdDev` and `gradient` as `{ re, im }`; a function with several outputs gives arrays.
+
+The inputs count as independent. If two inputs are not independent, the `stdDev` of the result is not right. Use the gradient to correct it: for a covariance matrix `C` of the inputs (the squares of the `stdDev` values on its diagonal), the variance of output `k` is the sum over `i` and `j` of `g[k][i] * g[k][j] * C[i][j]`, with `g = gradient`.
+
+```js
+// two inputs with a correlation of 0.4
+const g = r.gradient, u = [0.001, 0.001], rho = 0.4;
+const variance = g[0] * g[0] * u[0] * u[0] + g[1] * g[1] * u[1] * u[1] + 2 * g[0] * g[1] * u[0] * u[1] * rho;
+const stdDev = Math.sqrt(variance);
+```
+
+- `warnings` is an array. When an input is within two standard deviations of the end of its range, or of a place where the formula changes, the result is complete and has a `near_limit` warning that names the input. Each warning also goes to `console.warn`.
+- When a jump makes one output meaningless, that output is `null` and `unavailable` maps its name to the reason. The other outputs are normal. When no output is left, the call throws a `ThinfilmError`.
+- A `stdDev` that is negative, infinite or NaN throws an error that names `stdDev`. A nominal value outside its range is an error, as in the plain call.
+- An `Uncertain` object of the RiceMath uncertain library gives an error, because its correlations would be lost. Pass `{ value, stdDev }` records.
+
 ## Accuracy
 
 We compared each function with a high-precision reference.

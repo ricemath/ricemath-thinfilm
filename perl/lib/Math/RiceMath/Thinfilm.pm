@@ -9,8 +9,8 @@ use File::Basename        qw(dirname);
 use File::Spec            ();
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 
-use Math::RiceMath::Thinfilm::Error ();
-use Math::RiceMath::Thinfilm::FFI   ();
+use Math::RiceMath::Thinfilm::Error     ();
+use Math::RiceMath::Thinfilm::FFI       ();
 use Math::RiceMath::Thinfilm::Uncertain ();
 
 our $VERSION = 'v0.1.2';
@@ -277,7 +277,7 @@ sub _install {
         *{$public} = $sub;
     }
     push @EXPORT_OK, $public;
-    $CODES{$public} = $codes;    # read by the tests
+    $CODES{$public} = $codes;                                # read by the tests
     $INFO{$public}  = [ \@argument_names, $codes, $out ];    # read by the tests
     return;
 }

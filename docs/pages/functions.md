@@ -899,6 +899,10 @@ or an input limit still gives the result, with a `near_limit` warning that names
 An error names the reason and the input or output. Plain calls do not change. See the
 [Java page](https://github.com/ricemath/ricemath-thinfilm/blob/main/java/README.md#numbers-with-uncertainty).
 
+## Fortran
+
+The [Fortran page](https://github.com/ricemath/ricemath-thinfilm/blob/main/fortran/README.md) shows each function as `thinfilm_<name>`, with the inputs, units and errors. Each function returns an integer status and puts its result in `out`. Example: `thinfilm_interface_reflectance(RM_POLARIZATION_S, (1.0d0, 0.0d0), (1.5d0, 0.0d0), 0.0d0, reflected)` gives `Reflectance: 0.040000`. A bad input gives status 257 (kind 1, `RM_INVALID_INPUT`) and the reason `must be greater than 0`. The batch functions are not in Fortran: they are in the Rust library only.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

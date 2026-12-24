@@ -2826,3 +2826,20 @@ all doctests ran in 2.06s; merged doctests compilation took 2.01s
    Compiling libm v0.2.16
    Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work)
    Compiling ricemath-thinfilm-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/capi)
+    Finished `release` profile [optimized] target(s) in 14.00s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Java: Java 22 FFM compile, header coverage, replay, threads and user page
+Java header coverage: 119 exports
+Java bit-exact replay: 10644 rows
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java four-thread replay passed
+Java user page and executable example passed
+Java checks passed in 2.042 s
+Java loader property, environment, jar, system path and missing-file checks passed
+Java header coverage: 119 exports

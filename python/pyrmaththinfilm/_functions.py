@@ -228,7 +228,7 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
         bound = signature.bind(*args, **kwargs).arguments
         try:
             return plain(bound)
-        except TypeError:
+        except (TypeError, ctypes.ArgumentError):
             # The plain path found an argument that is not a number.
             if not _uncertain.is_candidate(tuple(bound.values())):
                 raise

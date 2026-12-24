@@ -75,6 +75,8 @@ else:
     __version__ = _native.lib.rm_thinfilm_version().decode()
     _NATIVE = "ctypes"
 
+from ._uncertain import NearLimitWarning  # noqa: E402
+
 globals().update(_PUBLIC_FUNCTIONS)
 __all__ = [
     "XYZ",
@@ -85,6 +87,7 @@ __all__ = [
     "Lab",
     "Layer",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
     "PanicError",

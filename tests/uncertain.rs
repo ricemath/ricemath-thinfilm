@@ -847,6 +847,7 @@ fn part3_bits_exact_inputs_and_near_limit() -> Result<(), Box<dyn core::error::E
 #[test]
 fn ellipsometric_angles_monte_carlo_psi() -> Result<(), UncertainError> {
     use ricemath_thinfilm::{Complex, uncertain::ellipsometric_angles_propagate};
+    const N: u32 = 20_000;
     let values = [-0.2_f64, 0.1, -0.4, 0.05];
     let sd = [0.002_f64, 0.002, 0.002, 0.002];
     let [psi, _] = ellipsometric_angles_propagate(values, sd, None)?;
@@ -857,11 +858,11 @@ fn ellipsometric_angles_monte_carlo_psi() -> Result<(), UncertainError> {
         state = state
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((state >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
+        // 24 high bits of the state: exact in f64.
+        (f64::from((state >> 40) as u32) + 0.5) / f64::from(1_u32 << 24)
     };
-    let n = 20_000_usize;
     let (mut sum, mut sum_sq) = (0.0_f64, 0.0_f64);
-    for _ in 0..n {
+    for _ in 0..N {
         let mut x = [0.0_f64; 4];
         for k in 0..4 {
             let (u1, u2) = (uniform(), uniform());
@@ -875,8 +876,8 @@ fn ellipsometric_angles_monte_carlo_psi() -> Result<(), UncertainError> {
         sum += angles[0];
         sum_sq += angles[0] * angles[0];
     }
-    let mean = sum / n as f64;
-    let monte_carlo = (sum_sq / n as f64 - mean * mean).sqrt();
+    let mean = sum / f64::from(N);
+    let monte_carlo = (sum_sq / f64::from(N) - mean * mean).sqrt();
     assert!(
         (monte_carlo - propagated).abs() <= 0.03 * propagated,
         "monte carlo {monte_carlo} vs propagated {propagated}"

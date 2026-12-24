@@ -26,6 +26,7 @@ if _layer is not None:
         "NullPointerError",
         "PanicError",
         "UnknownError",
+        "NearLimitWarning",
         "Polarization",
         "Complex",
         "Layer",
@@ -73,6 +74,8 @@ else:
 
     _PUBLIC_FUNCTIONS = _functions.FUNCTIONS.copy()
     __version__ = _native.lib.rm_thinfilm_version().decode()
+    from ._uncertain import NearLimitWarning
+
     _NATIVE = "ctypes"
 
 globals().update(_PUBLIC_FUNCTIONS)
@@ -85,6 +88,7 @@ __all__ = [
     "Lab",
     "Layer",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
     "PanicError",

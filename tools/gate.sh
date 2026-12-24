@@ -575,6 +575,16 @@ else
   echo "SKIPPED: gfortran is not installed; Fortran tests"
 fi
 
+step "COBOL: uncertain calls through -U entries (cobol/)"
+if command -v cobc >/dev/null 2>&1; then
+  python3 -I cobol/tools/gen_uncertain.py
+  git diff --quiet -- cobol/copy cobol/src || fail "cobol/tools/gen_uncertain.py changed a generated file"
+  cargo build --offline --locked $J --release -p ricemath-thinfilm-capi
+  bash tools/cobol_uncertain.sh
+else
+  echo "SKIPPED: cobc is not installed; COBOL tests"
+fi
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-thinfilm-wasm
 mkdir -p target/wasm

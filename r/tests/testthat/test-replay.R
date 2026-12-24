@@ -48,7 +48,7 @@ wire_numbers <- function(text) {
 take <- function(env, count) {
   stopifnot(count >= 0, count <= length(env$wire))
   head <- env$wire[seq_len(count)]
-  env$wire <- env$wire[-seq_len(count)]
+  env$wire <- env$wire[seq_len(length(env$wire) - count) + count]
   head
 }
 

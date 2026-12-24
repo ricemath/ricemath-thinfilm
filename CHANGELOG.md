@@ -28,4 +28,4 @@
   - Quarter-wave design: `quarter_wave_thickness`, `bragg_reflectance`, `bragg_bandwidth`.
   - Multilayer stacks: `stack_reflection`, `stack_transmission`, `stack_reflectance`, `stack_transmittance`, `stack_absorptance`.
 
-Rust scalar interface uncertainty: checked measured inputs, analytic gradients, optional correlations, component availability, limit warnings and independent derivative references. Plain calls retain their signatures and result bits.
+Rust scalar interface uncertainty: checked measured inputs, analytic gradients, optional correlations, component availability, limit warnings and independent derivative references. Plain calls retain their signatures and result bits. The C release archive ships the optional header `ricemath_thinfilm_uncertain.h`, and `docs/c-api.md` has a section on it.

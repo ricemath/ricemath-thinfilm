@@ -102,6 +102,10 @@ package body Docs_Tests is
      & " Interface_Transmittance Rough_Reflection Debye_Waller_Reflection"
      & " Rough_Transmission Rough_Interface_Reflectance ";
 
+   --  Helpers of the uncertain form; the page describes them in its own section.
+   Helpers : constant String :=
+     " Image Value Std_Dev Note_Of Make_Output Make_Unavailable ";
+
    procedure Check_Section (Doc : Lines; Name : String) is
       Active : Boolean := False;
       Call, Types, Example, Units, Errors : Boolean := False;
@@ -144,7 +148,11 @@ package body Docs_Tests is
                while Stop <= Rest'Last and then Rest (Stop) not in ' ' | '(' loop
                   Stop := Stop + 1;
                end loop;
-               if Unit /= "plane_interface"
+               if Ada.Strings.Fixed.Index (Helpers, " " & Rest (Rest'First .. Stop - 1) & " ")
+                 > 0
+               then
+                  null;
+               elsif Unit /= "plane_interface"
                  or else Ada.Strings.Fixed.Index (Plane, " " & Rest (Rest'First .. Stop - 1) & " ")
                          > 0
                then

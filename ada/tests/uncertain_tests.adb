@@ -1,0 +1,287 @@
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with AUnit.Assertions;
+with Fixture_Reader;
+with Interfaces;
+with Ricemath_Thinfilm.Instances;
+
+package body Uncertain_Tests is
+
+   use AUnit.Assertions;
+   use Ricemath_Thinfilm;
+   use type Interfaces.Unsigned_64;
+
+   package A renames Ricemath_Thinfilm.Instances.Angles_Long_Float;
+   package AF renames Ricemath_Thinfilm.Instances.Angles_Float;
+
+   Reference : constant String := "tests/data/uncertain_reference.tsv";
+
+   type Numbers is array (1 .. 4) of Long_Float;
+
+   --  The numbers of a field that holds numbers separated by semicolons.
+   procedure Split (Field : String; Count : out Natural; Item : out Numbers) is
+      Start      : Positive := Field'First;
+      Ok, Absent : Boolean;
+   begin
+      Count := 0;
+      Item := [others => 0.0];
+      for I in Field'First .. Field'Last + 1 loop
+         if I > Field'Last or else Field (I) = ';' then
+            Count := Count + 1;
+            Fixture_Reader.Parse_Number
+              (Field (Start .. I - 1), Item (Count), Absent, Ok);
+            Assert (Ok, "number in the reference table: " & Field);
+            Start := I + 1;
+         end if;
+      end loop;
+   end Split;
+
+   function Near (X, Y : Long_Float) return Boolean
+   is (abs (X - Y) <= 1.0e-9 * (abs Y + 1.0e-3));
+
+   function M (V, U : Long_Float) return A.Measured
+   is (Value => V, Std_Dev => U);
+
+   function Of_Row (N, U : Numbers; I : Positive) return A.Measured
+   is (Value => N (I), Std_Dev => U (I));
+
+   function Wanted (Name : String) return Boolean
+   is (Name in "brewster_angle" | "critical_angle" | "refraction_angle"
+             | "tir_phase_shifts" | "tir_phase_difference"
+             | "penetration_depth");
+
+   --  Runs the uncertain overload named Name on one row and checks it against the row.
+   procedure Check_Row (Name : String; Comp : String; V, U, G, W : Numbers) is
+      Item  : A.Output;
+      Gr    : A.Gradient;
+      Plain : A.Result;
+      I1    : constant A.Measured := Of_Row (V, U, 1);
+      I2    : constant A.Measured := Of_Row (V, U, 2);
+      I3    : constant A.Measured := Of_Row (V, U, 3);
+      I4    : constant A.Measured := Of_Row (V, U, 4);
+
+      procedure Take (R : A.Measured_Result; P : A.Result) is
+      begin
+         Assert (R.Ok, Name);
+         Item := R.Item;
+         Gr := R.Grad;
+         Plain := P;
+      end Take;
+   begin
+      if Name = "brewster_angle" then
+         Take (A.Brewster_Angle (I1, I2), A.Brewster_Angle (V (1), V (2)));
+      elsif Name = "critical_angle" then
+         Take (A.Critical_Angle (I1, I2), A.Critical_Angle (V (1), V (2)));
+      elsif Name = "refraction_angle" then
+         Take
+           (A.Refraction_Angle (I1, I2, I3),
+            A.Refraction_Angle (V (1), V (2), V (3)));
+      elsif Name = "tir_phase_difference" then
+         Take
+           (A.Tir_Phase_Difference (I1, I2, I3),
+            A.Tir_Phase_Difference (V (1), V (2), V (3)));
+      elsif Name = "penetration_depth" then
+         Take
+           (A.Penetration_Depth (I1, I2, I3, I4),
+            A.Penetration_Depth (V (1), V (2), V (3), V (4)));
+      else
+         declare
+            Row : constant Positive := (if Comp = "1" then 2 else 1);
+            R   : constant A.Pair_Measured_Result :=
+              A.Tir_Phase_Shifts (I1, I2, I3);
+            P   : constant A.Pair_Result :=
+              A.Tir_Phase_Shifts (V (1), V (2), V (3));
+         begin
+            Assert (R.Ok and then P.Ok, Name);
+            Item := R.Items (Row);
+            Gr := R.Grads (Row);
+            Plain := (Ok => True, Value => P.Value (Row));
+         end;
+      end if;
+      Assert (Plain.Ok, Name & ": plain call");
+      Assert
+        (Fixture_Reader.Bits (A.Value (Item))
+         = Fixture_Reader.Bits (Plain.Value),
+         Name & ": value has the bits of the plain result");
+      Assert (Near (A.Std_Dev (Item), W (1)), Name & ": std_dev");
+      for I in 1 .. 4 loop
+         if G (I) /= 0.0 or else I <= 2 then
+            Assert (Near (Gr (I), G (I)), Name & ": gradient" & I'Image);
+         end if;
+      end loop;
+   end Check_Row;
+
+   procedure Test_Reference (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for I in Line'Range loop
+                  if Line (I) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := I;
+                  end if;
+               end loop;
+               Assert (K = 7, "eight columns in the reference table");
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+                  Comp : constant String := Line (Tab (1) + 1 .. Tab (2) - 1);
+                  Rho  : constant String := Line (Tab (5) + 1 .. Tab (6) - 1);
+                  V, U, G, W : Numbers;
+                  N, Dummy   : Natural;
+               begin
+                  if Rho = "0.0" and then Wanted (Name) then
+                     Split (Line (Tab (3) + 1 .. Tab (4) - 1), N, V);
+                     Split (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
+                     Split (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
+                     Split (Line (Tab (7) + 1 .. Line'Last), Dummy, W);
+                     Seen := Seen + 1;
+                     Check_Row (Name, Comp, V, U, G, W);
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 6, "rows of the angles group were checked");
+   end Test_Reference;
+
+   procedure Test_Near_Limit (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      R : constant A.Measured_Result :=
+        A.Brewster_Angle (M (0.001, 0.001), M (1.5, 0.001));
+      C : constant A.Measured_Result :=
+        A.Critical_Angle (M (1.5, 0.001), M (1.4995, 0.001));
+   begin
+      Assert (R.Ok, "near a limit is not an error");
+      Assert
+        (A.Image (A.Note_Of (R.Item)) = "near_limit: incident",
+         "image names the input");
+      Assert (C.Ok, "near a corner is not an error");
+      Assert
+        (Ada.Strings.Fixed.Index (A.Image (A.Note_Of (C.Item)), "near_limit")
+         = 1,
+         "corner gives near_limit");
+      Assert (A.Std_Dev (R.Item) > 0.0, "the full result is returned");
+   end Test_Near_Limit;
+
+   function Names_Std (U : Long_Float) return Boolean is
+      R : constant A.Measured_Result :=
+        A.Brewster_Angle (M (1.0, 0.1), M (1.5, U));
+   begin
+      return
+        not R.Ok
+        and then Ada.Strings.Fixed.Index (Display (R.Failure), "std_dev") > 0;
+   end Names_Std;
+
+   procedure Test_Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Zero : constant Long_Float := Long_Float'Value ("0.0");
+      Inf  : constant Long_Float := 1.0 / Zero;
+      Nan  : constant Long_Float := Zero * Inf;
+   begin
+      Assert (Names_Std (-1.0), "negative std_dev");
+      Assert (Names_Std (Inf), "infinite std_dev");
+      Assert (Names_Std (Nan), "NaN std_dev");
+      declare
+         R : constant A.Measured_Result :=
+           A.Brewster_Angle (M (-1.0, 0.1), M (1.5, 0.1));
+      begin
+         Assert
+           (not R.Ok
+            and then Display (R.Failure)
+                     = "invalid input incident: must be greater than 0",
+            "nominal outside the range is the plain error");
+      end;
+      declare
+         R : constant A.Measured_Result :=
+           A.Critical_Angle (M (1.0, 0.0), M (1.5, 0.0));
+      begin
+         Assert
+           (not R.Ok and then R.Failure.Kind = No_Value,
+            "no total internal reflection");
+      end;
+      declare
+         R : constant A.Measured_Result :=
+           A.Brewster_Angle (M (1.0, 0.0), M (1.5, 0.0));
+      begin
+         Assert
+           (R.Ok and then A.Std_Dev (R.Item) = 0.0,
+            "exact inputs give std_dev 0");
+         Assert (A.Image (A.Note_Of (R.Item)) = "clear", "no note");
+      end;
+   end Test_Errors;
+
+   procedure Test_Unavailable (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Good   : constant A.Output := A.Make_Output (1.0, 0.5);
+      Gone   : constant A.Output := A.Make_Unavailable ("jump across a seam");
+      Raised : Boolean := False;
+      X      : Long_Float;
+   begin
+      begin
+         X := A.Value (Gone);
+         Assert (X /= X, "unreachable");
+      exception
+         when A.Unavailable_Output =>
+            Raised := True;
+      end;
+      Assert (Raised, "reading an unavailable output raises");
+      Assert
+        (A.Image (A.Note_Of (Gone)) = "unavailable: jump across a seam",
+         "note gives the reason");
+      Assert
+        (A.Value (Good) = 1.0 and then A.Std_Dev (Good) = 0.5,
+         "the other output is normal");
+   end Test_Unavailable;
+
+   procedure Test_Literals (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      P  : constant A.Result := A.Brewster_Angle (1.0, 1.5);
+      Pf : constant AF.Result := AF.Brewster_Angle (1.0, 1.5);
+      Q  : constant A.Pair_Result := A.Tir_Phase_Shifts (1.5, 1.0, 1.2);
+      U  : constant A.Measured_Result :=
+        A.Brewster_Angle ((1.0, 0.001), (1.5, 0.001));
+   begin
+      Assert
+        (P.Ok and then Pf.Ok and then Q.Ok,
+         "plain literal calls compile and run");
+      Assert
+        (U.Ok
+         and then Fixture_Reader.Bits (A.Value (U.Item))
+                  = Fixture_Reader.Bits (P.Value),
+         "uncertain value has the bits of the plain value");
+   end Test_Literals;
+
+   overriding
+   function Name (T : Uncertain_Case) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Uncertain angles");
+   end Name;
+
+   overriding
+   procedure Register_Tests (T : in out Uncertain_Case) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine
+        (T, Test_Reference'Access, "Ada agrees with the reference table");
+      Register_Routine
+        (T, Test_Near_Limit'Access, "Ada near limit gives a note");
+      Register_Routine
+        (T, Test_Errors'Access, "Ada errors name the reason");
+      Register_Routine
+        (T, Test_Unavailable'Access, "Ada unavailable output cannot be read");
+      Register_Routine
+        (T, Test_Literals'Access, "Plain literals stay unambiguous");
+   end Register_Tests;
+
+end Uncertain_Tests;

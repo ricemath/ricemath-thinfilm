@@ -136,7 +136,7 @@ c += ["  end interface", "end module ricemath_thinfilm_uncertain_c", ""]
 # ---------------------------------------------------------------- the module
 public_plain = []
 for m in re.finditer(r"public :: ([^\n]*(?:&\n[^\n]*)*)", PLAIN):
-    public_plain += [p.strip() for p in m.group(1).replace("&\n", "").split(",") if p.strip()]
+    public_plain += [p.strip() for p in m.group(1).replace("&", " ").split(",") if p.strip()]
 scoped = {f"thinfilm_{f['name']}" for f in funcs}
 plain_public = [p for p in public_plain if p not in scoped]
 
@@ -183,6 +183,7 @@ module ricemath_thinfilm_uncertain
   public :: thinfilm_note_text
   public :: {", ".join(plain_public[:6])}, &
       {", ".join(plain_public[6:])}
+
 """
 HEAD2 = ""
 body = [HEAD]

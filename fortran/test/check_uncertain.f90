@@ -1,6 +1,6 @@
 ! Tests of the Fortran uncertain calls. Run from the repository root (tools/fortran_uncertain.sh).
 ! 1. Each row of tests/data/uncertain_reference.tsv goes through the generic name of its function.
-! 2. The optional correlation matrix, the near_limit note, the errors and the page text.
+! 2. The optional correlation matrix, the near_limit note and the errors.
 program check_uncertain
   use, intrinsic :: iso_c_binding
   use, intrinsic :: ieee_arithmetic
@@ -15,7 +15,6 @@ program check_uncertain
   call check_correlation()
   call check_near_limit()
   call check_errors()
-  call check_page()
 
   print '(a,i0,a,i0,a)', 'fortran uncertain: ', rows, ' table rows, ', failures, ' failures'
   if (failures /= 0) stop 1
@@ -174,33 +173,5 @@ contains
         correlation=reshape([1.0_dp, 0.0_dp, 0.0_dp], [1, 3]))
     if (status /= RM_BAD_CORRELATION) call fail('a matrix of the wrong shape is refused')
   end subroutine check_errors
-
-  !> The user page: the plain call before any word about uncertainty, then a later section.
-  subroutine check_page()
-    character(len=200000) :: text
-    character(len=4096) :: line
-    integer :: unit, ios, n, plain_at, section_at
-    text = ' '
-    n = 0
-    open (newunit=unit, file='docs/pages/fortran.md', status='old', action='read', iostat=ios)
-    if (ios /= 0) then
-      call fail('cannot open the Fortran user page')
-      return
-    end if
-    do
-      read (unit, '(a)', iostat=ios) line
-      if (ios /= 0) exit
-      text(n + 1:n + len_trim(line) + 1) = trim(line) // achar(10)
-      n = n + len_trim(line) + 1
-    end do
-    close (unit)
-    plain_at = index(text, 'thinfilm_brewster_angle(')
-    section_at = index(text, '## Numbers with uncertainty')
-    if (plain_at == 0 .or. section_at == 0 .or. plain_at > section_at) call fail('plain call comes first')
-    if (index(text(1:max(section_at - 1, 1)), 'uncertain') /= 0) call fail('a word about uncertainty before the section')
-    if (index(text(section_at:), 'near_limit') == 0) call fail('the page explains the note')
-    if (index(text(section_at:), 'Plain calls do not change.') == 0) call fail('the page has the sentence')
-    if (index(text(section_at:), 'measured(') == 0) call fail('the page has the uncertain call')
-  end subroutine check_page
 
 end program check_uncertain

@@ -41,7 +41,8 @@ module ricemath_thinfilm_uncertain
 
   public :: thinfilm_note_text
   public :: RM_OK, RM_INVALID_INPUT, RM_NO_VALUE, RM_NULL_POINTER, RM_PANIC, RM_UNKNOWN_ERROR, &
-      RM_POLARIZATION_S, RM_POLARIZATION_P, RM_MAX_LAYERS, rm_error_detail, rm_layer, thinfilm_detail_text, &
+      RM_POLARIZATION_S, RM_POLARIZATION_P, RM_MAX_LAYERS, rm_error_detail, rm_layer, thinfilm_detail_text
+
 
   public :: thinfilm_brewster_angle, thinfilm_critical_angle, &
       thinfilm_refraction_angle, thinfilm_normal_index, thinfilm_fresnel_reflection, &

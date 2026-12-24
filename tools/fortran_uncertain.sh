@@ -5,7 +5,7 @@ set -euo pipefail
 obj="${RICEMATH_FORTRAN_OBJ:-target/fortran}"
 lib="${RICEMATH_CAPI_LIB:-target/release}"
 mkdir -p "$obj"
-fc="gfortran -Wall -Wno-unused-dummy-argument -std=f2018 -J $obj"
+fc="gfortran -ffree-line-length-none -Wall -Wno-unused-dummy-argument -std=f2018 -J $obj"
 for f in fortran/src/ricemath_thinfilm_c.f90 fortran/src/ricemath_thinfilm.f90 \
   fortran/src/ricemath_thinfilm_uncertain_c.f90 fortran/src/ricemath_thinfilm_uncertain.f90 \
   fortran/test/uncertain_dispatch.f90; do

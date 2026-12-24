@@ -1246,3 +1246,226 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 2 tests
 test tests::every_function_of_the_header_has_a_section ... ok
+test tests::page_examples_print_what_the_page_shows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.77s
+
+     Running tests/propagate.rs (target/debug/build/ricemath-thinfilm-capi/bb532d3e696751f5/out/propagate-bb532d3e696751f5)
+
+running 6 tests
+test tests::atomic_errors ... ok
+test tests::complex_output_f32 ... ok
+test tests::jump_gives_partial_result ... ok
+test tests::ellipsometric_angles_reference ... ok
+test tests::nominal_bits_and_exact_inputs ... ok
+test tests::reference_propagation ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-thinfilm-capi/245ca3f64a46579b/out/replay-245ca3f64a46579b)
+
+running 6 tests
+test tests::binary64::null_and_polarization_checks ... ok
+test tests::binary64::input_checks ... ok
+test tests::binary32::input_checks ... ok
+test tests::binary32::null_and_polarization_checks ... ok
+test tests::binary32::all_rows_match_core ... ok
+test tests::binary64::all_rows_match_core ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/threads.rs (target/debug/build/ricemath-thinfilm-capi/5c09710c852bf05d/out/threads-5c09710c852bf05d)
+
+running 2 tests
+test tests::binary32::independent_calls_match_single_thread ... ok
+test tests::binary64::independent_calls_match_single_thread ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-thinfilm-wasm/fa1cd4c215c0b055/out/ricemath_thinfilm_wasm-fa1cd4c215c0b055)
+
+running 6 tests
+test tests::malformed_calls_clear_results ... ok
+test tests::signed_zero_polarization_is_s ... ok
+test tests::core_errors_and_detail_clearing ... ok
+test tests::function_numbers_preserve_c_exports ... ok
+test tests::core_bits_f64 ... ok
+test tests::core_bits_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_thinfilm
+
+running 153 tests
+test src/angles.rs - angles::tir_phase_shifts (line 218) ... ok
+test src/batch.rs - batch::chromaticity_batch (line 67) ... ok
+test src/batch.rs - batch::delta_e76_batch (line 113) ... ok
+test src/angles.rs - angles::refraction_angle (line 168) ... ok
+test src/angles.rs - angles::tir_phase_difference (line 263) ... ok
+test src/angles.rs - angles::penetration_depth (line 293) ... ok
+test src/angles.rs - angles::critical_angle (line 112) ... ok
+test src/angles.rs - angles::brewster_angle (line 66) ... ok
+test src/color.rs - color::delta_e2000 (line 404) ... ok
+test src/color.rs - color::tristimulus (line 98) ... ok
+test src/color.rs - color::delta_e76 (line 366) ... ok
+test src/color.rs - color::cielab (line 219) ... ok
+test src/color.rs - color::chromaticity (line 168) ... ok
+test src/batch/kernel.rs - batch::kernel::batch_kernel (line 18) ... ok
+test src/batch.rs - batch::ideal_ar_index_batch (line 160) ... ok
+test src/color.rs - color::xyz_from_cielab (line 290) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 99) ... ok
+test src/complex.rs - complex::Complex<T>::cis (line 175) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 64) ... ok
+test src/color.rs - color::cielch (line 338) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 192) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 32) ... ok
+test src/complex.rs - complex::Complex<T>::real (line 48) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 83) ... ok
+test src/complex.rs - complex::Complex<T>::sqrt (line 141) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 115) ... ok
+test src/ellipsometry.rs - ellipsometry::ellipsometric_angles (line 81) ... ok
+test src/ellipsometry.rs - ellipsometry::ellipsometric_nsc (line 260) ... ok
+test src/ellipsometry.rs - ellipsometry::pseudo_dielectric_from_angles (line 278) ... ok
+test src/ellipsometry.rs - ellipsometry::rho_from_angles (line 242) ... ok
+test src/ellipsometry.rs - ellipsometry::pseudo_dielectric (line 143) ... ok
+test src/ellipsometry.rs - ellipsometry::stack_ellipsometric_angles (line 195) ... ok
+test src/film.rs - film::film_extremum_wavelength (line 417) ... ok
+test src/film.rs - film::film_phase_thickness (line 373) ... ok
+test src/film.rs - film::film_reflectance (line 240) ... ok
+test src/film.rs - film::film_reflection (line 121) ... ok
+test src/film.rs - film::film_transmission (line 182) ... ok
+test src/incoherent.rs - incoherent::cascade_reflectance (line 269) ... ok
+test src/film.rs - film::film_thickness_from_fringes (line 463) ... ok
+test src/film.rs - film::film_transmittance (line 301) ... ok
+test src/incoherent.rs - incoherent::incoherent_stack_reflectance (line 567) ... ok
+test src/incoherent.rs - incoherent::cascade_transmittance (line 339) ... ok
+test src/incoherent.rs - incoherent::internal_transmittance (line 214) ... ok
+test src/incoherent.rs - incoherent::slab_reflectance (line 406) ... ok
+test src/interface.rs - interface::fresnel_reflection (line 195) ... ok
+test src/incoherent.rs - incoherent::slab_transmittance (line 477) ... ok
+test src/interface.rs - interface::debye_waller_reflection (line 445) ... ok
+test src/interface.rs - interface::fresnel_transmission (line 248) ... ok
+test src/interface.rs - interface::interface_reflectance (line 298) ... ok
+test src/interface.rs - interface::rough_interface_reflectance (line 495) ... ok
+test src/interface.rs - interface::rough_reflection (line 420) ... ok
+test src/interface.rs - interface::normal_index (line 147) ... ok
+test src/interface.rs - interface::interface_transmittance (line 357) ... ok
+test src/interface.rs - interface::rough_transmission (line 470) ... ok
+test src/lib.rs - (line 14) ... ok
+test src/lib.rs - (line 37) ... ok
+test src/lib.rs - VERSION (line 96) ... ok
+test src/quarterwave.rs - quarterwave::bragg_reflectance (line 119) ... ok
+test src/quarterwave.rs - quarterwave::quarter_wave_ar_reflectance (line 207) ... ok
+test src/quarterwave.rs - quarterwave::ideal_ar_index (line 177) ... ok
+test src/quarterwave.rs - quarterwave::bragg_bandwidth (line 342) ... ok
+test src/quarterwave.rs - quarterwave::quarter_wave_thickness (line 61) ... ok
+test src/quarterwave.rs - quarterwave::v_coat_thicknesses (line 270) ... ok
+test src/stack.rs - stack::stack_absorptance (line 401) ... ok
+test src/stack.rs - stack::stack_absorption_density (line 683) ... ok
+test src/stack.rs - stack::stack_flux_at (line 654) ... ok
+test src/stack.rs - stack::stack_reflectance (line 276) ... ok
+test src/stack.rs - stack::stack_layer_absorptances (line 546) ... ok
+test src/stack.rs - stack::stack_reflection (line 157) ... ok
+test src/stack.rs - stack::stack_layer_absorptance (line 478) ... ok
+test src/stack.rs - stack::stack_transmission (line 217) ... ok
+test src/stack.rs - stack::stack_transmittance (line 336) ... ok
+test src/types.rs - types::Layer<T>::new (line 35) ... ok
+test src/uncertain.rs - uncertain::Complex<T>::new_u (line 95) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 79) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 48) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 32) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 65) ... ok
+test src/uncertain/angles.rs - uncertain::angles::critical_angle_propagate (line 205) ... ok
+test src/uncertain/angles.rs - uncertain::angles::brewster_angle_u (line 118) ... ok
+test src/uncertain/angles.rs - uncertain::angles::brewster_angle_propagate (line 147) ... ok
+test src/uncertain/angles.rs - uncertain::angles::penetration_depth_propagate (line 403) ... ok
+test src/uncertain/angles.rs - uncertain::angles::penetration_depth_u (line 360) ... ok
+test src/uncertain/angles.rs - uncertain::angles::refraction_angle_propagate (line 266) ... ok
+test src/uncertain/angles.rs - uncertain::angles::refraction_angle_u (line 234) ... ok
+test src/uncertain/angles.rs - uncertain::angles::critical_angle_u (line 176) ... ok
+test src/uncertain/angles.rs - uncertain::angles::tir_phase_difference_propagate (line 329) ... ok
+test src/uncertain/angles.rs - uncertain::angles::tir_phase_shifts_propagate (line 476) ... ok
+test src/uncertain/angles.rs - uncertain::angles::tir_phase_difference_u (line 297) ... ok
+test src/uncertain/angles.rs - uncertain::angles::tir_phase_shifts_u (line 433) ... ok
+test src/uncertain/film.rs - uncertain::film::cascade_transmittance_u (line 971) ... ok
+test src/uncertain/film.rs - uncertain::film::Layer<T>::new_u (line 310) ... ok
+test src/uncertain/film.rs - uncertain::film::cascade_reflectance_propagate (line 921) ... ok
+test src/uncertain/film.rs - uncertain::film::cascade_transmittance_propagate (line 1008) ... ok
+test src/uncertain/film.rs - uncertain::film::film_extremum_wavelength_propagate (line 689) ... ok
+test src/uncertain/film.rs - uncertain::film::cascade_reflectance_u (line 886) ... ok
+test src/uncertain/film.rs - uncertain::film::film_phase_thickness_propagate (line 607) ... ok
+test src/uncertain/film.rs - uncertain::film::film_extremum_wavelength_u (line 659) ... ok
+test src/uncertain/film.rs - uncertain::film::film_phase_thickness_u (line 573) ... ok
+test src/uncertain/film.rs - uncertain::film::film_reflectance_u (line 492) ... ok
+test src/uncertain/film.rs - uncertain::film::film_reflection_propagate (line 465) ... ok
+test src/uncertain/film.rs - uncertain::film::film_thickness_from_fringes_u (line 726) ... ok
+test src/uncertain/film.rs - uncertain::film::film_reflectance_propagate (line 518) ... ok
+test src/uncertain/film.rs - uncertain::film::film_thickness_from_fringes_propagate (line 755) ... ok
+test src/uncertain/film.rs - uncertain::film::film_transmission_propagate (line 465) ... ok
+test src/uncertain/film.rs - uncertain::film::film_transmittance_propagate (line 518) ... ok
+test src/uncertain/film.rs - uncertain::film::film_transmittance_u (line 492) ... ok
+test src/uncertain/film.rs - uncertain::film::internal_transmittance_propagate (line 841) ... ok
+test src/uncertain/film.rs - uncertain::film::film_reflection_u (line 439) ... ok
+test src/uncertain/film.rs - uncertain::film::film_transmission_u (line 439) ... ok
+test src/uncertain/film.rs - uncertain::film::internal_transmittance_u (line 808) ... ok
+test src/uncertain/film.rs - uncertain::film::slab_reflectance_propagate (line 1097) ... ok
+test src/uncertain/film.rs - uncertain::film::slab_reflectance_u (line 1058) ... ok
+test src/uncertain/film.rs - uncertain::film::slab_transmittance_u (line 1150) ... ok
+test src/uncertain/film.rs - uncertain::film::slab_transmittance_propagate (line 1189) ... ok
+test src/uncertain/interface.rs - uncertain::interface::debye_waller_reflection_propagate (line 929) ... ok
+test src/uncertain/interface.rs - uncertain::interface::fresnel_transmission_propagate (line 525) ... ok
+test src/uncertain/interface.rs - uncertain::interface::fresnel_reflection_propagate (line 427) ... ok
+test src/uncertain/interface.rs - uncertain::interface::debye_waller_reflection_u (line 863) ... ok
+test src/uncertain/interface.rs - uncertain::interface::fresnel_reflection_u (line 369) ... ok
+test src/uncertain/interface.rs - uncertain::interface::fresnel_transmission_u (line 467) ... ok
+test src/uncertain/interface.rs - uncertain::interface::interface_reflectance_propagate (line 620) ... ok
+test src/uncertain/interface.rs - uncertain::interface::interface_reflectance_u (line 565) ... ok
+test src/uncertain/interface.rs - uncertain::interface::interface_transmittance_propagate (line 715) ... ok
+test src/uncertain/interface.rs - uncertain::interface::rough_interface_reflectance_propagate (line 1076) ... ok
+test src/uncertain/interface.rs - uncertain::interface::interface_transmittance_u (line 660) ... ok
+test src/uncertain/interface.rs - uncertain::interface::normal_index_propagate (line 335) ... ok
+test src/uncertain/interface.rs - uncertain::interface::rough_reflection_propagate (line 821) ... ok
+test src/uncertain/interface.rs - uncertain::interface::rough_interface_reflectance_u (line 1045) ... ok
+test src/uncertain/interface.rs - uncertain::interface::normal_index_u (line 292) ... ok
+test src/uncertain/interface.rs - uncertain::interface::rough_transmission_propagate (line 1006) ... ok
+test src/uncertain/interface.rs - uncertain::interface::rough_reflection_u (line 755) ... ok
+test src/uncertain/interface.rs - uncertain::interface::rough_transmission_u (line 971) ... ok
+test src/uncertain/optics.rs - uncertain::optics::bragg_bandwidth_u (line 365) ... ok
+test src/uncertain/optics.rs - uncertain::optics::bragg_bandwidth_propagate (line 386) ... ok
+test src/uncertain/optics.rs - uncertain::optics::bragg_reflectance_propagate (line 226) ... ok
+test src/uncertain/optics.rs - uncertain::optics::bragg_reflectance_u (line 202) ... ok
+test src/uncertain/optics.rs - uncertain::optics::ellipsometric_nsc_propagate (line 665) ... ok
+test src/uncertain/optics.rs - uncertain::optics::ellipsometric_nsc_u (line 644) ... ok
+test src/uncertain/optics.rs - uncertain::optics::ideal_ar_index_propagate (line 283) ... ok
+test src/uncertain/optics.rs - uncertain::optics::ideal_ar_index_u (line 262) ... ok
+test src/uncertain/optics.rs - uncertain::optics::pseudo_dielectric_from_angles_propagate (line 786) ... ok
+test src/uncertain/optics.rs - uncertain::optics::pseudo_dielectric_from_angles_u (line 763) ... ok
+test src/uncertain/optics.rs - uncertain::optics::pseudo_dielectric_propagate (line 726) ... ok
+test src/uncertain/optics.rs - uncertain::optics::quarter_wave_ar_reflectance_propagate (line 335) ... ok
+test src/uncertain/optics.rs - uncertain::optics::pseudo_dielectric_u (line 703) ... ok
+test src/uncertain/optics.rs - uncertain::optics::quarter_wave_ar_reflectance_u (line 313) ... ok
+test src/uncertain/optics.rs - uncertain::optics::v_coat_thicknesses_propagate (line 479) ... ok
+test src/uncertain/optics.rs - uncertain::optics::rho_from_angles_u (line 596) ... ok
+test src/uncertain/optics.rs - uncertain::optics::v_coat_thicknesses_u (line 450) ... ok
+test src/uncertain/optics.rs - uncertain::optics::quarter_wave_thickness_propagate (line 170) ... ok
+test src/uncertain/optics.rs - uncertain::optics::quarter_wave_thickness_u (line 148) ... ok
+test src/uncertain/optics.rs - uncertain::optics::rho_from_angles_propagate (line 617) ... ok
+
+test result: ok. 153 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+all doctests ran in 1.97s; merged doctests compilation took 1.92s
+   Doc-tests ricemath_thinfilm_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_thinfilm_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test and clippy with the feature simd
+   Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work)

@@ -49,7 +49,7 @@ subtest 'Plain calls do not change' => sub {
     is( brewster_angle( 1, 1.5 ), atan2( 1.5, 1 ), 'plain value' );
     ok( !ref brewster_angle( 1, 1.5 ), 'plain return type' );
     is( [ sort keys %{ fresnel_reflection( 's', 1, 1.5, 0.3 ) } ], [qw(im re)], 'complex result' );
-    like( dies { brewster_angle(1) }, qr/brewster_angle takes 2 arguments/xms, 'argument count message' );
+    like( dies { brewster_angle(1) }, qr/brewster_angle\stakes\s2\sarguments/xms, 'argument count message' );
 };
 
 subtest 'Uncertain calls agree with the reference' => sub {
@@ -97,7 +97,7 @@ subtest 'Records mix with plain numbers' => sub {
 
 subtest 'Invalid uncertain input gives an error' => sub {
     my $object = bless { nominal => 1 }, 'Math::RiceMath::Uncertain';
-    like( dies { brewster_angle( $object, 1.5 ) }, qr/Uncertain object.*correlations/xms, 'object' );
+    like( dies { brewster_angle( $object, 1.5 ) }, qr/Uncertain\sobject.*correlations/xms, 'object' );
     for my $bad ( -1, 9**9**9, -9**9**9, 9**9**9 - 9**9**9 ) {
         like( dies { brewster_angle( rec( 1, $bad ), 1.5 ) }, qr/std_dev/xms, "std_dev $bad" );
     }

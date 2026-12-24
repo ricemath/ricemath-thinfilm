@@ -4,12 +4,13 @@ use std::fs;
 use std::path::Path;
 
 const RELEASE_GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
 
 fn valid_workflow(text: &str) -> bool {
@@ -25,7 +26,7 @@ fn valid_workflow(text: &str) -> bool {
         && build.contains("permissions:\n  contents: read\n")
         && build.contains("fail-fast: false")
         && TARGETS.iter().all(|target| build.contains(target))
-        && pins.len() == 5
+        && pins.len() == 7
         && pins.iter().all(|pin| {
             pin.split_once('@').is_some_and(|(_, rest)| {
                 rest.split_whitespace().next().is_some_and(|sha| {
@@ -33,6 +34,18 @@ fn valid_workflow(text: &str) -> bool {
                 })
             })
         })
+        && build.matches("          - target: ").count() == 10
+        && build.matches("level: baseline").count() == 6
+        && build.matches("level: x86-64-v3").count() == 2
+        && build.matches("level: x86-64-v4").count() == 2
+        && build.contains("-C target-cpu=$LEVEL -C target-feature=-fma")
+        && !build.contains("target-cpu=native")
+        && build.contains("-arch=$arch -host_arch=$arch")
+        && build.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64")
+        && build.contains("built and not run")
+        && build.contains("tests/c-archives/cpu.rs")
+        && release.contains("-eq 10")
+        && !release.contains("-eq 5")
         && release.lines().any(|line| line == RELEASE_GUARD)
         && release.contains("    needs: build\n")
         && release.contains("    permissions:\n      contents: write\n")
@@ -79,6 +92,10 @@ fn archive_instructions_cover_targets_and_verification() -> Result<(), Box<dyn E
         "sha256sum -c SHA256SUMS.txt",
         ".tar.gz",
         ".zip",
+        "-<level>",
+        "x86-64-v3",
+        "x86-64-v4",
+        "/lib64/ld-linux-x86-64.so.2 --help",
     ]
     .into_iter()
     .chain(TARGETS)
@@ -88,5 +105,14 @@ fn archive_instructions_cover_targets_and_verification() -> Result<(), Box<dyn E
             "missing archive instruction: {required}"
         );
     }
+    Ok(())
+}
+
+#[test]
+fn archive_table_lists_the_normal_archive_first() -> Result<(), Box<dyn Error>> {
+    let page = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"))?;
+    let normal = page.find("| Normal (recommended) |");
+    let v3 = page.find("| `x86-64-v3` |");
+    assert!(normal.is_some() && v3.is_some() && normal < v3);
     Ok(())
 }

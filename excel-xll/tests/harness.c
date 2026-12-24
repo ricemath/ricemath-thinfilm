@@ -173,7 +173,7 @@ static int u_row(HMODULE module, char *line, size_t *seen) {
     double diff = row[1].val.num - want;
     if (diff < 0) { diff = -diff; }
     double scale = want < 0 ? -want : want;
-    if (row[1].xltype != xltypeNum || row[2].xltype != xltypeStr || diff > 1e-9 * (scale > 1e-20 ? scale : 1e-20)) { fprintf(stderr, "reference std_dev: %s component %zu\n", entry->name, component); return 1; }
+    if (row[1].xltype != xltypeNum || row[2].xltype != xltypeStr || diff > 1e-9 * (scale > 1e-20 ? scale : 1e-20)) { fprintf(stderr, "reference std_dev: %s component %u\n", entry->name, (unsigned int)component); return 1; }
     return 0;
 }
 static int test_uncertain(HMODULE module) {
@@ -187,7 +187,7 @@ static int test_uncertain(HMODULE module) {
         if (line[0] != '#' && line[0] != '\0') { bad += u_row(module, line, &seen); }
     }
     (void)fclose(file);
-    if (seen < 50) { fprintf(stderr, "FAIL: only %zu reference rows replayed\n", seen); ++bad; }
+    if (seen < 50) { fprintf(stderr, "FAIL: only %u reference rows replayed\n", (unsigned int)seen); ++bad; }
     /* A blank standard deviation counts as 0; a negative one is #NUM!. */
     struct UArgs blank = {0};
     u_scalar(&blank, 1.0); u_scalar(&blank, 1.5);

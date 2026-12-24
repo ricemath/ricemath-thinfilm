@@ -130,6 +130,41 @@ static mxArray *make_matrix(const double *data, size_t rows, size_t columns)
     for (size_t k = 0; k < rows * columns; ++k) { mxGetPr(part)[k] = data[k]; }
     return part;
 }
+static double propagate_lead(const Propagate *entry, const mxArray *lead)
+{
+    if (entry->lead == 0) { return 0; }
+    if (!mxIsDouble(lead) || mxGetNumberOfElements(lead) != 1) {
+        mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected a scalar lead argument");
+    }
+    return entry->lead == 3 ? read_value(lead, 0) : read_integer(lead, 0, entry->lead == 1);
+}
+static mxArray *run_propagate(const Propagate *entry, const mxArray *prhs[], mxArray **error)
+{
+    if (!mxIsDouble(prhs[3]) || !mxIsDouble(prhs[4]) || mxGetNumberOfElements(prhs[3]) != entry->inputs ||
+        mxGetNumberOfElements(prhs[4]) != entry->inputs) {
+        mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected real double values and std_devs, one per input");
+    }
+    double lead = propagate_lead(entry, prhs[2]);
+    double out_value[4] = {0};
+    double out_std_dev[4] = {0};
+    double gradient[64] = {0};
+    int32_t notes[4] = {0};
+    rm_thinfilm_error_detail detail = {0};
+    mxArray *result = mxCreateCellMatrix(1, 4);
+    int32_t status = entry->call(lead, mxGetPr(prhs[3]), mxGetPr(prhs[4]), out_value, out_std_dev, notes, gradient, &detail);
+    if (check_status(status, &detail, result, error)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    double note_values[4] = {0};
+    double by_output[64] = {0};
+    for (size_t j = 0; j < entry->outputs; ++j) { note_values[j] = (double)notes[j]; }
+    for (size_t j = 0; j < entry->outputs * entry->inputs; ++j) {
+        by_output[(j % entry->inputs) * entry->outputs + j / entry->inputs] = gradient[j];
+    }
+    mxSetCell(result, 0, make_matrix(out_value, entry->outputs, 1));
+    mxSetCell(result, 1, make_matrix(out_std_dev, entry->outputs, 1));
+    mxSetCell(result, 2, make_matrix(note_values, entry->outputs, 1));
+    mxSetCell(result, 3, make_matrix(by_output, entry->outputs, entry->inputs));
+    return result;
+}
 static mxArray *propagate(int nrhs, const mxArray *prhs[], mxArray **error)
 {
     char name[128];
@@ -137,37 +172,7 @@ static mxArray *propagate(int nrhs, const mxArray *prhs[], mxArray **error)
         mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected propagate, name, lead, values, std_devs");
     }
     for (size_t k = 0; k < sizeof(propagates) / sizeof(propagates[0]); ++k) {
-        const Propagate *entry = &propagates[k];
-        if (strcmp(name, entry->name) != 0) { continue; }
-        if (!mxIsDouble(prhs[3]) || !mxIsDouble(prhs[4]) || mxGetNumberOfElements(prhs[3]) != entry->inputs || mxGetNumberOfElements(prhs[4]) != entry->inputs) {
-            mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected real double values and std_devs, one per input");
-        }
-        double lead = 0;
-        if (entry->lead != 0) {
-            if (!mxIsDouble(prhs[2]) || mxGetNumberOfElements(prhs[2]) != 1) {
-                mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected a scalar lead argument");
-            }
-            lead = entry->lead == 3 ? read_value(prhs[2], 0) : read_integer(prhs[2], 0, entry->lead == 1);
-        }
-        double out_value[4] = {0};
-        double out_std_dev[4] = {0};
-        double gradient[64] = {0};
-        int32_t notes[4] = {0};
-        rm_thinfilm_error_detail detail = {0};
-        mxArray *result = mxCreateCellMatrix(1, 4);
-        int32_t status = entry->call(lead, mxGetPr(prhs[3]), mxGetPr(prhs[4]), out_value, out_std_dev, notes, gradient, &detail);
-        if (check_status(status, &detail, result, error)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
-        double note_values[4] = {0};
-        double by_output[64] = {0};
-        for (size_t j = 0; j < entry->outputs; ++j) {
-            note_values[j] = (double)notes[j];
-            for (size_t i = 0; i < entry->inputs; ++i) { by_output[i * entry->outputs + j] = gradient[j * entry->inputs + i]; }
-        }
-        mxSetCell(result, 0, make_matrix(out_value, entry->outputs, 1));
-        mxSetCell(result, 1, make_matrix(out_std_dev, entry->outputs, 1));
-        mxSetCell(result, 2, make_matrix(note_values, entry->outputs, 1));
-        mxSetCell(result, 3, make_matrix(by_output, entry->outputs, entry->inputs));
-        return result;
+        if (strcmp(name, propagates[k].name) == 0) { return run_propagate(&propagates[k], prhs, error); }
     }
     mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Unknown uncertain function: %s", name);
     return NULL;

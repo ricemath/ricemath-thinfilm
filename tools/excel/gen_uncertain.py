@@ -344,8 +344,8 @@ def xll_calls(rows: list[Row]) -> str:
         out.append("}")
     out.extend(
         (
-            "static const struct UCall { const char *name; const char *enc; size_t nargs;"
-            " size_t n_in; size_t n_out;",
+            "static const struct UCall { const char *name; const char *enc; size_t nargs; "
+            + "size_t n_in; size_t n_out;",
             "    const XLOPER12 *(*function)(HMODULE, const XLOPER12 *const *); } ucalls[] = {",
         )
     )

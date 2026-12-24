@@ -1997,4 +1997,503 @@ public final class Thinfilm {
     public static UncertainResult[] penetrationDepthPropagate(float[] values, float[] stdDevs, float[] correlation) {
         return Native.propagate("penetration_depth", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
     }
+    /** Brewster angle with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult brewsterAngle(Measured incident, Measured transmitted) {
+        return Measurements.one("brewster_angle", "", null, new String[] {"incident", "transmitted"}, incident, transmitted);
+    }
+    /** Critical angle with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult criticalAngle(Measured incident, Measured transmitted) {
+        return Measurements.one("critical_angle", "", null, new String[] {"incident", "transmitted"}, incident, transmitted);
+    }
+    /** Refraction angle with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @param angle angle with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult refractionAngle(Measured incident, Measured transmitted, Measured angle) {
+        return Measurements.one("refraction_angle", "", null, new String[] {"incident", "transmitted", "angle"}, incident, transmitted, angle);
+    }
+    /** Normal index with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param index index with its standard deviation
+     * @param tangentialIndex tangential index with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] normalIndex(MeasuredComplex index, Measured tangentialIndex) {
+        return Measurements.run("normal_index", "", null, 2, new String[] {"index", "tangentialIndex"}, index, tangentialIndex);
+    }
+    /** Fresnel reflection with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @param tangentialIndex tangential index with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] fresnelReflection(int polarization, MeasuredComplex incident, MeasuredComplex transmitted, Measured tangentialIndex) {
+        return Measurements.run("fresnel_reflection", "P", polarization, 2, new String[] {"incident", "transmitted", "tangentialIndex"}, incident, transmitted, tangentialIndex);
+    }
+    /** Fresnel transmission with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @param tangentialIndex tangential index with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] fresnelTransmission(int polarization, MeasuredComplex incident, MeasuredComplex transmitted, Measured tangentialIndex) {
+        return Measurements.run("fresnel_transmission", "P", polarization, 2, new String[] {"incident", "transmitted", "tangentialIndex"}, incident, transmitted, tangentialIndex);
+    }
+    /** Interface reflectance with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @param tangentialIndex tangential index with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult interfaceReflectance(int polarization, MeasuredComplex incident, MeasuredComplex transmitted, Measured tangentialIndex) {
+        return Measurements.one("interface_reflectance", "P", polarization, new String[] {"incident", "transmitted", "tangentialIndex"}, incident, transmitted, tangentialIndex);
+    }
+    /** Interface transmittance with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @param tangentialIndex tangential index with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult interfaceTransmittance(int polarization, MeasuredComplex incident, MeasuredComplex transmitted, Measured tangentialIndex) {
+        return Measurements.one("interface_transmittance", "P", polarization, new String[] {"incident", "transmitted", "tangentialIndex"}, incident, transmitted, tangentialIndex);
+    }
+    /** Film reflection with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param ambient ambient with its standard deviation
+     * @param film film with its standard deviation
+     * @param substrate substrate with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @param angle angle with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] filmReflection(int polarization, Measured ambient, MeasuredLayer film, MeasuredComplex substrate, Measured wavelength, Measured angle) {
+        return Measurements.run("film_reflection", "P", polarization, 2, new String[] {"ambient", "film", "substrate", "wavelength", "angle"}, ambient, film, substrate, wavelength, angle);
+    }
+    /** Film transmission with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param ambient ambient with its standard deviation
+     * @param film film with its standard deviation
+     * @param substrate substrate with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @param angle angle with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] filmTransmission(int polarization, Measured ambient, MeasuredLayer film, MeasuredComplex substrate, Measured wavelength, Measured angle) {
+        return Measurements.run("film_transmission", "P", polarization, 2, new String[] {"ambient", "film", "substrate", "wavelength", "angle"}, ambient, film, substrate, wavelength, angle);
+    }
+    /** Film reflectance with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param ambient ambient with its standard deviation
+     * @param film film with its standard deviation
+     * @param substrate substrate with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @param angle angle with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult filmReflectance(int polarization, Measured ambient, MeasuredLayer film, MeasuredComplex substrate, Measured wavelength, Measured angle) {
+        return Measurements.one("film_reflectance", "P", polarization, new String[] {"ambient", "film", "substrate", "wavelength", "angle"}, ambient, film, substrate, wavelength, angle);
+    }
+    /** Film transmittance with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param ambient ambient with its standard deviation
+     * @param film film with its standard deviation
+     * @param substrate substrate with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @param angle angle with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult filmTransmittance(int polarization, Measured ambient, MeasuredLayer film, MeasuredComplex substrate, Measured wavelength, Measured angle) {
+        return Measurements.one("film_transmittance", "P", polarization, new String[] {"ambient", "film", "substrate", "wavelength", "angle"}, ambient, film, substrate, wavelength, angle);
+    }
+    /** Internal transmittance with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param layer layer with its standard deviation
+     * @param tangentialIndex tangential index with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult internalTransmittance(MeasuredLayer layer, Measured tangentialIndex, Measured wavelength) {
+        return Measurements.one("internal_transmittance", "", null, new String[] {"layer", "tangentialIndex", "wavelength"}, layer, tangentialIndex, wavelength);
+    }
+    /** Cascade reflectance with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param frontReflectance front reflectance with its standard deviation
+     * @param frontTransmittance front transmittance with its standard deviation
+     * @param frontReflectanceBack front reflectance back with its standard deviation
+     * @param frontTransmittanceBack front transmittance back with its standard deviation
+     * @param backReflectance back reflectance with its standard deviation
+     * @param internal internal with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult cascadeReflectance(Measured frontReflectance, Measured frontTransmittance, Measured frontReflectanceBack, Measured frontTransmittanceBack, Measured backReflectance, Measured internal) {
+        return Measurements.one("cascade_reflectance", "", null, new String[] {"frontReflectance", "frontTransmittance", "frontReflectanceBack", "frontTransmittanceBack", "backReflectance", "internal"}, frontReflectance, frontTransmittance, frontReflectanceBack, frontTransmittanceBack, backReflectance, internal);
+    }
+    /** Cascade transmittance with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param frontTransmittance front transmittance with its standard deviation
+     * @param frontReflectanceBack front reflectance back with its standard deviation
+     * @param backReflectance back reflectance with its standard deviation
+     * @param backTransmittance back transmittance with its standard deviation
+     * @param internal internal with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult cascadeTransmittance(Measured frontTransmittance, Measured frontReflectanceBack, Measured backReflectance, Measured backTransmittance, Measured internal) {
+        return Measurements.one("cascade_transmittance", "", null, new String[] {"frontTransmittance", "frontReflectanceBack", "backReflectance", "backTransmittance", "internal"}, frontTransmittance, frontReflectanceBack, backReflectance, backTransmittance, internal);
+    }
+    /** Slab reflectance with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param ambient ambient with its standard deviation
+     * @param slab slab with its standard deviation
+     * @param exit exit with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @param angle angle with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult slabReflectance(int polarization, Measured ambient, MeasuredLayer slab, Measured exit, Measured wavelength, Measured angle) {
+        return Measurements.one("slab_reflectance", "P", polarization, new String[] {"ambient", "slab", "exit", "wavelength", "angle"}, ambient, slab, exit, wavelength, angle);
+    }
+    /** Slab transmittance with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param ambient ambient with its standard deviation
+     * @param slab slab with its standard deviation
+     * @param exit exit with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @param angle angle with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult slabTransmittance(int polarization, Measured ambient, MeasuredLayer slab, Measured exit, Measured wavelength, Measured angle) {
+        return Measurements.one("slab_transmittance", "P", polarization, new String[] {"ambient", "slab", "exit", "wavelength", "angle"}, ambient, slab, exit, wavelength, angle);
+    }
+    /** Pseudo dielectric with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param rP r p with its standard deviation
+     * @param rS r s with its standard deviation
+     * @param ambient ambient with its standard deviation
+     * @param angle angle with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] pseudoDielectric(MeasuredComplex rP, MeasuredComplex rS, Measured ambient, Measured angle) {
+        return Measurements.run("pseudo_dielectric", "", null, 2, new String[] {"rP", "rS", "ambient", "angle"}, rP, rS, ambient, angle);
+    }
+    /** Quarter wave thickness with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param index index with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @param tangentialIndex tangential index with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult quarterWaveThickness(Measured index, Measured wavelength, Measured tangentialIndex) {
+        return Measurements.one("quarter_wave_thickness", "", null, new String[] {"index", "wavelength", "tangentialIndex"}, index, wavelength, tangentialIndex);
+    }
+    /** Bragg reflectance with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param high high with its standard deviation
+     * @param low low with its standard deviation
+     * @param pairs pairs (exact)
+     * @param ambient ambient with its standard deviation
+     * @param substrate substrate with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult braggReflectance(Measured high, Measured low, long pairs, Measured ambient, Measured substrate) {
+        return Measurements.one("bragg_reflectance", "U", pairs, new String[] {"high", "low", "ambient", "substrate"}, high, low, ambient, substrate);
+    }
+    /** Bragg bandwidth with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param high high with its standard deviation
+     * @param low low with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult braggBandwidth(Measured high, Measured low) {
+        return Measurements.one("bragg_bandwidth", "", null, new String[] {"high", "low"}, high, low);
+    }
+    /** Ellipsometric angles with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param rP r p with its standard deviation
+     * @param rS r s with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] ellipsometricAngles(MeasuredComplex rP, MeasuredComplex rS) {
+        return Measurements.run("ellipsometric_angles", "", null, 2, new String[] {"rP", "rS"}, rP, rS);
+    }
+    /** Rough reflection with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @param tangentialIndex tangential index with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @param roughness roughness with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] roughReflection(int polarization, MeasuredComplex incident, MeasuredComplex transmitted, Measured tangentialIndex, Measured wavelength, Measured roughness) {
+        return Measurements.run("rough_reflection", "P", polarization, 2, new String[] {"incident", "transmitted", "tangentialIndex", "wavelength", "roughness"}, incident, transmitted, tangentialIndex, wavelength, roughness);
+    }
+    /** Debye waller reflection with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @param tangentialIndex tangential index with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @param roughness roughness with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] debyeWallerReflection(int polarization, MeasuredComplex incident, MeasuredComplex transmitted, Measured tangentialIndex, Measured wavelength, Measured roughness) {
+        return Measurements.run("debye_waller_reflection", "P", polarization, 2, new String[] {"incident", "transmitted", "tangentialIndex", "wavelength", "roughness"}, incident, transmitted, tangentialIndex, wavelength, roughness);
+    }
+    /** Rough transmission with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @param tangentialIndex tangential index with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @param roughness roughness with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] roughTransmission(int polarization, MeasuredComplex incident, MeasuredComplex transmitted, Measured tangentialIndex, Measured wavelength, Measured roughness) {
+        return Measurements.run("rough_transmission", "P", polarization, 2, new String[] {"incident", "transmitted", "tangentialIndex", "wavelength", "roughness"}, incident, transmitted, tangentialIndex, wavelength, roughness);
+    }
+    /** Rough interface reflectance with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param polarization polarization (exact)
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @param tangentialIndex tangential index with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @param roughness roughness with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult roughInterfaceReflectance(int polarization, MeasuredComplex incident, MeasuredComplex transmitted, Measured tangentialIndex, Measured wavelength, Measured roughness) {
+        return Measurements.one("rough_interface_reflectance", "P", polarization, new String[] {"incident", "transmitted", "tangentialIndex", "wavelength", "roughness"}, incident, transmitted, tangentialIndex, wavelength, roughness);
+    }
+    /** Film phase thickness with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param ambient ambient with its standard deviation
+     * @param film film with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @param angle angle with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] filmPhaseThickness(Measured ambient, MeasuredLayer film, Measured wavelength, Measured angle) {
+        return Measurements.run("film_phase_thickness", "", null, 2, new String[] {"ambient", "film", "wavelength", "angle"}, ambient, film, wavelength, angle);
+    }
+    /** Film extremum wavelength with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param ambient ambient with its standard deviation
+     * @param filmIndex film index with its standard deviation
+     * @param thickness thickness with its standard deviation
+     * @param angle angle with its standard deviation
+     * @param order order (exact)
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult filmExtremumWavelength(Measured ambient, Measured filmIndex, Measured thickness, Measured angle, double order) {
+        return Measurements.one("film_extremum_wavelength", "T", order, new String[] {"ambient", "filmIndex", "thickness", "angle"}, ambient, filmIndex, thickness, angle);
+    }
+    /** Film thickness from fringes with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param ambient ambient with its standard deviation
+     * @param filmIndex film index with its standard deviation
+     * @param angle angle with its standard deviation
+     * @param wavelength1 wavelength 1 with its standard deviation
+     * @param wavelength2 wavelength 2 with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult filmThicknessFromFringes(Measured ambient, Measured filmIndex, Measured angle, Measured wavelength1, Measured wavelength2) {
+        return Measurements.one("film_thickness_from_fringes", "", null, new String[] {"ambient", "filmIndex", "angle", "wavelength1", "wavelength2"}, ambient, filmIndex, angle, wavelength1, wavelength2);
+    }
+    /** Ideal ar index with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param ambient ambient with its standard deviation
+     * @param substrate substrate with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult idealArIndex(Measured ambient, Measured substrate) {
+        return Measurements.one("ideal_ar_index", "", null, new String[] {"ambient", "substrate"}, ambient, substrate);
+    }
+    /** Quarter wave ar reflectance with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param ambient ambient with its standard deviation
+     * @param film film with its standard deviation
+     * @param substrate substrate with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult quarterWaveArReflectance(Measured ambient, Measured film, Measured substrate) {
+        return Measurements.one("quarter_wave_ar_reflectance", "", null, new String[] {"ambient", "film", "substrate"}, ambient, film, substrate);
+    }
+    /** V coat thicknesses with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param ambient ambient with its standard deviation
+     * @param outer outer with its standard deviation
+     * @param inner inner with its standard deviation
+     * @param substrate substrate with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] vCoatThicknesses(Measured ambient, Measured outer, Measured inner, Measured substrate, Measured wavelength) {
+        return Measurements.run("v_coat_thicknesses", "", null, 2, new String[] {"ambient", "outer", "inner", "substrate", "wavelength"}, ambient, outer, inner, substrate, wavelength);
+    }
+    /** Rho from angles with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param psi psi with its standard deviation
+     * @param delta delta with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] rhoFromAngles(Measured psi, Measured delta) {
+        return Measurements.run("rho_from_angles", "", null, 2, new String[] {"psi", "delta"}, psi, delta);
+    }
+    /** Ellipsometric nsc with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param psi psi with its standard deviation
+     * @param delta delta with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] ellipsometricNsc(Measured psi, Measured delta) {
+        return Measurements.run("ellipsometric_nsc", "", null, 3, new String[] {"psi", "delta"}, psi, delta);
+    }
+    /** Pseudo dielectric from angles with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param psi psi with its standard deviation
+     * @param delta delta with its standard deviation
+     * @param ambient ambient with its standard deviation
+     * @param angle angle with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] pseudoDielectricFromAngles(Measured psi, Measured delta, Measured ambient, Measured angle) {
+        return Measurements.run("pseudo_dielectric_from_angles", "", null, 2, new String[] {"psi", "delta", "ambient", "angle"}, psi, delta, ambient, angle);
+    }
+    /** Tir phase shifts with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @param angle angle with its standard deviation
+     * @return one result per output field
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult[] tirPhaseShifts(Measured incident, Measured transmitted, Measured angle) {
+        return Measurements.run("tir_phase_shifts", "", null, 2, new String[] {"incident", "transmitted", "angle"}, incident, transmitted, angle);
+    }
+    /** Tir phase difference with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @param angle angle with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult tirPhaseDifference(Measured incident, Measured transmitted, Measured angle) {
+        return Measurements.one("tir_phase_difference", "", null, new String[] {"incident", "transmitted", "angle"}, incident, transmitted, angle);
+    }
+    /** Penetration depth with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+     * @param incident incident with its standard deviation
+     * @param transmitted transmitted with its standard deviation
+     * @param angle angle with its standard deviation
+     * @param wavelength wavelength with its standard deviation
+     * @return the result with its gradient
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static UncertainResult penetrationDepth(Measured incident, Measured transmitted, Measured angle, Measured wavelength) {
+        return Measurements.one("penetration_depth", "", null, new String[] {"incident", "transmitted", "angle", "wavelength"}, incident, transmitted, angle, wavelength);
+    }
 }

@@ -21,11 +21,14 @@ os.environ.setdefault(
 )
 sys.path[:0] = [str(ROOT / "python"), str(ROOT / "tests" / "python")]
 
-import pyrmaththinfilm as p  # noqa: E402
-from pyrmaththinfilm import _native  # noqa: E402
-from uncertain_double import U  # noqa: E402
+import pyrmaththinfilm as p
+from pyrmaththinfilm import _native
+from uncertain_double import U
 
-SKIP = {"bragg_reflectance", "film_extremum_wavelength"}  # exact integer inputs not in the tsv
+SKIP = {
+    "bragg_reflectance",
+    "film_extremum_wavelength",
+}  # exact integer inputs not in the tsv
 
 
 class UC:
@@ -83,9 +86,15 @@ def rows():
         if line.startswith("#"):
             continue
         f = line.split("\t")
-        yield f[0], int(f[1]), f[2], [float(x) for x in f[3].split(";")], [
-            float(x) for x in f[4].split(";")
-        ], float(f[5]), float(f[7])
+        yield (
+            f[0],
+            int(f[1]),
+            f[2],
+            [float(x) for x in f[3].split(";")],
+            [float(x) for x in f[4].split(";")],
+            float(f[5]),
+            float(f[7]),
+        )
 
 
 def plain():
@@ -108,7 +117,10 @@ def values():
         plain_r = flat(getattr(p, name)(*build(name, polarization, vals, std, uncertain=False)))
         r = flat(getattr(p, name)(*build(name, polarization, vals, std, uncertain=True)))
         assert bits(plain_r[comp]) == bits(r[comp].nominal), (name, comp)
-        assert math.isclose(r[comp].std_dev, out_std, rel_tol=1e-9, abs_tol=1e-15), (name, comp)
+        assert math.isclose(r[comp].std_dev, out_std, rel_tol=1e-9, abs_tol=1e-15), (
+            name,
+            comp,
+        )
         seen += 1
     assert seen > 40, seen
 
@@ -156,7 +168,9 @@ def seam():
     # A jump: delta wraps at r_p = -1, r_s = 1; psi is still available.
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        j = p.ellipsometric_angles(UC(U(-1.0, 0.001), U(0.0, 0.001)), UC(U(1.0, 0.001), U(0.0, 0.001)))
+        j = p.ellipsometric_angles(
+            UC(U(-1.0, 0.001), U(0.0, 0.001)), UC(U(1.0, 0.001), U(0.0, 0.001))
+        )
     assert j.delta is None and "delta" in j.unavailable and j.psi.std_dev > 0.0
     assert "unavailable" in repr(j) and "delta" in repr(j)
     # A function with one output and a jump raises an error.

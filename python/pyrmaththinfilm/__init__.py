@@ -75,7 +75,7 @@ else:
     __version__ = _native.lib.rm_thinfilm_version().decode()
     _NATIVE = "ctypes"
 
-from ._uncertain import NearLimitWarning  # noqa: E402
+from ._uncertain import NearLimitWarning
 
 globals().update(_PUBLIC_FUNCTIONS)
 __all__ = [

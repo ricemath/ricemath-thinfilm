@@ -246,35 +246,75 @@ def rough_interface_reflectance(
 ) -> UncertainNumber: ...
 @overload
 def film_reflection(
-    polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float
+    polarization: _Pol,
+    ambient: float,
+    film: _L,
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
 ) -> Complex: ...
 @overload
 def film_reflection(
-    polarization: _Pol, ambient: _N, film: _UL, substrate: _UZ, wavelength: _N, angle: _N
+    polarization: _Pol,
+    ambient: _N,
+    film: _UL,
+    substrate: _UZ,
+    wavelength: _N,
+    angle: _N,
 ) -> UncertainResult: ...
 @overload
 def film_transmission(
-    polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float
+    polarization: _Pol,
+    ambient: float,
+    film: _L,
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
 ) -> Complex: ...
 @overload
 def film_transmission(
-    polarization: _Pol, ambient: _N, film: _UL, substrate: _UZ, wavelength: _N, angle: _N
+    polarization: _Pol,
+    ambient: _N,
+    film: _UL,
+    substrate: _UZ,
+    wavelength: _N,
+    angle: _N,
 ) -> UncertainResult: ...
 @overload
 def film_reflectance(
-    polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float
+    polarization: _Pol,
+    ambient: float,
+    film: _L,
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
 ) -> float: ...
 @overload
 def film_reflectance(
-    polarization: _Pol, ambient: _N, film: _UL, substrate: _UZ, wavelength: _N, angle: _N
+    polarization: _Pol,
+    ambient: _N,
+    film: _UL,
+    substrate: _UZ,
+    wavelength: _N,
+    angle: _N,
 ) -> UncertainNumber: ...
 @overload
 def film_transmittance(
-    polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float
+    polarization: _Pol,
+    ambient: float,
+    film: _L,
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
 ) -> float: ...
 @overload
 def film_transmittance(
-    polarization: _Pol, ambient: _N, film: _UL, substrate: _UZ, wavelength: _N, angle: _N
+    polarization: _Pol,
+    ambient: _N,
+    film: _UL,
+    substrate: _UZ,
+    wavelength: _N,
+    angle: _N,
 ) -> UncertainNumber: ...
 @overload
 def film_phase_thickness(ambient: float, film: _L, wavelength: float, angle: float) -> Complex: ...
@@ -290,7 +330,11 @@ def film_extremum_wavelength(
 ) -> UncertainNumber: ...
 @overload
 def film_thickness_from_fringes(
-    ambient: float, film_index: float, angle: float, wavelength_1: float, wavelength_2: float
+    ambient: float,
+    film_index: float,
+    angle: float,
+    wavelength_1: float,
+    wavelength_2: float,
 ) -> float: ...
 @overload
 def film_thickness_from_fringes(
@@ -441,35 +485,75 @@ def rough_interface_reflectance_f32(
 ) -> UncertainNumber: ...
 @overload
 def film_reflection_f32(
-    polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float
+    polarization: _Pol,
+    ambient: float,
+    film: _L,
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
 ) -> Complex: ...
 @overload
 def film_reflection_f32(
-    polarization: _Pol, ambient: _N, film: _UL, substrate: _UZ, wavelength: _N, angle: _N
+    polarization: _Pol,
+    ambient: _N,
+    film: _UL,
+    substrate: _UZ,
+    wavelength: _N,
+    angle: _N,
 ) -> UncertainResult: ...
 @overload
 def film_transmission_f32(
-    polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float
+    polarization: _Pol,
+    ambient: float,
+    film: _L,
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
 ) -> Complex: ...
 @overload
 def film_transmission_f32(
-    polarization: _Pol, ambient: _N, film: _UL, substrate: _UZ, wavelength: _N, angle: _N
+    polarization: _Pol,
+    ambient: _N,
+    film: _UL,
+    substrate: _UZ,
+    wavelength: _N,
+    angle: _N,
 ) -> UncertainResult: ...
 @overload
 def film_reflectance_f32(
-    polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float
+    polarization: _Pol,
+    ambient: float,
+    film: _L,
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
 ) -> float: ...
 @overload
 def film_reflectance_f32(
-    polarization: _Pol, ambient: _N, film: _UL, substrate: _UZ, wavelength: _N, angle: _N
+    polarization: _Pol,
+    ambient: _N,
+    film: _UL,
+    substrate: _UZ,
+    wavelength: _N,
+    angle: _N,
 ) -> UncertainNumber: ...
 @overload
 def film_transmittance_f32(
-    polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float
+    polarization: _Pol,
+    ambient: float,
+    film: _L,
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
 ) -> float: ...
 @overload
 def film_transmittance_f32(
-    polarization: _Pol, ambient: _N, film: _UL, substrate: _UZ, wavelength: _N, angle: _N
+    polarization: _Pol,
+    ambient: _N,
+    film: _UL,
+    substrate: _UZ,
+    wavelength: _N,
+    angle: _N,
 ) -> UncertainNumber: ...
 @overload
 def film_phase_thickness_f32(
@@ -489,7 +573,11 @@ def film_extremum_wavelength_f32(
 ) -> UncertainNumber: ...
 @overload
 def film_thickness_from_fringes_f32(
-    ambient: float, film_index: float, angle: float, wavelength_1: float, wavelength_2: float
+    ambient: float,
+    film_index: float,
+    angle: float,
+    wavelength_1: float,
+    wavelength_2: float,
 ) -> float: ...
 @overload
 def film_thickness_from_fringes_f32(
@@ -536,7 +624,12 @@ def cascade_transmittance(
 @overload
 @overload
 def slab_reflectance(
-    polarization: _Pol, ambient: float, slab: Layer, exit: float, wavelength: float, angle: float
+    polarization: _Pol,
+    ambient: float,
+    slab: Layer,
+    exit: float,
+    wavelength: float,
+    angle: float,
 ) -> float: ...
 @overload
 def slab_reflectance(

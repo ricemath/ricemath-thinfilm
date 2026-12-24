@@ -4,7 +4,13 @@ from __future__ import annotations
 
 from ._native import Detail, lib
 
-_NUMBERS = ((1, "expected"), (2, "found"), (4, "index"), (8, "expected_value"), (16, "found_value"))
+_NUMBERS = (
+    (1, "expected"),
+    (2, "found"),
+    (4, "index"),
+    (8, "expected_value"),
+    (16, "found_value"),
+)
 
 
 class ThinfilmError(Exception):

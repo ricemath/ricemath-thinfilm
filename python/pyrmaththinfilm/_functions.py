@@ -121,7 +121,10 @@ TABLE = (
     ("fresnel_transmission", "polarization incident transmitted tangential_index"),
     ("interface_reflectance", "polarization incident transmitted tangential_index"),
     ("interface_transmittance", "polarization incident transmitted tangential_index"),
-    ("rough_reflection", "polarization incident transmitted tangential_index wavelength roughness"),
+    (
+        "rough_reflection",
+        "polarization incident transmitted tangential_index wavelength roughness",
+    ),
     (
         "debye_waller_reflection",
         "polarization incident transmitted tangential_index wavelength roughness",
@@ -140,7 +143,10 @@ TABLE = (
     ("film_transmittance", "polarization ambient film substrate wavelength angle"),
     ("film_phase_thickness", "ambient film wavelength angle"),
     ("film_extremum_wavelength", "ambient film_index thickness angle order"),
-    ("film_thickness_from_fringes", "ambient film_index angle wavelength_1 wavelength_2"),
+    (
+        "film_thickness_from_fringes",
+        "ambient film_index angle wavelength_1 wavelength_2",
+    ),
     ("internal_transmittance", "layer tangential_index wavelength"),
     (
         "cascade_reflectance",
@@ -155,9 +161,18 @@ TABLE = (
     ),
     ("slab_reflectance", "polarization ambient slab exit wavelength angle"),
     ("slab_transmittance", "polarization ambient slab exit wavelength angle"),
-    ("incoherent_stack_reflectance", "polarization ambient layers exit wavelength angle"),
-    ("incoherent_stack_transmittance", "polarization ambient layers exit wavelength angle"),
-    ("incoherent_stack_absorptance", "polarization ambient layers exit wavelength angle"),
+    (
+        "incoherent_stack_reflectance",
+        "polarization ambient layers exit wavelength angle",
+    ),
+    (
+        "incoherent_stack_transmittance",
+        "polarization ambient layers exit wavelength angle",
+    ),
+    (
+        "incoherent_stack_absorptance",
+        "polarization ambient layers exit wavelength angle",
+    ),
     ("quarter_wave_thickness", "index wavelength tangential_index"),
     ("bragg_reflectance", "high low pairs ambient substrate"),
     ("ideal_ar_index", "ambient substrate"),

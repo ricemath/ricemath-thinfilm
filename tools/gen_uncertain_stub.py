@@ -16,7 +16,7 @@ os.environ.setdefault(
     "RICEMATH_THINFILM_LIB", str(ROOT / "target/release/libricemath_thinfilm_capi.so")
 )
 sys.path.insert(0, str(ROOT / "python"))
-from pyrmaththinfilm import _native  # noqa: E402
+from pyrmaththinfilm import _native
 
 STUB = ROOT / "python/pyrmaththinfilm/__init__.pyi"
 HEADER = '''
@@ -45,7 +45,7 @@ _N: TypeAlias = float | UncertainNumber
 _UZ: TypeAlias = complex | Complex | UncertainNumber | Any
 _UL: TypeAlias = Layer | tuple[_UZ, _N]
 '''
-PATTERN = re.compile(r"^def (\w+)\((.*?)\) -> (.*?): \.\.\.$", re.M | re.S)
+PATTERN = re.compile(r"^def (\w+)\((.*?)\) -> (.*?): \.\.\.$", re.MULTILINE | re.DOTALL)
 
 
 def eligible(name: str) -> bool:
@@ -74,7 +74,10 @@ def main() -> None:
     text = STUB.read_text()
     if "UncertainNumber" in text:
         return
-    text = text.replace("from typing import Final, TypeAlias, overload", "from typing import Any, Final, Protocol, TypeAlias, overload")
+    text = text.replace(
+        "from typing import Final, TypeAlias, overload",
+        "from typing import Any, Final, Protocol, TypeAlias, overload",
+    )
     anchor = "_L: TypeAlias = Layer | tuple[complex, float]\n"
     text = text.replace(anchor, anchor + HEADER)
     STUB.write_text(PATTERN.sub(rewrite, text))

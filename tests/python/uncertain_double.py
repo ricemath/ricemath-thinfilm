@@ -53,7 +53,9 @@ class U:
         other = self._lift(other)
         terms = {k: (c * other.nominal, s) for k, (c, s) in self._terms.items()}
         for key, (c, s) in other._terms.items():
-            terms[key] = (terms[key][0] + c * self.nominal, s) if key in terms else (c * self.nominal, s)
+            terms[key] = (
+                (terms[key][0] + c * self.nominal, s) if key in terms else (c * self.nominal, s)
+            )
         return U(self.nominal * other.nominal, _terms=terms)
 
     __rmul__ = __mul__

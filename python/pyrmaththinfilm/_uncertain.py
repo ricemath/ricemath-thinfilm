@@ -156,9 +156,7 @@ def check_arrays(name: str, params: list[str], kinds: list[str], values: list[ob
     _flatten(name, kinds, params, values)
 
 
-def propagate(
-    name: str, params: list[str], values: list[object], *, single: bool
-) -> object:
+def propagate(name: str, params: list[str], values: list[object], *, single: bool) -> object:
     """Run the `_propagate` export and build results from the caller's own operators."""
     kinds, out_kind = _native.PROTOTYPES[name]
     leads, inputs = _flatten(name, kinds.split(), params, values)
@@ -213,9 +211,17 @@ def propagate(
 
 
 def _build(
-    value: float, std: float, gradient: list[float], inputs: list[_Input], correlation: object
+    value: float,
+    std: float,
+    gradient: list[float],
+    inputs: list[_Input],
+    correlation: object,
 ) -> object:
-    terms = [(g, i, x) for i, (g, x) in enumerate(zip(gradient, inputs, strict=True)) if x.source is not None and g]
+    terms = [
+        (g, i, x)
+        for i, (g, x) in enumerate(zip(gradient, inputs, strict=True))
+        if x.source is not None and g
+    ]
     if not terms:
         return value
     count = len(inputs)

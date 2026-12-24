@@ -157,6 +157,12 @@ final class Native {
     /** Call a _propagate export. The lead kind is "" (none), "P" (int), "U" (unsigned count) or "T" (real). */
     static UncertainResult[] propagate(String base, boolean single, String lead, Object leadValue,
             double[] values, double[] stdDevs, double[] correlation, int outputs) {
+        return propagate(base, single, lead, leadValue, values, stdDevs, correlation, outputs, null);
+    }
+
+    /** As above, with the names of the inputs so that a note can name its input. */
+    static UncertainResult[] propagate(String base, boolean single, String lead, Object leadValue,
+            double[] values, double[] stdDevs, double[] correlation, int outputs, String[] names) {
         int n = values.length;
         if (stdDevs.length != n) throw new IllegalArgumentException("stdDevs and values must have equal lengths");
         if (correlation != null && correlation.length != n * n) {
@@ -203,6 +209,10 @@ final class Native {
                 String reason = "";
                 if (note != 0) {
                     String text = text("uncertain_note_text", note);
+                    int position = (note >> 8) - 1;
+                    if (names != null && position >= 0 && position < names.length) {
+                        text += " [input " + names[position] + "]";
+                    }
                     if ((note & 255) == 2) {
                         available = false;
                         reason = text;

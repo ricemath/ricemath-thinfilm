@@ -205,10 +205,63 @@ def propagate_method(base, single, lead, n_out):
 '''
 
 
+def measured_method(base, lead, n_out, inputs):
+    """Render the Measured overload of one function with a _propagate export."""
+    params, labels, docs = [], [], []
+    lead_name = camel(lead[1]) if lead else None
+    kind = {'int32_t': 'P', 'uint32_t': 'U'}.get(lead[0], 'T') if lead else ''
+    for argument in inputs:
+        field = argument[1]
+        if field in ('out', 'detail', 'len', 'layers_len'):
+            continue
+        name = camel(field)
+        java, _ = parameter_type(argument, 'double', '')
+        if name == lead_name:
+            pass
+        elif java == 'double':
+            java = 'Measured'
+            labels.append(name)
+        elif java in ('Complex', 'Layer'):
+            java = 'Measured' + java
+            labels.append(name)
+        else:
+            raise ValueError(base + ': unsupported parameter ' + field)
+        params.append(java + ' ' + name)
+        docs.append('     * @param ' + name + ' ' + field.replace('_', ' ')
+                    + (' (exact)' if name == lead_name else ' with its standard deviation'))
+    result = 'UncertainResult[]' if n_out > 1 else 'UncertainResult'
+    label_array = 'new String[] {' + ', '.join('"' + label + '"' for label in labels) + '}'
+    arguments = ', '.join(labels)
+    lead_text = f'"{kind}", {lead_name}' if lead else '"", null'
+    if n_out > 1:
+        call = f'Measurements.run("{base}", {lead_text}, {n_out}, {label_array}, {arguments})'
+    else:
+        call = f'Measurements.one("{base}", {lead_text}, {label_array}, {arguments})'
+    summary = base.replace('_', ' ').capitalize()
+    returns = 'one result per output field' if n_out > 1 else 'the result with its gradient'
+    return f'''    /** {summary} with measured inputs. Values have the bits of the plain call. A warning names an
+     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+     * WARNING is written for it.
+{chr(10).join(docs)}
+     * @return {returns}
+     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     */
+    public static {result} {camel(base)}({', '.join(params)}) {{
+        return {call};
+    }}
+'''
+
+
 def generate():
     """Write all header overloads with the shared public declarations."""
     methods = [method(*declaration) for declaration in declarations()]
     methods += [propagate_method(*item) for item in propagations()]
+    plain = {base: inputs for base, single, inputs in declarations() if not single}
+    seen = set()
+    for base, single, lead, n_out in propagations():
+        if not single and base not in seen:
+            seen.add(base)
+            methods.append(measured_method(base, lead, n_out, plain[base]))
     (DEST / 'Thinfilm.java').write_text(PREAMBLE + ''.join(methods) + '}\n')
 
 

@@ -71,20 +71,28 @@ def build(
     kinds = _native.PROTOTYPES[name][0].split()
     flat_in = iter(zip(values, std, strict=True))
 
-    def one() -> object:
-        v, s = next(flat_in)
+    def pair() -> tuple[float, float]:
+        return next(flat_in)
+
+    def num() -> object:
+        v, s = pair()
         return U(v, s) if uncertain else v
+
+    def cplx() -> UC | complex:
+        re, im = pair(), pair()
+        if uncertain:
+            return UC(U(*re), U(*im))
+        return complex(re[0], im[0])
 
     args: list[Any] = []
     for kind in kinds:
         if kind == "P":
             args.append(pol)
         elif kind == "T":
-            args.append(one())
+            args.append(num())
         elif kind in "CL":
-            re, im = one(), one()
-            z = UC(re, im) if uncertain else complex(re, im)
-            args.append(z if kind == "C" else (z, one()))
+            z = cplx()
+            args.append(z if kind == "C" else (z, num()))
         else:
             msg = f"unsupported kind {kind} in {name}"
             raise SystemExit(msg)

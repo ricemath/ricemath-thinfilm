@@ -49,7 +49,13 @@ def copybook(funcs: list[tuple[str, int, int, int]]) -> str:
     for name, n_in, n_out, lead in funcs:
         label = name.upper().replace("_", "-") + "-U"
         text.append("       01 " + label + ".\n")
-        text.append("           05 " + label + "-NAME PIC X(64) VALUE 'rm_thinfilm_" + name + "_propagate'.\n")
+        pad = 42 - len(name)
+        text.append("           05 " + label + "-NAME.\n")
+        text.append("               10 FILLER PIC X(12) VALUE 'rm_thinfilm_'.\n")
+        text.append("               10 FILLER PIC X(" + str(len(name)) + ")\n")
+        text.append("                   VALUE '" + name + "'.\n")
+        text.append("               10 FILLER PIC X(10) VALUE '_propagate'.\n")
+        text.append("               10 FILLER PIC X(" + str(pad) + ") VALUE SPACES.\n")
         text.append("           05 " + label + "-N-IN BINARY-LONG VALUE " + str(n_in) + ".\n")
         text.append("           05 " + label + "-N-OUT BINARY-LONG VALUE " + str(n_out) + ".\n")
         text.append("           05 " + label + "-LEAD BINARY-LONG VALUE " + str(lead) + ".\n")

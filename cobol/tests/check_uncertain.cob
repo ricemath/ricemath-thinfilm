@@ -58,7 +58,8 @@
            PERFORM NEAR-LIMIT-TEST
            PERFORM CORRELATION-TEST
            PERFORM ERROR-TESTS
-           DISPLAY 'cobol uncertain: ' ROWS ' table rows, ' FAILS ' failures'
+           DISPLAY 'cobol uncertain: ' ROWS ' table rows, '
+               FAILS ' failures'
            IF FAILS NOT = 0 OR ROWS < 40
                MOVE 1 TO RETURN-CODE
            END-IF
@@ -125,7 +126,8 @@
                    PERFORM COMPARE
                    IF OK-FLAG NOT = 'Y'
                        ADD 1 TO FAILS
-                       DISPLAY 'FAIL: ' TOK(1) ' gradient ' I ' ' GOT ' ' WANT
+                       DISPLAY 'FAIL: ' TOK(1) ' gradient ' I ' '
+                           GOT ' ' WANT
                    END-IF
                END-PERFORM
            END-IF.
@@ -157,7 +159,8 @@
            IF RM-U-STATUS NOT = 0 OR RM-U-NOTE-KIND NOT = 'near_limit'
                OR RM-U-NOTE-INPUT = 0 OR RM-U-OUT-VALUE(1) = 0
                ADD 1 TO FAILS
-               DISPLAY 'FAIL: near_limit ' RM-U-STATUS ' ' RM-U-NOTE-KIND
+               DISPLAY 'FAIL: near_limit ' RM-U-STATUS ' '
+                   RM-U-NOTE-KIND
            ELSE
                DISPLAY RM-U-NOTE-TEXT
            END-IF.

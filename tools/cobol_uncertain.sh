@@ -7,8 +7,7 @@ lib="$(cd "${RICEMATH_CAPI_LIB:-target/release}" && pwd)"
 mkdir -p "$obj"
 python3 -I cobol/tools/gen_uncertain.py "$obj/cases.txt"
 git diff --quiet -- cobol/copy || { echo "cobol/tools/gen_uncertain.py changed a generated copybook"; exit 1; }
-cc="cobc -x -free -Wall -I cobol/copy"
-cc="cobc -x -I cobol/copy"
+cc="cobc -x -fnot-reserved=DETAIL -I cobol/copy"
 export LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 # The old replay program compiles without a change and gives the same output.
 python3 -I cobol/tools/gen_replay.py "$lib/libricemath_thinfilm_capi.so" "$obj/replay_cases.txt" "$obj/replay.cob"

@@ -6,7 +6,10 @@ obj="${RICEMATH_COBOL_OBJ:-target/cobol}"
 lib="$(cd "${RICEMATH_CAPI_LIB:-target/release}" && pwd)"
 mkdir -p "$obj"
 python3 -I cobol/tools/gen_uncertain.py "$obj/cases.txt"
-cc="cobc -x -fstatic-call -Q -Wl,--no-as-needed -fformat=variable -fnot-reserved=DETAIL,SD -I cobol/copy"
+# GnuCOBOL before 3.2 does not know -fformat=variable; it gets a wide text column instead.
+fmt=""
+if cobc --help 2>&1 | grep -q -- "-fformat"; then fmt="-fformat=variable"; else fmt="-ftext-column=255"; fi
+cc="cobc -x -fstatic-call -Q -Wl,--no-as-needed $fmt -fnot-reserved=DETAIL,SD -I cobol/copy"
 export LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 # The old replay program compiles without a change and gives the same output.
 python3 -I cobol/tools/gen_replay.py "$lib/libricemath_thinfilm_capi.so" "$obj/replay_cases.txt" "$obj/replay.cob"

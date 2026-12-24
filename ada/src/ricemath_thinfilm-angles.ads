@@ -44,7 +44,8 @@ is
 
    type Note is record
       Kind   : Note_Kind := Clear;
-      Detail : Text := To_Text ("");  --  the input (Near_Limit) or the reason (Unavailable)
+      Detail : Text :=
+        To_Text ("");  --  the input (Near_Limit) or the reason (Unavailable)
    end record;
 
    --  "clear", "near_limit: <input>" or "unavailable: <reason>".

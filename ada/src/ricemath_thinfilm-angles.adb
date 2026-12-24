@@ -187,8 +187,9 @@ is
 
    function Image (N : Note) return String
    is (case N.Kind is
-         when Clear => "clear",
-         when Near_Limit => "near_limit: " & Ricemath_Thinfilm.Image (N.Detail),
+         when Clear       => "clear",
+         when Near_Limit  =>
+           "near_limit: " & Ricemath_Thinfilm.Image (N.Detail),
          when Unavailable =>
            "unavailable: " & Ricemath_Thinfilm.Image (N.Detail));
 
@@ -228,9 +229,9 @@ is
 
    function Input_Name (I : Positive) return String
    is (case I is
-         when 1 => "incident",
-         when 2 => "transmitted",
-         when 3 => "angle",
+         when 1      => "incident",
+         when 2      => "transmitted",
+         when 3      => "angle",
          when others => "wavelength");
 
    function Check_Std (U : Vec; N : Positive) return Status is
@@ -307,16 +308,16 @@ is
                end;
             end loop;
             case K is
-               when Phase_S =>
+               when Phase_S    =>
                   return Gs;
 
-               when Phase_P =>
+               when Phase_P    =>
                   return Gp;
 
                when Difference =>
                   return [for I in Vec'Range => Gp (I) - Gs (I)];
 
-               when others =>
+               when others     =>
                   return Dp;
             end case;
          end;
@@ -333,12 +334,9 @@ is
             Lo : constant Real := V (I) - 2.0 * U (I);
             Hi : constant Real := V (I) + 2.0 * U (I);
          begin
-            if (if I = 3
-                then Lo < 0.0 or else Hi >= Pi * 0.5
-                else Lo <= 0.0)
+            if (if I = 3 then Lo < 0.0 or else Hi >= Pi * 0.5 else Lo <= 0.0)
             then
-               return
-                 (Kind => Near_Limit, Detail => To_Text (Input_Name (I)));
+               return (Kind => Near_Limit, Detail => To_Text (Input_Name (I)));
             end if;
          end;
       end loop;
@@ -356,7 +354,7 @@ is
             Any  : Boolean := False;
          begin
             for I in 1 .. N loop
-               Sum := Sum + (Edge (I) * U (I)) ** 2;
+               Sum := Sum + (Edge (I) * U (I))**2;
                Any := Any or else U (I) > 0.0;
             end loop;
             if Any and then abs Dist <= 2.0 * Fn.Sqrt (Sum) then
@@ -375,7 +373,7 @@ is
       Sum : Real := 0.0;
    begin
       for I in 1 .. N loop
-         Sum := Sum + (G (I) * U (I)) ** 2;
+         Sum := Sum + (G (I) * U (I))**2;
       end loop;
       if not Finite (Sum) then
          return Make_Unavailable ("the standard deviation is not finite");

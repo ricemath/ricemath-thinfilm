@@ -2888,3 +2888,32 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:10.40
+C# header coverage: 119 exports
+C# replay passed: 10644 rows
+C# errors passed
+C# four-thread replay passed
+C# user page and example passed
+C# loader message passed
+
+== C#: NuGet package for this platform, replay from the local package with no library variable
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  RiceMath.Thinfilm -> /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/target/csharp/bin/RiceMath.Thinfilm/Release/net10.0/RiceMath.Thinfilm.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/target/csharp/packages/RiceMath.Thinfilm.0.1.2.nupkg'.
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/csharp/package-tests/PackageTests.csproj (in 563 ms).
+  PackageTests -> /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/target/csharp/bin/PackageTests/Release/net10.0/PackageTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.11
+C# header coverage: 119 exports
+C# replay passed: 10644 rows
+C# errors passed
+C# four-thread replay passed
+C# user page and example passed
+C# loader message passed
+
+== Go: build, vet, standard library only (go/)

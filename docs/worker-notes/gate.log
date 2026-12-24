@@ -2135,3 +2135,60 @@ test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; fini
 == ARM64 NEON clippy and batch tests
    Compiling libm v0.2.16
     Checking ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.83s
+   Compiling libm v0.2.16
+   Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.49s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-thinfilm/a54fb0b451ceac5a/out/batch-a54fb0b451ceac5a)
+
+running 6 tests
+test wrong_lengths_return_error_and_write_nothing ... ok
+test lanes_match_scalar_f32 ... ok
+test exceptional_lanes_match_scalar ... ok
+test lanes_match_scalar_f64 ... ok
+test simd_and_forced_scalar_kernels_match_scalar ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+
+TAP version 13
+# Subtest: ARM64 gate with missing nothing
+ok 1 - ARM64 gate with missing nothing
+  ---
+  duration_ms: 14.674441
+  type: 'test'
+  ...
+# Subtest: ARM64 gate with missing target
+ok 2 - ARM64 gate with missing target
+  ---
+  duration_ms: 6.62395
+  type: 'test'
+  ...
+# Subtest: ARM64 gate with missing qemu-aarch64
+ok 3 - ARM64 gate with missing qemu-aarch64
+  ---
+  duration_ms: 6.612234
+  type: 'test'
+  ...
+# Subtest: ARM64 gate with missing aarch64-linux-gnu-gcc
+ok 4 - ARM64 gate with missing aarch64-linux-gnu-gcc
+  ---
+  duration_ms: 6.038763
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 177.652324
+
+== validation report is current
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report`
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work)

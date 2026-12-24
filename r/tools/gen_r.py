@@ -141,7 +141,7 @@ def build_propagate(name: str, f32: bool, leads: list[tuple[str, str]], n: int, 
              f"  int32_t on[{m}] = {{0}};",
              "  rm_thinfilm_error_detail detail;", "  memset(&detail, 0, sizeof detail);"]
     args += ["ov", "os", "on", "gr", "&detail"]
-    body.append(f"  int32_t status = rm_thinfilm_{rname}_propagate({', '.join(args)});")
+    body.append(f"  int32_t status = rm_thinfilm_{name}_propagate{"_f32" if f32 else ""}({', '.join(args)});")
     if f32:
         body += [f"  double dov[{m}], dos[{m}], dgr[{m * n}];",
                  f"  for (int i = 0; i < {m}; i++) {{ dov[i] = ov[i]; dos[i] = os[i]; }}",

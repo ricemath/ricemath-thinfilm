@@ -360,6 +360,7 @@ javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/
 cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/java/fixture_results.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.thinfilm.lib="$PWD/target/release/libricemath_thinfilm_capi.so" -cp target/java/classes com.ricemath.thinfilm.BindingTest target/java/fixture_results.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.thinfilm.lib="$PWD/target/release/libricemath_thinfilm_capi.so" -cp target/java/classes com.ricemath.thinfilm.LoaderTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.thinfilm.lib="$PWD/target/release/libricemath_thinfilm_capi.so" -cp target/java/classes com.ricemath.thinfilm.PropagateTest
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/doc java/src/main/java/com/ricemath/thinfilm/*.java
 python3 -I - <<'PYTHON'
 import re

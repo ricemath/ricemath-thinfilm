@@ -138,6 +138,84 @@ final class Native {
         return result;
     }
 
+    static double[] toDouble(float[] values) {
+        if (values == null) return null;
+        double[] result = new double[values.length];
+        for (int i = 0; i < values.length; i++) result[i] = values[i];
+        return result;
+    }
+
+    static double[] toDouble(double[] values) { return values; }
+
+    private static MemorySegment array(Arena arena, double[] values, boolean single) {
+        ValueLayout real = single ? JAVA_FLOAT : JAVA_DOUBLE;
+        MemorySegment memory = arena.allocate(Math.max(1L, values.length) * real.byteSize(), real.byteAlignment());
+        for (int i = 0; i < values.length; i++) put(memory, i, values[i], single);
+        return memory;
+    }
+
+    /** Call a _propagate export. The lead kind is "" (none), "P" (int), "U" (unsigned count) or "T" (real). */
+    static UncertainResult[] propagate(String base, boolean single, String lead, Object leadValue,
+            double[] values, double[] stdDevs, double[] correlation, int outputs) {
+        int n = values.length;
+        if (stdDevs.length != n) throw new IllegalArgumentException("stdDevs and values must have equal lengths");
+        if (correlation != null && correlation.length != n * n) {
+            throw new IllegalArgumentException("correlation must have length values.length squared");
+        }
+        ValueLayout real = single ? JAVA_FLOAT : JAVA_DOUBLE;
+        try (Arena arena = Arena.ofConfined()) {
+            List<MemoryLayout> layouts = new ArrayList<>();
+            List<Object> args = new ArrayList<>();
+            switch (lead) {
+                case "P" -> { layouts.add(JAVA_INT); args.add(((Number) leadValue).intValue()); }
+                case "U" -> {
+                    long count = ((Number) leadValue).longValue();
+                    if (count < 0 || count > 0xffff_ffffL) throw new IllegalArgumentException("unsigned count out of range");
+                    layouts.add(JAVA_INT);
+                    args.add((int) count);
+                }
+                case "T" -> { layouts.add(real); args.add(leadValue); }
+                default -> { }
+            }
+            MemorySegment out = arena.allocate(Math.max(1, outputs) * real.byteSize(), real.byteAlignment());
+            MemorySegment sigma = arena.allocate(Math.max(1, outputs) * real.byteSize(), real.byteAlignment());
+            MemorySegment notes = arena.allocate(Math.max(1, outputs) * 4L, 4);
+            MemorySegment gradient = arena.allocate(Math.max(1L, (long) outputs * n) * real.byteSize(), real.byteAlignment());
+            MemorySegment detail = arena.allocate(208, 8);
+            args.add(array(arena, values, single));
+            args.add(array(arena, stdDevs, single));
+            args.add(correlation == null ? MemorySegment.NULL : array(arena, correlation, single));
+            args.add(out);
+            args.add(sigma);
+            args.add(notes);
+            args.add(gradient);
+            args.add(detail);
+            for (int i = 0; i < 8; i++) layouts.add(ADDRESS);
+            int status = (int) invoke(handle(base + "_propagate" + (single ? "_f32" : ""), JAVA_INT, layouts), args);
+            if (status != 0) throw new ThinfilmException(status, detail);
+            UncertainResult[] results = new UncertainResult[outputs];
+            for (int i = 0; i < outputs; i++) {
+                int note = notes.getAtIndex(JAVA_INT, i);
+                double[] row = new double[n];
+                for (int j = 0; j < n; j++) row[j] = get(gradient, (long) i * n + j, single);
+                List<String> warnings = new ArrayList<>();
+                boolean available = true;
+                String reason = "";
+                if (note != 0) {
+                    String text = text("uncertain_note_text", note);
+                    if ((note & 255) == 2) {
+                        available = false;
+                        reason = text;
+                    } else {
+                        warnings.add(text);
+                    }
+                }
+                results[i] = new UncertainResult(get(out, i, single), get(sigma, i, single), row, warnings, available, reason);
+            }
+            return results;
+        }
+    }
+
     private static void put(MemorySegment memory, long index, double value, boolean single) {
         if (single) memory.setAtIndex(JAVA_FLOAT, index, (float) value);
         else memory.setAtIndex(JAVA_DOUBLE, index, value);

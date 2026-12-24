@@ -20,7 +20,8 @@
                    CALL RM-U-NAME USING
                        BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
                        BY VALUE NP
-                       BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+                       BY REFERENCE RM-U-OUT-VALUE(1)
+                           RM-U-OUT-STD-DEV(1)
                            RM-U-OUT-NOTE(1) RM-U-GRADIENT(1) DETAIL
                        RETURNING RM-U-STATUS
                WHEN 1
@@ -28,7 +29,8 @@
                        BY VALUE LEAD-I
                        BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
                        BY VALUE NP
-                       BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+                       BY REFERENCE RM-U-OUT-VALUE(1)
+                           RM-U-OUT-STD-DEV(1)
                            RM-U-OUT-NOTE(1) RM-U-GRADIENT(1) DETAIL
                        RETURNING RM-U-STATUS
                WHEN 2
@@ -36,7 +38,8 @@
                        BY VALUE LEAD-U
                        BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
                        BY VALUE NP
-                       BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+                       BY REFERENCE RM-U-OUT-VALUE(1)
+                           RM-U-OUT-STD-DEV(1)
                            RM-U-OUT-NOTE(1) RM-U-GRADIENT(1) DETAIL
                        RETURNING RM-U-STATUS
                WHEN OTHER
@@ -44,7 +47,8 @@
                        BY VALUE RM-U-LEAD
                        BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
                        BY VALUE NP
-                       BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+                       BY REFERENCE RM-U-OUT-VALUE(1)
+                           RM-U-OUT-STD-DEV(1)
                            RM-U-OUT-NOTE(1) RM-U-GRADIENT(1) DETAIL
                        RETURNING RM-U-STATUS
                END-EVALUATE

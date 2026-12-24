@@ -33,7 +33,7 @@ internal static unsafe class Propagation
     {
         if (handle == 0)
         {
-            handle = NativeLibrary.Load("ricemath_thinfilm_capi", typeof(Native).Assembly, null);
+            handle = Native.Resolve("ricemath_thinfilm_capi", typeof(Native).Assembly, null);
         }
 
         return Exports.GetOrAdd(name, n => NativeLibrary.GetExport(handle, n));

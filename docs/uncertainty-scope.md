@@ -15,6 +15,7 @@ optical calculations and excludes arrays, batch calls and numeric helpers.
 
 Java has a same-name `Measured` overload for each in-scope method; plain calls do not change.
 
+The Excel add-in and the XLL have a function with the suffix `_U` for each in-scope method (38 functions). The same name cannot work, because a cell holds one number. Plain formulas do not change.
 Python and R: each in-scope function accepts uncertain numbers under its plain name; plain calls do not change. The user pages are `python/README.md`, `docs/python.md` and `r/README.md`.
 
 ## What each calculation gives you

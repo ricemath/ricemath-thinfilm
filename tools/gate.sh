@@ -743,6 +743,9 @@ cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixt
 MATLAB_TMP=$(mktemp -d /tmp/ricemath-thinfilm-matlab.XXXXXX)
 TMPDIR="$MATLAB_TMP" RICEMATH_THINFILM_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
+step "Excel: generated _U functions match the generator"
+python3 -I tools/excel/gen_uncertain.py --check
+
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check

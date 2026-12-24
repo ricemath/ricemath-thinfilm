@@ -1,5 +1,6 @@
 # Written by r/tools/gen_r.py
 useDynLib(ricemaththinfilm, .registration = TRUE, .fixes = "C_")
+S3method(print, ricemath_uncertain_result)
 export(bragg_bandwidth)
 export(bragg_bandwidth_f32)
 export(bragg_reflectance)

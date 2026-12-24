@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "ricemath_thinfilm.h"
+#include "ricemath_thinfilm_uncertain.h"
 
 static double number_arg(SEXP x) {
   if ((TYPEOF(x) != REALSXP && TYPEOF(x) != INTSXP && TYPEOF(x) != LGLSXP) || XLENGTH(x) != 1)
@@ -137,6 +138,32 @@ static SEXP finish(int32_t status, const rm_thinfilm_error_detail *detail, SEXP 
   SET_VECTOR_ELT(out, 3, value);
   UNPROTECT(3);
   return out;
+}
+
+static const double *prop_vec(SEXP x, R_xlen_t n) {
+  if (TYPEOF(x) != REALSXP || XLENGTH(x) != n)
+    Rf_error("the uncertain inputs must be a numeric vector of %ld numbers", (long)n);
+  return REAL(x);
+}
+
+/* The result of a _propagate call: value, std_dev, note and the gradient rows (m rows of n). */
+static SEXP mk_u(const double *ov, const double *os, const int32_t *on, const double *g, int m, int n) {
+  SEXP out = PROTECT(allocVector(VECSXP, 4));
+  SEXP v = PROTECT(mk_vector_d(ov, m));
+  SEXP s = PROTECT(mk_vector_d(os, m));
+  SEXP k = PROTECT(allocVector(INTSXP, m));
+  for (int i = 0; i < m; i++) INTEGER(k)[i] = on[i];
+  SEXP gr = PROTECT(mk_vector_d(g, m * n));
+  SET_VECTOR_ELT(out, 0, v);
+  SET_VECTOR_ELT(out, 1, s);
+  SET_VECTOR_ELT(out, 2, k);
+  SET_VECTOR_ELT(out, 3, gr);
+  UNPROTECT(5);
+  return out;
+}
+
+static SEXP w_note_text(SEXP note) {
+  return mkString(rm_thinfilm_uncertain_note_text((int32_t)integer_arg(note, 2147483647.0)));
 }
 
 static SEXP w_version(void) { return mkString(rm_thinfilm_version()); }

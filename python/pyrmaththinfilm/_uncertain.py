@@ -11,6 +11,7 @@ import ctypes
 import dataclasses
 import math
 import warnings
+from typing import Any
 
 from . import _native
 from ._errors import check
@@ -100,7 +101,7 @@ def _flatten(
     return leads, inputs
 
 
-def _correlation(inputs: list[_Input], real: type) -> object | None:
+def _correlation(inputs: list[_Input], real: Any) -> object | None:
     count = len(inputs)
     matrix = [[1.0 if i == j else 0.0 for j in range(count)] for i in range(count)]
     used = False
@@ -112,7 +113,7 @@ def _correlation(inputs: list[_Input], real: type) -> object | None:
             if first.source is second.source:
                 r = 1.0
             else:
-                covariance = getattr(first.source, "covariance", None)
+                covariance: Any = getattr(first.source, "covariance", None)
                 if not callable(covariance):
                     continue
                 r = float(covariance(second.source)) / (first.std_dev * second.std_dev)

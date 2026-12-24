@@ -25,9 +25,9 @@ os.environ.setdefault(
 )
 sys.path[:0] = [str(ROOT / "python"), str(ROOT / "python" / "tests")]
 
-import pyrmaththinfilm as p  # noqa: E402
-from pyrmaththinfilm import _native  # noqa: E402
-from uncertain_double import U  # noqa: E402
+import pyrmaththinfilm as p
+from pyrmaththinfilm import _native
+from uncertain_double import U
 
 SKIP = {
     "bragg_reflectance",
@@ -70,7 +70,7 @@ def build(
     kinds = _native.PROTOTYPES[name][0].split()
     flat_in = iter(zip(values, std, strict=True))
 
-    def one() -> Any:  # noqa: ANN401
+    def one() -> Any:
         v, s = next(flat_in)
         return U(v, s) if uncertain else v
 

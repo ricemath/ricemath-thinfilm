@@ -165,8 +165,10 @@ def typescript(rows: list[Row]) -> str:
                 docs.append(f"@param {pn}_std_dev {std_doc(pn, k)}")
                 devs.append(f"{pn}_std_dev")
         note = (
-            "One row for each output: value, std_dev and note; the note is empty or has the near_limit "
-            "warning; an unavailable output has #N/A in the first two cells and the reason in the note."
+            "One row for each output: value, std_dev and note; the note is empty or has "
+            "the near_limit "
+            "warning; an unavailable output has #N/A in the first two cells and the reason "
+            "in the note."
         )
         func = camel(r["name"]) + "U"
         doc = (
@@ -182,7 +184,10 @@ def typescript(rows: list[Row]) -> str:
             out.extend(f"  {a}," for a in args)
             out.append("): Range {")
         values = ", ".join(pn for pn, _ in r["params"])
-        body = f'  return uncertain("{camel(r["name"])}", "{r["enc"]}", [{values}], [{", ".join(devs)}]);'
+        body = (
+            f'  return uncertain("{camel(r["name"])}", "{r["enc"]}", '
+            f"[{values}], [{', '.join(devs)}]);"
+        )
         if len(body) <= 100:
             out.append(body)
         else:
@@ -231,11 +236,13 @@ def xll_list(rows: list[Row]) -> str:
         assert nargs <= 14, r["id"]
         assert len(",".join(names)) <= 255, r["id"]
         help_text = (
-            f"{r['name'].replace('_', ' ')} with uncertainty: value, std_dev, note for each output; "
+            f"{r['name'].replace('_', ' ')} with uncertainty: value, std_dev, note for "
+            f"each output; "
             "std_dev follows the plain arguments; empty std_dev counts as 0."
         )
         out.append(
-            f'UDFU({r["name"]}, {r["id"]}, "{"Q" * (nargs + 1)}$", "{",".join(names)}", "{c_text(help_text)}", '
+            f'UDFU({r["name"]}, {r["id"]}, "{"Q" * (nargs + 1)}$", "{",".join(names)}", '
+            f'"{c_text(help_text)}", '
             f'"{r["enc"]}", {nargs}, {r["n_in"]}, {r["n_out"]})'
         )
     return "\n".join(out) + "\n"
@@ -248,16 +255,19 @@ def xll_code(rows: list[Row]) -> str:
         name, n = r["name"], len(r["params"]) + sum(1 for k in r["enc"] if k in WIDTH)
         names = ",".join(labels_flat(r))
         out.append(
-            f"static int32_t adapt_{name}(double lead, const double *v, const double *s, double *ov, double *os, int32_t *on) {{"
+            f"static int32_t adapt_{name}(double lead, const double *v, const double *s, "
+            f"double *ov, double *os, int32_t *on) {{"
         )
         if not c_lead(r):
             out.append("    (void)lead;")
         out.append(
-            f"    return rm_thinfilm_{name}_propagate({c_lead(r)}v, s, NULL, ov, os, on, NULL, NULL);"
+            f"    return rm_thinfilm_{name}_propagate({c_lead(r)}v, s, NULL, ov, os, on, "
+            f"NULL, NULL);"
         )
         out.append("}")
         out.append(
-            f'static const struct USpec spec_{name} = {{"{r["enc"]}", {n}, {r["n_in"]}, {r["n_out"]}, "{names}", adapt_{name}}};'
+            f"static const struct USpec spec_{name} = "
+            f'{{"{r["enc"]}", {n}, {r["n_in"]}, {r["n_out"]}, "{names}", adapt_{name}}};'
         )
         params = ", ".join(f"const XLOPER12 *a{i}" for i in range(n))
         out.append(f"__declspec(dllexport) XLOPER12 *WINAPI xll_{name}_u({params});")
@@ -297,13 +307,15 @@ def xll_calls(rows: list[Row]) -> str:
         out.append(f"    return function == NULL ? NULL : function({picks});")
         out.append("}")
     out.append(
-        "static const struct UCall { const char *name; const char *enc; size_t nargs; size_t n_in; size_t n_out;"
+        "static const struct UCall "
+        "{ const char *name; const char *enc; size_t nargs; size_t n_in; size_t n_out;"
     )
     out.append("    const XLOPER12 *(*function)(HMODULE, const XLOPER12 *const *); } ucalls[] = {")
     for r in rows:
         n = len(r["params"]) + sum(1 for k in r["enc"] if k in WIDTH)
         out.append(
-            f'    {{"{r["name"]}", "{r["enc"]}", {n}, {r["n_in"]}, {r["n_out"]}, call_{r["name"]}_u}},'
+            f"    "
+            f'{{"{r["name"]}", "{r["enc"]}", {n}, {r["n_in"]}, {r["n_out"]}, call_{r["name"]}_u}},'
         )
     out.append("};")
     return "\n".join(out) + "\n"

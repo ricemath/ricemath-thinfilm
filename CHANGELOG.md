@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- Fortran: module `ricemath_thinfilm_uncertain` gives each in-scope function a generic name (the plain name) that also takes `measured` inputs, an optional correlation matrix and a note on each output. Plain calls and the module `ricemath_thinfilm` do not change.
+
 ## 0.1.2 (2026-12-14)
 
 - JavaScript: the functions accept { value, stdDev } records for uncertain results; plain calls do not change.

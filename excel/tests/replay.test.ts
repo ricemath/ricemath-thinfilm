@@ -32,9 +32,9 @@ function argumentsFor(layout: string, values: number[]): (number | number[][])[]
   });
 }
 const declarations = readFileSync(new URL("../../wasm/js/thinfilm.d.ts", import.meta.url), "utf8");
+// A member with an uncertain overload appears twice in the declarations; count it once.
 const members = Array.from(
-  declarations.matchAll(/^  (\w+)\(/gm),
-  (match): string => match[1] ?? "",
+  new Set(Array.from(declarations.matchAll(/^  (\w+)\(/gm), (match): string => match[1] ?? "")),
 ).filter((name): boolean => name !== "call" && name !== "constructor");
 const sourceText = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
 function coverage(names: string[], available: Record<string, Binding>): void {

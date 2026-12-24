@@ -10,5 +10,5 @@ function [out, err] = film_thickness_from_fringes(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    [out, err] = ricemath_thinfilm_call('film_thickness_from_fringes', {'1', '1', '1', '1', '1'}, 'real', varargin, nargout);
+    [out, err] = ricemath_thinfilm_call('film_thickness_from_fringes', {'1', '1', '1', '1', '1'}, 'real', varargin, nargout, {'ambient', 'film_index', 'angle', 'wavelength_1', 'wavelength_2'});
 end

@@ -4,8 +4,11 @@
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_thinfilm.h"
+#include "ricemath_thinfilm_uncertain.h"
 typedef int32_t (*Call)(const mxArray *const *, size_t, double *, rm_thinfilm_error_detail *);
 typedef struct { const char *name; size_t outputs; Call wide; Call narrow; int inputs; int vectors; } Entry;
+typedef int32_t (*Propagate_call)(double, const double *, const double *, double *, double *, int32_t *, double *, rm_thinfilm_error_detail *);
+typedef struct { const char *name; size_t inputs; size_t outputs; int lead; Propagate_call call; } Propagate;
 static double read_value(const mxArray *value, size_t at)
 {
     if (mxIsSingle(value)) { return (double)((const float *)mxGetData(value))[at]; }
@@ -121,6 +124,66 @@ static mxArray *evaluate(int nrhs, const mxArray *prhs[], const Entry *entry, mx
     }
     return result;
 }
+static mxArray *make_matrix(const double *data, size_t rows, size_t columns)
+{
+    mxArray *part = mxCreateDoubleMatrix((mwSize)rows, (mwSize)columns, mxREAL);
+    for (size_t k = 0; k < rows * columns; ++k) { mxGetPr(part)[k] = data[k]; }
+    return part;
+}
+static mxArray *propagate(int nrhs, const mxArray *prhs[], mxArray **error)
+{
+    char name[128];
+    if (nrhs != 5 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], name, sizeof(name)) != 0) {
+        mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected propagate, name, lead, values, std_devs");
+    }
+    for (size_t k = 0; k < sizeof(propagates) / sizeof(propagates[0]); ++k) {
+        const Propagate *entry = &propagates[k];
+        if (strcmp(name, entry->name) != 0) { continue; }
+        if (!mxIsDouble(prhs[3]) || !mxIsDouble(prhs[4]) || mxGetNumberOfElements(prhs[3]) != entry->inputs || mxGetNumberOfElements(prhs[4]) != entry->inputs) {
+            mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected real double values and std_devs, one per input");
+        }
+        double lead = 0;
+        if (entry->lead != 0) {
+            if (!mxIsDouble(prhs[2]) || mxGetNumberOfElements(prhs[2]) != 1) {
+                mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected a scalar lead argument");
+            }
+            lead = entry->lead == 3 ? read_value(prhs[2], 0) : read_integer(prhs[2], 0, entry->lead == 1);
+        }
+        double out_value[4] = {0};
+        double out_std_dev[4] = {0};
+        double gradient[64] = {0};
+        int32_t notes[4] = {0};
+        rm_thinfilm_error_detail detail = {0};
+        mxArray *result = mxCreateCellMatrix(1, 4);
+        int32_t status = entry->call(lead, mxGetPr(prhs[3]), mxGetPr(prhs[4]), out_value, out_std_dev, notes, gradient, &detail);
+        if (check_status(status, &detail, result, error)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        double note_values[4] = {0};
+        double by_output[64] = {0};
+        for (size_t j = 0; j < entry->outputs; ++j) {
+            note_values[j] = (double)notes[j];
+            for (size_t i = 0; i < entry->inputs; ++i) { by_output[i * entry->outputs + j] = gradient[j * entry->inputs + i]; }
+        }
+        mxSetCell(result, 0, make_matrix(out_value, entry->outputs, 1));
+        mxSetCell(result, 1, make_matrix(out_std_dev, entry->outputs, 1));
+        mxSetCell(result, 2, make_matrix(note_values, entry->outputs, 1));
+        mxSetCell(result, 3, make_matrix(by_output, entry->outputs, entry->inputs));
+        return result;
+    }
+    mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Unknown uncertain function: %s", name);
+    return NULL;
+}
+static void propagate_command(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+{
+    mxArray *error = mxCreateDoubleMatrix(0, 0, mxREAL);
+    plhs[0] = propagate(nrhs, prhs, &error);
+    if (nlhs > 1) { plhs[1] = error; return; }
+    if (!mxIsEmpty(error)) {
+        char identifier[96];
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:thinfilm:%s", mxArrayToString(mxGetField(error, 0, "kind_name")));
+        mexErrMsgIdAndTxt(identifier, "%s: %s", mxArrayToString(mxGetField(error, 0, "field")), mxArrayToString(mxGetField(error, 0, "reason")));
+    }
+    mxDestroyArray(error);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
@@ -134,6 +197,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         mxSetCell(plhs[0], (mwIndex)(sizeof(entries) / sizeof(entries[0])), mxCreateString("version"));
         return;
     }
+    if (strcmp(name, "propagate") == 0) { propagate_command(nlhs, plhs, nrhs, prhs); return; }
     for (size_t k = 0; k < sizeof(entries) / sizeof(entries[0]); ++k) {
         if (strcmp(name, entries[k].name) == 0) {
             mxArray *error = mxCreateDoubleMatrix(0, 0, mxREAL);

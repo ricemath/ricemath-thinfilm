@@ -1,10 +1,17 @@
-function [out, err] = ricemath_thinfilm_call(name, kinds, output, args, outputs)
+function [out, err] = ricemath_thinfilm_call(name, kinds, output, args, outputs, labels)
     % RICEMATH_THINFILM_CALL Broadcast real components and select C precision.
     % Copyright (c) 2026 Kevin J. Rice
     if numel(args) ~= numel(kinds)
         error('ricemath:thinfilm:arguments', 'Wrong argument count');
     end
     flat = flatten_inputs(kinds, args);
+    if any(cellfun(@isstruct, flat))
+        if nargin < 6
+            labels = {};
+        end
+        [out, err] = ricemath_thinfilm_uncertain(name, kinds, output, args, outputs, labels);
+        return
+    end
     slices = strncmp(output, 'slice_', 6);
     [flat, shape] = broadcast(flat, slices);
     [parts, err] = ricemath_thinfilm_mex(name, flat{:});

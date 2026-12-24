@@ -10,5 +10,5 @@ function [out, err] = cascade_transmittance(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    [out, err] = ricemath_thinfilm_call('cascade_transmittance', {'1', '1', '1', '1', '1'}, 'real', varargin, nargout);
+    [out, err] = ricemath_thinfilm_call('cascade_transmittance', {'1', '1', '1', '1', '1'}, 'real', varargin, nargout, {'front_transmittance', 'front_reflectance_back', 'back_reflectance', 'back_transmittance', 'internal'});
 end

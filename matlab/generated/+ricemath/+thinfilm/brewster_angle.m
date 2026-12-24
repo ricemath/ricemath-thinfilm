@@ -7,5 +7,5 @@ function [out, err] = brewster_angle(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    [out, err] = ricemath_thinfilm_call('brewster_angle', {'1', '1'}, 'real', varargin, nargout);
+    [out, err] = ricemath_thinfilm_call('brewster_angle', {'1', '1'}, 'real', varargin, nargout, {'incident', 'transmitted'});
 end

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Excel add-in and XLL: 38 new functions with the suffix `_U` (for example `THINFILM.BREWSTER_ANGLE_U`). The arguments are the plain arguments, then one standard deviation for each measured input. The result has one row for each output: value, std_dev and note. Plain formulas do not change. `tools/excel/gen_uncertain.py` generates the code and the table in `docs/excel.md` and `docs/excel-xll.md`.
 - Java: each in-scope method has a same-name overload that takes `Measured` inputs and returns `UncertainResult` with value, standard deviation, gradient and `near_limit` warnings; plain calls do not change. New tests: `AmbiguityTest` and `ReplayTest`.
 - MATLAB and Octave: the functions accept scalar structs with the fields `value` and `std_dev` for uncertain results (`value`, `std_dev`, `gradient`, `unavailable`; a `ricemath:thinfilm:near_limit` warning). Plain calls do not change.
 - R: the in-scope functions accept S3 objects of the class `uncertain` (accessors `nominal`, `std_dev`, optional `covariance`, and the operators of the class). The result keeps correlations; a near limit raises a `ricemath_thinfilm_near_limit` warning that names the input; a jump gives NA and an `unavailable` entry. Plain calls do not change and `Imports` stays empty.

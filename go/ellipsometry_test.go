@@ -202,6 +202,8 @@ var pendingGo = []string{
 	"critical_angle_u",
 	"debye_waller_reflection_propagate",
 	"debye_waller_reflection_u",
+	"ellipsometric_angles_propagate",
+	"ellipsometric_angles_u",
 	"ellipsometric_nsc_propagate",
 	"ellipsometric_nsc_u",
 	"film_extremum_wavelength_propagate",

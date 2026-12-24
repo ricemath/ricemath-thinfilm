@@ -330,6 +330,8 @@ The sealed Float methods are listed for completeness; private implementation met
 | `src/uncertain/optics.rs::rho_from_angles_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::ellipsometric_nsc_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::ellipsometric_nsc_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/optics.rs::ellipsometric_angles_u` | Not in scope: uncertainty API (already propagates uncertainty; S7 wrap warns) | — | — |
+| `src/uncertain/optics.rs::ellipsometric_angles_propagate` | Not in scope: uncertainty API (already propagates uncertainty; S7 wrap warns) | — | — |
 | `src/uncertain/optics.rs::pseudo_dielectric_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::pseudo_dielectric_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::pseudo_dielectric_from_angles_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |

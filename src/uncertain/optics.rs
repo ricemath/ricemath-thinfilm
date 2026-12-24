@@ -691,6 +691,81 @@ pub fn ellipsometric_nsc_propagate<T: Float>(
     Ok(out)
 }
 
+const ELL: [&str; 4] = ["r_p.re", "r_p.im", "r_s.re", "r_s.im"];
+/// Uncertain form of [`crate::ellipsometry::ellipsometric_angles`] with analytic derivatives.
+/// # Usage
+/// One measured number for each real part, in the order `r_p` (re, im), `r_s` (re, im). The
+/// outputs are psi and delta. A coefficient magnitude within two standard deviations of 0 gives
+/// the `near_limit` warning. Delta wraps at the negative real axis of `r_p conj(r_s)`; within two
+/// standard deviations of that axis the output carries the `near_limit` warning and the
+/// propagated value is not a linear interval across the wrap.
+/// # Errors
+/// Rejects invalid nominal inputs or standard deviations. A zero coefficient gives `NoValue`.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::{Complex, uncertain::*};
+/// let m = Measured::exact;
+/// let [psi, delta] = ellipsometric_angles_u(Complex::new_u(m(-0.2_f64), m(0.1)), Complex::new_u(m(-0.4), m(0.05))).unwrap();
+/// assert!(psi.is_ok() && delta.is_ok());
+/// ```
+/// # See also
+/// [`crate::ellipsometry::ellipsometric_angles`].
+pub fn ellipsometric_angles_u<T: Float>(
+    r_p: Complex<Measured<T>>,
+    r_s: Complex<Measured<T>>,
+) -> Result<[Field<T>; 2], UncertainError> {
+    let (v, u) = vals([r_p.re, r_p.im, r_s.re, r_s.im]);
+    Ok(ellipsometric_angles_propagate(v, u, None)?.map(|f| f.map(|p| p.output)))
+}
+/// Lower-level form of [`ellipsometric_angles_u`] with full gradients.
+/// # Usage
+/// Order: `r_p` re, `r_p` im, `r_s` re, `r_s` im. The correlation is optional. The outputs are
+/// psi, delta.
+/// # Errors
+/// Rejects invalid nominal inputs, standard deviations or correlations.
+/// # Examples
+/// ```
+/// use ricemath_thinfilm::uncertain::*;
+/// let [psi, _] = ellipsometric_angles_propagate([-0.2_f64, 0.1, -0.4, 0.05], [0.001; 4], None).unwrap();
+/// assert!(psi.is_ok());
+/// ```
+/// # See also
+/// [`crate::ellipsometry::ellipsometric_angles`].
+pub fn ellipsometric_angles_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<[Result<Propagated<T, 4>, Unavailable>; 2], UncertainError> {
+    let nominal = crate::ellipsometry::ellipsometric_angles(
+        Complex::new(values[0], values[1]),
+        Complex::new(values[2], values[3]),
+    )?;
+    let run = Run::new(values, std_dev, correlation, ELL, true)?;
+    let x = seeds(values);
+    // |r_p|, |r_s| and the phase of r_p conj(r_s); the plain call normalises by |r_p| |r_s|,
+    // which leaves the phase unchanged.
+    let mp = (x[0] * x[0] + x[1] * x[1]).sqrt();
+    let ms = (x[2] * x[2] + x[3] * x[3]).sqrt();
+    let z_re = x[0] * x[2] + x[1] * x[3];
+    let z_im = x[1] * x[2] - x[0] * x[3];
+    let psi = mp.atan2(ms);
+    let delta = z_im.atan2(z_re);
+    let mut w_psi = None;
+    if run.near_zero(&mp) {
+        w_psi = Some(warn("r_p"));
+    } else if run.near_zero(&ms) {
+        w_psi = Some(warn("r_s"));
+    }
+    let w_delta = (z_re.v < 0.0 && run.near_zero(&z_im)).then(|| warn("delta"));
+    let mut out = [Err(unavailable("no output")); 2];
+    out[0] = part(run.real(nominal[0], psi, w_psi))?;
+    out[1] = part(run.real(nominal[1], delta, w_delta))?;
+    if let [Err(a), Err(_)] = out {
+        return Err(a.into());
+    }
+    Ok(out)
+}
+
 const PD: [&str; 6] = ["r_p.re", "r_p.im", "r_s.re", "r_s.im", "ambient", "angle"];
 /// Uncertain form of [`crate::ellipsometry::pseudo_dielectric`] with analytic derivatives.
 /// # Usage

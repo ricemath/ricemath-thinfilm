@@ -393,14 +393,21 @@ fn propagate_call<T: Precision>(function: u32, s: &mut State) -> i32 {
     if s.args.len() != lead_count + 2 * n {
         return fail(s, "invalid argument count");
     }
-    let lead = if kind == 0 { 0.0 } else { s.args[0] };
+    let lead = if kind == 0 {
+        0.0
+    } else {
+        s.args.first().copied().unwrap_or(f64::NAN)
+    };
     let whole = lead.is_finite() && lead.fract() == 0.0;
     if (kind == 2 && !(whole && (0.0..=4_294_967_295.0).contains(&lead)))
         || (kind == 1 && !(whole && lead.abs() < 2.0e9))
     {
         return fail(s, "invalid lead argument");
     }
-    let body: Vec<T> = s.args[lead_count..].iter().map(|x| T::wire(*x)).collect();
+    let Some(rest) = s.args.get(lead_count..) else {
+        return fail(s, "invalid argument count");
+    };
+    let body: Vec<T> = rest.iter().map(|x| T::wire(*x)).collect();
     let (v, sd) = body.split_at(n);
     let mut ov = vec![T::wire(f64::NAN); m];
     let mut os = ov.clone();
@@ -408,25 +415,22 @@ fn propagate_call<T: Precision>(function: u32, s: &mut State) -> i32 {
     let mut g = vec![T::wire(f64::NAN); m * n];
     s.detail = zero_detail();
     let detail_ptr = &raw mut s.detail;
+    let call = propagate::Call {
+        lead,
+        v: v.as_ptr(),
+        s: sd.as_ptr(),
+        ov: ov.as_mut_ptr(),
+        os: os.as_mut_ptr(),
+        on: on.as_mut_ptr(),
+        g: g.as_mut_ptr(),
+        d: detail_ptr,
+    };
     let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
         // SAFETY: the buffers have the extents the table gives for this function.
-        unsafe {
-            T::go(
-                name,
-                lead,
-                v.as_ptr(),
-                sd.as_ptr(),
-                ov.as_mut_ptr(),
-                os.as_mut_ptr(),
-                on.as_mut_ptr(),
-                g.as_mut_ptr(),
-                detail_ptr,
-            )
-        }
+        unsafe { propagate::go(name, &call) }
     }));
-    let code = match result {
-        Ok(Some(code)) => code,
-        _ => return fail(s, "the function has no uncertain form"),
+    let Ok(Some(code)) = result else {
+        return fail(s, "the function has no uncertain form");
     };
     s.out.clear();
     if code != 0 {

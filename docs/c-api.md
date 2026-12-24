@@ -3334,7 +3334,7 @@ int main(void) {
 
 ```text
 plain: 0.982794 rad
-measured: 0.982794 +- 0.005120 rad
+measured: 0.982794 +- 0.005547 rad
 same value: 1
 note: none
 ```

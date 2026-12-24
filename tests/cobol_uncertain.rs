@@ -1,5 +1,5 @@
-//! The COBOL uncertain calls: reference table, near_limit note, errors, example, old replay.
-//! Runs tools/cobol_uncertain.sh when cobc and the C library (target/release) exist.
+//! The COBOL uncertain calls: reference table, `near_limit` note, errors, example, old replay.
+//! Runs `tools/cobol_uncertain.sh` when `cobc` and the C library (`target/release`) exist.
 
 use std::path::Path;
 use std::process::Command;
@@ -25,7 +25,11 @@ fn cobol_calls_agree_with_the_reference_table() {
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success(), "{text}\n{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{text}\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(text.contains("0 failures"), "{text}");
     assert!(text.contains("near_limit"), "{text}");
 }

@@ -1,4 +1,4 @@
-//! No function that docs/uncertainty-scope.md puts in scope is left out of Ada, Fortran or COBOL.
+//! No function that `docs/uncertainty-scope.md` puts in scope is left out of Ada, Fortran or COBOL.
 
 use std::fs;
 use std::path::Path;
@@ -10,7 +10,12 @@ fn in_scope(text: &str) -> Vec<String> {
         if !line.starts_with("| `") || !line.contains("| In scope |") {
             continue;
         }
-        let cell = line.split('|').nth(1).unwrap_or("").trim().trim_matches('`');
+        let cell = line
+            .split('|')
+            .nth(1)
+            .unwrap_or("")
+            .trim()
+            .trim_matches('`');
         let name = cell.rsplit("::").next().unwrap_or("");
         names.push(name.to_string());
     }
@@ -36,7 +41,11 @@ fn read(path: &str) -> String {
 #[test]
 fn no_function_in_scope_is_left_out() {
     let names = in_scope(&read("docs/uncertainty-scope.md"));
-    assert!(names.len() >= 30, "the scope table has too few functions: {}", names.len());
+    assert!(
+        names.len() >= 30,
+        "the scope table has too few functions: {}",
+        names.len()
+    );
     let ada = read_dir_text("ada/src", ".ads").to_lowercase();
     let fortran = read("fortran/src/ricemath_thinfilm_uncertain.f90");
     let cobol = read("cobol/copy/RMTHIN-UNCERTAIN.cpy");
@@ -54,12 +63,18 @@ fn no_function_in_scope_is_left_out() {
             missing.push(format!("{name}: COBOL"));
         }
     }
-    assert!(missing.is_empty(), "functions without an uncertain call: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "functions without an uncertain call: {missing:?}"
+    );
     // Ada gap recorded by the Ada task: only ricemath_thinfilm-angles.ads has uncertain overloads.
     // The list names each remaining function for the Ada continuation task. It must shrink, never
     // grow, and a function that gains its overload must leave the list.
     let pending: Vec<String> = ADA_PENDING.iter().map(|s| (*s).to_string()).collect();
-    assert_eq!(missing_ada, pending, "Ada functions without an uncertain call changed");
+    assert_eq!(
+        missing_ada, pending,
+        "Ada functions without an uncertain call changed"
+    );
 }
 
 /// True when a declaration "function <name>" of the Ada specs has a Measured parameter.

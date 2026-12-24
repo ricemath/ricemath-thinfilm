@@ -16,7 +16,7 @@ type Method = (...args: unknown[]) => Outcome;
 const WIDTH: Readonly<Record<string, number>> = { s: 1, c: 2, l: 3 };
 
 function cells(arg: number | Range, count: number): unknown[] {
-  const values: unknown[] = typeof arg === "number" ? [arg] : arg.flat();
+  const values: unknown[] = Array.isArray(arg) ? arg.flat() : [arg];
   if (values.length !== count)
     throw new ThinfilmError(100, "bad_call", "", `expected ${String(count)} values`);
   return values;

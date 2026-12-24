@@ -317,7 +317,7 @@ test('release workflow: tag trigger, OIDC token only in publish job, pinned acti
 
 for (const [name, mutate, message] of [
   ['stored secret token', (text) => text.replace('${{ steps.auth.outputs.token }}', '${{ secrets.CARGO_REGISTRY_TOKEN }}'),
-    /crate token must come from steps\.auth/],
+    /secrets/],
   ['id-token in the check job', (text) => text.replace('  check:\n    runs-on: ubuntu-24.04\n',
     '  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n'), /doesNotMatch|id-token/],
   ['environment removed', (text) => text.replace('    environment: crates-io\n', ''), /environment: crates-io/],

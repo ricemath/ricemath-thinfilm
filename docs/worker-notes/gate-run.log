@@ -3991,3 +3991,11 @@ ok 74 - range shapes and polarization reject malformed inputs
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-156552-f1856cae0066434c84d14578916b4882/demand-6723925e4d0b4199ab61c8f9ba2ba6fb-20261224-050020/work/target/xll/wine'
+=THINFILM.BREWSTER_ANGLE(1,1.5) | 0.982793723247
+=THINFILM.QUARTER_WAVE_THICKNESS(1.38,550,0) | 99.6376811594
+=THINFILM.CHROMATICITY({20,30,50}) | 0.2, 0.3
+=THINFILM.BREWSTER_ANGLE(-1,1.5) | #NUM!
+XLL replay: 10644 rows, 5376 replayed, 5268 skipped, 0 differences
+XLL: 58 registrations, scalar/pair bits and errors; 0 failures
+
+GATE GREEN

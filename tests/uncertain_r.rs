@@ -40,7 +40,11 @@ fn r_uncertain_scenarios() {
         .current_dir(root)
         .output()
         .expect("R CMD INSTALL runs");
-    assert!(install.status.success(), "{}", String::from_utf8_lossy(&install.stderr));
+    assert!(
+        install.status.success(),
+        "{}",
+        String::from_utf8_lossy(&install.stderr)
+    );
     let out = Command::new("Rscript")
         .args([
             "-e",

@@ -2849,3 +2849,42 @@ all doctests ran in 1.71s; merged doctests compilation took 1.65s
    Compiling libm v0.2.16
    Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work)
    Compiling ricemath-thinfilm-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/capi)
+    Finished `release` profile [optimized] target(s) in 15.21s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Java: Java 22 FFM compile, header coverage, replay, threads and user page
+Java header coverage: 119 exports
+Java bit-exact replay: 10644 rows
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java four-thread replay passed
+Java user page and executable example passed
+Java checks passed in 2.052 s
+Java loader property, environment, jar, system path and missing-file checks passed
+Java header coverage: 119 exports
+Java bit-exact replay: 10644 rows
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java four-thread replay passed
+Java user page and executable example passed
+Java checks passed in 1.950 s
+
+== C#: build with no package source, format check, header coverage, replay, threads and user page
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/csharp/tests/Tests.csproj (in 221 ms).
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/csharp/src/RiceMath.Thinfilm.csproj (in 205 ms).
+  RiceMath.Thinfilm -> /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/target/csharp/bin/RiceMath.Thinfilm/Debug/net10.0/RiceMath.Thinfilm.dll
+  Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/target/csharp/bin/Tests/Debug/net10.0/Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:10.40

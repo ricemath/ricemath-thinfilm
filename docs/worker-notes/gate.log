@@ -3948,3 +3948,7 @@ ok 74 - range shapes and polarization reject malformed inputs
 
 == XLL: clang-tidy and cppcheck
 [1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/excel-xll/tests/harness.c.
+158764 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/excel-xll/tests/replay.c.

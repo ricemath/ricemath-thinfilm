@@ -3236,3 +3236,37 @@ All checks passed!
    Compiling pyo3-macros v0.30.1
     Checking pyrmaththinfilm-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/python/pyo3)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.77s
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/target/pyo3-venv/bin/python
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features from pyproject.toml
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmaththinfilm-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 9.99s
+📦 Built wheel for abi3 Python ≥ 3.11 to /tmp/skybuild-worker-demand-c6a7db0db7d242fdaaa22e99532aaf87/.tmp2KMGAm/pyrmaththinfilm_pyo3-0.1.2-cp311-abi3-linux_x86_64.whl
+✏️ Setting installed package as editable
+🛠 Installed pyrmaththinfilm-pyo3-0.1.2
+........................................................................ [ 77%]
+.....................                                                    [100%]
+93 passed in 1.28s
+
+== Python: wheel build (maturin, pyo3), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/target/wheels/pyrmaththinfilm-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+.......................                                                  [100%]
+23 passed in 1.62s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Thinfilm/Error.pm syntax OK
+perl/lib/Math/RiceMath/Thinfilm/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Thinfilm.pm syntax OK

@@ -287,10 +287,14 @@ def test_stubs_match_the_module(root: Path, ctypes_package: ModuleType, native: 
     public = _stub_parameters(ast.parse((folder / "__init__.pyi").read_text(encoding="utf-8")))
     own_tree = ast.parse((folder / "_native_pyo3.pyi").read_text(encoding="utf-8"))
     own = _stub_parameters(own_tree)
-    assert any(
-        isinstance(node, ast.ImportFrom) and node.level == 1 and node.names[0].name == "*"
+    # ruff's isort puts each `as` import in its own statement, so collect the names of all of them.
+    imported = {
+        alias.name
         for node in own_tree.body
-    )
+        if isinstance(node, ast.ImportFrom) and node.level == 1
+        for alias in node.names
+    }
+    assert imported >= set(public)
     stubs = public | own
     names = [*_functions(ctypes_package), "check", "raise_core_error"]
     for name in names:

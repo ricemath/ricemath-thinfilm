@@ -154,6 +154,18 @@ def load() -> ctypes.CDLL:
                 ctypes.c_void_p,
             ]
             function.restype = ctypes.c_int32
+    for name, (kinds, _) in PROTOTYPES.items():
+        for single, suffix in ((False, ""), (True, "_f32")):
+            function = getattr(library, "rm_thinfilm_" + name + "_propagate" + suffix, None)
+            if function is not None:
+                leads = " ".join(k for k in kinds.split() if k in "PU")
+                function.argtypes = [
+                    *_argtypes(leads, SCALAR[single]),
+                    *[ctypes.c_void_p] * 8,
+                ]
+                function.restype = ctypes.c_int32
+    library.rm_thinfilm_uncertain_note_text.argtypes = [ctypes.c_int32]
+    library.rm_thinfilm_uncertain_note_text.restype = ctypes.c_char_p
     for name, (argtypes, restype) in FIXED.items():
         getattr(library, name).argtypes = argtypes
         getattr(library, name).restype = restype

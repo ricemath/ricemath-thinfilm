@@ -167,6 +167,11 @@ fn scope_table_covers_every_public_function() -> std::io::Result<()> {
     declarations(Path::new("src"), &mut pins)?;
     for key in pins.keys() {
         let name = key.strip_prefix("RUST\t").unwrap();
+        // A macro placeholder such as `$prop` is not a function name; the macro
+        // expansions are the rows of the scope page.
+        if name.contains("::$") {
+            continue;
+        }
         let prefix = format!("| `{name}` | ");
         let rows: Vec<_> = doc
             .lines()

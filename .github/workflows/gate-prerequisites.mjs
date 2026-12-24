@@ -102,7 +102,7 @@ test('only repository-file and optional cross-target skip paths remain', () => {
   // ARM64 NEON checks also depend on an optional Rust target and cross-runner tools.
   // The Python wheel step also skips when setuptools or wheel is not installed.
   // The Ada steps print one SKIPPED line when their tool is missing.
-  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed|setuptools or wheel is not installed|ARM64 batch tests need qemu-aarch64 and aarch64-linux-gnu-gcc|ARM64 NEON checks need the aarch64-unknown-linux-gnu Rust target|(?:gprbuild|gnatformat|gnatcheck|gnatprove)[^;]* is not installed|gprbuild or AUnit is not installed|gfortran is not installed; Fortran tests)/;
+  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed|setuptools or wheel is not installed|ARM64 batch tests need qemu-aarch64 and aarch64-linux-gnu-gcc|ARM64 NEON checks need the aarch64-unknown-linux-gnu Rust target|(?:gprbuild|gnatformat|gnatcheck|gnatprove)[^;]* is not installed|gprbuild or AUnit is not installed|gfortran is not installed; Fortran tests|cobc is not installed; COBOL tests)/;
   for (const line of skips) {
     assert.ok(fileSkip.test(line) || crossSkip.test(line), line);
     if (fileSkip.test(line)) assert.doesNotMatch(line, /installed|\bor tsc\b/);
@@ -286,44 +286,47 @@ test('CI runs setup, prerequisite tests, and the gate in order with pinned actio
 });
 
 const releaseText = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
-const releaseTokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+// Trusted publishing contract: no stored token, the crate token comes from the OIDC step output only.
+const releaseTokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}\n';
 function assertReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
-  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
-  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
+  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n {2}workflow_dispatch:\n/m);
+  assert.match(workflow, /^permissions:\n {2}contents: read\n/m);
+  assert.doesNotMatch(workflow, /secrets\./);
   const [, check, publish] = workflow.split(/^ {2}(?:check|publish-crate):\n/m);
   assert.ok(check && publish, 'jobs check and publish-crate must exist');
-  assert.match(publish, /^ {4}needs: check\n/);
-  assert.match(publish, /^ {4}environment: crates-io$/m);
+  assert.doesNotMatch(check, /id-token|tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
-  assert.match(check, /- run: cargo publish --dry-run --locked/);
-  const gated = "if: steps.exists.outputs.found == 'false'";
+  assert.match(check, /- run: cargo package --locked/);
+  assert.match(publish, /^ {4}needs: check\n/m);
+  assert.match(publish, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)\n/m);
+  assert.match(publish, /^ {4}environment: crates-io$/m);
+  assert.match(publish, /^ {6}id-token: write$/m);
   assert.match(publish, /id: exists/);
-  assert.ok(publish.includes(`- ${gated}\n        run: cargo publish --locked\n${releaseTokenEnv}`),
-    'organisation token must be in the conditional cargo publish step env');
+  assert.equal((workflow.match(/CARGO_REGISTRY_TOKEN/g) ?? []).length, 1);
+  assert.ok(publish.includes(`- run: cargo publish --locked\n        if: steps.exists.outputs.found == 'false'\n${releaseTokenEnv}`),
+    'crate token must come from steps.auth.outputs.token in the conditional cargo publish step env');
 }
 
-test('release workflow: tag trigger, token only in publish step, pinned actions', (t) => {
+test('release workflow: tag trigger, OIDC token only in publish job, pinned actions', (t) => {
   assertReleaseWorkflow(releaseText);
   const result = checkWorkflow(t, releaseText);
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-for (const [name, misplaced] of [
-  ['job level', '    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n'],
-  ['second step', '      - run: echo misplaced-token\n' + releaseTokenEnv],
+for (const [name, mutate, message] of [
+  ['stored secret token', (text) => text.replace('${{ steps.auth.outputs.token }}', '${{ secrets.CARGO_REGISTRY_TOKEN }}'),
+    /secrets/],
+  ['id-token in the check job', (text) => text.replace('  check:\n    runs-on: ubuntu-24.04\n',
+    '  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n'), /doesNotMatch|id-token/],
+  ['environment removed', (text) => text.replace('    environment: crates-io\n', ''), /environment: crates-io/],
 ]) {
-  test(`release workflow: token at ${name} fails`, () => {
+  test(`release workflow: mutation ${name} fails`, () => {
     assertReleaseWorkflow(releaseText);
-    const withoutToken = releaseText.replace(releaseTokenEnv, '');
-    const workflow = name === 'job level'
-      ? withoutToken.replace('    needs: check\n', `    needs: check\n${misplaced}`)
-      : withoutToken + misplaced;
-    assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
-    assert.throws(() => assertReleaseWorkflow(workflow),
-      /organisation token must be in the conditional cargo publish step env/);
+    const workflow = mutate(releaseText);
+    assert.notEqual(workflow, releaseText, 'mutation must change the text');
+    assert.throws(() => assertReleaseWorkflow(workflow), message);
   });
 }
 

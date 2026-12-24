@@ -67,6 +67,10 @@ class PanicError(ThinfilmError, RuntimeError):
 
 class UnknownError(ThinfilmError, RuntimeError):
     """Kind 5: the error has no other class."""
+
+
+class NearLimitWarning(UserWarning):
+    """The interval nominal +/- 2 std_dev of an input reaches a limit or seam of the function."""
 "#;
 
 /// The names of the exception classes, in the order of `_errors.py`.
@@ -103,8 +107,8 @@ const fn kind_name(status: i32) -> &'static str {
 /// The class that the ctypes layer raises for a status code (`_errors.check`).
 const fn class_name(status: i32) -> &'static str {
     match kind_of(status) {
-        1 => "InvalidInputError",
-        2 => "NoValueError",
+        1 | 6 | 7 => "InvalidInputError",
+        2 | 8 => "NoValueError",
         3 => "NullPointerError",
         4 => "PanicError",
         _ => "UnknownError",
@@ -231,6 +235,9 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         class.setattr("__module__", MODULE_NAME)?;
         m.add(name, class)?;
     }
+    let warning = classes.getattr("NearLimitWarning")?;
+    warning.setattr("__module__", MODULE_NAME)?;
+    m.add("NearLimitWarning", warning)?;
     let helpers = PyModule::from_code(
         py,
         args::HELPERS,
@@ -274,6 +281,8 @@ mod tests {
         assert_eq!(status_of(&Error::NoValue { reason: "r" }, &[]), 2);
         assert_eq!(class_name(1 + 256), "InvalidInputError");
         assert_eq!(class_name(9), "UnknownError");
+        assert_eq!(class_name(6), "InvalidInputError");
+        assert_eq!(class_name(8), "NoValueError");
         assert_eq!(kind_name(3), "null_pointer");
     }
 }

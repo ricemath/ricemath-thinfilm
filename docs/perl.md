@@ -1441,7 +1441,8 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 ### 0.1.1 (2026-12-09)
 
-- The Perl module `Math::RiceMath::Thinfilm` 0.1.1 is in this repository, in `perl/`. It is in no package registry. Build it from a checkout.
+- Install the Perl module with `cpanm Math::RiceMath::Thinfilm`. It is on CPAN (version 0.1.2).
+- To build it from a checkout instead, use the `perl/` folder of this repository.
 - Every function has a double-precision name and a single-precision name with the suffix `_f32`.
 - Errors are exception objects with the kind, field and reason of the failure.
 
@@ -1492,3 +1493,41 @@ runs `perl Makefile.PL`, `make distcheck`, and `make dist`. It checks the tarbal
 and verifies the source file list is unchanged. Only this distribution test
 skips when `make` is missing; no distribution artifact is left in the checkout.
 
+
+## Uncertainty
+
+Plain calls do not change. A call with plain numbers has the same signature, the same return type, the same bits and the same error messages as before. This section is for the case where your inputs come from measurements and you want to know how far the result can be off.
+
+To add an uncertainty, give an input as the hash reference `{ value => ..., std_dev => ... }`. You can mix records and plain numbers in one call. A plain number counts as an exact input (`std_dev` 0). `std_dev` has the unit of its input: for a temperature, it is a difference. A complex input is `{ re => $record, im => $record }`; a layer is `{ index => ..., thickness => $record }`.
+
+```perl
+use Math::RiceMath::Thinfilm qw(brewster_angle);
+
+# plain call: a number
+my $angle = brewster_angle( 1.0, 1.5 );    # 0.982793723247329
+
+# uncertain call: the same function, with records
+my $r = brewster_angle( { value => 1.0, std_dev => 0.001 }, { value => 1.5, std_dev => 0.001 } );
+# $r->{value}    0.982793723247329 (the same bits as the plain call)
+# $r->{std_dev}  0.0005547001962252292
+# $r->{gradient} [ -0.46153846153846156, 0.3076923076923077 ]
+```
+
+The result has `value`, `std_dev`, `gradient`, `warnings`, `unavailable` and `inputs`. The `gradient` holds the derivative of each output with respect to each input, in the order of `inputs`. A complex output gives `value`, `std_dev` and `gradient` as `{ re, im }`; a function with several outputs gives array references.
+
+The inputs count as independent. If two inputs are not independent, the `std_dev` of the result is not right. Use the gradient to correct it: for a covariance matrix `C` of the inputs (the squares of the `std_dev` values on its diagonal), the variance of output `k` is the sum over `i` and `j` of `g[i] * g[j] * C[i][j]`, with `g` the gradient row of that output.
+
+```perl
+# two inputs with a correlation of 0.4
+my ( $g, $u, $rho ) = ( $r->{gradient}, [ 0.001, 0.001 ], 0.4 );
+my $variance = $g->[0]**2 * $u->[0]**2 + $g->[1]**2 * $u->[1]**2
+    + 2 * $g->[0] * $g->[1] * $u->[0] * $u->[1] * $rho;
+my $std_dev = sqrt $variance;
+```
+
+- `warnings` is an array reference. When an input is within two standard deviations of the end of its range, or of a place where the formula changes, the result is complete and has a `near_limit` warning that names the input. Each warning also goes to `carp`.
+- When a jump makes one output meaningless, that output is `undef` and `unavailable` maps its name to the reason. The other outputs are normal. When no output is left, the call dies.
+- A `std_dev` that is negative, infinite or NaN dies with an error that names `std_dev`. A nominal value outside its range is an error, as in the plain call.
+- An `Uncertain` object of the RiceMath uncertain library dies with an error, because its correlations would be lost. Pass `{ value => ..., std_dev => ... }` records.
+
+The calculation is the one of the core, through the `_propagate` exports of the C library. No formula is written in Perl.

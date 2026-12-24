@@ -18,11 +18,15 @@ public final class ThinfilmException extends RuntimeException {
         /** No mathematical value. */ NO_VALUE,
         /** Required pointer was null. */ NULL_POINTER,
         /** Native panic was captured. */ PANIC,
-        /** Unknown error. */ UNKNOWN_ERROR;
+        /** Unknown error. */ UNKNOWN_ERROR,
+        /** A standard deviation was negative, infinite or NaN. */ BAD_STD_DEV,
+        /** The correlation matrix was invalid. */ BAD_CORRELATION,
+        /** An output is unavailable. */ UNAVAILABLE,
+        /** Near-limit warning data; a note, never a C status. */ NEAR_LIMIT;
 
         static Kind fromCode(int code) {
             int kind = code & 255;
-            return kind < values().length ? values()[kind] : UNKNOWN_ERROR;
+            return kind < NEAR_LIMIT.ordinal() ? values()[kind] : UNKNOWN_ERROR;
         }
     }
 
@@ -67,9 +71,23 @@ public final class ThinfilmException extends RuntimeException {
         reason = detail.getString(80);
     }
 
+    /** Build an error raised by the binding itself, with no native detail. */
+    ThinfilmException(Kind kind, String field, String reason) {
+        super(kind + ": " + field + ": " + reason);
+        code = kind.ordinal();
+        set = 0;
+        expected = 0;
+        found = 0;
+        index = 0;
+        expectedValue = 0;
+        foundValue = 0;
+        this.field = field;
+        this.reason = reason;
+    }
+
     /** Error category.
      * @return decoded kind */
-    public Kind kind() { return Kind.fromCode(code); }
+    public Kind kind() { return code >= 0 && code < Kind.values().length ? Kind.values()[code] : Kind.fromCode(code); }
     /** Encoded detail code, for diagnostics.
      * @return C detail code */
     public int code() { return code; }

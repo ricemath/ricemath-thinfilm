@@ -155,9 +155,55 @@ def method(base, single, inputs):
 '''
 
 
+PROPAGATE = re.compile(
+    r'(?s)/\*((?:(?!\*/).)*?)n_in=\d+, n_out=(\d+)\. \*/\s*'
+    r'int32_t rm_thinfilm_(\w+?)_propagate\(([^;]*)\);\s*'
+    r'int32_t rm_thinfilm_\w+?_propagate_f32\(([^;]*)\);')
+
+
+def propagations():
+    """Yield (base, single, lead, n_out) for each _propagate export of the uncertain header."""
+    text = (ROOT / 'capi/include/ricemath_thinfilm_uncertain.h').read_text()
+    for _, n_out, base, args, args32 in PROPAGATE.findall(text):
+        for single, signature in ((False, args), (True, args32)):
+            first = signature.split(', ')[0]
+            lead = None if 'const' in first else re.fullmatch(r'(\w+) (\w+)', first).groups()
+            yield base, single, lead, int(n_out)
+
+
+def propagate_method(base, single, lead, n_out):
+    """Render one lower-level Propagate overload."""
+    real = 'float' if single else 'double'
+    params, docs, kind, argument = [], [], '', 'null'
+    if lead:
+        ctype, field = lead
+        argument = camel(field)
+        java = {'int32_t': 'int', 'uint32_t': 'long'}.get(ctype, real)
+        kind = {'int32_t': 'P', 'uint32_t': 'U'}.get(ctype, 'T')
+        params.append(java + ' ' + argument)
+        docs.append('     * @param ' + argument + ' exact ' + field.replace('_', ' '))
+    params += [real + '[] values', real + '[] stdDevs', real + '[] correlation']
+    docs += ['     * @param values input values in the order of the C function',
+             '     * @param stdDevs input standard deviations, same length as values',
+             '     * @param correlation row-major correlation matrix, or null for the identity']
+    convert = 'Native.toDouble' if single else ''
+    call = (f'Native.propagate("{base}", {str(single).lower()}, "{kind}", {argument}, '
+            f'{convert}(values), {convert}(stdDevs), {convert}(correlation), {n_out})')
+    summary = base.replace('_', ' ').capitalize()
+    return f'''    /** {summary} with propagated uncertainty. Calls the C function with _propagate at the end.
+{chr(10).join(docs)}
+     * @return one result per output field
+     */
+    public static UncertainResult[] {camel(base)}Propagate({', '.join(params)}) {{
+        return {call};
+    }}
+'''
+
+
 def generate():
     """Write all header overloads with the shared public declarations."""
-    methods = (method(*declaration) for declaration in declarations())
+    methods = [method(*declaration) for declaration in declarations()]
+    methods += [propagate_method(*item) for item in propagations()]
     (DEST / 'Thinfilm.java').write_text(PREAMBLE + ''.join(methods) + '}\n')
 
 

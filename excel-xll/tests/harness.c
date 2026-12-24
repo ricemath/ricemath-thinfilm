@@ -26,6 +26,9 @@ static struct Expected { const char *procedure; const char *name; const char *ty
 #define UDF(name, id, shape, help) shape(name, id, help)
 #include "udf_list.h"
 #undef UDF
+#define UDFU(name, id, type, args, help, enc, nargs, nin, nout) {"xll_" #name "_u", "THINFILM." #id "_U", type, help, 0},
+#include "udf_u_list.h"
+#undef UDFU
 };
 #undef SHAPE
 static void check(int condition, const char *message) {
@@ -52,7 +55,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     if (function == xlCoerce && count >= 1 && args != NULL && out != NULL && args[0] != NULL) {
         *out = *args[0]; out->xltype |= xlbitXLFree; ++coercions; return xlretSuccess;
     }
-    if (function != xlfRegister || count < 11 || count > 18 || args == NULL || out == NULL) {
+    if (function != xlfRegister || count < 11 || count > 40 || args == NULL || out == NULL) {
         check(0, "unexpected callback or arity"); return 1;
     }
     check(same_string(args[0], "test.xll"), "registration module");
@@ -118,6 +121,90 @@ const XLOPER12 *invoke(HMODULE module, const char *name, const double *args, siz
     for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); ++i) { if (strcmp(name, calls[i].name) == 0) { *registered = 1; return calls[i].function(module, args, length); } }
     return NULL;
 }
+#include "udf_u_calls.h"
+/* Given the reference table, every _U function must give the std_dev of the table. */
+static size_t split_numbers(char *text, double *out, size_t capacity) {
+    size_t count = 0;
+    for (char *part = strtok(text, ";"); part != NULL && count < capacity; part = strtok(NULL, ";")) { out[count++] = strtod(part, NULL); }
+    return count;
+}
+struct UArgs { XLOPER12 operands[32]; XLOPER12 cells[64]; size_t used; size_t cell_used; const XLOPER12 *list[32]; size_t count; };
+static void u_scalar(struct UArgs *a, double value) {
+    XLOPER12 *operand = &a->operands[a->used++];
+    operand->xltype = xltypeNum; operand->val.num = value; a->list[a->count++] = operand;
+}
+static void u_range(struct UArgs *a, const double *values, size_t width) {
+    XLOPER12 *operand = &a->operands[a->used++];
+    operand->xltype = xltypeMulti; operand->val.array.rows = 1; operand->val.array.columns = (int32_t)width;
+    operand->val.array.lparray = &a->cells[a->cell_used];
+    for (size_t i = 0; i < width; ++i) { a->cells[a->cell_used].xltype = xltypeNum; a->cells[a->cell_used++].val.num = values[i]; }
+    a->list[a->count++] = operand;
+}
+static int u_row(HMODULE module, char *line, size_t *seen) {
+    char *field[8] = {0};
+    size_t found = 0;
+    for (char *part = strtok(line, "\t"); part != NULL && found < 8; part = strtok(NULL, "\t")) { field[found++] = part; }
+    if (found != 8 || strtod(field[5], NULL) != 0.0) { return 0; }
+    const struct UCall *entry = NULL;
+    for (size_t i = 0; i < sizeof(ucalls) / sizeof(ucalls[0]); ++i) { if (strcmp(ucalls[i].name, field[0]) == 0) { entry = &ucalls[i]; } }
+    if (entry == NULL) { return 0; }
+    double values[32] = {0};
+    double devs[32] = {0};
+    if (split_numbers(field[3], values, 32) != entry->n_in || split_numbers(field[4], devs, 32) != entry->n_in) { fprintf(stderr, "reference row width: %s\n", entry->name); return 1; }
+    struct UArgs plain = {0};
+    struct UArgs spread = {0};
+    size_t at = 0;
+    for (const char *kind = entry->enc; *kind != '\0'; ++kind) {
+        if (*kind == 'p') { u_scalar(&plain, field[2][0] == 'S' ? 0.0 : 1.0); continue; }
+        if (*kind == 'n' || *kind == 'o') { u_scalar(&plain, 4.0); continue; }
+        size_t width = *kind == 's' ? 1U : (*kind == 'c' ? 2U : 3U);
+        if (width == 1) { u_scalar(&plain, values[at]); u_scalar(&spread, devs[at]); } else { u_range(&plain, &values[at], width); u_range(&spread, &devs[at], width); }
+        at += width;
+    }
+    const XLOPER12 *args[32] = {0};
+    for (size_t i = 0; i < plain.count; ++i) { args[i] = plain.list[i]; }
+    for (size_t i = 0; i < spread.count; ++i) { args[plain.count + i] = spread.list[i]; }
+    const XLOPER12 *got = entry->function(module, args);
+    size_t component = (size_t)strtoul(field[1], NULL, 10);
+    double want = strtod(field[7], NULL);
+    ++*seen;
+    if (got == NULL || got->xltype != xltypeMulti || got->val.array.rows != (int32_t)entry->n_out || got->val.array.columns != 3) { fprintf(stderr, "reference shape: %s\n", entry->name); return 1; }
+    const XLOPER12 *row = &got->val.array.lparray[component * 3];
+    double diff = row[1].val.num - want;
+    if (diff < 0) { diff = -diff; }
+    double scale = want < 0 ? -want : want;
+    if (row[1].xltype != xltypeNum || row[2].xltype != xltypeStr || diff > 1e-9 * (scale > 1e-20 ? scale : 1e-20)) { fprintf(stderr, "reference std_dev: %s component %zu\n", entry->name, component); return 1; }
+    return 0;
+}
+static int test_uncertain(HMODULE module) {
+    FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
+    if (file == NULL) { fprintf(stderr, "FAIL: missing tests/data/uncertain_reference.tsv\n"); return 1; }
+    char line[8192];
+    size_t seen = 0;
+    int bad = 0;
+    while (fgets(line, (int)sizeof(line), file) != NULL) {
+        line[strcspn(line, "\r\n")] = '\0';
+        if (line[0] != '#' && line[0] != '\0') { bad += u_row(module, line, &seen); }
+    }
+    (void)fclose(file);
+    if (seen < 50) { fprintf(stderr, "FAIL: only %zu reference rows replayed\n", seen); ++bad; }
+    /* A blank standard deviation counts as 0; a negative one is #NUM!. */
+    struct UArgs blank = {0};
+    u_scalar(&blank, 1.0); u_scalar(&blank, 1.5);
+    blank.operands[blank.used].xltype = xltypeNil; blank.list[blank.count++] = &blank.operands[blank.used++];
+    blank.operands[blank.used].xltype = xltypeMissing; blank.list[blank.count++] = &blank.operands[blank.used++];
+    const XLOPER12 *answer = call_brewster_angle_u(module, blank.list);
+    if (answer == NULL || answer->xltype != xltypeMulti || answer->val.array.lparray[1].val.num != 0.0) { fprintf(stderr, "FAIL: blank std_dev\n"); ++bad; }
+    struct UArgs negative = {0};
+    u_scalar(&negative, 1.0); u_scalar(&negative, 1.5); u_scalar(&negative, -0.1); u_scalar(&negative, 0.0);
+    answer = call_brewster_angle_u(module, negative.list);
+    if (answer == NULL || answer->xltype != xltypeErr || answer->val.err != xlerrNum) { fprintf(stderr, "FAIL: negative std_dev\n"); ++bad; }
+    struct UArgs edge = {0};
+    u_scalar(&edge, 0.001); u_scalar(&edge, 1.5); u_scalar(&edge, 0.001); u_scalar(&edge, 0.0);
+    answer = call_brewster_angle_u(module, edge.list);
+    if (answer == NULL || answer->xltype != xltypeMulti || answer->val.array.lparray[2].val.str[0] == 0) { fprintf(stderr, "FAIL: near_limit note\n"); ++bad; }
+    return bad;
+}
 #include "docs_checks.h"
 
 static int in_scope(const char *name) {
@@ -182,6 +269,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i) { check(expected[i].seen == 1, "registered exactly once"); }
     check(frees == 1, "module name freed once");
     require_rows();
+    failures += test_uncertain(module);
     failures += docs_check(module);
     check(argc >= 3, "results path argument");
     if (argc >= 3) { failures += replay(module, argv[2]); }

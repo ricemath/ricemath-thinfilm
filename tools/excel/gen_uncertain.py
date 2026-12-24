@@ -235,9 +235,31 @@ def xll_calls(rows):
     return "\n".join(out) + "\n"
 
 
+BEGIN = "<!-- BEGIN _U TABLE (tools/excel/gen_uncertain.py) -->"
+END = "<!-- END _U TABLE -->"
+
+
+def docs_table(rows, xll):
+    out = [BEGIN, "", "| Excel name | Plain function | Arguments after the plain ones | Result rows |", "|---|---|---|---|"]
+    for r in rows:
+        suffix = "_sd" if xll else "_std_dev"
+        devs = ", ".join(f"{pn}{suffix}" for (pn, _), k in zip(r["params"], r["enc"]) if k in WIDTH)
+        out.append(f"| `THINFILM.{r['id']}_U` | `THINFILM.{r['id']}` | {devs} | {r['n_out']} |")
+    out += ["", END]
+    return "\n".join(out)
+
+
+def splice(path, block):
+    text = path.read_text()
+    a, b = text.index(BEGIN), text.index(END) + len(END)
+    return text[:a] + block + text[b:]
+
+
 def outputs():
     rows = build()
     return {
+        "docs/excel.md": splice(ROOT / "docs/excel.md", docs_table(rows, False)),
+        "docs/excel-xll.md": splice(ROOT / "docs/excel-xll.md", docs_table(rows, True)),
         "excel/src/uncertain.ts": typescript(rows),
         "excel/src/uncertain_ids.ts": register(rows),
         "excel-xll/src/udf_u_list.h": xll_list(rows),

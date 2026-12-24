@@ -9,7 +9,7 @@ end
 %!    else
 %!        item = struct('value', number, 'std_dev', spread);
 %!    end
-%!end
+%!endfunction
 
 %!function info = describe(name)
 %!    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
@@ -19,7 +19,7 @@ end
 %!    kinds = cellfun(@(entry) entry{1}, pick(token{1}), 'UniformOutput', false);
 %!    labels = cellfun(@(entry) entry{1}, pick(token{3}), 'UniformOutput', false);
 %!    info = struct('kinds', {kinds}, 'output', token{2}, 'labels', {labels});
-%!end
+%!endfunction
 
 %!function args = build(info, flat, devs, lead, exact)
 %!    k = 0;
@@ -41,7 +41,7 @@ end
 %!                k = k + 3;
 %!        end
 %!    end
-%!end
+%!endfunction
 
 %!function x = part(x, component, output)
 %!    if strcmp(output, 'complex')
@@ -50,15 +50,15 @@ end
 %!    else
 %!        x = x(component + 1);
 %!    end
-%!end
+%!endfunction
 
 %!function same = same_bits(a, b)
 %!    same = isequal(typecast(a, 'uint64'), typecast(b, 'uint64'));
-%!end
+%!endfunction
 
 %!function result = call_named(name, args)
 %!    result = feval(['ricemath.thinfilm.' name], args{:});
-%!end
+%!endfunction
 
 %!function rows = read_rows()
 %!    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
@@ -70,7 +70,7 @@ end
 %!        end
 %!        rows{end + 1} = strsplit(lines{k}, "\t");
 %!    end
-%!end
+%!endfunction
 
 % Scenario 'Plain calls do not change'
 %!test

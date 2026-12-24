@@ -17,7 +17,12 @@ function leadValue(kind: string, polarization: string): number {
   return kind === "p" ? (polarization === "S" ? 0 : 1) : 4;
 }
 
-function buildArgs(spec: string, pol: string, v: number[], u: number[]): { args: (number | Cells)[]; stds: (number | Cells)[] } {
+function buildArgs(
+  spec: string,
+  pol: string,
+  v: number[],
+  u: number[],
+): { args: (number | Cells)[]; stds: (number | Cells)[] } {
   const args: (number | Cells)[] = [];
   const stds: (number | Cells)[] = [];
   let at = 0;
@@ -61,7 +66,10 @@ await test("Given the reference table, when the _U functions run, then std_dev a
     const row = rows[Number(component)];
     assert.ok(row !== undefined, `${name}: no row ${component}`);
     const want = Number(sd);
-    assert.ok(Math.abs((row[1] ?? Number.NaN) - want) <= 1e-9 * Math.max(Math.abs(want), 1e-20), `${name} ${component}: std_dev ${String(row[1])} != ${sd}`);
+    assert.ok(
+      Math.abs((row[1] ?? Number.NaN) - want) <= 1e-9 * Math.max(Math.abs(want), 1e-20),
+      `${name} ${component}: std_dev ${String(row[1])} != ${sd}`,
+    );
     assert.equal(typeof row[2], "string", `${name}: note is text`);
     checked++;
   }

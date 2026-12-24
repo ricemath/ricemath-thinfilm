@@ -8,7 +8,7 @@ import enum
 import inspect
 from typing import TYPE_CHECKING
 
-from . import _native
+from . import _native, _uncertain
 from ._errors import check
 
 if TYPE_CHECKING:
@@ -121,7 +121,10 @@ TABLE = (
     ("fresnel_transmission", "polarization incident transmitted tangential_index"),
     ("interface_reflectance", "polarization incident transmitted tangential_index"),
     ("interface_transmittance", "polarization incident transmitted tangential_index"),
-    ("rough_reflection", "polarization incident transmitted tangential_index wavelength roughness"),
+    (
+        "rough_reflection",
+        "polarization incident transmitted tangential_index wavelength roughness",
+    ),
     (
         "debye_waller_reflection",
         "polarization incident transmitted tangential_index wavelength roughness",
@@ -140,7 +143,10 @@ TABLE = (
     ("film_transmittance", "polarization ambient film substrate wavelength angle"),
     ("film_phase_thickness", "ambient film wavelength angle"),
     ("film_extremum_wavelength", "ambient film_index thickness angle order"),
-    ("film_thickness_from_fringes", "ambient film_index angle wavelength_1 wavelength_2"),
+    (
+        "film_thickness_from_fringes",
+        "ambient film_index angle wavelength_1 wavelength_2",
+    ),
     ("internal_transmittance", "layer tangential_index wavelength"),
     (
         "cascade_reflectance",
@@ -155,9 +161,18 @@ TABLE = (
     ),
     ("slab_reflectance", "polarization ambient slab exit wavelength angle"),
     ("slab_transmittance", "polarization ambient slab exit wavelength angle"),
-    ("incoherent_stack_reflectance", "polarization ambient layers exit wavelength angle"),
-    ("incoherent_stack_transmittance", "polarization ambient layers exit wavelength angle"),
-    ("incoherent_stack_absorptance", "polarization ambient layers exit wavelength angle"),
+    (
+        "incoherent_stack_reflectance",
+        "polarization ambient layers exit wavelength angle",
+    ),
+    (
+        "incoherent_stack_transmittance",
+        "polarization ambient layers exit wavelength angle",
+    ),
+    (
+        "incoherent_stack_absorptance",
+        "polarization ambient layers exit wavelength angle",
+    ),
     ("quarter_wave_thickness", "index wavelength tangential_index"),
     ("bragg_reflectance", "high low pairs ambient substrate"),
     ("ideal_ar_index", "ambient substrate"),
@@ -209,6 +224,12 @@ def _pack(kind: str, value: object, *, single: bool) -> object:
             return (real * len(items))(*items)
 
 
+def _rename(functions: tuple[Callable[..., object], ...], label: str) -> None:
+    for fn in functions:
+        fn.__name__ = label
+        fn.__setattr__("__qualname__", label)
+
+
 def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object]:
     suffix = "_f32" if single else ""
     function = getattr(_native.lib, f"rm_thinfilm_{name}{suffix}")
@@ -220,8 +241,25 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
     cplx = _native.STRUCTS[single][0]
     out_type = {"T": real, "C": cplx, "2": real * 2, "3": real * 3}.get(out_kind)
 
+    can_propagate = hasattr(_native.lib, f"rm_thinfilm_{name}_propagate") and not (
+        set(kinds.split()) & set("AMVNI")
+    )
+
     def call(*args: object, **kwargs: object) -> object:
-        values = iter(signature.bind(*args, **kwargs).arguments.values())
+        bound = signature.bind(*args, **kwargs).arguments
+        try:
+            return plain(bound)
+        except (TypeError, ctypes.ArgumentError):
+            # The plain path found an argument that is not a number.
+            if not _uncertain.is_candidate(tuple(bound.values())):
+                raise
+            if not can_propagate:
+                _uncertain.check_arrays(name, params, kinds.split(), list(bound.values()))
+                raise
+            return _uncertain.propagate(name, params, list(bound.values()), single=single)
+
+    def plain(bound: dict[str, object]) -> object:
+        values = iter(bound.values())
         c_args: list[object] = []
         for kind in kinds.split():
             if kind == "N":
@@ -240,7 +278,7 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
             return Complex(out.re, out.im)
         return _RESULTS[name](*out) if name in _RESULTS else tuple(out)
 
-    call.__name__ = call.__qualname__ = name + suffix
+    _rename((plain, call), name + suffix)
     call.__module__ = "pyrmaththinfilm"
     call.__doc__ = f"Call rm_thinfilm_{name}{suffix}({', '.join(params)}); see docs/c-api.md."
     call.__signature__ = signature  # type: ignore[attr-defined]

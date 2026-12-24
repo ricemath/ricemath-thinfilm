@@ -411,7 +411,17 @@ fn propagate_call<T: Precision>(function: u32, s: &mut State) -> i32 {
     let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
         // SAFETY: the buffers have the extents the table gives for this function.
         unsafe {
-            T::go(name, lead, v.as_ptr(), sd.as_ptr(), ov.as_mut_ptr(), os.as_mut_ptr(), on.as_mut_ptr(), g.as_mut_ptr(), detail_ptr)
+            T::go(
+                name,
+                lead,
+                v.as_ptr(),
+                sd.as_ptr(),
+                ov.as_mut_ptr(),
+                os.as_mut_ptr(),
+                on.as_mut_ptr(),
+                g.as_mut_ptr(),
+                detail_ptr,
+            )
         }
     }));
     let code = match result {

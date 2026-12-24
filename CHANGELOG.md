@@ -2,7 +2,7 @@
 
 ## 0.1.2 (2026-12-14)
 
-- Nothing yet.
+- JavaScript: the functions accept { value, stdDev } records for uncertain results; plain calls do not change.
 
 ## 0.1.1 (2026-12-09)
 

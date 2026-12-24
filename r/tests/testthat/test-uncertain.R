@@ -31,13 +31,14 @@ Ops.uncertain <- function(e1, e2) {
   }
   if (.Generic == "*") {
     if (inherits(e1, "uncertain") && inherits(e2, "uncertain")) stop("test class: no product")
-    return(.mk(.num(e1) * .num(e2), .num(e1) * .der(e2) + .num(e2) * .der(e1)))
+    if (inherits(e1, "uncertain")) return(.mk(e1$n * e2, e1$d * e2))
+    return(.mk(e1 * e2$n, e1 * e2$d))
   }
   stop("test class: operator not supported")
 }
 registerS3method("Ops", "uncertain", Ops.uncertain)
 nominal <- function(x) x$n
-std_dev <- function(x) sqrt(sum(x$d^2 * .reg$sd[names(x$d)]^2))
+std_dev <- function(x) if (!is.null(x$s)) x$s else sqrt(sum(x$d^2 * .reg$sd[names(x$d)]^2))
 covariance <- function(x, y) {
   ids <- intersect(names(x$d), names(y$d))
   sum(x$d[ids] * y$d[ids] * .reg$sd[ids]^2)
@@ -64,14 +65,19 @@ args_for <- function(fn, pol, vals, std, uncertain) {
     i <<- i + 1L
     if (uncertain) U(vals[i], std[i]) else vals[i]
   }
+  cplx <- function() {
+    re <- num()
+    im <- num()
+    if (uncertain) list(re = re, im = im) else complex(real = re, imaginary = im)
+  }
   out <- list()
   for (k in kinds) {
     out[[length(out) + 1L]] <- switch(k,
       P = pol,
       T = num(),
-      C = if (uncertain) list(re = num(), im = num()) else complex(real = vals[i + 1L], imaginary = vals[(i <<- i + 2L)]),
+      C = cplx(),
       L = {
-        z <- if (uncertain) list(re = num(), im = num()) else complex(real = vals[i + 1L], imaginary = vals[(i <<- i + 2L)])
+        z <- cplx()
         list(index = z, thickness = num())
       },
       stop("kind not supported: ", k))
@@ -170,10 +176,10 @@ test_that("corner and jump", {
 })
 
 test_that("bad std_dev and batch input", {
-  bad <- function(s) .mk(1.0, setNames(1, "bad")) -> x
   for (s in c(-0.1, Inf, NaN)) {
-    .reg$sd["bad"] <- s
-    expect_error(brewster_angle(.mk(1.0, c(bad = 1)), 1.5), "std_dev")
+    x <- .mk(1.0, c(bad = 1))
+    x$s <- s
+    expect_error(brewster_angle(x, 1.5), "std_dev")
   }
   expect_error(stack_reflectance(0L, 1.0, list(list(index = U(1.5, 0.01), thickness = 100)),
                                  1.5, 550, 0), "array input", class = "ricemath_thinfilm_type_error")

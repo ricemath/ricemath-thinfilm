@@ -2,12 +2,14 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixture_Reader;
+with Interfaces;
 with Ricemath_Thinfilm.Instances;
 
 package body Uncertain_Tests is
 
    use AUnit.Assertions;
    use Ricemath_Thinfilm;
+   use type Interfaces.Unsigned_64;
 
    package A renames Ricemath_Thinfilm.Instances.Angles_Long_Float;
    package AF renames Ricemath_Thinfilm.Instances.Angles_Float;

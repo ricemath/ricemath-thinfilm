@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- C#: methods of the same name accept `Measured` inputs and give an `UncertainResult`; methods with the ending `Propagate` take spans and a correlation matrix. Plain calls do not change.
+
 - R: the gate builds the package into a temporary library and runs the testthat tests; `r/README.md` is now a user page (install, example, errors, each function with inputs, units and result; the batch functions are listed as not offered).
 - Documentation: new guide `docs/guide/numbers-with-an-uncertainty.md` with the plain and the uncertain call side by side, warnings, unavailable outputs and correlated inputs. README.md has a later section on it, and `docs/pages/functions.md` names the uncertain form, the limits and the jumps of each function in scope. Plain calls do not change.
 - Excel add-in and XLL: 38 new functions with the suffix `_U` (for example `THINFILM.BREWSTER_ANGLE_U`). The arguments are the plain arguments, then one standard deviation for each measured input. The result has one row for each output: value, std_dev and note. Plain formulas do not change. `tools/excel/gen_uncertain.py` generates the code and the table in `docs/excel.md` and `docs/excel-xll.md`.

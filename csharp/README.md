@@ -125,7 +125,7 @@ Each numerical method has a `double` form and a `float` form. The float form tak
 values. Other results are scalars or fresh arrays. Calls may run on multiple threads.
 
 A failure of the library throws `ThinfilmException`. The example shows how to catch one.
-`Kind` is `InvalidInput`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`.
+`Kind` is `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError`, `BadStdDev`, `BadCorrelation` or `Unavailable`.
 `Field` names the argument and `Reason` explains the failure. `ArgumentPosition`,
 `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue` are set when the
 library gives them, and are null otherwise. A method never returns a numeric status code.
@@ -134,6 +134,56 @@ The process does not stop on a rejected input.
 Fixed colour vectors must contain exactly three values. Spectra and all three
 weight arrays must have equal lengths. Stacks have at most 64 layers, ambient first.
 Pair counts range from 0 to 4294967295.
+
+## Numbers with an uncertainty
+
+You can pass a measured number, a value and its standard deviation, to a method of the same name.
+Use `Measured(value, stdDev)` for each real input, in the order of the plain call, and `Measured.Exact(x)`
+for an exact input. A complex input is a `MeasuredComplex` and a layer is a `MeasuredLayer`.
+The result is an `UncertainResult` (an array of them when the function has more than one output) with
+`Value`, `StdDev`, `Gradient`, `Warnings`, `IsAvailable` and `Reason`. Plain calls do not change: they have
+the same signature, the same result bits and the same errors. The plain and the uncertain call side by side:
+
+```csharp
+using System;
+using System.Globalization;
+using RiceMath.Thinfilm;
+
+namespace Examples;
+
+public static class ExampleUncertain
+{
+    public static void Main()
+    {
+        double plain = Thinfilm.BrewsterAngle(1.0, 1.5);
+        Console.WriteLine("Plain: " + plain.ToString("F6", CultureInfo.InvariantCulture));
+        UncertainResult measured = Thinfilm.BrewsterAngle(new Measured(1.0, 0.001), new Measured(1.5, 0.001));
+        Console.WriteLine("Uncertain: " + measured.Value.ToString("F6", CultureInfo.InvariantCulture)
+            + " +/- " + measured.StdDev.ToString("F6", CultureInfo.InvariantCulture));
+        UncertainResult near = Thinfilm.BrewsterAngle(new Measured(1.0, 0.6), Measured.Exact(1.5));
+        Console.WriteLine("Warnings: " + near.Warnings.Count);
+    }
+}
+```
+
+The output is:
+
+```text
+Plain: 0.982794
+Uncertain: 0.982794 +/- 0.000555
+Warnings: 1
+```
+
+A warning (`near_limit`) means that the value plus or minus 2 standard deviations of an input leaves its range.
+You get the full result and the warning, which names the input. `ToString` shows it, for example
+`0.9827937232473291 +/- 0.4 [near_limit ... [input incident]]`. A nominal value outside its range is an error,
+as in the plain call. If a result is next to a place where the formula changes, a jump makes that output
+unavailable: `IsAvailable` is false, and reading `Value`, `StdDev` or `Gradient` throws `ThinfilmException`
+with `Kind` `Unavailable` and the reason. A standard deviation that is negative, infinite or not a number
+throws with `Kind` `BadStdDev` and `Field` `std_dev`. For inputs that are not independent, call the method with the
+ending `Propagate` (for example `BrewsterAnglePropagate`): it takes spans of values and standard deviations
+and a correlation matrix (row-major, or an empty span for independent inputs).
+See [Numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 
 ## Functions
 

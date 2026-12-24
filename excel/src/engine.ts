@@ -8,6 +8,9 @@ export type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
 
 const STATUS_INVALID_INPUT = 1;
 const STATUS_NO_VALUE = 2;
+const STATUS_BAD_STD_DEV = 6;
+const STATUS_BAD_CORRELATION = 7;
+const STATUS_UNAVAILABLE = 8;
 
 let current: ThinfilmModule | undefined;
 
@@ -18,6 +21,11 @@ function defaultFactory(code: ExcelErrorCode, message: string): Error {
 }
 
 let factory: ErrorFactory = defaultFactory;
+
+/** Error cell for an unavailable output: #N/A with the reason. */
+export function notAvailable(reason: string): Error {
+  return factory("#N/A", reason);
+}
 
 /** Sets the loaded wasm module that all functions use. */
 export function setEngine(module: ThinfilmModule): void {
@@ -69,6 +77,12 @@ export function call<T>(fn: () => T): T {
     }
     if (kind === STATUS_NO_VALUE) {
       throw factory("#NUM!", `no value: ${error.reason}`);
+    }
+    if (kind === STATUS_BAD_STD_DEV || kind === STATUS_BAD_CORRELATION) {
+      throw factory("#NUM!", `invalid input "${error.input}": ${error.reason}`);
+    }
+    if (kind === STATUS_UNAVAILABLE) {
+      throw factory("#NUM!", `unavailable: ${error.reason}`);
     }
     throw factory("#VALUE!", error.message);
   }

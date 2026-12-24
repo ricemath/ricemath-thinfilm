@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/thinfilm.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import { uncertainAssociations } from "./uncertain_ids.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: unknown): void;
@@ -81,5 +82,5 @@ Office.onReady(async (): Promise<void> => {
         message,
       ),
   );
-  for (const [id, fn] of Object.entries(associations)) CustomFunctions.associate(id, fn);
+  for (const [id, fn] of Object.entries({ ...associations, ...uncertainAssociations })) CustomFunctions.associate(id, fn);
 });

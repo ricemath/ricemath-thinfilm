@@ -2155,6 +2155,2212 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "BREWSTER_ANGLE_U",
+      "name": "BREWSTER_ANGLE_U",
+      "description": "Brewster angle of one interface, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "incident",
+          "description": "Index of the incident medium, dimensionless, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted",
+          "description": "Index of the transmitted medium, dimensionless, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviation of incident, in the unit of incident; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviation of transmitted, in the unit of transmitted; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRITICAL_ANGLE_U",
+      "name": "CRITICAL_ANGLE_U",
+      "description": "Critical angle of total internal reflection, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "incident",
+          "description": "Index of the incident medium, dimensionless, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted",
+          "description": "Index of the transmitted medium, greater than 0 and less than incident.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviation of incident, in the unit of incident; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviation of transmitted, in the unit of transmitted; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFRACTION_ANGLE_U",
+      "name": "REFRACTION_ANGLE_U",
+      "description": "Angle of refraction of one interface (Snell's law), with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "incident",
+          "description": "Index of the incident medium, dimensionless, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted",
+          "description": "Index of the transmitted medium, dimensionless, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Angle of incidence from the normal in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviation of incident, in the unit of incident; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviation of transmitted, in the unit of transmitted; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TIR_PHASE_SHIFTS_U",
+      "name": "TIR_PHASE_SHIFTS_U",
+      "description": "Phase shifts of total internal reflection, as a one-row array in the order s, p, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "incident",
+          "description": "Index of the incident medium, dimensionless, greater than the transmitted index.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted",
+          "description": "Index of the transmitted medium, dimensionless, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Angle of incidence from the normal in radians, above the critical angle, below pi/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviation of incident, in the unit of incident; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviation of transmitted, in the unit of transmitted; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TIR_PHASE_DIFFERENCE_U",
+      "name": "TIR_PHASE_DIFFERENCE_U",
+      "description": "Total-reflection p-minus-s phase difference, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "incident",
+          "description": "Finite dimensionless index > transmitted > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless finite index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite radians above critical angle and below pi/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviation of incident, in the unit of incident; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviation of transmitted, in the unit of transmitted; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PENETRATION_DEPTH_U",
+      "name": "PENETRATION_DEPTH_U",
+      "description": "Evanescent field 1/e penetration depth, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "incident",
+          "description": "Finite dimensionless index > transmitted > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless finite index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite radians above critical angle and below pi/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviation of incident, in the unit of incident; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviation of transmitted, in the unit of transmitted; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_INDEX_U",
+      "name": "NORMAL_INDEX_U",
+      "description": "Forward-wave normal index, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "index",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_std_dev",
+          "description": "Standard deviations of index, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index_std_dev",
+          "description": "Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRESNEL_REFLECTION_U",
+      "name": "FRESNEL_REFLECTION_U",
+      "description": "Fresnel reflection, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviations of incident, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviations of transmitted, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index_std_dev",
+          "description": "Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRESNEL_TRANSMISSION_U",
+      "name": "FRESNEL_TRANSMISSION_U",
+      "description": "Fresnel transmission, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviations of incident, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviations of transmitted, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index_std_dev",
+          "description": "Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INTERFACE_REFLECTANCE_U",
+      "name": "INTERFACE_REFLECTANCE_U",
+      "description": "Interface reflectance, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviations of incident, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviations of transmitted, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index_std_dev",
+          "description": "Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INTERFACE_TRANSMITTANCE_U",
+      "name": "INTERFACE_TRANSMITTANCE_U",
+      "description": "Interface transmittance, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviations of incident, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviations of transmitted, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index_std_dev",
+          "description": "Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUGH_REFLECTION_U",
+      "name": "ROUGH_REFLECTION_U",
+      "description": "Rough reflection, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness",
+          "description": "Finite RMS roughness >= 0, in the wavelength unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviations of incident, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviations of transmitted, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index_std_dev",
+          "description": "Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness_std_dev",
+          "description": "Standard deviation of roughness, in the unit of roughness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DEBYE_WALLER_REFLECTION_U",
+      "name": "DEBYE_WALLER_REFLECTION_U",
+      "description": "Debye waller reflection, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness",
+          "description": "Finite RMS roughness >= 0, in the wavelength unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviations of incident, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviations of transmitted, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index_std_dev",
+          "description": "Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness_std_dev",
+          "description": "Standard deviation of roughness, in the unit of roughness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUGH_TRANSMISSION_U",
+      "name": "ROUGH_TRANSMISSION_U",
+      "description": "Rough transmission, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness",
+          "description": "Finite RMS roughness >= 0, in the wavelength unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviations of incident, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviations of transmitted, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index_std_dev",
+          "description": "Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness_std_dev",
+          "description": "Standard deviation of roughness, in the unit of roughness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUGH_INTERFACE_REFLECTANCE_U",
+      "name": "ROUGH_INTERFACE_REFLECTANCE_U",
+      "description": "Rough interface reflectance, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness",
+          "description": "Finite RMS roughness >= 0, in the wavelength unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "incident_std_dev",
+          "description": "Standard deviations of incident, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "transmitted_std_dev",
+          "description": "Standard deviations of transmitted, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index_std_dev",
+          "description": "Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness_std_dev",
+          "description": "Standard deviation of roughness, in the unit of roughness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FILM_REFLECTION_U",
+      "name": "FILM_REFLECTION_U",
+      "description": "Coherent single-film reflection, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film_std_dev",
+          "description": "Standard deviations of film, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate_std_dev",
+          "description": "Standard deviations of substrate, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FILM_TRANSMISSION_U",
+      "name": "FILM_TRANSMISSION_U",
+      "description": "Coherent single-film transmission, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film_std_dev",
+          "description": "Standard deviations of film, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate_std_dev",
+          "description": "Standard deviations of substrate, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FILM_REFLECTANCE_U",
+      "name": "FILM_REFLECTANCE_U",
+      "description": "Coherent single-film reflectance, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film_std_dev",
+          "description": "Standard deviations of film, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate_std_dev",
+          "description": "Standard deviations of substrate, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FILM_TRANSMITTANCE_U",
+      "name": "FILM_TRANSMITTANCE_U",
+      "description": "Coherent single-film transmittance, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless n, k range, finite n > 0 and k >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film_std_dev",
+          "description": "Standard deviations of film, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "substrate_std_dev",
+          "description": "Standard deviations of substrate, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FILM_PHASE_THICKNESS_U",
+      "name": "FILM_PHASE_THICKNESS_U",
+      "description": "Complex phase thickness of one film, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film_std_dev",
+          "description": "Standard deviations of film, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FILM_EXTREMUM_WAVELENGTH_U",
+      "name": "FILM_EXTREMUM_WAVELENGTH_U",
+      "description": "Wavelength of a nondispersive film extremum, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film_index",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Finite thickness > 0, in the wavelength unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order",
+          "description": "Finite whole interference order >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film_index_std_dev",
+          "description": "Standard deviation of film_index, in the unit of film_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness_std_dev",
+          "description": "Standard deviation of thickness, in the unit of thickness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FILM_THICKNESS_FROM_FRINGES_U",
+      "name": "FILM_THICKNESS_FROM_FRINGES_U",
+      "description": "Thickness from adjacent extrema of the same kind, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film_index",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_1",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_2",
+          "description": "Finite vacuum wavelength > 0, different from wavelength_1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film_index_std_dev",
+          "description": "Standard deviation of film_index, in the unit of film_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_1_std_dev",
+          "description": "Standard deviation of wavelength_1, in the unit of wavelength_1; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_2_std_dev",
+          "description": "Standard deviation of wavelength_2, in the unit of wavelength_2; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INTERNAL_TRANSMITTANCE_U",
+      "name": "INTERNAL_TRANSMITTANCE_U",
+      "description": "Flux surviving one layer crossing, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "layer",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "layer_std_dev",
+          "description": "Standard deviations of layer, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tangential_index_std_dev",
+          "description": "Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CASCADE_REFLECTANCE_U",
+      "name": "CASCADE_REFLECTANCE_U",
+      "description": "Sum incoherent front and back surface reflections, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "front_reflectance",
+          "description": "Dimensionless finite energy-flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_transmittance",
+          "description": "Dimensionless finite energy-flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_reflectance_back",
+          "description": "Dimensionless finite energy-flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_transmittance_back",
+          "description": "Dimensionless finite energy-flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_reflectance",
+          "description": "Dimensionless finite energy-flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "internal",
+          "description": "Dimensionless finite energy-flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_reflectance_std_dev",
+          "description": "Standard deviation of front_reflectance, in the unit of front_reflectance; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_transmittance_std_dev",
+          "description": "Standard deviation of front_transmittance, in the unit of front_transmittance; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_reflectance_back_std_dev",
+          "description": "Standard deviation of front_reflectance_back, in the unit of front_reflectance_back; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_transmittance_back_std_dev",
+          "description": "Standard deviation of front_transmittance_back, in the unit of front_transmittance_back; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_reflectance_std_dev",
+          "description": "Standard deviation of back_reflectance, in the unit of back_reflectance; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "internal_std_dev",
+          "description": "Standard deviation of internal, in the unit of internal; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CASCADE_TRANSMITTANCE_U",
+      "name": "CASCADE_TRANSMITTANCE_U",
+      "description": "Sum incoherent transmitted flux; requires front_reflectance_back * back_reflectance * internal^2 < 1, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "front_transmittance",
+          "description": "Dimensionless finite flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_reflectance_back",
+          "description": "Dimensionless finite flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_reflectance",
+          "description": "Dimensionless finite flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_transmittance",
+          "description": "Dimensionless finite flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "internal",
+          "description": "Dimensionless finite flux fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_transmittance_std_dev",
+          "description": "Standard deviation of front_transmittance, in the unit of front_transmittance; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_reflectance_back_std_dev",
+          "description": "Standard deviation of front_reflectance_back, in the unit of front_reflectance_back; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_reflectance_std_dev",
+          "description": "Standard deviation of back_reflectance, in the unit of back_reflectance; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_transmittance_std_dev",
+          "description": "Standard deviation of back_transmittance, in the unit of back_transmittance; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "internal_std_dev",
+          "description": "Standard deviation of internal, in the unit of internal; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SLAB_REFLECTANCE_U",
+      "name": "SLAB_REFLECTANCE_U",
+      "description": "Bare slab flux with interference averaged out, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slab",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0, in the wavelength length unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exit",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slab_std_dev",
+          "description": "Standard deviations of slab, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exit_std_dev",
+          "description": "Standard deviation of exit, in the unit of exit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SLAB_TRANSMITTANCE_U",
+      "name": "SLAB_TRANSMITTANCE_U",
+      "description": "Bare slab flux with interference averaged out, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "polarization",
+          "description": "Dimensionless enum integer: 0 = S, 1 = P.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slab",
+          "description": "Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0, in the wavelength length unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exit",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slab_std_dev",
+          "description": "Standard deviations of slab, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exit_std_dev",
+          "description": "Standard deviation of exit, in the unit of exit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "QUARTER_WAVE_THICKNESS_U",
+      "name": "QUARTER_WAVE_THICKNESS_U",
+      "description": "Quarter-wave layer thickness, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "index",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tangential_index",
+          "description": "Dimensionless finite tangential index >= 0 and < index.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_std_dev",
+          "description": "Standard deviation of index, in the unit of index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tangential_index_std_dev",
+          "description": "Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BRAGG_REFLECTANCE_U",
+      "name": "BRAGG_REFLECTANCE_U",
+      "description": "Lossless Bragg mirror reflectance at normal incidence and design wavelength, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "high",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "low",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pairs",
+          "description": "Dimensionless whole pair count in [0, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "high_std_dev",
+          "description": "Standard deviation of high, in the unit of high; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "low_std_dev",
+          "description": "Standard deviation of low, in the unit of low; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "substrate_std_dev",
+          "description": "Standard deviation of substrate, in the unit of substrate; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IDEAL_AR_INDEX_U",
+      "name": "IDEAL_AR_INDEX_U",
+      "description": "Ideal quarter-wave AR film index at normal incidence, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "substrate_std_dev",
+          "description": "Standard deviation of substrate, in the unit of substrate; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "QUARTER_WAVE_AR_REFLECTANCE_U",
+      "name": "QUARTER_WAVE_AR_REFLECTANCE_U",
+      "description": "Quarter-wave AR reflectance at normal incidence, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "film_std_dev",
+          "description": "Standard deviation of film, in the unit of film; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "substrate_std_dev",
+          "description": "Standard deviation of substrate, in the unit of substrate; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "V_COAT_THICKNESSES_U",
+      "name": "V_COAT_THICKNESSES_U",
+      "description": "Design two lossless layers at normal incidence, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outer",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "substrate",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite vacuum wavelength > 0, in the thickness length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outer_std_dev",
+          "description": "Standard deviation of outer, in the unit of outer; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner_std_dev",
+          "description": "Standard deviation of inner, in the unit of inner; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "substrate_std_dev",
+          "description": "Standard deviation of substrate, in the unit of substrate; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BRAGG_BANDWIDTH_U",
+      "name": "BRAGG_BANDWIDTH_U",
+      "description": "Full relative Bragg band width at normal incidence, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "high",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "low",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "high_std_dev",
+          "description": "Standard deviation of high, in the unit of high; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "low_std_dev",
+          "description": "Standard deviation of low, in the unit of low; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOMETRIC_ANGLES_U",
+      "name": "ELLIPSOMETRIC_ANGLES_U",
+      "description": "Angles of complex reflection amplitudes, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "r_p",
+          "description": "Range re, im, dimensionless finite parts and nonzero modulus.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_s",
+          "description": "Range re, im, dimensionless finite parts. Nonzero modulus.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_p_std_dev",
+          "description": "Standard deviations of r_p, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_s_std_dev",
+          "description": "Standard deviations of r_s, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PSEUDO_DIELECTRIC_U",
+      "name": "PSEUDO_DIELECTRIC_U",
+      "description": "Two-phase pseudo dielectric function of reflection amplitudes, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "r_p",
+          "description": "Range re, im, dimensionless finite parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_s",
+          "description": "Range re, im, dimensionless finite parts. Nonzero modulus.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in (0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_p_std_dev",
+          "description": "Standard deviations of r_p, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_s_std_dev",
+          "description": "Standard deviations of r_s, one for each cell in the same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RHO_FROM_ANGLES_U",
+      "name": "RHO_FROM_ANGLES_U",
+      "description": "Complex reflection ratio from measured angles, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "psi",
+          "description": "Finite psi in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta",
+          "description": "Finite delta in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "psi_std_dev",
+          "description": "Standard deviation of psi, in the unit of psi; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_std_dev",
+          "description": "Standard deviation of delta, in the unit of delta; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOMETRIC_NSC_U",
+      "name": "ELLIPSOMETRIC_NSC_U",
+      "description": "Normalized ellipsometric N, C, S values, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "psi",
+          "description": "Finite psi in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta",
+          "description": "Finite delta in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "psi_std_dev",
+          "description": "Standard deviation of psi, in the unit of psi; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_std_dev",
+          "description": "Standard deviation of delta, in the unit of delta; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PSEUDO_DIELECTRIC_FROM_ANGLES_U",
+      "name": "PSEUDO_DIELECTRIC_FROM_ANGLES_U",
+      "description": "Two-phase pseudo dielectric function from measured angles, with the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "psi",
+          "description": "Finite psi in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta",
+          "description": "Finite delta in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient",
+          "description": "Dimensionless finite lossless index > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite incidence angle in radians, in (0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "psi_std_dev",
+          "description": "Standard deviation of psi, in the unit of psi; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_std_dev",
+          "description": "Standard deviation of delta, in the unit of delta; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_std_dev",
+          "description": "Standard deviation of ambient, in the unit of ambient; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

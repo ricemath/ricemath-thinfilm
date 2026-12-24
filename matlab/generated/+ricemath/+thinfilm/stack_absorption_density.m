@@ -15,5 +15,5 @@ function [out, err] = stack_absorption_density(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    [out, err] = ricemath_thinfilm_call('stack_absorption_density', {'1', '1', 'layers', 'complex', '1', '1', '1', '1'}, 'slice_real', varargin, nargout);
+    [out, err] = ricemath_thinfilm_call('stack_absorption_density', {'1', '1', 'layers', 'complex', '1', '1', '1', '1'}, 'slice_real', varargin, nargout, {'polarization', 'ambient', 'layers', 'substrate', 'wavelength', 'angle', 'layer', 'depth'});
 end

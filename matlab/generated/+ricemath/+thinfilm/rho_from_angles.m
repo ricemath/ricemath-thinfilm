@@ -7,5 +7,5 @@ function [out, err] = rho_from_angles(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    [out, err] = ricemath_thinfilm_call('rho_from_angles', {'1', '1'}, 'complex', varargin, nargout);
+    [out, err] = ricemath_thinfilm_call('rho_from_angles', {'1', '1'}, 'complex', varargin, nargout, {'psi', 'delta'});
 end

@@ -742,13 +742,12 @@ pub fn ellipsometric_angles_propagate<T: Float>(
     )?;
     let run = Run::new(values, std_dev, correlation, ELL, true)?;
     let x = seeds(values);
-    let (rp_re, rp_im, rs_re, rs_im) = (x[0], x[1], x[2], x[3]);
     // |r_p|, |r_s| and the phase of r_p conj(r_s); the plain call normalises by |r_p| |r_s|,
     // which leaves the phase unchanged.
-    let mp = (rp_re * rp_re + rp_im * rp_im).sqrt();
-    let ms = (rs_re * rs_re + rs_im * rs_im).sqrt();
-    let z_re = rp_re * rs_re + rp_im * rs_im;
-    let z_im = rp_im * rs_re - rp_re * rs_im;
+    let mp = (x[0] * x[0] + x[1] * x[1]).sqrt();
+    let ms = (x[2] * x[2] + x[3] * x[3]).sqrt();
+    let z_re = x[0] * x[2] + x[1] * x[3];
+    let z_im = x[1] * x[2] - x[0] * x[3];
     let psi = mp.atan2(ms);
     let delta = z_im.atan2(z_re);
     let mut w_psi = None;

@@ -1808,6 +1808,16 @@ The table shows rounded measurements. It is not a limit for every input. We clai
 
 Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. Use this section only when your inputs have a standard deviation. Each in-scope function has a second form with the suffix `_u` that takes a `Measured` number (value, `std_dev`) for each input, in the order of the plain function. The value of the result has the bits of the plain call. The result adds `std_dev` and a `warning` field.
+
+| Plain call | Call with uncertainty |
+|---|---|
+| `brewster_angle(1.0, 1.5)` | `uncertain::brewster_angle_u(Measured::new(1.0, 0.001)?, Measured::new(1.5, 0.01)?)` |
+
+Read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a worked example, warnings, unavailable outputs and correlated inputs.
+
 ## Release notes
 
 

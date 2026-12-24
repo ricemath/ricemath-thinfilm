@@ -107,7 +107,7 @@ before any C call. Frozen result records are iterable, as are returned tuples.
 | `Lab` | lightness, a, b | CIELAB coordinates |
 | `Layer` | index, thickness | One input layer |
 | `LibraryNotFoundError` | OSError | Shared library file missing during import |
-| `NearLimitWarning` | UserWarning | Input within 2 std_dev of its range limit (uncertain numbers) |
+| `NearLimitWarning` | UserWarning | Input near a range limit; see the last section of this page |
 | `NoValueError` | kind 2; also ArithmeticError | Valid input with undefined or nonfinite result |
 | `NullPointerError` | kind 3; also ValueError | Required C pointer is null |
 | `PanicError` | kind 4; also RuntimeError | Captured native panic |

@@ -15,6 +15,8 @@ optical calculations and excludes arrays, batch calls and numeric helpers.
 
 Java has a same-name `Measured` overload for each in-scope method; plain calls do not change.
 
+Python and R: each in-scope function accepts uncertain numbers under its plain name; plain calls do not change. The user pages are `python/README.md`, `docs/python.md` and `r/README.md`.
+
 ## What each calculation gives you
 
 ### brewster_angle

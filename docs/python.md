@@ -291,3 +291,46 @@ Brewster: 0.98279372324732905
 film S f32: 0.0164034776
 critical: 2 2 0 no_value: no total internal reflection
 ```
+
+## Numbers with an uncertainty
+
+The functions of the API table are unchanged. If you want the uncertainty of a result, pass numbers that carry an uncertainty instead of plain `float` values. An uncertain number is any object that has the attributes `nominal` and `std_dev` and the arithmetic operators of a number. The package does not import an uncertainty package and does not need one. The call uses the same function name.
+
+Plain call and uncertain call side by side:
+
+```python
+import pyrmaththinfilm as thinfilm
+
+
+class Num:
+    """A small uncertain number: nominal, std_dev and the operators the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Num(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, k):
+        return Num(k * self.nominal, abs(k) * self.std_dev)
+
+    def __radd__(self, c):
+        return Num(c + self.nominal, self.std_dev)
+
+
+plain = thinfilm.brewster_angle(1.0, 1.5)
+uncertain = thinfilm.brewster_angle(1.0, Num(1.5, 0.01))
+print(f"{plain:.6f}")
+print(f"{uncertain.nominal:.6f} {uncertain.std_dev:.6f}")
+```
+
+```text
+0.982794
+0.982794 0.003077
+```
+
+- Plain calls do not change. A call with plain numbers returns the same type and the same bits as before, and the uncertainty code is not loaded.
+- A call with an uncertain input returns an uncertain result of the same kind as your input. A function with two or more outputs returns its usual record, with an uncertain number in each field and a dictionary `unavailable` that names each field that has no value.
+- If you use one uncertain input in two calls and subtract the results, the standard deviation is the one of the combined derivative, not the one of two independent values.
+- A point where the C function gives an error raises the same error class as a plain call. The message names the input or output. Near a corner or an input limit (within 2 `std_dev`), you get the result and a `NearLimitWarning` that names the input.
+- Array inputs and integer parameters do not take uncertain numbers.

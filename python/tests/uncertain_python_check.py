@@ -71,7 +71,7 @@ def build(
     kinds = _native.PROTOTYPES[name][0].split()
     flat_in = iter(zip(values, std, strict=True))
 
-    def one() -> float | object:
+    def one() -> Any:
         v, s = next(flat_in)
         return U(v, s) if uncertain else v
 
@@ -232,5 +232,5 @@ def stub() -> None:
 
 
 if __name__ == "__main__":
-    globals()[sys.argv[1]]()
+    {"limits": limits, "seam": seam, "errors": errors, "stub": stub}[sys.argv[1]]()
     print("OK", sys.argv[1])

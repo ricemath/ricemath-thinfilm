@@ -272,8 +272,9 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
             return Complex(out.re, out.im)
         return _RESULTS[name](*out) if name in _RESULTS else tuple(out)
 
-    plain.__name__ = plain.__qualname__ = name + suffix
-    call.__name__ = call.__qualname__ = name + suffix
+    for fn in (plain, call):
+        fn.__name__ = name + suffix
+        setattr(fn, "__qualname__", name + suffix)
     call.__module__ = "pyrmaththinfilm"
     call.__doc__ = f"Call rm_thinfilm_{name}{suffix}({', '.join(params)}); see docs/c-api.md."
     call.__signature__ = signature  # type: ignore[attr-defined]

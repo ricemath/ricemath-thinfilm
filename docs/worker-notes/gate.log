@@ -2961,3 +2961,37 @@ SKIPPED: gnatcheck is not installed; Ada lint rules
 Phase 1 of 3: generation of data representation information ...
 Phase 2 of 3: generation of Global contracts ...
 Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (25 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-154926-3c1fd84145dd4b478d43a32c3643d3a8/demand-c6a7db0db7d242fdaaa22e99532aaf87-20261223-181354/work/target/ada/lib/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
+
+OK Basics : Version equals Cargo.toml
+OK Basics : Error texts equal Rust Display
+OK Basics : Types for both float types
+OK Fixture reader : Row counts equal the Go reader
+OK Fixture reader : A bad row names the line
+OK Fixture reader : Number fields
+OK Fixture reader : Replay rules
+OK Angles and color : Replay of the angle and color rows, f64
+OK Angles and color : Replay of the angle and color rows, f32
+OK Angles and color : Ports of the Rust tests
+OK Plane interface and film : Replay of interface and film rows, f64
+OK Plane interface and film : Replay of interface and film rows, f32
+OK Plane interface and film : Ports of the Rust tests
+OK Incoherent and quarter-wave : Replay of incoherent rows, f64
+OK Incoherent and quarter-wave : Replay of incoherent rows, f32
+OK Incoherent and quarter-wave : Ports of the Rust tests
+OK Stack : Fixtures in f64 and f32
+OK Stack : Conservation and limits
+OK Ellipsometry : Fixtures and properties
+OK Docs : Every public function is in docs/ada.md
+OK Docs : The example equals docs/ada.md
+OK Docs : The Alire fields
+
+Total Tests Run:   22
+Successful Tests:  22
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build

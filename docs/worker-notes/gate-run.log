@@ -1,0 +1,9 @@
+
+== retired macOS runners: no workflow file names macos-13 or macos-14
+check_wheels_runners tests: OK
+
+== python/pyproject.toml version equals the root Cargo.toml version
+check_python_version tests passed
+
+== gate prerequisite regression tests
+TAP version 13

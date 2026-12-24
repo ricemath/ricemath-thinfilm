@@ -49,7 +49,15 @@ class UnknownError(ThinfilmError, RuntimeError):
     """Kind 5: the error has no other class."""
 
 
-_BY_KIND = {1: InvalidInputError, 2: NoValueError, 3: NullPointerError, 4: PanicError}
+_BY_KIND = {
+    1: InvalidInputError,
+    2: NoValueError,
+    3: NullPointerError,
+    4: PanicError,
+    6: InvalidInputError,  # bad std_dev
+    7: InvalidInputError,  # bad correlation
+    8: NoValueError,  # every output unavailable
+}
 
 
 def check(code: int, detail: Detail) -> None:

@@ -201,10 +201,12 @@ def propagate(
             warnings.warn(
                 f"{name}: input {origin} is within 2 std_dev of a limit or seam",
                 NearLimitWarning,
-                stacklevel=4,
+                stacklevel=3,
             )
         row = gradient[k * count : (k + 1) * count]
         fields.append(_build(out_value[k], out_std[k], row, inputs, correlation))
+    if outputs == 1:
+        return fields[0]
     return result_class(*fields, unavailable=reasons)
 
 

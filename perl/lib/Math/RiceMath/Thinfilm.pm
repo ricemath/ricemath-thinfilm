@@ -14,7 +14,7 @@ use Math::RiceMath::Thinfilm::FFI   ();
 use Math::RiceMath::Thinfilm::Uncertain ();
 
 our $VERSION = 'v0.1.2';
-our ( @EXPORT_OK, %CODES );
+our ( @EXPORT_OK, %CODES, %INFO );
 
 my $NS = 'Math::RiceMath::Thinfilm::FFI';
 
@@ -278,6 +278,7 @@ sub _install {
     }
     push @EXPORT_OK, $public;
     $CODES{$public} = $codes;    # read by the tests
+    $INFO{$public}  = [ \@argument_names, $codes, $out ];    # read by the tests
     return;
 }
 

@@ -1,6 +1,6 @@
 """Checks for uncertain numbers in the Python package (run by tests/uncertain_python.rs).
 
-Usage: python3 -I tests/python/uncertain_python_check.py <scenario>
+Usage: python3 -I python/tests/uncertain_python_check.py <scenario>
 The scenario names match tests/features/uncertain_python_*.feature. Needs no network.
 """
 
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 os.environ.setdefault(
     "RICEMATH_THINFILM_LIB", str(ROOT / "target/release/libricemath_thinfilm_capi.so")
 )
-sys.path[:0] = [str(ROOT / "python"), str(ROOT / "tests" / "python")]
+sys.path[:0] = [str(ROOT / "python"), str(ROOT / "python" / "tests")]
 
 import pyrmaththinfilm as p
 from pyrmaththinfilm import _native

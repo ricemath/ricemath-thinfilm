@@ -14,7 +14,9 @@ end
 %!function info = describe(name)
 %!    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 %!    text = fileread(fullfile(root, 'matlab', 'generated', '+ricemath', '+thinfilm', [name '.m']));
-%!    token = regexp(text, 'ricemath_thinfilm_call\(''\w+'', \{([^}]*)\}, ''(\w+)'', varargin, nargout, \{([^}]*)\}', 'tokens', 'once');
+%!    pattern = ['ricemath_thinfilm_call\(''\w+'', \{([^}]*)\}, ''(\w+)'', ' ...
+%!               'varargin, nargout, \{([^}]*)\}'];
+%!    token = regexp(text, pattern, 'tokens', 'once');
 %!    pick = @(piece) regexp(piece, '''([^'']*)''', 'tokens');
 %!    kinds = cellfun(@(entry) entry{1}, pick(token{1}), 'UniformOutput', false);
 %!    labels = cellfun(@(entry) entry{1}, pick(token{3}), 'UniformOutput', false);
@@ -34,10 +36,13 @@ end
 %!                k = k + 1;
 %!                args{i} = rec(flat(k), devs(k), exact);
 %!            case 'complex'
-%!                args{i} = struct('re', rec(flat(k + 1), devs(k + 1), exact), 'im', rec(flat(k + 2), devs(k + 2), exact));
+%!                args{i} = struct('re', rec(flat(k + 1), devs(k + 1), exact), ...
+%!                                 'im', rec(flat(k + 2), devs(k + 2), exact));
 %!                k = k + 2;
 %!            case 'layer'
-%!                args{i} = struct('index', struct('re', rec(flat(k + 1), devs(k + 1), exact), 'im', rec(flat(k + 2), devs(k + 2), exact)), 'thickness', rec(flat(k + 3), devs(k + 3), exact));
+%!                args{i} = struct('index', struct('re', rec(flat(k + 1), devs(k + 1), exact), ...
+%!                                                 'im', rec(flat(k + 2), devs(k + 2), exact)), ...
+%!                                 'thickness', rec(flat(k + 3), devs(k + 3), exact));
 %!                k = k + 3;
 %!        end
 %!    end
@@ -81,7 +86,9 @@ end
 %! assert(class(ricemath.thinfilm.brewster_angle(single(1), single(1.5))), 'single');
 %! [result, err] = ricemath.thinfilm.brewster_angle(-1, 1.5);
 %! assert(err.message, 'invalid input incident: must be greater than 0');
-%! assert(isfield(ricemath.thinfilm.fresnel_reflection(0, struct('re', 1, 'im', 0), struct('re', 1.5, 'im', 0), 0.3), 're'));
+%! one = struct('re', 1, 'im', 0);
+%! two = struct('re', 1.5, 'im', 0);
+%! assert(isfield(ricemath.thinfilm.fresnel_reflection(0, one, two, 0.3), 're'));
 %! try
 %!     ricemath.thinfilm.brewster_angle('a', 1.5);
 %!     error('test:missing', 'expected an error');
@@ -126,7 +133,8 @@ end
 %!         sd = part(result.std_dev, component, info.output);
 %!         assert(abs(sd - want_sd) <= 1e-9 * (1 + abs(want_sd)), [name ' std_dev']);
 %!         plain = call_named(name, build(info, flat, devs, lead, true));
-%!         assert(same_bits(part(result.value, component, info.output), part(plain, component, info.output)), [name ' value bits']);
+%!         got = part(result.value, component, info.output);
+%!         assert(same_bits(got, part(plain, component, info.output)), [name ' value bits']);
 %!         found = true;
 %!         break
 %!     end
@@ -137,10 +145,14 @@ end
 
 % Scenario 'Structs mix with plain numbers'
 %!test
-%! mixed = ricemath.thinfilm.fresnel_reflection(0, struct('re', struct('value', 1, 'std_dev', 0.01), 'im', 0), struct('re', 1.5, 'im', 0), 0.3);
-%! full = ricemath.thinfilm.fresnel_reflection(0, struct('re', struct('value', 1, 'std_dev', 0.01), 'im', struct('value', 0, 'std_dev', 0)), struct('re', struct('value', 1.5, 'std_dev', 0), 'im', struct('value', 0, 'std_dev', 0)), struct('value', 0.3, 'std_dev', 0));
+%! r = @(v, s) struct('value', v, 'std_dev', s);
+%! mixed = ricemath.thinfilm.fresnel_reflection(0, struct('re', r(1, 0.01), 'im', 0), ...
+%!                                             struct('re', 1.5, 'im', 0), 0.3);
+%! full = ricemath.thinfilm.fresnel_reflection(0, struct('re', r(1, 0.01), 'im', r(0, 0)), ...
+%!                                             struct('re', r(1.5, 0), 'im', r(0, 0)), r(0.3, 0));
 %! assert(isequal(mixed, full));
-%! exact = ricemath.thinfilm.brewster_angle(struct('value', 1, 'std_dev', 0), struct('value', 1.5, 'std_dev', 0));
+%! exact = ricemath.thinfilm.brewster_angle(struct('value', 1, 'std_dev', 0), ...
+%!                                           struct('value', 1.5, 'std_dev', 0));
 %! assert(exact.std_dev, 0);
 %! assert(same_bits(exact.value, ricemath.thinfilm.brewster_angle(1, 1.5)));
 %! assert(isempty(fieldnames(exact.unavailable)));
@@ -186,7 +198,8 @@ end
 %! far = ricemath.thinfilm.brewster_angle(struct('value', 1, 'std_dev', 0.001), 1.5);
 %! assert(lastwarn(), '');
 %! assert(isempty(far.near_limit));
-%! corner = ricemath.thinfilm.rho_from_angles(struct('value', 0, 'std_dev', 0.001), struct('value', 1, 'std_dev', 0.001));
+%! corner = ricemath.thinfilm.rho_from_angles(struct('value', 0, 'std_dev', 0.001), ...
+%!                                             struct('value', 1, 'std_dev', 0.001));
 %! assert(any(strcmp(corner.near_limit, 'psi')));
 
 % Scenario outline 'A jump makes an output unavailable'
@@ -194,7 +207,9 @@ end
 %! rows = read_rows();
 %! seen = false;
 %! for pi_over = [0.001 -0.001]
-%!     result = ricemath.thinfilm.ellipsometric_angles(struct('re', 1, 'im', struct('value', 0, 'std_dev', 0.001)), struct('re', struct('value', -1 + pi_over, 'std_dev', 0.001), 'im', 0));
+%!     rp = struct('re', 1, 'im', struct('value', 0, 'std_dev', 0.001));
+%!     rs = struct('re', struct('value', -1 + pi_over, 'std_dev', 0.001), 'im', 0);
+%!     result = ricemath.thinfilm.ellipsometric_angles(rp, rs);
 %!     names = fieldnames(result.unavailable);
 %!     if ~isempty(names)
 %!         seen = true;
@@ -213,7 +228,9 @@ end
 %! section = strfind(page, '## Uncertainty');
 %! assert(~isempty(plain) && ~isempty(section) && plain(1) < section(1));
 %! tail = page(section(1):end);
-%! for needle = {'Plain calls do not change', 'independent', 'gradient', 'Uncertain', 'cannot be recognized'}
+%! words = {'Plain calls do not change', 'independent', 'gradient', 'Uncertain', ...
+%!          'cannot be recognized'};
+%! for needle = words
 %!     assert(~isempty(strfind(tail, needle{1})), needle{1});
 %! end
 %! assert(isempty(strfind(page(1:section(1)), 'uncertain')));

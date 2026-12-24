@@ -12,7 +12,8 @@ function [out, err] = ricemath_thinfilm_uncertain(name, kinds, output, args, out
         value = args{k};
         if any(strcmp(label, {'polarization', 'pairs', 'order'}))
             if isstruct(value) || ~isnumeric(value) || ~isscalar(value)
-                error('ricemath:thinfilm:arguments', '%s must be a plain number, not a struct', label);
+                error('ricemath:thinfilm:arguments', ...
+                      '%s must be a plain number, not a struct', label);
             end
             lead = double(value);
             continue
@@ -24,9 +25,12 @@ function [out, err] = ricemath_thinfilm_uncertain(name, kinds, output, args, out
                 [values, devs, inputs] = add(values, devs, inputs, value.re, [label '.re']);
                 [values, devs, inputs] = add(values, devs, inputs, value.im, [label '.im']);
             case 'layer'
-                [values, devs, inputs] = add(values, devs, inputs, value.index.re, [label '.index.re']);
-                [values, devs, inputs] = add(values, devs, inputs, value.index.im, [label '.index.im']);
-                [values, devs, inputs] = add(values, devs, inputs, value.thickness, [label '.thickness']);
+                [values, devs, inputs] = add(values, devs, inputs, value.index.re, ...
+                                             [label '.index.re']);
+                [values, devs, inputs] = add(values, devs, inputs, value.index.im, ...
+                                             [label '.index.im']);
+                [values, devs, inputs] = add(values, devs, inputs, value.thickness, ...
+                                             [label '.thickness']);
             otherwise
                 error('ricemath:thinfilm:arguments', '%s does not take uncertain inputs', name);
         end
@@ -54,19 +58,23 @@ function [values, devs, inputs] = add(values, devs, inputs, item, label)
             error('ricemath:thinfilm:arguments', '%s: an array of structs is not supported', label);
         end
         if ~isfield(item, 'value') || ~isfield(item, 'std_dev')
-            error('ricemath:thinfilm:arguments', '%s: a struct needs the fields value and std_dev', label);
+            error('ricemath:thinfilm:arguments', ...
+                  '%s: a struct needs the fields value and std_dev', label);
         end
         number = item.value;
         spread = item.std_dev;
-        if ~isnumeric(spread) || ~isreal(spread) || ~isscalar(spread) || ~(spread >= 0) || isinf(spread)
-            error('ricemath:thinfilm:bad_std_dev', 'std_dev of %s is negative, infinite or NaN', label);
+        if ~isnumeric(spread) || ~isreal(spread) || ~isscalar(spread) || ...
+           ~(spread >= 0) || isinf(spread)
+            error('ricemath:thinfilm:bad_std_dev', ...
+                  'std_dev of %s is negative, infinite or NaN', label);
         end
     else
         number = item;
         spread = 0;
     end
     if ~isnumeric(number) || ~isreal(number) || ~isscalar(number) || issparse(number)
-        error('ricemath:thinfilm:arguments', '%s: an uncertain call takes real scalar numbers', label);
+        error('ricemath:thinfilm:arguments', ...
+              '%s: an uncertain call takes real scalar numbers', label);
     end
     values(end + 1) = double(number);
     devs(end + 1) = double(spread);
@@ -94,14 +102,16 @@ function out = build_result(parts, output, inputs)
             input = inputs{position};
         end
         if kind == 2
-            unavailable.(names{k}) = ['a jump at a seam leaves this output without a finite uncertainty (near ' input ')'];
+            unavailable.(names{k}) = ['a jump at a seam leaves this output without ' ...
+                                      'a finite uncertainty (near ' input ')'];
         elseif kind == 1 && ~any(strcmp(input, near))
             near{end + 1} = input;
         end
     end
     for k = 1:numel(near)
         warning('ricemath:thinfilm:near_limit', ...
-                'near_limit: the two-standard-deviation interval of %s reaches a limit or seam', near{k});
+                'near_limit: the two-standard-deviation interval of %s reaches a limit or seam', ...
+                near{k});
     end
     if strcmp(output, 'complex')
         out.value = struct('re', parts{1}(1), 'im', parts{1}(2));

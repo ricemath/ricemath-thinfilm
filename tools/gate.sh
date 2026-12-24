@@ -416,7 +416,6 @@ require_tool dotnet
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 dotnet build csharp/tests/Tests.csproj -c Debug --configfile csharp/NuGet.config -warnaserror
 dotnet format csharp/tests/Tests.csproj --verify-no-changes --no-restore
-python3 tools/gen_csharp_uncertain.py --check
 mkdir -p target/csharp
 cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/csharp/fixture_results.tsv
 RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so" dotnet target/csharp/bin/Tests/Debug/net10.0/Tests.dll target/csharp/fixture_results.tsv

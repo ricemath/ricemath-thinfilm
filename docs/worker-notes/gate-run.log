@@ -2166,3 +2166,663 @@ ok 4 - ARM64 gate with missing aarch64-linux-gnu-gcc
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.16s
+     Running unittests src/lib.rs (target/debug/build/ricemath-thinfilm/694dbe9d43405dc4/out/ricemath_thinfilm-694dbe9d43405dc4)
+
+running 14 tests
+test complex::tests::arithmetic ... ok
+test complex::tests::phase_factor ... ok
+test error::tests::checks ... ok
+test complex::tests::square_root_branches ... ok
+test error::tests::index_and_value_checks ... ok
+test float::tests::constants ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::libm_functions_are_used_more ... ok
+test interface::tests::branch_rule ... ok
+test interface::tests::branch_rule_sign_and_zero_bits ... ok
+test interface::tests::normal_incidence_convention ... ok
+test types::tests::parts ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/angles.rs (target/debug/build/ricemath-thinfilm/33f6aa13dd8c8e81/out/angles-33f6aa13dd8c8e81)
+
+running 8 tests
+test brewster_angles_sum_to_a_right_angle ... ok
+test f32_agrees_with_f64 ... ok
+test no_value_and_a_bad_angle ... ok
+test refraction_at_the_critical_angle_is_a_right_angle ... ok
+test p_reflectance_is_zero_at_the_brewster_angle ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/ar_design.rs (target/debug/build/ricemath-thinfilm/b5308dc70dc9e557/out/ar_design-b5308dc70dc9e557)
+
+running 7 tests
+test extreme_indices_stay_finite ... ok
+test quarter_wave_film_matches_film_reflectance ... ok
+test v_coat_without_a_solution_in_range ... ok
+test v_coat_stack_reflects_nothing ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/batch.rs (target/debug/build/ricemath-thinfilm/3d096fb7b8eb0b8a/out/batch-3d096fb7b8eb0b8a)
+
+running 5 tests
+test wrong_lengths_return_error_and_write_nothing ... ok
+test lanes_match_scalar_f32 ... ok
+test lanes_match_scalar_f64 ... ok
+test exceptional_lanes_match_scalar ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/color.rs (target/debug/build/ricemath-thinfilm/a9273a76b7f7da26/out/color-a9273a76b7f7da26)
+
+running 7 tests
+test f32_agrees_with_f64 ... ok
+test invalid_slices_name_the_first_difference ... ok
+test scaling_weights_by_seven ... ok
+test spectrum_of_one_has_y_100 ... ok
+test white_point_and_chromaticity_bound ... ok
+test common::common_helpers_are_used ... ok
+test replay_counts ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/color2.rs (target/debug/build/ricemath-thinfilm/a4acb26cbc7abf46/out/color2-a4acb26cbc7abf46)
+
+running 5 tests
+test differences_symmetric_zero_and_f32 ... ok
+test inverse_round_trip ... ok
+test lch_range ... ok
+test replay_rows ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-thinfilm/0192af66882267de/out/doc_examples-0192af66882267de)
+
+running 14 tests
+test brewster_critical_and_refraction_angles_block_1 ... ok
+test cie_tristimulus_chromaticity_and_cielab_block_1 ... ok
+test ellipsometric_angles_and_pseudo_dielectric_block_1 ... ok
+test film_and_multilayer_reflectance_block_1 ... ok
+test fresnel_coefficients_and_interface_reflectance_block_1 ... ok
+test incoherent_thick_slab_transmittance_block_1 ... ok
+test quarter_wave_coatings_and_bragg_mirrors_block_1 ... ok
+test readme_explains_tasks_inputs_and_validation ... ok
+test readme_task_groups_have_indexed_guides ... ok
+test readme_has_one_example_in_each_function_section ... ok
+test guide_rust_blocks_have_executable_tests ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_examples_run_and_give_the_printed_result ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/ellips2.rs (target/debug/build/ricemath-thinfilm/91d870d9ae31fc2f/out/ellips2-91d870d9ae31fc2f)
+
+running 2 tests
+test generated_references ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/ellipsometry.rs (target/debug/build/ricemath-thinfilm/b5c247a6e30671a9/out/ellipsometry-b5c247a6e30671a9)
+
+running 8 tests
+test a_common_complex_factor_leaves_the_angles_unchanged ... ok
+test bare_substrate_pseudo_dielectric_is_n_squared ... ok
+test f32_agrees_with_f64 ... ok
+test equal_coefficients_give_psi_of_pi_over_4_and_delta_0 ... ok
+test zero_reflection_and_a_zero_angle ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/film.rs (target/debug/build/ricemath-thinfilm/4eb82c8e6272ba53/out/film-4eb82c8e6272ba53)
+
+running 9 tests
+test f32_agrees_with_f64 ... ok
+test invalid_thickness_and_angle ... ok
+test lossless_film_conserves_energy ... ok
+test quarter_and_half_wave_limits ... ok
+test thick_gold_is_bulk_and_finite ... ok
+test zero_thickness_is_bare_substrate ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-thinfilm/61569bc69572a098/out/fixtures-61569bc69572a098)
+
+running 4 tests
+test both_files_hold_the_plan ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test common::common_helpers_are_used ... ok
+test the_hard_cases_have_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-thinfilm/5ae5266826fa7a1b/out/fn_docs-5ae5266826fa7a1b)
+
+running 5 tests
+test missing_sections_report_location ... ok
+test common::common_helpers_are_used ... ok
+test crate_passes_documentation_check ... ok
+test result_requires_errors_only_in_return_type ... ok
+test methods_attributes_and_false_headings ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/fringes.rs (target/debug/build/ricemath-thinfilm/7549cf75d7f9e72b/out/fringes-7549cf75d7f9e72b)
+
+running 4 tests
+test equal_wavelengths_name_the_second ... ok
+test round_trip_zero_slope_and_phase ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/inc_stack.rs (target/debug/build/ricemath-thinfilm/67faf66544f5ef93/out/inc_stack-67faf66544f5ef93)
+
+running 4 tests
+test replay_f64 ... ok
+test replay_f32 ... ok
+test slab_and_lossless_properties ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/incoherent.rs (target/debug/build/ricemath-thinfilm/07aeb4720b6c0f14/out/incoherent-07aeb4720b6c0f14)
+
+running 9 tests
+test f32_agrees_with_f64 ... ok
+test cascade_argument_above_one_names_front_reflectance ... ok
+test lossless_slab_conserves_energy ... ok
+test lossless_internal_transmittance_is_one_and_absorption_grows ... ok
+test thick_absorbing_slab_is_the_front_interface ... ok
+test slab_equals_the_cascade_of_its_interfaces ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/interface.rs (target/debug/build/ricemath-thinfilm/afc0a858b4bfca4a/out/interface-afc0a858b4bfca4a)
+
+running 6 tests
+test absorbing_media_and_f32 ... ok
+test normal_brewster_and_total_reflection ... ok
+test energy_is_conserved_and_transmittance_is_reciprocal ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/layer_abs.rs (target/debug/build/ricemath-thinfilm/a710cd42f945b1e2/out/layer_abs-a710cd42f945b1e2)
+
+running 4 tests
+test out_length_and_layer_number ... ok
+test lossless_layers_give_zero ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-thinfilm/69381f915e93a3a3/out/lint_standard-69381f915e93a3a3)
+
+running 5 tests
+test javascript_lint_requires_tools_and_keeps_file_guard ... ok
+test common::common_helpers_are_used ... ok
+test nested_conditional_attributes_are_all_checked ... ok
+test repository_and_required_mutations_pass_self_test ... ok
+test ruff_process_errors_fail_the_check ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.56s
+
+     Running tests/mutants_10_quarterwave_stack.rs (target/debug/build/ricemath-thinfilm/3694ad6b5face7f4/out/mutants_10_quarterwave_stack-3694ad6b5face7f4)
+
+running 1 test
+test sqrt_at_the_scaling_limit_is_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_11_quarterwave_stack.rs (target/debug/build/ricemath-thinfilm/7e2bf2017c776bd9/out/mutants_11_quarterwave_stack-7e2bf2017c776bd9)
+
+running 1 test
+test sqrt_next_to_the_scaling_limit_squares_back ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_color_quarterwave.rs (target/debug/build/ricemath-thinfilm/82238b9c612bf38b/out/mutants_1_color_quarterwave-82238b9c612bf38b)
+
+running 8 tests
+test check_angle_rejects_every_bad_angle ... ok
+test cielab_lightness_at_the_limit_is_linear ... ok
+test cielab_mixes_the_linear_segment_and_the_cube_root ... ok
+test v_coat_accepts_e_equal_to_zero ... ok
+test v_coat_refuses_a_and_e_of_opposite_sign ... ok
+test delta_e2000_hue_wraps_in_both_directions ... ok
+test xyz_from_cielab_at_the_segment_edge_uses_the_linear_branch ... ok
+test v_coat_refuses_a_zero_sign_factor ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_interface_incoherent.rs (target/debug/build/ricemath-thinfilm/1ed23d5ba00f267a/out/mutants_2_interface_incoherent-1ed23d5ba00f267a)
+
+running 4 tests
+test angle_of_pi_over_two_is_rejected_everywhere ... ok
+test evanescent_incident_wave_gives_no_flux_reason ... ok
+test zero_reflection_coefficient_gives_the_zero_reason ... ok
+test zero_cascade_denominator_gives_no_convergence_reason ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_color_quarterwave.rs (target/debug/build/ricemath-thinfilm/cbdc10efdcd56a9f/out/mutants_3_color_quarterwave-cbdc10efdcd56a9f)
+
+running 2 tests
+test quarter_wave_thickness_is_exact_at_normal_incidence ... ok
+test film_extremum_wavelength_is_exact_at_normal_incidence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_color_quarterwave.rs (target/debug/build/ricemath-thinfilm/0ebe895527ab0834/out/mutants_4_color_quarterwave-0ebe895527ab0834)
+
+running 3 tests
+test delta_e2000_keeps_a_hue_difference_of_exactly_pi ... ok
+test delta_e2000_mean_hue_at_a_hue_sum_of_exactly_two_pi ... ok
+test delta_e2000_is_bit_symmetric_across_the_hue_wrap ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_angles_complex.rs (target/debug/build/ricemath-thinfilm/2bf0f2c32da94278/out/mutants_5_angles_complex-2bf0f2c32da94278)
+
+running 3 tests
+test critical_angle_of_a_three_four_five_triangle_in_f64 ... ok
+test sqrt_at_the_scale_boundary_is_finite_and_principal ... ok
+test critical_angle_of_a_three_four_five_triangle_is_correctly_rounded_in_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_quarterwave_color.rs (target/debug/build/ricemath-thinfilm/501f70e02576bde4/out/mutants_6_quarterwave_color-501f70e02576bde4)
+
+running 4 tests
+test cielab_a_star_is_negative_just_above_the_f32_limit ... ok
+test v_coat_with_only_ambient_equal_to_outer_has_no_solution ... ok
+test v_coat_with_only_the_three_inner_indices_equal_has_no_solution ... ok
+test v_coat_with_two_equal_pairs_has_no_solution ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_quarterwave_stack.rs (target/debug/build/ricemath-thinfilm/6ebc5812b6955774/out/mutants_8_quarterwave_stack-6ebc5812b6955774)
+
+running 2 tests
+test lightness_at_the_segment_limit_survives_the_round_trip ... ok
+test tristimulus_of_zero_is_positive_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-thinfilm/f647cebe2b761edd/out/plain_api_unchanged-f647cebe2b761edd)
+
+running 5 tests
+test emit_plain_api ... ignored, explicit stdout emitter for tools/oracle/gen_plain_api.py
+test signature_and_result_mutations_name_the_function ... ok
+test plain_signatures_and_bits_are_unchanged ... ok
+test common::common_helpers_are_used ... ok
+test scope_table_covers_every_public_function ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/profile.rs (target/debug/build/ricemath-thinfilm/2e30c59603e9cc72/out/profile-2e30c59603e9cc72)
+
+running 4 tests
+test precision_agreement ... ok
+test conservation ... ok
+test references ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/quarterwave.rs (target/debug/build/ricemath-thinfilm/9ce4db61eeda70fe/out/quarterwave-9ce4db61eeda70fe)
+
+running 8 tests
+test bandwidth_is_symmetric_and_zero_when_indices_match ... ok
+test f32_agrees_with_f64 ... ok
+test evanescent_thickness_and_a_negative_high_index ... ok
+test normal_incidence_thickness_is_wavelength_over_four_n ... ok
+test reflectance_rises_with_pairs_and_zero_pairs_is_the_substrate ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-thinfilm/e927486309b4b04b/out/readme_for_users-e927486309b4b04b)
+
+running 7 tests
+test readme_starts_with_the_crate_name_the_languages_line_and_a_description ... ok
+test readme_sources_do_not_claim_a_read_source ... ok
+test readme_has_every_link_absolute_or_inside_the_page ... ok
+test readme_gives_the_sections_in_page_order ... ok
+test readme_has_a_full_section_for_every_function_in_the_index ... ok
+test readme_has_release_notes_with_dates_and_the_footer ... ok
+test readme_has_no_text_about_work_on_the_repository ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-thinfilm/fd524a8c4642627b/out/replay_guard-fd524a8c4642627b)
+
+running 14 tests
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_other_polarization - should panic ... ok
+test replay_rejects_the_textbook_bragg_power - should panic ... ok
+test replay_rejects_the_textbook_bandwidth_in_f32 - should panic ... ok
+test common::common_helpers_are_used ... ok
+test variants_parse ... ok
+test replay_rejects_the_textbook_transfer_matrix - should panic ... ok
+test replay_rejects_the_textbook_psi_in_f32 - should panic ... ok
+test replay_rejects_the_textbook_lightness - should panic ... ok
+test helpers_accept_the_f64_oracle ... ok
+test helpers_accept_the_f32_oracle ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/rough.rs (target/debug/build/ricemath-thinfilm/7d69746bcc9aebfb/out/rough-7d69746bcc9aebfb)
+
+running 3 tests
+test equal_wavevectors ... ok
+test replay_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/stack.rs (target/debug/build/ricemath-thinfilm/f4f81330bd23e534/out/stack-f4f81330bd23e534)
+
+running 9 tests
+test empty_slice_matches_the_interface ... ok
+test f32_agrees_with_f64 ... ok
+test negative_thickness_names_layers ... ok
+test quarter_wave_stack_matches_the_closed_form ... ok
+test lossless_stack_conserves_energy ... ok
+test zero_thickness_does_not_change_reflectance ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-thinfilm/8f0c2996d6c1835d/out/sverif-8f0c2996d6c1835d)
+
+running 26 tests
+test all_spec_signatures_in_both_precisions ... ok
+test bragg_bandwidth_equal_indices_is_zero ... ok
+test brewster_equal_media_is_quarter_pi ... ok
+test error_variants_have_fields_and_select_first_input ... ok
+test critical_angle_no_value_when_not_denser_to_rarer ... ok
+test film_rejects_negative_thickness_and_zero_wavelength ... ok
+test finding_critical_angle_large_indices ... ok
+test finding_complex_sqrt_large_finite ... ok
+test finding_current_public_inventory_documentation ... ok
+test finding_every_spec_test_uses_common_helpers ... ok
+test finding_fresh_second_route ... ok
+test finding_missing_f32_documentation ... ok
+test finding_per_item_provenance ... ok
+test finding_matched_index_v_coat ... ok
+test input_boundaries_and_error_order_in_both_precisions ... ok
+test finding_version_example ... ok
+test finding_zero_pairs_extreme_ratio ... ok
+test lossless_interface_conserves_energy ... ok
+test mirror_monotonicity_requires_the_admittance_condition ... ok
+test normal_incidence_reflectance_closed_form ... ok
+test zero_thickness_film_is_the_bare_interface ... ok
+test refraction_beyond_critical_is_no_value_and_right_angle_is_invalid ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test finding_fresh_inventory_covers_specs ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/sverif_scratch.rs (target/debug/build/ricemath-thinfilm/49ba95e67802bdb0/out/sverif_scratch-49ba95e67802bdb0)
+
+running 1 test
+test scratch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tir.rs (target/debug/build/ricemath-thinfilm/99517c241acc9fc1/out/tir-99517c241acc9fc1)
+
+running 5 tests
+test difference_limits_and_f32_agrees ... ok
+test phases_match_fresnel_and_rhomb_case ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-thinfilm/c6dbb759cb0d89e3/out/uncertain-c6dbb759cb0d89e3)
+
+running 12 tests
+test correlations_and_invalid_inputs ... ok
+test measured_contract_and_display ... ok
+test each_input_limit_warns ... ok
+test no_slope_exact_inputs_and_active_inputs ... ok
+test representation_seams_and_roughness_corner ... ok
+test part2_bits_exact_inputs_and_near_limit ... ok
+test nominal_bits_and_exact_uncertainty ... ok
+test mpmath_reference_replay ... ok
+test part3_bits_exact_inputs_and_near_limit ... ok
+test ellipsometric_angles_monte_carlo_psi ... ok
+test common::common_helpers_are_used ... ok
+test monte_carlo_five_functions_and_correlated_inputs ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+   Doc-tests ricemath_thinfilm
+
+running 155 tests
+test src/angles.rs - angles::brewster_angle (line 66) ... ok
+test src/angles.rs - angles::refraction_angle (line 168) ... ok
+test src/angles.rs - angles::penetration_depth (line 293) ... ok
+test src/angles.rs - angles::critical_angle (line 112) ... ok
+test src/batch.rs - batch::chromaticity_batch (line 67) ... ok
+test src/angles.rs - angles::tir_phase_shifts (line 218) ... ok
+test src/batch.rs - batch::delta_e76_batch (line 113) ... ok
+test src/angles.rs - angles::tir_phase_difference (line 263) ... ok
+test src/batch/kernel.rs - batch::kernel::batch_kernel (line 18) ... ok
+test src/batch.rs - batch::ideal_ar_index_batch (line 160) ... ok
+test src/color.rs - color::cielab (line 219) ... ok
+test src/color.rs - color::chromaticity (line 168) ... ok
+test src/color.rs - color::delta_e76 (line 366) ... ok
+test src/color.rs - color::delta_e2000 (line 404) ... ok
+test src/color.rs - color::cielch (line 338) ... ok
+test src/color.rs - color::xyz_from_cielab (line 290) ... ok
+test src/color.rs - color::tristimulus (line 98) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 99) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 64) ... ok
+test src/complex.rs - complex::Complex<T>::cis (line 175) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 32) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 83) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 192) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 115) ... ok
+test src/complex.rs - complex::Complex<T>::real (line 48) ... ok
+test src/ellipsometry.rs - ellipsometry::ellipsometric_nsc (line 260) ... ok
+test src/ellipsometry.rs - ellipsometry::ellipsometric_angles (line 81) ... ok
+test src/ellipsometry.rs - ellipsometry::pseudo_dielectric (line 143) ... ok
+test src/ellipsometry.rs - ellipsometry::pseudo_dielectric_from_angles (line 278) ... ok
+test src/complex.rs - complex::Complex<T>::sqrt (line 141) ... ok
+test src/ellipsometry.rs - ellipsometry::rho_from_angles (line 242) ... ok
+test src/film.rs - film::film_extremum_wavelength (line 417) ... ok
+test src/ellipsometry.rs - ellipsometry::stack_ellipsometric_angles (line 195) ... ok
+test src/film.rs - film::film_reflectance (line 240) ... ok
+test src/film.rs - film::film_thickness_from_fringes (line 463) ... ok
+test src/film.rs - film::film_phase_thickness (line 373) ... ok
+test src/film.rs - film::film_transmission (line 182) ... ok
+test src/film.rs - film::film_reflection (line 121) ... ok
+test src/film.rs - film::film_transmittance (line 301) ... ok
+test src/incoherent.rs - incoherent::cascade_reflectance (line 269) ... ok
+test src/incoherent.rs - incoherent::incoherent_stack_reflectance (line 567) ... ok
+test src/incoherent.rs - incoherent::internal_transmittance (line 214) ... ok
+test src/incoherent.rs - incoherent::slab_transmittance (line 477) ... ok
+test src/incoherent.rs - incoherent::cascade_transmittance (line 339) ... ok
+test src/interface.rs - interface::debye_waller_reflection (line 445) ... ok
+test src/interface.rs - interface::fresnel_reflection (line 195) ... ok
+test src/incoherent.rs - incoherent::slab_reflectance (line 406) ... ok
+test src/interface.rs - interface::fresnel_transmission (line 248) ... ok
+test src/interface.rs - interface::interface_reflectance (line 298) ... ok
+test src/interface.rs - interface::interface_transmittance (line 357) ... ok
+test src/lib.rs - (line 14) ... ok
+test src/interface.rs - interface::rough_transmission (line 470) ... ok
+test src/lib.rs - (line 37) ... ok
+test src/interface.rs - interface::rough_reflection (line 420) ... ok
+test src/interface.rs - interface::rough_interface_reflectance (line 495) ... ok
+test src/interface.rs - interface::normal_index (line 147) ... ok
+test src/lib.rs - VERSION (line 96) ... ok
+test src/quarterwave.rs - quarterwave::bragg_bandwidth (line 342) ... ok
+test src/quarterwave.rs - quarterwave::bragg_reflectance (line 119) ... ok
+test src/quarterwave.rs - quarterwave::ideal_ar_index (line 177) ... ok
+test src/quarterwave.rs - quarterwave::quarter_wave_thickness (line 61) ... ok
+test src/quarterwave.rs - quarterwave::v_coat_thicknesses (line 270) ... ok
+test src/quarterwave.rs - quarterwave::quarter_wave_ar_reflectance (line 207) ... ok
+test src/stack.rs - stack::stack_absorptance (line 401) ... ok
+test src/stack.rs - stack::stack_layer_absorptance (line 478) ... ok
+test src/stack.rs - stack::stack_absorption_density (line 683) ... ok
+test src/stack.rs - stack::stack_layer_absorptances (line 546) ... ok
+test src/stack.rs - stack::stack_reflection (line 157) ... ok
+test src/stack.rs - stack::stack_flux_at (line 654) ... ok
+test src/stack.rs - stack::stack_reflectance (line 276) ... ok
+test src/stack.rs - stack::stack_transmission (line 217) ... ok
+test src/stack.rs - stack::stack_transmittance (line 336) ... ok
+test src/uncertain.rs - uncertain::Complex<T>::new_u (line 95) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 48) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 79) ... ok
+test src/types.rs - types::Layer<T>::new (line 35) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 32) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 65) ... ok
+test src/uncertain/angles.rs - uncertain::angles::brewster_angle_propagate (line 147) ... ok
+test src/uncertain/angles.rs - uncertain::angles::brewster_angle_u (line 118) ... ok
+test src/uncertain/angles.rs - uncertain::angles::critical_angle_propagate (line 205) ... ok
+test src/uncertain/angles.rs - uncertain::angles::penetration_depth_propagate (line 403) ... ok
+test src/uncertain/angles.rs - uncertain::angles::critical_angle_u (line 176) ... ok
+test src/uncertain/angles.rs - uncertain::angles::penetration_depth_u (line 360) ... ok
+test src/uncertain/angles.rs - uncertain::angles::refraction_angle_propagate (line 266) ... ok
+test src/uncertain/angles.rs - uncertain::angles::refraction_angle_u (line 234) ... ok
+test src/uncertain/angles.rs - uncertain::angles::tir_phase_difference_u (line 297) ... ok
+test src/uncertain/angles.rs - uncertain::angles::tir_phase_shifts_u (line 433) ... ok
+test src/uncertain/angles.rs - uncertain::angles::tir_phase_shifts_propagate (line 476) ... ok
+test src/uncertain/angles.rs - uncertain::angles::tir_phase_difference_propagate (line 329) ... ok
+test src/uncertain/film.rs - uncertain::film::Layer<T>::new_u (line 310) ... ok
+test src/uncertain/film.rs - uncertain::film::cascade_reflectance_u (line 886) ... ok
+test src/uncertain/film.rs - uncertain::film::cascade_reflectance_propagate (line 921) ... ok
+test src/uncertain/film.rs - uncertain::film::cascade_transmittance_u (line 971) ... ok
+test src/uncertain/film.rs - uncertain::film::cascade_transmittance_propagate (line 1008) ... ok
+test src/uncertain/film.rs - uncertain::film::film_phase_thickness_propagate (line 607) ... ok
+test src/uncertain/film.rs - uncertain::film::film_extremum_wavelength_propagate (line 689) ... ok
+test src/uncertain/film.rs - uncertain::film::film_extremum_wavelength_u (line 659) ... ok
+test src/uncertain/film.rs - uncertain::film::film_phase_thickness_u (line 573) ... ok
+test src/uncertain/film.rs - uncertain::film::film_reflectance_u (line 492) ... ok
+test src/uncertain/film.rs - uncertain::film::film_reflectance_propagate (line 518) ... ok
+test src/uncertain/film.rs - uncertain::film::film_reflection_propagate (line 465) ... ok
+test src/uncertain/film.rs - uncertain::film::film_thickness_from_fringes_u (line 726) ... ok
+test src/uncertain/film.rs - uncertain::film::film_thickness_from_fringes_propagate (line 755) ... ok
+test src/uncertain/film.rs - uncertain::film::film_transmission_propagate (line 465) ... ok
+test src/uncertain/film.rs - uncertain::film::film_reflection_u (line 439) ... ok
+test src/uncertain/film.rs - uncertain::film::film_transmittance_propagate (line 518) ... ok
+test src/uncertain/film.rs - uncertain::film::internal_transmittance_propagate (line 841) ... ok
+test src/uncertain/film.rs - uncertain::film::film_transmittance_u (line 492) ... ok
+test src/uncertain/film.rs - uncertain::film::film_transmission_u (line 439) ... ok
+test src/uncertain/film.rs - uncertain::film::internal_transmittance_u (line 808) ... ok
+test src/uncertain/film.rs - uncertain::film::slab_reflectance_propagate (line 1097) ... ok
+test src/uncertain/film.rs - uncertain::film::slab_reflectance_u (line 1058) ... ok
+test src/uncertain/film.rs - uncertain::film::slab_transmittance_u (line 1150) ... ok
+test src/uncertain/film.rs - uncertain::film::slab_transmittance_propagate (line 1189) ... ok
+test src/uncertain/interface.rs - uncertain::interface::fresnel_reflection_u (line 369) ... ok
+test src/uncertain/interface.rs - uncertain::interface::debye_waller_reflection_u (line 863) ... ok
+test src/uncertain/interface.rs - uncertain::interface::debye_waller_reflection_propagate (line 929) ... ok
+test src/uncertain/interface.rs - uncertain::interface::fresnel_reflection_propagate (line 427) ... ok
+test src/uncertain/interface.rs - uncertain::interface::fresnel_transmission_propagate (line 525) ... ok
+test src/uncertain/interface.rs - uncertain::interface::fresnel_transmission_u (line 467) ... ok
+test src/uncertain/interface.rs - uncertain::interface::interface_reflectance_u (line 565) ... ok
+test src/uncertain/interface.rs - uncertain::interface::interface_transmittance_propagate (line 715) ... ok
+test src/uncertain/interface.rs - uncertain::interface::interface_reflectance_propagate (line 620) ... ok
+test src/uncertain/interface.rs - uncertain::interface::normal_index_propagate (line 335) ... ok
+test src/uncertain/interface.rs - uncertain::interface::interface_transmittance_u (line 660) ... ok
+test src/uncertain/interface.rs - uncertain::interface::normal_index_u (line 292) ... ok
+test src/uncertain/interface.rs - uncertain::interface::rough_interface_reflectance_propagate (line 1076) ... ok
+test src/uncertain/interface.rs - uncertain::interface::rough_interface_reflectance_u (line 1045) ... ok
+test src/uncertain/interface.rs - uncertain::interface::rough_reflection_propagate (line 821) ... ok
+test src/uncertain/interface.rs - uncertain::interface::rough_reflection_u (line 755) ... ok
+test src/uncertain/interface.rs - uncertain::interface::rough_transmission_propagate (line 1006) ... ok
+test src/uncertain/interface.rs - uncertain::interface::rough_transmission_u (line 971) ... ok
+test src/uncertain/optics.rs - uncertain::optics::bragg_bandwidth_propagate (line 386) ... ok
+test src/uncertain/optics.rs - uncertain::optics::bragg_reflectance_u (line 202) ... ok
+test src/uncertain/optics.rs - uncertain::optics::bragg_bandwidth_u (line 365) ... ok
+test src/uncertain/optics.rs - uncertain::optics::ellipsometric_angles_u (line 705) ... ok
+test src/uncertain/optics.rs - uncertain::optics::bragg_reflectance_propagate (line 226) ... ok
+test src/uncertain/optics.rs - uncertain::optics::ellipsometric_angles_propagate (line 727) ... ok
+test src/uncertain/optics.rs - uncertain::optics::ellipsometric_nsc_propagate (line 665) ... ok
+test src/uncertain/optics.rs - uncertain::optics::pseudo_dielectric_propagate (line 801) ... ok
+test src/uncertain/optics.rs - uncertain::optics::pseudo_dielectric_from_angles_u (line 838) ... ok
+test src/uncertain/optics.rs - uncertain::optics::ideal_ar_index_propagate (line 283) ... ok
+test src/uncertain/optics.rs - uncertain::optics::ellipsometric_nsc_u (line 644) ... ok
+test src/uncertain/optics.rs - uncertain::optics::ideal_ar_index_u (line 262) ... ok
+test src/uncertain/optics.rs - uncertain::optics::quarter_wave_ar_reflectance_propagate (line 335) ... ok
+test src/uncertain/optics.rs - uncertain::optics::pseudo_dielectric_u (line 778) ... ok
+test src/uncertain/optics.rs - uncertain::optics::quarter_wave_ar_reflectance_u (line 313) ... ok
+test src/uncertain/optics.rs - uncertain::optics::rho_from_angles_propagate (line 617) ... ok
+test src/uncertain/optics.rs - uncertain::optics::pseudo_dielectric_from_angles_propagate (line 861) ... ok
+test src/uncertain/optics.rs - uncertain::optics::quarter_wave_thickness_propagate (line 170) ... ok
+test src/uncertain/optics.rs - uncertain::optics::quarter_wave_thickness_u (line 148) ... ok
+test src/uncertain/optics.rs - uncertain::optics::v_coat_thicknesses_propagate (line 479) ... ok
+test src/uncertain/optics.rs - uncertain::optics::rho_from_angles_u (line 596) ... ok
+test src/uncertain/optics.rs - uncertain::optics::v_coat_thicknesses_u (line 450) ... ok
+
+test result: ok. 155 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+all doctests ran in 2.06s; merged doctests compilation took 2.01s
+
+== cargo doc, warnings are errors
+    Checking ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work)
+ Documenting ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work)
+    Checking ricemath-thinfilm-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/capi)
+ Documenting ricemath-thinfilm-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/capi)
+ Documenting ricemath-thinfilm-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.31s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/target/doc/ricemath_thinfilm/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.68s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+356 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work)
+   Compiling ricemath-thinfilm-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/capi)

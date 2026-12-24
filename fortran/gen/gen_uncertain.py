@@ -94,7 +94,7 @@ for name, (lead, n_in, n_out) in cfuncs.items():
         elif kind == "layer":
             flat += [(base, f"{base}%index%re"), (base, f"{base}%index%im"), (base, f"{base}%thickness")]
     assert len(flat) == n_in, (name, len(flat), n_in)
-    assert out_kind[1] == n_out, (name, out_kind, n_out)
+    assert out_kind is not None and out_kind[1] == n_out, (name, out_kind, n_out)
     funcs.append({"name": name, "lead": lead, "n_in": n_in, "n_out": n_out, "inputs": inputs, "out": out_kind, "flat": flat})
 
 # ---------------------------------------------------------------- C interfaces
@@ -183,8 +183,7 @@ body = [HEAD, wrap([f"thinfilm_{f['name']}" for f in funcs], "  public :: ", "  
 for f in funcs:
     n = f"thinfilm_{f['name']}"
     body.append(f"  interface {n}\n    module procedure {n}, {n}_measured\n  end interface {n}\n")
-body.append("\ncontains\n")
-body.append("""  function c_text(code) result(text)
+body.extend(("\ncontains\n", """  function c_text(code) result(text)
     integer, intent(in) :: code
     character(len=:), allocatable :: text
     character(kind=c_char), pointer :: p(:)

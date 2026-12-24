@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- R: the in-scope functions accept S3 objects of the class `uncertain` (accessors `nominal`, `std_dev`, optional `covariance`, and the operators of the class). The result keeps correlations; a near limit raises a `ricemath_thinfilm_near_limit` warning that names the input; a jump gives NA and an `unavailable` entry. Plain calls do not change and `Imports` stays empty.
 - COBOL: copybook `RMTHIN-UNCERTAIN` gives each in-scope function a `-U` entry, with the programs `RMUCALL` and `RMNOTE` and a note field (`near_limit` with the input, or `unavailable`). Plain calls do not change.
 - Tests: `tests/uncertain_coverage.rs` checks that each function in scope has an uncertain call in Ada, Fortran and COBOL. Ada has the six angle functions only; the other Ada functions are listed in the test.
 - Fortran: module `ricemath_thinfilm_uncertain` gives each in-scope function a generic name (the plain name) that also takes `measured` inputs, an optional correlation matrix and a note on each output. Plain calls and the module `ricemath_thinfilm` do not change.

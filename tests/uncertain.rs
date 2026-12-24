@@ -201,8 +201,15 @@ fn mpmath_reference_replay() -> Result<(), Box<dyn core::error::Error>> {
                 let k: usize = component.parse()?;
                 verify(x[k]?, gradient, sd)?;
             }
-            // Hand-written in the C layer; replayed in `capi/tests/propagate.rs`.
-            "ellipsometric_angles" => {}
+            "ellipsometric_angles" => {
+                let x = ellipsometric_angles_propagate(
+                    reference(values)?,
+                    reference(u)?,
+                    Some(matrix(rho)),
+                )?;
+                let k: usize = component.parse()?;
+                verify(x[k]?, gradient, sd)?;
+            }
             _ => return Err("unknown reference function".into()),
         }
     }
@@ -832,5 +839,48 @@ fn part3_bits_exact_inputs_and_near_limit() -> Result<(), Box<dyn core::error::E
     assert!(matches!(flat, Err(UncertainError::Unavailable(_))));
     let exact = v_coat_thicknesses_u(m(1.5), m(1.5), m(1.5), m(1.5), m(550.0))?;
     assert_eq!(exact.outer?.std_dev.to_bits(), 0.0_f64.to_bits());
+    Ok(())
+}
+
+/// Monte Carlo check of `ellipsometric_angles_propagate`: the psi standard deviation of 20000
+/// draws of the four real inputs agrees with the propagated one within 3 percent.
+#[test]
+fn ellipsometric_angles_monte_carlo_psi() -> Result<(), UncertainError> {
+    use ricemath_thinfilm::{Complex, uncertain::ellipsometric_angles_propagate};
+    const N: u32 = 20_000;
+    let values = [-0.2_f64, 0.1, -0.4, 0.05];
+    let sd = [0.002_f64, 0.002, 0.002, 0.002];
+    let [psi, _] = ellipsometric_angles_propagate(values, sd, None)?;
+    let propagated = psi?.output.std_dev;
+    // Deterministic LCG and Box-Muller; no external crate.
+    let mut state: u64 = 0x2545_F491_4F6C_DD1D;
+    let mut uniform = || {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        // 24 high bits of the state: exact in f64.
+        (f64::from((state >> 40) as u32) + 0.5) / f64::from(1_u32 << 24)
+    };
+    let (mut sum, mut sum_sq) = (0.0_f64, 0.0_f64);
+    for _ in 0..N {
+        let mut x = [0.0_f64; 4];
+        for k in 0..4 {
+            let (u1, u2) = (uniform(), uniform());
+            let z = (-2.0 * u1.ln()).sqrt() * (core::f64::consts::TAU * u2).cos();
+            x[k] = values[k] + sd[k] * z;
+        }
+        let angles = ricemath_thinfilm::ellipsometry::ellipsometric_angles(
+            Complex::new(x[0], x[1]),
+            Complex::new(x[2], x[3]),
+        )?;
+        sum += angles[0];
+        sum_sq += angles[0] * angles[0];
+    }
+    let mean = sum / f64::from(N);
+    let monte_carlo = (sum_sq / f64::from(N) - mean * mean).sqrt();
+    assert!(
+        (monte_carlo - propagated).abs() <= 0.03 * propagated,
+        "monte carlo {monte_carlo} vs propagated {propagated}"
+    );
     Ok(())
 }

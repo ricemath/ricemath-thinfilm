@@ -877,6 +877,7 @@ outputs for arbitrary input distributions.
 | `pseudo_dielectric` | `pseudo_dielectric_u`, `pseudo_dielectric_propagate` | Angle and ambient limits warn. Near the poles r_s = 0 and r_p + r_s = 0 the call warns. |
 | `rho_from_angles` | `rho_from_angles_u`, `rho_from_angles_propagate` | Psi near 0 or pi/2 warns; the formula is smooth. |
 | `ellipsometric_nsc` | `ellipsometric_nsc_u`, `ellipsometric_nsc_propagate` | Psi near 0 or pi/2 warns; the formula is smooth. |
+| `ellipsometric_angles` | `ellipsometric_angles_u`, `ellipsometric_angles_propagate` | A coefficient magnitude near 0 warns; delta near the negative real axis of r_p conj(r_s) warns (it wraps there). |
 | `pseudo_dielectric_from_angles` | `pseudo_dielectric_from_angles_u`, `pseudo_dielectric_from_angles_propagate` | Angle, ambient and psi limits warn. Near the pole rho = -1 the call warns. |
 
 There is no finite value jump in these functions. Reaching the multidimensional critical-root point within two standard deviations is

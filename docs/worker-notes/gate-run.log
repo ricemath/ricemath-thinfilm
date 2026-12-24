@@ -2843,3 +2843,33 @@ Java user page and executable example passed
 Java checks passed in 2.042 s
 Java loader property, environment, jar, system path and missing-file checks passed
 Java header coverage: 119 exports
+Java bit-exact replay: 10644 rows
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java errors and input boundaries passed
+Java four-thread replay passed
+Java user page and executable example passed
+Java checks passed in 1.995 s
+
+== C#: build with no package source, format check, header coverage, replay, threads and user page
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/csharp/tests/Tests.csproj (in 233 ms).
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/csharp/src/RiceMath.Thinfilm.csproj (in 211 ms).
+  RiceMath.Thinfilm -> /home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/target/csharp/bin/RiceMath.Thinfilm/Debug/net10.0/RiceMath.Thinfilm.dll
+  Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work/target/csharp/bin/Tests/Debug/net10.0/Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:11.70
+C# header coverage: 119 exports
+C# replay passed: 10644 rows
+C# errors passed
+C# four-thread replay passed
+C# user page and example passed
+C# loader message passed
+
+== C#: NuGet package for this platform, replay from the local package with no library variable

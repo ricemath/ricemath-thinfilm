@@ -14,7 +14,9 @@ fn read(path: &str) -> String {
 
 /// The text of the section that starts at HEADING and ends at the next `## ` heading.
 fn section(text: &str) -> &str {
-    let start = text.find(HEADING).expect("page has the uncertainty section");
+    let start = text
+        .find(HEADING)
+        .expect("page has the uncertainty section");
     let rest = &text[start + HEADING.len()..];
     let end = rest.find("\n## ").unwrap_or(rest.len());
     &rest[..end]
@@ -26,8 +28,14 @@ fn plain_first() {
         let text = read(page);
         let at = text.find(HEADING).expect("section exists");
         let before = text[..at].to_lowercase();
-        assert!(!before.contains("uncertain"), "{page}: word about uncertainty before the section");
-        assert!(!before.contains("std_dev"), "{page}: std_dev before the section");
+        assert!(
+            !before.contains("uncertain"),
+            "{page}: word about uncertainty before the section"
+        );
+        assert!(
+            !before.contains("std_dev"),
+            "{page}: std_dev before the section"
+        );
     }
 }
 
@@ -36,12 +44,22 @@ fn side_by_side_example() {
     for page in PAGES {
         let text = read(page);
         let body = section(&text);
-        assert!(body.contains("brewster_angle(1.0, 1.5)"), "{page}: plain call missing");
-        let uncertain =
-            body.contains("brewster_angle(1.0, Num(1.5, 0.01))") || body.contains("brewster_angle(1.0, x)");
+        assert!(
+            body.contains("brewster_angle(1.0, 1.5)"),
+            "{page}: plain call missing"
+        );
+        let uncertain = body.contains("brewster_angle(1.0, Num(1.5, 0.01))")
+            || body.contains("brewster_angle(1.0, x)");
         assert!(uncertain, "{page}: uncertain call missing");
-        assert!(body.contains("Plain calls do not change."), "{page}: sentence missing");
-        assert_eq!(body.matches("```").count() % 2, 0, "{page}: unclosed code block");
+        assert!(
+            body.contains("Plain calls do not change."),
+            "{page}: sentence missing"
+        );
+        assert_eq!(
+            body.matches("```").count() % 2,
+            0,
+            "{page}: unclosed code block"
+        );
     }
 }
 
@@ -55,14 +73,28 @@ fn scope_table_complete() {
         if !line.starts_with("| `") || !line.contains("| In scope |") {
             continue;
         }
-        let cell = line.split('|').nth(1).unwrap_or("").trim().trim_matches('`');
+        let cell = line
+            .split('|')
+            .nth(1)
+            .unwrap_or("")
+            .trim()
+            .trim_matches('`');
         let name = cell.rsplit("::").next().unwrap_or("");
-        assert!(r.contains(&format!(".rm_object(\"{name}\"")), "R: no uncertain entry for {name}");
-        assert!(py.contains(&format!("def {name}(")) || py.contains(&format!("{name} = ")), "Python: no function {name}");
+        assert!(
+            r.contains(&format!(".rm_object(\"{name}\"")),
+            "R: no uncertain entry for {name}"
+        );
+        assert!(
+            py.contains(&format!("def {name}(")) || py.contains(&format!("{name} = ")),
+            "Python: no function {name}"
+        );
         count += 1;
     }
     assert!(count > 0);
-    assert!(scope.contains("Python and R: each in-scope function"), "scope page lacks the Python and R note");
+    assert!(
+        scope.contains("Python and R: each in-scope function"),
+        "scope page lacks the Python and R note"
+    );
 }
 
 #[test]

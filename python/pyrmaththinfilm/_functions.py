@@ -224,6 +224,12 @@ def _pack(kind: str, value: object, *, single: bool) -> object:
             return (real * len(items))(*items)
 
 
+def _rename(functions: tuple[Callable[..., object], ...], label: str) -> None:
+    for fn in functions:
+        fn.__name__ = label
+        fn.__qualname__ = label
+
+
 def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object]:
     suffix = "_f32" if single else ""
     function = getattr(_native.lib, f"rm_thinfilm_{name}{suffix}")
@@ -272,9 +278,7 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
             return Complex(out.re, out.im)
         return _RESULTS[name](*out) if name in _RESULTS else tuple(out)
 
-    for fn in (plain, call):
-        fn.__name__ = name + suffix
-        setattr(fn, "__qualname__", name + suffix)
+    _rename((plain, call), name + suffix)
     call.__module__ = "pyrmaththinfilm"
     call.__doc__ = f"Call rm_thinfilm_{name}{suffix}({', '.join(params)}); see docs/c-api.md."
     call.__signature__ = signature  # type: ignore[attr-defined]

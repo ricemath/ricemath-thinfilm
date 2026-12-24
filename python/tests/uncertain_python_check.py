@@ -71,7 +71,7 @@ def build(
     kinds = _native.PROTOTYPES[name][0].split()
     flat_in = iter(zip(values, std, strict=True))
 
-    def one() -> object:
+    def one() -> Any:
         v, s = next(flat_in)
         return U(v, s) if uncertain else v
 

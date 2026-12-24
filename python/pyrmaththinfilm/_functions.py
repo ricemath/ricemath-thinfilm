@@ -227,7 +227,7 @@ def _pack(kind: str, value: object, *, single: bool) -> object:
 def _rename(functions: tuple[Callable[..., object], ...], label: str) -> None:
     for fn in functions:
         fn.__name__ = label
-        fn.__qualname__ = label
+        setattr(fn, "__qualname__", label)
 
 
 def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object]:

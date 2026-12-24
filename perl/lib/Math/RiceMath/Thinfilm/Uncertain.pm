@@ -9,7 +9,7 @@ use Scalar::Util qw(blessed looks_like_number);
 use Math::RiceMath::Thinfilm::Error ();
 use Math::RiceMath::Thinfilm::FFI   ();
 
-our $VERSION = 'v0.1.2';
+our $VERSION  = 'v0.1.2';
 our @CARP_NOT = ('Math::RiceMath::Thinfilm');
 
 my $NS   = 'Math::RiceMath::Thinfilm::FFI';
@@ -32,7 +32,10 @@ my %IN_SCOPE = map { $_ => 1 } qw(
     tir_phase_shifts tir_phase_difference penetration_depth
 );
 
-sub in_scope { return $IN_SCOPE{ $_[0] } ? 1 : 0 }
+sub in_scope {
+    my ($name) = @_;
+    return $IN_SCOPE{$name} ? 1 : 0;
+}
 
 sub is_record {
     my ($value) = @_;
@@ -49,13 +52,14 @@ sub _deep {
     my ( $value, $depth ) = @_;
     return 0 if !ref $value;
     return 1 if is_record($value) || is_uncertain_object($value);
-    return 0 if $depth <= 0 || blessed $value;
+    return 0 if $depth <= 0       || blessed $value;
     my @inner = ref $value eq 'HASH' ? values %{$value} : ref $value eq 'ARRAY' ? @{$value} : ();
     return scalar grep { _deep( $_, $depth - 1 ) } @inner;
 }
 
 sub has_record {
-    return scalar grep { _deep( $_, 3 ) } @_;
+    my @args = @_;
+    return scalar grep { _deep( $_, 3 ) } @args;
 }
 
 # One input component: its nominal value and standard deviation.
@@ -68,7 +72,9 @@ sub _comp {
     if ( is_record($value) ) {
         my $std_dev = $value->{std_dev};
         croak "std_dev of $name is negative, infinite or NaN"
-            if !defined $std_dev || !looks_like_number($std_dev) || !( $std_dev >= 0 )
+            if !defined $std_dev
+            || !looks_like_number($std_dev)
+            || !( $std_dev >= 0 )
             || $std_dev >= $INF;
         croak "value of $name must be a number" if !looks_like_number( $value->{value} );
         return ( $value->{value}, $std_dev );
@@ -84,7 +90,8 @@ sub _complex {
         = ref $value eq 'HASH' && !is_record($value) ? @{$value}{qw(re im)}
         : ref $value eq 'ARRAY'                      ? @{$value}[ 0, 1 ]
         :                                              ( $value, 0 );
-    return ( [ "$name.re", _comp( $re, "$name.re" ) ], [ "$name.im", _comp( $im // 0, "$name.im" ) ] );
+    return ( [ "$name.re", _comp( $re, "$name.re" ) ],
+        [ "$name.im", _comp( $im // 0, "$name.im" ) ] );
 }
 
 # The rows [label, value, std_dev] of the real inputs and the lead values of one call.
@@ -96,7 +103,7 @@ sub _flatten {
         if ( exists $LEAD{$name} ) {
             croak "$name must be a plain value, not a record" if ref $value;
             push @lead,
-                $name ne 'polarization' ? $value
+                  $name ne 'polarization'  ? $value
                 : $value =~ m{\A[sS]\z}xms ? 0
                 : $value =~ m{\A[pP]\z}xms ? 1
                 :                            $value;
@@ -117,13 +124,13 @@ sub _flatten {
 
 sub _labels {
     my ($out) = @_;
-    return $out eq 'C' ? [qw(re im)] : [ map { "$_" } 0 .. $SIZE{$out} - 1 ];
+    return $out eq 'C' ? [qw(re im)] : [ map {"$_"} 0 .. $SIZE{$out} - 1 ];
 }
 
 sub _shape {
     my ( $out, @items ) = @_;
-    return $items[0]                                        if $out eq 'D';
-    return { re => $items[0], im => $items[1] }             if $out eq 'C';
+    return $items[0]                            if $out eq 'D';
+    return { re => $items[0], im => $items[1] } if $out eq 'C';
     return [@items];
 }
 
@@ -136,18 +143,20 @@ sub _text {
 }
 
 # Call the core _propagate export; $single selects the f32 form.
-sub call {
+sub call {    ## no critic (Subroutines::ProhibitManyArgs) -- one flat argument list mirrors the core export
     my ( $public, $name, $names, $codes, $out, $single, @args ) = @_;
-    my ( $lead, $rows ) = _flatten( $names, $codes, \@args );
-    my ( $n, $m ) = ( scalar @{$rows}, $SIZE{$out} );
+    my ( $lead, $rows )   = _flatten( $names, $codes, \@args );
+    my ( $n, $m )         = ( scalar @{$rows}, $SIZE{$out} );
     my ( $type, $suffix ) = $single ? ( 'float', '_f32' ) : ( 'double', q{} );
     my @lead_names = grep { exists $LEAD{$_} } @{$names};
     my $function   = $FUNCTION{$public} //= Math::RiceMath::Thinfilm::FFI->function(
         "rm_thinfilm_${name}_propagate$suffix",
         [   ( map { $_ eq 'order' ? $type : $LEAD{$_} } @lead_names ),
             ("${type}[$n]") x 2,
-            'opaque', ("${type}[$m]") x 2,
-            "sint32[$m]", "${type}[" . ( $n * $m ) . ']',
+            'opaque',
+            ("${type}[$m]") x 2,
+            "sint32[$m]",
+            "${type}[" . ( $n * $m ) . ']',
             "record(${NS}::Detail)*"
         ]
     );
@@ -162,6 +171,7 @@ sub call {
     my $status   = $function->(
         @{$lead}, \@value, \@std_dev, undef, $out_vals, $out_sds, $notes, $gradient, $detail
     );
+
     if ($status) {
         my $fields = Math::RiceMath::Thinfilm::FFI->detail_hash($detail);
         Math::RiceMath::Thinfilm::Error->from_detail( { %{$fields}, code => $status } );
@@ -169,13 +179,14 @@ sub call {
     return _result( $out, $m, \@inputs, $out_vals, $out_sds, $notes, $gradient );
 }
 
-sub _result {
+sub _result {    ## no critic (Subroutines::ProhibitManyArgs) -- one value per core output column
     my ( $out, $m, $inputs, $values, $std_devs, $notes, $gradient ) = @_;
     my $n      = scalar @{$inputs};
     my $labels = _labels($out);
     my ( @v, @s, @g, @warnings, %unavailable );
     for my $o ( 0 .. $m - 1 ) {
-        my ( $kind, $input ) = ( $notes->[$o] & 255, $inputs->[ ( $notes->[$o] >> 8 ) - 1 ] // q{} );
+        my ( $kind, $input )
+            = ( $notes->[$o] & 255, $inputs->[ ( $notes->[$o] >> 8 ) - 1 ] // q{} );
         if ( $kind == 2 ) {
             $unavailable{ $labels->[$o] } = _text( 2, $input );
             push @v, undef;
@@ -186,7 +197,12 @@ sub _result {
         if ( $kind == 1 ) {
             my $message = "$input: " . _text( 1, $input );
             push @warnings,
-                { kind => 'near_limit', input => $input, output => $labels->[$o], message => $message };
+                {
+                kind    => 'near_limit',
+                input   => $input,
+                output  => $labels->[$o],
+                message => $message
+                };
             carp $message;
         }
         push @v, $values->[$o];

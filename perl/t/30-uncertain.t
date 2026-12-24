@@ -7,6 +7,8 @@ use FindBin qw($Bin);
 use lib "$Bin/../lib";
 
 use Test2::V0;
+
+## no critic (Subroutines::RequireArgUnpacking, ErrorHandling::RequireCarping, BuiltinFunctions::ProhibitComplexMappings, Modules::RequireEndWithOne) -- short test helpers; a test script has no module end
 use Math::RiceMath::Thinfilm
     qw(brewster_angle fresnel_reflection rho_from_angles ellipsometric_angles);
 

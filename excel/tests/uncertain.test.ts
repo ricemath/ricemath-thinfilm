@@ -75,7 +75,7 @@ await test("Given edge cases, when a _U function runs, then it follows the rules
   assert.equal(blank[0]?.[1], 0);
   assert.throws(() => uncertain.brewsterAngleU(1, 1.5, -0.1, 0), /incident/);
   assert.throws(() => uncertain.brewsterAngleU(1, 1.5, Number.NaN, 0), /incident/);
-  const near = uncertain.brewsterAngleU(1.001, 1.5, 0.001, 0);
+  const near = uncertain.brewsterAngleU(0.001, 1.5, 0.001, 0);
   assert.match(String(near[0]?.[2]), /incident/);
   assert.equal(typeof near[0]?.[0], "number");
   assert.throws(() => uncertain.brewsterAngleU(0, 1.5, 0, 0), /incident/);

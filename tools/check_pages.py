@@ -16,7 +16,7 @@ _LINKS = [
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"),
-    ("R (under construction)", _UC + "r"),
+    ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"),
     ("Java", BASE + "java/README.md"),
     ("Ada (under construction)", _UC + "ada"),
@@ -58,6 +58,8 @@ PAGES = [
     "python/README.md",
     "wasm/js/README.md",
     "go/README.md",
+    "r/README.md",
+    "docs/guide/numbers-with-an-uncertainty.md",
 ]
 PLAIN = "**In plain words:**"
 NOT_IN = re.compile(r"^Not in this language:(.*)$", re.MULTILINE)
@@ -140,7 +142,8 @@ def check_user_page(name: str, text: str, funcs: list[str], plain: dict[str, str
         faults.append("the Languages line is missing or changed")
     if FOOTER not in text:
         faults.append("the footer is missing or changed")
-    special = name.endswith(("functions.md", "under-construction.md"))
+    ends = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
+    special = name.endswith(ends)
     if not special and "## Release notes" not in text:
         faults.append("## Release notes is missing")
     body = split_technical(text)

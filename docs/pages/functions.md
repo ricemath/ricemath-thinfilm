@@ -1,6 +1,6 @@
 # ricemath-thinfilm
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-thinfilm/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-thinfilm/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-thinfilm/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-thinfilm/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-thinfilm/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-thinfilm/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-thinfilm/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-thinfilm/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-thinfilm/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-thinfilm/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-thinfilm/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-thinfilm/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-thinfilm/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -133,6 +133,8 @@ These functions find the angles of a light ray at one boundary between two clear
 
 **More detail:** At the Brewster angle, P light has no reflection at a boundary between two clear materials. The angle is the arctangent of the index of the second material divided by the index of the first: `atan(transmitted / incident)`. For air (1.0) to glass (1.5) it is 0.9828 radians, about 56.3 degrees. The formula is for materials that do not absorb. For absorbing materials, use the complex Fresnel functions. Accuracy: the largest `f64` error in the tests is 0.361 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Brewster's angle](https://en.wikipedia.org/wiki/Brewster%27s_angle)).
 
+**With uncertainty:** Rust has `brewster_angle_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here an input within 2 std_dev of the edge of its range. No output is unavailable.
+
 **How it fits:** Use [critical_angle](#critical_angle) for the start of total internal reflection instead. Use [refraction_angle](#refraction_angle) to find where the transmitted ray goes at the same boundary.
 
 ### critical_angle
@@ -150,6 +152,8 @@ These functions find the angles of a light ray at one boundary between two clear
 **Method:** It takes the arcsine of the ratio of the two indices, in a form that stays exact near 90 degrees.
 
 **More detail:** Light that goes from a dense material to a less dense material is reflected in full when its angle is larger than the critical angle. The angle is the arcsine of the index ratio: `asin(transmitted / incident)`. For glass (1.5) to air (1.0) it is 0.7297 radians, about 41.8 degrees. The code writes the formula with `atan2` so that it stays accurate when the angle is close to 90 degrees. Accuracy: the largest `f64` error in the tests is 0.169 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Total internal reflection](https://en.wikipedia.org/wiki/Total_internal_reflection)).
+
+**With uncertainty:** Rust has `critical_angle_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here transmitted within 2 std_dev of incident (the slope grows without limit there). No output is unavailable. At transmitted equal to or above incident the call is an error, as in the plain call.
 
 **How it fits:** Below this angle, [refraction_angle](#refraction_angle) gives the direction of the bent ray. Above it, [refraction_angle](#refraction_angle) fails because the ray is totally reflected. Use [brewster_angle](#brewster_angle) for the angle where P light does not reflect.
 
@@ -169,6 +173,8 @@ These functions find the angles of a light ray at one boundary between two clear
 **Method:** It uses Snell's law, which links the two angles and the two indices.
 
 **More detail:** A light ray bends when it crosses a boundary between two materials. Snell's law links the angles and the two indices: `n1 sin(angle1) = n2 sin(angle2)`. For air to glass (1.5) at 30 degrees (pi/6 radians), the bent ray is at 0.3398 radians, about 19.5 degrees, from the normal. When the light goes into a less dense material at a steep angle, no bent ray exists and the function reports it as an error. Accuracy: the largest `f64` error in the tests is 0.226 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Snell's law](https://en.wikipedia.org/wiki/Snell%27s_law)).
+
+**With uncertainty:** Rust has `refraction_angle_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here incident times sin(angle) within 2 std_dev of transmitted (the angle of total reflection). No output is unavailable. Past that point the call is an error, as in the plain call.
 
 **How it fits:** Call [critical_angle](#critical_angle) first if you want to know where the bending stops. In a stack, the tangential index `n sin(angle)` stays the same in every layer, and the stack functions use it for you.
 
@@ -194,6 +200,8 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 
 **More detail:** The eye has three kinds of colour sensors. The three numbers X, Y and Z say how strongly a spectrum excites them. The function multiplies the spectrum by each weight list, adds the products, and scales the sums so that a perfect reflector gives Y = 100. The library has no colour tables: each weight is the colour-matching value times the light source times the wavelength step, and you supply it. A test case uses one sample with the spectrum 1 and the weights 2, 4 and 1; it gives X = 50, Y = 100 and Z = 25. Accuracy: the largest `f64` error in the tests is 0.649 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [CIE 1931 color space](https://en.wikipedia.org/wiki/CIE_1931_color_space)).
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 **How it fits:** Make the spectrum with [stack_reflectance](#stack_reflectance) or [film_reflectance](#film_reflectance) at many wavelengths. Then pass the result to [chromaticity](#chromaticity) for the colour apart from brightness, or to [cielab](#cielab) for a perceptual colour.
 
 ### chromaticity
@@ -210,6 +218,8 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 **Method:** It divides X and Y by the sum X + Y + Z.
 
 **More detail:** Chromaticity is the colour of a light apart from its brightness. The function divides X and Y by the sum X + Y + Z, so the result is `[x, y]` and Z is implied. For `[3, 1, 0]` the result is x = 0.75 and y = 0.25. Black (`[0, 0, 0]`) has no chromaticity, because the sum is 0. Accuracy: the largest `f64` error in the tests is 0.337 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Chromaticity](https://en.wikipedia.org/wiki/Chromaticity)).
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 **How it fits:** Take the XYZ values from [tristimulus](#tristimulus). Use [cielab](#cielab) when you also need lightness and a reference white. Use [chromaticity_batch](#chromaticity_batch) for a long list of colours.
 
@@ -228,6 +238,8 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 **Method:** It applies the CIE cube-root formula to each value divided by the white value.
 
 **More detail:** CIELAB describes a colour with three numbers: L* is the lightness from 0 to 100, a* runs from green to red and b* runs from blue to yellow. The function divides each of X, Y and Z by the white value, applies the CIE cube-root formula (with a straight-line part for very dark colours), and combines the results. The sample and the white must use the same scale: [tristimulus](#tristimulus) puts a perfect reflector at Y = 100. A sample equal to the white gives `[100, 0, 0]`. Accuracy: the largest `f64` error in the tests is 0.259 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [CIELAB color space](https://en.wikipedia.org/wiki/CIELAB_color_space)).
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 **How it fits:** Take the XYZ values from [tristimulus](#tristimulus). To compare two colours, use `delta_e76` on two CIELAB results. Use [chromaticity](#chromaticity) when you do not need a reference white.
 
@@ -251,6 +263,8 @@ These functions run one scalar function for many inputs in one call. Each result
 
 **More detail:** A batch function gives the same bits as the scalar function for each element, so you may switch between them. A bad element gets its own error in the output list, and the other elements still get their results. The input is cut into chunks of at most 64 elements. Nothing is allocated, and the library uses no heap memory (read more: [Chromaticity](https://en.wikipedia.org/wiki/Chromaticity)).
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 **How it fits:** This is the list form of [chromaticity](#chromaticity). Use it after [tristimulus](#tristimulus) has given many XYZ triples.
 
 ### delta_e76_batch
@@ -269,6 +283,8 @@ These functions run one scalar function for many inputs in one call. Each result
 **Method:** It runs `delta_e76` on each pair, in chunks of at most 64.
 
 **More detail:** Each result is the CIE 1976 colour difference `Delta E*ab`: the straight-line distance between two CIELAB colours. Two equal colours give 0. A bad pair gets its own error in the output list. The function works in chunks of at most 64 pairs and allocates nothing (read more: [Color difference](https://en.wikipedia.org/wiki/Color_difference)).
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 **How it fits:** This is the list form of `delta_e76`. Make the CIELAB colours with [cielab](#cielab).
 
@@ -289,6 +305,8 @@ These functions run one scalar function for many inputs in one call. Each result
 
 **More detail:** For one pair, the ideal index of a single-layer anti-reflection film is the square root of the ambient index times the square root of the substrate index. For air (1.0) on a substrate of 4.0 this is 2.0. A film of this index and a quarter-wave thickness does not reflect at its design wavelength. A bad pair gets its own error in the output list (read more: [Anti-reflective coating](https://en.wikipedia.org/wiki/Anti-reflective_coating)).
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 **How it fits:** This is the list form of `ideal_ar_index`. Use [quarter_wave_thickness](#quarter_wave_thickness) to find how thick the film must be.
 
 ### batch_kernel
@@ -304,6 +322,8 @@ These functions run one scalar function for many inputs in one call. Each result
 **Method:** It returns the name of the kernel.
 
 **More detail:** The kernel is the inner loop that the batch functions run on each chunk. Its name tells you which version of the loop is on. In this build the name is `scalar`: the loop works on one element at a time. The function never fails (read more: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data)).
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 **How it fits:** It does not change any result, because every batch function gives the bits of its scalar function. Use it in a test or a log to record which loop ran. The batch functions are [chromaticity_batch](#chromaticity_batch), [delta_e76_batch](#delta_e76_batch) and [ideal_ar_index_batch](#ideal_ar_index_batch).
 
@@ -327,6 +347,8 @@ Ellipsometry measures a film by the change in polarization of the light that it 
 
 **More detail:** An ellipsometer sends polarized light at a sample and measures how the reflection changes. The ratio `rho = r_p / r_s` equals `tan(psi) e^(i delta)`. So psi is the arctangent of the size ratio, and delta is the phase difference. The angle psi is from 0 to pi/2 and delta is from -pi to pi. The code uses `atan2` of the sizes, so a very small coefficient (for example 1e-160 in `f64`) does not lose psi. Accuracy: the largest `f64` error in the tests is 0.276 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Ellipsometry](https://en.wikipedia.org/wiki/Ellipsometry)).
 
+**With uncertainty:** Rust has `ellipsometric_angles_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the phase of r_p times the conjugate of r_s within 2 std_dev of the negative real axis. Delta is unavailable there, because it jumps by 2 pi. Psi is normal. Use a circular mean for delta near that place.
+
 **How it fits:** Make `r_p` and `r_s` with [stack_reflection](#stack_reflection) or [fresnel_reflection](#fresnel_reflection). Compare the result with the angles of a real measurement. Use [pseudo_dielectric](#pseudo_dielectric) to turn the same pair into one material property.
 
 ### pseudo_dielectric
@@ -346,6 +368,8 @@ Ellipsometry measures a film by the change in polarization of the light that it 
 **Method:** It inverts the two-phase ellipsometry formula for one bare substrate.
 
 **More detail:** The pseudo dielectric function is the permittivity that one bare, flat material would need to give the measured ratio `rho = r_p / r_s`. The formula is `ambient^2 sin^2(angle) (1 + tan^2(angle) ((1 - rho) / (1 + rho))^2)`. For a real bare surface it is the true value. For a film on a substrate it is only an effective value, which is a quick check and not a full fit. Accuracy: the largest `f64` error in the tests is 0.215 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Permittivity](https://en.wikipedia.org/wiki/Permittivity)).
+
+**With uncertainty:** Rust has `pseudo_dielectric_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here r_s near 0, or r_p/r_s near -1. No output is unavailable at a corner. At these two points the call is an error, as in the plain call.
 
 **How it fits:** Get `r_p` and `r_s` from a measurement, or from [stack_reflection](#stack_reflection) for a test. Use [ellipsometric_angles](#ellipsometric_angles) to see the same pair as psi and delta.
 
@@ -373,6 +397,8 @@ These functions work on one layer on a substrate. They use the Airy formula, whi
 
 **More detail:** The wave that the film reflects is the sum of many parts: the part that bounces off the top, and the parts that go in and out of the film several times. The Airy formula sums them all: `r = (r01 + r12 e^(2 i beta)) / (1 + r01 r12 e^(2 i beta))`. Here `r01` and `r12` are the Fresnel coefficients of the two boundaries, and `beta = 2 pi d q / wavelength` is the phase that the wave gains in the film. The result keeps both size and phase, so you may combine it with other waves. Accuracy: the largest `f64` error in the tests is 1.005 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Thin-film interference](https://en.wikipedia.org/wiki/Thin-film_interference)).
 
+**With uncertainty:** Rust has `film_reflection_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call.
+
 **How it fits:** The square of its size is [film_reflectance](#film_reflectance). For more than one layer, use [stack_reflection](#stack_reflection), which gives the same value for one layer. The two boundary coefficients come from [fresnel_reflection](#fresnel_reflection).
 
 ### film_transmission
@@ -394,6 +420,8 @@ These functions work on one layer on a substrate. They use the Airy formula, whi
 **Method:** It adds the transmitted waves inside the film with the Airy formula.
 
 **More detail:** The wave that goes through the film is the sum of the part that goes straight through and the parts that bounce inside first. The Airy formula sums them: `t = t01 t12 e^(i beta) / (1 + r01 r12 e^(2 i beta))`. The result is the amplitude (size and phase) of the wave in the substrate. It is not a power share. Accuracy: the largest `f64` error in the tests is 1.250 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Thin-film interference](https://en.wikipedia.org/wiki/Thin-film_interference)).
+
+**With uncertainty:** Rust has `film_transmission_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call.
 
 **How it fits:** The power share is [film_transmittance](#film_transmittance). For more than one layer, use [stack_transmission](#stack_transmission). The reflected wave of the same film is [film_reflection](#film_reflection).
 
@@ -417,6 +445,8 @@ These functions work on one layer on a substrate. They use the Airy formula, whi
 
 **More detail:** Reflectance is the share of the light power that comes back. The function takes the square of the size of the Airy reflection coefficient: `R = |r|^2`. A film whose index and thickness are right can make R almost 0, which is how an anti-reflection coating works. In the README example, a film of index 1.38 and thickness 99.6 nm on glass of index 1.52 gives 0.0126 at 550 nm. Bare glass of the same index gives 0.0426. Accuracy: the largest `f64` error in the tests is 2.000 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Anti-reflective coating](https://en.wikipedia.org/wiki/Anti-reflective_coating)).
 
+**With uncertainty:** Rust has `film_reflectance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call.
+
 **How it fits:** This is [film_reflection](#film_reflection) squared in size. For a coating with more than one layer, use [stack_reflectance](#stack_reflectance). Use [quarter_wave_thickness](#quarter_wave_thickness) to find a good first thickness.
 
 ### film_transmittance
@@ -438,6 +468,8 @@ These functions work on one layer on a substrate. They use the Airy formula, whi
 **Method:** It takes the square of the size of the Airy transmission coefficient, with the correction for the two media.
 
 **More detail:** Transmittance is the share of the light power that goes through into the substrate. The function takes the square of the size of the Airy transmission coefficient and corrects it for the two media: `T = |t|^2 f_s / f_0`, where f is the energy flux factor of each medium. For a film and a substrate that do not absorb, R + T = 1. For an absorbing film, some power is lost as heat. Accuracy: the largest `f64` error in the tests is 46.499 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 256 (read more: [Transmittance](https://en.wikipedia.org/wiki/Transmittance)).
+
+**With uncertainty:** Rust has `film_transmittance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call.
 
 **How it fits:** This is [film_transmission](#film_transmission) as a power share. For many layers, use [stack_transmittance](#stack_transmittance). Check the balance with [stack_absorptance](#stack_absorptance).
 
@@ -465,6 +497,8 @@ These functions work on any number of layers between the ambient and a substrate
 
 **More detail:** A stack is any number of layers between the ambient and a substrate. The first layer in the list is next to the ambient. The function starts at the substrate and adds one layer at a time, with the same Airy step that [film_reflection](#film_reflection) uses. This form stays stable for a thick absorbing layer, where the textbook matrix form can overflow. An empty list is a bare surface. Accuracy: the largest `f64` error in the tests is 1.673 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Transfer-matrix method (optics)](https://en.wikipedia.org/wiki/Transfer-matrix_method_(optics))).
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 **How it fits:** The square of its size is [stack_reflectance](#stack_reflectance). For one layer, [film_reflection](#film_reflection) gives the same result. Call [stack_transmission](#stack_transmission) for the wave that goes through.
 
 ### stack_transmission
@@ -486,6 +520,8 @@ These functions work on any number of layers between the ambient and a substrate
 **Method:** It works from the substrate up, one layer at a time (the Airy recursion).
 
 **More detail:** The function works from the substrate up, one layer at a time, and tracks both the reflected and the transmitted wave. The result is the amplitude (size and phase) of the wave in the substrate. An empty list of layers gives the transmission of the bare boundary. Accuracy: the largest `f64` error in the tests is 2.866 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Transfer-matrix method (optics)](https://en.wikipedia.org/wiki/Transfer-matrix_method_(optics))).
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 **How it fits:** The power share is [stack_transmittance](#stack_transmittance). The reflected wave is [stack_reflection](#stack_reflection). For one layer, [film_transmission](#film_transmission) gives the same result.
 
@@ -509,6 +545,8 @@ These functions work on any number of layers between the ambient and a substrate
 
 **More detail:** This is the number that you use most to judge a coating. It is the share of the light power that the whole stack reflects, from 0 to 1. The function takes the square of the size of [stack_reflection](#stack_reflection). Change the layer thicknesses, the indices or the wavelength, and call it again, to see how the reflection moves. Accuracy: the largest `f64` error in the tests is 2.000 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Optical coating](https://en.wikipedia.org/wiki/Optical_coating)).
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 **How it fits:** For one layer, [film_reflectance](#film_reflectance) gives the same value. The rest of the light is split between [stack_transmittance](#stack_transmittance) and [stack_absorptance](#stack_absorptance). For thick layers without fringes, use [slab_reflectance](#slab_reflectance).
 
 ### stack_transmittance
@@ -530,6 +568,8 @@ These functions work on any number of layers between the ambient and a substrate
 **Method:** It takes the square of the size of the stack transmission coefficient, with the correction for the two media.
 
 **More detail:** This is the share of the light power that goes through the whole stack into the substrate. The function takes the square of the size of the transmission coefficient and corrects it for the two media. For a stack without absorption, reflectance plus transmittance is 1. It fails when the light power in the ambient is 0 or less, because the ratio then has no meaning. Accuracy: the largest `f64` error in the tests is 2.532 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Transmittance](https://en.wikipedia.org/wiki/Transmittance)).
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 **How it fits:** Use it together with [stack_reflectance](#stack_reflectance). For one layer, [film_transmittance](#film_transmittance) gives the same value. The missing part is [stack_absorptance](#stack_absorptance).
 
@@ -553,6 +593,8 @@ These functions work on any number of layers between the ambient and a substrate
 
 **More detail:** Absorptance is the share of the light power that the layers take in and turn into heat. The function computes `A = (1 - R) - T`. Light that enters an absorbing substrate counts in T, not in A. So A is the loss in the layers only. Accuracy: the largest `f64` error in the tests is 2.250 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Absorption (electromagnetic radiation)](https://en.wikipedia.org/wiki/Absorption_(electromagnetic_radiation))).
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 **How it fits:** It needs the same power values as [stack_reflectance](#stack_reflectance) and [stack_transmittance](#stack_transmittance). Use it to find the heat in a coating or the loss in a mirror.
 
 ## Boundaries (Fresnel)
@@ -575,6 +617,8 @@ These functions work on one flat boundary between two materials. The materials c
 
 **More detail:** Inside a material, the light goes at an angle, and only the part of its wave along the normal matters for the boundary formulas. This part is the normal index `q = N cos(angle) = sqrt(N^2 - xi^2)`, where `xi = n0 sin(angle0)` is the tangential index. The square root has two roots. The function picks the root of the wave that moves forward, or decays away from the boundary (an evanescent wave). The code writes it as `sqrt((N - xi)(N + xi))` to avoid a loss of digits. Accuracy: the largest `f64` error in the tests is 0.478 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Refractive index](https://en.wikipedia.org/wiki/Refractive_index)).
 
+**With uncertainty:** Rust has `normal_index_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-.
+
 **How it fits:** It is the first step inside [fresnel_reflection](#fresnel_reflection) and [fresnel_transmission](#fresnel_transmission). The film and stack functions call it for each layer.
 
 ### fresnel_reflection
@@ -594,6 +638,8 @@ These functions work on one flat boundary between two materials. The materials c
 **Method:** It uses the Fresnel formulas with the normal indices of the two media.
 
 **More detail:** The Fresnel equations give the reflected wave at one flat boundary. For S light, `r_s = (q_i - q_t) / (q_i + q_t)`, where q is the normal index of each medium. P light has a similar formula that also uses the squares of the indices. The code uses the sign convention of Born and Wolf, so `r_p = -r_s` at normal incidence. It fails when the denominator is 0. Accuracy: the largest `f64` error in the tests is 5.066 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 32 (read more: [Fresnel equations](https://en.wikipedia.org/wiki/Fresnel_equations)).
+
+**With uncertainty:** Rust has `fresnel_reflection_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call.
 
 **How it fits:** The power share is [interface_reflectance](#interface_reflectance). The transmitted wave is [fresnel_transmission](#fresnel_transmission). The film and stack functions use these coefficients for every boundary inside them.
 
@@ -615,6 +661,8 @@ These functions work on one flat boundary between two materials. The materials c
 
 **More detail:** The Fresnel equations give the transmitted wave at one flat boundary. For S light, `t_s = 2 q_i / (q_i + q_t)`. P light has a similar formula that also uses the indices. The result is a field amplitude, so its size can be larger than 1, for example when the light goes into a less dense medium. It is not a power share. Accuracy: the largest `f64` error in the tests is 0.328 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Fresnel equations](https://en.wikipedia.org/wiki/Fresnel_equations)).
 
+**With uncertainty:** Rust has `fresnel_transmission_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call.
+
 **How it fits:** The power share is [interface_transmittance](#interface_transmittance). The reflected wave is [fresnel_reflection](#fresnel_reflection).
 
 ### interface_reflectance
@@ -635,6 +683,8 @@ These functions work on one flat boundary between two materials. The materials c
 
 **More detail:** This is the share of the light power that one boundary reflects: `R = |r|^2`. At normal incidence from air (index 1) to glass (index 1.52), R is 0.0426, so a bare glass surface loses about 4 percent of the light. For S and P light, R changes with the angle. Accuracy: the largest `f64` error in the tests is 5.066 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 32 (read more: [Reflectance](https://en.wikipedia.org/wiki/Reflectance)).
 
+**With uncertainty:** Rust has `interface_reflectance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call.
+
 **How it fits:** Use it for one boundary. A coating needs [film_reflectance](#film_reflectance) or [stack_reflectance](#stack_reflectance). The same boundary gives [interface_transmittance](#interface_transmittance) for the part that goes through.
 
 ### interface_transmittance
@@ -654,6 +704,8 @@ These functions work on one flat boundary between two materials. The materials c
 **Method:** It takes the square of the size of the Fresnel transmission coefficient, with the correction for the power in the two media.
 
 **More detail:** This is the share of the light power that goes through one boundary. It is not just the square of the size of t. The code multiplies by the ratio of the energy flux in the two media. For media that do not absorb, `R + T = 1`. The function fails when the light power in the first medium is 0 or less. Accuracy: the largest `f64` error in the tests is 1.392 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Transmittance](https://en.wikipedia.org/wiki/Transmittance)).
+
+**With uncertainty:** Rust has `interface_transmittance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call.
 
 **How it fits:** Use it with [interface_reflectance](#interface_reflectance) for one boundary. For a stack, use [stack_transmittance](#stack_transmittance).
 
@@ -678,6 +730,8 @@ A thick layer, for example a glass plate or a wafer, gives no interference fring
 
 **More detail:** Light that crosses an absorbing layer once loses power. The function gives the share that remains: `exp(-4 pi d Im(q) / wavelength)`, where d is the thickness and q is the normal index. This is the Beer-Lambert law. The value is for the layer alone and ignores the loss at the two surfaces. Accuracy: the largest `f64` error in the tests is 0.199 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Beer–Lambert law](https://en.wikipedia.org/wiki/Beer%E2%80%93Lambert_law)).
 
+**With uncertainty:** Rust has `internal_transmittance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-.
+
 **How it fits:** Use it as the `internal` input of [cascade_reflectance](#cascade_reflectance) and [cascade_transmittance](#cascade_transmittance). [slab_reflectance](#slab_reflectance) and [slab_transmittance](#slab_transmittance) call it for you.
 
 ### cascade_reflectance
@@ -700,6 +754,8 @@ A thick layer, for example a glass plate or a wafer, gives no interference fring
 
 **More detail:** A thick layer has two surfaces, and light bounces between them. For broad-band light the waves have no fixed phase, so you add power, not waves. The function sums all the bounces: `R = Rf + Tf Tf' Rb a^2 / (1 - Rf' Rb a^2)`, where f is the front surface, b is the back surface, a prime means seen from inside, and `a` is the internal transmittance. You give the surface values that you measured or calculated. Accuracy: the largest `f64` error in the tests is 0.072 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Coherence (physics)](https://en.wikipedia.org/wiki/Coherence_(physics))).
 
+**With uncertainty:** Rust has `cascade_reflectance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here an input within 2 std_dev of 0 or 1, or the denominator within 2 std_dev of 0. No output is unavailable. At the edge the call is an error, as in the plain call.
+
 **How it fits:** Take the surface values from [interface_reflectance](#interface_reflectance) and [interface_transmittance](#interface_transmittance), and `internal` from [internal_transmittance](#internal_transmittance). [slab_reflectance](#slab_reflectance) does all these steps for a bare plate. The matching transmitted power is [cascade_transmittance](#cascade_transmittance).
 
 ### cascade_transmittance
@@ -720,6 +776,8 @@ A thick layer, for example a glass plate or a wafer, gives no interference fring
 **Method:** It adds the power of all bounces between the two surfaces.
 
 **More detail:** The function adds the power of all the bounces between the two surfaces of a thick layer: `T = Tf Tb a / (1 - Rf' Rb a^2)`. Here f is the front surface, b is the back surface, a prime means seen from inside, and `a` is the internal transmittance. For broad-band light, you add power and the interference fringes do not appear. You give the surface values. Accuracy: the largest `f64` error in the tests is 0.135 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Coherence (physics)](https://en.wikipedia.org/wiki/Coherence_(physics))).
+
+**With uncertainty:** Rust has `cascade_transmittance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here an input within 2 std_dev of 0 or 1, or the denominator within 2 std_dev of 0. No output is unavailable. At the edge the call is an error, as in the plain call.
 
 **How it fits:** Take the surface values from [interface_reflectance](#interface_reflectance) and [interface_transmittance](#interface_transmittance), and `internal` from [internal_transmittance](#internal_transmittance). [slab_transmittance](#slab_transmittance) does all these steps for a bare plate. The matching reflected power is [cascade_reflectance](#cascade_reflectance).
 
@@ -743,6 +801,8 @@ A thick layer, for example a glass plate or a wafer, gives no interference fring
 
 **More detail:** A slab is a thick plate with two bare surfaces, for example a window or a wafer. The function finds the surface values with the Fresnel formulas, finds the loss inside with the internal transmittance, and adds all the bounces as power. For a plate that does not absorb, light that goes in must come out, so R + T = 1. A plate in air at normal incidence reflects more than one surface: for index 1.52 the two surfaces together give 0.0817. Accuracy: the largest `f64` error in the tests is 1.018 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Reflectance](https://en.wikipedia.org/wiki/Reflectance)).
 
+**With uncertainty:** Rust has `slab_reflectance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there); an input within 2 std_dev of 0 or 1, or the denominator within 2 std_dev of 0. No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call. No output is unavailable. At the edge the call is an error, as in the plain call.
+
 **How it fits:** Use it instead of [stack_reflectance](#stack_reflectance) when the layer is so thick that fringes average out. The steps inside are [interface_reflectance](#interface_reflectance), [internal_transmittance](#internal_transmittance) and [cascade_reflectance](#cascade_reflectance).
 
 ### slab_transmittance
@@ -764,6 +824,8 @@ A thick layer, for example a glass plate or a wafer, gives no interference fring
 **Method:** It adds the power of all bounces between the two faces of the plate.
 
 **More detail:** The function finds the two surface values with the Fresnel formulas, finds the loss inside with the internal transmittance, and adds the bounces as power. For a plate of index 1.52 in air at normal incidence that does not absorb, the result is 0.9183. This is a window that loses about 8 percent of the light to its two surfaces. Accuracy: the largest `f64` error in the tests is 2.823 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Transmittance](https://en.wikipedia.org/wiki/Transmittance)).
+
+**With uncertainty:** Rust has `slab_transmittance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there); an input within 2 std_dev of 0 or 1, or the denominator within 2 std_dev of 0. No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call. No output is unavailable. At the edge the call is an error, as in the plain call.
 
 **How it fits:** Use it instead of [stack_transmittance](#stack_transmittance) for a layer that is too thick for fringes. The steps inside are [interface_transmittance](#interface_transmittance), [internal_transmittance](#internal_transmittance) and [cascade_transmittance](#cascade_transmittance).
 
@@ -788,6 +850,8 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **More detail:** A quarter-wave layer is one quarter of a wavelength thick, measured inside the layer. The light that bounces off its bottom surface then travels half a wavelength more than the light that bounces off its top, so the two reflected waves can cancel when the index is right (or add, for a mirror). The formula is `wavelength / (4 sqrt(n^2 - xi^2))`. For an index of 1.38 at 550 nm and normal incidence, the thickness is 99.638 nm. The function fails when `tangential_index` is not below `index`, because no wave travels in the layer then. Accuracy: the largest `f64` error in the tests is 0.222 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Optical coating](https://en.wikipedia.org/wiki/Optical_coating)).
 
+**With uncertainty:** Rust has `quarter_wave_thickness_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index where the root in the formula becomes 0, or two wavelengths within 2 std_dev of each other. No output is unavailable. On the other side of the edge the call is an error, as in the plain call.
+
 **How it fits:** Use it first, to get a starting thickness. Then check the design with [film_reflectance](#film_reflectance) or [stack_reflectance](#stack_reflectance). For a mirror, continue with [bragg_reflectance](#bragg_reflectance).
 
 ### bragg_reflectance
@@ -809,6 +873,8 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **More detail:** A Bragg mirror is a stack of layer pairs, each pair one high-index and one low-index quarter-wave layer. At the design wavelength the reflections of all the boundaries add up. The reflectance is `((ambient - Y) / (ambient + Y))^2` with `Y = (high / low)^(2 pairs) substrate`. For 4 pairs of index 2.35 and 1.38 on glass of index 1.52 in air, it is 0.9635. The code uses a form with `tanh` and logarithms so that a very large number of pairs does not overflow. Accuracy: the largest `f64` error in the tests is 0.363 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Distributed Bragg reflector](https://en.wikipedia.org/wiki/Distributed_Bragg_reflector)).
 
+**With uncertainty:** Rust has `bragg_reflectance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the two outer indices within 2 std_dev of each other, or high within 2 std_dev of low. No output is unavailable: the step is 0, so you get the result with the larger +/-. The pair count stays exact.
+
 **How it fits:** Use it to decide how many pairs a mirror needs. [bragg_bandwidth](#bragg_bandwidth) tells you how wide the band is. Check a full design, away from the design wavelength, with [stack_reflectance](#stack_reflectance).
 
 ### bragg_bandwidth
@@ -826,6 +892,8 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **Method:** It takes four over pi times the arcsine of the index difference over the index sum.
 
 **More detail:** A Bragg mirror reflects strongly in a band around its design wavelength. The full width of the band, as a fraction of the design wavelength, is `(4 / pi) asin(|high - low| / (high + low))`. A bigger index difference gives a wider band. For indices 2.35 and 1.38, it is 0.3350. The formula has no pair count: it uses only the two indices. Accuracy: the largest `f64` error in the tests is 0.500 <abbr title="Error unit of the tests: the machine epsilon (2^-52 for f64) times a scale that depends on the test case.">eps-scale units</abbr>, against a limit of 16 (read more: [Distributed Bragg reflector](https://en.wikipedia.org/wiki/Distributed_Bragg_reflector)).
+
+**With uncertainty:** Rust has `bragg_bandwidth_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here high within 2 std_dev of low (a corner with different slopes on each side). No output is unavailable: the step is 0, so you get the result with the larger +/-.
 
 **How it fits:** Use it with [bragg_reflectance](#bragg_reflectance) to choose the two materials and the number of pairs. To see the real shape of the band, call [stack_reflectance](#stack_reflectance) at many wavelengths.
 
@@ -868,6 +936,19 @@ outputs for arbitrary input distributions.
 | `rough_reflection` | `rough_reflection_u`, `rough_reflection_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. Wavelength and roughness limits warn; zero roughness is a smooth join. |
 | `debye_waller_reflection` | `debye_waller_reflection_u`, `debye_waller_reflection_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. Wavelength and roughness limits warn; zero roughness is a smooth join. |
 | `slab_transmittance` | `slab_transmittance_u`, `slab_transmittance_propagate` | Index components, ambient, exit, thickness, wavelength and angle limits warn. Critical-root singular slopes are unavailable. |
+| `film_reflection` | `film_reflection_u`, `film_reflection_propagate` | Index components, ambient, thickness, wavelength and angle limits warn, and so does a tangential index within 2 std_dev of the index of a lossless layer. The step across that place is 0, so you get the result with the larger +/-. Critical-root singular slopes are unavailable. |
+| `film_transmission` | `film_transmission_u`, `film_transmission_propagate` | Index components, ambient, thickness, wavelength and angle limits warn, and so does a tangential index within 2 std_dev of the index of a lossless layer. The step across that place is 0, so you get the result with the larger +/-. Critical-root singular slopes are unavailable. |
+| `film_reflectance` | `film_reflectance_u`, `film_reflectance_propagate` | Index components, ambient, thickness, wavelength and angle limits warn, and so does a tangential index within 2 std_dev of the index of a lossless layer. The step across that place is 0, so you get the result with the larger +/-. Critical-root singular slopes are unavailable. |
+| `film_transmittance` | `film_transmittance_u`, `film_transmittance_propagate` | Index components, ambient, thickness, wavelength and angle limits warn, and so does a tangential index within 2 std_dev of the index of a lossless layer. The step across that place is 0, so you get the result with the larger +/-. Critical-root singular slopes are unavailable. |
+| `film_phase_thickness` | `film_phase_thickness_u`, `film_phase_thickness_propagate` | Index, thickness, wavelength and tangential index limits warn, also near the lossless critical point (the slope there is infinite). |
+| `film_extremum_wavelength` | `film_extremum_wavelength_u`, `film_extremum_wavelength_propagate` | Index, thickness and angle limits warn, also near the edge where the root in the formula becomes 0. Past the edge the call is an error. |
+| `film_thickness_from_fringes` | `film_thickness_from_fringes_u`, `film_thickness_from_fringes_propagate` | Index and wavelength limits warn, also two wavelengths within 2 std_dev of each other (a pole). At the pole the call is an error. |
+| `internal_transmittance` | `internal_transmittance_u`, `internal_transmittance_propagate` | Index, thickness, wavelength and tangential index limits warn. The step across the lossless critical point is 0, so you get the result with the larger +/-. |
+| `cascade_reflectance` | `cascade_reflectance_u`, `cascade_reflectance_propagate` | Each power input within 2 std_dev of 0 or 1 warns, and so does a denominator within 2 std_dev of 0. At the edge the call is an error. |
+| `cascade_transmittance` | `cascade_transmittance_u`, `cascade_transmittance_propagate` | Each power input within 2 std_dev of 0 or 1 warns, and so does a denominator within 2 std_dev of 0. At the edge the call is an error. |
+| `slab_reflectance` | `slab_reflectance_u`, `slab_reflectance_propagate` | Index components, ambient, thickness, wavelength and angle limits warn, and so does a tangential index within 2 std_dev of the index of a lossless layer. The step across that place is 0, so you get the result with the larger +/-. Critical-root singular slopes are unavailable. |
+| `rough_transmission` | `rough_transmission_u`, `rough_transmission_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. Wavelength and roughness limits warn; zero roughness is a smooth join. |
+| `rough_interface_reflectance` | `rough_interface_reflectance_u`, `rough_interface_reflectance_propagate` | Index components and tangential index limits warn. Critical-root singular slopes are unavailable. Wavelength and roughness limits warn; zero roughness is a smooth join. |
 | `quarter_wave_thickness` | `quarter_wave_thickness_u`, `quarter_wave_thickness_propagate` | Index, wavelength and tangential index limits warn, also near the edge where the tangential index reaches the index (the slope there is infinite). |
 | `bragg_reflectance` | `bragg_reflectance_u`, `bragg_reflectance_propagate` | Positive index limits warn. The pair count stays an integer. The formula is smooth, also at equal indices. |
 | `ideal_ar_index` | `ideal_ar_index_u`, `ideal_ar_index_propagate` | Positive index limits warn; the formula is smooth. |
@@ -879,6 +960,8 @@ outputs for arbitrary input distributions.
 | `ellipsometric_nsc` | `ellipsometric_nsc_u`, `ellipsometric_nsc_propagate` | Psi near 0 or pi/2 warns; the formula is smooth. |
 | `ellipsometric_angles` | `ellipsometric_angles_u`, `ellipsometric_angles_propagate` | A coefficient magnitude near 0 warns; delta near the negative real axis of r_p conj(r_s) warns (it wraps there). |
 | `pseudo_dielectric_from_angles` | `pseudo_dielectric_from_angles_u`, `pseudo_dielectric_from_angles_propagate` | Angle, ambient and psi limits warn. Near the pole rho = -1 the call warns. |
+
+Every function not in this table takes plain numbers only. The [guide to numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) explains `std_dev`, warnings, unavailable outputs and correlated inputs; it has a worked example.
 
 **Other languages.** JavaScript takes `{ value, stdDev }` records, Perl takes `{ value => ..., std_dev => ... }` hash records, and MATLAB and Octave take scalar structs with the fields `value` and `std_dev`, under the same function name. A plain number in the same call is exact. Each result has the value, the standard deviation and the gradient; inputs count as independent. Plain calls do not change in any language. The language pages show the plain call first and the uncertain call later.
 

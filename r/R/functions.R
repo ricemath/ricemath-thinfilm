@@ -686,7 +686,7 @@ tristimulus <- function(spectrum, x_weights, y_weights, z_weights) {
   if (.rm_may(spectrum) || .rm_may(x_weights) || .rm_may(y_weights) || .rm_may(z_weights))
     return(.rm_object("tristimulus", function() .rm_result(.Call(C_tristimulus, spectrum, x_weights, y_weights, z_weights)), NULL,
       "A A A A", c("spectrum", "x_weights", "y_weights", "z_weights"),
-      list(spectrum, x_weights, y_weights, z_weights), "T"))
+      list(spectrum, x_weights, y_weights, z_weights), "3"))
   .rm_result(.Call(C_tristimulus, spectrum, x_weights, y_weights, z_weights))
 }
 
@@ -694,7 +694,7 @@ tristimulus_f32 <- function(spectrum, x_weights, y_weights, z_weights) {
   if (.rm_may(spectrum) || .rm_may(x_weights) || .rm_may(y_weights) || .rm_may(z_weights))
     return(.rm_object("tristimulus", function() .rm_result(.Call(C_tristimulus_f32, spectrum, x_weights, y_weights, z_weights)), NULL,
       "A A A A", c("spectrum", "x_weights", "y_weights", "z_weights"),
-      list(spectrum, x_weights, y_weights, z_weights), "T"))
+      list(spectrum, x_weights, y_weights, z_weights), "3"))
   .rm_result(.Call(C_tristimulus_f32, spectrum, x_weights, y_weights, z_weights))
 }
 
@@ -910,7 +910,7 @@ stack_ellipsometric_angles <- function(ambient, layers, substrate, wavelength, a
   if (.rm_may(ambient) || .rm_may(layers) || .rm_may(substrate) || .rm_may(wavelength) || .rm_may(angle))
     return(.rm_object("stack_ellipsometric_angles", function() .rm_result(.Call(C_stack_ellipsometric_angles, ambient, layers, substrate, wavelength, angle)), NULL,
       "T A C T T", c("ambient", "layers", "substrate", "wavelength", "angle"),
-      list(ambient, layers, substrate, wavelength, angle), "T"))
+      list(ambient, layers, substrate, wavelength, angle), "2"))
   .rm_result(.Call(C_stack_ellipsometric_angles, ambient, layers, substrate, wavelength, angle))
 }
 
@@ -918,7 +918,7 @@ stack_ellipsometric_angles_f32 <- function(ambient, layers, substrate, wavelengt
   if (.rm_may(ambient) || .rm_may(layers) || .rm_may(substrate) || .rm_may(wavelength) || .rm_may(angle))
     return(.rm_object("stack_ellipsometric_angles", function() .rm_result(.Call(C_stack_ellipsometric_angles_f32, ambient, layers, substrate, wavelength, angle)), NULL,
       "T A C T T", c("ambient", "layers", "substrate", "wavelength", "angle"),
-      list(ambient, layers, substrate, wavelength, angle), "T"))
+      list(ambient, layers, substrate, wavelength, angle), "2"))
   .rm_result(.Call(C_stack_ellipsometric_angles_f32, ambient, layers, substrate, wavelength, angle))
 }
 

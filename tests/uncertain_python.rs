@@ -1,5 +1,5 @@
-//! Run python/tests/uncertain_python_check.py for each scenario of tests/features/uncertain_python_*.feature.
-//! Offline. Needs the C library: built here with cargo when RICEMATH_THINFILM_LIB is not set.
+//! Run `python/tests/uncertain_python_check.py` for each scenario of the `uncertain_python` feature files under `tests/features/`.
+//! Offline. Needs the C library: built here with cargo when `RICEMATH_THINFILM_LIB` is not set.
 
 use std::path::Path;
 use std::process::Command;

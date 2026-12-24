@@ -890,6 +890,15 @@ full gradient even when all inputs are exact. Representation changes (Smith divi
 rescaled critical-angle formulas and complex square-root formulas) have identical analytic
 slopes and zero mathematical step.
 
+## Numbers with uncertainty (Java)
+
+Each in-scope Java method keeps its plain `double` and `float` overloads. A second overload with the
+same name takes `Measured`, `MeasuredComplex` and `MeasuredLayer` inputs and returns an `UncertainResult`
+(or an array of them) with `value()`, `stdDev()`, `gradient()` and `warnings()`. A call near a corner
+or an input limit still gives the result, with a `near_limit` warning that names the input.
+An error names the reason and the input or output. Plain calls do not change. See the
+[Java page](https://github.com/ricemath/ricemath-thinfilm/blob/main/java/README.md#numbers-with-uncertainty).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

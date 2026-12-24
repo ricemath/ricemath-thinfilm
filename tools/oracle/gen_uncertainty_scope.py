@@ -300,6 +300,8 @@ An integer parameter such as an interference order or pair count stays exact.
 The current plain API is pinned for both floating-point types. The scope includes scalar
 optical calculations and excludes arrays, batch calls and numeric helpers.
 
+Java has a same-name `Measured` overload for each in-scope method; plain calls do not change.
+
 ## What each calculation gives you
 
 {descriptions}

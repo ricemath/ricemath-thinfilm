@@ -26,6 +26,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Tests" />
     <None Include="../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 

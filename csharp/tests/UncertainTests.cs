@@ -155,22 +155,31 @@ internal static class UncertainTests
                     }
                 }
 
-                MethodInfo low = typeof(Thinfilm).GetMethod(name + "Propagate")!;
-                var lowArgs = new List<object?>();
-                foreach (object? a in plainArgs.Where(a => a is Polarization or uint))
+                // Spans cannot pass through reflection: call the shared routine of the Propagate methods.
+                int kind = 0;
+                double lead = 0.0;
+                foreach (object? a in plainArgs)
                 {
-                    lowArgs.Add(a);
+                    if (a is Polarization p)
+                    {
+                        kind = 1;
+                        lead = (double)(int)p;
+                    }
+                    else if (a is uint)
+                    {
+                        kind = 2;
+                        lead = 4.0;
+                    }
                 }
 
                 if (name == "FilmExtremumWavelength")
                 {
-                    lowArgs.Add(4.0);
+                    kind = 3;
+                    lead = 4.0;
                 }
 
-                lowArgs.Add(values);
-                lowArgs.Add(spread);
-                lowArgs.Add(matrix);
-                one = ((UncertainResult[])low.Invoke(null, lowArgs.ToArray())!)[component];
+                int outputs = uncertain.Invoke(null, measuredArgs) is UncertainResult[] all ? all.Length : 1;
+                one = Propagation.Run(f[0], kind, lead, values.Length, outputs, values, spread, matrix, values.Select((_, i) => "input " + i).ToArray())[component];
                 correlated++;
             }
 

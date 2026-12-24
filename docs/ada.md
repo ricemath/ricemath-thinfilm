@@ -1692,6 +1692,47 @@ Bragg mirror of 4 pairs, reflectance: 0.963469
 Brewster angle with a zero index: invalid input incident: must be greater than 0
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same arguments, same types, same error texts, same result bits.
+This section is for a reader who wants a standard deviation with the result.
+It covers the six functions of the angles package: `Brewster_Angle`, `Critical_Angle`,
+`Refraction_Angle`, `Tir_Phase_Shifts`, `Tir_Phase_Difference` and `Penetration_Depth`.
+The other packages have no uncertain form yet.
+
+Each uncertain call has the same name and takes one `Measured` number (`Value`, `Std_Dev`)
+for each input, in the order of the plain function. `Std_Dev` has the unit of its input.
+A `Std_Dev` of 0 is an exact input.
+
+```ada
+Plain : constant Angles.Result := Angles.Brewster_Angle (1.0, 1.5);
+
+Uncertain : constant Angles.Measured_Result :=
+  Angles.Brewster_Angle ((Value => 1.0, Std_Dev => 0.001),
+                         (Value => 1.5, Std_Dev => 0.001));
+--  Angles.Value (Uncertain.Item) has the bits of Plain.Value.
+--  Angles.Std_Dev (Uncertain.Item) is the standard deviation of the angle.
+--  Uncertain.Grad holds the partial derivatives, in the order of the inputs.
+```
+
+### How to read the note
+
+`Angles.Image (Angles.Note_Of (Uncertain.Item))` gives one of three texts:
+
+- `clear`: nothing to report.
+- `near_limit: incident`: the nominal value plus or minus 2 standard deviations of that input
+  leaves its range. The result is whole and no exception is raised. Check the input.
+- `unavailable: <reason>`: this output has no standard deviation. Reading its `Value` or
+  `Std_Dev` raises `Unavailable_Output`; the other outputs are normal. A function with one
+  output gives an error value instead.
+
+A `Std_Dev` that is negative, infinite or not a number gives an error value that names
+`std_dev`. A nominal value outside its range gives the same error as the plain call.
+The functions of the angles package have one formula over their whole range, so none of their
+outputs is unavailable today.
+
+Plain calls do not change.
+
 ## Release notes
 
 - 0.1.1: the Ada library has every public function of the Rust crate, the same error texts, and replays of the same reference data. The page and the checked example are new.

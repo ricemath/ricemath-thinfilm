@@ -2,7 +2,7 @@
 
 ## 0.1.2 (2026-12-14)
 
-- Nothing yet.
+- Ada: the angles package has an uncertain overload for each of its six functions (a `Measured` number for each input, a `Note` with an `Image`). Plain calls do not change. The other Ada packages follow in a later release.
 
 ## 0.1.1 (2026-12-09)
 

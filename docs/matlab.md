@@ -1958,6 +1958,40 @@ All calls use `ricemath.thinfilm.<name>(...)`. Lengths and the vacuum wavelength
 - **Method:** It reads the version string of the Rust core.
 
 
+## Uncertainty
+
+Plain calls do not change. You add uncertainty with one small change: give any argument of an in-scope function as a scalar struct with the fields `value` and `std_dev`. A plain number in the same call counts as exact (`std_dev` 0). The plain call and the uncertain call, side by side:
+
+Plain call:
+
+```matlab
+angle = ricemath.thinfilm.brewster_angle(1.0, 1.5);
+```
+
+Uncertain call:
+
+```matlab
+incident = struct('value', 1.0, 'std_dev', 0.001);
+result = ricemath.thinfilm.brewster_angle(incident, 1.5);
+result.value      % the same bits as the plain call
+result.std_dev    % 4.6154e-04
+result.gradient   % outputs by inputs: [-0.4615 0.3077]
+```
+
+The result has `value`, `std_dev` and `gradient` (one row per output, one column per input, in the order of `result.inputs`). `unavailable` maps an output name to the reason when a jump leaves that output without a finite `std_dev`; that output is NaN and the other outputs are normal. A call with no output left gives an error. Near a limit the call gives the full result and calls `warning` with the identifier `ricemath:thinfilm:near_limit`. An array of structs is not supported and gives an error. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`.
+
+**The inputs count as independent.** The output variance is the sum over i and j of `g(i) * g(j) * u(i) * u(j) * r(i,j)`, with `r` the identity. When your inputs are not independent, keep the gradient and build the variance with your own correlation matrix `r`:
+
+```matlab
+g = result.gradient(1, :);           % row of the output you need
+u = [0.001 0.002];                   % std_dev of each input, in result.inputs order
+r = [1 0.4; 0.4 1];                  % your correlation matrix
+std_dev = sqrt((g .* u) * r * (g .* u)');
+```
+
+An `Uncertain` value of the RiceMath uncertain library is a handle held in a plain double in MATLAB. It cannot be recognized, so this library does not try to detect it: pass `value` and `std_dev` as a struct.
+
+
 ## Errors
 
 `out = ricemath.thinfilm.function(...)` returns the numerical result or throws with identifier `ricemath:thinfilm:<kind_name>`, such as `ricemath:thinfilm:invalid_input` or `ricemath:thinfilm:no_value`. `[out, err] = ricemath.thinfilm.function(...)` returns `err = []` on success. On a C status failure it returns `out =

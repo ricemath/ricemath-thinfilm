@@ -8,5 +8,5 @@ function [out, err] = internal_transmittance(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    [out, err] = ricemath_thinfilm_call('internal_transmittance', {'layer', '1', '1'}, 'real', varargin, nargout);
+    [out, err] = ricemath_thinfilm_call('internal_transmittance', {'layer', '1', '1'}, 'real', varargin, nargout, {'layer', 'tangential_index', 'wavelength'});
 end

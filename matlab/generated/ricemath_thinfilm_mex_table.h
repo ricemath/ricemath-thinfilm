@@ -1597,3 +1597,217 @@ static const Entry entries[] = {
     {"film_extremum_wavelength", 1, call_film_extremum_wavelength, call_film_extremum_wavelength_f32, 5, 0},
     {"film_thickness_from_fringes", 1, call_film_thickness_from_fringes, call_film_thickness_from_fringes_f32, 5, 0}
 };
+static int32_t propagate_brewster_angle(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_brewster_angle_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_critical_angle(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_critical_angle_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_refraction_angle(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_refraction_angle_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_normal_index(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_normal_index_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_fresnel_reflection(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_fresnel_reflection_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_fresnel_transmission(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_fresnel_transmission_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_interface_reflectance(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_interface_reflectance_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_interface_transmittance(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_interface_transmittance_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_film_reflection(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_film_reflection_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_film_transmission(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_film_transmission_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_film_reflectance(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_film_reflectance_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_film_transmittance(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_film_transmittance_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_internal_transmittance(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_internal_transmittance_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_cascade_reflectance(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_cascade_reflectance_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_cascade_transmittance(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_cascade_transmittance_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_slab_reflectance(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_slab_reflectance_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_slab_transmittance(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_slab_transmittance_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_pseudo_dielectric(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_pseudo_dielectric_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_quarter_wave_thickness(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_quarter_wave_thickness_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_bragg_reflectance(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_bragg_reflectance_propagate((uint32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_bragg_bandwidth(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_bragg_bandwidth_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_ellipsometric_angles(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_ellipsometric_angles_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_rough_reflection(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_rough_reflection_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_debye_waller_reflection(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_debye_waller_reflection_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_rough_transmission(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_rough_transmission_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_rough_interface_reflectance(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_rough_interface_reflectance_propagate((int32_t)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_film_phase_thickness(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_film_phase_thickness_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_film_extremum_wavelength(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    return rm_thinfilm_film_extremum_wavelength_propagate((double)lead, value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_film_thickness_from_fringes(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_film_thickness_from_fringes_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_ideal_ar_index(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_ideal_ar_index_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_quarter_wave_ar_reflectance(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_quarter_wave_ar_reflectance_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_v_coat_thicknesses(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_v_coat_thicknesses_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_rho_from_angles(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_rho_from_angles_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_ellipsometric_nsc(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_ellipsometric_nsc_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_pseudo_dielectric_from_angles(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_pseudo_dielectric_from_angles_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_tir_phase_shifts(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_tir_phase_shifts_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_tir_phase_difference(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_tir_phase_difference_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static int32_t propagate_penetration_depth(double lead, const double *value, const double *std_dev, double *out_value, double *out_std_dev, int32_t *note, double *gradient, rm_thinfilm_error_detail *detail)
+{
+    (void)lead;
+    return rm_thinfilm_penetration_depth_propagate(value, std_dev, NULL, out_value, out_std_dev, note, gradient, detail);
+}
+static const Propagate propagates[] = {
+    {"brewster_angle", 2, 1, 0, propagate_brewster_angle},
+    {"critical_angle", 2, 1, 0, propagate_critical_angle},
+    {"refraction_angle", 3, 1, 0, propagate_refraction_angle},
+    {"normal_index", 3, 2, 0, propagate_normal_index},
+    {"fresnel_reflection", 5, 2, 1, propagate_fresnel_reflection},
+    {"fresnel_transmission", 5, 2, 1, propagate_fresnel_transmission},
+    {"interface_reflectance", 5, 1, 1, propagate_interface_reflectance},
+    {"interface_transmittance", 5, 1, 1, propagate_interface_transmittance},
+    {"film_reflection", 8, 2, 1, propagate_film_reflection},
+    {"film_transmission", 8, 2, 1, propagate_film_transmission},
+    {"film_reflectance", 8, 1, 1, propagate_film_reflectance},
+    {"film_transmittance", 8, 1, 1, propagate_film_transmittance},
+    {"internal_transmittance", 5, 1, 0, propagate_internal_transmittance},
+    {"cascade_reflectance", 6, 1, 0, propagate_cascade_reflectance},
+    {"cascade_transmittance", 5, 1, 0, propagate_cascade_transmittance},
+    {"slab_reflectance", 7, 1, 1, propagate_slab_reflectance},
+    {"slab_transmittance", 7, 1, 1, propagate_slab_transmittance},
+    {"pseudo_dielectric", 6, 2, 0, propagate_pseudo_dielectric},
+    {"quarter_wave_thickness", 3, 1, 0, propagate_quarter_wave_thickness},
+    {"bragg_reflectance", 4, 1, 2, propagate_bragg_reflectance},
+    {"bragg_bandwidth", 2, 1, 0, propagate_bragg_bandwidth},
+    {"ellipsometric_angles", 4, 2, 0, propagate_ellipsometric_angles},
+    {"rough_reflection", 7, 2, 1, propagate_rough_reflection},
+    {"debye_waller_reflection", 7, 2, 1, propagate_debye_waller_reflection},
+    {"rough_transmission", 7, 2, 1, propagate_rough_transmission},
+    {"rough_interface_reflectance", 7, 1, 1, propagate_rough_interface_reflectance},
+    {"film_phase_thickness", 6, 2, 0, propagate_film_phase_thickness},
+    {"film_extremum_wavelength", 4, 1, 3, propagate_film_extremum_wavelength},
+    {"film_thickness_from_fringes", 5, 1, 0, propagate_film_thickness_from_fringes},
+    {"ideal_ar_index", 2, 1, 0, propagate_ideal_ar_index},
+    {"quarter_wave_ar_reflectance", 3, 1, 0, propagate_quarter_wave_ar_reflectance},
+    {"v_coat_thicknesses", 5, 2, 0, propagate_v_coat_thicknesses},
+    {"rho_from_angles", 2, 2, 0, propagate_rho_from_angles},
+    {"ellipsometric_nsc", 2, 3, 0, propagate_ellipsometric_nsc},
+    {"pseudo_dielectric_from_angles", 4, 2, 0, propagate_pseudo_dielectric_from_angles},
+    {"tir_phase_shifts", 3, 2, 0, propagate_tir_phase_shifts},
+    {"tir_phase_difference", 3, 1, 0, propagate_tir_phase_difference},
+    {"penetration_depth", 4, 1, 0, propagate_penetration_depth}
+};

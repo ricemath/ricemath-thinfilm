@@ -8,5 +8,5 @@ function [out, err] = quarter_wave_thickness(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    [out, err] = ricemath_thinfilm_call('quarter_wave_thickness', {'1', '1', '1'}, 'real', varargin, nargout);
+    [out, err] = ricemath_thinfilm_call('quarter_wave_thickness', {'1', '1', '1'}, 'real', varargin, nargout, {'index', 'wavelength', 'tangential_index'});
 end

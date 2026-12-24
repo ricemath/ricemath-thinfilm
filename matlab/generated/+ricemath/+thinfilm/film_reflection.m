@@ -11,5 +11,5 @@ function [out, err] = film_reflection(varargin)
 % Outputs: real array, complex struct (re, im), or fixed component array.
 % Errors: ricemath:thinfilm:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    [out, err] = ricemath_thinfilm_call('film_reflection', {'1', '1', 'layer', 'complex', '1', '1'}, 'complex', varargin, nargout);
+    [out, err] = ricemath_thinfilm_call('film_reflection', {'1', '1', 'layer', 'complex', '1', '1'}, 'complex', varargin, nargout, {'polarization', 'ambient', 'film', 'substrate', 'wavelength', 'angle'});
 end

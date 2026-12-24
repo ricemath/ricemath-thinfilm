@@ -880,6 +880,8 @@ outputs for arbitrary input distributions.
 | `ellipsometric_angles` | `ellipsometric_angles_u`, `ellipsometric_angles_propagate` | A coefficient magnitude near 0 warns; delta near the negative real axis of r_p conj(r_s) warns (it wraps there). |
 | `pseudo_dielectric_from_angles` | `pseudo_dielectric_from_angles_u`, `pseudo_dielectric_from_angles_propagate` | Angle, ambient and psi limits warn. Near the pole rho = -1 the call warns. |
 
+**Other languages.** JavaScript takes `{ value, stdDev }` records, Perl takes `{ value => ..., std_dev => ... }` hash records, and MATLAB and Octave take scalar structs with the fields `value` and `std_dev`, under the same function name. A plain number in the same call is exact. Each result has the value, the standard deviation and the gradient; inputs count as independent. Plain calls do not change in any language. The language pages show the plain call first and the uncertain call later.
+
 There is no finite value jump in these functions. Reaching the multidimensional critical-root point within two standard deviations is
 unavailable because its slope depends on direction. A singular active derivative makes its
 component unavailable with a reason; a scalar result or a result with no available component

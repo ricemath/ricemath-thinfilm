@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ctypes
 import dataclasses
+import importlib
 import math
 import os
 import struct
@@ -25,9 +26,9 @@ os.environ.setdefault(
 )
 sys.path[:0] = [str(ROOT / "python"), str(ROOT / "python" / "tests")]
 
-import pyrmaththinfilm as p
-from pyrmaththinfilm import _native
-from uncertain_double import U
+p = importlib.import_module("pyrmaththinfilm")
+_native = importlib.import_module("pyrmaththinfilm._native")
+U = importlib.import_module("uncertain_double").U
 
 SKIP = {
     "bragg_reflectance",
@@ -70,7 +71,7 @@ def build(
     kinds = _native.PROTOTYPES[name][0].split()
     flat_in = iter(zip(values, std, strict=True))
 
-    def one() -> Any:
+    def one() -> float | object:
         v, s = next(flat_in)
         return U(v, s) if uncertain else v
 

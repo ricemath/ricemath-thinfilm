@@ -6,6 +6,7 @@ The list of functions comes from the C library: a `_propagate` export and no arr
 
 from __future__ import annotations
 
+import importlib
 import os
 import re
 import sys
@@ -16,7 +17,7 @@ os.environ.setdefault(
     "RICEMATH_THINFILM_LIB", str(ROOT / "target/release/libricemath_thinfilm_capi.so")
 )
 sys.path.insert(0, str(ROOT / "python"))
-from pyrmaththinfilm import _native
+_native = importlib.import_module("pyrmaththinfilm._native")
 
 STUB = ROOT / "python/pyrmaththinfilm/__init__.pyi"
 HEADER = """
@@ -26,11 +27,6 @@ class UncertainNumber(Protocol):
     def nominal(self) -> float: ...
     @property
     def std_dev(self) -> float: ...
-    def __add__(self, other: Any) -> Any: ...
-    def __radd__(self, other: Any) -> Any: ...
-    def __sub__(self, other: Any) -> Any: ...
-    def __mul__(self, other: Any) -> Any: ...
-    def __rmul__(self, other: Any) -> Any: ...
 
 class NearLimitWarning(UserWarning): ...
 
@@ -77,7 +73,7 @@ def main() -> None:
         return
     text = text.replace(
         "from typing import Final, TypeAlias, overload",
-        "from typing import Final, Any, Protocol, TypeAlias, overload",
+        "from typing import Final, Protocol, TypeAlias, overload",
     )
     anchor = "_L: TypeAlias = Layer | tuple[complex, float]\n"
     text = text.replace(anchor, anchor + HEADER)

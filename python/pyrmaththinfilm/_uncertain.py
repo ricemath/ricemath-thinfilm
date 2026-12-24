@@ -101,7 +101,7 @@ def _flatten(
     return leads, inputs
 
 
-def _correlation(inputs: list[_Input], real: Any) -> object | None:
+def _correlation(inputs: list[_Input], real: type[ctypes.c_double]) -> object | None:
     count = len(inputs)
     matrix = [[1.0 if i == j else 0.0 for j in range(count)] for i in range(count)]
     used = False

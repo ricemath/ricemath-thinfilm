@@ -2944,3 +2944,21 @@ C# loader message passed
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/thinfilm	13.372s
+ok  	ricemath.com/thinfilm/cgo	1.542s
+?   	ricemath.com/thinfilm/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/thinfilm	0.008s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/thinfilm/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkBrewsterAngleGo-88           	       1	     11451 ns/op
+BenchmarkBrewsterAngleCgo-88          	       1	     39794 ns/op
+BenchmarkEllipsometricAnglesGo-88     	       1	      3112 ns/op
+BenchmarkEllipsometricAnglesCgo-88    	       1	      8184 ns/op
+PASS
+ok  	ricemath.com/thinfilm/cgo	0.045s
+?   	ricemath.com/thinfilm/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x

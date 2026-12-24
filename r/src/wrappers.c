@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "ricemath_thinfilm.h"
+#include "ricemath_thinfilm_uncertain.h"
 
 static double number_arg(SEXP x) {
   if ((TYPEOF(x) != REALSXP && TYPEOF(x) != INTSXP && TYPEOF(x) != LGLSXP) || XLENGTH(x) != 1)
@@ -139,6 +140,32 @@ static SEXP finish(int32_t status, const rm_thinfilm_error_detail *detail, SEXP 
   return out;
 }
 
+static const double *prop_vec(SEXP x, R_xlen_t n) {
+  if (TYPEOF(x) != REALSXP || XLENGTH(x) != n)
+    Rf_error("the uncertain inputs must be a numeric vector of %ld numbers", (long)n);
+  return REAL(x);
+}
+
+/* The result of a _propagate call: value, std_dev, note and the gradient rows (m rows of n). */
+static SEXP mk_u(const double *ov, const double *os, const int32_t *on, const double *g, int m, int n) {
+  SEXP out = PROTECT(allocVector(VECSXP, 4));
+  SEXP v = PROTECT(mk_vector_d(ov, m));
+  SEXP s = PROTECT(mk_vector_d(os, m));
+  SEXP k = PROTECT(allocVector(INTSXP, m));
+  for (int i = 0; i < m; i++) INTEGER(k)[i] = on[i];
+  SEXP gr = PROTECT(mk_vector_d(g, m * n));
+  SET_VECTOR_ELT(out, 0, v);
+  SET_VECTOR_ELT(out, 1, s);
+  SET_VECTOR_ELT(out, 2, k);
+  SET_VECTOR_ELT(out, 3, gr);
+  UNPROTECT(5);
+  return out;
+}
+
+static SEXP w_note_text(SEXP note) {
+  return mkString(rm_thinfilm_uncertain_note_text((int32_t)integer_arg(note, 2147483647.0)));
+}
+
 static SEXP w_version(void) { return mkString(rm_thinfilm_version()); }
 static SEXP w_error_kind_name(SEXP code) {
   return mkString(rm_thinfilm_error_kind_name((int32_t)integer_arg(code, 2147483647.0)));
@@ -154,6 +181,18 @@ static SEXP w_normal_index(SEXP a_index, SEXP a_tangential_index) {
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
 }
 
+static SEXP u_normal_index(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 3);
+  const double *ds = prop_vec(a_std_dev, 3);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 9);
+  double ov[2] = {0}, os[2] = {0}, gr[6] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_normal_index_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 3) : R_NilValue);
+}
+
 static SEXP w_normal_index_f32(SEXP a_index, SEXP a_tangential_index) {
   rm_thinfilm_complex_f32 v_index; one_complex_f(a_index, &v_index);
   float v_tangential_index = (float)number_arg(a_tangential_index);
@@ -162,6 +201,24 @@ static SEXP w_normal_index_f32(SEXP a_index, SEXP a_tangential_index) {
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_normal_index_f32(&v_index, v_tangential_index, &out, &detail);
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
+}
+
+static SEXP u_normal_index_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 3);
+  const double *ds = prop_vec(a_std_dev, 3);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 9);
+  float fn[3], fs[3], fc[9];
+  for (int i = 0; i < 3; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 9; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[6] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_normal_index_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[6];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 6; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 3) : R_NilValue);
 }
 
 static SEXP w_fresnel_reflection(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index) {
@@ -176,6 +233,19 @@ static SEXP w_fresnel_reflection(SEXP a_polarization, SEXP a_incident, SEXP a_tr
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
 }
 
+static SEXP u_fresnel_reflection(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  double ov[2] = {0}, os[2] = {0}, gr[10] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_fresnel_reflection_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 5) : R_NilValue);
+}
+
 static SEXP w_fresnel_reflection_f32(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   rm_thinfilm_complex_f32 v_incident; one_complex_f(a_incident, &v_incident);
@@ -186,6 +256,25 @@ static SEXP w_fresnel_reflection_f32(SEXP a_polarization, SEXP a_incident, SEXP 
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_fresnel_reflection_f32(v_polarization, &v_incident, &v_transmitted, v_tangential_index, &out, &detail);
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
+}
+
+static SEXP u_fresnel_reflection_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  float fn[5], fs[5], fc[25];
+  for (int i = 0; i < 5; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 25; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[10] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_fresnel_reflection_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[10];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 10; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 5) : R_NilValue);
 }
 
 static SEXP w_fresnel_transmission(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index) {
@@ -200,6 +289,19 @@ static SEXP w_fresnel_transmission(SEXP a_polarization, SEXP a_incident, SEXP a_
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
 }
 
+static SEXP u_fresnel_transmission(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  double ov[2] = {0}, os[2] = {0}, gr[10] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_fresnel_transmission_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 5) : R_NilValue);
+}
+
 static SEXP w_fresnel_transmission_f32(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   rm_thinfilm_complex_f32 v_incident; one_complex_f(a_incident, &v_incident);
@@ -210,6 +312,25 @@ static SEXP w_fresnel_transmission_f32(SEXP a_polarization, SEXP a_incident, SEX
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_fresnel_transmission_f32(v_polarization, &v_incident, &v_transmitted, v_tangential_index, &out, &detail);
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
+}
+
+static SEXP u_fresnel_transmission_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  float fn[5], fs[5], fc[25];
+  for (int i = 0; i < 5; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 25; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[10] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_fresnel_transmission_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[10];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 10; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 5) : R_NilValue);
 }
 
 static SEXP w_interface_reflectance(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index) {
@@ -224,6 +345,19 @@ static SEXP w_interface_reflectance(SEXP a_polarization, SEXP a_incident, SEXP a
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_interface_reflectance(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  double ov[1] = {0}, os[1] = {0}, gr[5] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_interface_reflectance_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 5) : R_NilValue);
+}
+
 static SEXP w_interface_reflectance_f32(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   rm_thinfilm_complex_f32 v_incident; one_complex_f(a_incident, &v_incident);
@@ -234,6 +368,25 @@ static SEXP w_interface_reflectance_f32(SEXP a_polarization, SEXP a_incident, SE
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_interface_reflectance_f32(v_polarization, &v_incident, &v_transmitted, v_tangential_index, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_interface_reflectance_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  float fn[5], fs[5], fc[25];
+  for (int i = 0; i < 5; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 25; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[5] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_interface_reflectance_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[5];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 5; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 5) : R_NilValue);
 }
 
 static SEXP w_interface_transmittance(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index) {
@@ -248,6 +401,19 @@ static SEXP w_interface_transmittance(SEXP a_polarization, SEXP a_incident, SEXP
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_interface_transmittance(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  double ov[1] = {0}, os[1] = {0}, gr[5] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_interface_transmittance_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 5) : R_NilValue);
+}
+
 static SEXP w_interface_transmittance_f32(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   rm_thinfilm_complex_f32 v_incident; one_complex_f(a_incident, &v_incident);
@@ -260,6 +426,25 @@ static SEXP w_interface_transmittance_f32(SEXP a_polarization, SEXP a_incident, 
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_interface_transmittance_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  float fn[5], fs[5], fc[25];
+  for (int i = 0; i < 5; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 25; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[5] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_interface_transmittance_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[5];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 5; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 5) : R_NilValue);
+}
+
 static SEXP w_brewster_angle(SEXP a_incident, SEXP a_transmitted) {
   double v_incident = (double)number_arg(a_incident);
   double v_transmitted = (double)number_arg(a_transmitted);
@@ -268,6 +453,18 @@ static SEXP w_brewster_angle(SEXP a_incident, SEXP a_transmitted) {
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_brewster_angle(v_incident, v_transmitted, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_brewster_angle(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 2);
+  const double *ds = prop_vec(a_std_dev, 2);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 4);
+  double ov[1] = {0}, os[1] = {0}, gr[2] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_brewster_angle_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 2) : R_NilValue);
 }
 
 static SEXP w_brewster_angle_f32(SEXP a_incident, SEXP a_transmitted) {
@@ -280,6 +477,24 @@ static SEXP w_brewster_angle_f32(SEXP a_incident, SEXP a_transmitted) {
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_brewster_angle_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 2);
+  const double *ds = prop_vec(a_std_dev, 2);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 4);
+  float fn[2], fs[2], fc[4];
+  for (int i = 0; i < 2; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 4; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[2] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_brewster_angle_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[2];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 2; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 2) : R_NilValue);
+}
+
 static SEXP w_critical_angle(SEXP a_incident, SEXP a_transmitted) {
   double v_incident = (double)number_arg(a_incident);
   double v_transmitted = (double)number_arg(a_transmitted);
@@ -290,6 +505,18 @@ static SEXP w_critical_angle(SEXP a_incident, SEXP a_transmitted) {
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_critical_angle(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 2);
+  const double *ds = prop_vec(a_std_dev, 2);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 4);
+  double ov[1] = {0}, os[1] = {0}, gr[2] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_critical_angle_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 2) : R_NilValue);
+}
+
 static SEXP w_critical_angle_f32(SEXP a_incident, SEXP a_transmitted) {
   float v_incident = (float)number_arg(a_incident);
   float v_transmitted = (float)number_arg(a_transmitted);
@@ -298,6 +525,24 @@ static SEXP w_critical_angle_f32(SEXP a_incident, SEXP a_transmitted) {
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_critical_angle_f32(v_incident, v_transmitted, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_critical_angle_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 2);
+  const double *ds = prop_vec(a_std_dev, 2);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 4);
+  float fn[2], fs[2], fc[4];
+  for (int i = 0; i < 2; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 4; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[2] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_critical_angle_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[2];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 2; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 2) : R_NilValue);
 }
 
 static SEXP w_refraction_angle(SEXP a_incident, SEXP a_transmitted, SEXP a_angle) {
@@ -311,6 +556,18 @@ static SEXP w_refraction_angle(SEXP a_incident, SEXP a_transmitted, SEXP a_angle
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_refraction_angle(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 3);
+  const double *ds = prop_vec(a_std_dev, 3);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 9);
+  double ov[1] = {0}, os[1] = {0}, gr[3] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_refraction_angle_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 3) : R_NilValue);
+}
+
 static SEXP w_refraction_angle_f32(SEXP a_incident, SEXP a_transmitted, SEXP a_angle) {
   float v_incident = (float)number_arg(a_incident);
   float v_transmitted = (float)number_arg(a_transmitted);
@@ -320,6 +577,24 @@ static SEXP w_refraction_angle_f32(SEXP a_incident, SEXP a_transmitted, SEXP a_a
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_refraction_angle_f32(v_incident, v_transmitted, v_angle, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_refraction_angle_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 3);
+  const double *ds = prop_vec(a_std_dev, 3);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 9);
+  float fn[3], fs[3], fc[9];
+  for (int i = 0; i < 3; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 9; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[3] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_refraction_angle_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[3];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 3; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 3) : R_NilValue);
 }
 
 static SEXP w_film_reflection(SEXP a_polarization, SEXP a_ambient, SEXP a_film, SEXP a_substrate, SEXP a_wavelength, SEXP a_angle) {
@@ -336,6 +611,19 @@ static SEXP w_film_reflection(SEXP a_polarization, SEXP a_ambient, SEXP a_film, 
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
 }
 
+static SEXP u_film_reflection(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 8);
+  const double *ds = prop_vec(a_std_dev, 8);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 64);
+  double ov[2] = {0}, os[2] = {0}, gr[16] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_reflection_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 8) : R_NilValue);
+}
+
 static SEXP w_film_reflection_f32(SEXP a_polarization, SEXP a_ambient, SEXP a_film, SEXP a_substrate, SEXP a_wavelength, SEXP a_angle) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   float v_ambient = (float)number_arg(a_ambient);
@@ -348,6 +636,25 @@ static SEXP w_film_reflection_f32(SEXP a_polarization, SEXP a_ambient, SEXP a_fi
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_film_reflection_f32(v_polarization, v_ambient, &v_film, &v_substrate, v_wavelength, v_angle, &out, &detail);
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
+}
+
+static SEXP u_film_reflection_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 8);
+  const double *ds = prop_vec(a_std_dev, 8);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 64);
+  float fn[8], fs[8], fc[64];
+  for (int i = 0; i < 8; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 64; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[16] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_reflection_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[16];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 16; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 8) : R_NilValue);
 }
 
 static SEXP w_film_transmission(SEXP a_polarization, SEXP a_ambient, SEXP a_film, SEXP a_substrate, SEXP a_wavelength, SEXP a_angle) {
@@ -364,6 +671,19 @@ static SEXP w_film_transmission(SEXP a_polarization, SEXP a_ambient, SEXP a_film
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
 }
 
+static SEXP u_film_transmission(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 8);
+  const double *ds = prop_vec(a_std_dev, 8);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 64);
+  double ov[2] = {0}, os[2] = {0}, gr[16] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_transmission_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 8) : R_NilValue);
+}
+
 static SEXP w_film_transmission_f32(SEXP a_polarization, SEXP a_ambient, SEXP a_film, SEXP a_substrate, SEXP a_wavelength, SEXP a_angle) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   float v_ambient = (float)number_arg(a_ambient);
@@ -376,6 +696,25 @@ static SEXP w_film_transmission_f32(SEXP a_polarization, SEXP a_ambient, SEXP a_
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_film_transmission_f32(v_polarization, v_ambient, &v_film, &v_substrate, v_wavelength, v_angle, &out, &detail);
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
+}
+
+static SEXP u_film_transmission_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 8);
+  const double *ds = prop_vec(a_std_dev, 8);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 64);
+  float fn[8], fs[8], fc[64];
+  for (int i = 0; i < 8; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 64; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[16] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_transmission_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[16];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 16; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 8) : R_NilValue);
 }
 
 static SEXP w_film_reflectance(SEXP a_polarization, SEXP a_ambient, SEXP a_film, SEXP a_substrate, SEXP a_wavelength, SEXP a_angle) {
@@ -392,6 +731,19 @@ static SEXP w_film_reflectance(SEXP a_polarization, SEXP a_ambient, SEXP a_film,
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_film_reflectance(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 8);
+  const double *ds = prop_vec(a_std_dev, 8);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 64);
+  double ov[1] = {0}, os[1] = {0}, gr[8] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_reflectance_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 8) : R_NilValue);
+}
+
 static SEXP w_film_reflectance_f32(SEXP a_polarization, SEXP a_ambient, SEXP a_film, SEXP a_substrate, SEXP a_wavelength, SEXP a_angle) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   float v_ambient = (float)number_arg(a_ambient);
@@ -404,6 +756,25 @@ static SEXP w_film_reflectance_f32(SEXP a_polarization, SEXP a_ambient, SEXP a_f
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_film_reflectance_f32(v_polarization, v_ambient, &v_film, &v_substrate, v_wavelength, v_angle, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_film_reflectance_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 8);
+  const double *ds = prop_vec(a_std_dev, 8);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 64);
+  float fn[8], fs[8], fc[64];
+  for (int i = 0; i < 8; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 64; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[8] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_reflectance_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[8];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 8; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 8) : R_NilValue);
 }
 
 static SEXP w_film_transmittance(SEXP a_polarization, SEXP a_ambient, SEXP a_film, SEXP a_substrate, SEXP a_wavelength, SEXP a_angle) {
@@ -420,6 +791,19 @@ static SEXP w_film_transmittance(SEXP a_polarization, SEXP a_ambient, SEXP a_fil
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_film_transmittance(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 8);
+  const double *ds = prop_vec(a_std_dev, 8);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 64);
+  double ov[1] = {0}, os[1] = {0}, gr[8] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_transmittance_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 8) : R_NilValue);
+}
+
 static SEXP w_film_transmittance_f32(SEXP a_polarization, SEXP a_ambient, SEXP a_film, SEXP a_substrate, SEXP a_wavelength, SEXP a_angle) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   float v_ambient = (float)number_arg(a_ambient);
@@ -434,6 +818,25 @@ static SEXP w_film_transmittance_f32(SEXP a_polarization, SEXP a_ambient, SEXP a
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_film_transmittance_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 8);
+  const double *ds = prop_vec(a_std_dev, 8);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 64);
+  float fn[8], fs[8], fc[64];
+  for (int i = 0; i < 8; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 64; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[8] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_transmittance_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[8];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 8; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 8) : R_NilValue);
+}
+
 static SEXP w_internal_transmittance(SEXP a_layer, SEXP a_tangential_index, SEXP a_wavelength) {
   rm_thinfilm_layer v_layer; one_layer_d(a_layer, &v_layer);
   double v_tangential_index = (double)number_arg(a_tangential_index);
@@ -445,6 +848,18 @@ static SEXP w_internal_transmittance(SEXP a_layer, SEXP a_tangential_index, SEXP
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_internal_transmittance(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  double ov[1] = {0}, os[1] = {0}, gr[5] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_internal_transmittance_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 5) : R_NilValue);
+}
+
 static SEXP w_internal_transmittance_f32(SEXP a_layer, SEXP a_tangential_index, SEXP a_wavelength) {
   rm_thinfilm_layer_f32 v_layer; one_layer_f(a_layer, &v_layer);
   float v_tangential_index = (float)number_arg(a_tangential_index);
@@ -454,6 +869,24 @@ static SEXP w_internal_transmittance_f32(SEXP a_layer, SEXP a_tangential_index, 
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_internal_transmittance_f32(&v_layer, v_tangential_index, v_wavelength, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_internal_transmittance_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  float fn[5], fs[5], fc[25];
+  for (int i = 0; i < 5; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 25; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[5] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_internal_transmittance_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[5];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 5; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 5) : R_NilValue);
 }
 
 static SEXP w_cascade_reflectance(SEXP a_front_reflectance, SEXP a_front_transmittance, SEXP a_front_reflectance_back, SEXP a_front_transmittance_back, SEXP a_back_reflectance, SEXP a_internal) {
@@ -470,6 +903,18 @@ static SEXP w_cascade_reflectance(SEXP a_front_reflectance, SEXP a_front_transmi
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_cascade_reflectance(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 6);
+  const double *ds = prop_vec(a_std_dev, 6);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 36);
+  double ov[1] = {0}, os[1] = {0}, gr[6] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_cascade_reflectance_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 6) : R_NilValue);
+}
+
 static SEXP w_cascade_reflectance_f32(SEXP a_front_reflectance, SEXP a_front_transmittance, SEXP a_front_reflectance_back, SEXP a_front_transmittance_back, SEXP a_back_reflectance, SEXP a_internal) {
   float v_front_reflectance = (float)number_arg(a_front_reflectance);
   float v_front_transmittance = (float)number_arg(a_front_transmittance);
@@ -482,6 +927,24 @@ static SEXP w_cascade_reflectance_f32(SEXP a_front_reflectance, SEXP a_front_tra
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_cascade_reflectance_f32(v_front_reflectance, v_front_transmittance, v_front_reflectance_back, v_front_transmittance_back, v_back_reflectance, v_internal, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_cascade_reflectance_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 6);
+  const double *ds = prop_vec(a_std_dev, 6);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 36);
+  float fn[6], fs[6], fc[36];
+  for (int i = 0; i < 6; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 36; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[6] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_cascade_reflectance_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[6];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 6; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 6) : R_NilValue);
 }
 
 static SEXP w_cascade_transmittance(SEXP a_front_transmittance, SEXP a_front_reflectance_back, SEXP a_back_reflectance, SEXP a_back_transmittance, SEXP a_internal) {
@@ -497,6 +960,18 @@ static SEXP w_cascade_transmittance(SEXP a_front_transmittance, SEXP a_front_ref
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_cascade_transmittance(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  double ov[1] = {0}, os[1] = {0}, gr[5] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_cascade_transmittance_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 5) : R_NilValue);
+}
+
 static SEXP w_cascade_transmittance_f32(SEXP a_front_transmittance, SEXP a_front_reflectance_back, SEXP a_back_reflectance, SEXP a_back_transmittance, SEXP a_internal) {
   float v_front_transmittance = (float)number_arg(a_front_transmittance);
   float v_front_reflectance_back = (float)number_arg(a_front_reflectance_back);
@@ -508,6 +983,24 @@ static SEXP w_cascade_transmittance_f32(SEXP a_front_transmittance, SEXP a_front
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_cascade_transmittance_f32(v_front_transmittance, v_front_reflectance_back, v_back_reflectance, v_back_transmittance, v_internal, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_cascade_transmittance_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  float fn[5], fs[5], fc[25];
+  for (int i = 0; i < 5; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 25; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[5] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_cascade_transmittance_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[5];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 5; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 5) : R_NilValue);
 }
 
 static SEXP w_slab_reflectance(SEXP a_polarization, SEXP a_ambient, SEXP a_slab, SEXP a_exit, SEXP a_wavelength, SEXP a_angle) {
@@ -524,6 +1017,19 @@ static SEXP w_slab_reflectance(SEXP a_polarization, SEXP a_ambient, SEXP a_slab,
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_slab_reflectance(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 7);
+  const double *ds = prop_vec(a_std_dev, 7);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 49);
+  double ov[1] = {0}, os[1] = {0}, gr[7] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_slab_reflectance_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 7) : R_NilValue);
+}
+
 static SEXP w_slab_reflectance_f32(SEXP a_polarization, SEXP a_ambient, SEXP a_slab, SEXP a_exit, SEXP a_wavelength, SEXP a_angle) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   float v_ambient = (float)number_arg(a_ambient);
@@ -536,6 +1042,25 @@ static SEXP w_slab_reflectance_f32(SEXP a_polarization, SEXP a_ambient, SEXP a_s
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_slab_reflectance_f32(v_polarization, v_ambient, &v_slab, v_exit, v_wavelength, v_angle, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_slab_reflectance_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 7);
+  const double *ds = prop_vec(a_std_dev, 7);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 49);
+  float fn[7], fs[7], fc[49];
+  for (int i = 0; i < 7; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 49; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[7] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_slab_reflectance_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[7];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 7; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 7) : R_NilValue);
 }
 
 static SEXP w_slab_transmittance(SEXP a_polarization, SEXP a_ambient, SEXP a_slab, SEXP a_exit, SEXP a_wavelength, SEXP a_angle) {
@@ -552,6 +1077,19 @@ static SEXP w_slab_transmittance(SEXP a_polarization, SEXP a_ambient, SEXP a_sla
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_slab_transmittance(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 7);
+  const double *ds = prop_vec(a_std_dev, 7);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 49);
+  double ov[1] = {0}, os[1] = {0}, gr[7] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_slab_transmittance_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 7) : R_NilValue);
+}
+
 static SEXP w_slab_transmittance_f32(SEXP a_polarization, SEXP a_ambient, SEXP a_slab, SEXP a_exit, SEXP a_wavelength, SEXP a_angle) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   float v_ambient = (float)number_arg(a_ambient);
@@ -566,6 +1104,25 @@ static SEXP w_slab_transmittance_f32(SEXP a_polarization, SEXP a_ambient, SEXP a
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_slab_transmittance_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 7);
+  const double *ds = prop_vec(a_std_dev, 7);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 49);
+  float fn[7], fs[7], fc[49];
+  for (int i = 0; i < 7; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 49; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[7] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_slab_transmittance_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[7];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 7; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 7) : R_NilValue);
+}
+
 static SEXP w_pseudo_dielectric(SEXP a_r_p, SEXP a_r_s, SEXP a_ambient, SEXP a_angle) {
   rm_thinfilm_complex v_r_p; one_complex_d(a_r_p, &v_r_p);
   rm_thinfilm_complex v_r_s; one_complex_d(a_r_s, &v_r_s);
@@ -576,6 +1133,18 @@ static SEXP w_pseudo_dielectric(SEXP a_r_p, SEXP a_r_s, SEXP a_ambient, SEXP a_a
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_pseudo_dielectric(&v_r_p, &v_r_s, v_ambient, v_angle, &out, &detail);
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
+}
+
+static SEXP u_pseudo_dielectric(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 6);
+  const double *ds = prop_vec(a_std_dev, 6);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 36);
+  double ov[2] = {0}, os[2] = {0}, gr[12] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_pseudo_dielectric_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 6) : R_NilValue);
 }
 
 static SEXP w_pseudo_dielectric_f32(SEXP a_r_p, SEXP a_r_s, SEXP a_ambient, SEXP a_angle) {
@@ -590,6 +1159,24 @@ static SEXP w_pseudo_dielectric_f32(SEXP a_r_p, SEXP a_r_s, SEXP a_ambient, SEXP
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
 }
 
+static SEXP u_pseudo_dielectric_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 6);
+  const double *ds = prop_vec(a_std_dev, 6);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 36);
+  float fn[6], fs[6], fc[36];
+  for (int i = 0; i < 6; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 36; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[12] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_pseudo_dielectric_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[12];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 12; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 6) : R_NilValue);
+}
+
 static SEXP w_quarter_wave_thickness(SEXP a_index, SEXP a_wavelength, SEXP a_tangential_index) {
   double v_index = (double)number_arg(a_index);
   double v_wavelength = (double)number_arg(a_wavelength);
@@ -601,6 +1188,18 @@ static SEXP w_quarter_wave_thickness(SEXP a_index, SEXP a_wavelength, SEXP a_tan
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_quarter_wave_thickness(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 3);
+  const double *ds = prop_vec(a_std_dev, 3);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 9);
+  double ov[1] = {0}, os[1] = {0}, gr[3] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_quarter_wave_thickness_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 3) : R_NilValue);
+}
+
 static SEXP w_quarter_wave_thickness_f32(SEXP a_index, SEXP a_wavelength, SEXP a_tangential_index) {
   float v_index = (float)number_arg(a_index);
   float v_wavelength = (float)number_arg(a_wavelength);
@@ -610,6 +1209,24 @@ static SEXP w_quarter_wave_thickness_f32(SEXP a_index, SEXP a_wavelength, SEXP a
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_quarter_wave_thickness_f32(v_index, v_wavelength, v_tangential_index, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_quarter_wave_thickness_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 3);
+  const double *ds = prop_vec(a_std_dev, 3);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 9);
+  float fn[3], fs[3], fc[9];
+  for (int i = 0; i < 3; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 9; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[3] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_quarter_wave_thickness_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[3];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 3; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 3) : R_NilValue);
 }
 
 static SEXP w_bragg_reflectance(SEXP a_high, SEXP a_low, SEXP a_pairs, SEXP a_ambient, SEXP a_substrate) {
@@ -625,6 +1242,19 @@ static SEXP w_bragg_reflectance(SEXP a_high, SEXP a_low, SEXP a_pairs, SEXP a_am
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_bragg_reflectance(SEXP a_pairs, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  uint32_t v_pairs = (uint32_t)integer_arg(a_pairs, 4294967295.0);
+  const double *dn = prop_vec(a_nominal, 4);
+  const double *ds = prop_vec(a_std_dev, 4);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 16);
+  double ov[1] = {0}, os[1] = {0}, gr[4] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_bragg_reflectance_propagate(v_pairs, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 4) : R_NilValue);
+}
+
 static SEXP w_bragg_reflectance_f32(SEXP a_high, SEXP a_low, SEXP a_pairs, SEXP a_ambient, SEXP a_substrate) {
   float v_high = (float)number_arg(a_high);
   float v_low = (float)number_arg(a_low);
@@ -638,6 +1268,25 @@ static SEXP w_bragg_reflectance_f32(SEXP a_high, SEXP a_low, SEXP a_pairs, SEXP 
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_bragg_reflectance_f32(SEXP a_pairs, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  uint32_t v_pairs = (uint32_t)integer_arg(a_pairs, 4294967295.0);
+  const double *dn = prop_vec(a_nominal, 4);
+  const double *ds = prop_vec(a_std_dev, 4);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 16);
+  float fn[4], fs[4], fc[16];
+  for (int i = 0; i < 4; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 16; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[4] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_bragg_reflectance_f32_propagate(v_pairs, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[4];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 4; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 4) : R_NilValue);
+}
+
 static SEXP w_bragg_bandwidth(SEXP a_high, SEXP a_low) {
   double v_high = (double)number_arg(a_high);
   double v_low = (double)number_arg(a_low);
@@ -646,6 +1295,18 @@ static SEXP w_bragg_bandwidth(SEXP a_high, SEXP a_low) {
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_bragg_bandwidth(v_high, v_low, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_bragg_bandwidth(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 2);
+  const double *ds = prop_vec(a_std_dev, 2);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 4);
+  double ov[1] = {0}, os[1] = {0}, gr[2] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_bragg_bandwidth_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 2) : R_NilValue);
 }
 
 static SEXP w_bragg_bandwidth_f32(SEXP a_high, SEXP a_low) {
@@ -658,6 +1319,24 @@ static SEXP w_bragg_bandwidth_f32(SEXP a_high, SEXP a_low) {
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_bragg_bandwidth_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 2);
+  const double *ds = prop_vec(a_std_dev, 2);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 4);
+  float fn[2], fs[2], fc[4];
+  for (int i = 0; i < 2; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 4; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[2] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_bragg_bandwidth_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[2];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 2; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 2) : R_NilValue);
+}
+
 static SEXP w_ellipsometric_angles(SEXP a_r_p, SEXP a_r_s) {
   rm_thinfilm_complex v_r_p; one_complex_d(a_r_p, &v_r_p);
   rm_thinfilm_complex v_r_s; one_complex_d(a_r_s, &v_r_s);
@@ -668,6 +1347,18 @@ static SEXP w_ellipsometric_angles(SEXP a_r_p, SEXP a_r_s) {
   return finish(status, &detail, status == 0 ? mk_vector_d(out, 2) : R_NilValue);
 }
 
+static SEXP u_ellipsometric_angles(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 4);
+  const double *ds = prop_vec(a_std_dev, 4);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 16);
+  double ov[2] = {0}, os[2] = {0}, gr[8] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_ellipsometric_angles_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 4) : R_NilValue);
+}
+
 static SEXP w_ellipsometric_angles_f32(SEXP a_r_p, SEXP a_r_s) {
   rm_thinfilm_complex_f32 v_r_p; one_complex_f(a_r_p, &v_r_p);
   rm_thinfilm_complex_f32 v_r_s; one_complex_f(a_r_s, &v_r_s);
@@ -676,6 +1367,24 @@ static SEXP w_ellipsometric_angles_f32(SEXP a_r_p, SEXP a_r_s) {
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_ellipsometric_angles_f32(&v_r_p, &v_r_s, out, &detail);
   return finish(status, &detail, status == 0 ? mk_vector_f(out, 2) : R_NilValue);
+}
+
+static SEXP u_ellipsometric_angles_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 4);
+  const double *ds = prop_vec(a_std_dev, 4);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 16);
+  float fn[4], fs[4], fc[16];
+  for (int i = 0; i < 4; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 16; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[8] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_ellipsometric_angles_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[8];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 8; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 4) : R_NilValue);
 }
 
 static SEXP w_chromaticity(SEXP a_xyz) {
@@ -892,6 +1601,18 @@ static SEXP w_ideal_ar_index(SEXP a_ambient, SEXP a_substrate) {
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_ideal_ar_index(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 2);
+  const double *ds = prop_vec(a_std_dev, 2);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 4);
+  double ov[1] = {0}, os[1] = {0}, gr[2] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_ideal_ar_index_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 2) : R_NilValue);
+}
+
 static SEXP w_ideal_ar_index_f32(SEXP a_ambient, SEXP a_substrate) {
   float v_ambient = (float)number_arg(a_ambient);
   float v_substrate = (float)number_arg(a_substrate);
@@ -900,6 +1621,24 @@ static SEXP w_ideal_ar_index_f32(SEXP a_ambient, SEXP a_substrate) {
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_ideal_ar_index_f32(v_ambient, v_substrate, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_ideal_ar_index_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 2);
+  const double *ds = prop_vec(a_std_dev, 2);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 4);
+  float fn[2], fs[2], fc[4];
+  for (int i = 0; i < 2; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 4; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[2] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_ideal_ar_index_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[2];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 2; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 2) : R_NilValue);
 }
 
 static SEXP w_quarter_wave_ar_reflectance(SEXP a_ambient, SEXP a_film, SEXP a_substrate) {
@@ -913,6 +1652,18 @@ static SEXP w_quarter_wave_ar_reflectance(SEXP a_ambient, SEXP a_film, SEXP a_su
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_quarter_wave_ar_reflectance(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 3);
+  const double *ds = prop_vec(a_std_dev, 3);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 9);
+  double ov[1] = {0}, os[1] = {0}, gr[3] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_quarter_wave_ar_reflectance_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 3) : R_NilValue);
+}
+
 static SEXP w_quarter_wave_ar_reflectance_f32(SEXP a_ambient, SEXP a_film, SEXP a_substrate) {
   float v_ambient = (float)number_arg(a_ambient);
   float v_film = (float)number_arg(a_film);
@@ -922,6 +1673,24 @@ static SEXP w_quarter_wave_ar_reflectance_f32(SEXP a_ambient, SEXP a_film, SEXP 
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_quarter_wave_ar_reflectance_f32(v_ambient, v_film, v_substrate, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_quarter_wave_ar_reflectance_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 3);
+  const double *ds = prop_vec(a_std_dev, 3);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 9);
+  float fn[3], fs[3], fc[9];
+  for (int i = 0; i < 3; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 9; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[3] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_quarter_wave_ar_reflectance_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[3];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 3; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 3) : R_NilValue);
 }
 
 static SEXP w_v_coat_thicknesses(SEXP a_ambient, SEXP a_outer, SEXP a_inner, SEXP a_substrate, SEXP a_wavelength) {
@@ -937,6 +1706,18 @@ static SEXP w_v_coat_thicknesses(SEXP a_ambient, SEXP a_outer, SEXP a_inner, SEX
   return finish(status, &detail, status == 0 ? mk_vector_d(out, 2) : R_NilValue);
 }
 
+static SEXP u_v_coat_thicknesses(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  double ov[2] = {0}, os[2] = {0}, gr[10] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_v_coat_thicknesses_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 5) : R_NilValue);
+}
+
 static SEXP w_v_coat_thicknesses_f32(SEXP a_ambient, SEXP a_outer, SEXP a_inner, SEXP a_substrate, SEXP a_wavelength) {
   float v_ambient = (float)number_arg(a_ambient);
   float v_outer = (float)number_arg(a_outer);
@@ -950,6 +1731,24 @@ static SEXP w_v_coat_thicknesses_f32(SEXP a_ambient, SEXP a_outer, SEXP a_inner,
   return finish(status, &detail, status == 0 ? mk_vector_f(out, 2) : R_NilValue);
 }
 
+static SEXP u_v_coat_thicknesses_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  float fn[5], fs[5], fc[25];
+  for (int i = 0; i < 5; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 25; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[10] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_v_coat_thicknesses_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[10];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 10; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 5) : R_NilValue);
+}
+
 static SEXP w_rho_from_angles(SEXP a_psi, SEXP a_delta) {
   double v_psi = (double)number_arg(a_psi);
   double v_delta = (double)number_arg(a_delta);
@@ -958,6 +1757,18 @@ static SEXP w_rho_from_angles(SEXP a_psi, SEXP a_delta) {
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_rho_from_angles(v_psi, v_delta, &out, &detail);
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
+}
+
+static SEXP u_rho_from_angles(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 2);
+  const double *ds = prop_vec(a_std_dev, 2);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 4);
+  double ov[2] = {0}, os[2] = {0}, gr[4] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_rho_from_angles_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 2) : R_NilValue);
 }
 
 static SEXP w_rho_from_angles_f32(SEXP a_psi, SEXP a_delta) {
@@ -970,6 +1781,24 @@ static SEXP w_rho_from_angles_f32(SEXP a_psi, SEXP a_delta) {
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
 }
 
+static SEXP u_rho_from_angles_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 2);
+  const double *ds = prop_vec(a_std_dev, 2);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 4);
+  float fn[2], fs[2], fc[4];
+  for (int i = 0; i < 2; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 4; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[4] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_rho_from_angles_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[4];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 4; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 2) : R_NilValue);
+}
+
 static SEXP w_ellipsometric_nsc(SEXP a_psi, SEXP a_delta) {
   double v_psi = (double)number_arg(a_psi);
   double v_delta = (double)number_arg(a_delta);
@@ -980,6 +1809,18 @@ static SEXP w_ellipsometric_nsc(SEXP a_psi, SEXP a_delta) {
   return finish(status, &detail, status == 0 ? mk_vector_d(out, 3) : R_NilValue);
 }
 
+static SEXP u_ellipsometric_nsc(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 2);
+  const double *ds = prop_vec(a_std_dev, 2);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 4);
+  double ov[3] = {0}, os[3] = {0}, gr[6] = {0};
+  int32_t on[3] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_ellipsometric_nsc_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 3, 2) : R_NilValue);
+}
+
 static SEXP w_ellipsometric_nsc_f32(SEXP a_psi, SEXP a_delta) {
   float v_psi = (float)number_arg(a_psi);
   float v_delta = (float)number_arg(a_delta);
@@ -988,6 +1829,24 @@ static SEXP w_ellipsometric_nsc_f32(SEXP a_psi, SEXP a_delta) {
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_ellipsometric_nsc_f32(v_psi, v_delta, out, &detail);
   return finish(status, &detail, status == 0 ? mk_vector_f(out, 3) : R_NilValue);
+}
+
+static SEXP u_ellipsometric_nsc_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 2);
+  const double *ds = prop_vec(a_std_dev, 2);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 4);
+  float fn[2], fs[2], fc[4];
+  for (int i = 0; i < 2; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 4; i++) fc[i] = (float)dc[i];
+  float ov[3] = {0}, os[3] = {0}, gr[6] = {0};
+  int32_t on[3] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_ellipsometric_nsc_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[3], dos[3], dgr[6];
+  for (int i = 0; i < 3; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 6; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 3, 2) : R_NilValue);
 }
 
 static SEXP w_pseudo_dielectric_from_angles(SEXP a_psi, SEXP a_delta, SEXP a_ambient, SEXP a_angle) {
@@ -1002,6 +1861,18 @@ static SEXP w_pseudo_dielectric_from_angles(SEXP a_psi, SEXP a_delta, SEXP a_amb
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
 }
 
+static SEXP u_pseudo_dielectric_from_angles(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 4);
+  const double *ds = prop_vec(a_std_dev, 4);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 16);
+  double ov[2] = {0}, os[2] = {0}, gr[8] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_pseudo_dielectric_from_angles_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 4) : R_NilValue);
+}
+
 static SEXP w_pseudo_dielectric_from_angles_f32(SEXP a_psi, SEXP a_delta, SEXP a_ambient, SEXP a_angle) {
   float v_psi = (float)number_arg(a_psi);
   float v_delta = (float)number_arg(a_delta);
@@ -1012,6 +1883,24 @@ static SEXP w_pseudo_dielectric_from_angles_f32(SEXP a_psi, SEXP a_delta, SEXP a
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_pseudo_dielectric_from_angles_f32(v_psi, v_delta, v_ambient, v_angle, &out, &detail);
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
+}
+
+static SEXP u_pseudo_dielectric_from_angles_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 4);
+  const double *ds = prop_vec(a_std_dev, 4);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 16);
+  float fn[4], fs[4], fc[16];
+  for (int i = 0; i < 4; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 16; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[8] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_pseudo_dielectric_from_angles_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[8];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 8; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 4) : R_NilValue);
 }
 
 static SEXP w_incoherent_stack_reflectance(SEXP a_polarization, SEXP a_ambient, SEXP a_layers, SEXP a_exit, SEXP a_wavelength, SEXP a_angle) {
@@ -1257,6 +2146,18 @@ static SEXP w_tir_phase_shifts(SEXP a_incident, SEXP a_transmitted, SEXP a_angle
   return finish(status, &detail, status == 0 ? mk_vector_d(out, 2) : R_NilValue);
 }
 
+static SEXP u_tir_phase_shifts(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 3);
+  const double *ds = prop_vec(a_std_dev, 3);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 9);
+  double ov[2] = {0}, os[2] = {0}, gr[6] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_tir_phase_shifts_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 3) : R_NilValue);
+}
+
 static SEXP w_tir_phase_shifts_f32(SEXP a_incident, SEXP a_transmitted, SEXP a_angle) {
   float v_incident = (float)number_arg(a_incident);
   float v_transmitted = (float)number_arg(a_transmitted);
@@ -1266,6 +2167,24 @@ static SEXP w_tir_phase_shifts_f32(SEXP a_incident, SEXP a_transmitted, SEXP a_a
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_tir_phase_shifts_f32(v_incident, v_transmitted, v_angle, out, &detail);
   return finish(status, &detail, status == 0 ? mk_vector_f(out, 2) : R_NilValue);
+}
+
+static SEXP u_tir_phase_shifts_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 3);
+  const double *ds = prop_vec(a_std_dev, 3);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 9);
+  float fn[3], fs[3], fc[9];
+  for (int i = 0; i < 3; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 9; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[6] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_tir_phase_shifts_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[6];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 6; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 3) : R_NilValue);
 }
 
 static SEXP w_tir_phase_difference(SEXP a_incident, SEXP a_transmitted, SEXP a_angle) {
@@ -1279,6 +2198,18 @@ static SEXP w_tir_phase_difference(SEXP a_incident, SEXP a_transmitted, SEXP a_a
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_tir_phase_difference(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 3);
+  const double *ds = prop_vec(a_std_dev, 3);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 9);
+  double ov[1] = {0}, os[1] = {0}, gr[3] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_tir_phase_difference_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 3) : R_NilValue);
+}
+
 static SEXP w_tir_phase_difference_f32(SEXP a_incident, SEXP a_transmitted, SEXP a_angle) {
   float v_incident = (float)number_arg(a_incident);
   float v_transmitted = (float)number_arg(a_transmitted);
@@ -1288,6 +2219,24 @@ static SEXP w_tir_phase_difference_f32(SEXP a_incident, SEXP a_transmitted, SEXP
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_tir_phase_difference_f32(v_incident, v_transmitted, v_angle, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_tir_phase_difference_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 3);
+  const double *ds = prop_vec(a_std_dev, 3);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 9);
+  float fn[3], fs[3], fc[9];
+  for (int i = 0; i < 3; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 9; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[3] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_tir_phase_difference_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[3];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 3; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 3) : R_NilValue);
 }
 
 static SEXP w_penetration_depth(SEXP a_incident, SEXP a_transmitted, SEXP a_angle, SEXP a_wavelength) {
@@ -1302,6 +2251,18 @@ static SEXP w_penetration_depth(SEXP a_incident, SEXP a_transmitted, SEXP a_angl
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_penetration_depth(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 4);
+  const double *ds = prop_vec(a_std_dev, 4);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 16);
+  double ov[1] = {0}, os[1] = {0}, gr[4] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_penetration_depth_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 4) : R_NilValue);
+}
+
 static SEXP w_penetration_depth_f32(SEXP a_incident, SEXP a_transmitted, SEXP a_angle, SEXP a_wavelength) {
   float v_incident = (float)number_arg(a_incident);
   float v_transmitted = (float)number_arg(a_transmitted);
@@ -1312,6 +2273,24 @@ static SEXP w_penetration_depth_f32(SEXP a_incident, SEXP a_transmitted, SEXP a_
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_penetration_depth_f32(v_incident, v_transmitted, v_angle, v_wavelength, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_penetration_depth_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 4);
+  const double *ds = prop_vec(a_std_dev, 4);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 16);
+  float fn[4], fs[4], fc[16];
+  for (int i = 0; i < 4; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 16; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[4] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_penetration_depth_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[4];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 4; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 4) : R_NilValue);
 }
 
 static SEXP w_xyz_from_cielab(SEXP a_lab, SEXP a_white) {
@@ -1406,6 +2385,19 @@ static SEXP w_rough_reflection(SEXP a_polarization, SEXP a_incident, SEXP a_tran
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
 }
 
+static SEXP u_rough_reflection(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 7);
+  const double *ds = prop_vec(a_std_dev, 7);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 49);
+  double ov[2] = {0}, os[2] = {0}, gr[14] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_rough_reflection_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 7) : R_NilValue);
+}
+
 static SEXP w_rough_reflection_f32(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index, SEXP a_wavelength, SEXP a_roughness) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   rm_thinfilm_complex_f32 v_incident; one_complex_f(a_incident, &v_incident);
@@ -1418,6 +2410,25 @@ static SEXP w_rough_reflection_f32(SEXP a_polarization, SEXP a_incident, SEXP a_
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_rough_reflection_f32(v_polarization, &v_incident, &v_transmitted, v_tangential_index, v_wavelength, v_roughness, &out, &detail);
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
+}
+
+static SEXP u_rough_reflection_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 7);
+  const double *ds = prop_vec(a_std_dev, 7);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 49);
+  float fn[7], fs[7], fc[49];
+  for (int i = 0; i < 7; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 49; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[14] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_rough_reflection_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[14];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 14; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 7) : R_NilValue);
 }
 
 static SEXP w_debye_waller_reflection(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index, SEXP a_wavelength, SEXP a_roughness) {
@@ -1434,6 +2445,19 @@ static SEXP w_debye_waller_reflection(SEXP a_polarization, SEXP a_incident, SEXP
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
 }
 
+static SEXP u_debye_waller_reflection(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 7);
+  const double *ds = prop_vec(a_std_dev, 7);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 49);
+  double ov[2] = {0}, os[2] = {0}, gr[14] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_debye_waller_reflection_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 7) : R_NilValue);
+}
+
 static SEXP w_debye_waller_reflection_f32(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index, SEXP a_wavelength, SEXP a_roughness) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   rm_thinfilm_complex_f32 v_incident; one_complex_f(a_incident, &v_incident);
@@ -1446,6 +2470,25 @@ static SEXP w_debye_waller_reflection_f32(SEXP a_polarization, SEXP a_incident, 
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_debye_waller_reflection_f32(v_polarization, &v_incident, &v_transmitted, v_tangential_index, v_wavelength, v_roughness, &out, &detail);
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
+}
+
+static SEXP u_debye_waller_reflection_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 7);
+  const double *ds = prop_vec(a_std_dev, 7);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 49);
+  float fn[7], fs[7], fc[49];
+  for (int i = 0; i < 7; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 49; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[14] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_debye_waller_reflection_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[14];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 14; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 7) : R_NilValue);
 }
 
 static SEXP w_rough_transmission(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index, SEXP a_wavelength, SEXP a_roughness) {
@@ -1462,6 +2505,19 @@ static SEXP w_rough_transmission(SEXP a_polarization, SEXP a_incident, SEXP a_tr
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
 }
 
+static SEXP u_rough_transmission(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 7);
+  const double *ds = prop_vec(a_std_dev, 7);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 49);
+  double ov[2] = {0}, os[2] = {0}, gr[14] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_rough_transmission_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 7) : R_NilValue);
+}
+
 static SEXP w_rough_transmission_f32(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index, SEXP a_wavelength, SEXP a_roughness) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   rm_thinfilm_complex_f32 v_incident; one_complex_f(a_incident, &v_incident);
@@ -1474,6 +2530,25 @@ static SEXP w_rough_transmission_f32(SEXP a_polarization, SEXP a_incident, SEXP 
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_rough_transmission_f32(v_polarization, &v_incident, &v_transmitted, v_tangential_index, v_wavelength, v_roughness, &out, &detail);
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
+}
+
+static SEXP u_rough_transmission_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 7);
+  const double *ds = prop_vec(a_std_dev, 7);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 49);
+  float fn[7], fs[7], fc[49];
+  for (int i = 0; i < 7; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 49; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[14] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_rough_transmission_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[14];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 14; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 7) : R_NilValue);
 }
 
 static SEXP w_rough_interface_reflectance(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index, SEXP a_wavelength, SEXP a_roughness) {
@@ -1490,6 +2565,19 @@ static SEXP w_rough_interface_reflectance(SEXP a_polarization, SEXP a_incident, 
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_rough_interface_reflectance(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 7);
+  const double *ds = prop_vec(a_std_dev, 7);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 49);
+  double ov[1] = {0}, os[1] = {0}, gr[7] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_rough_interface_reflectance_propagate(v_polarization, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 7) : R_NilValue);
+}
+
 static SEXP w_rough_interface_reflectance_f32(SEXP a_polarization, SEXP a_incident, SEXP a_transmitted, SEXP a_tangential_index, SEXP a_wavelength, SEXP a_roughness) {
   int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
   rm_thinfilm_complex_f32 v_incident; one_complex_f(a_incident, &v_incident);
@@ -1504,6 +2592,25 @@ static SEXP w_rough_interface_reflectance_f32(SEXP a_polarization, SEXP a_incide
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_rough_interface_reflectance_f32(SEXP a_polarization, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  int32_t v_polarization = (int32_t)integer_arg(a_polarization, 2147483647.0);
+  const double *dn = prop_vec(a_nominal, 7);
+  const double *ds = prop_vec(a_std_dev, 7);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 49);
+  float fn[7], fs[7], fc[49];
+  for (int i = 0; i < 7; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 49; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[7] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_rough_interface_reflectance_f32_propagate(v_polarization, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[7];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 7; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 7) : R_NilValue);
+}
+
 static SEXP w_film_phase_thickness(SEXP a_ambient, SEXP a_film, SEXP a_wavelength, SEXP a_angle) {
   double v_ambient = (double)number_arg(a_ambient);
   rm_thinfilm_layer v_film; one_layer_d(a_film, &v_film);
@@ -1516,6 +2623,18 @@ static SEXP w_film_phase_thickness(SEXP a_ambient, SEXP a_film, SEXP a_wavelengt
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
 }
 
+static SEXP u_film_phase_thickness(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 6);
+  const double *ds = prop_vec(a_std_dev, 6);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 36);
+  double ov[2] = {0}, os[2] = {0}, gr[12] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_phase_thickness_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 2, 6) : R_NilValue);
+}
+
 static SEXP w_film_phase_thickness_f32(SEXP a_ambient, SEXP a_film, SEXP a_wavelength, SEXP a_angle) {
   float v_ambient = (float)number_arg(a_ambient);
   rm_thinfilm_layer_f32 v_film; one_layer_f(a_film, &v_film);
@@ -1526,6 +2645,24 @@ static SEXP w_film_phase_thickness_f32(SEXP a_ambient, SEXP a_film, SEXP a_wavel
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_film_phase_thickness_f32(v_ambient, &v_film, v_wavelength, v_angle, &out, &detail);
   return finish(status, &detail, status == 0 ? mk_complex(out.re, out.im) : R_NilValue);
+}
+
+static SEXP u_film_phase_thickness_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 6);
+  const double *ds = prop_vec(a_std_dev, 6);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 36);
+  float fn[6], fs[6], fc[36];
+  for (int i = 0; i < 6; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 36; i++) fc[i] = (float)dc[i];
+  float ov[2] = {0}, os[2] = {0}, gr[12] = {0};
+  int32_t on[2] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_phase_thickness_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[2], dos[2], dgr[12];
+  for (int i = 0; i < 2; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 12; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 2, 6) : R_NilValue);
 }
 
 static SEXP w_film_extremum_wavelength(SEXP a_ambient, SEXP a_film_index, SEXP a_thickness, SEXP a_angle, SEXP a_order) {
@@ -1541,6 +2678,19 @@ static SEXP w_film_extremum_wavelength(SEXP a_ambient, SEXP a_film_index, SEXP a
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_film_extremum_wavelength(SEXP a_order, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  double v_order = (double)number_arg(a_order);
+  const double *dn = prop_vec(a_nominal, 4);
+  const double *ds = prop_vec(a_std_dev, 4);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 16);
+  double ov[1] = {0}, os[1] = {0}, gr[4] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_extremum_wavelength_propagate(v_order, dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 4) : R_NilValue);
+}
+
 static SEXP w_film_extremum_wavelength_f32(SEXP a_ambient, SEXP a_film_index, SEXP a_thickness, SEXP a_angle, SEXP a_order) {
   float v_ambient = (float)number_arg(a_ambient);
   float v_film_index = (float)number_arg(a_film_index);
@@ -1552,6 +2702,25 @@ static SEXP w_film_extremum_wavelength_f32(SEXP a_ambient, SEXP a_film_index, SE
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_film_extremum_wavelength_f32(v_ambient, v_film_index, v_thickness, v_angle, v_order, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_film_extremum_wavelength_f32(SEXP a_order, SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  float v_order = (float)number_arg(a_order);
+  const double *dn = prop_vec(a_nominal, 4);
+  const double *ds = prop_vec(a_std_dev, 4);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 16);
+  float fn[4], fs[4], fc[16];
+  for (int i = 0; i < 4; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 16; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[4] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_extremum_wavelength_f32_propagate(v_order, fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[4];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 4; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 4) : R_NilValue);
 }
 
 static SEXP w_film_thickness_from_fringes(SEXP a_ambient, SEXP a_film_index, SEXP a_angle, SEXP a_wavelength_1, SEXP a_wavelength_2) {
@@ -1567,6 +2736,18 @@ static SEXP w_film_thickness_from_fringes(SEXP a_ambient, SEXP a_film_index, SEX
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
 }
 
+static SEXP u_film_thickness_from_fringes(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  double ov[1] = {0}, os[1] = {0}, gr[5] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_thickness_from_fringes_propagate(dn, ds, dc, ov, os, on, gr, &detail);
+  return finish(status, &detail, status == 0 ? mk_u(ov, os, on, gr, 1, 5) : R_NilValue);
+}
+
 static SEXP w_film_thickness_from_fringes_f32(SEXP a_ambient, SEXP a_film_index, SEXP a_angle, SEXP a_wavelength_1, SEXP a_wavelength_2) {
   float v_ambient = (float)number_arg(a_ambient);
   float v_film_index = (float)number_arg(a_film_index);
@@ -1578,6 +2759,24 @@ static SEXP w_film_thickness_from_fringes_f32(SEXP a_ambient, SEXP a_film_index,
   memset(&detail, 0, sizeof detail);
   int32_t status = rm_thinfilm_film_thickness_from_fringes_f32(v_ambient, v_film_index, v_angle, v_wavelength_1, v_wavelength_2, &out, &detail);
   return finish(status, &detail, status == 0 ? ScalarReal((double)out) : R_NilValue);
+}
+
+static SEXP u_film_thickness_from_fringes_f32(SEXP a_nominal, SEXP a_std_dev, SEXP a_correlation) {
+  const double *dn = prop_vec(a_nominal, 5);
+  const double *ds = prop_vec(a_std_dev, 5);
+  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, 25);
+  float fn[5], fs[5], fc[25];
+  for (int i = 0; i < 5; i++) { fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }
+  if (dc) for (int i = 0; i < 25; i++) fc[i] = (float)dc[i];
+  float ov[1] = {0}, os[1] = {0}, gr[5] = {0};
+  int32_t on[1] = {0};
+  rm_thinfilm_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_thinfilm_film_thickness_from_fringes_f32_propagate(fn, fs, dc ? fc : NULL, ov, os, on, gr, &detail);
+  double dov[1], dos[1], dgr[5];
+  for (int i = 0; i < 1; i++) { dov[i] = ov[i]; dos[i] = os[i]; }
+  for (int i = 0; i < 5; i++) dgr[i] = gr[i];
+  return finish(status, &detail, status == 0 ? mk_u(dov, dos, on, dgr, 1, 5) : R_NilValue);
 }
 
 static const R_CallMethodDef call_methods[] = {
@@ -1697,8 +2896,85 @@ static const R_CallMethodDef call_methods[] = {
   {"film_extremum_wavelength_f32", (DL_FUNC)&w_film_extremum_wavelength_f32, 5},
   {"film_thickness_from_fringes", (DL_FUNC)&w_film_thickness_from_fringes, 5},
   {"film_thickness_from_fringes_f32", (DL_FUNC)&w_film_thickness_from_fringes_f32, 5},
+  {"normal_index_propagate", (DL_FUNC)&u_normal_index, 3},
+  {"normal_index_f32_propagate", (DL_FUNC)&u_normal_index_f32, 3},
+  {"fresnel_reflection_propagate", (DL_FUNC)&u_fresnel_reflection, 4},
+  {"fresnel_reflection_f32_propagate", (DL_FUNC)&u_fresnel_reflection_f32, 4},
+  {"fresnel_transmission_propagate", (DL_FUNC)&u_fresnel_transmission, 4},
+  {"fresnel_transmission_f32_propagate", (DL_FUNC)&u_fresnel_transmission_f32, 4},
+  {"interface_reflectance_propagate", (DL_FUNC)&u_interface_reflectance, 4},
+  {"interface_reflectance_f32_propagate", (DL_FUNC)&u_interface_reflectance_f32, 4},
+  {"interface_transmittance_propagate", (DL_FUNC)&u_interface_transmittance, 4},
+  {"interface_transmittance_f32_propagate", (DL_FUNC)&u_interface_transmittance_f32, 4},
+  {"brewster_angle_propagate", (DL_FUNC)&u_brewster_angle, 3},
+  {"brewster_angle_f32_propagate", (DL_FUNC)&u_brewster_angle_f32, 3},
+  {"critical_angle_propagate", (DL_FUNC)&u_critical_angle, 3},
+  {"critical_angle_f32_propagate", (DL_FUNC)&u_critical_angle_f32, 3},
+  {"refraction_angle_propagate", (DL_FUNC)&u_refraction_angle, 3},
+  {"refraction_angle_f32_propagate", (DL_FUNC)&u_refraction_angle_f32, 3},
+  {"film_reflection_propagate", (DL_FUNC)&u_film_reflection, 4},
+  {"film_reflection_f32_propagate", (DL_FUNC)&u_film_reflection_f32, 4},
+  {"film_transmission_propagate", (DL_FUNC)&u_film_transmission, 4},
+  {"film_transmission_f32_propagate", (DL_FUNC)&u_film_transmission_f32, 4},
+  {"film_reflectance_propagate", (DL_FUNC)&u_film_reflectance, 4},
+  {"film_reflectance_f32_propagate", (DL_FUNC)&u_film_reflectance_f32, 4},
+  {"film_transmittance_propagate", (DL_FUNC)&u_film_transmittance, 4},
+  {"film_transmittance_f32_propagate", (DL_FUNC)&u_film_transmittance_f32, 4},
+  {"internal_transmittance_propagate", (DL_FUNC)&u_internal_transmittance, 3},
+  {"internal_transmittance_f32_propagate", (DL_FUNC)&u_internal_transmittance_f32, 3},
+  {"cascade_reflectance_propagate", (DL_FUNC)&u_cascade_reflectance, 3},
+  {"cascade_reflectance_f32_propagate", (DL_FUNC)&u_cascade_reflectance_f32, 3},
+  {"cascade_transmittance_propagate", (DL_FUNC)&u_cascade_transmittance, 3},
+  {"cascade_transmittance_f32_propagate", (DL_FUNC)&u_cascade_transmittance_f32, 3},
+  {"slab_reflectance_propagate", (DL_FUNC)&u_slab_reflectance, 4},
+  {"slab_reflectance_f32_propagate", (DL_FUNC)&u_slab_reflectance_f32, 4},
+  {"slab_transmittance_propagate", (DL_FUNC)&u_slab_transmittance, 4},
+  {"slab_transmittance_f32_propagate", (DL_FUNC)&u_slab_transmittance_f32, 4},
+  {"pseudo_dielectric_propagate", (DL_FUNC)&u_pseudo_dielectric, 3},
+  {"pseudo_dielectric_f32_propagate", (DL_FUNC)&u_pseudo_dielectric_f32, 3},
+  {"quarter_wave_thickness_propagate", (DL_FUNC)&u_quarter_wave_thickness, 3},
+  {"quarter_wave_thickness_f32_propagate", (DL_FUNC)&u_quarter_wave_thickness_f32, 3},
+  {"bragg_reflectance_propagate", (DL_FUNC)&u_bragg_reflectance, 4},
+  {"bragg_reflectance_f32_propagate", (DL_FUNC)&u_bragg_reflectance_f32, 4},
+  {"bragg_bandwidth_propagate", (DL_FUNC)&u_bragg_bandwidth, 3},
+  {"bragg_bandwidth_f32_propagate", (DL_FUNC)&u_bragg_bandwidth_f32, 3},
+  {"ellipsometric_angles_propagate", (DL_FUNC)&u_ellipsometric_angles, 3},
+  {"ellipsometric_angles_f32_propagate", (DL_FUNC)&u_ellipsometric_angles_f32, 3},
+  {"ideal_ar_index_propagate", (DL_FUNC)&u_ideal_ar_index, 3},
+  {"ideal_ar_index_f32_propagate", (DL_FUNC)&u_ideal_ar_index_f32, 3},
+  {"quarter_wave_ar_reflectance_propagate", (DL_FUNC)&u_quarter_wave_ar_reflectance, 3},
+  {"quarter_wave_ar_reflectance_f32_propagate", (DL_FUNC)&u_quarter_wave_ar_reflectance_f32, 3},
+  {"v_coat_thicknesses_propagate", (DL_FUNC)&u_v_coat_thicknesses, 3},
+  {"v_coat_thicknesses_f32_propagate", (DL_FUNC)&u_v_coat_thicknesses_f32, 3},
+  {"rho_from_angles_propagate", (DL_FUNC)&u_rho_from_angles, 3},
+  {"rho_from_angles_f32_propagate", (DL_FUNC)&u_rho_from_angles_f32, 3},
+  {"ellipsometric_nsc_propagate", (DL_FUNC)&u_ellipsometric_nsc, 3},
+  {"ellipsometric_nsc_f32_propagate", (DL_FUNC)&u_ellipsometric_nsc_f32, 3},
+  {"pseudo_dielectric_from_angles_propagate", (DL_FUNC)&u_pseudo_dielectric_from_angles, 3},
+  {"pseudo_dielectric_from_angles_f32_propagate", (DL_FUNC)&u_pseudo_dielectric_from_angles_f32, 3},
+  {"tir_phase_shifts_propagate", (DL_FUNC)&u_tir_phase_shifts, 3},
+  {"tir_phase_shifts_f32_propagate", (DL_FUNC)&u_tir_phase_shifts_f32, 3},
+  {"tir_phase_difference_propagate", (DL_FUNC)&u_tir_phase_difference, 3},
+  {"tir_phase_difference_f32_propagate", (DL_FUNC)&u_tir_phase_difference_f32, 3},
+  {"penetration_depth_propagate", (DL_FUNC)&u_penetration_depth, 3},
+  {"penetration_depth_f32_propagate", (DL_FUNC)&u_penetration_depth_f32, 3},
+  {"rough_reflection_propagate", (DL_FUNC)&u_rough_reflection, 4},
+  {"rough_reflection_f32_propagate", (DL_FUNC)&u_rough_reflection_f32, 4},
+  {"debye_waller_reflection_propagate", (DL_FUNC)&u_debye_waller_reflection, 4},
+  {"debye_waller_reflection_f32_propagate", (DL_FUNC)&u_debye_waller_reflection_f32, 4},
+  {"rough_transmission_propagate", (DL_FUNC)&u_rough_transmission, 4},
+  {"rough_transmission_f32_propagate", (DL_FUNC)&u_rough_transmission_f32, 4},
+  {"rough_interface_reflectance_propagate", (DL_FUNC)&u_rough_interface_reflectance, 4},
+  {"rough_interface_reflectance_f32_propagate", (DL_FUNC)&u_rough_interface_reflectance_f32, 4},
+  {"film_phase_thickness_propagate", (DL_FUNC)&u_film_phase_thickness, 3},
+  {"film_phase_thickness_f32_propagate", (DL_FUNC)&u_film_phase_thickness_f32, 3},
+  {"film_extremum_wavelength_propagate", (DL_FUNC)&u_film_extremum_wavelength, 4},
+  {"film_extremum_wavelength_f32_propagate", (DL_FUNC)&u_film_extremum_wavelength_f32, 4},
+  {"film_thickness_from_fringes_propagate", (DL_FUNC)&u_film_thickness_from_fringes, 3},
+  {"film_thickness_from_fringes_f32_propagate", (DL_FUNC)&u_film_thickness_from_fringes_f32, 3},
   {"thinfilm_version", (DL_FUNC)&w_version, 0},
   {"error_kind_name", (DL_FUNC)&w_error_kind_name, 1},
+  {"uncertain_note_text", (DL_FUNC)&w_note_text, 1},
   {NULL, NULL, 0}
 };
 

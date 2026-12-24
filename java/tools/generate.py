@@ -167,7 +167,12 @@ def propagations():
     for _, n_out, base, args, args32 in PROPAGATE.findall(text):
         for single, signature in ((False, args), (True, args32)):
             first = signature.split(', ')[0]
-            lead = None if 'const' in first else re.fullmatch(r'(\w+) (\w+)', first).groups()
+            lead = None
+            if 'const' not in first:
+                found = re.fullmatch(r'(\w+) (\w+)', first)
+                if found is None:
+                    raise ValueError('unexpected leading parameter: ' + first)
+                lead = found.groups()
             yield base, single, lead, int(n_out)
 
 

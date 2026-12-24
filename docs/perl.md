@@ -1441,7 +1441,8 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 ### 0.1.1 (2026-12-09)
 
-- The Perl module `Math::RiceMath::Thinfilm` 0.1.1 is in this repository, in `perl/`. It is in no package registry. Build it from a checkout.
+- Install the Perl module with `cpanm Math::RiceMath::Thinfilm`. It is on CPAN (version 0.1.2).
+- To build it from a checkout instead, use the `perl/` folder of this repository.
 - Every function has a double-precision name and a single-precision name with the suffix `_f32`.
 - Errors are exception objects with the kind, field and reason of the failure.
 

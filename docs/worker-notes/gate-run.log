@@ -2094,3 +2094,75 @@ test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; fini
 
 == batch benchmark document and README checks
    Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.36s
+     Running benches/batch.rs (target/debug/build/ricemath-thinfilm/80b042f304da254e/out/batch-80b042f304da254e)
+
+running 4 tests
+test timing::measure_batches ... ignored, manual timing run; use the command in docs/benchmarks.md
+test readme_explains_feature_and_same_bits ... ok
+test document_has_three_measurements_per_function_and_repeat_command ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+== ARM64 NEON clippy and batch tests
+   Compiling libm v0.2.16
+    Checking ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.42s
+   Compiling libm v0.2.16
+   Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.66s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-thinfilm/a54fb0b451ceac5a/out/batch-a54fb0b451ceac5a)
+
+running 6 tests
+test wrong_lengths_return_error_and_write_nothing ... ok
+test exceptional_lanes_match_scalar ... ok
+test lanes_match_scalar_f32 ... ok
+test lanes_match_scalar_f64 ... ok
+test simd_and_forced_scalar_kernels_match_scalar ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s
+
+TAP version 13
+# Subtest: ARM64 gate with missing nothing
+ok 1 - ARM64 gate with missing nothing
+  ---
+  duration_ms: 13.382867
+  type: 'test'
+  ...
+# Subtest: ARM64 gate with missing target
+ok 2 - ARM64 gate with missing target
+  ---
+  duration_ms: 8.128066
+  type: 'test'
+  ...
+# Subtest: ARM64 gate with missing qemu-aarch64
+ok 3 - ARM64 gate with missing qemu-aarch64
+  ---
+  duration_ms: 8.330324
+  type: 'test'
+  ...
+# Subtest: ARM64 gate with missing aarch64-linux-gnu-gcc
+ok 4 - ARM64 gate with missing aarch64-linux-gnu-gcc
+  ---
+  duration_ms: 9.112435
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 167.133863
+
+== validation report is current
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report`
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-153382-5a5e10c669b84ff7b1b99bdfe9181353/demand-a805f49c6c8c4f838de4b5f91f7b8e53-20261223-184030/work)

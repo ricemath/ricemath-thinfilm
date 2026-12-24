@@ -322,11 +322,11 @@ body.append("end module ricemath_thinfilm_uncertain\n")
 t = [BANNER + "! Test support: call the generic name of a function with inputs from flat arrays.",
      "module uncertain_dispatch", "  use, intrinsic :: iso_c_binding", "  use ricemath_thinfilm_uncertain",
      "  implicit none", "contains", "",
-     "  subroutine call_by_name(name, lead, v, u, rho, ov, os, grad, status, found)",
+     "  subroutine call_by_name(name, lead, v, u, rho, ov, os, grad, status, bits, found)",
      "    character(len=*), intent(in) :: name", "    real(c_double), intent(in) :: lead, v(:), u(:), rho",
-     "    real(c_double), intent(out) :: ov(:), os(:), grad(:, :)", "    integer, intent(out) :: status",
+     "    real(c_double), intent(out) :: ov(:), os(:), grad(:, :)", "    integer, intent(out) :: status", "    logical, intent(out) :: bits",
      "    logical, intent(out) :: found", "    real(c_double) :: r(8, 8)", "    integer :: i, j",
-     "    found = .true.", "    status = -1", "    do i = 1, 8", "      do j = 1, 8",
+     "    found = .true.", "    status = -1", "    bits = .false.", "    do i = 1, 8", "      do j = 1, 8",
      "        r(i, j) = merge(1.0_c_double, rho, i == j)", "      end do", "    end do",
      "    select case (name)"]
 for f in funcs:
@@ -335,19 +335,24 @@ for f in funcs:
     t.append(f"    case ('{n}')")
     t.append("      block")
     k = 0
-    actual = []
+    actual, pl = [], []
     for b, kind in f["inputs"]:
         if kind == "exact_int":
             actual.append("int(lead)")
+            pl.append("int(lead)")
         elif kind == "exact_real":
             actual.append("lead")
+            pl.append("lead")
         elif kind == "real":
             k += 1
             actual.append(f"measured(v({k}), u({k}))")
+            pl.append(f"v({k})")
         elif kind == "complex":
+            pl.append(f"cmplx(v({k+1}), v({k+2}), c_double)")
             actual.append(f"measured_complex(measured(v({k+1}), u({k+1})), measured(v({k+2}), u({k+2})))")
             k += 2
         else:
+            pl.append(f"rm_layer(cmplx(v({k+1}), v({k+2}), c_double), v({k+3}))")
             actual.append(f"measured_layer(measured_complex(measured(v({k+1}), u({k+1})), "
                           f"measured(v({k+2}), u({k+2}))), measured(v({k+3}), u({k+3})))")
             k += 3
@@ -359,9 +364,21 @@ for f in funcs:
     else:
         t.append(f"        type(measured) :: o({ok[1]})")
     t.append(f"        real(c_double) :: gl({no}, {ni})")
+    pty = {"real": "real(c_double) :: p", "complex": "complex(c_double) :: p"}.get(ok[0], f"real(c_double) :: p({ok[1]})")
+    t.append("        " + pty)
+    t.append("        integer :: ps")
     t.append(wrap(actual + ["o", "correlation=r(1:%d, 1:%d)" % (ni, ni), "gradient=gl"],
                   f"        status = thinfilm_{n}(", "            ") + ")")
+    t.append(wrap(pl + ["p"], f"        ps = thinfilm_{n}(", "            ") + ")")
     t.append("        if (status == 0) then")
+    if ok[0] == "real":
+        t.append("          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)")
+    elif ok[0] == "complex":
+        t.append("          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &")
+        t.append("              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)")
+    else:
+        t.append("          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == transfer(p(i), 1_c_int64_t), &")
+        t.append(f"              i = 1, {ok[1]})])")
     if ok[0] == "real":
         t += ["          ov(1) = o%value", "          os(1) = o%std_dev"]
     elif ok[0] == "complex":

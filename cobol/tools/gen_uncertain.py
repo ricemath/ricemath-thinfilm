@@ -1,7 +1,7 @@
 """Write the COBOL uncertainty copybook entries and the case file of the reference table.
 
 Usage:
-    python3 -I cobol/tools/gen_uncertain.py                 write cobol/copy/RMTHIN-UNCERTAIN.cpy
+    python3 -I cobol/tools/gen_uncertain.py                 write cobol/copy/RMTHIN-UNCERTAIN.cpy and cobol/src/rmucall.cob
     python3 -I cobol/tools/gen_uncertain.py CASES_OUT       also write the cases of tests/data/uncertain_reference.tsv
 
 The entries come from the _propagate exports of capi/include/ricemath_thinfilm_uncertain.h.
@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 HDR = (ROOT / "capi/include/ricemath_thinfilm_uncertain.h").read_text()
 TABLE = ROOT / "tests/data/uncertain_reference.tsv"
 OUT = ROOT / "cobol/copy/RMTHIN-UNCERTAIN.cpy"
+CALLER = ROOT / "cobol/src/rmucall.cob"
 BANNER = "      * Written by cobol/tools/gen_uncertain.py from the _propagate exports. Do not edit by hand.\n"
 LEAD = {"int32_t polarization": 1, "uint32_t pairs": 2, "double order": 3}
 
@@ -62,6 +63,48 @@ def copybook(funcs: list[tuple[str, int, int, int]]) -> str:
     return "".join(text)
 
 
+def caller(funcs: list[tuple[str, int, int, int]]) -> str:
+    """The text of cobol/src/rmucall.cob: one static CALL for each function (names over 31 characters
+    cannot be resolved at run time)."""
+    lead_arg = {0: "", 1: "BY VALUE LEAD-I ", 2: "BY VALUE LEAD-U ", 3: "BY VALUE RM-U-LEAD "}
+    text = [
+        "      * Written by cobol/tools/gen_uncertain.py. Do not edit by hand.\n",
+        "      * RMUCALL: calls the _propagate function that RM-U-NAME names. It changes no plain call.\n",
+        "      * RMNOTE and RMUSTAT (rmnote.cob) turn a note code and a status into text.\n",
+        "       IDENTIFICATION DIVISION.\n",
+        "       PROGRAM-ID. RMUCALL.\n",
+        "       DATA DIVISION.\n",
+        "       WORKING-STORAGE SECTION.\n",
+        "       01 LEAD-I BINARY-LONG.\n",
+        "       01 LEAD-U BINARY-LONG UNSIGNED.\n",
+        "       01 CORR-PTR USAGE POINTER.\n",
+        "       LINKAGE SECTION.\n",
+        "       COPY RMTHIN-UCALL.\n",
+        "       COPY RMTHIN-DETAIL.\n",
+        "       PROCEDURE DIVISION USING RM-U-CALL RM-U-STATUS DETAIL.\n",
+        "       MAIN.\n",
+        "           MOVE RM-U-LEAD TO LEAD-I\n",
+        "           MOVE RM-U-LEAD TO LEAD-U\n",
+        "           SET CORR-PTR TO NULL\n",
+        "           IF RM-U-USE-CORR NOT = 0\n",
+        "               SET CORR-PTR TO ADDRESS OF RM-U-CORR(1)\n",
+        "           END-IF\n",
+        "           MOVE -1 TO RM-U-STATUS\n",
+        "           EVALUATE FUNCTION TRIM(RM-U-NAME)\n",
+    ]
+    for name, _n_in, _n_out, lead in funcs:
+        full = "rm_thinfilm_" + name + "_propagate"
+        text.append("           WHEN '" + full + "'\n")
+        text.append("               CALL '" + full + "' USING " + lead_arg[lead] + "\n")
+        text.append("                   BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)\n")
+        text.append("                   BY VALUE CORR-PTR\n")
+        text.append("                   BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)\n")
+        text.append("                   RM-U-OUT-NOTE(1) RM-U-GRADIENT(1) DETAIL\n")
+        text.append("                   RETURNING RM-U-STATUS\n")
+    text += ["           END-EVALUATE\n", "           GOBACK.\n", "       END PROGRAM RMUCALL.\n"]
+    return "".join(text)
+
+
 def fixed(token: str) -> str:
     """A table number in fixed notation, from the double that it names."""
     return format(Decimal(repr(float(token))), "f")
@@ -91,6 +134,7 @@ def main() -> None:
     """Write the copybook and, with an argument, the case file."""
     funcs = functions()
     OUT.write_text(copybook(funcs))
+    CALLER.write_text(caller(funcs))
     if len(sys.argv) > 1:
         Path(sys.argv[1]).write_text("\n".join(cases(funcs)) + "\n")
     print(len(funcs), "entries")

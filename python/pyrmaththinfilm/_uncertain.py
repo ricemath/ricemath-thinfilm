@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ctypes
 import dataclasses
+import itertools
 import math
 import warnings
 from typing import Any
@@ -124,7 +125,7 @@ def _correlation(inputs: list[_Input], real: type[ctypes.c_double]) -> object | 
                 used = True
     if not used:
         return None
-    return (real * (count * count))(*(x for row in matrix for x in row))
+    return (real * (count * count))(*itertools.chain.from_iterable(matrix))
 
 
 def is_candidate(args: tuple[object, ...]) -> bool:

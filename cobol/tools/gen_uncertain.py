@@ -51,15 +51,17 @@ def copybook(funcs: list[tuple[str, int, int, int]]) -> str:
         label = name.upper().replace("_", "-") + "-U"
         text.append("       01 " + label + ".\n")
         pad = 42 - len(name)
-        text.append("           05 " + label + "-NAME.\n")
-        text.append("               10 FILLER PIC X(12) VALUE 'rm_thinfilm_'.\n")
-        text.append("               10 FILLER PIC X(" + str(len(name)) + ")\n")
-        text.append("                   VALUE '" + name + "'.\n")
-        text.append("               10 FILLER PIC X(10) VALUE '_propagate'.\n")
-        text.append("               10 FILLER PIC X(" + str(pad) + ") VALUE SPACES.\n")
-        text.append("           05 " + label + "-N-IN BINARY-LONG VALUE " + str(n_in) + ".\n")
-        text.append("           05 " + label + "-N-OUT BINARY-LONG VALUE " + str(n_out) + ".\n")
-        text.append("           05 " + label + "-LEAD BINARY-LONG VALUE " + str(lead) + ".\n")
+        text.extend((
+            "           05 " + label + "-NAME.\n",
+            "               10 FILLER PIC X(12) VALUE 'rm_thinfilm_'.\n",
+            "               10 FILLER PIC X(" + str(len(name)) + ")\n",
+            "                   VALUE '" + name + "'.\n",
+            "               10 FILLER PIC X(10) VALUE '_propagate'.\n",
+            "               10 FILLER PIC X(" + str(pad) + ") VALUE SPACES.\n",
+            "           05 " + label + "-N-IN BINARY-LONG VALUE " + str(n_in) + ".\n",
+            "           05 " + label + "-N-OUT BINARY-LONG VALUE " + str(n_out) + ".\n",
+            "           05 " + label + "-LEAD BINARY-LONG VALUE " + str(lead) + ".\n",
+        ))
     return "".join(text)
 
 
@@ -94,13 +96,15 @@ def caller(funcs: list[tuple[str, int, int, int]]) -> str:
     ]
     for name, _n_in, _n_out, lead in funcs:
         full = "rm_thinfilm_" + name + "_propagate"
-        text.append("           WHEN '" + full + "'\n")
-        text.append("               CALL '" + full + "' USING " + lead_arg[lead] + "\n")
-        text.append("                   BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)\n")
-        text.append("                   BY VALUE CORR-PTR\n")
-        text.append("                   BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)\n")
-        text.append("                   RM-U-OUT-NOTE(1) RM-U-GRADIENT(1) DETAIL\n")
-        text.append("                   RETURNING RM-U-STATUS\n")
+        text.extend((
+            "           WHEN '" + full + "'\n",
+            "               CALL '" + full + "' USING " + lead_arg[lead] + "\n",
+            "                   BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)\n",
+            "                   BY VALUE CORR-PTR\n",
+            "                   BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)\n",
+            "                   RM-U-OUT-NOTE(1) RM-U-GRADIENT(1) DETAIL\n",
+            "                   RETURNING RM-U-STATUS\n",
+        ))
     text += ["           END-EVALUATE\n", "           GOBACK.\n", "       END PROGRAM RMUCALL.\n"]
     return "".join(text)
 

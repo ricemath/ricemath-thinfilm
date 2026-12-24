@@ -86,6 +86,33 @@ const MEMBERS = [
   ["roughTransmission", "rough_transmission", "polarization incident:c transmitted:c tangentialIndex wavelength roughness", "complex"],
   ["roughInterfaceReflectance", "rough_interface_reflectance", "polarization incident:c transmitted:c tangentialIndex wavelength roughness", "scalar"],
 ];
+
+/** Functions that have an uncertain form in the core. */
+const UNCERTAIN = new Set(["brewster_angle", "critical_angle", "refraction_angle", "normal_index", "fresnel_reflection",
+  "fresnel_transmission", "interface_reflectance", "interface_transmittance", "film_reflection", "film_transmission",
+  "film_reflectance", "film_transmittance", "internal_transmittance", "cascade_reflectance", "cascade_transmittance",
+  "slab_reflectance", "slab_transmittance", "pseudo_dielectric", "quarter_wave_thickness", "bragg_reflectance",
+  "bragg_bandwidth", "ellipsometric_angles", "rough_reflection", "debye_waller_reflection", "rough_transmission",
+  "rough_interface_reflectance", "film_phase_thickness", "film_extremum_wavelength", "film_thickness_from_fringes",
+  "ideal_ar_index", "quarter_wave_ar_reflectance", "v_coat_thicknesses", "rho_from_angles", "ellipsometric_nsc",
+  "pseudo_dielectric_from_angles", "tir_phase_shifts", "tir_phase_difference", "penetration_depth"]);
+/** Arguments that stay exact numbers: they select a branch or a count. */
+const LEADS = new Set(["polarization", "pairs", "order"]);
+/** Output count of the functions whose result is an array. */
+const OUTPUTS = {ellipsometric_angles: 2, v_coat_thicknesses: 2, ellipsometric_nsc: 3, tir_phase_shifts: 2};
+
+/** @param {any} v @returns {boolean} */
+function isRecord(v) {
+  return v !== null && typeof v === "object" && !Array.isArray(v) && "value" in v;
+}
+/** An Uncertain object of the RiceMath uncertain library, alone or inside a complex or a layer.
+ * @param {any} v @param {number} [depth] @returns {boolean} */
+function containsUncertain(v, depth = 0) {
+  if (v === null || typeof v !== "object" || depth > 3) return false;
+  if (v.constructor?.name === "Uncertain" || v[Symbol.for("ricemath.uncertain")] === true) return true;
+  return containsUncertain(v.index, depth + 1) || containsUncertain(v.re, depth + 1) || containsUncertain(v.im, depth + 1)
+    || containsUncertain(v.thickness, depth + 1);
+}
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new ThinfilmError(STATUS.BAD_CALL, "bad_call", "", reason); }
 
@@ -176,16 +203,101 @@ export async function load(source) {
       const length = abi("result_len");
       return Object.freeze(Array.from(new Float64Array(memory.buffer, resultPtr, length)));
     };
+    /** Uncertain call: the lead value (if any), the nominal values, then the standard deviations.
+     * @param {string} name @param {number[]} args @returns {{values: number[], notes: number[], rest: number[]}} */
+    const propagate = (name, args) => {
+      const number = functionNames.indexOf(name);
+      const ptr = abi("args", args.length);
+      if (ptr === 0) return fail(STATUS.BAD_CALL);
+      new Float64Array(memory.buffer, ptr, args.length).set(args);
+      const status = abi(precision === "call" ? "propagate" : "propagate_f32", number);
+      if (status !== STATUS.OK) return fail(status);
+      const out = Array.from(new Float64Array(memory.buffer, abi("result_ptr"), abi("result_len")));
+      return {values: out, notes: [], rest: []};
+    };
+    /** @param {number} note @returns {string} */
+    const noteText = note => text(abi("note_text", note));
     const result = /** @type {Functions} */ ({call});
     for (const [member, name, arguments_, shape] of MEMBERS) {
+      const fields = arguments_.split(" ");
       result[member] = (...args) => {
-        const fields = arguments_.split(" ");
         if (args.length !== fields.length) return bad(`invalid arguments for ${name}`);
-        const values = call(name, fields.flatMap((field, i) => encode(field.split(":")[1] || "", args[i])));
+        const parts = fields.map((field, i) => encode(field.split(":")[1] || "", args[i]));
+        const flat = parts.flat();
+        let plain = true;
+        for (const v of flat) if (typeof v !== "number") { plain = false; break; }
+        if (!plain && UNCERTAIN.has(name)) {
+          const done = uncertainCall(member, name, fields, args, parts, shape);
+          if (done) return done;
+        }
+        const values = call(name, flat);
         if (shape === "scalar") return values[0];
         if (shape === "complex") return Object.freeze({re: values[0], im: values[1]});
         return values;
       };
+    }
+    /** Run the uncertain form when an argument is a record; undefined when none is.
+     * @param {string} member @param {string} name @param {string[]} fields @param {readonly any[]} args
+     * @param {number[][]} parts @param {string} shape */
+    function uncertainCall(member, name, fields, args, parts, shape) {
+      if (args.some(containsUncertain)) {
+        return bad(`${member}: an Uncertain object of the RiceMath uncertain library is not accepted, because its correlations would be lost; pass { value, stdDev } records`);
+      }
+      if (!parts.some(part => part.some(isRecord))) return undefined;
+      const lead = fields.findIndex(f => LEADS.has(f.split(":")[0]));
+      /** @type {number[]} */ const values = [];
+      /** @type {number[]} */ const devs = [];
+      /** @type {string[]} */ const inputs = [];
+      /** @type {number[]} */ const lead_ = [];
+      fields.forEach((field, i) => {
+        const [label, encoding] = field.split(":");
+        const names = encoding === "c" ? [`${label}.re`, `${label}.im`]
+          : encoding === "l" ? [`${label}.index.re`, `${label}.index.im`, `${label}.thickness`] : [label];
+        parts[i].forEach((v, k) => {
+          const record = isRecord(v);
+          const nominal = record ? v.value : v;
+          const dev = record ? v.stdDev : 0;
+          if (typeof nominal !== "number") return bad(`${member}: ${names[k]} must be a number or a { value, stdDev } record`);
+          if (record && (typeof dev !== "number" || !(dev >= 0) || dev === Infinity)) {
+            throw new ThinfilmError(STATUS.INVALID_INPUT, "bad_std_dev", names[k], `stdDev of ${names[k]} is negative, infinite or NaN`);
+          }
+          if (i === lead) {
+            if (record) return bad(`${member}: ${label} must be a plain number`);
+            lead_.push(nominal);
+          } else {
+            values.push(nominal); devs.push(dev); inputs.push(names[k]);
+          }
+        });
+      });
+      const out = propagate(name, lead_.concat(values, devs)).values;
+      const m = shape === "scalar" ? 1 : shape === "complex" ? 2 : OUTPUTS[name];
+      const n = inputs.length;
+      const notes = out.slice(2 * m, 3 * m);
+      const labels = shape === "scalar" ? ["value"] : shape === "complex" ? ["re", "im"] : Array.from({length: m}, (_, i) => String(i));
+      /** @type {{kind: string, input: string, output: string, message: string}[]} */ const warnings = [];
+      /** @type {Record<string, string>} */ const unavailable = {};
+      const rows = [];
+      const nums = [], devsOut = [];
+      for (let o = 0; o < m; o++) {
+        const note = notes[o];
+        const kind = note & 255;
+        const input = inputs[(note >> 8) - 1] ?? "";
+        if (kind === 2) {
+          unavailable[labels[o]] = `${noteText(note)}${input ? ` (near ${input})` : ""}`;
+          nums.push(null); devsOut.push(null); rows.push(null);
+          continue;
+        }
+        if (kind === 1) warnings.push({kind: "near_limit", input, output: labels[o], message: `${input}: ${noteText(note)}`});
+        nums.push(out[o]); devsOut.push(out[m + o]); rows.push(out.slice(3 * m + o * n, 3 * m + (o + 1) * n));
+      }
+      for (const w of warnings) console.warn(w.message);
+      const base = {warnings, unavailable, inputs};
+      if (shape === "scalar") return {value: nums[0], stdDev: devsOut[0], gradient: rows[0], ...base};
+      if (shape === "complex") {
+        return {value: {re: nums[0], im: nums[1]}, stdDev: {re: devsOut[0], im: devsOut[1]},
+          gradient: {re: rows[0], im: rows[1]}, ...base};
+      }
+      return {value: nums, stdDev: devsOut, gradient: rows, ...base};
     }
     return Object.freeze(result);
   };

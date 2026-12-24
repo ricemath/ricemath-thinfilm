@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const pkgDir = join(root, 'wasm', 'js');
-const SECTIONS = ['# @ricemath/thinfilm, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+const SECTIONS = ['# @ricemath/thinfilm, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions', '## Errors', '## Number types', '## Uncertainty', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const APP = '{"name": "app", "private": true, "type": "module"}\n';
 
 /** Headings of level 1 and 2 outside code blocks. */

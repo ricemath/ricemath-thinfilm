@@ -2901,3 +2901,11 @@ C# loader message passed
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+--- FAIL: TestEveryRustFunctionHasAGoFunction (0.20s)
+    ellipsometry_test.go:320: Rust function ellipsometric_angles_u has no Go port
+    ellipsometry_test.go:320: Rust function ellipsometric_angles_propagate has no Go port
+FAIL
+FAIL	ricemath.com/thinfilm	13.905s
+ok  	ricemath.com/thinfilm/cgo	1.659s
+?   	ricemath.com/thinfilm/internal/fixture	[no test files]
+FAIL

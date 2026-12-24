@@ -27,7 +27,7 @@ for m in re.finditer(r"/\*[^*]*n_in=(\d+), n_out=(\d+)\. \*/\s*int32_t rm_thinfi
 
 # Fortran side: name -> list of (name, declaration type, dimension text)
 plain = {}
-for m in re.finditer(r"  function thinfilm_(\w+)\(([^)]*)\) result\(status\)\n(.*?)end function", PLAIN, re.S):
+for m in re.finditer(r"  function thinfilm_(\w+)\(([^)]*)\) result\(status\)\n(.*?)end function", PLAIN, re.DOTALL):
     decls = []
     for line in m.group(3).split("\n"):
         line = line.strip()
@@ -35,13 +35,6 @@ for m in re.finditer(r"  function thinfilm_(\w+)\(([^)]*)\) result\(status\)\n(.
             t, n = [p.strip() for p in line.split("::")]
             decls.append((n, t))
     plain[m.group(1)] = decls
-
-CALL_ARGS = re.compile(r"\((.*?)\) result", re.S)
-
-
-def arg_order(name):
-    m = re.search(r"  function thinfilm_" + name + r"\(([^)]*)\) result", PLAIN, re.S)
-    return [a.strip() for a in m.group(1).replace("&\n", "").split(",")]
 
 
 def wrap(items, first, rest, sep=", ", width=88):
@@ -71,7 +64,9 @@ for name, (lead, n_in, n_out) in cfuncs.items():
             continue
         if base == "out":
             if "(" in key:
-                out_kind = ("array", int(re.search(r"\((\d+)\)", key).group(1)))
+                dim = re.search(r"\((\d+)\)", key)
+                assert dim
+                out_kind = ("array", int(dim.group(1)))
             elif t.startswith("complex"):
                 out_kind = ("complex", 2)
             else:
@@ -90,18 +85,17 @@ for name, (lead, n_in, n_out) in cfuncs.items():
         else:
             kind = "real"
         inputs.append((base, kind))
-    width = {"real": 1, "complex": 2, "layer": 3}
     flat = []
     for base, kind in inputs:
         if kind == "real":
-            flat.append((base, f"{base}"))
+            flat.append((base, base))
         elif kind == "complex":
             flat += [(base, f"{base}%re"), (base, f"{base}%im")]
         elif kind == "layer":
             flat += [(base, f"{base}%index%re"), (base, f"{base}%index%im"), (base, f"{base}%thickness")]
     assert len(flat) == n_in, (name, len(flat), n_in)
     assert out_kind[1] == n_out, (name, out_kind, n_out)
-    funcs.append(dict(name=name, lead=lead, n_in=n_in, n_out=n_out, inputs=inputs, out=out_kind, flat=flat))
+    funcs.append({"name": name, "lead": lead, "n_in": n_in, "n_out": n_out, "inputs": inputs, "out": out_kind, "flat": flat})
 
 # ---------------------------------------------------------------- C interfaces
 c = [BANNER + "module ricemath_thinfilm_uncertain_c", "  use, intrinsic :: iso_c_binding",
@@ -117,9 +111,9 @@ for f in funcs:
     lead = f["lead"]
     args = ([lead.split()[-1]] if lead else []) + ["value", "std_dev", "correlation", "out_value",
                                                   "out_std_dev", "out_note", "gradient", "detail"]
-    c.append(f"    function rm_thinfilm_{n}_propagate( &")
-    c.append(wrap(args, "        ", "        ") + ") result(status) &")
-    c.append(f"        bind(C, name='rm_thinfilm_{n}_propagate')")
+    c.extend((f"    function rm_thinfilm_{n}_propagate( &",
+              wrap(args, "        ", "        ") + ") result(status) &",
+              f"        bind(C, name='rm_thinfilm_{n}_propagate')"))
     c.append("      import :: c_int32_t, c_double, c_ptr, rm_error_detail")
     if lead:
         ty = lead.split()[0]
@@ -185,9 +179,7 @@ module ricemath_thinfilm_uncertain
       {", ".join(plain_public[6:])}
 
 """
-HEAD2 = ""
-body = [HEAD]
-body.append(wrap([f"thinfilm_{f['name']}" for f in funcs], "  public :: ", "      ") + "\n")
+body = [HEAD, wrap([f"thinfilm_{f['name']}" for f in funcs], "  public :: ", "      ") + "\n"]
 for f in funcs:
     n = f"thinfilm_{f['name']}"
     body.append(f"  interface {n}\n    module procedure {n}, {n}_measured\n  end interface {n}\n")
@@ -247,9 +239,7 @@ body.append("""  function c_text(code) result(text)
 
 
 def flat_expr(f, field):
-    parts = []
-    for _, e in f["flat"]:
-        parts.append(f"{e}%{field}")
+    parts = [f"{e}%{field}" for _, e in f["flat"]]
     return parts
 
 
@@ -294,8 +284,8 @@ for f in funcs:
           "        return",
           "      end if",
           "    end if"]
-    s.append(wrap(flat_expr(f, "value"), "    v = [", "        ") + "]")
-    s.append(wrap(flat_expr(f, "std_dev"), "    s = [", "        ") + "]")
+    s.extend((wrap(flat_expr(f, "value"), "    v = [", "        ") + "]",
+              wrap(flat_expr(f, "std_dev"), "    s = [", "        ") + "]"))
     leadarg = ""
     if f["lead"]:
         lname = f["lead"].split()[-1]
@@ -368,7 +358,7 @@ for f in funcs:
     pty = {"real": "real(c_double) :: p", "complex": "complex(c_double) :: p"}.get(ok[0], f"real(c_double) :: p({ok[1]})")
     t.append("        " + pty)
     t.append("        integer :: ps")
-    t.append(wrap(actual + ["o", "correlation=r(1:%d, 1:%d)" % (ni, ni), "gradient=gl"],
+    t.append(wrap(actual + ["o", f"correlation=r(1:{ni}, 1:{ni})", "gradient=gl"],
                   f"        status = thinfilm_{n}(", "            ") + ")")
     t.append(wrap(pl + ["p"], f"        ps = thinfilm_{n}(", "            ") + ")")
     t.append("        if (status == 0) then")

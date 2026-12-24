@@ -12,10 +12,10 @@ SOURCE = ROOT / 'java/src/main/java/com/ricemath/thinfilm/Thinfilm.java'
 TARGET = ROOT / 'java/src/test/java/com/ricemath/thinfilm/AmbiguityTest.java'
 
 VALUES = {
-    'incident': '1.5', 'transmitted': '1.0', 'ambient': '1.0', 'substrate': '1.5', 'film': '1.38',
+    'incident': '1.5', 'transmitted': '1.0', 'ambient': '1.0', 'substrate': '1.52', 'film': '1.38',
     'filmIndex': '1.4', 'index': '1.5', 'thickness': '100.0', 'wavelength': '550.0', 'angle': '0.3',
     'tangentialIndex': '0.2', 'roughness': '2.0', 'high': '2.3', 'low': '1.45', 'order': '4.0',
-    'outer': '1.3', 'inner': '1.7', 'psi': '0.5', 'delta': '1.0', 'wavelength1': '500.0',
+    'outer': '1.2', 'inner': '1.4', 'psi': '0.5', 'delta': '1.0', 'wavelength1': '500.0',
     'wavelength2': '600.0', 'exit': '1.5', 'slab': None, 'layer': None, 'rP': None, 'rS': None,
     'frontReflectance': '0.1', 'frontTransmittance': '0.8', 'frontReflectanceBack': '0.1',
     'frontTransmittanceBack': '0.8', 'backReflectance': '0.1', 'backTransmittance': '0.8',
@@ -78,7 +78,8 @@ def main():
         lines.append(f'            {shape[0]} d = Thinfilm.{name}({call_d});')
         lines.append(f'            {shape[1]} f = Thinfilm.{name}({call_f});')
         lines.append(f'            Object m = Thinfilm.{name}({call_m});')
-        lines.append(f'            check(sameBits(d, m) && f != null, "{name}");')
+        lines.append('            Object boxed = f;')
+        lines.append(f'            check(sameBits(d, m) && boxed != null, "{name}");')
         lines.append('            calls += 2;')
         lines.append('        }')
         count += 1

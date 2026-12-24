@@ -1,3 +1,0 @@
-cargo fmt of wasm/src (review finding: rustfmt diff in gate)
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

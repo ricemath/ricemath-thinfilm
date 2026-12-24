@@ -39,7 +39,9 @@ await test("Given JSDoc, when generated and checked, then all 96 ids match regis
   const register =
     readFileSync(join(dir, "excel/src/register.ts"), "utf8") +
     readFileSync(join(dir, "excel/src/uncertain_ids.ts"), "utf8");
-  const ids = [...register.matchAll(/^  ([A-Z_0-9]+): (?:functions|uncertain)\./gm)].map((m) => m[1]);
+  const ids = [...register.matchAll(/^  ([A-Z_0-9]+): (?:functions|uncertain)\./gm)].map(
+    (m) => m[1],
+  );
   assert.deepEqual(ids.sort(), metadata.functions.map((f) => f.id).sort());
   assert.ok(metadata.functions.every((f) => f.result.type === "number"));
   assert.deepEqual(

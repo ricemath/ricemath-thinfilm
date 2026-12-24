@@ -82,5 +82,6 @@ Office.onReady(async (): Promise<void> => {
         message,
       ),
   );
-  for (const [id, fn] of Object.entries({ ...associations, ...uncertainAssociations })) CustomFunctions.associate(id, fn);
+  for (const [id, fn] of Object.entries({ ...associations, ...uncertainAssociations }))
+    CustomFunctions.associate(id, fn);
 });

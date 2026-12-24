@@ -197,7 +197,13 @@ export function roughReflectionU(
     "roughReflection",
     "pccsss",
     [polarization, incident, transmitted, tangential_index, wavelength, roughness],
-    [incident_std_dev, transmitted_std_dev, tangential_index_std_dev, wavelength_std_dev, roughness_std_dev],
+    [
+      incident_std_dev,
+      transmitted_std_dev,
+      tangential_index_std_dev,
+      wavelength_std_dev,
+      roughness_std_dev,
+    ],
   );
 }
 /** Debye waller reflection, with the standard deviations of the inputs. @customfunction DEBYE_WALLER_REFLECTION_U @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param incident Dimensionless n, k range, finite n > 0 and k >= 0. @param transmitted Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param roughness Finite RMS roughness >= 0, in the wavelength unit. @param incident_std_dev Standard deviations of incident, one for each cell in the same order; empty counts as 0. @param transmitted_std_dev Standard deviations of transmitted, one for each cell in the same order; empty counts as 0. @param tangential_index_std_dev Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0. @param wavelength_std_dev Standard deviation of wavelength, in the unit of wavelength; empty counts as 0. @param roughness_std_dev Standard deviation of roughness, in the unit of roughness; empty counts as 0. @returns One row for each output: value, std_dev and note; the note is empty or has the near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note. */
@@ -218,7 +224,13 @@ export function debyeWallerReflectionU(
     "debyeWallerReflection",
     "pccsss",
     [polarization, incident, transmitted, tangential_index, wavelength, roughness],
-    [incident_std_dev, transmitted_std_dev, tangential_index_std_dev, wavelength_std_dev, roughness_std_dev],
+    [
+      incident_std_dev,
+      transmitted_std_dev,
+      tangential_index_std_dev,
+      wavelength_std_dev,
+      roughness_std_dev,
+    ],
   );
 }
 /** Rough transmission, with the standard deviations of the inputs. @customfunction ROUGH_TRANSMISSION_U @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param incident Dimensionless n, k range, finite n > 0 and k >= 0. @param transmitted Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param roughness Finite RMS roughness >= 0, in the wavelength unit. @param incident_std_dev Standard deviations of incident, one for each cell in the same order; empty counts as 0. @param transmitted_std_dev Standard deviations of transmitted, one for each cell in the same order; empty counts as 0. @param tangential_index_std_dev Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0. @param wavelength_std_dev Standard deviation of wavelength, in the unit of wavelength; empty counts as 0. @param roughness_std_dev Standard deviation of roughness, in the unit of roughness; empty counts as 0. @returns One row for each output: value, std_dev and note; the note is empty or has the near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note. */
@@ -239,7 +251,13 @@ export function roughTransmissionU(
     "roughTransmission",
     "pccsss",
     [polarization, incident, transmitted, tangential_index, wavelength, roughness],
-    [incident_std_dev, transmitted_std_dev, tangential_index_std_dev, wavelength_std_dev, roughness_std_dev],
+    [
+      incident_std_dev,
+      transmitted_std_dev,
+      tangential_index_std_dev,
+      wavelength_std_dev,
+      roughness_std_dev,
+    ],
   );
 }
 /** Rough interface reflectance, with the standard deviations of the inputs. @customfunction ROUGH_INTERFACE_REFLECTANCE_U @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param incident Dimensionless n, k range, finite n > 0 and k >= 0. @param transmitted Dimensionless n, k range, finite n > 0 and k >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param roughness Finite RMS roughness >= 0, in the wavelength unit. @param incident_std_dev Standard deviations of incident, one for each cell in the same order; empty counts as 0. @param transmitted_std_dev Standard deviations of transmitted, one for each cell in the same order; empty counts as 0. @param tangential_index_std_dev Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0. @param wavelength_std_dev Standard deviation of wavelength, in the unit of wavelength; empty counts as 0. @param roughness_std_dev Standard deviation of roughness, in the unit of roughness; empty counts as 0. @returns One row for each output: value, std_dev and note; the note is empty or has the near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note. */
@@ -260,7 +278,13 @@ export function roughInterfaceReflectanceU(
     "roughInterfaceReflectance",
     "pccsss",
     [polarization, incident, transmitted, tangential_index, wavelength, roughness],
-    [incident_std_dev, transmitted_std_dev, tangential_index_std_dev, wavelength_std_dev, roughness_std_dev],
+    [
+      incident_std_dev,
+      transmitted_std_dev,
+      tangential_index_std_dev,
+      wavelength_std_dev,
+      roughness_std_dev,
+    ],
   );
 }
 /** Coherent single-film reflection, with the standard deviations of the inputs. @customfunction FILM_REFLECTION_U @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param film Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0. @param substrate Dimensionless n, k range, finite n > 0 and k >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param angle Finite incidence angle in [0, pi/2) radians. @param ambient_std_dev Standard deviation of ambient, in the unit of ambient; empty counts as 0. @param film_std_dev Standard deviations of film, one for each cell in the same order; empty counts as 0. @param substrate_std_dev Standard deviations of substrate, one for each cell in the same order; empty counts as 0. @param wavelength_std_dev Standard deviation of wavelength, in the unit of wavelength; empty counts as 0. @param angle_std_dev Standard deviation of angle, in the unit of angle; empty counts as 0. @returns One row for each output: value, std_dev and note; the note is empty or has the near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note. */
@@ -401,7 +425,13 @@ export function filmThicknessFromFringesU(
     "filmThicknessFromFringes",
     "sssss",
     [ambient, film_index, angle, wavelength_1, wavelength_2],
-    [ambient_std_dev, film_index_std_dev, angle_std_dev, wavelength_1_std_dev, wavelength_2_std_dev],
+    [
+      ambient_std_dev,
+      film_index_std_dev,
+      angle_std_dev,
+      wavelength_1_std_dev,
+      wavelength_2_std_dev,
+    ],
   );
 }
 /** Flux surviving one layer crossing, with the standard deviations of the inputs. @customfunction INTERNAL_TRANSMITTANCE_U @param layer Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0. @param tangential_index Dimensionless finite tangential index >= 0. @param wavelength Finite vacuum wavelength > 0, in the thickness unit. @param layer_std_dev Standard deviations of layer, one for each cell in the same order; empty counts as 0. @param tangential_index_std_dev Standard deviation of tangential_index, in the unit of tangential_index; empty counts as 0. @param wavelength_std_dev Standard deviation of wavelength, in the unit of wavelength; empty counts as 0. @returns One row for each output: value, std_dev and note; the note is empty or has the near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note. */
@@ -438,8 +468,22 @@ export function cascadeReflectanceU(
   return uncertain(
     "cascadeReflectance",
     "ssssss",
-    [front_reflectance, front_transmittance, front_reflectance_back, front_transmittance_back, back_reflectance, internal],
-    [front_reflectance_std_dev, front_transmittance_std_dev, front_reflectance_back_std_dev, front_transmittance_back_std_dev, back_reflectance_std_dev, internal_std_dev],
+    [
+      front_reflectance,
+      front_transmittance,
+      front_reflectance_back,
+      front_transmittance_back,
+      back_reflectance,
+      internal,
+    ],
+    [
+      front_reflectance_std_dev,
+      front_transmittance_std_dev,
+      front_reflectance_back_std_dev,
+      front_transmittance_back_std_dev,
+      back_reflectance_std_dev,
+      internal_std_dev,
+    ],
   );
 }
 /** Sum incoherent transmitted flux; requires front_reflectance_back * back_reflectance * internal^2 < 1, with the standard deviations of the inputs. @customfunction CASCADE_TRANSMITTANCE_U @param front_transmittance Dimensionless finite flux fraction in [0, 1]. @param front_reflectance_back Dimensionless finite flux fraction in [0, 1]. @param back_reflectance Dimensionless finite flux fraction in [0, 1]. @param back_transmittance Dimensionless finite flux fraction in [0, 1]. @param internal Dimensionless finite flux fraction in [0, 1]. @param front_transmittance_std_dev Standard deviation of front_transmittance, in the unit of front_transmittance; empty counts as 0. @param front_reflectance_back_std_dev Standard deviation of front_reflectance_back, in the unit of front_reflectance_back; empty counts as 0. @param back_reflectance_std_dev Standard deviation of back_reflectance, in the unit of back_reflectance; empty counts as 0. @param back_transmittance_std_dev Standard deviation of back_transmittance, in the unit of back_transmittance; empty counts as 0. @param internal_std_dev Standard deviation of internal, in the unit of internal; empty counts as 0. @returns One row for each output: value, std_dev and note; the note is empty or has the near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note. */
@@ -459,7 +503,13 @@ export function cascadeTransmittanceU(
     "cascadeTransmittance",
     "sssss",
     [front_transmittance, front_reflectance_back, back_reflectance, back_transmittance, internal],
-    [front_transmittance_std_dev, front_reflectance_back_std_dev, back_reflectance_std_dev, back_transmittance_std_dev, internal_std_dev],
+    [
+      front_transmittance_std_dev,
+      front_reflectance_back_std_dev,
+      back_reflectance_std_dev,
+      back_transmittance_std_dev,
+      internal_std_dev,
+    ],
   );
 }
 /** Bare slab flux with interference averaged out, with the standard deviations of the inputs. @customfunction SLAB_REFLECTANCE_U @param polarization Dimensionless enum integer: 0 = S, 1 = P. @param ambient Dimensionless finite lossless index > 0. @param slab Range n, k, thickness; finite n > 0, k >= 0, thickness >= 0, in the wavelength length unit. @param exit Dimensionless finite lossless index > 0. @param wavelength Finite vacuum wavelength > 0, in the thickness length unit. @param angle Finite incidence angle in radians, in [0, pi/2). @param ambient_std_dev Standard deviation of ambient, in the unit of ambient; empty counts as 0. @param slab_std_dev Standard deviations of slab, one for each cell in the same order; empty counts as 0. @param exit_std_dev Standard deviation of exit, in the unit of exit; empty counts as 0. @param wavelength_std_dev Standard deviation of wavelength, in the unit of wavelength; empty counts as 0. @param angle_std_dev Standard deviation of angle, in the unit of angle; empty counts as 0. @returns One row for each output: value, std_dev and note; the note is empty or has the near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note. */

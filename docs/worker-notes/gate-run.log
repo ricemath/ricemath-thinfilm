@@ -714,3 +714,6 @@ All checks passed!
 
 == cargo test
    Compiling libm v0.2.16
+   Compiling ricemath-thinfilm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156552-f1856cae0066434c84d14578916b4882/demand-6723925e4d0b4199ab61c8f9ba2ba6fb-20261224-050020/work)
+   Compiling ricemath-thinfilm-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156552-f1856cae0066434c84d14578916b4882/demand-6723925e4d0b4199ab61c8f9ba2ba6fb-20261224-050020/work/capi)
+   Compiling ricemath-thinfilm-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156552-f1856cae0066434c84d14578916b4882/demand-6723925e4d0b4199ab61c8f9ba2ba6fb-20261224-050020/work/wasm)

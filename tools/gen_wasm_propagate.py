@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate wasm/src/propagate.rs: the table of uncertain functions and the dispatch to the
 core `_propagate` exports of the C library. Usage: python3 tools/gen_wasm_propagate.py"""
 import pathlib
@@ -51,10 +50,10 @@ for line in ROWS:
 
 
 def arm(suffix):
-    out = []
-    for name, _n, _m, kind in rows:
-        out.append(f'            "{name}" => capi::rm_thinfilm_{name}_propagate{suffix}({LEAD[kind]}v, s, ptr::null(), ov, os, on, g, d),')
-    return "\n".join(out)
+    return "\n".join(
+        f'            "{name}" => capi::rm_thinfilm_{name}_propagate{suffix}({LEAD[kind]}v, s, ptr::null(), ov, os, on, g, d),'
+        for name, _n, _m, kind in rows
+    )
 
 
 table = "\n".join(f'    ("{n}", {KIND[k]}, {a}, {b}),' for n, a, b, k in rows)

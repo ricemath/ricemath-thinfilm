@@ -5,6 +5,7 @@ float method with no cast and checks the static result type and that the double 
 of the Measured call with exact inputs. Run: python3 -I java/tools/gen_ambiguity_test.py
 """
 import re
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,7 +17,7 @@ VALUES = {
     'filmIndex': '1.4', 'index': '1.5', 'thickness': '100.0', 'wavelength': '550.0', 'angle': '1.0',
     'tangentialIndex': '0.2', 'roughness': '2.0', 'high': '2.3', 'low': '1.45', 'order': '4.0',
     'outer': '1.2', 'inner': '1.4', 'psi': '0.5', 'delta': '1.0', 'wavelength1': '500.0',
-    'wavelength2': '600.0', 'exit': '1.5', 'slab': None, 'layer': None, 'rP': None, 'rS': None,
+    'wavelength2': '600.0', 'exit': '1.5',
     'frontReflectance': '0.1', 'frontTransmittance': '0.8', 'frontReflectanceBack': '0.1',
     'frontTransmittanceBack': '0.8', 'backReflectance': '0.1', 'backTransmittance': '0.8',
     'internal': '0.9',
@@ -29,6 +30,11 @@ CURRENT = ['']
 OVERRIDE = {('refractionAngle', 'incident'): '1.0', ('refractionAngle', 'transmitted'): '1.5'}
 
 
+def value(name):
+    """Return the plain double text for one argument name."""
+    return OVERRIDE.get((CURRENT[0], name)) or VALUES[name]
+
+
 def argument(kind, name, single):
     """Return the Java text of one argument."""
     suffix = 'f' if single else ''
@@ -37,7 +43,7 @@ def argument(kind, name, single):
     if kind == 'long':
         return '4'
     if kind in ('double', 'float'):
-        return OVERRIDE.get((CURRENT[0], name), VALUES.get(name)) + suffix
+        return value(name) + suffix
     if kind in ('Complex', 'ComplexF32'):
         re_, im = COMPLEX[name]
         return f'new Thinfilm.{kind}({re_}{suffix}, {im}{suffix})'
@@ -54,7 +60,7 @@ def measured_argument(kind, name):
     if kind == 'long':
         return '4'
     if kind == 'double':
-        return 'Measured.exact(' + OVERRIDE.get((CURRENT[0], name), VALUES[name]) + ')' if name != 'order' else VALUES[name]
+        return VALUES[name] if name == 'order' else 'Measured.exact(' + value(name) + ')'
     if kind == 'Complex':
         return 'MeasuredComplex.exact(' + argument(kind, name, False) + ')'
     return 'MeasuredLayer.exact(' + argument(kind, name, False) + ')'
@@ -75,7 +81,7 @@ def main():
         singles = [p.split() for p in single_re.group(1).split(',')]
         call_d = ', '.join(argument(k, n, False) for k, n in pairs)
         call_f = ', '.join(argument(k, n, True) for k, n in singles)
-        call_m = ', '.join(measured_argument(k, n) for k, n in pairs)
+        call_m = ', '.join(starmap(measured_argument, pairs))
         shape = {'double': ('double', 'float'), 'double[]': ('double[]', 'float[]'),
                  'Complex': ('Thinfilm.Complex', 'Thinfilm.ComplexF32')}[kind_out]
         lines.append(f'        {{ // {name}')

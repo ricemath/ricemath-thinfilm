@@ -230,13 +230,16 @@ def main() -> None:
         r_parts.append(r)
         names.append((rname, n))
         if pname:
-            pnames.append((pname, n))
+            pnames.append((pname, len(prop[(fn[0], fn[1])][0]) + 3))
     c_head = (ROOT / "r/tools/c_head.c").read_text()
-    table = ",\n".join(f'  {{"{n}", (DL_FUNC)&w_{n}, {k}}}' for n, k in names)
+    table = ",\n".join(
+        [f'  {{"{n}", (DL_FUNC)&w_{n}, {k}}}' for n, k in names]
+        + [f'  {{"{n}", (DL_FUNC)&u_{n[: -len("_propagate")]}, {k}}}' for n, k in pnames])
     c_text = (c_head + "\n".join(c_parts)
               + "\nstatic const R_CallMethodDef call_methods[] = {\n" + table
               + ',\n  {"thinfilm_version", (DL_FUNC)&w_version, 0},\n'
               '  {"error_kind_name", (DL_FUNC)&w_error_kind_name, 1},\n'
+              '  {"uncertain_note_text", (DL_FUNC)&w_note_text, 1},\n'
               "  {NULL, NULL, 0}\n};\n\n"
               "void R_init_ricemaththinfilm(DllInfo *dll) {\n"
               "  R_registerRoutines(dll, NULL, call_methods, NULL, NULL);\n"
@@ -246,6 +249,7 @@ def main() -> None:
     exports = sorted([n for n, _ in names] + ["thinfilm_version", "error_kind_name"])
     ns = ('# Written by r/tools/gen_r.py\n'
           'useDynLib(ricemaththinfilm, .registration = TRUE, .fixes = "C_")\n'
+          "S3method(print, ricemath_uncertain_result)\n"
           + "".join(f"export({e})\n" for e in exports))
     files = {ROOT / "r/src/wrappers.c": c_text, ROOT / "r/R/functions.R": r_text,
              ROOT / "r/NAMESPACE": ns,

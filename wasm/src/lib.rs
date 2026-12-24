@@ -407,12 +407,12 @@ fn propagate_call<T: Precision>(function: u32, s: &mut State) -> i32 {
     let Some(rest) = s.args.get(lead_count..) else {
         return fail(s, "invalid argument count");
     };
-    let body: Vec<T> = rest.iter().map(|x| T::wire(*x)).collect();
+    let body: Vec<T> = rest.iter().map(|x| T::from_f64(*x)).collect();
     let (v, sd) = body.split_at(n);
-    let mut ov = vec![T::wire(f64::NAN); m];
+    let mut ov = vec![T::from_f64(f64::NAN); m];
     let mut os = ov.clone();
     let mut on = vec![0_i32; m];
-    let mut g = vec![T::wire(f64::NAN); m * n];
+    let mut g = vec![T::from_f64(f64::NAN); m * n];
     s.detail = zero_detail();
     let detail_ptr = &raw mut s.detail;
     let call = propagate::Call {
@@ -436,10 +436,10 @@ fn propagate_call<T: Precision>(function: u32, s: &mut State) -> i32 {
     if code != 0 {
         return code;
     }
-    s.out.extend(ov.iter().map(|x| x.back()));
-    s.out.extend(os.iter().map(|x| x.back()));
+    s.out.extend(ov.iter().map(|x| x.to_f64()));
+    s.out.extend(os.iter().map(|x| x.to_f64()));
     s.out.extend(on.iter().map(|x| f64::from(*x)));
-    s.out.extend(g.iter().map(|x| x.back()));
+    s.out.extend(g.iter().map(|x| x.to_f64()));
     0
 }
 fn run_propagate<T: Precision>(function: u32) -> i32 {

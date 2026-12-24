@@ -8,7 +8,7 @@ import enum
 import inspect
 from typing import TYPE_CHECKING
 
-from . import _native
+from . import _native, _uncertain
 from ._errors import check
 
 if TYPE_CHECKING:
@@ -220,8 +220,25 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
     cplx = _native.STRUCTS[single][0]
     out_type = {"T": real, "C": cplx, "2": real * 2, "3": real * 3}.get(out_kind)
 
+    can_propagate = hasattr(_native.lib, f"rm_thinfilm_{name}_propagate") and not (
+        set(kinds.split()) & set("AMVNI")
+    )
+
     def call(*args: object, **kwargs: object) -> object:
-        values = iter(signature.bind(*args, **kwargs).arguments.values())
+        bound = signature.bind(*args, **kwargs).arguments
+        try:
+            return plain(bound)
+        except TypeError:
+            # The plain path found an argument that is not a number.
+            if not _uncertain.is_candidate(tuple(bound.values())):
+                raise
+            if not can_propagate:
+                _uncertain.check_arrays(name, params, kinds.split(), list(bound.values()))
+                raise
+            return _uncertain.propagate(name, params, list(bound.values()), single=single)
+
+    def plain(bound: dict[str, object]) -> object:
+        values = iter(bound.values())
         c_args: list[object] = []
         for kind in kinds.split():
             if kind == "N":
@@ -240,6 +257,7 @@ def _make(name: str, params: list[str], *, single: bool) -> Callable[..., object
             return Complex(out.re, out.im)
         return _RESULTS[name](*out) if name in _RESULTS else tuple(out)
 
+    plain.__name__ = plain.__qualname__ = name + suffix
     call.__name__ = call.__qualname__ = name + suffix
     call.__module__ = "pyrmaththinfilm"
     call.__doc__ = f"Call rm_thinfilm_{name}{suffix}({', '.join(params)}); see docs/c-api.md."

@@ -1281,4 +1281,720 @@ public final class Thinfilm {
     public static float filmThicknessFromFringes(float ambient, float filmIndex, float angle, float wavelength1, float wavelength2) {
         return Native.toFloat(Native.call("film_thickness_from_fringes", true, "TTTTT", "T", ambient, filmIndex, angle, wavelength1, wavelength2))[0];
     }
+    /** Brewster angle with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] brewsterAnglePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("brewster_angle", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Brewster angle with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] brewsterAnglePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("brewster_angle", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Critical angle with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] criticalAnglePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("critical_angle", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Critical angle with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] criticalAnglePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("critical_angle", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Refraction angle with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] refractionAnglePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("refraction_angle", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Refraction angle with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] refractionAnglePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("refraction_angle", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Normal index with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] normalIndexPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("normal_index", false, "", null, (values), (stdDevs), (correlation), 2);
+    }
+    /** Normal index with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] normalIndexPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("normal_index", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Fresnel reflection with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] fresnelReflectionPropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("fresnel_reflection", false, "P", polarization, (values), (stdDevs), (correlation), 2);
+    }
+    /** Fresnel reflection with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] fresnelReflectionPropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("fresnel_reflection", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Fresnel transmission with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] fresnelTransmissionPropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("fresnel_transmission", false, "P", polarization, (values), (stdDevs), (correlation), 2);
+    }
+    /** Fresnel transmission with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] fresnelTransmissionPropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("fresnel_transmission", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Interface reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] interfaceReflectancePropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("interface_reflectance", false, "P", polarization, (values), (stdDevs), (correlation), 1);
+    }
+    /** Interface reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] interfaceReflectancePropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("interface_reflectance", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Interface transmittance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] interfaceTransmittancePropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("interface_transmittance", false, "P", polarization, (values), (stdDevs), (correlation), 1);
+    }
+    /** Interface transmittance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] interfaceTransmittancePropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("interface_transmittance", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Film reflection with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmReflectionPropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("film_reflection", false, "P", polarization, (values), (stdDevs), (correlation), 2);
+    }
+    /** Film reflection with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmReflectionPropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("film_reflection", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Film transmission with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmTransmissionPropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("film_transmission", false, "P", polarization, (values), (stdDevs), (correlation), 2);
+    }
+    /** Film transmission with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmTransmissionPropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("film_transmission", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Film reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmReflectancePropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("film_reflectance", false, "P", polarization, (values), (stdDevs), (correlation), 1);
+    }
+    /** Film reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmReflectancePropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("film_reflectance", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Film transmittance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmTransmittancePropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("film_transmittance", false, "P", polarization, (values), (stdDevs), (correlation), 1);
+    }
+    /** Film transmittance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmTransmittancePropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("film_transmittance", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Internal transmittance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] internalTransmittancePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("internal_transmittance", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Internal transmittance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] internalTransmittancePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("internal_transmittance", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Cascade reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] cascadeReflectancePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("cascade_reflectance", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Cascade reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] cascadeReflectancePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("cascade_reflectance", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Cascade transmittance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] cascadeTransmittancePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("cascade_transmittance", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Cascade transmittance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] cascadeTransmittancePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("cascade_transmittance", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Slab reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] slabReflectancePropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("slab_reflectance", false, "P", polarization, (values), (stdDevs), (correlation), 1);
+    }
+    /** Slab reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] slabReflectancePropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("slab_reflectance", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Slab transmittance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] slabTransmittancePropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("slab_transmittance", false, "P", polarization, (values), (stdDevs), (correlation), 1);
+    }
+    /** Slab transmittance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] slabTransmittancePropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("slab_transmittance", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Pseudo dielectric with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] pseudoDielectricPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("pseudo_dielectric", false, "", null, (values), (stdDevs), (correlation), 2);
+    }
+    /** Pseudo dielectric with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] pseudoDielectricPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("pseudo_dielectric", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Quarter wave thickness with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] quarterWaveThicknessPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("quarter_wave_thickness", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Quarter wave thickness with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] quarterWaveThicknessPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("quarter_wave_thickness", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Bragg reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param pairs exact pairs
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] braggReflectancePropagate(long pairs, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("bragg_reflectance", false, "U", pairs, (values), (stdDevs), (correlation), 1);
+    }
+    /** Bragg reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param pairs exact pairs
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] braggReflectancePropagate(long pairs, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("bragg_reflectance", true, "U", pairs, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Bragg bandwidth with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] braggBandwidthPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("bragg_bandwidth", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Bragg bandwidth with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] braggBandwidthPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("bragg_bandwidth", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Ellipsometric angles with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] ellipsometricAnglesPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("ellipsometric_angles", false, "", null, (values), (stdDevs), (correlation), 2);
+    }
+    /** Ellipsometric angles with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] ellipsometricAnglesPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("ellipsometric_angles", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Rough reflection with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] roughReflectionPropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("rough_reflection", false, "P", polarization, (values), (stdDevs), (correlation), 2);
+    }
+    /** Rough reflection with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] roughReflectionPropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("rough_reflection", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Debye waller reflection with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] debyeWallerReflectionPropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("debye_waller_reflection", false, "P", polarization, (values), (stdDevs), (correlation), 2);
+    }
+    /** Debye waller reflection with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] debyeWallerReflectionPropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("debye_waller_reflection", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Rough transmission with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] roughTransmissionPropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("rough_transmission", false, "P", polarization, (values), (stdDevs), (correlation), 2);
+    }
+    /** Rough transmission with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] roughTransmissionPropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("rough_transmission", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Rough interface reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] roughInterfaceReflectancePropagate(int polarization, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("rough_interface_reflectance", false, "P", polarization, (values), (stdDevs), (correlation), 1);
+    }
+    /** Rough interface reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param polarization exact polarization
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] roughInterfaceReflectancePropagate(int polarization, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("rough_interface_reflectance", true, "P", polarization, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Film phase thickness with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmPhaseThicknessPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("film_phase_thickness", false, "", null, (values), (stdDevs), (correlation), 2);
+    }
+    /** Film phase thickness with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmPhaseThicknessPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("film_phase_thickness", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Film extremum wavelength with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param order exact order
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmExtremumWavelengthPropagate(double order, double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("film_extremum_wavelength", false, "T", order, (values), (stdDevs), (correlation), 1);
+    }
+    /** Film extremum wavelength with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param order exact order
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmExtremumWavelengthPropagate(float order, float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("film_extremum_wavelength", true, "T", order, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Film thickness from fringes with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmThicknessFromFringesPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("film_thickness_from_fringes", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Film thickness from fringes with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] filmThicknessFromFringesPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("film_thickness_from_fringes", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Ideal ar index with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] idealArIndexPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("ideal_ar_index", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Ideal ar index with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] idealArIndexPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("ideal_ar_index", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Quarter wave ar reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] quarterWaveArReflectancePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("quarter_wave_ar_reflectance", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Quarter wave ar reflectance with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] quarterWaveArReflectancePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("quarter_wave_ar_reflectance", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** V coat thicknesses with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] vCoatThicknessesPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("v_coat_thicknesses", false, "", null, (values), (stdDevs), (correlation), 2);
+    }
+    /** V coat thicknesses with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] vCoatThicknessesPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("v_coat_thicknesses", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Rho from angles with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] rhoFromAnglesPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("rho_from_angles", false, "", null, (values), (stdDevs), (correlation), 2);
+    }
+    /** Rho from angles with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] rhoFromAnglesPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("rho_from_angles", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Ellipsometric nsc with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] ellipsometricNscPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("ellipsometric_nsc", false, "", null, (values), (stdDevs), (correlation), 3);
+    }
+    /** Ellipsometric nsc with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] ellipsometricNscPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("ellipsometric_nsc", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 3);
+    }
+    /** Pseudo dielectric from angles with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] pseudoDielectricFromAnglesPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("pseudo_dielectric_from_angles", false, "", null, (values), (stdDevs), (correlation), 2);
+    }
+    /** Pseudo dielectric from angles with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] pseudoDielectricFromAnglesPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("pseudo_dielectric_from_angles", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Tir phase shifts with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] tirPhaseShiftsPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("tir_phase_shifts", false, "", null, (values), (stdDevs), (correlation), 2);
+    }
+    /** Tir phase shifts with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] tirPhaseShiftsPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("tir_phase_shifts", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 2);
+    }
+    /** Tir phase difference with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] tirPhaseDifferencePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("tir_phase_difference", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Tir phase difference with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] tirPhaseDifferencePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("tir_phase_difference", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
+    /** Penetration depth with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] penetrationDepthPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return Native.propagate("penetration_depth", false, "", null, (values), (stdDevs), (correlation), 1);
+    }
+    /** Penetration depth with propagated uncertainty. Calls the C function with _propagate at the end.
+     * @param values input values in the order of the C function
+     * @param stdDevs input standard deviations, same length as values
+     * @param correlation row-major correlation matrix, or null for the identity
+     * @return one result per output field
+     */
+    public static UncertainResult[] penetrationDepthPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        return Native.propagate("penetration_depth", true, "", null, Native.toDouble(values), Native.toDouble(stdDevs), Native.toDouble(correlation), 1);
+    }
 }

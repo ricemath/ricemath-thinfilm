@@ -232,5 +232,13 @@ def stub() -> None:
 
 
 if __name__ == "__main__":
-    {"limits": limits, "seam": seam, "errors": errors, "stub": stub}[sys.argv[1]]()
+    {
+        "plain": plain,
+        "values": values,
+        "correlation": correlation,
+        "limits": limits,
+        "seam": seam,
+        "errors": errors,
+        "stub": stub,
+    }[sys.argv[1]]()
     print("OK", sys.argv[1])

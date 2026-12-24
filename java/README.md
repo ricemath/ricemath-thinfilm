@@ -1161,6 +1161,8 @@ and reading it throws `ThinfilmException` with kind `UNAVAILABLE`. A bad standar
 with kind `BAD_STD_DEV`. Other errors have the kind and the field of the plain call.
 Plain calls with `double` or `float` arguments compile without a cast and give the same bits as before.
 
+For a worked example, warnings, unavailable outputs and correlated inputs, read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 ### 0.1.2

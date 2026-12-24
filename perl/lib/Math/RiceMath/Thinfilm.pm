@@ -9,11 +9,12 @@ use File::Basename        qw(dirname);
 use File::Spec            ();
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 
-use Math::RiceMath::Thinfilm::Error ();
-use Math::RiceMath::Thinfilm::FFI   ();
+use Math::RiceMath::Thinfilm::Error     ();
+use Math::RiceMath::Thinfilm::FFI       ();
+use Math::RiceMath::Thinfilm::Uncertain ();
 
 our $VERSION = 'v0.1.2';
-our ( @EXPORT_OK, %CODES );
+our ( @EXPORT_OK, %CODES, %INFO );
 
 my $NS = 'Math::RiceMath::Thinfilm::FFI';
 
@@ -259,8 +260,13 @@ sub _install {
     my @argument_names = split /\s+/xms, $names;
     my $count          = scalar @argument_names;
     my $function;
-    my $sub = sub {
+    my $uncertain = Math::RiceMath::Thinfilm::Uncertain::in_scope($name);
+    my $sub       = sub {
         croak "$public takes $count arguments ($names)" if @_ != $count;
+        if ( $uncertain && Math::RiceMath::Thinfilm::Uncertain::has_record(@_) ) {
+            return Math::RiceMath::Thinfilm::Uncertain::call( $public, $name, \@argument_names,
+                \@in, $out, $single, @_ );
+        }
         my @types = ( ( map { _type( $_, $single ) } @in ), ( $in[0] eq 'a' ? 'size_t' : () ) );
         $function //= Math::RiceMath::Thinfilm::FFI->function( "rm_thinfilm_$public",
             [ @types, _type( $out, $single ), "record(${NS}::Detail)*" ] );
@@ -271,7 +277,8 @@ sub _install {
         *{$public} = $sub;
     }
     push @EXPORT_OK, $public;
-    $CODES{$public} = $codes;    # read by the tests
+    $CODES{$public} = $codes;                                # read by the tests
+    $INFO{$public}  = [ \@argument_names, $codes, $out ];    # read by the tests
     return;
 }
 

@@ -41,7 +41,7 @@ module ricemath_thinfilm_uncertain
 
   public :: thinfilm_note_text
   public :: RM_OK, RM_INVALID_INPUT, RM_NO_VALUE, RM_NULL_POINTER, RM_PANIC, RM_UNKNOWN_ERROR, &
-      RM_POLARIZATION_S, RM_POLARIZATION_P, RM_MAX_LAYERS, rm_error_detail, rm_layer, thinfilm_detail_text
+      RM_POLARIZATION_S, RM_POLARIZATION_P, RM_MAX_LAYERS, rm_error_detail, rm_layer, thinfilm_detail_text, thinfilm_chromaticity, thinfilm_cielab, thinfilm_stack_reflection, thinfilm_stack_transmission, thinfilm_stack_reflectance, thinfilm_stack_transmittance, thinfilm_stack_absorptance, thinfilm_tristimulus, thinfilm_incoherent_stack_reflectance, thinfilm_incoherent_stack_transmittance, thinfilm_incoherent_stack_absorptance, thinfilm_stack_layer_absorptance, thinfilm_stack_flux_at, thinfilm_stack_absorption_density, thinfilm_stack_layer_absorptances, thinfilm_stack_ellipsometric_angles, thinfilm_xyz_from_cielab, thinfilm_cielch, thinfilm_delta_e76, thinfilm_delta_e2000, thinfilm_error_kind
 
 
   public :: thinfilm_brewster_angle, thinfilm_critical_angle, &

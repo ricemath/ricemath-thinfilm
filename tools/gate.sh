@@ -565,6 +565,16 @@ fi
 
 test -z "$(git ls-files --others --exclude-standard -- ada)" || fail "the Ada steps left files under ada/"
 
+step "Fortran: uncertain calls through generic names (fortran/)"
+if command -v gfortran >/dev/null 2>&1; then
+  python3 fortran/gen/gen_uncertain.py
+  git diff --quiet -- fortran/src fortran/test || fail "fortran/gen/gen_uncertain.py changed a generated file"
+  cargo build --offline --locked $J --release -p ricemath-thinfilm-capi
+  bash tools/fortran_uncertain.sh
+else
+  echo "SKIPPED: gfortran is not installed; Fortran tests"
+fi
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-thinfilm-wasm
 mkdir -p target/wasm

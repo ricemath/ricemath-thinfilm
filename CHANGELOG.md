@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- Fortran: module `ricemath_thinfilm_uncertain` gives each in-scope function a generic name (the plain name) that also takes `measured` inputs, an optional correlation matrix and a note on each output. Plain calls and the module `ricemath_thinfilm` do not change.
+
 ## 0.1.2 (2026-12-14)
 
 - Ada: the angles package has an uncertain overload for each of its six functions (a `Measured` number for each input, a `Note` with an `Image`). Plain calls do not change. The other Ada packages follow in a later release.

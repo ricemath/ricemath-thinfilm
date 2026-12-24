@@ -9,6 +9,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 HEADER = ROOT / "capi/include/ricemath_thinfilm.h"
+UHEADER = ROOT / "capi/include/ricemath_thinfilm_uncertain.h"
+PROP = re.compile(
+    r"(?:/\* [^\n]*n_in=(\d+), n_out=(\d+)\. \*/\n)?"
+    r"int32_t rm_thinfilm_(\w+?)_propagate(_f32)?\((.*)\);$",
+    re.MULTILINE,
+)
 SKIP = {"error_kind", "error_kind_name", "version"}
 DECL = re.compile(r"^int32_t (rm_thinfilm_\w+)\((.*)\);$", re.MULTILINE)
 
@@ -25,9 +31,31 @@ def parse() -> list[tuple[str, bool, list[tuple[str, str]]]]:
         plist = []
         for raw in params.split(", "):
             mm = re.match(r"^(.*?)\s*(\*?)(\w+)(\[\d\])?$", raw.strip())
+            if mm is None:
+                raise SystemExit(f"cannot parse the argument {raw!r} of {name}")
             ctype = (mm.group(1) + (" *" if mm.group(2) else "") + (mm.group(4) or "")).strip()
             plist.append((ctype, mm.group(3)))
         out.append((name[:-4] if f32 else name, f32, plist))
+    return out
+
+
+def parse_propagate() -> dict[tuple[str, bool], tuple[list[tuple[str, str]], int, int]]:
+    """Return {(name, is_f32): (lead arguments, n_in, n_out)} for each _propagate export."""
+    out: dict[tuple[str, bool], tuple[list[tuple[str, str]], int, int]] = {}
+    counts: dict[str, tuple[int, int]] = {}
+    for m in PROP.finditer(UHEADER.read_text()):
+        name, f32 = m.group(3), bool(m.group(4))
+        if m.group(1):
+            counts[name] = (int(m.group(1)), int(m.group(2)))
+        leads = []
+        for raw in m.group(5).split(", "):
+            if raw.startswith("const "):
+                break
+            mm = re.match(r"^(\w+)\s+(\w+)$", raw.strip())
+            if mm is None:
+                raise SystemExit(f"cannot parse the argument {raw!r} of {name}")
+            leads.append((mm.group(1), mm.group(2)))
+        out[(name, f32)] = (leads, *counts[name])
     return out
 
 
@@ -91,9 +119,60 @@ def output_arg(out_t: str, *, f32: bool) -> tuple[str, str]:
     return f"  {t} out[{n}] = {{0}};", f"mk_vector_{'f' if f32 else 'd'}(out, {n})"
 
 
-def build(fn: tuple[str, bool, list[tuple[str, str]]]) -> tuple[str, str, str, int]:
-    """Return (c_text, r_text, c_name, number of R arguments) for one function and precision."""
+def build_propagate(name: str, f32: bool, leads: list[tuple[str, str]], n: int, m: int) -> str:
+    """Return the C wrapper of one _propagate export; it gives status, field, reason and a list."""
+    t = "float" if f32 else "double"
+    rname = name + ("_f32" if f32 else "")
+    body, args, params = [], [], []
+    for ctype, cname in leads:
+        kind = {"int32_t": "pol", "uint32_t": "uint", "size_t": "size"}.get(ctype, "num")
+        line, call = input_arg(kind, cname, f32=f32)
+        body.append(line)
+        args += call
+        params.append("SEXP a_" + cname)
+    params += ["SEXP a_nominal", "SEXP a_std_dev", "SEXP a_correlation"]
+    body += [f"  const double *dn = prop_vec(a_nominal, {n});",
+             f"  const double *ds = prop_vec(a_std_dev, {n});",
+             f"  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, {n * n});"]
+    if f32:
+        body += [f"  float fn[{n}], fs[{n}], fc[{n * n}];",
+                 f"  for (int i = 0; i < {n}; i++) {{ fn[i] = (float)dn[i]; fs[i] = (float)ds[i]; }}",
+                 f"  if (dc) for (int i = 0; i < {n * n}; i++) fc[i] = (float)dc[i];"]
+        args += ["fn", "fs", "dc ? fc : NULL"]
+    else:
+        args += ["dn", "ds", "dc"]
+    body += [f"  {t} ov[{m}] = {{0}}, os[{m}] = {{0}}, gr[{m * n}] = {{0}};",
+             f"  int32_t on[{m}] = {{0}};",
+             "  rm_thinfilm_error_detail detail;", "  memset(&detail, 0, sizeof detail);"]
+    args += ["ov", "os", "on", "gr", "&detail"]
+    body.append(f"  int32_t status = rm_thinfilm_{name}_propagate{"_f32" if f32 else ""}({', '.join(args)});")
+    if f32:
+        body += [f"  double dov[{m}], dos[{m}], dgr[{m * n}];",
+                 f"  for (int i = 0; i < {m}; i++) {{ dov[i] = ov[i]; dos[i] = os[i]; }}",
+                 f"  for (int i = 0; i < {m * n}; i++) dgr[i] = gr[i];"]
+        call = f"mk_u(dov, dos, on, dgr, {m}, {n})"
+    else:
+        call = f"mk_u(ov, os, on, gr, {m}, {n})"
+    body.append(f"  return finish(status, &detail, status == 0 ? {call} : R_NilValue);")
+    return f"static SEXP u_{rname}({', '.join(params)}) {{\n" + "\n".join(body) + "\n}\n"
+
+
+def rkind(kind: str, cname: str, leads: set[str]) -> str:
+    """Return the one-letter kind of an R argument: P/U/R lead, T real, C complex, L layer, A array."""
+    if cname in leads:
+        return {"pol": "P", "uint": "U", "size": "U"}.get(kind, "R")
+    return {"num": "T", "cplx": "C", "layer": "L"}.get(kind, "A")
+
+
+def build(
+    fn: tuple[str, bool, list[tuple[str, str]]],
+    prop: dict[tuple[str, bool], tuple[list[tuple[str, str]], int, int]],
+) -> tuple[str, str, str, int, str | None]:
+    """Return (c_text, r_text, c_name, R argument count, propagate c_name) for one function."""
     name, f32, params = fn
+    entry = prop.get((name, f32))
+    lead_names = {c for _, c in entry[0]} if entry else set()
+    kinds: list[str] = []
     rname = name + ("_f32" if f32 else "")
     cfun = "rm_thinfilm_" + rname
     body, args, rargs = [], [], []
@@ -115,6 +194,7 @@ def build(fn: tuple[str, bool, list[tuple[str, str]]]) -> tuple[str, str, str, i
         body.append(line)
         args += call_args
         rargs.append(cname)
+        kinds.append(rkind(kind, cname, lead_names))
         i += 2 if kind == "layers" else 1  # skip layers_len
     cparams = ["SEXP a_" + r for r in rargs]
     decl, ret = output_arg(out_t, f32=f32)
@@ -125,25 +205,46 @@ def build(fn: tuple[str, bool, list[tuple[str, str]]]) -> tuple[str, str, str, i
             f"  return finish(status, &detail, status == 0 ? {ret} : R_NilValue);", "}", ""]
     rcode = [f"{rname} <- function({', '.join(rargs)}) {{"]
     conv = [f".polarization({r})" if r == "polarization" else r for r in rargs]
-    rcode.extend((f"  .rm_result(.Call(C_{rname}, {', '.join(conv)}))", "}"))
-    return "\n".join(text), "\n".join(rcode), rname, len(rargs)
+    plain = f".rm_result(.Call(C_{rname}, {', '.join(conv)}))"
+    out_kind = "C" if out_t.endswith("*") and "complex" in out_t else (
+        out_t[-2] if out_t.endswith("]") else "T")
+    can = entry is not None and "A" not in kinds
+    watch = [r for r, k in zip(rargs, kinds, strict=True) if k not in "PU"]
+    pname = f"C_{rname}_propagate" if can else "NULL"
+    rcode.extend((
+        f"  if ({' || '.join(f'.rm_may({r})' for r in watch)})",
+        f"    return(.rm_object(\"{name}\", function() {plain}, {pname},",
+        f"      \"{' '.join(kinds)}\", c({', '.join(chr(34) + r + chr(34) for r in rargs)}),",
+        f"      list({', '.join(conv)}), \"{out_kind}\"))",
+        f"  {plain}", "}"))
+    ctext = "\n".join(text)
+    if can and entry is not None:
+        leads, n_in, n_out = entry
+        ctext += "\n" + build_propagate(name, f32, leads, n_in, n_out)
+    return ctext, "\n".join(rcode), rname, len(rargs), (rname + "_propagate") if can else None
 
 
 def main() -> None:
     """Generate the R binding files, or check that they are current."""
     fns = parse()
-    c_parts, r_parts, names = [], [], []
+    prop = parse_propagate()
+    c_parts, r_parts, names, pnames = [], [], [], []
     for fn in fns:
-        c, r, rname, n = build(fn)
+        c, r, rname, n, pname = build(fn, prop)
         c_parts.append(c)
         r_parts.append(r)
         names.append((rname, n))
+        if pname:
+            pnames.append((pname, len(prop[(fn[0], fn[1])][0]) + 3))
     c_head = (ROOT / "r/tools/c_head.c").read_text()
-    table = ",\n".join(f'  {{"{n}", (DL_FUNC)&w_{n}, {k}}}' for n, k in names)
+    table = ",\n".join(
+        [f'  {{"{n}", (DL_FUNC)&w_{n}, {k}}}' for n, k in names]
+        + [f'  {{"{n}", (DL_FUNC)&u_{n[: -len("_propagate")]}, {k}}}' for n, k in pnames])
     c_text = (c_head + "\n".join(c_parts)
               + "\nstatic const R_CallMethodDef call_methods[] = {\n" + table
               + ',\n  {"thinfilm_version", (DL_FUNC)&w_version, 0},\n'
               '  {"error_kind_name", (DL_FUNC)&w_error_kind_name, 1},\n'
+              '  {"uncertain_note_text", (DL_FUNC)&w_note_text, 1},\n'
               "  {NULL, NULL, 0}\n};\n\n"
               "void R_init_ricemaththinfilm(DllInfo *dll) {\n"
               "  R_registerRoutines(dll, NULL, call_methods, NULL, NULL);\n"
@@ -153,6 +254,7 @@ def main() -> None:
     exports = sorted([n for n, _ in names] + ["thinfilm_version", "error_kind_name"])
     ns = ('# Written by r/tools/gen_r.py\n'
           'useDynLib(ricemaththinfilm, .registration = TRUE, .fixes = "C_")\n'
+          "S3method(print, ricemath_uncertain_result)\n"
           + "".join(f"export({e})\n" for e in exports))
     files = {ROOT / "r/src/wrappers.c": c_text, ROOT / "r/R/functions.R": r_text,
              ROOT / "r/NAMESPACE": ns,

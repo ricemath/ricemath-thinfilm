@@ -3,7 +3,7 @@
 # python/pyo3/tests/test_pyo3_parity.py checks each name and signature against the module.
 from collections.abc import Sequence
 
-from . import *
+from . import *  # noqa: F403
 
 def check(status: int, name: str, reason: str, numbers: dict[str, float] | None = None) -> None: ...
 def raise_core_error(kind: str, name: str, reason: str, inputs: Sequence[str]) -> None: ...

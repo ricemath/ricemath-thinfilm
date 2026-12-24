@@ -86,41 +86,41 @@ public final class AmbiguityTest {
             calls += 2;
         }
         { // refractionAngle
-            double d = Thinfilm.refractionAngle(1.5, 1.0, 0.3);
-            float f = Thinfilm.refractionAngle(1.5f, 1.0f, 0.3f);
-            Object m = Thinfilm.refractionAngle(Measured.exact(1.5), Measured.exact(1.0), Measured.exact(0.3));
+            double d = Thinfilm.refractionAngle(1.0, 1.5, 1.0);
+            float f = Thinfilm.refractionAngle(1.0f, 1.5f, 1.0f);
+            Object m = Thinfilm.refractionAngle(Measured.exact(1.0), Measured.exact(1.5), Measured.exact(1.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "refractionAngle");
             calls += 2;
         }
         { // filmReflection
-            Thinfilm.Complex d = Thinfilm.filmReflection(Thinfilm.S, 1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), new Thinfilm.Complex(1.5, 0.1), 550.0, 0.3);
-            Thinfilm.ComplexF32 f = Thinfilm.filmReflection(Thinfilm.S, 1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), new Thinfilm.ComplexF32(1.5f, 0.1f), 550.0f, 0.3f);
-            Object m = Thinfilm.filmReflection(Thinfilm.S, Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), MeasuredComplex.exact(new Thinfilm.Complex(1.5, 0.1)), Measured.exact(550.0), Measured.exact(0.3));
+            Thinfilm.Complex d = Thinfilm.filmReflection(Thinfilm.S, 1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), new Thinfilm.Complex(1.5, 0.1), 550.0, 1.0);
+            Thinfilm.ComplexF32 f = Thinfilm.filmReflection(Thinfilm.S, 1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), new Thinfilm.ComplexF32(1.5f, 0.1f), 550.0f, 1.0f);
+            Object m = Thinfilm.filmReflection(Thinfilm.S, Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), MeasuredComplex.exact(new Thinfilm.Complex(1.5, 0.1)), Measured.exact(550.0), Measured.exact(1.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "filmReflection");
             calls += 2;
         }
         { // filmTransmission
-            Thinfilm.Complex d = Thinfilm.filmTransmission(Thinfilm.S, 1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), new Thinfilm.Complex(1.5, 0.1), 550.0, 0.3);
-            Thinfilm.ComplexF32 f = Thinfilm.filmTransmission(Thinfilm.S, 1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), new Thinfilm.ComplexF32(1.5f, 0.1f), 550.0f, 0.3f);
-            Object m = Thinfilm.filmTransmission(Thinfilm.S, Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), MeasuredComplex.exact(new Thinfilm.Complex(1.5, 0.1)), Measured.exact(550.0), Measured.exact(0.3));
+            Thinfilm.Complex d = Thinfilm.filmTransmission(Thinfilm.S, 1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), new Thinfilm.Complex(1.5, 0.1), 550.0, 1.0);
+            Thinfilm.ComplexF32 f = Thinfilm.filmTransmission(Thinfilm.S, 1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), new Thinfilm.ComplexF32(1.5f, 0.1f), 550.0f, 1.0f);
+            Object m = Thinfilm.filmTransmission(Thinfilm.S, Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), MeasuredComplex.exact(new Thinfilm.Complex(1.5, 0.1)), Measured.exact(550.0), Measured.exact(1.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "filmTransmission");
             calls += 2;
         }
         { // filmReflectance
-            double d = Thinfilm.filmReflectance(Thinfilm.S, 1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), new Thinfilm.Complex(1.5, 0.1), 550.0, 0.3);
-            float f = Thinfilm.filmReflectance(Thinfilm.S, 1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), new Thinfilm.ComplexF32(1.5f, 0.1f), 550.0f, 0.3f);
-            Object m = Thinfilm.filmReflectance(Thinfilm.S, Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), MeasuredComplex.exact(new Thinfilm.Complex(1.5, 0.1)), Measured.exact(550.0), Measured.exact(0.3));
+            double d = Thinfilm.filmReflectance(Thinfilm.S, 1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), new Thinfilm.Complex(1.5, 0.1), 550.0, 1.0);
+            float f = Thinfilm.filmReflectance(Thinfilm.S, 1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), new Thinfilm.ComplexF32(1.5f, 0.1f), 550.0f, 1.0f);
+            Object m = Thinfilm.filmReflectance(Thinfilm.S, Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), MeasuredComplex.exact(new Thinfilm.Complex(1.5, 0.1)), Measured.exact(550.0), Measured.exact(1.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "filmReflectance");
             calls += 2;
         }
         { // filmTransmittance
-            double d = Thinfilm.filmTransmittance(Thinfilm.S, 1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), new Thinfilm.Complex(1.5, 0.1), 550.0, 0.3);
-            float f = Thinfilm.filmTransmittance(Thinfilm.S, 1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), new Thinfilm.ComplexF32(1.5f, 0.1f), 550.0f, 0.3f);
-            Object m = Thinfilm.filmTransmittance(Thinfilm.S, Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), MeasuredComplex.exact(new Thinfilm.Complex(1.5, 0.1)), Measured.exact(550.0), Measured.exact(0.3));
+            double d = Thinfilm.filmTransmittance(Thinfilm.S, 1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), new Thinfilm.Complex(1.5, 0.1), 550.0, 1.0);
+            float f = Thinfilm.filmTransmittance(Thinfilm.S, 1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), new Thinfilm.ComplexF32(1.5f, 0.1f), 550.0f, 1.0f);
+            Object m = Thinfilm.filmTransmittance(Thinfilm.S, Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), MeasuredComplex.exact(new Thinfilm.Complex(1.5, 0.1)), Measured.exact(550.0), Measured.exact(1.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "filmTransmittance");
             calls += 2;
@@ -150,25 +150,25 @@ public final class AmbiguityTest {
             calls += 2;
         }
         { // slabReflectance
-            double d = Thinfilm.slabReflectance(Thinfilm.S, 1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), 1.5, 550.0, 0.3);
-            float f = Thinfilm.slabReflectance(Thinfilm.S, 1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), 1.5f, 550.0f, 0.3f);
-            Object m = Thinfilm.slabReflectance(Thinfilm.S, Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), Measured.exact(1.5), Measured.exact(550.0), Measured.exact(0.3));
+            double d = Thinfilm.slabReflectance(Thinfilm.S, 1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), 1.5, 550.0, 1.0);
+            float f = Thinfilm.slabReflectance(Thinfilm.S, 1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), 1.5f, 550.0f, 1.0f);
+            Object m = Thinfilm.slabReflectance(Thinfilm.S, Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), Measured.exact(1.5), Measured.exact(550.0), Measured.exact(1.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "slabReflectance");
             calls += 2;
         }
         { // slabTransmittance
-            double d = Thinfilm.slabTransmittance(Thinfilm.S, 1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), 1.5, 550.0, 0.3);
-            float f = Thinfilm.slabTransmittance(Thinfilm.S, 1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), 1.5f, 550.0f, 0.3f);
-            Object m = Thinfilm.slabTransmittance(Thinfilm.S, Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), Measured.exact(1.5), Measured.exact(550.0), Measured.exact(0.3));
+            double d = Thinfilm.slabTransmittance(Thinfilm.S, 1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), 1.5, 550.0, 1.0);
+            float f = Thinfilm.slabTransmittance(Thinfilm.S, 1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), 1.5f, 550.0f, 1.0f);
+            Object m = Thinfilm.slabTransmittance(Thinfilm.S, Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), Measured.exact(1.5), Measured.exact(550.0), Measured.exact(1.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "slabTransmittance");
             calls += 2;
         }
         { // pseudoDielectric
-            Thinfilm.Complex d = Thinfilm.pseudoDielectric(new Thinfilm.Complex(0.3, 0.1), new Thinfilm.Complex(0.2, -0.1), 1.0, 0.3);
-            Thinfilm.ComplexF32 f = Thinfilm.pseudoDielectric(new Thinfilm.ComplexF32(0.3f, 0.1f), new Thinfilm.ComplexF32(0.2f, -0.1f), 1.0f, 0.3f);
-            Object m = Thinfilm.pseudoDielectric(MeasuredComplex.exact(new Thinfilm.Complex(0.3, 0.1)), MeasuredComplex.exact(new Thinfilm.Complex(0.2, -0.1)), Measured.exact(1.0), Measured.exact(0.3));
+            Thinfilm.Complex d = Thinfilm.pseudoDielectric(new Thinfilm.Complex(0.3, 0.1), new Thinfilm.Complex(0.2, -0.1), 1.0, 1.0);
+            Thinfilm.ComplexF32 f = Thinfilm.pseudoDielectric(new Thinfilm.ComplexF32(0.3f, 0.1f), new Thinfilm.ComplexF32(0.2f, -0.1f), 1.0f, 1.0f);
+            Object m = Thinfilm.pseudoDielectric(MeasuredComplex.exact(new Thinfilm.Complex(0.3, 0.1)), MeasuredComplex.exact(new Thinfilm.Complex(0.2, -0.1)), Measured.exact(1.0), Measured.exact(1.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "pseudoDielectric");
             calls += 2;
@@ -246,33 +246,33 @@ public final class AmbiguityTest {
             calls += 2;
         }
         { // pseudoDielectricFromAngles
-            Thinfilm.Complex d = Thinfilm.pseudoDielectricFromAngles(0.5, 1.0, 1.0, 0.3);
-            Thinfilm.ComplexF32 f = Thinfilm.pseudoDielectricFromAngles(0.5f, 1.0f, 1.0f, 0.3f);
-            Object m = Thinfilm.pseudoDielectricFromAngles(Measured.exact(0.5), Measured.exact(1.0), Measured.exact(1.0), Measured.exact(0.3));
+            Thinfilm.Complex d = Thinfilm.pseudoDielectricFromAngles(0.5, 1.0, 1.0, 1.0);
+            Thinfilm.ComplexF32 f = Thinfilm.pseudoDielectricFromAngles(0.5f, 1.0f, 1.0f, 1.0f);
+            Object m = Thinfilm.pseudoDielectricFromAngles(Measured.exact(0.5), Measured.exact(1.0), Measured.exact(1.0), Measured.exact(1.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "pseudoDielectricFromAngles");
             calls += 2;
         }
         { // tirPhaseShifts
-            double[] d = Thinfilm.tirPhaseShifts(1.5, 1.0, 0.3);
-            float[] f = Thinfilm.tirPhaseShifts(1.5f, 1.0f, 0.3f);
-            Object m = Thinfilm.tirPhaseShifts(Measured.exact(1.5), Measured.exact(1.0), Measured.exact(0.3));
+            double[] d = Thinfilm.tirPhaseShifts(1.5, 1.0, 1.0);
+            float[] f = Thinfilm.tirPhaseShifts(1.5f, 1.0f, 1.0f);
+            Object m = Thinfilm.tirPhaseShifts(Measured.exact(1.5), Measured.exact(1.0), Measured.exact(1.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "tirPhaseShifts");
             calls += 2;
         }
         { // tirPhaseDifference
-            double d = Thinfilm.tirPhaseDifference(1.5, 1.0, 0.3);
-            float f = Thinfilm.tirPhaseDifference(1.5f, 1.0f, 0.3f);
-            Object m = Thinfilm.tirPhaseDifference(Measured.exact(1.5), Measured.exact(1.0), Measured.exact(0.3));
+            double d = Thinfilm.tirPhaseDifference(1.5, 1.0, 1.0);
+            float f = Thinfilm.tirPhaseDifference(1.5f, 1.0f, 1.0f);
+            Object m = Thinfilm.tirPhaseDifference(Measured.exact(1.5), Measured.exact(1.0), Measured.exact(1.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "tirPhaseDifference");
             calls += 2;
         }
         { // penetrationDepth
-            double d = Thinfilm.penetrationDepth(1.5, 1.0, 0.3, 550.0);
-            float f = Thinfilm.penetrationDepth(1.5f, 1.0f, 0.3f, 550.0f);
-            Object m = Thinfilm.penetrationDepth(Measured.exact(1.5), Measured.exact(1.0), Measured.exact(0.3), Measured.exact(550.0));
+            double d = Thinfilm.penetrationDepth(1.5, 1.0, 1.0, 550.0);
+            float f = Thinfilm.penetrationDepth(1.5f, 1.0f, 1.0f, 550.0f);
+            Object m = Thinfilm.penetrationDepth(Measured.exact(1.5), Measured.exact(1.0), Measured.exact(1.0), Measured.exact(550.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "penetrationDepth");
             calls += 2;
@@ -310,25 +310,25 @@ public final class AmbiguityTest {
             calls += 2;
         }
         { // filmPhaseThickness
-            Thinfilm.Complex d = Thinfilm.filmPhaseThickness(1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), 550.0, 0.3);
-            Thinfilm.ComplexF32 f = Thinfilm.filmPhaseThickness(1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), 550.0f, 0.3f);
-            Object m = Thinfilm.filmPhaseThickness(Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), Measured.exact(550.0), Measured.exact(0.3));
+            Thinfilm.Complex d = Thinfilm.filmPhaseThickness(1.0, new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0), 550.0, 1.0);
+            Thinfilm.ComplexF32 f = Thinfilm.filmPhaseThickness(1.0f, new Thinfilm.LayerF32(new Thinfilm.ComplexF32(1.4f, 0.0f), 100.0f), 550.0f, 1.0f);
+            Object m = Thinfilm.filmPhaseThickness(Measured.exact(1.0), MeasuredLayer.exact(new Thinfilm.Layer(new Thinfilm.Complex(1.4, 0.0), 100.0)), Measured.exact(550.0), Measured.exact(1.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "filmPhaseThickness");
             calls += 2;
         }
         { // filmExtremumWavelength
-            double d = Thinfilm.filmExtremumWavelength(1.0, 1.4, 100.0, 0.3, 4.0);
-            float f = Thinfilm.filmExtremumWavelength(1.0f, 1.4f, 100.0f, 0.3f, 4.0f);
-            Object m = Thinfilm.filmExtremumWavelength(Measured.exact(1.0), Measured.exact(1.4), Measured.exact(100.0), Measured.exact(0.3), 4.0);
+            double d = Thinfilm.filmExtremumWavelength(1.0, 1.4, 100.0, 1.0, 4.0);
+            float f = Thinfilm.filmExtremumWavelength(1.0f, 1.4f, 100.0f, 1.0f, 4.0f);
+            Object m = Thinfilm.filmExtremumWavelength(Measured.exact(1.0), Measured.exact(1.4), Measured.exact(100.0), Measured.exact(1.0), 4.0);
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "filmExtremumWavelength");
             calls += 2;
         }
         { // filmThicknessFromFringes
-            double d = Thinfilm.filmThicknessFromFringes(1.0, 1.4, 0.3, 500.0, 600.0);
-            float f = Thinfilm.filmThicknessFromFringes(1.0f, 1.4f, 0.3f, 500.0f, 600.0f);
-            Object m = Thinfilm.filmThicknessFromFringes(Measured.exact(1.0), Measured.exact(1.4), Measured.exact(0.3), Measured.exact(500.0), Measured.exact(600.0));
+            double d = Thinfilm.filmThicknessFromFringes(1.0, 1.4, 1.0, 500.0, 600.0);
+            float f = Thinfilm.filmThicknessFromFringes(1.0f, 1.4f, 1.0f, 500.0f, 600.0f);
+            Object m = Thinfilm.filmThicknessFromFringes(Measured.exact(1.0), Measured.exact(1.4), Measured.exact(1.0), Measured.exact(500.0), Measured.exact(600.0));
             Object boxed = f;
             check(sameBits(d, m) && boxed != null, "filmThicknessFromFringes");
             calls += 2;

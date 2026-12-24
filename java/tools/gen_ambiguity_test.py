@@ -13,7 +13,7 @@ TARGET = ROOT / 'java/src/test/java/com/ricemath/thinfilm/AmbiguityTest.java'
 
 VALUES = {
     'incident': '1.5', 'transmitted': '1.0', 'ambient': '1.0', 'substrate': '1.52', 'film': '1.38',
-    'filmIndex': '1.4', 'index': '1.5', 'thickness': '100.0', 'wavelength': '550.0', 'angle': '0.3',
+    'filmIndex': '1.4', 'index': '1.5', 'thickness': '100.0', 'wavelength': '550.0', 'angle': '1.0',
     'tangentialIndex': '0.2', 'roughness': '2.0', 'high': '2.3', 'low': '1.45', 'order': '4.0',
     'outer': '1.2', 'inner': '1.4', 'psi': '0.5', 'delta': '1.0', 'wavelength1': '500.0',
     'wavelength2': '600.0', 'exit': '1.5', 'slab': None, 'layer': None, 'rP': None, 'rS': None,
@@ -25,6 +25,10 @@ COMPLEX = {'rP': ('0.3', '0.1'), 'rS': ('0.2', '-0.1'), 'incident': ('1.5', '0.0
            'substrate': ('1.5', '0.1'), 'index': ('1.5', '0.1')}
 
 
+CURRENT = ['']
+OVERRIDE = {('refractionAngle', 'incident'): '1.0', ('refractionAngle', 'transmitted'): '1.5'}
+
+
 def argument(kind, name, single):
     """Return the Java text of one argument."""
     suffix = 'f' if single else ''
@@ -33,8 +37,7 @@ def argument(kind, name, single):
     if kind == 'long':
         return '4'
     if kind in ('double', 'float'):
-        assert VALUES.get(name), name
-        return VALUES[name] + suffix
+        return OVERRIDE.get((CURRENT[0], name), VALUES.get(name)) + suffix
     if kind in ('Complex', 'ComplexF32'):
         re_, im = COMPLEX[name]
         return f'new Thinfilm.{kind}({re_}{suffix}, {im}{suffix})'
@@ -51,7 +54,7 @@ def measured_argument(kind, name):
     if kind == 'long':
         return '4'
     if kind == 'double':
-        return 'Measured.exact(' + VALUES[name] + ')' if name != 'order' else VALUES[name]
+        return 'Measured.exact(' + OVERRIDE.get((CURRENT[0], name), VALUES[name]) + ')' if name != 'order' else VALUES[name]
     if kind == 'Complex':
         return 'MeasuredComplex.exact(' + argument(kind, name, False) + ')'
     return 'MeasuredLayer.exact(' + argument(kind, name, False) + ')'
@@ -65,6 +68,7 @@ def main():
     for kind_out, name, params in re.findall(r'public static (double\[\]|double|Complex) (\w+)\(([^)]*)\) \{', text):
         if name not in measured or name.endswith('Propagate'):
             continue
+        CURRENT[0] = name
         pairs = [p.split() for p in params.split(',')]
         single_re = re.search(r'public static (?:float\[\]|float|ComplexF32) ' + name + r'\(([^)]*)\) \{', text)
         assert single_re, name

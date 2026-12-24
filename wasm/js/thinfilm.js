@@ -287,7 +287,7 @@ export async function load(source) {
           nums.push(null); devsOut.push(null); rows.push(null);
           continue;
         }
-        if (kind === 1) warnings.push({kind: "near_limit", input, output: labels[o], message: `near_limit: ${input}: ${noteText(note)}`});
+        if (kind === 1) warnings.push({kind: "near_limit", input, output: labels[o], message: `${input}: ${noteText(note)}`});
         nums.push(out[o]); devsOut.push(out[m + o]); rows.push(out.slice(3 * m + o * n, 3 * m + (o + 1) * n));
       }
       for (const w of warnings) console.warn(w.message);

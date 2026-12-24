@@ -2920,3 +2920,27 @@ C# loader message passed
   All projects are up-to-date for restore.
   RiceMath.Thinfilm -> /home/kevin/.cache/skybuild-keeper-runs/run-156552-f1856cae0066434c84d14578916b4882/demand-6723925e4d0b4199ab61c8f9ba2ba6fb-20261224-050020/work/target/csharp/bin/RiceMath.Thinfilm/Release/net10.0/RiceMath.Thinfilm.dll
   Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-156552-f1856cae0066434c84d14578916b4882/demand-6723925e4d0b4199ab61c8f9ba2ba6fb-20261224-050020/work/target/csharp/packages/RiceMath.Thinfilm.0.1.2.nupkg'.
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156552-f1856cae0066434c84d14578916b4882/demand-6723925e4d0b4199ab61c8f9ba2ba6fb-20261224-050020/work/csharp/package-tests/PackageTests.csproj (in 505 ms).
+  PackageTests -> /home/kevin/.cache/skybuild-keeper-runs/run-156552-f1856cae0066434c84d14578916b4882/demand-6723925e4d0b4199ab61c8f9ba2ba6fb-20261224-050020/work/target/csharp/bin/PackageTests/Release/net10.0/PackageTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.22
+C# header coverage: 119 exports
+C# replay passed: 10644 rows
+C# errors passed
+C# four-thread replay passed
+C# user page and example passed
+C# loader message passed
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once

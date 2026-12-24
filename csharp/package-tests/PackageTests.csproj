@@ -9,6 +9,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <StartupObject>Tests.Program</StartupObject>
     <RootNamespace>Tests</RootNamespace>
+    <AssemblyName>Tests</AssemblyName>
     <DefineConstants>$(DefineConstants);PACKAGE_TEST</DefineConstants>
     <PackageVersion Condition="'$(PackageVersion)' == ''">0.0.0</PackageVersion>
   </PropertyGroup>

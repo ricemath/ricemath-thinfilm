@@ -116,7 +116,8 @@ def _correlation(inputs: list[_Input], real: type[ctypes.c_double]) -> object | 
                 covariance: Any = getattr(first.source, "covariance", None)
                 if not callable(covariance):
                     continue
-                r = float(covariance(second.source)) / (first.std_dev * second.std_dev)
+                cov: Any = covariance(second.source)
+                r = float(cov) / (first.std_dev * second.std_dev)
                 r = max(-1.0, min(1.0, r))
             if r != 0.0:
                 matrix[i][j] = matrix[j][i] = r

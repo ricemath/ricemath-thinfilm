@@ -2,7 +2,7 @@
 using System;
 using System.Runtime.InteropServices;
 namespace RiceMath.Thinfilm;
-public static unsafe class Thinfilm
+public static unsafe partial class Thinfilm
 {
     public static ThinfilmErrorKind ErrorKind(int code) => ThinfilmException.KindOf(Native.rm_thinfilm_error_kind(code));
     public static string ErrorKindName(int code) => Marshal.PtrToStringUTF8((nint)Native.rm_thinfilm_error_kind_name(code)) ?? string.Empty;

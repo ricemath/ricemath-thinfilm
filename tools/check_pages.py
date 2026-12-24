@@ -16,7 +16,7 @@ _LINKS = [
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"),
-    ("R (under construction)", _UC + "r"),
+    ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"),
     ("Java", BASE + "java/README.md"),
     ("Ada (under construction)", _UC + "ada"),
@@ -58,6 +58,7 @@ PAGES = [
     "python/README.md",
     "wasm/js/README.md",
     "go/README.md",
+    "r/README.md",
 ]
 PLAIN = "**In plain words:**"
 NOT_IN = re.compile(r"^Not in this language:(.*)$", re.MULTILINE)

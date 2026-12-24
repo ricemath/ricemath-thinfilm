@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- R: the gate builds the package into a temporary library and runs the testthat tests; `r/README.md` is now a user page (install, example, errors, each function with inputs, units and result; the batch functions are listed as not offered).
 - Python: the functions accept numbers with the attributes `nominal` and `std_dev` for uncertain results (a result of the same kind, the usual record with an `unavailable` dictionary for several outputs, a `NearLimitWarning` that names the input). Plain calls do not change and no uncertainty package is imported. `python/README.md`, `docs/python.md` and the new `r/README.md` show the plain call and the uncertain call side by side.
 - Java: each in-scope method has a same-name overload that takes `Measured` inputs and returns `UncertainResult` with value, standard deviation, gradient and `near_limit` warnings; plain calls do not change. New tests: `AmbiguityTest` and `ReplayTest`.
 - MATLAB and Octave: the functions accept scalar structs with the fields `value` and `std_dev` for uncertain results (`value`, `std_dev`, `gradient`, `unavailable`; a `ricemath:thinfilm:near_limit` warning). Plain calls do not change.

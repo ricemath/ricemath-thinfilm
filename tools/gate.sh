@@ -362,6 +362,8 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.thinfilm.lib="$PWD/target/rel
 java --enable-native-access=ALL-UNNAMED -Dricemath.thinfilm.lib="$PWD/target/release/libricemath_thinfilm_capi.so" -cp target/java/classes com.ricemath.thinfilm.LoaderTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.thinfilm.lib="$PWD/target/release/libricemath_thinfilm_capi.so" -cp target/java/classes com.ricemath.thinfilm.PropagateTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.thinfilm.lib="$PWD/target/release/libricemath_thinfilm_capi.so" -cp target/java/classes com.ricemath.thinfilm.MeasuredOverloadTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.thinfilm.lib="$PWD/target/release/libricemath_thinfilm_capi.so" -cp target/java/classes com.ricemath.thinfilm.AmbiguityTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.thinfilm.lib="$PWD/target/release/libricemath_thinfilm_capi.so" -cp target/java/classes com.ricemath.thinfilm.ReplayTest tests/data/uncertain_reference.tsv
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/doc java/src/main/java/com/ricemath/thinfilm/*.java
 python3 -I - <<'PYTHON'
 import re

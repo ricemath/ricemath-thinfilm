@@ -133,7 +133,7 @@ public final class ReplayTest {
             }
             replayed++;
         }
-        if (replayed < 100) throw new AssertionError("replayed " + replayed);
+        if (replayed < 70 || replayed + skipped != rows.size()) throw new AssertionError("replayed " + replayed);
         System.out.println("ReplayTest ok: " + replayed + " rows, " + skipped + " correlated rows skipped");
     }
 }

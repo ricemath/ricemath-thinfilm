@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the text that a user reads for words from the work on the library.
 
 A user cannot look up a task name, the words "plan row", or the name of a
@@ -59,7 +58,7 @@ def source_lines(text):
     """Yield (number, line) of the doc comments of a Rust file."""
     for number, line in enumerate(text.splitlines(), 1):
         stripped = line.lstrip()
-        if stripped.startswith("///") or stripped.startswith("//!"):
+        if stripped.startswith(("///", "//!")):
             yield number, line
 
 
@@ -73,21 +72,17 @@ def spec_lines(text):
 
 def user_files():
     """Return (path, kind) pairs of every file the check reads."""
-    found = []
-    for name in ("README.md", "CHANGELOG.md"):
-        found.append((ROOT / name, "md"))
-    for path in sorted(ROOT.glob("*/README.md")):
-        found.append((path, "md"))
-    for path in sorted(ROOT.glob("docs/*.md")):
-        if str(path.relative_to(ROOT)) not in UNLINKED_WORK_NOTES:
-            found.append((path, "md"))
+    found = [(ROOT / name, "md") for name in ("README.md", "CHANGELOG.md")]
+    found += [(path, "md") for path in sorted(ROOT.glob("*/README.md"))]
+    found += [
+        (path, "md")
+        for path in sorted(ROOT.glob("docs/*.md"))
+        if str(path.relative_to(ROOT)) not in UNLINKED_WORK_NOTES
+    ]
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        for path in sorted((ROOT / folder).rglob("*.md")):
-            found.append((path, "md"))
-    for path in sorted((ROOT / "spec").rglob("*.yaml")):
-        found.append((path, "spec"))
-    for path in sorted((ROOT / "src").rglob("*.rs")):
-        found.append((path, "rs"))
+        found += [(path, "md") for path in sorted((ROOT / folder).rglob("*.md"))]
+    found += [(path, "spec") for path in sorted((ROOT / "spec").rglob("*.yaml"))]
+    found += [(path, "rs") for path in sorted((ROOT / "src").rglob("*.rs"))]
     return found
 
 

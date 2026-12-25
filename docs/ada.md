@@ -1706,7 +1706,9 @@ It covers the six functions of the angles package: `Brewster_Angle`, `Critical_A
 `Refraction_Angle`, `Tir_Phase_Shifts`, `Tir_Phase_Difference` and `Penetration_Depth`.
 The quarter-wave package has the forms of `Bragg_Reflectance`, `Ideal_Ar_Index` and
 `Bragg_Bandwidth`, `Quarter_Wave_Thickness` and `Quarter_Wave_Ar_Reflectance`; they take an optional `Rho`, the correlation of every pair of inputs
-(default 0). The other functions have no uncertain form yet; run
+(default 0).
+`Interface_Reflectance` of the plane-interface package has an uncertain form too. It takes a `Measured_Complex` (`Re` and `Im`, each a `Measured`; the C header uses the same layout) for the incident and transmitted index and a `Measured` tangential index, and returns `Interface_Measured_Result` with the value, the standard deviation, the gradient (5 places) and the note. `Check_Std_Dev (Z)` gives Invalid_Input `std_dev` when a standard deviation of a `Measured_Complex` is not finite or is below 0. When the index is within 2 standard deviations of the tangential index with `k` within 2 standard deviations of 0, the call gives No_Value, as the Rust core gives an unavailable output.
+The other functions have no uncertain form yet; run
 `python3 tests/test_ada_uncertainty_coverage.py --list-missing` for the list.
 
 Each uncertain call has the same name and takes one `Measured` number (`Value`, `Std_Dev`)

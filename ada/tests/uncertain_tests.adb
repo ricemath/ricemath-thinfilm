@@ -1006,7 +1006,7 @@ package body Uncertain_Tests is
         PL.Interface_Reflectance (PL.Ty.S, Zero_Sd, Tr, MPI (0.3, 0.0), 1.5);
       Near_Zero : constant PL.Interface_Measured_Result :=
         PL.Interface_Reflectance
-          (PL.Ty.S, MC (1.1, 0.02, 0.001, 0.0), Tr, MPI (0.3, 0.0));
+          (PL.Ty.S, MC (0.001, 0.02, 0.001, 0.0), Tr, MPI (0.3, 0.0));
       Edge     : constant PL.Interface_Measured_Result :=
         PL.Interface_Reflectance
           (PL.Ty.S, MC (1.1, 0.0, 0.01, 0.01), Tr, MPI (1.1, 0.01));

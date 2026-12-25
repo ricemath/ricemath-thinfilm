@@ -35,5 +35,5 @@ def test_import_keeps_gil_state() -> None:
         "import pyrmaththinfilm\n"
         "raise SystemExit(1 if sys._is_gil_enabled() else 0)\n"
     )
-    done = subprocess.run([sys.executable, "-c", check], check=False)
+    done = subprocess.run([sys.executable, "-c", check], check=False)  # noqa: S603
     assert done.returncode == 0

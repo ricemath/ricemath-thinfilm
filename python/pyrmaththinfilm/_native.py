@@ -139,18 +139,22 @@ def _module_file() -> Path | None:
     return Path(spec.origin) if spec is not None and spec.origin else None
 
 
+def _choose(given: str | None, module: Path | None) -> Path:
+    """Pick the library path: the variable, _lib/, the release build, then the module file."""
+    if given:
+        return Path(given)
+    if BUNDLED.is_file():
+        return BUNDLED
+    if DEFAULT.is_file() or module is None:
+        return DEFAULT
+    return module
+
+
 def load() -> ctypes.CDLL:
-    """Open RICEMATH_THINFILM_LIB, _lib/, the repository release build, else the pyo3 module file."""
+    """Open the C library: variable, _lib/, release build, else the pyo3 module file."""
     given = os.environ.get(ENV)
     module = _module_file()
-    if given:
-        path = Path(given)
-    elif BUNDLED.is_file():
-        path = BUNDLED
-    elif DEFAULT.is_file() or module is None:
-        path = DEFAULT
-    else:
-        path = module
+    path = _choose(given, module)
     if not path.is_file():
         msg = (
             f"C library not found: {ENV} is {given!r}; installed wheel location is {BUNDLED}; "

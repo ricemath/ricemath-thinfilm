@@ -288,6 +288,7 @@ is
    Index_Name    : aliased constant String := "film_index";
    Thickness_Nm  : aliased constant String := "thickness";
    Angle_Name    : aliased constant String := "angle";
+   Film_Thickness_Name : aliased constant String := "film.thickness";
    Index_Re_Name : aliased constant String := "film.index.re";
    Index_Im_Name : aliased constant String := "film.index.im";
    Wavelength_Name : aliased constant String := "wavelength";
@@ -571,7 +572,7 @@ is
         [Ambient_Name'Access,
          Index_Re_Name'Access,
          Index_Im_Name'Access,
-         Thickness_Nm'Access,
+         Film_Thickness_Name'Access,
          Wavelength_Name'Access,
          Angle_Name'Access];
    begin

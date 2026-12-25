@@ -399,7 +399,7 @@ package body Uncertain_Tests is
       end loop;
    end Split6;
 
-   function MI (V, U : Long_Float) return I.Measured
+   function MP (V, U : Long_Float) return I.Measured
    is (Value => V, Std_Dev => U);
 
    procedure Check_Cascade
@@ -412,15 +412,15 @@ package body Uncertain_Tests is
       if N = 6 then
          R :=
            I.Cascade_Reflectance
-             (MI (V (1), U (1)), MI (V (2), U (2)), MI (V (3), U (3)),
-              MI (V (4), U (4)), MI (V (5), U (5)), MI (V (6), U (6)), Rho);
+             (MP (V (1), U (1)), MP (V (2), U (2)), MP (V (3), U (3)),
+              MP (V (4), U (4)), MP (V (5), U (5)), MP (V (6), U (6)), Rho);
          Plain :=
            I.Cascade_Reflectance (V (1), V (2), V (3), V (4), V (5), V (6));
       else
          R :=
            I.Cascade_Transmittance
-             (MI (V (1), U (1)), MI (V (2), U (2)), MI (V (3), U (3)),
-              MI (V (4), U (4)), MI (V (5), U (5)), Rho);
+             (MP (V (1), U (1)), MP (V (2), U (2)), MP (V (3), U (3)),
+              MP (V (4), U (4)), MP (V (5), U (5)), Rho);
          Plain :=
            I.Cascade_Transmittance (V (1), V (2), V (3), V (4), V (5));
       end if;
@@ -497,9 +497,9 @@ package body Uncertain_Tests is
 
       function Run (V : Five; Rho : Long_Float) return I.Internal_Measured_Result
       is (I.Internal_Transmittance
-            ((MI (V (1), Sd (1)), MI (V (2), Sd (2)), MI (V (3), Sd (3))),
-             MI (V (4), Sd (4)),
-             MI (V (5), Sd (5)),
+            ((MP (V (1), Sd (1)), MP (V (2), Sd (2)), MP (V (3), Sd (3))),
+             MP (V (4), Sd (4)),
+             MP (V (5), Sd (5)),
              Rho));
       R0    : constant I.Internal_Measured_Result := Run (Base, 0.0);
       R4    : constant I.Internal_Measured_Result := Run (Base, 0.4);
@@ -546,14 +546,14 @@ package body Uncertain_Tests is
       declare
          Near : constant I.Internal_Measured_Result :=
            I.Internal_Transmittance
-             ((MI (1.5, 0.01), MI (0.002, 0.001), MI (1000.0, 5.0)),
-              MI (0.2, 0.01),
-              MI (550.0, 2.0));
+             ((MP (1.5, 0.01), MP (0.002, 0.001), MP (1000.0, 5.0)),
+              MP (0.2, 0.01),
+              MP (550.0, 2.0));
          Bad  : constant I.Internal_Measured_Result :=
            I.Internal_Transmittance
-             ((MI (1.5, -1.0), MI (0.002, 0.0), MI (1000.0, 0.0)),
-              MI (0.2, 0.0),
-              MI (550.0, 0.0));
+             ((MP (1.5, -1.0), MP (0.002, 0.0), MP (1000.0, 0.0)),
+              MP (0.2, 0.0),
+              MP (550.0, 0.0));
       begin
          Assert
            (I.Ang.Image (I.Ang.Note_Of (Near.Item)) = "near_limit: layer.index.im",
@@ -568,24 +568,24 @@ package body Uncertain_Tests is
       pragma Unreferenced (T);
       Near_One : constant I.Cascade_Measured_Result :=
         I.Cascade_Reflectance
-          (MI (0.04, 0.001), MI (0.96, 0.001), MI (0.04, 0.001),
-           MI (0.96, 0.001), MI (0.04, 0.001), MI (0.9, 0.06));
+          (MP (0.04, 0.001), MP (0.96, 0.001), MP (0.04, 0.001),
+           MP (0.96, 0.001), MP (0.04, 0.001), MP (0.9, 0.06));
       Near_Zero : constant I.Cascade_Measured_Result :=
         I.Cascade_Transmittance
-          (MI (0.96, 0.001), MI (0.04, 0.001), MI (0.001, 0.001),
-           MI (0.96, 0.001), MI (0.9, 0.001));
+          (MP (0.96, 0.001), MP (0.04, 0.001), MP (0.001, 0.001),
+           MP (0.96, 0.001), MP (0.9, 0.001));
       Bad : constant I.Cascade_Measured_Result :=
         I.Cascade_Transmittance
-          (MI (0.96, -1.0), MI (0.04, 0.0), MI (0.04, 0.0),
-           MI (0.96, 0.0), MI (0.9, 0.0));
+          (MP (0.96, -1.0), MP (0.04, 0.0), MP (0.04, 0.0),
+           MP (0.96, 0.0), MP (0.9, 0.0));
       Bad_Rho : constant I.Cascade_Measured_Result :=
         I.Cascade_Transmittance
-          (MI (0.96, 0.0), MI (0.04, 0.0), MI (0.04, 0.0),
-           MI (0.96, 0.0), MI (0.9, 0.0), 2.0);
+          (MP (0.96, 0.0), MP (0.04, 0.0), MP (0.04, 0.0),
+           MP (0.96, 0.0), MP (0.9, 0.0), 2.0);
       Plain_Err : constant I.Cascade_Measured_Result :=
         I.Cascade_Transmittance
-          (MI (1.5, 0.0), MI (0.04, 0.0), MI (0.04, 0.0),
-           MI (0.96, 0.0), MI (0.9, 0.0));
+          (MP (1.5, 0.0), MP (0.04, 0.0), MP (0.04, 0.0),
+           MP (0.96, 0.0), MP (0.9, 0.0));
    begin
       Assert
         (Near_One.Ok
@@ -902,12 +902,14 @@ package body Uncertain_Tests is
       return AUnit.Format ("Uncertain angles");
    end Name;
 
-   overriding
-   function MI (V, U : Long_Float) return PL.Measured
+   function Twice (X : Long_Float) return Long_Float
+   is (X * 2.0);
+
+   function MPI (V, U : Long_Float) return PL.Measured
    is (Value => V, Std_Dev => U);
 
    function MC (Re, Im, Ure, Uim : Long_Float) return PL.Measured_Complex
-   is (Re => MI (Re, Ure), Im => MI (Im, Uim));
+   is (Re => MPI (Re, Ure), Im => MPI (Im, Uim));
 
    --  One row of the interface reflectance: bits of the plain value, gradient, std_dev.
    procedure Check_Interface
@@ -918,7 +920,7 @@ package body Uncertain_Tests is
           (Pol,
            MC (V (1), V (2), U (1), U (2)),
            MC (V (3), V (4), U (3), U (4)),
-           MI (V (5), U (5)),
+           MPI (V (5), U (5)),
            Rho);
       P : constant PL.Result :=
         PL.Interface_Reflectance
@@ -991,29 +993,29 @@ package body Uncertain_Tests is
       Real_Z   : constant PL.Measured_Complex := MC (1.1, 0.0, 0.001, 0.001);
       Tr       : constant PL.Measured_Complex := MC (1.5, 0.1, 0.001, 0.001);
       Exact    : constant PL.Interface_Measured_Result :=
-        PL.Interface_Reflectance (PL.Ty.S, Zero_Sd, Tr, MI (0.3, 0.0));
+        PL.Interface_Reflectance (PL.Ty.S, Zero_Sd, Tr, MPI (0.3, 0.0));
       Zero_Im  : constant PL.Interface_Measured_Result :=
-        PL.Interface_Reflectance (PL.Ty.P, Real_Z, Tr, MI (0.3, 0.001), 0.4);
+        PL.Interface_Reflectance (PL.Ty.P, Real_Z, Tr, MPI (0.3, 0.001), 0.4);
       Bad      : constant PL.Interface_Measured_Result :=
         PL.Interface_Reflectance
-          (PL.Ty.S, MC (1.1, 0.02, -1.0, 0.0), Tr, MI (0.3, 0.0));
+          (PL.Ty.S, MC (1.1, 0.02, -1.0, 0.0), Tr, MPI (0.3, 0.0));
       Bad_Im   : constant PL.Interface_Measured_Result :=
         PL.Interface_Reflectance
-          (PL.Ty.S, MC (1.1, 0.02, 0.0, -1.0), Tr, MI (0.3, 0.0));
+          (PL.Ty.S, MC (1.1, 0.02, 0.0, -1.0), Tr, MPI (0.3, 0.0));
       Bad_Rho  : constant PL.Interface_Measured_Result :=
-        PL.Interface_Reflectance (PL.Ty.S, Zero_Sd, Tr, MI (0.3, 0.0), 1.5);
+        PL.Interface_Reflectance (PL.Ty.S, Zero_Sd, Tr, MPI (0.3, 0.0), 1.5);
       Near_Zero : constant PL.Interface_Measured_Result :=
         PL.Interface_Reflectance
-          (PL.Ty.S, MC (1.1, 0.02, 0.001, 0.0), Tr, MI (0.3, 0.0));
+          (PL.Ty.S, MC (1.1, 0.02, 0.001, 0.0), Tr, MPI (0.3, 0.0));
       Edge     : constant PL.Interface_Measured_Result :=
         PL.Interface_Reflectance
-          (PL.Ty.S, MC (1.1, 0.0, 0.01, 0.01), Tr, MI (1.1, 0.01));
+          (PL.Ty.S, MC (1.1, 0.0, 0.01, 0.01), Tr, MPI (1.1, 0.01));
       Plain_Bad : constant PL.Interface_Measured_Result :=
-        PL.Interface_Reflectance (PL.Ty.S, Zero_Sd, Tr, MI (-0.3, 0.0));
+        PL.Interface_Reflectance (PL.Ty.S, Zero_Sd, Tr, MPI (-0.3, 0.0));
       Check_Z  : constant Status := PL.Ang.Check_Std_Dev (MC (1.0, 0.0, 0.0, 0.0));
       Check_B  : constant Status := PL.Ang.Check_Std_Dev (MC (1.0, 0.0, -1.0, 0.0));
       Check_N  : constant Status :=
-        PL.Ang.Check_Std_Dev (MC (1.0, 0.0, 0.0, Long_Float'Last * 2.0));
+        PL.Ang.Check_Std_Dev (MC (1.0, 0.0, 0.0, Twice (Long_Float'Last)));
    begin
       Assert (Check_Z.Ok, "complex Measured: std_dev 0 and imaginary part 0 are valid");
       Assert (not Check_B.Ok, "complex Measured: negative std_dev is refused");
@@ -1031,6 +1033,7 @@ package body Uncertain_Tests is
       Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
    end Test_Interface_Special;
 
+   overriding
    procedure Register_Tests (T : in out Uncertain_Case) is
       use AUnit.Test_Cases.Registration;
    begin

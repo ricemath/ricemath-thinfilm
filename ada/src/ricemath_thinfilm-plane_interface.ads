@@ -65,6 +65,18 @@ is
       end case;
    end record;
 
+   --  Uncertain result of a real output of a rough form (seven inputs).
+   type Rough_Real_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Item : Ang.Output;
+            Grad : Rough_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
    package Ty is new Ricemath_Thinfilm.Types (Real);
 
    subtype Complex is Ty.Complex;
@@ -208,6 +220,29 @@ is
       Xi, Wavelength, Roughness : Measured;
       Rho                       : Real := 0.0)
       return Rough_Complex_Measured_Result;
+
+   --  Uncertain forms of Rough_Reflection, Rough_Transmission and
+   --  Rough_Interface_Reflectance. Errors, the value bits, the gradient order and the
+   --  No_Value rule are those of the uncertain Debye_Waller_Reflection.
+   function Rough_Reflection
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real := 0.0)
+      return Rough_Complex_Measured_Result;
+
+   function Rough_Transmission
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real := 0.0)
+      return Rough_Complex_Measured_Result;
+
+   function Rough_Interface_Reflectance
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real := 0.0) return Rough_Real_Measured_Result;
 
    --  Rough transmission: t exp ((k1 - k2)^2 sigma^2 / 2). Errors as Rough_Reflection.
    function Rough_Transmission

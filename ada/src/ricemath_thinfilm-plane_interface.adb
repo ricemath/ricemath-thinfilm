@@ -810,38 +810,72 @@ is
       return Fn.Sqrt (Real'Max (Sum, 0.0));
    end Deviation;
 
-   --  Slope of the Debye-Waller amplitude r exp (-2 (2 pi sigma / wavelength)^2 qi^2) in
-   --  input J, as src/uncertain/interface.rs.
-   function Debye_Slope
-     (Pol : Polarization; Ni, Nt : Complex; Xi, Wl, Rough : Real; J : Positive)
-      return Complex
+   --  Slope of the rough amplitude (r or t) times exp (c (2 pi sigma / wavelength)^2 P)
+   --  in input J, as src/uncertain/interface.rs: c P = -2 q1 q2 (Reflection), -2 q1^2
+   --  (Debye_Waller) or (q1 - q2)^2 / 2 (Transmission).
+   function Rough_Slope
+     (Pol                       : Polarization;
+      Ni, Nt                    : Complex;
+      Xi, Wl, Rough             : Real;
+      J                         : Positive;
+      Kind                      : Rough_Kind) return Complex
    is
       function Unit (K : Positive) return Real
       is (if J = K then 1.0 else 0.0);
       Qi    : constant Complex := Q_Of (Ni, Xi);
+      Qt    : constant Complex := Q_Of (Nt, Xi);
       Dqi   : constant Complex :=
         Root_Slope (Ni, Qi, (Re => Unit (1), Im => Unit (2)), Xi, Unit (5));
-      R     : constant Complex := Coefficients (Pol, Ni, Nt, Xi).R;
-      Dr    : constant Complex := Amplitude_Slope (Pol, Ni, Nt, Xi, J, False);
+      Dqt   : constant Complex :=
+        Root_Slope (Nt, Qt, (Re => Unit (3), Im => Unit (4)), Xi, Unit (5));
+      Base  : constant Complex :=
+        Coefficients (Pol, Ni, Nt, Xi) .R;
+      T     : constant Complex := Coefficients (Pol, Ni, Nt, Xi).T;
+      Dbase : constant Complex :=
+        Amplitude_Slope (Pol, Ni, Nt, Xi, J, Kind = Transmission);
       Sc    : constant Real := 2.0 * Pi * Rough / Wl;
       Dsc   : constant Real :=
         2.0 * Pi * (Unit (7) / Wl - (Rough / Wl) * Unit (6) / Wl);
-      Prod  : constant Complex := Qi * Qi;
-      Dprod : constant Complex := Scale (Qi * Dqi, 2.0);
-      Expo  : constant Complex := Scale (Prod, -2.0 * Sc * Sc);
+      Diff  : constant Complex := Qi - Qt;
+      Prod  : constant Complex :=
+        (case Kind is
+           when Reflection   => Qi * Qt,
+           when Debye_Waller => Qi * Qi,
+           when Transmission => Diff * Diff);
+      Dprod : constant Complex :=
+        (case Kind is
+           when Reflection   => Dqi * Qt + Qi * Dqt,
+           when Debye_Waller => Scale (Qi * Dqi, 2.0),
+           when Transmission => Scale (Diff * (Dqi - Dqt), 2.0));
+      C     : constant Real := (if Kind = Transmission then 0.5 else -2.0);
+      Expo  : constant Complex := Scale (Prod, C * Sc * Sc);
       Dexpo : constant Complex :=
-        Scale (Dprod, -2.0 * Sc * Sc) + Scale (Prod, -4.0 * Sc * Dsc);
+        Scale (Dprod, C * Sc * Sc) + Scale (Prod, 2.0 * C * Sc * Dsc);
       E     : constant Complex := Cis ((Re => Expo.Im, Im => -Expo.Re));
+      Val   : constant Complex := (if Kind = Transmission then T else Base);
    begin
-      return (Dr + R * Dexpo) * E;
-   end Debye_Slope;
+      return (Dbase + Val * Dexpo) * E;
+   end Rough_Slope;
 
-   function Debye_Waller_Reflection
+   type Rough_Core (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Plain  : Complex;
+            Gr, Gi : Rough_Gradient;
+            Note   : Ang.Note;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   --  Shared checks, value, slopes, direction rule and note of the rough forms.
+   function Rough_Run
      (Pol                       : Polarization;
       Incident, Transmitted     : Measured_Complex;
       Xi, Wavelength, Roughness : Measured;
-      Rho                       : Real := 0.0)
-      return Rough_Complex_Measured_Result
+      Rho                       : Real;
+      Kind                      : Rough_Kind) return Rough_Core
    is
       U : constant Rough_Gradient :=
         [Incident.Re.Std_Dev,
@@ -868,7 +902,7 @@ is
          Ni    : constant Complex := (Re => V (1), Im => V (2));
          Nt    : constant Complex := (Re => V (3), Im => V (4));
          Plain : constant Complex_Result :=
-           Debye_Waller_Reflection (Pol, Ni, Nt, V (5), V (6), V (7));
+           Rough_Amplitude (Pol, Ni, Nt, V (5), V (6), V (7), Kind);
          Gr    : Rough_Gradient := [others => 0.0];
          Gi    : Rough_Gradient := [others => 0.0];
          Note  : Ang.Note := (others => <>);
@@ -879,7 +913,7 @@ is
          for I in Gr'Range loop
             declare
                D : constant Complex :=
-                 Debye_Slope (Pol, Ni, Nt, V (5), V (6), V (7), I);
+                 Rough_Slope (Pol, Ni, Nt, V (5), V (6), V (7), I, Kind);
             begin
                Gr (I) := D.Re;
                Gi (I) := D.Im;
@@ -925,37 +959,147 @@ is
                exit;
             end if;
          end loop;
+         return
+           (Ok => True, Plain => Plain.Value, Gr => Gr, Gi => Gi, Note => Note);
+      end;
+   end Rough_Run;
+
+   function Rough_Complex_Form
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real;
+      Kind                      : Rough_Kind)
+      return Rough_Complex_Measured_Result
+   is
+      U : constant Rough_Gradient :=
+        [Incident.Re.Std_Dev,
+         Incident.Im.Std_Dev,
+         Transmitted.Re.Std_Dev,
+         Transmitted.Im.Std_Dev,
+         Xi.Std_Dev,
+         Wavelength.Std_Dev,
+         Roughness.Std_Dev];
+      C : constant Rough_Core :=
+        Rough_Run
+          (Pol, Incident, Transmitted, Xi, Wavelength, Roughness, Rho, Kind);
+   begin
+      if not C.Ok then
+         return (Ok => False, Failure => C.Failure);
+      end if;
+      declare
+         Sr   : constant Real := Deviation (C.Gr, U, Rho);
+         Si   : constant Real := Deviation (C.Gi, U, Rho);
+         Ok_R : constant Boolean := Finite (Sr);
+         Ok_I : constant Boolean := Finite (Si);
+      begin
+         if not Ok_R and then not Ok_I then
+            return
+              (Ok      => False,
+               Failure =>
+                 No_Value_Error
+                   ("index/tangential_index has no finite single derivative"));
+         end if;
+         return
+           (Ok      => True,
+            Re_Item =>
+              (if Ok_R
+               then Ang.Make_Output (C.Plain.Re, Sr, C.Note)
+               else
+                 Ang.Make_Unavailable
+                   ("the standard deviation is not finite")),
+            Im_Item =>
+              (if Ok_I
+               then Ang.Make_Output (C.Plain.Im, Si, C.Note)
+               else
+                 Ang.Make_Unavailable
+                   ("the standard deviation is not finite")),
+            Re_Grad => C.Gr,
+            Im_Grad => C.Gi);
+      end;
+   end Rough_Complex_Form;
+
+   function Debye_Waller_Reflection
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real := 0.0)
+      return Rough_Complex_Measured_Result
+   is (Rough_Complex_Form
+         (Pol, Incident, Transmitted, Xi, Wavelength, Roughness, Rho,
+          Debye_Waller));
+
+   function Rough_Reflection
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real := 0.0)
+      return Rough_Complex_Measured_Result
+   is (Rough_Complex_Form
+         (Pol, Incident, Transmitted, Xi, Wavelength, Roughness, Rho,
+          Reflection));
+
+   function Rough_Transmission
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real := 0.0)
+      return Rough_Complex_Measured_Result
+   is (Rough_Complex_Form
+         (Pol, Incident, Transmitted, Xi, Wavelength, Roughness, Rho,
+          Transmission));
+
+   function Rough_Interface_Reflectance
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real := 0.0) return Rough_Real_Measured_Result
+   is
+      U : constant Rough_Gradient :=
+        [Incident.Re.Std_Dev,
+         Incident.Im.Std_Dev,
+         Transmitted.Re.Std_Dev,
+         Transmitted.Im.Std_Dev,
+         Xi.Std_Dev,
+         Wavelength.Std_Dev,
+         Roughness.Std_Dev];
+      C : constant Rough_Core :=
+        Rough_Run
+          (Pol, Incident, Transmitted, Xi, Wavelength, Roughness, Rho,
+           Reflection);
+   begin
+      if not C.Ok then
+         return (Ok => False, Failure => C.Failure);
+      end if;
+      declare
+         Plain : constant Result :=
+           Rough_Interface_Reflectance
+             (Pol,
+              (Re => Incident.Re.Value, Im => Incident.Im.Value),
+              (Re => Transmitted.Re.Value, Im => Transmitted.Im.Value),
+              Xi.Value,
+              Wavelength.Value,
+              Roughness.Value);
+         G     : Rough_Gradient;
+      begin
+         for I in G'Range loop
+            G (I) := 2.0 * (C.Plain.Re * C.Gr (I) + C.Plain.Im * C.Gi (I));
+         end loop;
          declare
-            Sr   : constant Real := Deviation (Gr, U, Rho);
-            Si   : constant Real := Deviation (Gi, U, Rho);
-            Ok_R : constant Boolean := Finite (Sr);
-            Ok_I : constant Boolean := Finite (Si);
+            Sd : constant Real := Deviation (G, U, Rho);
          begin
-            if not Ok_R and then not Ok_I then
+            if not Finite (Sd) then
                return
                  (Ok      => False,
                   Failure =>
-                    No_Value_Error
-                      ("index/tangential_index has no finite single derivative"));
+                    No_Value_Error ("the standard deviation is not finite"));
             end if;
             return
-              (Ok      => True,
-               Re_Item =>
-                 (if Ok_R
-                  then Ang.Make_Output (Plain.Value.Re, Sr, Note)
-                  else
-                    Ang.Make_Unavailable
-                      ("the standard deviation is not finite")),
-               Im_Item =>
-                 (if Ok_I
-                  then Ang.Make_Output (Plain.Value.Im, Si, Note)
-                  else
-                    Ang.Make_Unavailable
-                      ("the standard deviation is not finite")),
-               Re_Grad => Gr,
-               Im_Grad => Gi);
+              (Ok   => True,
+               Item => Ang.Make_Output (Plain.Value, Sd, C.Note),
+               Grad => G);
          end;
       end;
-   end Debye_Waller_Reflection;
+   end Rough_Interface_Reflectance;
 
 end Ricemath_Thinfilm.Plane_Interface;

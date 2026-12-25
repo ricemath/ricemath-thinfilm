@@ -99,9 +99,10 @@ const UNCERTAIN = new Set(["brewster_angle", "critical_angle", "refraction_angle
 /** Arguments that stay exact numbers: they select a branch or a count. */
 const LEADS = new Set(["polarization", "pairs", "order"]);
 /** Output count of the functions whose result is an array. */
+/** @type {Record<string, number>} */
 const OUTPUTS = {ellipsometric_angles: 2, v_coat_thicknesses: 2, ellipsometric_nsc: 3, tir_phase_shifts: 2};
 
-/** @param {any} v @returns {boolean} */
+/** @param {any} v @returns {v is {value: any, stdDev?: any}} */
 function isRecord(v) {
   return v !== null && typeof v === "object" && !Array.isArray(v) && "value" in v;
 }

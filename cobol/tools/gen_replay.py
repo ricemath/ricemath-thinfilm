@@ -201,7 +201,8 @@ class _CallBuilder:
         elif kind == "v":
             self.pointer((self.real * p.count)(*[next(self.it) for _ in range(p.count)]))
         elif kind == "out":
-            self.out = (self.real * max(p.size, self.n + 4))()  # functions write one value per layer
+            # functions write one value per layer
+            self.out = (self.real * max(p.size, self.n + 4))()
             self.pointer(self.out)
         elif kind != "S":
             self.pointer(self.det())

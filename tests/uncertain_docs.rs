@@ -1,9 +1,16 @@
 //! The Python and R user pages for uncertain numbers, the scope table and the change log.
 //! Offline. Reads repository files only.
 
+#[cfg(unix)]
+#[cfg(test)]
+mod tool_present;
+
 use std::fs;
 use std::path::Path;
+#[cfg(unix)]
 use std::process::Command;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 const PAGES: [&str; 3] = ["python/README.md", "docs/python.md", "r/README.md"];
 const HEADING: &str = "## Numbers with an uncertainty";
@@ -97,8 +104,12 @@ fn scope_table_complete() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn page_check_passes() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let out = Command::new("python3")
         .args(["-I", "tools/check_pages.py"])

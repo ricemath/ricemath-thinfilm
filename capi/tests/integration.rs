@@ -1,8 +1,14 @@
 //! Release and documentation integration of the optional uncertainty header.
+#![cfg(unix)]
+
+#[cfg(test)]
+mod tool_present;
+
 use core::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -27,6 +33,7 @@ fn library() -> Result<PathBuf, Box<dyn Error>> {
 }
 
 #[test]
+#[cfg(not(target_env = "musl"))]
 fn release_ships_uncertain_header() -> Result<(), Box<dyn Error>> {
     // Given the C release workflow, when its steps are read, then both headers are staged and listed.
     let flow = fs::read_to_string(root().join(".github/workflows/c-release.yml"))?;
@@ -34,6 +41,9 @@ fn release_ships_uncertain_header() -> Result<(), Box<dyn Error>> {
     assert!(flow.contains("cp capi/include/\"$LIB_HEADER_UNCERTAIN\" \"$package/include/\""));
     assert!(flow.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
     // Given the headers, when a consumer includes the optional one and links, then it builds and runs.
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let lib = library()?;
     let dir = std::env::temp_dir().join(format!("rm_integration_{}", std::process::id()));
     fs::create_dir_all(&dir)?;
@@ -64,6 +74,9 @@ fn release_ships_uncertain_header() -> Result<(), Box<dyn Error>> {
 #[test]
 fn declarations_are_exported() -> Result<(), Box<dyn Error>> {
     // Given both headers and the built library, when symbols are listed, then each declared function is exported.
+    if !tool_present("nm", "--version") {
+        return Ok(());
+    }
     let lib = library()?;
     let nm = Command::new("nm").arg("-g").arg(&lib).output()?;
     let symbols = String::from_utf8(nm.stdout)?;

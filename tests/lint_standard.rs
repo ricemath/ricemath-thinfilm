@@ -1,10 +1,16 @@
 //! Given lint standard v1, when enforcement runs, then weakened rules and stale baselines fail.
 
+#![cfg(unix)]
+
 #[cfg(test)]
 mod common;
 
+#[cfg(test)]
+mod tool_present;
+
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
+use tool_present::tool_present;
 
 fn python(script: &str) -> Result<Output, Box<dyn core::error::Error>> {
     let mut child = Command::new("python3")
@@ -24,6 +30,9 @@ fn python(script: &str) -> Result<Output, Box<dyn core::error::Error>> {
 
 #[test]
 fn nested_conditional_attributes_are_all_checked() -> Result<(), Box<dyn core::error::Error>> {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let output = python(
         r#"
 import runpy
@@ -40,6 +49,9 @@ assert [kind for kind, _ in m['attributes'](source)] == ['expect', 'expect']
 
 #[test]
 fn ruff_process_errors_fail_the_check() -> Result<(), Box<dyn core::error::Error>> {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let output = python(
         r"
 import pathlib
@@ -62,6 +74,9 @@ for code, stdout in [(2, ''), (2, '[]'), (0, 'not json')]:
 
 #[test]
 fn repository_and_required_mutations_pass_self_test() -> Result<(), Box<dyn core::error::Error>> {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_lints.py", "--self-test"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -80,6 +95,9 @@ fn javascript_lint_requires_tools_and_keeps_file_guard() -> Result<(), Box<dyn c
         .nth(1)
         .and_then(|tail| tail.split("step \"Python lint v1\"").next())
         .ok_or("missing JavaScript lint step")?;
+    if !tool_present("bash", "--version") {
+        return Ok(());
+    }
     let absent = format!("find() {{ return 1; }}\n{section}\n");
     let skipped = Command::new("bash")
         .args(["-euo", "pipefail", "-c", &absent])

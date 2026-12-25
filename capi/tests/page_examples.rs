@@ -1,10 +1,14 @@
 //! The C examples of docs/c-api.md: each C block with a `printf` is compiled, run, and its output compared with the text block after it.
-#[cfg(test)]
+#[cfg(all(test, unix, not(target_env = "musl")))]
 mod tests {
+    #[path = "tool_present/mod.rs"]
+    mod tool_present;
+
     use core::error::Error;
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::process::Command;
+    use tool_present::tool_present;
 
     struct Block {
         lang: String,
@@ -99,6 +103,9 @@ mod tests {
     #[test]
     fn page_examples_print_what_the_page_shows() -> Result<(), Box<dyn Error>> {
         // Given docs/c-api.md, when each C example is compiled and run, then its output is the text block after it.
+        if !tool_present("cc", "--version") {
+            return Ok(());
+        }
         let page = fs::read_to_string(root().join("docs/c-api.md"))?;
         let all = blocks(&page);
         let lib = library()?;

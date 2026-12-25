@@ -518,7 +518,7 @@ is
                         Wavelength_2N'Access],
                        3,
                        Gap)),
-               Grad => G);
+               Grad => Fringe_Gradient (G));
          end;
       end;
    end Film_Thickness_From_Fringes;

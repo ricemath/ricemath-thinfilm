@@ -2,7 +2,7 @@
 
 Made by `tools/bibliography.py --write`. Do not edit by hand.
 
-54 functions have an entry; 33 are complete; 114 are in the list of functions with a missing source or method (`docs/missing-citations.txt`).
+147 functions have an entry; 118 are complete; 29 are in the list of functions with a missing source or method (`docs/missing-citations.txt`).
 
 ## azzambashara
 
@@ -42,6 +42,10 @@ Publication data checked: no.
 - `rough_interface_reflectance`: formula; locator missing; not read; the entry names the work only.
 - `rough_reflection`: formula; locator missing; not read; the entry names the work only.
 - `rough_transmission`: formula; locator missing; not read; the entry names the work only.
+- `stack_reflectance`: formula; locator missing; not read; the entry names the work only.
+- `stack_reflection`: formula; locator missing; not read; the entry names the work only.
+- `stack_transmission`: formula; locator missing; not read; the entry names the work only.
+- `stack_transmittance`: formula; locator missing; not read; the entry names the work only.
 - `tir_phase_shifts`: see-also; locator missing; not read; the entry names the work only.
 
 ## cie15
@@ -82,19 +86,85 @@ Publication data checked: Crossref register, 2026-12-25 (publication data only).
 - `Complex::conj` (definition): see `docs/methods/complex.md#complexconj`.
 - `Complex::is_finite` (definition): see `docs/methods/complex.md#complexis_finite`.
 - `Complex::new` (definition): see `docs/methods/complex.md#complexnew`.
+- `Complex::new_u` (definition): see `docs/methods/uncertain.md#complexnew_u`.
 - `Complex::norm_sqr` (definition): see `docs/methods/complex.md#complexnorm_sqr`.
 - `Complex::real` (definition): see `docs/methods/complex.md#complexreal`.
 - `Complex::scale` (definition): see `docs/methods/complex.md#complexscale`.
 - `Complex::sqrt` (derived): see `docs/methods/complex.md#complexsqrt`.
+- `Layer::new` (definition): see `docs/methods/types.md#layernew`.
+- `Layer::new_u` (definition): see `docs/methods/uncertain.md#layernew_u`.
+- `Measured::exact` (definition): see `docs/methods/uncertain.md#measuredexact`.
+- `Measured::new` (definition): see `docs/methods/uncertain.md#measurednew`.
+- `Measured::std_dev` (definition): see `docs/methods/uncertain.md#measuredstd_dev`.
+- `Measured::value` (definition): see `docs/methods/uncertain.md#measuredvalue`.
 - `batch_kernel` (definition): see `docs/methods/batch_kernel.md#batch_kernel`.
+- `bragg_bandwidth` (derived): see `docs/methods/quarterwave.md#bragg_bandwidth`.
+- `bragg_bandwidth_propagate` (derived): see `docs/methods/uncertain.md#bragg_bandwidth_propagate`.
+- `bragg_reflectance` (derived): see `docs/methods/quarterwave.md#bragg_reflectance`.
+- `bragg_reflectance_propagate` (derived): see `docs/methods/uncertain.md#bragg_reflectance_propagate`.
+- `brewster_angle_propagate` (derived): see `docs/methods/uncertain.md#brewster_angle_propagate`.
+- `brewster_angle_u` (definition): see `docs/methods/uncertain.md#brewster_angle_u`.
 - `cascade_reflectance` (derived): see `docs/methods/incoherent.md#cascade_reflectance`.
+- `cascade_reflectance_propagate` (derived): see `docs/methods/uncertain.md#cascade_reflectance_propagate`.
 - `cascade_transmittance` (derived): see `docs/methods/incoherent.md#cascade_transmittance`.
+- `cascade_transmittance_propagate` (derived): see `docs/methods/uncertain.md#cascade_transmittance_propagate`.
+- `critical_angle_propagate` (derived): see `docs/methods/uncertain.md#critical_angle_propagate`.
+- `critical_angle_u` (definition): see `docs/methods/uncertain.md#critical_angle_u`.
+- `debye_waller_reflection_propagate` (derived): see `docs/methods/uncertain.md#debye_waller_reflection_propagate`.
+- `debye_waller_reflection_u` (definition): see `docs/methods/uncertain.md#debye_waller_reflection_u`.
+- `ellipsometric_angles_propagate` (derived): see `docs/methods/uncertain.md#ellipsometric_angles_propagate`.
 - `ellipsometric_nsc` (definition): see `docs/methods/ellipsometry.md#ellipsometric_nsc`.
+- `ellipsometric_nsc_propagate` (derived): see `docs/methods/uncertain.md#ellipsometric_nsc_propagate`.
+- `film_extremum_wavelength_propagate` (derived): see `docs/methods/uncertain.md#film_extremum_wavelength_propagate`.
+- `film_phase_thickness_propagate` (derived): see `docs/methods/uncertain.md#film_phase_thickness_propagate`.
+- `film_thickness_from_fringes_propagate` (derived): see `docs/methods/uncertain.md#film_thickness_from_fringes_propagate`.
 - `force_scalar_kernel` (definition): see `docs/methods/batch_kernel.md#force_scalar_kernel`.
+- `fresnel_reflection_propagate` (derived): see `docs/methods/uncertain.md#fresnel_reflection_propagate`.
+- `fresnel_reflection_u` (definition): see `docs/methods/uncertain.md#fresnel_reflection_u`.
+- `fresnel_transmission_propagate` (derived): see `docs/methods/uncertain.md#fresnel_transmission_propagate`.
+- `fresnel_transmission_u` (definition): see `docs/methods/uncertain.md#fresnel_transmission_u`.
+- `ideal_ar_index` (derived): see `docs/methods/quarterwave.md#ideal_ar_index`.
+- `ideal_ar_index_propagate` (derived): see `docs/methods/uncertain.md#ideal_ar_index_propagate`.
 - `incoherent_stack_absorptance` (derived): see `docs/methods/incoherent.md#incoherent_stack_absorptance`.
 - `incoherent_stack_reflectance` (derived): see `docs/methods/incoherent.md#incoherent_stack_reflectance`.
 - `incoherent_stack_transmittance` (derived): see `docs/methods/incoherent.md#incoherent_stack_transmittance`.
+- `interface_reflectance_propagate` (derived): see `docs/methods/uncertain.md#interface_reflectance_propagate`.
+- `interface_reflectance_u` (definition): see `docs/methods/uncertain.md#interface_reflectance_u`.
+- `interface_transmittance_propagate` (derived): see `docs/methods/uncertain.md#interface_transmittance_propagate`.
+- `interface_transmittance_u` (definition): see `docs/methods/uncertain.md#interface_transmittance_u`.
+- `internal_transmittance_propagate` (derived): see `docs/methods/uncertain.md#internal_transmittance_propagate`.
+- `normal_index_propagate` (derived): see `docs/methods/uncertain.md#normal_index_propagate`.
+- `normal_index_u` (definition): see `docs/methods/uncertain.md#normal_index_u`.
+- `penetration_depth_propagate` (derived): see `docs/methods/uncertain.md#penetration_depth_propagate`.
+- `penetration_depth_u` (definition): see `docs/methods/uncertain.md#penetration_depth_u`.
+- `pseudo_dielectric_from_angles_propagate` (derived): see `docs/methods/uncertain.md#pseudo_dielectric_from_angles_propagate`.
+- `pseudo_dielectric_propagate` (derived): see `docs/methods/uncertain.md#pseudo_dielectric_propagate`.
+- `quarter_wave_ar_reflectance` (derived): see `docs/methods/quarterwave.md#quarter_wave_ar_reflectance`.
+- `quarter_wave_ar_reflectance_propagate` (derived): see `docs/methods/uncertain.md#quarter_wave_ar_reflectance_propagate`.
+- `quarter_wave_thickness` (derived): see `docs/methods/quarterwave.md#quarter_wave_thickness`.
+- `quarter_wave_thickness_propagate` (derived): see `docs/methods/uncertain.md#quarter_wave_thickness_propagate`.
+- `refraction_angle_propagate` (derived): see `docs/methods/uncertain.md#refraction_angle_propagate`.
+- `refraction_angle_u` (definition): see `docs/methods/uncertain.md#refraction_angle_u`.
+- `rho_from_angles_propagate` (derived): see `docs/methods/uncertain.md#rho_from_angles_propagate`.
+- `rough_interface_reflectance_propagate` (derived): see `docs/methods/uncertain.md#rough_interface_reflectance_propagate`.
+- `rough_reflection_propagate` (derived): see `docs/methods/uncertain.md#rough_reflection_propagate`.
+- `rough_reflection_u` (definition): see `docs/methods/uncertain.md#rough_reflection_u`.
+- `rough_transmission_propagate` (derived): see `docs/methods/uncertain.md#rough_transmission_propagate`.
 - `slab_reflectance` (derived): see `docs/methods/incoherent.md#slab_reflectance`.
+- `slab_reflectance_propagate` (derived): see `docs/methods/uncertain.md#slab_reflectance_propagate`.
 - `slab_transmittance` (derived): see `docs/methods/incoherent.md#slab_transmittance`.
+- `slab_transmittance_propagate` (derived): see `docs/methods/uncertain.md#slab_transmittance_propagate`.
+- `stack_absorptance` (definition): see `docs/methods/stack.md#stack_absorptance`.
+- `stack_absorption_density` (algorithm): see `docs/methods/stack.md#stack_absorption_density`.
 - `stack_ellipsometric_angles` (definition): see `docs/methods/ellipsometry.md#stack_ellipsometric_angles`.
+- `stack_flux_at` (definition): see `docs/methods/stack.md#stack_flux_at`.
+- `stack_layer_absorptance` (definition): see `docs/methods/stack.md#stack_layer_absorptance`.
+- `stack_layer_absorptances` (definition): see `docs/methods/stack.md#stack_layer_absorptances`.
 - `tir_phase_difference` (derived): see `docs/methods/angles.md#tir_phase_difference`.
+- `tir_phase_difference_propagate` (derived): see `docs/methods/uncertain.md#tir_phase_difference_propagate`.
+- `tir_phase_difference_u` (definition): see `docs/methods/uncertain.md#tir_phase_difference_u`.
+- `tir_phase_shifts_propagate` (derived): see `docs/methods/uncertain.md#tir_phase_shifts_propagate`.
+- `tir_phase_shifts_u` (definition): see `docs/methods/uncertain.md#tir_phase_shifts_u`.
+- `v_coat_thicknesses` (algorithm): see `docs/methods/quarterwave.md#v_coat_thicknesses`.
+- `v_coat_thicknesses_propagate` (derived): see `docs/methods/uncertain.md#v_coat_thicknesses_propagate`.
+- `v_coat_thicknesses_u` (definition): see `docs/methods/uncertain.md#v_coat_thicknesses_u`.

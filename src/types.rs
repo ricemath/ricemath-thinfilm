@@ -38,6 +38,10 @@ impl<T> Layer<T> {
     /// ```
     /// # See also
     /// [`crate::film::film_reflectance`], [`Complex::new`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/types.md#layernew`.
     #[must_use]
     pub const fn new(index: Complex<T>, thickness: T) -> Self {
         Self { index, thickness }

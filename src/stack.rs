@@ -177,6 +177,12 @@ fn recursion<T: Float>(
 /// [`stack_transmission`] for the wave that goes through. The method is explained in
 /// [Transfer-matrix method
 /// (optics)](https://en.wikipedia.org/wiki/Transfer-matrix_method_%28optics%29).
+///
+/// # References
+///
+/// - Method: `docs/methods/stack.md#stack_reflection`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn stack_reflection<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -236,6 +242,12 @@ pub fn stack_reflection<T: Float>(
 /// layer, [`film_transmission`](crate::film::film_transmission) gives the same result. The method
 /// is explained in [Transfer-matrix method
 /// (optics)](https://en.wikipedia.org/wiki/Transfer-matrix_method_%28optics%29).
+///
+/// # References
+///
+/// - Method: `docs/methods/stack.md#stack_transmission`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn stack_transmission<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -295,6 +307,12 @@ pub fn stack_transmission<T: Float>(
 /// rest of the light is split between [`stack_transmittance`] and [`stack_absorptance`]. For thick
 /// layers without fringes, use [`slab_reflectance`](crate::incoherent::slab_reflectance). The
 /// method is explained in [Optical coating](https://en.wikipedia.org/wiki/Optical_coating).
+///
+/// # References
+///
+/// - Method: `docs/methods/stack.md#stack_reflectance`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn stack_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -354,6 +372,12 @@ pub fn stack_reflectance<T: Float>(
 /// [`film_transmittance`](crate::film::film_transmittance) gives the same value. The missing part
 /// is [`stack_absorptance`]. The method is explained in
 /// [Transmittance](https://en.wikipedia.org/wiki/Transmittance).
+///
+/// # References
+///
+/// - Method: `docs/methods/stack.md#stack_transmittance`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn stack_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -419,6 +443,10 @@ pub fn stack_transmittance<T: Float>(
 /// find the heat in a coating or the loss in a mirror. The method is explained in [Absorption
 /// (electromagnetic
 /// radiation)](https://en.wikipedia.org/wiki/Absorption_%28electromagnetic_radiation%29).
+///
+/// # References
+///
+/// - Method: `docs/methods/stack.md#stack_absorptance`.
 pub fn stack_absorptance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -486,6 +514,10 @@ fn net_flux<T: Float>(
 ///
 /// # See also
 /// [`stack_absorptance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/stack.md#stack_layer_absorptance`.
 pub fn stack_layer_absorptance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -553,6 +585,10 @@ pub fn stack_layer_absorptance<T: Float>(
 ///
 /// # See also
 /// [`stack_layer_absorptance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/stack.md#stack_layer_absorptances`.
 pub fn stack_layer_absorptances<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -660,6 +696,10 @@ fn profile<T: Float>(
 /// ```
 /// # See also
 /// [`stack_absorption_density`].
+///
+/// # References
+///
+/// - Method: `docs/methods/stack.md#stack_flux_at`.
 pub fn stack_flux_at<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -689,6 +729,11 @@ pub fn stack_flux_at<T: Float>(
 /// ```
 /// # See also
 /// [`stack_flux_at`].
+///
+/// # References
+///
+/// - Method: `docs/methods/stack.md#stack_absorption_density`.
+/// - Gap: closed form not derived from the flux; no source.
 pub fn stack_absorption_density<T: Float>(
     polarization: Polarization,
     ambient: T,

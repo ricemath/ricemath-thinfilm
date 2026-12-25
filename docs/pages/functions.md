@@ -279,6 +279,8 @@ These functions run one scalar function for many inputs in one call. Each result
 
 **How it fits:** This is the list form of [chromaticity](#chromaticity). Use it after [tristimulus](#tristimulus) has given many XYZ triples.
 
+**Sources:** same method as `chromaticity`.
+
 ### delta_e76_batch
 
 **In plain words:** Does `delta_e76` for lists of colour pairs in one call. You need it to compare many colours with a target.
@@ -300,6 +302,8 @@ These functions run one scalar function for many inputs in one call. Each result
 
 **How it fits:** This is the list form of `delta_e76`. Make the CIELAB colours with [cielab](#cielab).
 
+**Sources:** same method as `delta_e76`.
+
 ### ideal_ar_index_batch
 
 **In plain words:** Does `ideal_ar_index` for lists of media in one call. You need it to size coatings for many glasses.
@@ -320,6 +324,8 @@ These functions run one scalar function for many inputs in one call. Each result
 **With uncertainty:** none. This function takes plain numbers only.
 
 **How it fits:** This is the list form of `ideal_ar_index`. Use [quarter_wave_thickness](#quarter_wave_thickness) to find how thick the film must be.
+
+**Sources:** same method as `ideal_ar_index`.
 
 ### batch_kernel
 
@@ -527,6 +533,8 @@ These functions work on any number of layers between the ambient and a substrate
 
 **How it fits:** The square of its size is [stack_reflectance](#stack_reflectance). For one layer, [film_reflection](#film_reflection) gives the same result. Call [stack_transmission](#stack_transmission) for the wave that goes through.
 
+**Sources:** method in `docs/methods/stack.md#stack_reflection`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+
 ### stack_transmission
 
 **In plain words:** Tells you the size and phase of the light wave that goes through a stack of layers. You need it to combine the phase with other results.
@@ -550,6 +558,8 @@ These functions work on any number of layers between the ambient and a substrate
 **With uncertainty:** none. This function takes plain numbers only.
 
 **How it fits:** The power share is [stack_transmittance](#stack_transmittance). The reflected wave is [stack_reflection](#stack_reflection). For one layer, [film_transmission](#film_transmission) gives the same result.
+
+**Sources:** method in `docs/methods/stack.md#stack_transmission`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ### stack_reflectance
 
@@ -575,6 +585,8 @@ These functions work on any number of layers between the ambient and a substrate
 
 **How it fits:** For one layer, [film_reflectance](#film_reflectance) gives the same value. The rest of the light is split between [stack_transmittance](#stack_transmittance) and [stack_absorptance](#stack_absorptance). For thick layers without fringes, use [slab_reflectance](#slab_reflectance).
 
+**Sources:** method in `docs/methods/stack.md#stack_reflectance`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+
 ### stack_transmittance
 
 **In plain words:** Tells you how much of the light goes through a stack of layers. You need it to design filters and windows.
@@ -599,6 +611,8 @@ These functions work on any number of layers between the ambient and a substrate
 
 **How it fits:** Use it together with [stack_reflectance](#stack_reflectance). For one layer, [film_transmittance](#film_transmittance) gives the same value. The missing part is [stack_absorptance](#stack_absorptance).
 
+**Sources:** method in `docs/methods/stack.md#stack_transmittance`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+
 ### stack_absorptance
 
 **In plain words:** Tells you how much of the light the layers absorb. You need it to find the heat in a coating or the loss in a mirror.
@@ -622,6 +636,8 @@ These functions work on any number of layers between the ambient and a substrate
 **With uncertainty:** none. This function takes plain numbers only.
 
 **How it fits:** It needs the same power values as [stack_reflectance](#stack_reflectance) and [stack_transmittance](#stack_transmittance). Use it to find the heat in a coating or the loss in a mirror.
+
+**Sources:** method in `docs/methods/stack.md#stack_absorptance`.
 
 ## Boundaries (Fresnel)
 
@@ -900,6 +916,8 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **How it fits:** Use it first, to get a starting thickness. Then check the design with [film_reflectance](#film_reflectance) or [stack_reflectance](#stack_reflectance). For a mirror, continue with [bragg_reflectance](#bragg_reflectance).
 
+**Sources:** method in `docs/methods/quarterwave.md#quarter_wave_thickness`.
+
 ### bragg_reflectance
 
 **In plain words:** Tells you how much light a quarter-wave mirror reflects at its design wavelength. You need it to decide how many layer pairs a mirror needs.
@@ -923,6 +941,8 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 
 **How it fits:** Use it to decide how many pairs a mirror needs. [bragg_bandwidth](#bragg_bandwidth) tells you how wide the band is. Check a full design, away from the design wavelength, with [stack_reflectance](#stack_reflectance).
 
+**Sources:** method in `docs/methods/quarterwave.md#bragg_reflectance`.
+
 ### bragg_bandwidth
 
 **In plain words:** Tells you how wide the band of high reflection of a quarter-wave mirror is. You need it to choose the two materials for a mirror of a given width.
@@ -942,6 +962,8 @@ A quarter-wave layer is a layer that is one quarter of a wavelength thick. Stack
 **With uncertainty:** Rust has `bragg_bandwidth_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here high within 2 std_dev of low (a corner with different slopes on each side). No output is unavailable: the step is 0, so you get the result with the larger +/-.
 
 **How it fits:** Use it with [bragg_reflectance](#bragg_reflectance) to choose the two materials and the number of pairs. To see the real shape of the band, call [stack_reflectance](#stack_reflectance) at many wavelengths.
+
+**Sources:** method in `docs/methods/quarterwave.md#bragg_bandwidth`.
 
 ## Numbers with uncertainty (Rust)
 

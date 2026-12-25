@@ -371,3 +371,480 @@ refs = [
   { work = "nevot1980", locator = "missing", read = "none", role = "see-also" },
 ]
 note = "|rough_reflection|^2; named source not read."
+
+["quarter_wave_thickness"]
+kind = "derived"
+method = "docs/methods/quarterwave.md#quarter_wave_thickness"
+note = "Derived from beta = pi/2; the section has the steps."
+
+["bragg_reflectance"]
+kind = "derived"
+method = "docs/methods/quarterwave.md#bragg_reflectance"
+note = "Derived from the admittance of quarter-wave layers; the starting equations are in the section."
+
+["ideal_ar_index"]
+kind = "derived"
+method = "docs/methods/quarterwave.md#ideal_ar_index"
+note = "Derived from r = 0 of the quarter-wave film."
+
+["quarter_wave_ar_reflectance"]
+kind = "derived"
+method = "docs/methods/quarterwave.md#quarter_wave_ar_reflectance"
+note = "Derived; same starting equation as ideal_ar_index."
+
+["bragg_bandwidth"]
+kind = "derived"
+method = "docs/methods/quarterwave.md#bragg_bandwidth"
+note = "Derived from the band-edge condition of the periodic (H L) cell."
+
+["v_coat_thicknesses"]
+kind = "algorithm"
+method = "docs/methods/quarterwave.md#v_coat_thicknesses"
+note = "No source and no derivation written; the section only records the code."
+
+["stack_reflection"]
+kind = "textbook"
+method = "docs/methods/stack.md#stack_reflection"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "Airy recursion; named source not read."
+
+["stack_transmission"]
+kind = "textbook"
+method = "docs/methods/stack.md#stack_transmission"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "Same recursion as stack_reflection; named source not read."
+
+["stack_reflectance"]
+kind = "textbook"
+method = "docs/methods/stack.md#stack_reflectance"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "|r|^2; named source not read."
+
+["stack_transmittance"]
+kind = "textbook"
+method = "docs/methods/stack.md#stack_transmittance"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "Flux-weighted |t|^2; named source not read."
+
+["stack_absorptance"]
+kind = "definition"
+method = "docs/methods/stack.md#stack_absorptance"
+note = "Definition A = (1 - R) - T."
+
+["stack_layer_absorptance"]
+kind = "definition"
+method = "docs/methods/stack.md#stack_layer_absorptance"
+note = "Definition as flux balance of one layer."
+
+["stack_layer_absorptances"]
+kind = "definition"
+method = "docs/methods/stack.md#stack_layer_absorptances"
+note = "Loop over stack_layer_absorptance."
+
+["stack_flux_at"]
+kind = "definition"
+method = "docs/methods/stack.md#stack_flux_at"
+note = "Definition as flux of the two waves in the layer."
+
+["stack_absorption_density"]
+kind = "algorithm"
+method = "docs/methods/stack.md#stack_absorption_density"
+note = "Closed form recorded; identity with -dF/dz not derived."
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+note = "Constructor with one check."
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+note = "Constructor."
+
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+note = "Accessor."
+
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"
+note = "Accessor."
+
+["Complex::new_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#complexnew_u"
+note = "Constructor."
+
+["Layer::new"]
+kind = "definition"
+method = "docs/methods/types.md#layernew"
+note = "Constructor."
+
+["Layer::new_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#layernew_u"
+note = "Constructor."
+
+["quarter_wave_thickness_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#quarter_wave_thickness_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["quarter_wave_thickness_u"]
+kind = "same-as"
+of = "quarter_wave_thickness_propagate"
+note = "Calls _propagate with no correlation."
+
+["bragg_reflectance_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#bragg_reflectance_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["bragg_reflectance_u"]
+kind = "same-as"
+of = "bragg_reflectance_propagate"
+note = "Calls _propagate with no correlation."
+
+["ideal_ar_index_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#ideal_ar_index_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["ideal_ar_index_u"]
+kind = "same-as"
+of = "ideal_ar_index_propagate"
+note = "Calls _propagate with no correlation."
+
+["quarter_wave_ar_reflectance_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#quarter_wave_ar_reflectance_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["quarter_wave_ar_reflectance_u"]
+kind = "same-as"
+of = "quarter_wave_ar_reflectance_propagate"
+note = "Calls _propagate with no correlation."
+
+["bragg_bandwidth_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#bragg_bandwidth_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["bragg_bandwidth_u"]
+kind = "same-as"
+of = "bragg_bandwidth_propagate"
+note = "Calls _propagate with no correlation."
+
+["rho_from_angles_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#rho_from_angles_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["rho_from_angles_u"]
+kind = "same-as"
+of = "rho_from_angles_propagate"
+note = "Calls _propagate with no correlation."
+
+["ellipsometric_nsc_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#ellipsometric_nsc_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["ellipsometric_nsc_u"]
+kind = "same-as"
+of = "ellipsometric_nsc_propagate"
+note = "Calls _propagate with no correlation."
+
+["ellipsometric_angles_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#ellipsometric_angles_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["ellipsometric_angles_u"]
+kind = "same-as"
+of = "ellipsometric_angles_propagate"
+note = "Calls _propagate with no correlation."
+
+["pseudo_dielectric_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#pseudo_dielectric_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["pseudo_dielectric_u"]
+kind = "same-as"
+of = "pseudo_dielectric_propagate"
+note = "Calls _propagate with no correlation."
+
+["pseudo_dielectric_from_angles_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#pseudo_dielectric_from_angles_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["pseudo_dielectric_from_angles_u"]
+kind = "same-as"
+of = "pseudo_dielectric_from_angles_propagate"
+note = "Calls _propagate with no correlation."
+
+["v_coat_thicknesses_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#v_coat_thicknesses_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["v_coat_thicknesses_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#v_coat_thicknesses_u"
+note = "Same routine as _propagate with full = false."
+
+["brewster_angle_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#brewster_angle_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["brewster_angle_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#brewster_angle_u"
+note = "Same routine as _propagate with full = false."
+
+["critical_angle_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#critical_angle_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["critical_angle_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#critical_angle_u"
+note = "Same routine as _propagate with full = false."
+
+["refraction_angle_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#refraction_angle_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["refraction_angle_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#refraction_angle_u"
+note = "Same routine as _propagate with full = false."
+
+["tir_phase_shifts_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#tir_phase_shifts_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["tir_phase_shifts_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#tir_phase_shifts_u"
+note = "Same routine as _propagate with full = false."
+
+["tir_phase_difference_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#tir_phase_difference_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["tir_phase_difference_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#tir_phase_difference_u"
+note = "Same routine as _propagate with full = false."
+
+["penetration_depth_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#penetration_depth_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["penetration_depth_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#penetration_depth_u"
+note = "Same routine as _propagate with full = false."
+
+["film_phase_thickness_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#film_phase_thickness_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["film_phase_thickness_u"]
+kind = "same-as"
+of = "film_phase_thickness_propagate"
+note = "Calls _propagate with no correlation."
+
+["film_extremum_wavelength_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#film_extremum_wavelength_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["film_extremum_wavelength_u"]
+kind = "same-as"
+of = "film_extremum_wavelength_propagate"
+note = "Calls _propagate with no correlation."
+
+["film_thickness_from_fringes_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#film_thickness_from_fringes_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["film_thickness_from_fringes_u"]
+kind = "same-as"
+of = "film_thickness_from_fringes_propagate"
+note = "Calls _propagate with no correlation."
+
+["internal_transmittance_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#internal_transmittance_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["internal_transmittance_u"]
+kind = "same-as"
+of = "internal_transmittance_propagate"
+note = "Calls _propagate with no correlation."
+
+["cascade_reflectance_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#cascade_reflectance_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["cascade_reflectance_u"]
+kind = "same-as"
+of = "cascade_reflectance_propagate"
+note = "Calls _propagate with no correlation."
+
+["cascade_transmittance_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#cascade_transmittance_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["cascade_transmittance_u"]
+kind = "same-as"
+of = "cascade_transmittance_propagate"
+note = "Calls _propagate with no correlation."
+
+["slab_reflectance_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#slab_reflectance_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["slab_reflectance_u"]
+kind = "same-as"
+of = "slab_reflectance_propagate"
+note = "Calls _propagate with no correlation."
+
+["slab_transmittance_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#slab_transmittance_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["slab_transmittance_u"]
+kind = "same-as"
+of = "slab_transmittance_propagate"
+note = "Calls _propagate with no correlation."
+
+["normal_index_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#normal_index_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["normal_index_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#normal_index_u"
+note = "Same routine as _propagate with full = false."
+
+["fresnel_reflection_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#fresnel_reflection_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["fresnel_reflection_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#fresnel_reflection_u"
+note = "Same routine as _propagate with full = false."
+
+["fresnel_transmission_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#fresnel_transmission_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["fresnel_transmission_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#fresnel_transmission_u"
+note = "Same routine as _propagate with full = false."
+
+["interface_reflectance_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#interface_reflectance_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["interface_reflectance_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#interface_reflectance_u"
+note = "Same routine as _propagate with full = false."
+
+["interface_transmittance_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#interface_transmittance_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["interface_transmittance_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#interface_transmittance_u"
+note = "Same routine as _propagate with full = false."
+
+["rough_reflection_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#rough_reflection_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["rough_reflection_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#rough_reflection_u"
+note = "Same routine as _propagate with full = false."
+
+["debye_waller_reflection_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#debye_waller_reflection_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["debye_waller_reflection_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#debye_waller_reflection_u"
+note = "Same routine as _propagate with full = false."
+
+["rough_transmission_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#rough_transmission_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["rough_transmission_u"]
+kind = "same-as"
+of = "rough_transmission_propagate"
+note = "Calls _propagate with no correlation."
+
+["rough_interface_reflectance_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#rough_interface_reflectance_propagate"
+note = "First-order propagation; the section has the derivation. The plain function has its own entry."
+
+["rough_interface_reflectance_u"]
+kind = "same-as"
+of = "rough_interface_reflectance_propagate"
+note = "Calls _propagate with no correlation."
+
+["ideal_ar_index_batch"]
+kind = "same-as"
+of = "ideal_ar_index"
+note = "Element-wise; each element is the plain call (tests/batch.rs)."
+
+["chromaticity_batch"]
+kind = "same-as"
+of = "chromaticity"
+note = "Element-wise; each element is the plain call."
+
+["delta_e76_batch"]
+kind = "same-as"
+of = "delta_e76"
+note = "Element-wise; each element is the plain call."

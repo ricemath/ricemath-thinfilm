@@ -153,6 +153,10 @@ const QWT: [&str; 3] = ["index", "wavelength", "tangential_index"];
 /// ```
 /// # See also
 /// [`crate::quarterwave::quarter_wave_thickness`].
+///
+/// # References
+///
+/// Same method as `quarter_wave_thickness_propagate`.
 pub fn quarter_wave_thickness_u<T: Float>(
     index: Measured<T>,
     wavelength: Measured<T>,
@@ -174,6 +178,10 @@ pub fn quarter_wave_thickness_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::quarterwave::quarter_wave_thickness`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#quarter_wave_thickness_propagate`.
 pub fn quarter_wave_thickness_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -207,6 +215,10 @@ const BRAGG: [&str; 4] = ["high", "low", "ambient", "substrate"];
 /// ```
 /// # See also
 /// [`crate::quarterwave::bragg_reflectance`].
+///
+/// # References
+///
+/// Same method as `bragg_reflectance_propagate`.
 pub fn bragg_reflectance_u<T: Float>(
     high: Measured<T>,
     low: Measured<T>,
@@ -230,6 +242,10 @@ pub fn bragg_reflectance_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::quarterwave::bragg_reflectance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#bragg_reflectance_propagate`.
 pub fn bragg_reflectance_propagate<T: Float>(
     pairs: u32,
     values: [T; 4],
@@ -267,6 +283,10 @@ const AR: [&str; 2] = ["ambient", "substrate"];
 /// ```
 /// # See also
 /// [`crate::quarterwave::ideal_ar_index`].
+///
+/// # References
+///
+/// Same method as `ideal_ar_index_propagate`.
 pub fn ideal_ar_index_u<T: Float>(
     ambient: Measured<T>,
     substrate: Measured<T>,
@@ -287,6 +307,10 @@ pub fn ideal_ar_index_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::quarterwave::ideal_ar_index`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#ideal_ar_index_propagate`.
 pub fn ideal_ar_index_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -318,6 +342,10 @@ const QAR: [&str; 3] = ["ambient", "film", "substrate"];
 /// ```
 /// # See also
 /// [`crate::quarterwave::quarter_wave_ar_reflectance`].
+///
+/// # References
+///
+/// Same method as `quarter_wave_ar_reflectance_propagate`.
 pub fn quarter_wave_ar_reflectance_u<T: Float>(
     ambient: Measured<T>,
     film: Measured<T>,
@@ -339,6 +367,10 @@ pub fn quarter_wave_ar_reflectance_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::quarterwave::quarter_wave_ar_reflectance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#quarter_wave_ar_reflectance_propagate`.
 pub fn quarter_wave_ar_reflectance_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -370,6 +402,10 @@ const BW: [&str; 2] = ["high", "low"];
 /// ```
 /// # See also
 /// [`crate::quarterwave::bragg_bandwidth`].
+///
+/// # References
+///
+/// Same method as `bragg_bandwidth_propagate`.
 pub fn bragg_bandwidth_u<T: Float>(
     high: Measured<T>,
     low: Measured<T>,
@@ -390,6 +426,10 @@ pub fn bragg_bandwidth_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::quarterwave::bragg_bandwidth`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#bragg_bandwidth_propagate`.
 pub fn bragg_bandwidth_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -455,6 +495,10 @@ pub struct ThicknessesPropagated<T> {
 /// ```
 /// # See also
 /// [`crate::quarterwave::v_coat_thicknesses`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#v_coat_thicknesses_u`.
 pub fn v_coat_thicknesses_u<T: Float>(
     ambient: Measured<T>,
     outer: Measured<T>,
@@ -483,6 +527,10 @@ pub fn v_coat_thicknesses_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::quarterwave::v_coat_thicknesses`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#v_coat_thicknesses_propagate`.
 pub fn v_coat_thicknesses_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -602,6 +650,10 @@ const ANG: [&str; 2] = ["psi", "delta"];
 /// ```
 /// # See also
 /// [`crate::ellipsometry::rho_from_angles`].
+///
+/// # References
+///
+/// Same method as `rho_from_angles_propagate`.
 pub fn rho_from_angles_u<T: Float>(
     psi: Measured<T>,
     delta: Measured<T>,
@@ -622,6 +674,10 @@ pub fn rho_from_angles_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::ellipsometry::rho_from_angles`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#rho_from_angles_propagate`.
 pub fn rho_from_angles_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -650,6 +706,10 @@ pub fn rho_from_angles_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::ellipsometry::ellipsometric_nsc`].
+///
+/// # References
+///
+/// Same method as `ellipsometric_nsc_propagate`.
 pub fn ellipsometric_nsc_u<T: Float>(
     psi: Measured<T>,
     delta: Measured<T>,
@@ -670,6 +730,10 @@ pub fn ellipsometric_nsc_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::ellipsometry::ellipsometric_nsc`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#ellipsometric_nsc_propagate`.
 pub fn ellipsometric_nsc_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -711,6 +775,10 @@ const ELL: [&str; 4] = ["r_p.re", "r_p.im", "r_s.re", "r_s.im"];
 /// ```
 /// # See also
 /// [`crate::ellipsometry::ellipsometric_angles`].
+///
+/// # References
+///
+/// Same method as `ellipsometric_angles_propagate`.
 pub fn ellipsometric_angles_u<T: Float>(
     r_p: Complex<Measured<T>>,
     r_s: Complex<Measured<T>>,
@@ -732,6 +800,10 @@ pub fn ellipsometric_angles_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::ellipsometry::ellipsometric_angles`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#ellipsometric_angles_propagate`.
 pub fn ellipsometric_angles_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -784,6 +856,10 @@ const PD: [&str; 6] = ["r_p.re", "r_p.im", "r_s.re", "r_s.im", "ambient", "angle
 /// ```
 /// # See also
 /// [`crate::ellipsometry::pseudo_dielectric`].
+///
+/// # References
+///
+/// Same method as `pseudo_dielectric_propagate`.
 pub fn pseudo_dielectric_u<T: Float>(
     r_p: Complex<Measured<T>>,
     r_s: Complex<Measured<T>>,
@@ -806,6 +882,10 @@ pub fn pseudo_dielectric_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::ellipsometry::pseudo_dielectric`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#pseudo_dielectric_propagate`.
 pub fn pseudo_dielectric_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -844,6 +924,10 @@ const PDA: [&str; 4] = ["psi", "delta", "ambient", "angle"];
 /// ```
 /// # See also
 /// [`crate::ellipsometry::pseudo_dielectric_from_angles`].
+///
+/// # References
+///
+/// Same method as `pseudo_dielectric_from_angles_propagate`.
 pub fn pseudo_dielectric_from_angles_u<T: Float>(
     psi: Measured<T>,
     delta: Measured<T>,
@@ -866,6 +950,10 @@ pub fn pseudo_dielectric_from_angles_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::ellipsometry::pseudo_dielectric_from_angles`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#pseudo_dielectric_from_angles_propagate`.
 pub fn pseudo_dielectric_from_angles_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],

@@ -82,6 +82,10 @@ fn same_len(expected: usize, actual: usize) -> Result<(), BatchError> {
 /// This is the list form of [`chromaticity`](crate::color::chromaticity). Use it after
 /// [`tristimulus`](crate::color::tristimulus) has given many XYZ triples. The method is explained
 /// in [Chromaticity](https://en.wikipedia.org/wiki/Chromaticity).
+///
+/// # References
+///
+/// Same method as `chromaticity`.
 pub fn chromaticity_batch<T: Float>(
     xyz: &[[T; 3]],
     out: &mut [Result<[T; 2], Error>],
@@ -127,6 +131,10 @@ pub fn chromaticity_batch<T: Float>(
 /// This is the list form of [`delta_e76`](crate::color::delta_e76). Make the CIELAB colours with
 /// [`cielab`](crate::color::cielab). The method is explained in [Color
 /// difference](https://en.wikipedia.org/wiki/Color_difference).
+///
+/// # References
+///
+/// Same method as `delta_e76`.
 pub fn delta_e76_batch<T: Float>(
     lab1: &[[T; 3]],
     lab2: &[[T; 3]],
@@ -174,6 +182,10 @@ pub fn delta_e76_batch<T: Float>(
 /// [`quarter_wave_thickness`](crate::quarterwave::quarter_wave_thickness) to find how thick the
 /// film must be. The method is explained in [Anti-reflective
 /// coating](https://en.wikipedia.org/wiki/Anti-reflective_coating).
+///
+/// # References
+///
+/// Same method as `ideal_ar_index`.
 pub fn ideal_ar_index_batch<T: Float>(
     ambient: &[T],
     substrate: &[T],

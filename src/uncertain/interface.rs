@@ -301,6 +301,10 @@ fn run<T: Float, const N: usize>(
 /// ```
 /// # See also
 /// [`crate::interface::normal_index`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#normal_index_u`.
 pub fn normal_index_u<T: Float>(
     index: Complex<Measured<T>>,
     tangential_index: Measured<T>,
@@ -344,6 +348,10 @@ pub fn normal_index_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::normal_index`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#normal_index_propagate`.
 pub fn normal_index_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -378,6 +386,10 @@ pub fn normal_index_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::fresnel_reflection`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#fresnel_reflection_u`.
 pub fn fresnel_reflection_u<T: Float>(
     polarization: Polarization,
     incident: Complex<Measured<T>>,
@@ -436,6 +448,10 @@ pub fn fresnel_reflection_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::fresnel_reflection`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#fresnel_reflection_propagate`.
 pub fn fresnel_reflection_propagate<T: Float>(
     polarization: Polarization,
     values: [T; 5],
@@ -476,6 +492,10 @@ pub fn fresnel_reflection_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::fresnel_transmission`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#fresnel_transmission_u`.
 pub fn fresnel_transmission_u<T: Float>(
     polarization: Polarization,
     incident: Complex<Measured<T>>,
@@ -534,6 +554,10 @@ pub fn fresnel_transmission_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::fresnel_transmission`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#fresnel_transmission_propagate`.
 pub fn fresnel_transmission_propagate<T: Float>(
     polarization: Polarization,
     values: [T; 5],
@@ -574,6 +598,10 @@ pub fn fresnel_transmission_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::interface_reflectance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#interface_reflectance_u`.
 pub fn interface_reflectance_u<T: Float>(
     polarization: Polarization,
     incident: Complex<Measured<T>>,
@@ -629,6 +657,10 @@ pub fn interface_reflectance_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::interface_reflectance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#interface_reflectance_propagate`.
 pub fn interface_reflectance_propagate<T: Float>(
     polarization: Polarization,
     values: [T; 5],
@@ -669,6 +701,10 @@ pub fn interface_reflectance_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::interface_transmittance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#interface_transmittance_u`.
 pub fn interface_transmittance_u<T: Float>(
     polarization: Polarization,
     incident: Complex<Measured<T>>,
@@ -724,6 +760,10 @@ pub fn interface_transmittance_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::interface_transmittance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#interface_transmittance_propagate`.
 pub fn interface_transmittance_propagate<T: Float>(
     polarization: Polarization,
     values: [T; 5],
@@ -764,6 +804,10 @@ pub fn interface_transmittance_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::rough_reflection`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#rough_reflection_u`.
 pub fn rough_reflection_u<T: Float>(
     polarization: Polarization,
     incident: Complex<Measured<T>>,
@@ -830,6 +874,10 @@ pub fn rough_reflection_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::rough_reflection`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#rough_reflection_propagate`.
 pub fn rough_reflection_propagate<T: Float>(
     polarization: Polarization,
     values: [T; 7],
@@ -872,6 +920,10 @@ pub fn rough_reflection_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::debye_waller_reflection`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#debye_waller_reflection_u`.
 pub fn debye_waller_reflection_u<T: Float>(
     polarization: Polarization,
     incident: Complex<Measured<T>>,
@@ -938,6 +990,10 @@ pub fn debye_waller_reflection_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::debye_waller_reflection`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#debye_waller_reflection_propagate`.
 pub fn debye_waller_reflection_propagate<T: Float>(
     polarization: Polarization,
     values: [T; 7],
@@ -981,6 +1037,10 @@ pub fn debye_waller_reflection_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::rough_transmission`].
+///
+/// # References
+///
+/// Same method as `rough_transmission_propagate`.
 pub fn rough_transmission_u<T: Float>(
     polarization: Polarization,
     incident: Complex<Measured<T>>,
@@ -1015,6 +1075,10 @@ pub fn rough_transmission_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::rough_transmission`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#rough_transmission_propagate`.
 pub fn rough_transmission_propagate<T: Float>(
     polarization: Polarization,
     values: [T; 7],
@@ -1055,6 +1119,10 @@ pub fn rough_transmission_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::rough_interface_reflectance`].
+///
+/// # References
+///
+/// Same method as `rough_interface_reflectance_propagate`.
 pub fn rough_interface_reflectance_u<T: Float>(
     polarization: Polarization,
     incident: Complex<Measured<T>>,
@@ -1085,6 +1153,10 @@ pub fn rough_interface_reflectance_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::interface::rough_interface_reflectance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#rough_interface_reflectance_propagate`.
 pub fn rough_interface_reflectance_propagate<T: Float>(
     polarization: Polarization,
     values: [T; 7],

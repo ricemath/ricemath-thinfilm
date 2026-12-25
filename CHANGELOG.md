@@ -16,6 +16,8 @@
 - Tests: `tests/uncertain_coverage.rs` checks that each function in scope has an uncertain call in Ada, Fortran and COBOL. Ada has the six angle functions only; the other Ada functions are listed in the test.
 - Fortran: module `ricemath_thinfilm_uncertain` gives each in-scope function a generic name (the plain name) that also takes `measured` inputs, an optional correlation matrix and a note on each output. Plain calls and the module `ricemath_thinfilm` do not change.
 
+- Fortran: user page `fortran/README.md` with install steps, an example with its real output, how to read an error and each function with inputs, units and result.
+
 ## 0.1.2 (2026-12-14)
 
 - JavaScript: the functions accept { value, stdDev } records for uncertain results; plain calls do not change.

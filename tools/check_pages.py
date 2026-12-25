@@ -21,7 +21,7 @@ _LINKS = [
     ("Java", BASE + "java/README.md"),
     ("Ada (under construction)", _UC + "ada"),
     ("Kotlin (under construction)", _UC + "kotlin"),
-    ("Fortran (under construction)", _UC + "fortran"),
+    ("Fortran", BASE + "fortran/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"),
     ("Excel", BASE + "docs/excel.md"),
@@ -58,6 +58,7 @@ PAGES = [
     "python/README.md",
     "wasm/js/README.md",
     "go/README.md",
+    "fortran/README.md",
     "r/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 ]

@@ -731,8 +731,8 @@ is
       return R;
    end "-";
 
-   function "-" (A : Dual) return Dual is
-     (Const (0.0) - A);
+   function "-" (A : Dual) return Dual
+   is (Const (0.0) - A);
 
    function "*" (A, B : Dual) return Dual is
       R : Dual := (V => A.V * B.V, G => [others => 0.0]);
@@ -820,8 +820,8 @@ is
    --  q = sqrt (n^2 - xi^2): the value has the branch of the plain function, the slope is
    --  dz / (2 q) (0 when dz is 0).
    function Q_Dual (N : Dual_Complex; Xi : Dual) return Dual_Complex is
-      Q   : constant Complex := Q_Of ((Re => N.Re.V, Im => N.Im.V), Xi.V);
-      Z   : constant Dual_Complex := N * N - Real_Z (Xi * Xi);
+      Q     : constant Complex := Q_Of ((Re => N.Re.V, Im => N.Im.V), Xi.V);
+      Z     : constant Dual_Complex := N * N - Real_Z (Xi * Xi);
       Out_Q : Dual_Complex := (Re => Const (Q.Re), Im => Const (Q.Im));
    begin
       for K in Film_Gradient'Range loop
@@ -868,8 +868,8 @@ is
       end;
    end Coeffs_Dual;
 
-   function Flux_Dual
-     (Pol : P.Polarization; N, Q : Dual_Complex) return Dual is
+   function Flux_Dual (Pol : P.Polarization; N, Q : Dual_Complex) return Dual
+   is
    begin
       if Pol in P.Ty.S then
          return Q.Re;
@@ -920,13 +920,13 @@ is
 
       function Name (I : Positive) return String
       is (case I is
-            when 1 => Ambient_Name,
-            when 2 => Index_Re_Name,
-            when 3 => Index_Im_Name,
-            when 4 => Film_Thickness_Name,
-            when 5 => Sub_Re_Name,
-            when 6 => Sub_Im_Name,
-            when 7 => Wavelength_Name,
+            when 1      => Ambient_Name,
+            when 2      => Index_Re_Name,
+            when 3      => Index_Im_Name,
+            when 4      => Film_Thickness_Name,
+            when 5      => Sub_Re_Name,
+            when 6      => Sub_Im_Name,
+            when 7      => Wavelength_Name,
             when others => Angle_Name);
 
       function Deviation (G : Film_Gradient) return Real is
@@ -936,7 +936,10 @@ is
             for J in G'Range loop
                Sum :=
                  Sum
-                 + G (I) * U (I) * G (J) * U (J)
+                 + G (I)
+                   * U (I)
+                   * G (J)
+                   * U (J)
                    * (if I = J then 1.0 else Rho);
             end loop;
          end loop;
@@ -950,8 +953,10 @@ is
    begin
       for I in U'Range loop
          if not Is_Finite (U (I)) or else U (I) < 0.0 then
-            Cx := (Ok => False,
-                   Failure => Invalid ("std_dev", "must be finite and not negative"));
+            Cx :=
+              (Ok      => False,
+               Failure =>
+                 Invalid ("std_dev", "must be finite and not negative"));
             Rx := (Ok => False, Failure => Cx.Failure);
             return False;
          end if;
@@ -961,8 +966,9 @@ is
         or else Rho < -1.0
         or else Rho * 7.0 < -1.0
       then
-         Cx := (Ok => False,
-                Failure => Invalid ("correlation", "not a correlation matrix"));
+         Cx :=
+           (Ok      => False,
+            Failure => Invalid ("correlation", "not a correlation matrix"));
          Rx := (Ok => False, Failure => Cx.Failure);
          return False;
       end if;
@@ -972,14 +978,20 @@ is
          Sub : constant Complex := (Re => V (5), Im => V (6));
       begin
          case Kind is
-            when 1 =>
+            when 1      =>
                Plain_C := Film_Reflection (Pol, V (1), Lay, Sub, V (7), V (8));
-            when 2 =>
-               Plain_C := Film_Transmission (Pol, V (1), Lay, Sub, V (7), V (8));
-            when 3 =>
-               Plain_R := Film_Reflectance (Pol, V (1), Lay, Sub, V (7), V (8));
+
+            when 2      =>
+               Plain_C :=
+                 Film_Transmission (Pol, V (1), Lay, Sub, V (7), V (8));
+
+            when 3      =>
+               Plain_R :=
+                 Film_Reflectance (Pol, V (1), Lay, Sub, V (7), V (8));
+
             when others =>
-               Plain_R := Film_Transmittance (Pol, V (1), Lay, Sub, V (7), V (8));
+               Plain_R :=
+                 Film_Transmittance (Pol, V (1), Lay, Sub, V (7), V (8));
          end case;
       end;
       if Kind <= 2 and then not Plain_C.Ok then
@@ -1015,30 +1027,31 @@ is
       begin
          for I in U'Range loop
             if U (I) > 0.0
-              and then
-                (V (I) - 2.0 * U (I) <= 0.0
-                 or else
-                   (I = 8 and then V (I) + 2.0 * U (I) >= Pi * 0.5))
+              and then (V (I) - 2.0 * U (I) <= 0.0
+                        or else (I = 8
+                                 and then V (I) + 2.0 * U (I) >= Pi * 0.5))
             then
-               Note :=
-                 (Kind => Ang.Near_Limit, Detail => To_Text (Name (I)));
+               Note := (Kind => Ang.Near_Limit, Detail => To_Text (Name (I)));
                exit;
             end if;
          end loop;
          case Kind is
-            when 1 =>
+            when 1      =>
                Gr := Rr.Re.G;
                Gi := Rr.Im.G;
                Nom_R := Plain_C.Value.Re;
                Nom_I := Plain_C.Value.Im;
-            when 2 =>
+
+            when 2      =>
                Gr := Tt.Re.G;
                Gi := Tt.Im.G;
                Nom_R := Plain_C.Value.Re;
                Nom_I := Plain_C.Value.Im;
-            when 3 =>
+
+            when 3      =>
                Gr := Norm_Sqr (Rr).G;
                Nom_R := Plain_R.Value;
+
             when others =>
                declare
                   Nt : constant Dual_Complex := Sub;
@@ -1059,18 +1072,27 @@ is
                Ok_I : constant Boolean := Is_Finite (Si);
             begin
                if not Ok_R and then not Ok_I then
-                  Cx := (Ok => False,
-                         Failure => No_Value_Error ("the standard deviation is not finite"));
+                  Cx :=
+                    (Ok      => False,
+                     Failure =>
+                       No_Value_Error
+                         ("the standard deviation is not finite"));
                   return False;
                end if;
                Cx :=
                  (Ok      => True,
                   Re_Item =>
-                    (if Ok_R then Ang.Make_Output (Nom_R, Sr, Note)
-                     else Ang.Make_Unavailable ("the standard deviation is not finite")),
+                    (if Ok_R
+                     then Ang.Make_Output (Nom_R, Sr, Note)
+                     else
+                       Ang.Make_Unavailable
+                         ("the standard deviation is not finite")),
                   Im_Item =>
-                    (if Ok_I then Ang.Make_Output (Nom_I, Si, Note)
-                     else Ang.Make_Unavailable ("the standard deviation is not finite")),
+                    (if Ok_I
+                     then Ang.Make_Output (Nom_I, Si, Note)
+                     else
+                       Ang.Make_Unavailable
+                         ("the standard deviation is not finite")),
                   Re_Grad => Gr,
                   Im_Grad => Gi);
                return True;
@@ -1080,11 +1102,16 @@ is
             Sr : constant Real := Deviation (Gr);
          begin
             if not Is_Finite (Sr) then
-               Rx := (Ok => False,
-                      Failure => No_Value_Error ("the standard deviation is not finite"));
+               Rx :=
+                 (Ok      => False,
+                  Failure =>
+                    No_Value_Error ("the standard deviation is not finite"));
                return False;
             end if;
-            Rx := (Ok => True, Item => Ang.Make_Output (Nom_R, Sr, Note), Grad => Gr);
+            Rx :=
+              (Ok   => True,
+               Item => Ang.Make_Output (Nom_R, Sr, Note),
+               Grad => Gr);
             return True;
          end;
       end;
@@ -1103,8 +1130,18 @@ is
       Cx : Film_Complex_Measured_Result;
       Rx : Film_Real_Measured_Result;
    begin
-      if Film_Run (1, Pol, Ambient, Film_Index, Thickness, Substrate,
-                  Wavelength, Angle, Rho, Cx, Rx)
+      if Film_Run
+           (1,
+            Pol,
+            Ambient,
+            Film_Index,
+            Thickness,
+            Substrate,
+            Wavelength,
+            Angle,
+            Rho,
+            Cx,
+            Rx)
       then
          null;
       end if;
@@ -1124,8 +1161,18 @@ is
       Cx : Film_Complex_Measured_Result;
       Rx : Film_Real_Measured_Result;
    begin
-      if Film_Run (2, Pol, Ambient, Film_Index, Thickness, Substrate,
-                  Wavelength, Angle, Rho, Cx, Rx)
+      if Film_Run
+           (2,
+            Pol,
+            Ambient,
+            Film_Index,
+            Thickness,
+            Substrate,
+            Wavelength,
+            Angle,
+            Rho,
+            Cx,
+            Rx)
       then
          null;
       end if;
@@ -1145,8 +1192,18 @@ is
       Cx : Film_Complex_Measured_Result;
       Rx : Film_Real_Measured_Result;
    begin
-      if Film_Run (3, Pol, Ambient, Film_Index, Thickness, Substrate,
-                  Wavelength, Angle, Rho, Cx, Rx)
+      if Film_Run
+           (3,
+            Pol,
+            Ambient,
+            Film_Index,
+            Thickness,
+            Substrate,
+            Wavelength,
+            Angle,
+            Rho,
+            Cx,
+            Rx)
       then
          null;
       end if;
@@ -1166,8 +1223,18 @@ is
       Cx : Film_Complex_Measured_Result;
       Rx : Film_Real_Measured_Result;
    begin
-      if Film_Run (4, Pol, Ambient, Film_Index, Thickness, Substrate,
-                  Wavelength, Angle, Rho, Cx, Rx)
+      if Film_Run
+           (4,
+            Pol,
+            Ambient,
+            Film_Index,
+            Thickness,
+            Substrate,
+            Wavelength,
+            Angle,
+            Rho,
+            Cx,
+            Rx)
       then
          null;
       end if;

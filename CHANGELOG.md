@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: `Measured_Complex` (real part, imaginary part, each with a standard deviation) and an uncertain `Interface_Reflectance` that takes it, with optional correlation `Rho`. Plain calls do not change.
 - Tests: `cargo test` passes with Rust only. A test that needs `python3`, `bash`, `cc` or `nm` prints `SKIP:` and returns when the program is missing; `tools/gate.sh` sets `RICEMATH_REPO_TESTS=1`, so there a missing program fails the test.
 - Ada: `Internal_Transmittance` accepts a `Measured_Layer` and `Measured` inputs (optional correlation `Rho`) and gives an `Internal_Measured_Result`. Plain calls do not change.
 - Go: 15 more functions have a `U` form and a `Propagate` form (`NormalIndex`, the Fresnel, rough, film, slab, `EllipsometricNsc` and `VCoatThicknesses` families); they are replayed against `tests/data/uncertain_reference.tsv` and leave the exception list of `tests/go_uncertain_coverage.rs`.

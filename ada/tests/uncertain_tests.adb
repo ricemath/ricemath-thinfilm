@@ -2080,6 +2080,264 @@ package body Uncertain_Tests is
    end Test_Interface_Special;
 
    overriding
+   --  Slab and V coat forms: seven and five inputs, with their own reader of the table.
+   type Seven is array (1 .. 7) of Long_Float;
+
+   procedure Split7 (Field : String; Count : out Natural; Item : out Seven) is
+      Start      : Positive := Field'First;
+      Ok, Absent : Boolean;
+   begin
+      Count := 0;
+      Item := [others => 0.0];
+      for K in Field'First .. Field'Last + 1 loop
+         if K > Field'Last or else Field (K) = ';' then
+            Count := Count + 1;
+            Fixture_Reader.Parse_Number
+              (Field (Start .. K - 1), Item (Count), Absent, Ok);
+            Assert (Ok, "number in the reference table: " & Field);
+            Start := K + 1;
+         end if;
+      end loop;
+   end Split7;
+
+   function ML (Re, Im, D : Long_Float; U : Long_Float := 0.0)
+     return I.Measured_Layer
+   is (Index_Re  => (Value => Re, Std_Dev => U),
+       Index_Im  => (Value => Im, Std_Dev => U),
+       Thickness => (Value => D, Std_Dev => U));
+
+   --  Rows of the reference table for the slab forms and the V coat form.
+   procedure Test_Slab_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File       : Ada.Text_IO.File_Type;
+      Slabs, Vcs : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               declare
+                  Name       : constant String :=
+                    Line (Line'First .. Tab (1) - 1);
+                  V, U, G, W : Seven;
+                  Rv         : Seven;
+                  Dummy      : Natural;
+               begin
+                  if Name in "slab_reflectance" | "slab_transmittance"
+                    | "v_coat_thicknesses"
+                  then
+                     Split7 (Line (Tab (3) + 1 .. Tab (4) - 1), Dummy, V);
+                     Split7 (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
+                     Split7 (Line (Tab (5) + 1 .. Tab (6) - 1), Dummy, Rv);
+                     Split7 (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
+                     Split7 (Line (Tab (7) + 1 .. Line'Last), Dummy, W);
+                  end if;
+                  if Name in "slab_reflectance" | "slab_transmittance" then
+                     declare
+                        Pol   : constant PL.Polarization :=
+                          (if Line (Tab (2) + 1) = 'S'
+                           then PL.Ty.S
+                           else PL.Ty.P);
+                        Refl  : constant Boolean := Name = "slab_reflectance";
+                        R     : constant I.Slab_Measured_Result :=
+                          (if Refl
+                           then I.Slab_Reflectance
+                             (Pol, MP (V (1), U (1)),
+                              (MP (V (2), U (2)), MP (V (3), U (3)),
+                               MP (V (4), U (4))),
+                              MP (V (5), U (5)), MP (V (6), U (6)),
+                              MP (V (7), U (7)), Rv (1))
+                           else I.Slab_Transmittance
+                             (Pol, MP (V (1), U (1)),
+                              (MP (V (2), U (2)), MP (V (3), U (3)),
+                               MP (V (4), U (4))),
+                              MP (V (5), U (5)), MP (V (6), U (6)),
+                              MP (V (7), U (7)), Rv (1)));
+                        Plain : constant I.Result :=
+                          (if Refl
+                           then I.Slab_Reflectance
+                             (Pol, V (1), (Index => (Re => V (2), Im => V (3)),
+                                           Thickness => V (4)),
+                              V (5), V (6), V (7))
+                           else I.Slab_Transmittance
+                             (Pol, V (1), (Index => (Re => V (2), Im => V (3)),
+                                           Thickness => V (4)),
+                              V (5), V (6), V (7)));
+                     begin
+                        Slabs := Slabs + 1;
+                        Assert (R.Ok and then Plain.Ok, Name & ": calls succeed");
+                        Assert
+                          (Fixture_Reader.Bits (I.Ang.Value (R.Item))
+                           = Fixture_Reader.Bits (Plain.Value),
+                           Name & ": value has the bits of the plain result");
+                        Assert
+                          (Near (I.Ang.Std_Dev (R.Item), W (1)),
+                           Name & ": std_dev");
+                        for N in 1 .. 7 loop
+                           Assert
+                             (Near (R.Grad (N), G (N)),
+                              Name & ": gradient" & N'Image);
+                        end loop;
+                     end;
+                  elsif Name = "v_coat_thicknesses" then
+                     declare
+                        R     : constant Q.V_Coat_Measured_Result :=
+                          Q.V_Coat_Thicknesses
+                            (MQ (V (1), U (1)), MQ (V (2), U (2)),
+                             MQ (V (3), U (3)), MQ (V (4), U (4)),
+                             MQ (V (5), U (5)), Rv (1));
+                        Plain : constant Q.Pair_Result :=
+                          Q.V_Coat_Thicknesses
+                            (V (1), V (2), V (3), V (4), V (5));
+                        Inner : constant Boolean := Line (Tab (1) + 1) = '1';
+                     begin
+                        Vcs := Vcs + 1;
+                        Assert (R.Ok and then Plain.Ok, Name & ": calls succeed");
+                        Assert
+                          (Fixture_Reader.Bits
+                             (Q.Ang.Value
+                                (if Inner then R.Inner_Item else R.Outer_Item))
+                           = Fixture_Reader.Bits
+                               (if Inner then Plain.Inner else Plain.Outer),
+                           Name & ": value has the bits of the plain result");
+                        Assert
+                          (Near
+                             (Q.Ang.Std_Dev
+                                (if Inner then R.Inner_Item else R.Outer_Item),
+                              W (1)),
+                           Name & ": std_dev");
+                        for N in 1 .. 5 loop
+                           Assert
+                             (Near
+                                ((if Inner then R.Inner_Grad (N)
+                                  else R.Outer_Grad (N)),
+                                 G (N)),
+                              Name & ": gradient" & N'Image);
+                        end loop;
+                     end;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Slabs >= 8, "rows of the slab forms were checked");
+      Assert (Vcs >= 4, "rows of the V coat form were checked");
+   end Test_Slab_Reference;
+
+   procedure Test_Slab_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type I.Ang.Note_Kind;
+      use type Q.Ang.Note_Kind;
+      Pol  : constant PL.Polarization := PL.Ty.S;
+      Near_Zero : constant I.Slab_Measured_Result :=
+        I.Slab_Reflectance
+          (Pol, MP (1.0, 0.0), ML (1.5, 0.001, 1000.0), MP (1.0, 0.0),
+           MP (550.0, 0.0), MP (0.002, 0.001));
+      Near_Pi : constant I.Slab_Measured_Result :=
+        I.Slab_Transmittance
+          (Pol, MP (1.0, 0.0), ML (1.5, 0.001, 1000.0), MP (1.0, 0.0),
+           MP (550.0, 0.0), MP (1.5707, 0.001));
+      Corr  : constant I.Slab_Measured_Result :=
+        I.Slab_Reflectance
+          (Pol, MP (1.1, 0.001), ML (1.5, 0.001, 1000.0, 0.001),
+           MP (1.0, 0.001), MP (550.0, 0.001), MP (0.3, 0.001), 0.4);
+      Indep : constant I.Slab_Measured_Result :=
+        I.Slab_Reflectance
+          (Pol, MP (1.1, 0.001), ML (1.5, 0.001, 1000.0, 0.001),
+           MP (1.0, 0.001), MP (550.0, 0.001), MP (0.3, 0.001), 0.0);
+      Bad   : constant I.Slab_Measured_Result :=
+        I.Slab_Reflectance
+          (Pol, MP (1.1, -1.0), ML (1.5, 0.001, 1000.0),
+           MP (1.0, 0.0), MP (550.0, 0.0), MP (0.3, 0.0));
+      Bad_Rho : constant I.Slab_Measured_Result :=
+        I.Slab_Transmittance
+          (Pol, MP (1.1, 0.0), ML (1.5, 0.001, 1000.0),
+           MP (1.0, 0.0), MP (550.0, 0.0), MP (0.3, 0.0), 2.0);
+      Plain_Err : constant I.Slab_Measured_Result :=
+        I.Slab_Reflectance
+          (Pol, MP (-1.0, 0.0), ML (1.5, 0.001, 1000.0),
+           MP (1.0, 0.0), MP (550.0, 0.0), MP (0.3, 0.0));
+      V_Near : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (1.0, 0.001), MQ (1.2, 0.001), MQ (1.4, 0.001),
+           MQ (1.52, 0.001), MQ (0.001, 0.001));
+      V_Equal : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (1.5, 0.001), MQ (1.5, 0.001), MQ (1.5, 0.001),
+           MQ (1.5, 0.001), MQ (550.0, 0.001));
+      V_Exact : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (1.5, 0.0), MQ (1.5, 0.0), MQ (1.5, 0.0), MQ (1.5, 0.0),
+           MQ (550.0, 1.0));
+      V_Corr  : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (1.0, 0.001), MQ (1.2, 0.001), MQ (1.4, 0.001),
+           MQ (1.52, 0.001), MQ (550.0, 0.001), 0.4);
+      V_Ind   : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (1.0, 0.001), MQ (1.2, 0.001), MQ (1.4, 0.001),
+           MQ (1.52, 0.001), MQ (550.0, 0.001), 0.0);
+      V_Bad   : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (1.0, -1.0), MQ (1.2, 0.0), MQ (1.4, 0.0), MQ (1.52, 0.0),
+           MQ (550.0, 0.0));
+      V_Err   : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (-1.0, 0.0), MQ (1.2, 0.0), MQ (1.4, 0.0), MQ (1.52, 0.0),
+           MQ (550.0, 0.0));
+   begin
+      Assert
+        (Near_Zero.Ok
+         and then I.Ang.Note_Of (Near_Zero.Item).Kind = I.Ang.Near_Limit
+         and then I.Ang.Image (I.Ang.Note_Of (Near_Zero.Item))
+                  = "near_limit: angle",
+         "angle near 0 gives a note");
+      Assert
+        (Near_Pi.Ok
+         and then I.Ang.Image (I.Ang.Note_Of (Near_Pi.Item))
+                  = "near_limit: angle",
+         "angle near pi/2 gives a note");
+      Assert
+        (Corr.Ok and then Indep.Ok
+         and then I.Ang.Std_Dev (Corr.Item) /= I.Ang.Std_Dev (Indep.Item),
+         "the correlation changes the std_dev of the slab");
+      Assert (not Bad.Ok, "slab: negative std_dev is an error");
+      Assert (not Bad_Rho.Ok, "slab: bad correlation is an error");
+      Assert (not Plain_Err.Ok, "slab: a plain error is returned");
+      Assert
+        (V_Near.Ok
+         and then Q.Ang.Note_Of (V_Near.Outer_Item).Kind = Q.Ang.Near_Limit,
+         "V coat: wavelength near 0 gives a note");
+      Assert (not V_Equal.Ok, "V coat: the equal point has no single slope");
+      Assert
+        (V_Exact.Ok
+         and then Q.Ang.Std_Dev (V_Exact.Outer_Item) > 0.0
+         and then Q.Ang.Std_Dev (V_Exact.Inner_Item) > 0.0,
+         "V coat: exact equal indices keep the wavelength slope");
+      Assert
+        (V_Corr.Ok and then V_Ind.Ok
+         and then Q.Ang.Std_Dev (V_Corr.Outer_Item)
+                  /= Q.Ang.Std_Dev (V_Ind.Outer_Item),
+         "the correlation changes the std_dev of the V coat");
+      Assert (not V_Bad.Ok, "V coat: negative std_dev is an error");
+      Assert (not V_Err.Ok, "V coat: a plain error is returned");
+   end Test_Slab_Special;
+
    procedure Register_Tests (T : in out Uncertain_Case) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -2166,6 +2424,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Film8_Special'Access,
          "Ada film amplitude and power forms: special cases");
+      Register_Routine
+        (T, Test_Slab_Reference'Access,
+         "Ada slab and V coat forms agree with the reference table");
+      Register_Routine
+        (T, Test_Slab_Special'Access,
+         "Ada slab and V coat forms: special cases");
       Register_Routine
         (T, Test_Literals'Access, "Plain literals stay unambiguous");
    end Register_Tests;

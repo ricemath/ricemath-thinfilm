@@ -1,16 +1,14 @@
 """Generate typed Java declarations from this repository's C header."""
 import re
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "java/src/main/java/com/ricemath/thinfilm"
 
-
-def camel(text: str) -> str:
-    """Convert a snake_case name to camelCase."""
-    first, *rest = text.split("_")
-    return first + "".join(word.title() for word in rest)
+sys.path.insert(0, str(ROOT / "tools/excel"))
+from gen_uncertain import camel  # noqa: E402
 
 
 def declarations() -> Iterator[tuple[str, bool, list[tuple[str, str, str | None, bool]]]]:

@@ -302,7 +302,8 @@ package body Uncertain_Tests is
                   Ab   : Boolean;
                begin
                   if Name in "ideal_ar_index" | "bragg_bandwidth"
-                    | "bragg_reflectance"
+                    | "bragg_reflectance" | "quarter_wave_ar_reflectance"
+                    | "quarter_wave_thickness"
                   then
                      Split (Line (Tab (3) + 1 .. Tab (4) - 1), N, V);
                      Split (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
@@ -317,6 +318,14 @@ package body Uncertain_Tests is
                      elsif Name = "bragg_bandwidth" then
                         R := Q.Bragg_Bandwidth (MQ (V (1), U (1)), MQ (V (2), U (2)), Rh);
                         P := Q.Bragg_Bandwidth (V (1), V (2));
+                     elsif Name = "quarter_wave_ar_reflectance" then
+                        R := Q.Quarter_Wave_Ar_Reflectance
+                          (MQ (V (1), U (1)), MQ (V (2), U (2)), MQ (V (3), U (3)), Rh);
+                        P := Q.Quarter_Wave_Ar_Reflectance (V (1), V (2), V (3));
+                     elsif Name = "quarter_wave_thickness" then
+                        R := Q.Quarter_Wave_Thickness
+                          (MQ (V (1), U (1)), MQ (V (2), U (2)), MQ (V (3), U (3)), Rh);
+                        P := Q.Quarter_Wave_Thickness (V (1), V (2), V (3));
                      else
                         R :=
                           Q.Bragg_Reflectance

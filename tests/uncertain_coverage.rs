@@ -99,10 +99,6 @@ fn ada_has_uncertain(ada: &str, name: &str) -> bool {
 
 const ADA_PENDING: &[&str] = &[
     "pseudo_dielectric",
-    "film_reflection",
-    "film_transmission",
-    "film_reflectance",
-    "film_transmittance",
     "slab_reflectance",
     "slab_transmittance",
     "normal_index",

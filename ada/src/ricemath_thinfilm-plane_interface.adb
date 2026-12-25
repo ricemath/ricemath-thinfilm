@@ -384,8 +384,8 @@ is
    end Reflectance_Slope;
 
    --  Slope of the flux factor of the medium N with root Q, as src/uncertain/interface.rs.
-   function Flux_Slope
-     (Pol : Polarization; N, Q, Dn, Dq : Complex) return Real is
+   function Flux_Slope (Pol : Polarization; N, Q, Dn, Dq : Complex) return Real
+   is
    begin
       if Pol = Ty.S then
          return Dq.Re;
@@ -473,7 +473,9 @@ is
       Pr  : constant Complex := Conj (T) * Dt;
    begin
       return
-        2.0 * Pr.Re * (Ft / Fi)
+        2.0
+        * Pr.Re
+        * (Ft / Fi)
         + Norm_Sqr (T) * (Dft / Fi - (Ft / Fi) * (Dfi / Fi));
    end Transmittance_Slope;
 
@@ -632,16 +634,19 @@ is
       end if;
       declare
          Plain : constant Result :=
-           (if Transmittance then Interface_Transmittance
-                                    (Pol,
-                                     (Re => V (1), Im => V (2)),
-                                     (Re => V (3), Im => V (4)),
-                                     V (5))
-            else Interface_Reflectance
-             (Pol,
-              (Re => V (1), Im => V (2)),
-              (Re => V (3), Im => V (4)),
-              V (5)));
+           (if Transmittance
+            then
+              Interface_Transmittance
+                (Pol,
+                 (Re => V (1), Im => V (2)),
+                 (Re => V (3), Im => V (4)),
+                 V (5))
+            else
+              Interface_Reflectance
+                (Pol,
+                 (Re => V (1), Im => V (2)),
+                 (Re => V (3), Im => V (4)),
+                 V (5)));
          G     : Vec5 := [others => 0.0];
          Note  : Ang.Note := (others => <>);
          Any   : Boolean := False;
@@ -739,9 +744,9 @@ is
      (Index : Measured_Complex; Xi : Measured; Rho : Real := 0.0)
       return Index_Measured_Result
    is
-      U : constant Index_Gradient :=
+      U   : constant Index_Gradient :=
         [Index.Re.Std_Dev, Index.Im.Std_Dev, Xi.Std_Dev];
-      V : constant Index_Gradient :=
+      V   : constant Index_Gradient :=
         [Index.Re.Value, Index.Im.Value, Xi.Value];
       Bad : Boolean := False;
    begin
@@ -776,7 +781,10 @@ is
                for J in G'Range loop
                   Sum :=
                     Sum
-                    + G (I) * U (I) * G (J) * U (J)
+                    + G (I)
+                      * U (I)
+                      * G (J)
+                      * U (J)
                       * (if I = J then 1.0 else Rho);
                end loop;
             end loop;
@@ -1017,11 +1025,11 @@ is
    --  in input J, as src/uncertain/interface.rs: c P = -2 q1 q2 (Reflection), -2 q1^2
    --  (Debye_Waller) or (q1 - q2)^2 / 2 (Transmission).
    function Rough_Slope
-     (Pol                       : Polarization;
-      Ni, Nt                    : Complex;
-      Xi, Wl, Rough             : Real;
-      J                         : Positive;
-      Kind                      : Rough_Kind) return Complex
+     (Pol           : Polarization;
+      Ni, Nt        : Complex;
+      Xi, Wl, Rough : Real;
+      J             : Positive;
+      Kind          : Rough_Kind) return Complex
    is
       function Unit (K : Positive) return Real
       is (if J = K then 1.0 else 0.0);
@@ -1031,8 +1039,7 @@ is
         Root_Slope (Ni, Qi, (Re => Unit (1), Im => Unit (2)), Xi, Unit (5));
       Dqt   : constant Complex :=
         Root_Slope (Nt, Qt, (Re => Unit (3), Im => Unit (4)), Xi, Unit (5));
-      Base  : constant Complex :=
-        Coefficients (Pol, Ni, Nt, Xi) .R;
+      Base  : constant Complex := Coefficients (Pol, Ni, Nt, Xi).R;
       T     : constant Complex := Coefficients (Pol, Ni, Nt, Xi).T;
       Dbase : constant Complex :=
         Amplitude_Slope (Pol, Ni, Nt, Xi, J, Kind = Transmission);
@@ -1163,7 +1170,11 @@ is
             end if;
          end loop;
          return
-           (Ok => True, Plain => Plain.Value, Gr => Gr, Gi => Gi, Note => Note);
+           (Ok    => True,
+            Plain => Plain.Value,
+            Gr    => Gr,
+            Gi    => Gi,
+            Note  => Note);
       end;
    end Rough_Run;
 
@@ -1229,7 +1240,13 @@ is
       Rho                       : Real := 0.0)
       return Rough_Complex_Measured_Result
    is (Rough_Complex_Form
-         (Pol, Incident, Transmitted, Xi, Wavelength, Roughness, Rho,
+         (Pol,
+          Incident,
+          Transmitted,
+          Xi,
+          Wavelength,
+          Roughness,
+          Rho,
           Debye_Waller));
 
    function Rough_Reflection
@@ -1239,7 +1256,13 @@ is
       Rho                       : Real := 0.0)
       return Rough_Complex_Measured_Result
    is (Rough_Complex_Form
-         (Pol, Incident, Transmitted, Xi, Wavelength, Roughness, Rho,
+         (Pol,
+          Incident,
+          Transmitted,
+          Xi,
+          Wavelength,
+          Roughness,
+          Rho,
           Reflection));
 
    function Rough_Transmission
@@ -1249,14 +1272,21 @@ is
       Rho                       : Real := 0.0)
       return Rough_Complex_Measured_Result
    is (Rough_Complex_Form
-         (Pol, Incident, Transmitted, Xi, Wavelength, Roughness, Rho,
+         (Pol,
+          Incident,
+          Transmitted,
+          Xi,
+          Wavelength,
+          Roughness,
+          Rho,
           Transmission));
 
    function Rough_Interface_Reflectance
      (Pol                       : Polarization;
       Incident, Transmitted     : Measured_Complex;
       Xi, Wavelength, Roughness : Measured;
-      Rho                       : Real := 0.0) return Rough_Real_Measured_Result
+      Rho                       : Real := 0.0)
+      return Rough_Real_Measured_Result
    is
       U : constant Rough_Gradient :=
         [Incident.Re.Std_Dev,
@@ -1268,7 +1298,13 @@ is
          Roughness.Std_Dev];
       C : constant Rough_Core :=
         Rough_Run
-          (Pol, Incident, Transmitted, Xi, Wavelength, Roughness, Rho,
+          (Pol,
+           Incident,
+           Transmitted,
+           Xi,
+           Wavelength,
+           Roughness,
+           Rho,
            Reflection);
    begin
       if not C.Ok then

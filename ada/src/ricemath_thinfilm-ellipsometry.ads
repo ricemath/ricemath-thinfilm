@@ -97,9 +97,8 @@ is
    --  within 2 Std_Dev of 0, then near_limit (r_p) when r_p + r_s is. Errors and bits as the
    --  other uncertain forms of this package.
    function Pseudo_Dielectric
-     (Rp, Rs         : Measured_Complex;
-      Ambient, Angle : Measured;
-      Rho            : Real := 0.0) return Pseudo_Measured_Result;
+     (Rp, Rs : Measured_Complex; Ambient, Angle : Measured; Rho : Real := 0.0)
+      return Pseudo_Measured_Result;
 
    --  Uncertain form of Ellipsometric_Angles. Inputs: r_p.re, r_p.im, r_s.re, r_s.im.
    --  The note is near_limit (r_p, r_s) when a modulus is within 2 Std_Dev of 0, and

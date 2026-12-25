@@ -505,18 +505,17 @@ is
    end Pseudo_Dielectric_From_Angles;
 
    function Pseudo_Dielectric
-     (Rp, Rs         : Measured_Complex;
-      Ambient, Angle : Measured;
-      Rho            : Real := 0.0) return Pseudo_Measured_Result
+     (Rp, Rs : Measured_Complex; Ambient, Angle : Measured; Rho : Real := 0.0)
+      return Pseudo_Measured_Result
    is
-      U : constant Gradient6 :=
+      U   : constant Gradient6 :=
         [Rp.Re.Std_Dev,
          Rp.Im.Std_Dev,
          Rs.Re.Std_Dev,
          Rs.Im.Std_Dev,
          Ambient.Std_Dev,
          Angle.Std_Dev];
-      V : constant Gradient6 :=
+      V   : constant Gradient6 :=
         [Rp.Re.Value,
          Rp.Im.Value,
          Rs.Re.Value,
@@ -532,7 +531,10 @@ is
             for J in G'Range loop
                Sum :=
                  Sum
-                 + G (I) * U (I) * G (J) * U (J)
+                 + G (I)
+                   * U (I)
+                   * G (J)
+                   * U (J)
                    * (if I = J then 1.0 else Rho);
             end loop;
          end loop;
@@ -591,20 +593,24 @@ is
             declare
                function Unit (K : Positive) return Real
                is (if J = K then 1.0 else 0.0);
-               Drp : constant Complex := (Unit (1), Unit (2));
-               Drs : constant Complex := (Unit (3), Unit (4));
-               Mrs : constant Complex := Mul (Rr, Drs);
-               Num : constant Complex := (Drp.Re - Mrs.Re, Drp.Im - Mrs.Im);
-               Dr  : constant Complex := Div (Num, Rsv);
+               Drp  : constant Complex := (Unit (1), Unit (2));
+               Drs  : constant Complex := (Unit (3), Unit (4));
+               Mrs  : constant Complex := Mul (Rr, Drs);
+               Num  : constant Complex := (Drp.Re - Mrs.Re, Drp.Im - Mrs.Im);
+               Dr   : constant Complex := Div (Num, Rsv);
                Den2 : constant Complex := Mul (Den, Den);
-               Dg0 : constant Complex := Div (Dr, Den2);
-               Dg  : constant Complex := (-2.0 * Dg0.Re, -2.0 * Dg0.Im);
-               Gdg : constant Complex := Mul (G, Dg);
-               Dg2 : constant Complex := (2.0 * Gdg.Re, 2.0 * Gdg.Im);
-               Dp  : constant Real :=
-                 2.0 * V (5) * Sn * Sn * Unit (5)
+               Dg0  : constant Complex := Div (Dr, Den2);
+               Dg   : constant Complex := (-2.0 * Dg0.Re, -2.0 * Dg0.Im);
+               Gdg  : constant Complex := Mul (G, Dg);
+               Dg2  : constant Complex := (2.0 * Gdg.Re, 2.0 * Gdg.Im);
+               Dp   : constant Real :=
+                 2.0
+                 * V (5)
+                 * Sn
+                 * Sn
+                 * Unit (5)
                  + 2.0 * V (5) * V (5) * Sn * Cn * Unit (6);
-               Dq  : constant Real :=
+               Dq   : constant Real :=
                  Dp * Tn * Tn + Pp * 2.0 * Tn * (1.0 + Tn * Tn) * Unit (6);
             begin
                Gr (J) := Dp + Dq * G2.Re + Qq * Dg2.Re;
@@ -613,11 +619,11 @@ is
          end loop;
          declare
             --  modulus of a complex combination against the spread of its two parts
-            function Near_Zero (Zr, Zi : Gradient6; Mr, Mi : Real) return Boolean
-            is
-              ((for some I in U'Range => U (I) > 0.0)
-               and then Fn.Sqrt (Mr * Mr + Mi * Mi)
-                        <= 2.0 * Fn.Sqrt (Dev (Zr) ** 2 + Dev (Zi) ** 2));
+            function Near_Zero
+              (Zr, Zi : Gradient6; Mr, Mi : Real) return Boolean
+            is ((for some I in U'Range => U (I) > 0.0)
+                and then Fn.Sqrt (Mr * Mr + Mi * Mi)
+                         <= 2.0 * Fn.Sqrt (Dev (Zr)**2 + Dev (Zi)**2));
             Rs_Re : constant Gradient6 := [0.0, 0.0, 1.0, 0.0, 0.0, 0.0];
             Rs_Im : constant Gradient6 := [0.0, 0.0, 0.0, 1.0, 0.0, 0.0];
             Sm_Re : constant Gradient6 := [1.0, 0.0, 1.0, 0.0, 0.0, 0.0];
@@ -637,19 +643,23 @@ is
             end if;
          end;
          declare
-            Sr   : constant Real := Dev (Gr);
-            Si   : constant Real := Dev (Gi);
+            Sr : constant Real := Dev (Gr);
+            Si : constant Real := Dev (Gi);
          begin
             return
               (Ok      => True,
                Re_Item =>
                  (if Finite (Sr)
                   then Ang.Make_Output (Plain.Value.Re, Sr, Nt)
-                  else Ang.Make_Unavailable ("the standard deviation is not finite")),
+                  else
+                    Ang.Make_Unavailable
+                      ("the standard deviation is not finite")),
                Im_Item =>
                  (if Finite (Si)
                   then Ang.Make_Output (Plain.Value.Im, Si, Nt)
-                  else Ang.Make_Unavailable ("the standard deviation is not finite")),
+                  else
+                    Ang.Make_Unavailable
+                      ("the standard deviation is not finite")),
                Re_Grad => Gr,
                Im_Grad => Gi);
          end;

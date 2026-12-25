@@ -20,28 +20,13 @@ Python and R: each in-scope function accepts uncertain numbers under its plain n
 
 Go: each in-scope function has a `U` form (`Measured` inputs, a `Result` with value, standard deviation and gradient) and a `Propagate` form (slices and a correlation matrix). Plain calls do not change. The user page is `docs/go.md`. `tests/go_uncertain_coverage.rs` runs in the gate and fails when one form is removed. These functions have no Go form, each for the reason given:
 
-- `normal_index`: Takes or returns a complex measured number; the Go uncertain API has only real Measured[T] and a Result with one real value, and the dual type is real.
-- `fresnel_reflection`: Takes or returns a complex measured number; the Go uncertain API has only real Measured[T] and a Result with one real value, and the dual type is real.
-- `fresnel_transmission`: Takes or returns a complex measured number; the Go uncertain API has only real Measured[T] and a Result with one real value, and the dual type is real.
-- `interface_reflectance`: Takes or returns a complex measured number; the Go uncertain API has only real Measured[T] and a Result with one real value, and the dual type is real.
 - `interface_transmittance`: Takes or returns a complex measured number; the Go uncertain API has only real Measured[T] and a Result with one real value, and the dual type is real.
-- `rough_reflection`: Takes or returns a complex measured number; the Go uncertain API has only real Measured[T] and a Result with one real value, and the dual type is real.
-- `rough_transmission`: Takes or returns a complex measured number; the Go uncertain API has only real Measured[T] and a Result with one real value, and the dual type is real.
-- `rough_interface_reflectance`: Takes or returns a complex measured number; the Go uncertain API has only real Measured[T] and a Result with one real value, and the dual type is real.
-- `debye_waller_reflection`: Takes or returns a complex measured number; the Go uncertain API has only real Measured[T] and a Result with one real value, and the dual type is real.
 - `rho_from_angles`: Takes or returns a complex measured number; the Go uncertain API has only real Measured[T] and a Result with one real value, and the dual type is real.
 - `pseudo_dielectric`: Takes or returns a complex measured number; the Go uncertain API has only real Measured[T] and a Result with one real value, and the dual type is real.
 - `pseudo_dielectric_from_angles`: Takes or returns a complex measured number; the Go uncertain API has only real Measured[T] and a Result with one real value, and the dual type is real.
-- `film_reflection`: Takes a complex-index measured layer; the Go Measured[T] and dual type are real only.
-- `film_transmission`: Takes a complex-index measured layer; the Go Measured[T] and dual type are real only.
 - `film_reflectance`: Takes a complex-index measured layer; the Go Measured[T] and dual type are real only.
 - `film_transmittance`: Takes a complex-index measured layer; the Go Measured[T] and dual type are real only.
-- `film_phase_thickness`: Takes a complex-index measured layer; the Go Measured[T] and dual type are real only.
-- `slab_reflectance`: Takes a complex-index measured layer; the Go Measured[T] and dual type are real only.
-- `slab_transmittance`: Takes a complex-index measured layer; the Go Measured[T] and dual type are real only.
 - `ellipsometric_angles`: Returns several outputs; the Go Result type holds one real value and one gradient.
-- `ellipsometric_nsc`: Returns several outputs; the Go Result type holds one real value and one gradient.
-- `v_coat_thicknesses`: Returns several outputs; the Go Result type holds one real value and one gradient.
 
 ## What each calculation gives you
 

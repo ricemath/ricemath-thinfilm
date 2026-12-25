@@ -41,7 +41,8 @@ def test_wheel_build_config() -> None:
     assert maturin["module-name"] == "pyrmaththinfilm._native_pyo3"
     assert maturin["manifest-path"] == "pyo3/Cargo.toml"
     crate = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text())
-    assert "abi3-py311" in crate["dependencies"]["pyo3"]["features"]
+    assert "pyo3/abi3-py311" in crate["features"]["abi3"]
+    assert crate["features"]["default"] == ["abi3"]
     workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text()
     # The platform template builds with the maturin module, not with maturin-action.
     assert "maturin build --release --locked" in workflow

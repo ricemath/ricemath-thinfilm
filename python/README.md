@@ -15,6 +15,12 @@ pip install pyrmaththinfilm
 - The package needs Python 3.11 or later.
 - Wheels exist for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
 - A wheel has no runtime dependency.
+
+| Platform | Package | State |
+|---|---|---|
+| Linux, macOS, Windows | Wheels (abi3, Python 3.11 or later) | On PyPI |
+| Any platform with Rust (for example FreeBSD, riscv64, ppc64le) | Source package (`.tar.gz`) | Not on PyPI yet |
+| Free-threaded Python 3.14t | Wheel for 3.14t (no abi3) | Built by the release workflow; not on PyPI yet |
 - Import the package in your program:
 
 ```python

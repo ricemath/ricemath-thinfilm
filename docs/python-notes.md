@@ -90,3 +90,9 @@ print(thinfilm._NATIVE in ("pyo3", "ctypes"))
 - A function that returns a pair or a triple returns a tuple or a named result.
 - Rust errors become exception classes.
 - The Python names are the same as the Rust function names.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources of the root crate, `capi/` and `python/pyo3/`, and no built file. The pyo3 module links the C interface crate and keeps every exported C function (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), so the ctypes layer loads the C functions from the module file when no other C library is found.
+The free-threaded wheel is built with `--no-default-features --features free-threaded`; the module then declares `gil_used = false`, and Python 3.14t keeps the interpreter lock off after the import.
+Both are built by `.github/workflows/wheels.yml` (jobs `sdist` and `freethreaded`); their artifacts are named `extra-...`, so the job `publish` does not upload them.

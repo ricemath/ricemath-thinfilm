@@ -296,11 +296,11 @@ is
 
    --  The note: an input within 2 Std_Dev of 0 (the first one), or the seam.
    function Finish
-     (Nominal : Real;
-      G, V, U : Vec;
-      N       : Positive;
-      Rho     : Real;
-      Names   : Name_List;
+     (Nominal   : Real;
+      G, V, U   : Vec;
+      N         : Positive;
+      Rho       : Real;
+      Names     : Name_List;
       Seam      : Boolean := False;
       Seam_Name : String := "high") return Measured_Result
    is
@@ -500,8 +500,7 @@ is
    Film_Name       : aliased constant String := "film";
 
    function Quarter_Wave_Thickness
-     (Index, Wavelength, Tangential_Index : Measured;
-      Rho                                 : Real := 0.0)
+     (Index, Wavelength, Tangential_Index : Measured; Rho : Real := 0.0)
       return Measured_Result
    is
       U : constant Vec :=
@@ -536,7 +535,8 @@ is
             Low  : Boolean := False;
          begin
             for I in 1 .. 3 loop
-               Low := Low or else (U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0);
+               Low :=
+                 Low or else (U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0);
             end loop;
             return
               Finish

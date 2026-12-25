@@ -354,8 +354,7 @@ is
    end Ellipsometric_Nsc;
 
    function Rho_From_Angles
-     (Psi, Phase : Measured; Rho : Real := 0.0)
-      return Ang.Pair_Measured_Result
+     (Psi, Phase : Measured; Rho : Real := 0.0) return Ang.Pair_Measured_Result
    is
       U : constant Vec := [Psi.Std_Dev, Phase.Std_Dev, 0.0, 0.0];
       S : constant Status := Check_Spread (U, 2, Rho);
@@ -400,8 +399,7 @@ is
    is
       U : constant Vec :=
         [Psi.Std_Dev, Phase.Std_Dev, Ambient.Std_Dev, Angle.Std_Dev];
-      V : constant Vec :=
-        [Psi.Value, Phase.Value, Ambient.Value, Angle.Value];
+      V : constant Vec := [Psi.Value, Phase.Value, Ambient.Value, Angle.Value];
       S : constant Status := Check_Spread (U, 4, Rho);
    begin
       if not S.Ok then
@@ -452,12 +450,12 @@ is
             Dqa  : constant Real := Dpa * Tn * Tn;
             Dpt  : constant Real := 2.0 * A * A * Sn * Cn;
             Dqt  : constant Real :=
-              A * A * (4.0 * Sn ** 3 / Cn + 2.0 * Sn ** 5 / Cn ** 3);
+              A * A * (4.0 * Sn**3 / Cn + 2.0 * Sn**5 / Cn**3);
             --  d eps = dP + dQ g^2 + Q d(g^2)/drho d rho
-            function Rho_Part (Dr, Di : Real) return Real is
-              (Q * (Hr * Dr - Hi * Di));
-            function Rho_Part_I (Dr, Di : Real) return Real is
-              (Q * (Hr * Di + Hi * Dr));
+            function Rho_Part (Dr, Di : Real) return Real
+            is (Q * (Hr * Dr - Hi * Di));
+            function Rho_Part_I (Dr, Di : Real) return Real
+            is (Q * (Hr * Di + Hi * Dr));
             Er   : constant Vec :=
               [Rho_Part (Dpr, Dpi),
                Rho_Part (Ddr, Ddi),
@@ -473,12 +471,12 @@ is
             Zi   : constant Vec := [Dpi, Ddi, 0.0, 0.0];
             Pole : constant Boolean :=
               Any_Spread (U, 4)
-              and then
-                Fn.Sqrt ((1.0 + Rr) * (1.0 + Rr) + Ri * Ri)
-                <= 2.0
-                  * Fn.Sqrt
-                      (Deviation (Zr, U, 4, Rho) ** 2
-                       + Deviation (Zi, U, 4, Rho) ** 2);
+              and then Fn.Sqrt ((1.0 + Rr) * (1.0 + Rr) + Ri * Ri)
+                       <= 2.0
+                          * Fn.Sqrt
+                              (Deviation (Zr, U, 4, Rho)
+                               **2
+                               + Deviation (Zi, U, 4, Rho)**2);
             Nt   : Ang.Note := (others => <>);
          begin
             if U (1) > 0.0

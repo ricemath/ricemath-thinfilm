@@ -87,8 +87,7 @@ is
    --  Uncertain forms of Quarter_Wave_Thickness (a gap n^2 - xi^2 within 2 Std_Dev of 0
    --  gives the note Near_Limit "tangential_index") and Quarter_Wave_Ar_Reflectance.
    function Quarter_Wave_Thickness
-     (Index, Wavelength, Tangential_Index : Measured;
-      Rho                                 : Real := 0.0)
+     (Index, Wavelength, Tangential_Index : Measured; Rho : Real := 0.0)
       return Measured_Result;
 
    function Quarter_Wave_Ar_Reflectance

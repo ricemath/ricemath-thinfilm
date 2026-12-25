@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """List the functions with an uncertainty form in the C header but none in Ada.
 
 Usage:
@@ -8,12 +7,13 @@ Usage:
 The list is calculated from the sources on each run. Nothing is stored.
 """
 import os
+from pathlib import Path
 import re
 import sys
 import tempfile
 
 C_FORM = re.compile(r"\brm_thinfilm_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)(?:_f32)?\s*\(")
-ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z0-9_]+)\s*(\((?:[^;()]|\([^()]*\))*\))?\s*return\b", re.S | re.I)
+ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z0-9_]+)\s*(\((?:[^;()]|\([^()]*\))*\))?\s*return\b", re.DOTALL | re.IGNORECASE)
 
 
 def c_names(header_dir):
@@ -35,7 +35,7 @@ def ada_names(ada_dir):
                 with open(os.path.join(root, fn), encoding="utf-8") as f:
                     text = re.sub(r"--[^\n]*", "", f.read())
                 for m in ADA_FUNC.finditer(text):
-                    if m.group(2) and re.search(r":\s*Measured\b", m.group(2), re.I):
+                    if m.group(2) and re.search(r":\s*Measured\b", m.group(2), re.IGNORECASE):
                         names.add(m.group(1).lower())
     return names
 
@@ -49,11 +49,11 @@ def self_test():
     with tempfile.TemporaryDirectory() as d:
         h = os.path.join(d, "inc")
         a = os.path.join(d, "ada")
-        os.mkdir(h)
-        os.mkdir(a)
-        with open(os.path.join(h, "x.h"), "w") as f:
-            f.write("int rm_thinfilm_alpha_u(a);\nint rm_thinfilm_alpha_f32_u(a);\n"
-                    "int rm_thinfilm_beta_propagate(a);\nint rm_thinfilm_beta_propagate_f32(a);\n"
+        Path(h).mkdir()
+        Path(a).mkdir()
+        Path(h, "x.h").write_text(
+            "int rm_thinfilm_alpha_u(a);\nint rm_thinfilm_alpha_f32_u(a);\n"
+            "int rm_thinfilm_beta_propagate(a);\nint rm_thinfilm_beta_propagate_f32(a);\n"
                     "int rm_thinfilm_gamma_f32_u(a);\nint rm_thinfilm_plain(a);\n")
         with open(os.path.join(a, "p.ads"), "w") as f:
             f.write("function Alpha (X : Measured) return Measured_Result;\n"

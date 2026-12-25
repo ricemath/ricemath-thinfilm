@@ -1,14 +1,28 @@
 """Generate typed Java declarations from this repository's C header."""
+import importlib.util
 import re
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "java/src/main/java/com/ricemath/thinfilm"
 
-sys.path.insert(0, str(ROOT / "tools/excel"))
-from gen_uncertain import camel  # noqa: E402
+
+
+def _load_camel() -> Callable[[str], str]:
+    """Load `camel` from tools/excel/gen_uncertain.py by path."""
+    path = ROOT / "tools/excel/gen_uncertain.py"
+    spec = importlib.util.spec_from_file_location("gen_uncertain", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(str(path))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["gen_uncertain"] = module
+    spec.loader.exec_module(module)
+    return module.camel
+
+
+camel = _load_camel()
 
 
 def declarations() -> Iterator[tuple[str, bool, list[tuple[str, str, str | None, bool]]]]:

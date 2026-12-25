@@ -17,6 +17,7 @@ Usage: python3 -I tools/check_user_text.py [--self-test]
 
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,7 +32,7 @@ TASK_BEFORE = re.compile(r"\b(?:Row|task) THINFILM-[A-Z0-9-]*")
 CITATION = re.compile(r"^\s*(?:-\s*)?(source|via|read|locator|note):\s*(.*)$")
 
 
-def problems(line):
+def problems(line: str) -> list[str]:
     """Return the reasons that one line of user text fails."""
     found = []
     if PLAN_ROW.search(line):
@@ -43,7 +44,7 @@ def problems(line):
     return found
 
 
-def markdown_lines(text):
+def markdown_lines(text: str) -> Iterator[tuple[int, str]]:
     """Yield (number, line) of Markdown text, skipping fenced code blocks."""
     fenced = False
     for number, line in enumerate(text.splitlines(), 1):
@@ -54,7 +55,7 @@ def markdown_lines(text):
             yield number, line
 
 
-def source_lines(text):
+def source_lines(text: str) -> Iterator[tuple[int, str]]:
     """Yield (number, line) of the doc comments of a Rust file."""
     for number, line in enumerate(text.splitlines(), 1):
         stripped = line.lstrip()
@@ -62,7 +63,7 @@ def source_lines(text):
             yield number, line
 
 
-def spec_lines(text):
+def spec_lines(text: str) -> Iterator[tuple[int, str]]:
     """Yield (number, line) of the citation fields of a spec file (not the row key)."""
     for number, line in enumerate(text.splitlines(), 1):
         match = CITATION.match(line)
@@ -70,7 +71,7 @@ def spec_lines(text):
             yield number, match.group(2)
 
 
-def user_files():
+def user_files() -> list[tuple[Path, str]]:
     """Return (path, kind) pairs of every file the check reads."""
     found = [(ROOT / name, "md") for name in ("README.md", "CHANGELOG.md")]
     found += [(path, "md") for path in sorted(ROOT.glob("*/README.md"))]
@@ -86,7 +87,7 @@ def user_files():
     return found
 
 
-def check_file(path, kind):
+def check_file(path: Path, kind: str) -> list[str]:
     """Return a list of failure strings for one file."""
     text = path.read_text(encoding="utf-8")
     if kind == "md":
@@ -103,7 +104,7 @@ def check_file(path, kind):
     return failures
 
 
-def self_test():
+def self_test() -> None:
     """Show that the check fails on the bad words and passes on a COBOL name."""
     assert problems("see the plan row for this"), "plan row must fail"
     assert problems("the Plan Rows are listed"), "plan rows must fail"
@@ -119,7 +120,8 @@ def self_test():
     print("check_user_text: self-test passed")
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test and the check; return 0 when no internal words are found."""
     if "--self-test" in argv:
         self_test()
         return 0

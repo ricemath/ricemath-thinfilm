@@ -1,3 +1,4 @@
+with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -479,6 +480,87 @@ package body Uncertain_Tests is
       Assert (Seen >= 4, "rows of the cascade group were checked");
    end Test_Cascade_Reference;
 
+   type Five is array (1 .. 5) of Long_Float;
+
+   procedure Test_Internal_Transmittance
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Base  : constant Five :=
+        [1.5, 0.002, 1000.0, 0.2, 550.0];
+      Sd    : constant Five :=
+        [0.01, 0.0005, 5.0, 0.01, 2.0];
+      Plain : constant I.Result :=
+        I.Internal_Transmittance
+          ((Index => (Re => 1.5, Im => 0.002), Thickness => 1000.0), 0.2, 550.0);
+
+      function Run (V : Five; Rho : Long_Float) return I.Internal_Measured_Result
+      is (I.Internal_Transmittance
+            ((MI (V (1), Sd (1)), MI (V (2), Sd (2)), MI (V (3), Sd (3))),
+             MI (V (4), Sd (4)),
+             MI (V (5), Sd (5)),
+             Rho));
+      R0    : constant I.Internal_Measured_Result := Run (Base, 0.0);
+      R4    : constant I.Internal_Measured_Result := Run (Base, 0.4);
+   begin
+      Assert (R0.Ok and then R4.Ok and then Plain.Ok, "calls succeed");
+      Assert
+        (Fixture_Reader.Bits (I.Ang.Value (R0.Item))
+         = Fixture_Reader.Bits (Plain.Value),
+         "the value has the bits of the plain result");
+      for K in 1 .. 5 loop
+         declare
+            H  : constant Long_Float := 1.0E-6 * Base (K);
+            Up : Five := Base;
+            Dn : Five := Base;
+            Fu : Long_Float;
+            Fd : Long_Float;
+         begin
+            Up (K) := Base (K) + H;
+            Dn (K) := Base (K) - H;
+            Fu := I.Ang.Value (Run (Up, 0.0).Item);
+            Fd := I.Ang.Value (Run (Dn, 0.0).Item);
+            Assert
+              (abs (R0.Grad (K) - (Fu - Fd) / (2.0 * H))
+               <= 1.0E-6 * (abs R0.Grad (K) + 1.0E-9),
+               "gradient place" & Integer'Image (K));
+         end;
+      end loop;
+      declare
+         Sum : Long_Float := 0.0;
+      begin
+         for A in 1 .. 5 loop
+            for B in 1 .. 5 loop
+               Sum :=
+                 Sum
+                 + R4.Grad (A) * Sd (A) * R4.Grad (B) * Sd (B)
+                   * (if A = B then 1.0 else 0.4);
+            end loop;
+         end loop;
+         Assert
+           (abs (I.Ang.Std_Dev (R4.Item) - Ada.Numerics.Long_Elementary_Functions.Sqrt (Sum))
+            <= 1.0E-12 * I.Ang.Std_Dev (R4.Item),
+            "the std_dev uses the correlation matrix");
+      end;
+      declare
+         Near : constant I.Internal_Measured_Result :=
+           I.Internal_Transmittance
+             ((MI (1.5, 0.01), MI (0.002, 0.001), MI (1000.0, 5.0)),
+              MI (0.2, 0.01),
+              MI (550.0, 2.0));
+         Bad  : constant I.Internal_Measured_Result :=
+           I.Internal_Transmittance
+             ((MI (1.5, -1.0), MI (0.002, 0.0), MI (1000.0, 0.0)),
+              MI (0.2, 0.0),
+              MI (550.0, 0.0));
+      begin
+         Assert
+           (I.Ang.Image (I.Ang.Note_Of (Near.Item)) = "near_limit: layer.index.im",
+            "near limit of the extinction");
+         Assert (not Bad.Ok, "a negative std_dev is rejected");
+      end;
+   end Test_Internal_Transmittance;
+
    procedure Test_Cascade_Special
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
@@ -840,6 +922,9 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Cascade_Reference'Access,
          "Ada cascade forms agree with the reference table");
+      Register_Routine
+        (T, Test_Internal_Transmittance'Access,
+         "Ada internal transmittance form: bits, gradient, correlation, near limit");
       Register_Routine
         (T, Test_Cascade_Special'Access,
          "Ada cascade forms: near limit and errors");

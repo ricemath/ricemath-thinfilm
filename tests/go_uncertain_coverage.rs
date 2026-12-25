@@ -188,8 +188,8 @@ fn skipped_functions_have_a_real_reason() {
 fn skipped_forms_are_skipped_with_a_real_reason_in_the_check() {
     let forms = c_forms(&header());
     let go = BTreeSet::new();
+    let gone = missing(&forms, &go);
     for (name, _) in NO_GO_FORM {
-    for (name, reason) in NO_GO_FORM {
         assert!(!gone.iter().any(|g| g.starts_with(&format!("{name}_"))));
     }
 }

@@ -1,9 +1,5 @@
 //! Analytic derivatives of quarter-wave design and ellipsometry functions (forward mode, f64).
 //! Nominal values always come from the plain functions; the dual type only gives slopes.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "fixed-size gradient arrays are indexed below their const length"
-)]
 use super::film::{D, Z, seeds};
 use super::{
     ComplexPropagated, ComplexUncertain, Field, Measured, Propagated, Unavailable, Uncertain,
@@ -28,7 +24,13 @@ impl<const N: usize> D<N> {
         let den = self.v * self.v + x.v * x.v;
         Self {
             v: libm::atan2(self.v, x.v),
-            g: core::array::from_fn(|k| (x.v * self.g[k] - self.v * x.g[k]) / den),
+            g: {
+                let mut g = self.g;
+                for (a, b) in g.iter_mut().zip(x.g) {
+                    *a = (x.v * *a - self.v * b) / den;
+                }
+                g
+            },
         }
     }
 }
@@ -41,13 +43,11 @@ fn range_warn<T: Float, const N: usize>(
     names: [&'static str; N],
     range: Range<N>,
 ) -> Option<Warning> {
-    for i in 0..N {
-        let (x, sd) = (v[i].to_f64(), u[i].to_f64());
-        if sd > 0.0
-            && ((range.0[i] && x - 2.0 * sd <= 0.0)
-                || range.1[i].is_some_and(|h| x + 2.0 * sd >= h))
-        {
-            return Some(warn(names[i]));
+    let items = v.into_iter().zip(u).zip(range.0).zip(range.1).zip(names);
+    for ((((x, sd), low), high), name) in items {
+        let (x, sd) = (x.to_f64(), sd.to_f64());
+        if sd > 0.0 && ((low && x - 2.0 * sd <= 0.0) || high.is_some_and(|h| x + 2.0 * sd >= h)) {
+            return Some(warn(name));
         }
     }
     None
@@ -500,11 +500,12 @@ fn v_coat_run<T: Float>(
     let nominal = crate::quarterwave::v_coat_thicknesses(a0, o0, i0, s0, wl0)?;
     let run = Run::new(values, u, r, VC, full)?;
     let x = seeds(values);
-    let uncertain_index = u[..4].iter().any(|s| *s > T::ZERO);
+    let x0 = x.first().copied().unwrap_or(D::c(f64::NAN));
+    let uncertain_index = u.iter().take(4).any(|s| *s > T::ZERO);
     let equal4 = a0 == o0 && o0 == i0 && i0 == s0;
     let near_equal = uncertain_index
-        && (1..4).all(|k| {
-            let d = x[k] - x[0];
+        && x.iter().skip(1).take(3).all(|xk| {
+            let d = *xk - x0;
             d.v.abs() <= 2.0 * run.sd(&d)
         });
     if near_equal {
@@ -682,8 +683,8 @@ pub fn ellipsometric_nsc_propagate<T: Float>(
     let w = run.range([true, false], [Some(FRAC_PI_2), None]);
     let ds = [c, s * x[1].cos(), s * x[1].sin()];
     let mut out = [Err(unavailable("no output")); 3];
-    for k in 0..3 {
-        out[k] = part(run.real(nominal[k], ds[k], w))?;
+    for ((slot, nom), d) in out.iter_mut().zip(nominal).zip(ds) {
+        *slot = part(run.real(nom, d, w))?;
     }
     if let [Err(a), Err(_), Err(_)] = out {
         return Err(a.into());

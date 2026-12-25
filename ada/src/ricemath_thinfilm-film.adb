@@ -852,7 +852,7 @@ is
       Qt  : constant Dual_Complex := Q_Dual (Nt, Xi);
       Two : constant Dual := Const (2.0);
    begin
-      if Pol = P.Ty.S then
+      if Pol in P.Ty.S then
          declare
             Den : constant Dual_Complex := Qi + Qt;
          begin
@@ -871,10 +871,14 @@ is
    function Flux_Dual
      (Pol : P.Polarization; N, Q : Dual_Complex) return Dual is
    begin
-      if Pol = P.Ty.S then
+      if Pol in P.Ty.S then
          return Q.Re;
       end if;
-      return ((N * Conj (Q)) / Conj (N)).Re;
+      declare
+         Z : constant Dual_Complex := (N * Conj (Q)) / Conj (N);
+      begin
+         return Z.Re;
+      end;
    end Flux_Dual;
 
    Sub_Re_Name : aliased constant String := "substrate.re";

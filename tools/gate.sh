@@ -48,6 +48,10 @@ step "python/pyproject.toml version equals the root Cargo.toml version"
 python3 -I tools/check_python_version.py
 python3 -I tools/test_check_python_version.py
 
+step "bibliography: sources and methods of the public functions"
+python3 -I tests/bibliography/test_bibliography.py
+python3 -I tools/bibliography.py --check
+
 step "user text: no plan row, task name or private file name in user pages and citations"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py

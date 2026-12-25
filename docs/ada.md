@@ -1705,7 +1705,7 @@ This section is for a reader who wants a standard deviation with the result.
 It covers the six functions of the angles package: `Brewster_Angle`, `Critical_Angle`,
 `Refraction_Angle`, `Tir_Phase_Shifts`, `Tir_Phase_Difference` and `Penetration_Depth`.
 The quarter-wave package has the forms of `Bragg_Reflectance`, `Ideal_Ar_Index` and
-`Bragg_Bandwidth`; they take an optional `Rho`, the correlation of every pair of inputs
+`Bragg_Bandwidth`, `Quarter_Wave_Thickness` and `Quarter_Wave_Ar_Reflectance`; they take an optional `Rho`, the correlation of every pair of inputs
 (default 0). The other functions have no uncertain form yet; run
 `python3 tests/test_ada_uncertainty_coverage.py --list-missing` for the list.
 

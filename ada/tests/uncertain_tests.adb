@@ -15,6 +15,7 @@ package body Uncertain_Tests is
    package Q renames Ricemath_Thinfilm.Instances.Quarterwave_Long_Float;
    package I renames Ricemath_Thinfilm.Instances.Incoherent_Long_Float;
    package F renames Ricemath_Thinfilm.Instances.Film_Long_Float;
+   package E renames Ricemath_Thinfilm.Instances.Ellipsometry_Long_Float;
    package AF renames Ricemath_Thinfilm.Instances.Angles_Float;
 
    Reference : constant String := "tests/data/uncertain_reference.tsv";
@@ -639,6 +640,140 @@ package body Uncertain_Tests is
          "angle near 0 warns");
    end Test_Film_Special;
 
+   function ME (V, U : Long_Float) return E.Measured
+   is (Value => V, Std_Dev => U);
+
+   --  Ellipsometry forms: ellipsometric_angles (4 inputs) and ellipsometric_nsc (2 inputs).
+   procedure Check_Ellipsometry
+     (Name : String; Comp : Natural; V, U, G : Six; Rho, W : Long_Float)
+   is
+      Out_Item : E.Ang.Output;
+      Grad     : E.Ang.Gradient := [others => 0.0];
+      Plain    : Long_Float;
+      N        : constant Positive := (if Name = "ellipsometric_nsc" then 2 else 4);
+   begin
+      if N = 2 then
+         declare
+            R : constant E.Triple_Measured_Result :=
+              E.Ellipsometric_Nsc (ME (V (1), U (1)), ME (V (2), U (2)), Rho);
+            P : constant E.Triple_Result := E.Ellipsometric_Nsc (V (1), V (2));
+         begin
+            Assert (R.Ok and then P.Ok, Name & ": call succeeds");
+            Out_Item := R.Items (Comp + 1);
+            Grad := R.Grads (Comp + 1);
+            Plain := P.Value (Comp + 1);
+         end;
+      else
+         declare
+            R : constant E.Ang.Pair_Measured_Result :=
+              E.Ellipsometric_Angles
+                (ME (V (1), U (1)), ME (V (2), U (2)), ME (V (3), U (3)),
+                 ME (V (4), U (4)), Rho);
+            P : constant E.Pair_Result :=
+              E.Ellipsometric_Angles ((V (1), V (2)), (V (3), V (4)));
+         begin
+            Assert (R.Ok and then P.Ok, Name & ": call succeeds");
+            Out_Item := R.Items (Comp + 1);
+            Grad := R.Grads (Comp + 1);
+            Plain := P.Value (Comp + 1);
+         end;
+      end if;
+      Assert
+        (Fixture_Reader.Bits (E.Ang.Value (Out_Item)) = Fixture_Reader.Bits (Plain),
+         Name & ": value has the bits of the plain result");
+      Assert (Near (E.Ang.Std_Dev (Out_Item), W), Name & ": std_dev" & Rho'Image);
+      for K in 1 .. N loop
+         Assert (Near (Grad (K), G (K)), Name & ": gradient" & K'Image);
+      end loop;
+   end Check_Ellipsometry;
+
+   procedure Test_Ellipsometry_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+                  V, U, G, Wv, Rv : Six;
+                  Dummy           : Natural;
+               begin
+                  if Name in "ellipsometric_angles" | "ellipsometric_nsc" then
+                     Split6 (Line (Tab (3) + 1 .. Tab (4) - 1), Dummy, V);
+                     Split6 (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
+                     Split6 (Line (Tab (5) + 1 .. Tab (6) - 1), Dummy, Rv);
+                     Split6 (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
+                     Split6 (Line (Tab (7) + 1 .. Line'Last), Dummy, Wv);
+                     Seen := Seen + 1;
+                     Check_Ellipsometry
+                       (Name,
+                        Natural'Value (Line (Tab (1) + 1 .. Tab (2) - 1)),
+                        V, U, G, Rv (1), Wv (1));
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 10, "rows of the ellipsometry group were checked");
+   end Test_Ellipsometry_Reference;
+
+   procedure Test_Ellipsometry_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Near_Psi : constant E.Triple_Measured_Result :=
+        E.Ellipsometric_Nsc (ME (0.001, 0.01), ME (1.0, 0.01));
+      Bad : constant E.Triple_Measured_Result :=
+        E.Ellipsometric_Nsc (ME (0.5, -1.0), ME (1.0, 0.01));
+      Bad_Rho : constant E.Ang.Pair_Measured_Result :=
+        E.Ellipsometric_Angles
+          (ME (0.3, 0.1), ME (-0.2, 0.1), ME (0.5, 0.1), ME (0.1, 0.1), 2.0);
+      Zero_Rs : constant E.Ang.Pair_Measured_Result :=
+        E.Ellipsometric_Angles
+          (ME (0.3, 0.1), ME (-0.2, 0.1), ME (0.0, 0.1), ME (0.0, 0.1));
+      Near_Rs : constant E.Ang.Pair_Measured_Result :=
+        E.Ellipsometric_Angles
+          (ME (0.3, 0.001), ME (-0.2, 0.001), ME (0.001, 0.01), ME (0.0, 0.01));
+      Seam : constant E.Ang.Pair_Measured_Result :=
+        E.Ellipsometric_Angles
+          (ME (-0.3, 0.001), ME (0.0, 0.01), ME (0.5, 0.001), ME (0.0, 0.001));
+   begin
+      Assert
+        (Near_Psi.Ok
+         and then E.Ang.Image (E.Ang.Note_Of (Near_Psi.Items (1)))
+                  = "near_limit: psi",
+         "psi near 0 warns");
+      Assert (not Bad.Ok, "negative std_dev is an error");
+      Assert (not Bad_Rho.Ok, "bad correlation is an error");
+      Assert (not Zero_Rs.Ok, "zero coefficient is an error");
+      Assert
+        (Near_Rs.Ok
+         and then E.Ang.Image (E.Ang.Note_Of (Near_Rs.Items (1)))
+                  = "near_limit: r_s",
+         "r_s near 0 warns");
+      Assert
+        (Seam.Ok
+         and then E.Ang.Image (E.Ang.Note_Of (Seam.Items (2)))
+                  = "near_limit: delta",
+         "phase near the seam warns");
+   end Test_Ellipsometry_Special;
+
    overriding
    function Name (T : Uncertain_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -676,6 +811,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Film_Special'Access,
          "Ada film forms: near limit and errors");
+      Register_Routine
+        (T, Test_Ellipsometry_Reference'Access,
+         "Ada ellipsometry forms agree with the reference table");
+      Register_Routine
+        (T, Test_Ellipsometry_Special'Access,
+         "Ada ellipsometry forms: near limit and errors");
       Register_Routine
         (T, Test_Literals'Access, "Plain literals stay unambiguous");
    end Register_Tests;

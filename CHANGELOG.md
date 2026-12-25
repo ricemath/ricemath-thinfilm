@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: `Bragg_Reflectance`, `Ideal_Ar_Index` and `Bragg_Bandwidth` accept `Measured` inputs (optional correlation `Rho`) and give a `Measured_Result`. Plain calls do not change.
 - C#: methods of the same name accept `Measured` inputs and give an `UncertainResult`; methods with the ending `Propagate` take spans and a correlation matrix. Plain calls do not change.
 
 - C release: new archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off and replayed against the baseline results). The normal archives do not change. See `docs/c-api.md`.

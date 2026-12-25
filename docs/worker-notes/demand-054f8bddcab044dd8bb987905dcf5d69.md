@@ -1,2 +1,3 @@
 - Plan: edit matlab/tests/run_tests.m to print file name and counts on failure, rerun verbose for that file, then prove with a temporary bad expected value via tools/gate.sh test step for matlab/tests.
 - 2026-12-25T18:36:50Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-054f8bddcab044dd8bb987905dcf5d69.md.
+- Edited run_tests.m (print FAILED line + verbose rerun). Proof on a copy with one bad assert: 'FAILED .../test_fake.m: 1 of 2 tests passed', return 1. miss_hit style/lint/metric (gate form) green. Full gate not run (time). Last line: committing.

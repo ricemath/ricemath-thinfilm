@@ -61,6 +61,7 @@ PAGES = [
     "go/README.md",
     "fortran/README.md",
     "r/README.md",
+    "cobol/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 ]
 PLAIN = "**In plain words:**"
@@ -123,6 +124,7 @@ def check_coverage(text: str, funcs: list[str], plain: dict[str, str]) -> list[s
     heads = re.findall(r"^#+ (.*)$", text, re.MULTILINE)
     ids = {norm(w) for h in heads for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", h)}
     ids |= {i[3:] for i in ids if i.startswith("new")}
+    ids |= {i[len("rmthinfilm"):] for i in ids if i.startswith("rmthinfilm")}
     skipped = set()
     for m in NOT_IN.finditer(text):
         skipped |= {norm(w) for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(1))}
@@ -198,6 +200,10 @@ def self_test() -> None:
     )
     assert check_functions_page(base, funcs) == []
     assert check_user_page("go/README.md", page, funcs, plain) == []
+    cobol = page.replace("### NewRafterLength", "### rm_thinfilm_rafter_length")
+    assert not check_user_page("cobol/README.md", cobol, funcs, plain)
+    broken = cobol.replace("rm_thinfilm_rafter_length", "x")
+    assert check_user_page("cobol/README.md", broken, funcs, plain)
     cases = {
         "missing function section": base.replace("### roof_pitch", "### other"),
         "missing plain words": base.replace(PLAIN + " Tells you a slope.", "x"),

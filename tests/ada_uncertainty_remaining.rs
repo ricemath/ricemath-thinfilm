@@ -29,11 +29,9 @@ fn list_missing_prints_no_name() {
 
 #[test]
 fn each_exception_has_a_reason() {
-    let text = std::fs::read_to_string(format!(
-        "{}/tests/test_ada_uncertainty_coverage.py",
-        root()
-    ))
-    .expect("script");
+    let text =
+        std::fs::read_to_string(format!("{}/tests/test_ada_uncertainty_coverage.py", root()))
+            .expect("script");
     assert!(text.contains("ADA_EXCEPTIONS: dict[str, str] = {}"));
 }
 

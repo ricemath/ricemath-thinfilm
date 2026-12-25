@@ -1,6 +1,9 @@
 package thinfilm
 
-import "math"
+import (
+	"errors"
+	"math"
+)
 
 // V-coat thicknesses and ellipsometric NSC with uncertainty, ported from
 // src/uncertain/optics.rs.
@@ -14,7 +17,8 @@ func partsOf[T Float](nominal []T, d []dual, u []T, l [][]float64, w *Warning, f
 	for i := range d {
 		res, err := outputF64(nominal[i], d[i].g, u, l, w, full, names)
 		if err != nil {
-			if _, ok := err.(*UnavailableError); !ok {
+			var ue *UnavailableError
+			if !errors.As(err, &ue) {
 				return nil, err
 			}
 			res = unavailableResult[T](err.Error())

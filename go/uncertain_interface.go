@@ -118,6 +118,7 @@ func ifaceDual(kind ifaceKind, p Polarization, vv []float64) zd {
 		return t
 	case kindReflectance:
 		return zd{r.re.mul(r.re).add(r.im.mul(r.im)), dualConst(0, n)}
+	case kindNormal, kindRough, kindRoughR, kindDebye, kindRoughT:
 	}
 	scale := dualConst(2*math.Pi, n).mul(x[6]).div(x[5])
 	s2 := scale.mul(scale)
@@ -127,9 +128,10 @@ func ifaceDual(kind ifaceKind, p Polarization, vv []float64) zd {
 		base, exponent = r, qi.mul(qt).scaleBy(s2.scale(-2))
 	case kindDebye:
 		base, exponent = r, qi.mul(qi).scaleBy(s2.scale(-2))
-	default:
+	case kindRoughT:
 		d := qi.sub(qt)
 		base, exponent = t, d.mul(d).scaleBy(s2.scale(0.5))
+	case kindNormal, kindReflection, kindTransmission, kindReflectance:
 	}
 	out := base.mul(exponent.exp())
 	if kind == kindRoughR {
@@ -139,12 +141,13 @@ func ifaceDual(kind ifaceKind, p Polarization, vv []float64) zd {
 }
 
 func ifaceNominal[T Float](kind ifaceKind, p Polarization, v []T) (Complex[T], error) {
-	switch kind {
-	case kindNormal:
+	if kind == kindNormal {
 		return NormalIndex(NewComplex(v[0], v[1]), v[2])
 	}
 	ni, nt := NewComplex(v[0], v[1]), NewComplex(v[2], v[3])
 	switch kind {
+	case kindNormal:
+		return Complex[T]{}, nil
 	case kindReflection:
 		return FresnelReflection(p, ni, nt, v[4])
 	case kindTransmission:
@@ -158,10 +161,24 @@ func ifaceNominal[T Float](kind ifaceKind, p Polarization, v []T) (Complex[T], e
 		return DebyeWallerReflection(p, ni, nt, v[4], v[5], v[6])
 	case kindRoughT:
 		return RoughTransmission(p, ni, nt, v[4], v[5], v[6])
-	default:
+	case kindRoughR:
 		x, err := RoughInterfaceReflectance(p, ni, nt, v[4], v[5], v[6])
 		return ComplexReal(x), err
 	}
+	return Complex[T]{}, nil
+}
+
+// ifaceInputCount is the number of inputs of one kind.
+func ifaceInputCount(kind ifaceKind) int {
+	switch kind {
+	case kindNormal:
+		return 3
+	case kindReflection, kindTransmission, kindReflectance:
+		return 5
+	case kindRough, kindDebye, kindRoughT, kindRoughR:
+		return 7
+	}
+	return 7
 }
 
 // ComplexResult holds the propagated real and imaginary parts of a complex
@@ -170,13 +187,7 @@ type ComplexResult[T Float] struct{ Re, Im Result[T] }
 
 func ifaceRun[T Float](kind ifaceKind, p Polarization, v, u []T, r [][]T, full bool) (ComplexResult[T], error) {
 	n := len(v)
-	want := 7
-	switch kind {
-	case kindNormal:
-		want = 3
-	case kindReflection, kindTransmission, kindReflectance:
-		want = 5
-	}
+	want := ifaceInputCount(kind)
 	if n != want || len(u) != want {
 		return ComplexResult[T]{}, &InvalidInputError{Name: "values", Reason: "length differs from the input count"}
 	}
@@ -203,27 +214,15 @@ func ifaceRun[T Float](kind ifaceKind, p Polarization, v, u []T, r [][]T, full b
 		pairs = pairs[:1]
 	}
 	for _, pr := range pairs {
-		if float64(v[xiPos]) <= 0 && u[xiPos] <= 0 {
-			continue
-		}
-		gapSD := deviation64(gapGradient(pr[0]), u, l)
-		kSD := float64(u[pr[1]])
-		if (gapSD > 0 || kSD > 0) && math.Abs(float64(v[pr[0]])-float64(v[xiPos])) <= 2*gapSD && float64(v[pr[1]]) <= 2*kSD {
-			reason := "incident/index and tangential_index have a direction-dependent derivative"
-			if pr[2] == 1 {
-				reason = "transmitted and tangential_index have a direction-dependent derivative"
-			}
+		if reason := directionReason(v, u, l, pr, xiPos, gapGradient(pr[0])); reason != "" {
 			return ComplexResult[T]{}, &UnavailableError{Reason: reason}
 		}
 	}
 	w := limits(v, u, names, -1)
-	anyU := false
-	for _, sd := range u {
-		anyU = anyU || sd > 0
-	}
+	hasU := anyU(u)
 	for _, pr := range pairs {
 		if float64(v[pr[1]]) <= 2*float64(u[pr[1]]) &&
-			math.Abs(float64(v[pr[0]])-float64(v[xiPos])) <= 2*deviation64(gapGradient(pr[0]), u, l) && anyU && w == nil {
+			math.Abs(float64(v[pr[0]])-float64(v[xiPos])) <= 2*deviation64(gapGradient(pr[0]), u, l) && hasU && w == nil {
 			name := "index/tangential_index"
 			if pr[2] == 1 {
 				name = "transmitted/tangential_index"
@@ -237,14 +236,16 @@ func ifaceRun[T Float](kind ifaceKind, p Polarization, v, u []T, r [][]T, full b
 	if errRe != nil && errIm != nil {
 		return ComplexResult[T]{}, &UnavailableError{Reason: "index/tangential_index has no finite single derivative"}
 	}
-	fail := func(res Result[T], e error) Result[T] {
-		if e != nil {
-			res = unavailableResult[T](e.Error())
-			res.Err = e
-		}
-		return res
+	return ComplexResult[T]{Re: failedPart(re, errRe), Im: failedPart(im, errIm)}, nil
+}
+
+// failedPart marks one part of a complex result as unavailable when it has an error.
+func failedPart[T Float](res Result[T], e error) Result[T] {
+	if e != nil {
+		res = unavailableResult[T](e.Error())
+		res.Err = e
 	}
-	return ComplexResult[T]{Re: fail(re, errRe), Im: fail(im, errIm)}, nil
+	return res
 }
 
 func ifaceReal[T Float](kind ifaceKind, p Polarization, v, u []T, r [][]T, full bool) (Result[T], error) {
@@ -348,4 +349,20 @@ func RoughInterfaceReflectanceU[T Float](polarization Polarization, incidentRe, 
 // RoughInterfaceReflectancePropagate takes the values of RoughReflectionPropagate.
 func RoughInterfaceReflectancePropagate[T Float](polarization Polarization, values, stdDev []T, correlation [][]T) (Result[T], error) {
 	return ifaceReal(kindRoughR, polarization, values, stdDev, correlation, true)
+}
+
+// directionReason gives the reason when a pair of inputs has a direction-dependent derivative.
+func directionReason[T Float](v, u []T, l [][]float64, pr [3]int, xiPos int, grad []float64) string {
+	if float64(v[xiPos]) <= 0 && u[xiPos] <= 0 {
+		return ""
+	}
+	gapSD := deviation64(grad, u, l)
+	kSD := float64(u[pr[1]])
+	if (gapSD > 0 || kSD > 0) && math.Abs(float64(v[pr[0]])-float64(v[xiPos])) <= 2*gapSD && float64(v[pr[1]]) <= 2*kSD {
+		if pr[2] == 1 {
+			return "transmitted and tangential_index have a direction-dependent derivative"
+		}
+		return "incident/index and tangential_index have a direction-dependent derivative"
+	}
+	return ""
 }

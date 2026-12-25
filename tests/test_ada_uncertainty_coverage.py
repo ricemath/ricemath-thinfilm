@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 
 C_FORM = re.compile(r"\brm_thinfilm_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)(?:_f32)?\s*\(")
-ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z0-9_]+)\s*(\((?:[^;()]|\([^()]*\))*\))?\s*return\b", re.DOTALL | re.IGNORECASE)
+ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z0-9_]+)\s*(\((?:[^()]|\([^()]*\))*\))?\s*return\b", re.DOTALL | re.IGNORECASE)
 
 
 def c_names(header_dir):

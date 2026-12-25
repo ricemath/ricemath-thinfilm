@@ -495,6 +495,8 @@ Answer : constant Ellipsometry.Triple_Result := Ellipsometry.Ellipsometric_Nsc
 
 Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read `Answer.Failure`.
 
+**Uncertain forms (Ellipsometry):** `Ellipsometric_Nsc (Psi, Phase : Measured; Rho : Real := 0.0) return Triple_Measured_Result` and `Ellipsometric_Angles (Rp_Re, Rp_Im, Rs_Re, Rs_Im : Measured; Rho : Real := 0.0) return Pair_Measured_Result`. Each gives the value (the bits of the plain result), the standard deviation (full gradient, one correlation Rho for every pair), the note and the gradient. The note is `near_limit` for `psi` within 2 Std_Dev of 0 or pi/2, for `r_p` or `r_s` within 2 Std_Dev of 0, and for `delta` near the cut of the negative real axis.
+
 ### Pseudo_Dielectric_From_Angles
 
 Pseudo_Dielectric (tan(psi) exp(i delta), 1, ambient, angle). Errors propagate from Rho_From_Angles then Pseudo_Dielectric.

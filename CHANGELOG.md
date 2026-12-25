@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: `Ellipsometric_Angles` and `Ellipsometric_Nsc` accept `Measured` inputs (optional correlation `Rho`) and give the value, the standard deviation, the gradient and the note. Plain calls do not change.
 - Ada: `Bragg_Reflectance`, `Ideal_Ar_Index` and `Bragg_Bandwidth` accept `Measured` inputs (optional correlation `Rho`) and give a `Measured_Result`. Plain calls do not change.
 - C#: methods of the same name accept `Measured` inputs and give an `UncertainResult`; methods with the ending `Propagate` take spans and a correlation matrix. Plain calls do not change.
 

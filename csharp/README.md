@@ -1,6 +1,6 @@
 # ricemath-thinfilm for C# and .NET
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-thinfilm/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-thinfilm/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-thinfilm/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-thinfilm/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-thinfilm/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-thinfilm/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-thinfilm/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-thinfilm/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-thinfilm/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-thinfilm/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-thinfilm/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-thinfilm/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-thinfilm/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-thinfilm/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-thinfilm/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-thinfilm/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-thinfilm/blob/main/cobol/README.md)
 
 Calculate how thin coatings reflect, transmit and absorb light. You can also
 calculate ellipsometry angles, coating thicknesses and colour from your own
@@ -10,28 +10,21 @@ Source and releases: https://github.com/ricemath/ricemath-thinfilm/tree/main/csh
 
 ## Install
 
-```sh
-dotnet add package RiceMath.Thinfilm
-```
-
-The package has no dependency and holds the C library `ricemath_thinfilm_capi` in
-`runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64,
-osx-arm64 and win-x64. The package has no library for win-arm64, because no release
-workflow builds that platform. On win-arm64, build the C library yourself and set
-`RICEMATH_THINFILM_LIB`.
-
-To build from source instead, build the C library for your platform with Cargo, then
-the assembly. The file name is `libricemath_thinfilm_capi.so` on Linux,
-`libricemath_thinfilm_capi.dylib` on macOS or `ricemath_thinfilm_capi.dll` on Windows.
-From the source directory:
+The package is not on NuGet yet. Until then, build it from the source. Build the C library
+for your platform with Cargo, then the assembly. The file name of the C library is
+`libricemath_thinfilm_capi.so` on Linux, `libricemath_thinfilm_capi.dylib` on macOS or
+`ricemath_thinfilm_capi.dll` on Windows. From the source directory:
 
 ```sh
-cargo build --offline --locked --release -p ricemath-thinfilm-capi
+cargo build --release -p ricemath-thinfilm-capi
 dotnet build csharp/src/RiceMath.Thinfilm.csproj -c Release
+dotnet add reference csharp/src/RiceMath.Thinfilm.csproj
+export RICEMATH_THINFILM_LIB="$PWD/target/release/libricemath_thinfilm_capi.so"
 ```
 
-Add a reference to the built `RiceMath.Thinfilm.dll` from your project. The loader
-tries these locations in order:
+Run `dotnet add reference` in the folder of your own project and give the path of the
+project file from there. Set the environment variable `RICEMATH_THINFILM_LIB` to the full
+path of the C library. The loader tries these locations in order:
 
 1. The file named by the environment variable `RICEMATH_THINFILM_LIB`.
 2. The library in `runtimes/<rid>/native/` or next to the assembly (the NuGet package puts it there).
@@ -39,6 +32,18 @@ tries these locations in order:
 
 If none works, the error message names the variable `RICEMATH_THINFILM_LIB` and the
 expected file name.
+
+When the package is on NuGet, this command installs it:
+
+```sh
+dotnet add package RiceMath.Thinfilm
+```
+
+The package will have no dependency and will hold the C library `ricemath_thinfilm_capi` in
+`runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64,
+osx-arm64 and win-x64. It will have no library for win-arm64, because no release
+workflow builds that platform. On win-arm64, build the C library yourself and set
+`RICEMATH_THINFILM_LIB`.
 
 ## Example
 

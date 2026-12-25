@@ -1,6 +1,6 @@
 # ricemath-thinfilm for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-thinfilm/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-thinfilm/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-thinfilm/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-thinfilm/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-thinfilm/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-thinfilm/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-thinfilm/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-thinfilm/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-thinfilm/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-thinfilm/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-thinfilm/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-thinfilm/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-thinfilm/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-thinfilm/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-thinfilm/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-thinfilm/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-thinfilm/blob/main/cobol/README.md)
 
 Calculate how thin coatings reflect, transmit and absorb light. You can also
 calculate ellipsometry angles, coating thicknesses and colour from your own
@@ -8,7 +8,23 @@ spectral weights. Use Java 22 or later. No third-party Java package is needed.
 
 ## Install
 
-Add one dependency. The jar holds the C library of each platform, so you install no C library.
+The package is not on Maven Central yet. Until then, build it from the source. Build the C
+shared library for your platform with Cargo. Its name is
+`libricemath_thinfilm_capi.so` on Linux, `libricemath_thinfilm_capi.dylib` on macOS or
+`ricemath_thinfilm_capi.dll` on Windows. From the source directory:
+
+```sh
+cargo build --release -p ricemath-thinfilm-capi
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/thinfilm/*.java
+jar --create --file target/ricemath-thinfilm.jar -C target/java/classes .
+```
+
+Set the system property `ricemath.thinfilm.lib` to the full path of the C library when you
+run Java (see the example below). The environment variable `RICEMATH_THINFILM_LIB` does the same.
+
+When the package is on Maven Central, this command installs it. The jar will hold the C
+library of each platform, so you will install no C library.
 
 Maven:
 
@@ -30,18 +46,7 @@ Platforms in the jar (folder `native/<os>-<arch>/`): `linux-x86_64`, `linux-aarc
 `macos-x86_64`, `macos-aarch64` and `windows-x86_64`. On another platform the loader
 error names the platform; set the property `ricemath.thinfilm.lib` to your own build.
 
-## Build from source
-
-Build the C shared library for your platform with Cargo. Its name is
-`libricemath_thinfilm_capi.so` on Linux, `libricemath_thinfilm_capi.dylib` on macOS or
-`ricemath_thinfilm_capi.dll` on Windows. From the source directory:
-
-```sh
-cargo build --offline --locked --release -p ricemath-thinfilm-capi
-mkdir -p target/java/classes
-javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/thinfilm/*.java
-jar --create --file target/ricemath-thinfilm.jar -C target/java/classes .
-```
+## Run an example
 
 Save the example below as `Example.java`. Compile and run it on Linux:
 

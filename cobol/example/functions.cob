@@ -19,6 +19,9 @@
        01 SUBSTRATE.
            05 SUB-RE      COMP-2 VALUE 1.5.
            05 SUB-IM      COMP-2 VALUE 0.0.
+       01 INCIDENT-INDEX.
+           05 INC-RE      COMP-2 VALUE 1.0.
+           05 INC-IM      COMP-2 VALUE 0.0.
        01 R-P.
            05 RP-RE       COMP-2 VALUE 0.2.
            05 RP-IM       COMP-2 VALUE 0.0.
@@ -39,9 +42,9 @@
        01 TRIPLE-OUT.
            05 TRIPLE-VALUE COMP-2 OCCURS 3.
        01 RESULT          COMP-2.
-       01 SHOW            PIC -9.9(6).
-       01 SHOW-2          PIC -9.9(6).
-       01 SHOW-3          PIC -9.9(6).
+       01 SHOW            PIC -9(3).9(6).
+       01 SHOW-2          PIC -9(3).9(6).
+       01 SHOW-3          PIC -9(3).9(6).
        01 RC              BINARY-LONG.
        PROCEDURE DIVISION.
        MAIN.
@@ -53,10 +56,9 @@
            DISPLAY 'critical_angle ' SHOW ' status ' RC
       * One boundary: P reflectance, air to glass, at 30 degrees.
            MOVE 0.5 TO TANGENTIAL
-           MOVE 1.0 TO RM-COMPLEX-RE
            CALL 'rm_thinfilm_interface_reflectance' USING
                BY VALUE RM-POLARIZATION-P
-               BY REFERENCE RM-LAYER-TABLE RM-LAYER-TABLE
+               BY REFERENCE INCIDENT-INDEX SUBSTRATE
                BY VALUE TANGENTIAL
                BY REFERENCE RESULT DETAIL RETURNING RC
            MOVE RESULT TO SHOW
@@ -93,7 +95,7 @@
            DISPLAY 'slab_reflectance ' SHOW ' status ' RC
       * Design: the quarter-wave thickness and a mirror of 5 pairs.
            CALL 'rm_thinfilm_quarter_wave_thickness' USING
-               BY VALUE LOW WAVELENGTH TANGENTIAL
+               BY VALUE LOW WAVELENGTH ZERO-ANGLE
                BY REFERENCE RESULT DETAIL RETURNING RC
            MOVE RESULT TO SHOW
            DISPLAY 'quarter_wave_thickness ' SHOW ' status ' RC

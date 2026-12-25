@@ -1,0 +1,10 @@
+critical_angle  000.729727 status +0000000000
+interface_reflectance  000.025249 status +0000000000
+film_reflectance  000.014110 status +0000000000
+stack_reflectance  000.014110 status +0000000000
+slab_reflectance  000.049717 status +0000000000
+quarter_wave_thickness  099.637681 status +0000000000
+bragg_reflectance  000.984004 status +0000000000
+tristimulus  050.000000  100.000000  025.000000 status +0000000000
+chromaticity  000.285714  000.571428 status +0000000000
+ellipsometric_angles  000.463647  000.000000 status +0000000000

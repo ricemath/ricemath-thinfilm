@@ -35,3 +35,8 @@ Feature: Ada uncertainty forms, first group of nine
     Given interface_reflectance has an overload and a replay test
     When cargo test --test uncertain_coverage runs
     Then ADA_PENDING does not contain it and no_function_in_scope_is_left_out passes (tests/uncertain_coverage.rs)
+
+  Scenario: Debye-Waller reflection form agrees with the reference data and the core
+    Given the reference rows of debye_waller_reflection (correlation 0.0 and 0.4, S and P), a correlated, a near-limit and a no-value case
+    When the Ada overload is called with Measured inputs
+    Then the value has the plain bits, the std_dev and the gradient agree with the reference data and the special cases agree with the core (ada/tests/uncertain_tests.adb, Test_Debye_Reference and Test_Debye_Special)

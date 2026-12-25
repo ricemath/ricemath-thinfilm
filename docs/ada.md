@@ -1709,6 +1709,8 @@ The quarter-wave package has the forms of `Bragg_Reflectance`, `Ideal_Ar_Index` 
 (default 0).
 `Interface_Reflectance` of the plane-interface package has an uncertain form too. It takes a `Measured_Complex` (`Re` and `Im`, each a `Measured`; the C header uses the same layout) for the incident and transmitted index and a `Measured` tangential index, and returns `Interface_Measured_Result` with the value, the standard deviation, the gradient (5 places) and the note. `Check_Std_Dev (Z)` gives Invalid_Input `std_dev` when a standard deviation of a `Measured_Complex` is not finite or is below 0. When the index is within 2 standard deviations of the tangential index with `k` within 2 standard deviations of 0, the call gives No_Value, as the Rust core gives an unavailable output.
 `Fresnel_Reflection` and `Fresnel_Transmission` have the same uncertain inputs and return `Complex_Measured_Result`: an `Output` and a gradient (5 places) for the real part (`Re_Item`, `Re_Grad`) and for the imaginary part (`Im_Item`, `Im_Grad`). A part with no finite standard deviation is unavailable; when both are, the call gives No_Value.
+
+`Debye_Waller_Reflection` has the same uncertain inputs plus `Wavelength` and `Roughness` (both `Measured`) and returns `Rough_Complex_Measured_Result`: as `Complex_Measured_Result`, with 7-place gradients (incident re, im, transmitted re, im, tangential index, wavelength, roughness). Errors, the near_limit note and the No_Value rule are those of the uncertain `Fresnel_Reflection`.
 The other functions have no uncertain form yet; run
 `python3 tests/test_ada_uncertainty_coverage.py --list-missing` for the list.
 

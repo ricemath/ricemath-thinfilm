@@ -429,8 +429,8 @@ is
             Ddi  : constant Real := T * Cd;
             --  g = (1 - rho) / (1 + rho)
             Dn   : constant Real := (1.0 + Rr) * (1.0 + Rr) + Ri * Ri;
-            Gre  : constant Real := ((1.0 - Rr) * (1.0 + Rr) - (-Ri) * Ri) / Dn;
-            Gim  : constant Real := ((-Ri) * (1.0 + Rr) - (1.0 - Rr) * Ri) / Dn;
+            Gre  : constant Real := ((1.0 - Rr) * (1.0 + Rr) - Ri * Ri) / Dn;
+            Gim  : constant Real := (-2.0 * Ri) / Dn;
             --  dg/drho = -2 / (1 + rho)^2 ; (1 + rho)^2 = (a, b)
             A2   : constant Real := (1.0 + Rr) * (1.0 + Rr) - Ri * Ri;
             B2   : constant Real := 2.0 * (1.0 + Rr) * Ri;

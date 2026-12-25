@@ -446,8 +446,9 @@ def functions_page(text: str, works: dict, funcs: dict, gaps: dict) -> str:
         e = funcs.get(m.group(1)) if m else None
         if m and e is not None:
             body = re.sub(r"(?m)^\*\*Sources:\*\*.*\n\n?", "", part).rstrip("\n")
-            part = body + "\n\n" + sources_line(m.group(1), e, works, gaps) + "\n\n"  # noqa: PLW2901
-        out.append(part)
+            out.append(body + "\n\n" + sources_line(m.group(1), e, works, gaps) + "\n\n")
+        else:
+            out.append(part)
     return "".join(out)
 
 

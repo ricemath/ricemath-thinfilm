@@ -2079,27 +2079,6 @@ package body Uncertain_Tests is
       Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
    end Test_Interface_Special;
 
-   overriding
-   --  Slab and V coat forms: seven and five inputs, with their own reader of the table.
-   type Seven is array (1 .. 7) of Long_Float;
-
-   procedure Split7 (Field : String; Count : out Natural; Item : out Seven) is
-      Start      : Positive := Field'First;
-      Ok, Absent : Boolean;
-   begin
-      Count := 0;
-      Item := [others => 0.0];
-      for K in Field'First .. Field'Last + 1 loop
-         if K > Field'Last or else Field (K) = ';' then
-            Count := Count + 1;
-            Fixture_Reader.Parse_Number
-              (Field (Start .. K - 1), Item (Count), Absent, Ok);
-            Assert (Ok, "number in the reference table: " & Field);
-            Start := K + 1;
-         end if;
-      end loop;
-   end Split7;
-
    function ML (Re, Im, D : Long_Float; U : Long_Float := 0.0)
      return I.Measured_Layer
    is (Index_Re  => (Value => Re, Std_Dev => U),
@@ -2133,16 +2112,15 @@ package body Uncertain_Tests is
                     Line (Line'First .. Tab (1) - 1);
                   V, U, G, W : Seven;
                   Rv         : Seven;
-                  Dummy      : Natural;
                begin
                   if Name in "slab_reflectance" | "slab_transmittance"
                     | "v_coat_thicknesses"
                   then
-                     Split7 (Line (Tab (3) + 1 .. Tab (4) - 1), Dummy, V);
-                     Split7 (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
-                     Split7 (Line (Tab (5) + 1 .. Tab (6) - 1), Dummy, Rv);
-                     Split7 (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
-                     Split7 (Line (Tab (7) + 1 .. Line'Last), Dummy, W);
+                     Split7 (Line (Tab (3) + 1 .. Tab (4) - 1), V);
+                     Split7 (Line (Tab (4) + 1 .. Tab (5) - 1), U);
+                     Split7 (Line (Tab (5) + 1 .. Tab (6) - 1), Rv);
+                     Split7 (Line (Tab (6) + 1 .. Tab (7) - 1), G);
+                     Split7 (Line (Tab (7) + 1 .. Line'Last), W);
                   end if;
                   if Name in "slab_reflectance" | "slab_transmittance" then
                      declare
@@ -2338,6 +2316,7 @@ package body Uncertain_Tests is
       Assert (not V_Err.Ok, "V coat: a plain error is returned");
    end Test_Slab_Special;
 
+   overriding
    procedure Register_Tests (T : in out Uncertain_Case) is
       use AUnit.Test_Cases.Registration;
    begin

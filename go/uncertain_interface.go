@@ -19,6 +19,7 @@ func (a zd) sub(o zd) zd { return zd{a.re.sub(o.re), a.im.sub(o.im)} }
 func (a zd) mul(o zd) zd {
 	return zd{a.re.mul(o.re).sub(a.im.mul(o.im)), a.re.mul(o.im).add(a.im.mul(o.re))}
 }
+
 func (a zd) div(o zd) zd {
 	d := o.re.mul(o.re).add(o.im.mul(o.im))
 	return zd{

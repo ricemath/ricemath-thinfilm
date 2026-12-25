@@ -107,8 +107,10 @@ func vCoatRun[T Float](values, u []T, r [][]T, full bool) ([2]Result[T], error) 
 				d    dual
 				name string
 			}{
-				{a, "substrate - ambient"}, {b, "inner - sqrt(ambient substrate)"},
-				{c, "sqrt(ambient substrate) - outer"}, {e, "outer sqrt(substrate) - inner sqrt(ambient)"},
+				{a, "substrate - ambient"},
+				{b, "inner - sqrt(ambient substrate)"},
+				{c, "sqrt(ambient substrate) - outer"},
+				{e, "outer sqrt(substrate) - inner sqrt(ambient)"},
 			} {
 				if anyU(u) && math.Abs(it.d.v) <= 2*sdOf(it.d, u, l) {
 					w = &Warning{Kind: WarningNearLimit, Input: it.name}

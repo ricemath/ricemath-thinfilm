@@ -1,14 +1,15 @@
 //! The C examples of docs/c-api.md: each C block with a `printf` is compiled, run, and its output compared with the text block after it.
 #[cfg(all(test, unix, not(target_env = "musl")))]
+mod tool_present;
+
+#[cfg(all(test, unix, not(target_env = "musl")))]
 mod tests {
-    #[path = "tool_present/mod.rs"]
-    mod tool_present;
 
     use core::error::Error;
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::process::Command;
-    use tool_present::tool_present;
+    use super::tool_present::tool_present;
 
     struct Block {
         lang: String,

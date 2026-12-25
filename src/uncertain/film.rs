@@ -232,8 +232,17 @@ fn power<const N: usize>(p: Polarization, t: Z<N>, ni: Z<N>, nt: Z<N>, xi: D<N>)
 // The Airy amplitudes (r, t) of the film; also gives the ambient index, beta and xi.
 // x holds ambient, film.re, film.im, thickness, then the substrate, wavelength and angle last.
 fn airy<const N: usize>(p: Polarization, x: &[D<N>; N], sub: Z<N>) -> (Z<N>, Z<N>, Z<N>, D<N>) {
-    let (ambient, film, d) = (x[0], Z { re: x[1], im: x[2] }, x[3]);
-    let (wl, angle) = (x[N - 2], x[N - 1]);
+    // N is at least 6 here; NaN would show a broken layout instead of hiding it.
+    let nan = D::c(f64::NAN);
+    let mut head = x.iter().copied();
+    let mut next = || head.next().unwrap_or(nan);
+    let (ambient, film_re, film_im, d) = (next(), next(), next(), next());
+    let film = Z {
+        re: film_re,
+        im: film_im,
+    };
+    let wl = x.iter().nth_back(1).copied().unwrap_or(nan);
+    let angle = x.last().copied().unwrap_or(nan);
     let xi = ambient * angle.sin();
     let n0 = Z::real(ambient);
     let (r01, t01) = coeffs(p, n0, film, xi);
@@ -246,13 +255,13 @@ fn airy<const N: usize>(p: Polarization, x: &[D<N>; N], sub: Z<N>) -> (Z<N>, Z<N
 }
 pub(super) fn seeds<T: Float, const N: usize>(v: [T; N]) -> [D<N>; N] {
     {
-    let mut i = 0;
-    v.map(|x| {
-        let d = D::var(i, x.to_f64());
-        i += 1;
-        d
-    })
-}
+        let mut i = 0;
+        v.map(|x| {
+            let d = D::var(i, x.to_f64());
+            i += 1;
+            d
+        })
+    }
 }
 fn unit_warn<T: Float, const N: usize>(
     v: [T; N],

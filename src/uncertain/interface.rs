@@ -50,6 +50,31 @@ fn flux_derivative(
         }
     }
 }
+// Roughness phase scale and its slope; unit(5) and unit(6) seed wavelength and roughness.
+fn roughness_scale(roughness: f64, wavelength: f64, dwl: f64, drough: f64) -> (f64, f64) {
+    let scale = 2.0 * core::f64::consts::PI * roughness / wavelength;
+    let dscale = 2.0
+        * core::f64::consts::PI
+        * (drough / wavelength - (roughness / wavelength) * dwl / wavelength);
+    (scale, dscale)
+}
+type Side = (Complex<f64>, Complex<f64>, Complex<f64>, Complex<f64>);
+// Slope of the transmittance: incident and transmitted (n, q, dn, dq), then (t, dt).
+fn transmittance_slope(
+    p: Polarization,
+    i: Side,
+    t_side: Side,
+    td: (Complex<f64>, Complex<f64>),
+) -> Complex<f64> {
+    let ((ni, qi, dni, dqi), (nt, qt, dnt, dqt), (t, dt)) = (i, t_side, td);
+    let fi = crate::interface::flux(p, ni, qi);
+    let ft = crate::interface::flux(p, nt, qt);
+    let dfi = flux_derivative(p, ni, qi, dni, dqi);
+    let dft = flux_derivative(p, nt, qt, dnt, dqt);
+    Complex::real(
+        2.0 * (t.conj() * dt).re * (ft / fi) + t.norm_sqr() * (dft / fi - (ft / fi) * (dfi / fi)),
+    )
+}
 // Differentiate the mathematical coefficients, never the floating-point implementation's branches.
 fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
     let [nr, nk, tr, tk, xi, wavelength, roughness] = v;
@@ -87,20 +112,10 @@ fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
         Kind::Transmission => dt,
         Kind::Reflectance => Complex::real(2.0 * (r.conj() * dr).re),
         Kind::Transmittance => {
-            let fi = crate::interface::flux(p, ni, qi);
-            let ft = crate::interface::flux(p, nt, qt);
-            let dfi = flux_derivative(p, ni, qi, dni, dqi);
-            let dft = flux_derivative(p, nt, qt, dnt, dqt);
-            Complex::real(
-                2.0 * (t.conj() * dt).re * (ft / fi)
-                    + t.norm_sqr() * (dft / fi - (ft / fi) * (dfi / fi)),
-            )
+            transmittance_slope(p, (ni, qi, dni, dqi), (nt, qt, dnt, dqt), (t, dt))
         }
         Kind::RoughT => {
-            let scale = 2.0 * core::f64::consts::PI * roughness / wavelength;
-            let dscale = 2.0
-                * core::f64::consts::PI
-                * (unit(6) / wavelength - (roughness / wavelength) * unit(5) / wavelength);
+            let (scale, dscale) = roughness_scale(roughness, wavelength, unit(5), unit(6));
             let diff = qi - qt;
             let slope_diff = dqi - dqt;
             let exponent = (diff * diff).scale(0.5 * scale * scale);
@@ -111,10 +126,7 @@ fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
         }
         Kind::RoughR => {
             let product = qi * qt;
-            let scale = 2.0 * core::f64::consts::PI * roughness / wavelength;
-            let dscale = 2.0
-                * core::f64::consts::PI
-                * (unit(6) / wavelength - (roughness / wavelength) * unit(5) / wavelength);
+            let (scale, dscale) = roughness_scale(roughness, wavelength, unit(5), unit(6));
             let exponent = product.scale(-2.0 * scale * scale);
             let dexponent = (dqi * qt + qi * dqt).scale(-2.0 * scale * scale)
                 + product.scale(-4.0 * scale * dscale);
@@ -134,10 +146,7 @@ fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
             } else {
                 (qi * dqi).scale(2.0)
             };
-            let scale = 2.0 * core::f64::consts::PI * roughness / wavelength;
-            let dscale = 2.0
-                * core::f64::consts::PI
-                * (unit(6) / wavelength - (roughness / wavelength) * unit(5) / wavelength);
+            let (scale, dscale) = roughness_scale(roughness, wavelength, unit(5), unit(6));
             let exponent = product.scale(-2.0 * scale * scale);
             let dexponent =
                 dproduct.scale(-2.0 * scale * scale) + product.scale(-4.0 * scale * dscale);

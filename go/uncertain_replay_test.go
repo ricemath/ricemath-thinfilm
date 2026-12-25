@@ -9,11 +9,28 @@ import (
 )
 
 // replayFn runs one reference function and returns the result chosen by component.
-type replayFn func(v, u []float64, r [][]float64, component int) (Result[float64], error)
+type replayFn func(v, u []float64, r [][]float64, component int, pol Polarization) (Result[float64], error)
 
 func single(f func(v, u []float64, r [][]float64) (Result[float64], error)) replayFn {
-	return func(v, u []float64, r [][]float64, _ int) (Result[float64], error) {
+	return func(v, u []float64, r [][]float64, _ int, _ Polarization) (Result[float64], error) {
 		return f(v, u, r)
+	}
+}
+
+// cplx picks the real part (component 0) or imaginary part (component 1) of a complex result.
+func cplx(f func(p Polarization, v, u []float64, r [][]float64) (ComplexResult[float64], error)) replayFn {
+	return func(v, u []float64, r [][]float64, c int, p Polarization) (Result[float64], error) {
+		x, err := f(p, v, u, r)
+		if c == 1 {
+			return x.Im, err
+		}
+		return x.Re, err
+	}
+}
+
+func realP(f func(p Polarization, v, u []float64, r [][]float64) (Result[float64], error)) replayFn {
+	return func(v, u []float64, r [][]float64, _ int, p Polarization) (Result[float64], error) {
+		return f(p, v, u, r)
 	}
 }
 
@@ -31,14 +48,24 @@ func replayTable() map[string]replayFn {
 		"ideal_ar_index":              single(IdealArIndexPropagate[float64]),
 		"quarter_wave_ar_reflectance": single(QuarterWaveArReflectancePropagate[float64]),
 		"bragg_bandwidth":             single(BraggBandwidthPropagate[float64]),
-		"tir_phase_shifts": func(v, u []float64, r [][]float64, c int) (Result[float64], error) {
+		"normal_index": cplx(func(_ Polarization, v, u []float64, r [][]float64) (ComplexResult[float64], error) {
+			return NormalIndexPropagate(v, u, r)
+		}),
+		"fresnel_reflection":          cplx(FresnelReflectionPropagate[float64]),
+		"fresnel_transmission":        cplx(FresnelTransmissionPropagate[float64]),
+		"rough_reflection":            cplx(RoughReflectionPropagate[float64]),
+		"debye_waller_reflection":     cplx(DebyeWallerReflectionPropagate[float64]),
+		"rough_transmission":          cplx(RoughTransmissionPropagate[float64]),
+		"interface_reflectance":       realP(InterfaceReflectancePropagate[float64]),
+		"rough_interface_reflectance": realP(RoughInterfaceReflectancePropagate[float64]),
+		"tir_phase_shifts": func(v, u []float64, r [][]float64, c int, _ Polarization) (Result[float64], error) {
 			x, err := TirPhaseShiftsPropagate(v, u, r)
 			return x[c], err
 		},
-		"film_extremum_wavelength": func(v, u []float64, r [][]float64, _ int) (Result[float64], error) {
+		"film_extremum_wavelength": func(v, u []float64, r [][]float64, _ int, _ Polarization) (Result[float64], error) {
 			return FilmExtremumWavelengthPropagate(v, u, 4, r)
 		},
-		"bragg_reflectance": func(v, u []float64, r [][]float64, _ int) (Result[float64], error) {
+		"bragg_reflectance": func(v, u []float64, r [][]float64, _ int, _ Polarization) (Result[float64], error) {
 			return BraggReflectancePropagate(4, v, u, r)
 		},
 	}
@@ -100,7 +127,11 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		comp := must(strconv.Atoi(f[1]))
 		v, u := replayFloats(t, f[3]), replayFloats(t, f[4])
 		rho := replayFloats(t, f[5])[0]
-		got, err := fn(v, u, replayCorrelation(len(v), rho), comp)
+		pol := PolarizationS
+		if f[2] == "P" {
+			pol = PolarizationP
+		}
+		got, err := fn(v, u, replayCorrelation(len(v), rho), comp, pol)
 		if err != nil {
 			t.Fatalf("%s: %v", f[0], err)
 		}

@@ -1,0 +1,132 @@
+//! Coverage gate: each function of the C header with a `_u` or `_propagate` form has the same
+//! form in go/. The test reads only the C header and the go/ sources (no logfile).
+
+use std::collections::BTreeSet;
+use std::fs;
+use std::path::Path;
+
+/// Functions that cannot have a Go form. Each entry: (C base name, reason).
+const NO_GO_FORM: &[(&str, &str)] = &[];
+
+/// Form kinds: the C suffix and the Go suffix.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+enum Kind {
+    U,
+    Propagate,
+}
+
+fn root(path: &str) -> std::path::PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(path)
+}
+
+/// C base names (without the `rm_thinfilm_` prefix and without `_f32`) with their form kind.
+/// The `_f32` form counts with its f64 form.
+fn c_forms(header: &str) -> BTreeSet<(String, Kind)> {
+    let mut set = BTreeSet::new();
+    for line in header.lines() {
+        let Some(rest) = line.strip_prefix("int32_t rm_thinfilm_") else {
+            continue;
+        };
+        let Some(end) = rest.find('(') else { continue };
+        let mut name = rest[..end].to_string();
+        let kind = if let Some(n) = name.strip_suffix("_propagate_f32") {
+            name = n.to_string();
+            Kind::Propagate
+        } else if let Some(n) = name.strip_suffix("_propagate") {
+            name = n.to_string();
+            Kind::Propagate
+        } else if let Some(n) = name.strip_suffix("_f32_u") {
+            name = n.to_string();
+            Kind::U
+        } else if let Some(n) = name.strip_suffix("_u") {
+            name = n.to_string();
+            Kind::U
+        } else {
+            continue;
+        };
+        set.insert((name, kind));
+    }
+    set
+}
+
+/// Go exported function names (lower case, no underscore) from go/*.go, tests excluded.
+fn go_names() -> BTreeSet<String> {
+    let mut set = BTreeSet::new();
+    for entry in fs::read_dir(root("go")).unwrap() {
+        let path = entry.unwrap().path();
+        let file = path.file_name().unwrap().to_string_lossy().to_string();
+        if !file.ends_with(".go") || file.ends_with("_test.go") {
+            continue;
+        }
+        for line in fs::read_to_string(&path).unwrap().lines() {
+            if let Some(rest) = line.strip_prefix("func ") {
+                let end = rest.find(['[', '(']).unwrap_or(rest.len());
+                set.insert(rest[..end].to_lowercase());
+            }
+        }
+    }
+    set
+}
+
+/// The forms missing from `go`, as C names; skipped functions need a real reason.
+fn missing(forms: &BTreeSet<(String, Kind)>, go: &BTreeSet<String>) -> Vec<String> {
+    let mut out = Vec::new();
+    for (name, kind) in forms {
+        if NO_GO_FORM.iter().any(|(n, _)| n == name) {
+            continue;
+        }
+        let suffix = match kind {
+            Kind::U => "u",
+            Kind::Propagate => "propagate",
+        };
+        let want = format!("{}{}", name.replace('_', ""), suffix);
+        if !go.contains(&want) {
+            out.push(format!("{name}_{suffix}"));
+        }
+    }
+    out
+}
+
+fn header() -> String {
+    fs::read_to_string(root("capi/include/ricemath_thinfilm_uncertain.h")).unwrap()
+}
+
+#[test]
+fn every_u_and_propagate_form_has_a_go_form() {
+    let forms = c_forms(&header());
+    assert!(forms.len() >= 60, "header parse found too few forms: {}", forms.len());
+    let gone = missing(&forms, &go_names());
+    assert!(gone.is_empty(), "go/ lacks forms for: {gone:?}");
+}
+
+#[test]
+fn removing_one_form_fails_the_check_and_names_it() {
+    let forms = c_forms(&header());
+    let mut go = go_names();
+    assert!(go.remove("brewsterangleu"));
+    let gone = missing(&forms, &go);
+    assert_eq!(gone, vec!["brewster_angle_u".to_string()]);
+    let mut go = go_names();
+    assert!(go.remove("brewsteranglepropagate"));
+    assert_eq!(missing(&forms, &go), vec!["brewster_angle_propagate".to_string()]);
+}
+
+#[test]
+fn f32_form_counts_with_f64_form() {
+    let forms = c_forms(
+        "int32_t rm_thinfilm_x_y_f32_u(a);\nint32_t rm_thinfilm_x_y_u(a);\n\
+         int32_t rm_thinfilm_x_y_propagate_f32(a);\n",
+    );
+    let want: BTreeSet<(String, Kind)> =
+        [("x_y".to_string(), Kind::U), ("x_y".to_string(), Kind::Propagate)].into();
+    assert_eq!(forms, want);
+}
+
+#[test]
+fn skipped_functions_have_a_real_reason() {
+    for (name, reason) in NO_GO_FORM {
+        let r = reason.trim().to_lowercase();
+        assert!(!name.is_empty() && !r.is_empty(), "{name}: empty reason");
+        assert!(!r.contains("not written yet"), "{name}: not a reason");
+    }
+}

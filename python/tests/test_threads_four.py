@@ -5,6 +5,7 @@ from __future__ import annotations
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from itertools import chain
 
 from test_replay import load_rows
 from test_threads import outcome
@@ -21,7 +22,7 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
     with ThreadPoolExecutor(max_workers=4) as executor:
         parts = list(executor.map(run, range(4)))
-    results = dict(item for part in parts for item in part)
+    results = dict(chain.from_iterable(parts))
     assert len(results) == len(rows)
     assert all(results[index] == serial[index] for index in range(len(rows)))
 
@@ -35,5 +36,5 @@ def test_import_keeps_gil_state() -> None:
         "import pyrmaththinfilm\n"
         "raise SystemExit(1 if sys._is_gil_enabled() else 0)\n"
     )
-    done = subprocess.run([sys.executable, "-c", check], check=False)  # noqa: S603
+    done = subprocess.run([sys.executable, "-c", check], check=False)
     assert done.returncode == 0

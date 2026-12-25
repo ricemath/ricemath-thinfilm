@@ -231,6 +231,11 @@ fn slab_terms<T: Float>(
 /// Use it as the `internal` input of [`cascade_reflectance`] and [`cascade_transmittance`].
 /// [`slab_reflectance`] and [`slab_transmittance`] call it for you. The method is explained in
 /// [Beer–Lambert law](https://en.wikipedia.org/wiki/Beer%E2%80%93Lambert_law).
+///
+/// # References
+///
+/// - Method: `docs/methods/incoherent.md#internal_transmittance`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn internal_transmittance<T: Float>(
     layer: Layer<T>,
     tangential_index: T,
@@ -288,6 +293,10 @@ pub fn internal_transmittance<T: Float>(
 /// [`internal_transmittance`]. [`slab_reflectance`] does all these steps for a bare plate. The
 /// matching transmitted power is [`cascade_transmittance`]. The method is explained in [Coherence
 /// (physics)](https://en.wikipedia.org/wiki/Coherence_%28physics%29).
+///
+/// # References
+///
+/// - Method: `docs/methods/incoherent.md#cascade_reflectance`.
 pub fn cascade_reflectance<T: Float>(
     front_reflectance: T,
     front_transmittance: T,
@@ -356,6 +365,10 @@ pub fn cascade_reflectance<T: Float>(
 /// [`internal_transmittance`]. [`slab_transmittance`] does all these steps for a bare plate. The
 /// matching reflected power is [`cascade_reflectance`]. The method is explained in [Coherence
 /// (physics)](https://en.wikipedia.org/wiki/Coherence_%28physics%29).
+///
+/// # References
+///
+/// - Method: `docs/methods/incoherent.md#cascade_transmittance`.
 pub fn cascade_transmittance<T: Float>(
     front_transmittance: T,
     front_reflectance_back: T,
@@ -428,6 +441,10 @@ pub fn cascade_transmittance<T: Float>(
 /// [`interface_reflectance`](crate::interface::interface_reflectance), [`internal_transmittance`]
 /// and [`cascade_reflectance`]. The method is explained in
 /// [Reflectance](https://en.wikipedia.org/wiki/Reflectance).
+///
+/// # References
+///
+/// - Method: `docs/methods/incoherent.md#slab_reflectance`.
 pub fn slab_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -499,6 +516,10 @@ pub fn slab_reflectance<T: Float>(
 /// [`interface_transmittance`](crate::interface::interface_transmittance),
 /// [`internal_transmittance`] and [`cascade_transmittance`]. The method is explained in
 /// [Transmittance](https://en.wikipedia.org/wiki/Transmittance).
+///
+/// # References
+///
+/// - Method: `docs/methods/incoherent.md#slab_transmittance`.
 pub fn slab_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -572,6 +593,10 @@ fn incoherent_stack_terms<T: Float>(
 /// ```
 /// # See also
 /// [`incoherent_stack_transmittance`], [`incoherent_stack_absorptance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/incoherent.md#incoherent_stack_reflectance`.
 pub fn incoherent_stack_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -592,6 +617,10 @@ pub fn incoherent_stack_reflectance<T: Float>(
 /// Use the arguments in the [`incoherent_stack_reflectance`] example to obtain transmittance.
 /// # See also
 /// [`incoherent_stack_reflectance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/incoherent.md#incoherent_stack_transmittance`.
 pub fn incoherent_stack_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -612,6 +641,10 @@ pub fn incoherent_stack_transmittance<T: Float>(
 /// Use the arguments in the [`incoherent_stack_reflectance`] example to obtain absorptance.
 /// # See also
 /// [`incoherent_stack_reflectance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/incoherent.md#incoherent_stack_absorptance`.
 pub fn incoherent_stack_absorptance<T: Float>(
     polarization: Polarization,
     ambient: T,

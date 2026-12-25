@@ -137,6 +137,8 @@ These functions find the angles of a light ray at one boundary between two clear
 
 **How it fits:** Use [critical_angle](#critical_angle) for the start of total internal reflection instead. Use [refraction_angle](#refraction_angle) to find where the transmitted ray goes at the same boundary.
 
+**Sources:** method in `docs/methods/angles.md#brewster_angle`; Principles of Optics (not read; the entry names the work only).
+
 ### critical_angle
 
 **In plain words:** Tells you at which angle the light stays fully inside a dense material and does not come out. You need it for prisms, fibres and light guides.
@@ -156,6 +158,8 @@ These functions find the angles of a light ray at one boundary between two clear
 **With uncertainty:** Rust has `critical_angle_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here transmitted within 2 std_dev of incident (the slope grows without limit there). No output is unavailable. At transmitted equal to or above incident the call is an error, as in the plain call.
 
 **How it fits:** Below this angle, [refraction_angle](#refraction_angle) gives the direction of the bent ray. Above it, [refraction_angle](#refraction_angle) fails because the ray is totally reflected. Use [brewster_angle](#brewster_angle) for the angle where P light does not reflect.
+
+**Sources:** method in `docs/methods/angles.md#critical_angle`; Principles of Optics (not read; the entry names the work only).
 
 ### refraction_angle
 
@@ -177,6 +181,8 @@ These functions find the angles of a light ray at one boundary between two clear
 **With uncertainty:** Rust has `refraction_angle_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here incident times sin(angle) within 2 std_dev of transmitted (the angle of total reflection). No output is unavailable. Past that point the call is an error, as in the plain call.
 
 **How it fits:** Call [critical_angle](#critical_angle) first if you want to know where the bending stops. In a stack, the tangential index `n sin(angle)` stays the same in every layer, and the stack functions use it for you.
+
+**Sources:** method in `docs/methods/angles.md#refraction_angle`; Principles of Optics (not read; the entry names the work only).
 
 ## Colour
 
@@ -204,6 +210,8 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 
 **How it fits:** Make the spectrum with [stack_reflectance](#stack_reflectance) or [film_reflectance](#film_reflectance) at many wavelengths. Then pass the result to [chromaticity](#chromaticity) for the colour apart from brightness, or to [cielab](#cielab) for a perceptual colour.
 
+**Sources:** method in `docs/methods/color.md#tristimulus`; CIE 15, Colorimetry (a paid standard; the edition is not recorded) (not read; the entry names the work only). Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+
 ### chromaticity
 
 **In plain words:** Tells you the colour of a light apart from its brightness. You need it to place a colour on a colour chart.
@@ -222,6 +230,8 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 **With uncertainty:** none. This function takes plain numbers only.
 
 **How it fits:** Take the XYZ values from [tristimulus](#tristimulus). Use [cielab](#cielab) when you also need lightness and a reference white. Use [chromaticity_batch](#chromaticity_batch) for a long list of colours.
+
+**Sources:** method in `docs/methods/color.md#chromaticity`; CIE 15, Colorimetry (a paid standard; the edition is not recorded) (not read; the entry names the work only). Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 
 ### cielab
 
@@ -242,6 +252,8 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 **With uncertainty:** none. This function takes plain numbers only.
 
 **How it fits:** Take the XYZ values from [tristimulus](#tristimulus). To compare two colours, use `delta_e76` on two CIELAB results. Use [chromaticity](#chromaticity) when you do not need a reference white.
+
+**Sources:** method in `docs/methods/color.md#cielab`; CIE 15, Colorimetry (a paid standard; the edition is not recorded) (not read; the entry names the work only). Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 
 ## Batch
 
@@ -327,6 +339,8 @@ These functions run one scalar function for many inputs in one call. Each result
 
 **How it fits:** It does not change any result, because every batch function gives the bits of its scalar function. Use it in a test or a log to record which loop ran. The batch functions are [chromaticity_batch](#chromaticity_batch), [delta_e76_batch](#delta_e76_batch) and [ideal_ar_index_batch](#ideal_ar_index_batch).
 
+**Sources:** method in `docs/methods/batch_kernel.md#batch_kernel`.
+
 ## Ellipsometry
 
 Ellipsometry measures a film by the change in polarization of the light that it reflects. These functions link the measured angles to the reflection values.
@@ -351,6 +365,8 @@ Ellipsometry measures a film by the change in polarization of the light that it 
 
 **How it fits:** Make `r_p` and `r_s` with [stack_reflection](#stack_reflection) or [fresnel_reflection](#fresnel_reflection). Compare the result with the angles of a real measurement. Use [pseudo_dielectric](#pseudo_dielectric) to turn the same pair into one material property.
 
+**Sources:** method in `docs/methods/ellipsometry.md#ellipsometric_angles`; Ellipsometry and Polarized Light (not read; the entry names the work only).
+
 ### pseudo_dielectric
 
 **In plain words:** Tells you the one material property that would give the measured reflection if the sample was one bare, flat material. You need it for a quick check of a measurement.
@@ -372,6 +388,8 @@ Ellipsometry measures a film by the change in polarization of the light that it 
 **With uncertainty:** Rust has `pseudo_dielectric_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here r_s near 0, or r_p/r_s near -1. No output is unavailable at a corner. At these two points the call is an error, as in the plain call.
 
 **How it fits:** Get `r_p` and `r_s` from a measurement, or from [stack_reflection](#stack_reflection) for a test. Use [ellipsometric_angles](#ellipsometric_angles) to see the same pair as psi and delta.
+
+**Sources:** method in `docs/methods/ellipsometry.md#pseudo_dielectric`; Ellipsometry and Polarized Light (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ## Single film
 
@@ -401,6 +419,8 @@ These functions work on one layer on a substrate. They use the Airy formula, whi
 
 **How it fits:** The square of its size is [film_reflectance](#film_reflectance). For more than one layer, use [stack_reflection](#stack_reflection), which gives the same value for one layer. The two boundary coefficients come from [fresnel_reflection](#fresnel_reflection).
 
+**Sources:** method in `docs/methods/film.md#film_reflection`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+
 ### film_transmission
 
 **In plain words:** Tells you the size and phase of the light wave that goes through one film into the substrate. You need it when you combine the phase with other results.
@@ -424,6 +444,8 @@ These functions work on one layer on a substrate. They use the Airy formula, whi
 **With uncertainty:** Rust has `film_transmission_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call.
 
 **How it fits:** The power share is [film_transmittance](#film_transmittance). For more than one layer, use [stack_transmission](#stack_transmission). The reflected wave of the same film is [film_reflection](#film_reflection).
+
+**Sources:** method in `docs/methods/film.md#film_transmission`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ### film_reflectance
 
@@ -449,6 +471,8 @@ These functions work on one layer on a substrate. They use the Airy formula, whi
 
 **How it fits:** This is [film_reflection](#film_reflection) squared in size. For a coating with more than one layer, use [stack_reflectance](#stack_reflectance). Use [quarter_wave_thickness](#quarter_wave_thickness) to find a good first thickness.
 
+**Sources:** method in `docs/methods/film.md#film_reflectance`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+
 ### film_transmittance
 
 **In plain words:** Tells you how much of the light goes through one film into the substrate. You need it to design a filter or a window coating.
@@ -472,6 +496,8 @@ These functions work on one layer on a substrate. They use the Airy formula, whi
 **With uncertainty:** Rust has `film_transmittance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call.
 
 **How it fits:** This is [film_transmission](#film_transmission) as a power share. For many layers, use [stack_transmittance](#stack_transmittance). Check the balance with [stack_absorptance](#stack_absorptance).
+
+**Sources:** method in `docs/methods/film.md#film_transmittance`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ## Multilayer stack
 
@@ -621,6 +647,8 @@ These functions work on one flat boundary between two materials. The materials c
 
 **How it fits:** It is the first step inside [fresnel_reflection](#fresnel_reflection) and [fresnel_transmission](#fresnel_transmission). The film and stack functions call it for each layer.
 
+**Sources:** method in `docs/methods/interface.md#normal_index`; Principles of Optics (not read; the entry names the work only).
+
 ### fresnel_reflection
 
 **In plain words:** Tells you the size and phase of the reflected wave at one boundary. You need it when you build a stack by hand.
@@ -642,6 +670,8 @@ These functions work on one flat boundary between two materials. The materials c
 **With uncertainty:** Rust has `fresnel_reflection_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call.
 
 **How it fits:** The power share is [interface_reflectance](#interface_reflectance). The transmitted wave is [fresnel_transmission](#fresnel_transmission). The film and stack functions use these coefficients for every boundary inside them.
+
+**Sources:** method in `docs/methods/interface.md#fresnel_reflection`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ### fresnel_transmission
 
@@ -665,6 +695,8 @@ These functions work on one flat boundary between two materials. The materials c
 
 **How it fits:** The power share is [interface_transmittance](#interface_transmittance). The reflected wave is [fresnel_reflection](#fresnel_reflection).
 
+**Sources:** method in `docs/methods/interface.md#fresnel_transmission`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+
 ### interface_reflectance
 
 **In plain words:** Tells you how much of the light one boundary reflects. You need it to find the loss at a glass surface.
@@ -687,6 +719,8 @@ These functions work on one flat boundary between two materials. The materials c
 
 **How it fits:** Use it for one boundary. A coating needs [film_reflectance](#film_reflectance) or [stack_reflectance](#stack_reflectance). The same boundary gives [interface_transmittance](#interface_transmittance) for the part that goes through.
 
+**Sources:** method in `docs/methods/interface.md#interface_reflectance`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+
 ### interface_transmittance
 
 **In plain words:** Tells you how much of the light goes through one boundary. You need it to find how much light a surface lets in.
@@ -708,6 +742,8 @@ These functions work on one flat boundary between two materials. The materials c
 **With uncertainty:** Rust has `interface_transmittance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there). No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call.
 
 **How it fits:** Use it with [interface_reflectance](#interface_reflectance) for one boundary. For a stack, use [stack_transmittance](#stack_transmittance).
+
+**Sources:** method in `docs/methods/interface.md#interface_transmittance`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ## Thick layers (incoherent)
 
@@ -734,6 +770,8 @@ A thick layer, for example a glass plate or a wafer, gives no interference fring
 
 **How it fits:** Use it as the `internal` input of [cascade_reflectance](#cascade_reflectance) and [cascade_transmittance](#cascade_transmittance). [slab_reflectance](#slab_reflectance) and [slab_transmittance](#slab_transmittance) call it for you.
 
+**Sources:** method in `docs/methods/incoherent.md#internal_transmittance`; Principles of Optics (not read; the entry names the work only).
+
 ### cascade_reflectance
 
 **In plain words:** Tells you the total reflection of a thick layer when you know the values of its two surfaces. You need it when you work with surface values that you measured.
@@ -758,6 +796,8 @@ A thick layer, for example a glass plate or a wafer, gives no interference fring
 
 **How it fits:** Take the surface values from [interface_reflectance](#interface_reflectance) and [interface_transmittance](#interface_transmittance), and `internal` from [internal_transmittance](#internal_transmittance). [slab_reflectance](#slab_reflectance) does all these steps for a bare plate. The matching transmitted power is [cascade_transmittance](#cascade_transmittance).
 
+**Sources:** method in `docs/methods/incoherent.md#cascade_reflectance`.
+
 ### cascade_transmittance
 
 **In plain words:** Tells you the total light that goes through a thick layer when you know the values of its two surfaces. You need it when you work with surface values that you measured.
@@ -780,6 +820,8 @@ A thick layer, for example a glass plate or a wafer, gives no interference fring
 **With uncertainty:** Rust has `cascade_transmittance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here an input within 2 std_dev of 0 or 1, or the denominator within 2 std_dev of 0. No output is unavailable. At the edge the call is an error, as in the plain call.
 
 **How it fits:** Take the surface values from [interface_reflectance](#interface_reflectance) and [interface_transmittance](#interface_transmittance), and `internal` from [internal_transmittance](#internal_transmittance). [slab_transmittance](#slab_transmittance) does all these steps for a bare plate. The matching reflected power is [cascade_reflectance](#cascade_reflectance).
+
+**Sources:** method in `docs/methods/incoherent.md#cascade_transmittance`.
 
 ### slab_reflectance
 
@@ -805,6 +847,8 @@ A thick layer, for example a glass plate or a wafer, gives no interference fring
 
 **How it fits:** Use it instead of [stack_reflectance](#stack_reflectance) when the layer is so thick that fringes average out. The steps inside are [interface_reflectance](#interface_reflectance), [internal_transmittance](#internal_transmittance) and [cascade_reflectance](#cascade_reflectance).
 
+**Sources:** method in `docs/methods/incoherent.md#slab_reflectance`.
+
 ### slab_transmittance
 
 **In plain words:** Tells you how much light goes through a thick plate, with no fringes. You need it for a window, a filter glass or a wafer under broad-band light.
@@ -828,6 +872,8 @@ A thick layer, for example a glass plate or a wafer, gives no interference fring
 **With uncertainty:** Rust has `slab_transmittance_u`, which takes a measured number (value, `std_dev`) for each input in the order above. The result has the same value as the plain call and adds `std_dev`. A warning `near_limit` that names the input comes with the full result when 2 `std_dev` of an input leave its range or reach a place where the formula changes: here the tangential index within 2 std_dev of the index of a lossless medium (the formula changes from a travelling to a fading wave there); an input within 2 std_dev of 0 or 1, or the denominator within 2 std_dev of 0. No output is unavailable: the step across this place is 0, so you get the result with the larger +/-. If the exact point has a zero denominator, the call is an error, as in the plain call. No output is unavailable. At the edge the call is an error, as in the plain call.
 
 **How it fits:** Use it instead of [stack_transmittance](#stack_transmittance) for a layer that is too thick for fringes. The steps inside are [interface_transmittance](#interface_transmittance), [internal_transmittance](#internal_transmittance) and [cascade_transmittance](#cascade_transmittance).
+
+**Sources:** method in `docs/methods/incoherent.md#slab_transmittance`.
 
 ## Quarter-wave design
 

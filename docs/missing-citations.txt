@@ -1,0 +1,114 @@
+Complex::new_u	next part
+Layer::new	next part
+Layer::new_u	next part
+Measured::exact	next part
+Measured::new	next part
+Measured::std_dev	next part
+Measured::value	next part
+bragg_bandwidth	next part
+bragg_bandwidth_propagate	next part
+bragg_bandwidth_u	next part
+bragg_reflectance	next part
+bragg_reflectance_propagate	next part
+bragg_reflectance_u	next part
+brewster_angle_propagate	next part
+brewster_angle_u	next part
+cascade_reflectance_propagate	next part
+cascade_reflectance_u	next part
+cascade_transmittance_propagate	next part
+cascade_transmittance_u	next part
+chromaticity	only a paid standard; closed by the owner's decision of 2026-12-25
+chromaticity_batch	next part
+cielab	only a paid standard; closed by the owner's decision of 2026-12-25
+cielch	only a paid standard; closed by the owner's decision of 2026-12-25
+critical_angle_propagate	next part
+critical_angle_u	next part
+debye_waller_reflection	named source not read (read: none) and no full derivation
+debye_waller_reflection_propagate	next part
+debye_waller_reflection_u	next part
+delta_e2000	only a paid standard; closed by the owner's decision of 2026-12-25
+delta_e76	only a paid standard; closed by the owner's decision of 2026-12-25
+delta_e76_batch	next part
+ellipsometric_angles_propagate	next part
+ellipsometric_angles_u	next part
+ellipsometric_nsc_propagate	next part
+ellipsometric_nsc_u	next part
+film_extremum_wavelength_propagate	next part
+film_extremum_wavelength_u	next part
+film_phase_thickness_propagate	next part
+film_phase_thickness_u	next part
+film_reflectance	named source not read (read: none) and no full derivation
+film_reflection	named source not read (read: none) and no full derivation
+film_thickness_from_fringes_propagate	next part
+film_thickness_from_fringes_u	next part
+film_transmission	named source not read (read: none) and no full derivation
+film_transmittance	named source not read (read: none) and no full derivation
+fresnel_reflection	named source not read (read: none) and no full derivation
+fresnel_reflection_propagate	next part
+fresnel_reflection_u	next part
+fresnel_transmission	named source not read (read: none) and no full derivation
+fresnel_transmission_propagate	next part
+fresnel_transmission_u	next part
+ideal_ar_index	next part
+ideal_ar_index_batch	next part
+ideal_ar_index_propagate	next part
+ideal_ar_index_u	next part
+interface_reflectance	named source not read (read: none) and no full derivation
+interface_reflectance_propagate	next part
+interface_reflectance_u	next part
+interface_transmittance	named source not read (read: none) and no full derivation
+interface_transmittance_propagate	next part
+interface_transmittance_u	next part
+internal_transmittance_propagate	next part
+internal_transmittance_u	next part
+normal_index_propagate	next part
+normal_index_u	next part
+penetration_depth_propagate	next part
+penetration_depth_u	next part
+pseudo_dielectric	named source not read (read: none) and no full derivation
+pseudo_dielectric_from_angles	named source not read (read: none) and no full derivation
+pseudo_dielectric_from_angles_propagate	next part
+pseudo_dielectric_from_angles_u	next part
+pseudo_dielectric_propagate	next part
+pseudo_dielectric_u	next part
+quarter_wave_ar_reflectance	next part
+quarter_wave_ar_reflectance_propagate	next part
+quarter_wave_ar_reflectance_u	next part
+quarter_wave_thickness	next part
+quarter_wave_thickness_propagate	next part
+quarter_wave_thickness_u	next part
+refraction_angle_propagate	next part
+refraction_angle_u	next part
+rho_from_angles_propagate	next part
+rho_from_angles_u	next part
+rough_interface_reflectance	named source not read (read: none) and no full derivation
+rough_interface_reflectance_propagate	next part
+rough_interface_reflectance_u	next part
+rough_reflection	named source not read (read: none) and no full derivation
+rough_reflection_propagate	next part
+rough_reflection_u	next part
+rough_transmission	named source not read (read: none) and no full derivation
+rough_transmission_propagate	next part
+rough_transmission_u	next part
+slab_reflectance_propagate	next part
+slab_reflectance_u	next part
+slab_transmittance_propagate	next part
+slab_transmittance_u	next part
+stack_absorptance	next part
+stack_absorption_density	next part
+stack_flux_at	next part
+stack_layer_absorptance	next part
+stack_layer_absorptances	next part
+stack_reflectance	next part
+stack_reflection	next part
+stack_transmission	next part
+stack_transmittance	next part
+tir_phase_difference_propagate	next part
+tir_phase_difference_u	next part
+tir_phase_shifts_propagate	next part
+tir_phase_shifts_u	next part
+tristimulus	only a paid standard; closed by the owner's decision of 2026-12-25
+v_coat_thicknesses	next part
+v_coat_thicknesses_propagate	next part
+v_coat_thicknesses_u	next part
+xyz_from_cielab	only a paid standard; closed by the owner's decision of 2026-12-25

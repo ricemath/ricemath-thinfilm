@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -129,19 +130,31 @@ def _argtypes(kinds: str, real: type) -> list[type]:
     return [codes.get(kind, ctypes.c_void_p) for kind in kinds.split()]
 
 
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module, found without importing it."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def load() -> ctypes.CDLL:
-    """Open RICEMATH_THINFILM_LIB, else the wheel's _lib copy, else the repository release build."""
+    """Open RICEMATH_THINFILM_LIB, _lib/, the repository release build, else the pyo3 module file."""
     given = os.environ.get(ENV)
+    module = _module_file()
     if given:
         path = Path(given)
     elif BUNDLED.is_file():
         path = BUNDLED
-    else:
+    elif DEFAULT.is_file() or module is None:
         path = DEFAULT
+    else:
+        path = module
     if not path.is_file():
         msg = (
             f"C library not found: {ENV} is {given!r}; installed wheel location is {BUNDLED}; "
-            f"default location is {DEFAULT}"
+            f"default location is {DEFAULT}; pyo3 module file is {module}"
         )
         raise LibraryNotFoundError(msg)
     library = ctypes.CDLL(str(path))

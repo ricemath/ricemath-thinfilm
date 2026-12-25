@@ -1267,6 +1267,179 @@ package body Uncertain_Tests is
       Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
    end Test_Debye_Special;
 
+   --  Rough forms (reflection, transmission, reflectance): one checker for the table rows.
+   --  Kind 1: rough_reflection, 2: rough_transmission, 3: rough_interface_reflectance.
+   procedure Check_Rough
+     (Kind    : Positive;
+      Comp    : Natural;
+      Pol     : PL.Polarization;
+      V, U, G : Seven;
+      Rho, W  : Long_Float)
+   is
+      Inc : constant PL.Measured_Complex := MC (V (1), V (2), U (1), U (2));
+      Tr  : constant PL.Measured_Complex := MC (V (3), V (4), U (3), U (4));
+      Xm  : constant PL.Measured := MPI (V (5), U (5));
+      Wl  : constant PL.Measured := MPI (V (6), U (6));
+      Rg  : constant PL.Measured := MPI (V (7), U (7));
+      Ip  : constant PL.Complex := (V (1), V (2));
+      Tp  : constant PL.Complex := (V (3), V (4));
+   begin
+      if Kind = 3 then
+         declare
+            R : constant PL.Rough_Real_Measured_Result :=
+              PL.Rough_Interface_Reflectance (Pol, Inc, Tr, Xm, Wl, Rg, Rho);
+            P : constant PL.Result :=
+              PL.Rough_Interface_Reflectance (Pol, Ip, Tp, V (5), V (6), V (7));
+         begin
+            Assert (R.Ok and then P.Ok, "rough reflectance form is whole");
+            Assert (Fixture_Reader.Bits (PL.Ang.Value (R.Item))
+                    = Fixture_Reader.Bits (P.Value),
+                    "rough reflectance: value has the bits of the plain result");
+            Assert (Near (PL.Ang.Std_Dev (R.Item), W), "rough reflectance: std_dev");
+            for I in 1 .. 7 loop
+               Assert (Near (R.Grad (I), G (I)), "rough reflectance: gradient");
+            end loop;
+         end;
+         return;
+      end if;
+      declare
+         R : constant PL.Rough_Complex_Measured_Result :=
+           (if Kind = 1
+            then PL.Rough_Reflection (Pol, Inc, Tr, Xm, Wl, Rg, Rho)
+            else PL.Rough_Transmission (Pol, Inc, Tr, Xm, Wl, Rg, Rho));
+         P : constant PL.Complex_Result :=
+           (if Kind = 1
+            then PL.Rough_Reflection (Pol, Ip, Tp, V (5), V (6), V (7))
+            else PL.Rough_Transmission (Pol, Ip, Tp, V (5), V (6), V (7)));
+      begin
+         Assert (R.Ok and then P.Ok, "rough amplitude form is whole");
+         Assert
+           (Fixture_Reader.Bits (PL.Ang.Value (R.Re_Item))
+            = Fixture_Reader.Bits (P.Value.Re)
+            and then Fixture_Reader.Bits (PL.Ang.Value (R.Im_Item))
+                     = Fixture_Reader.Bits (P.Value.Im),
+            "rough amplitude form: value has the bits of the plain result");
+         if Comp = 0 then
+            Assert (Near (PL.Ang.Std_Dev (R.Re_Item), W), "rough form: re std_dev");
+            for I in 1 .. 7 loop
+               Assert (Near (R.Re_Grad (I), G (I)), "rough form: re gradient");
+            end loop;
+         else
+            Assert (Near (PL.Ang.Std_Dev (R.Im_Item), W), "rough form: im std_dev");
+            for I in 1 .. 7 loop
+               Assert (Near (R.Im_Grad (I), G (I)), "rough form: im gradient");
+            end loop;
+         end if;
+      end;
+   end Check_Rough;
+
+   procedure Test_Rough_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : array (1 .. 3) of Natural := [others => 0];
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+                  Kind : constant Natural :=
+                    (if Name = "rough_reflection" then 1
+                     elsif Name = "rough_transmission" then 2
+                     elsif Name = "rough_interface_reflectance" then 3
+                     else 0);
+               begin
+                  if Kind > 0 then
+                     declare
+                        V, U, G : Seven;
+                        Rv, Wv  : Seven;
+                        Pol     : constant PL.Polarization :=
+                          (if Line (Tab (2) + 1) = 'S' then PL.Ty.S else PL.Ty.P);
+                     begin
+                        Split7 (Line (Tab (3) + 1 .. Tab (4) - 1), V);
+                        Split7 (Line (Tab (4) + 1 .. Tab (5) - 1), U);
+                        Split7 (Line (Tab (5) + 1 .. Tab (6) - 1), Rv);
+                        Split7 (Line (Tab (6) + 1 .. Tab (7) - 1), G);
+                        Split7 (Line (Tab (7) + 1 .. Line'Last), Wv);
+                        Seen (Kind) := Seen (Kind) + 1;
+                        Check_Rough
+                          (Kind, Natural'Value ("" & Line (Tab (1) + 1)),
+                           Pol, V, U, G, Rv (1), Wv (1));
+                     end;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen (1) >= 4 and then Seen (2) >= 4 and then Seen (3) >= 2,
+              "rows of the three rough forms were checked");
+   end Test_Rough_Reference;
+
+   --  Special cases of the rough forms: errors, correlation, near limit, no value.
+   procedure Test_Rough_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type PL.Ang.Note_Kind;
+      Inc   : constant PL.Measured_Complex := MC (1.1, 0.02, 0.001, 0.001);
+      Tr    : constant PL.Measured_Complex := MC (1.5, 0.1, 0.001, 0.001);
+      Xm    : constant PL.Measured := MPI (0.3, 0.001);
+      Wl    : constant PL.Measured := MPI (550.0, 0.001);
+      Rg    : constant PL.Measured := MPI (2.0, 0.001);
+      Ex_I  : constant PL.Measured_Complex := MC (1.1, 0.02, 0.0, 0.0);
+      Ex_T  : constant PL.Measured_Complex := MC (1.5, 0.1, 0.0, 0.0);
+      Corr  : constant PL.Rough_Real_Measured_Result :=
+        PL.Rough_Interface_Reflectance (PL.Ty.P, Inc, Tr, Xm, Wl, Rg, 0.4);
+      Indep : constant PL.Rough_Real_Measured_Result :=
+        PL.Rough_Interface_Reflectance (PL.Ty.P, Inc, Tr, Xm, Wl, Rg, 0.0);
+      Zero  : constant PL.Rough_Complex_Measured_Result :=
+        PL.Rough_Reflection
+          (PL.Ty.S, Ex_I, Ex_T, MPI (0.3, 0.0), MPI (550.0, 0.0), MPI (2.0, 0.0));
+      Zero_T : constant PL.Rough_Complex_Measured_Result :=
+        PL.Rough_Transmission
+          (PL.Ty.S, Ex_I, Ex_T, MPI (0.3, 0.0), MPI (550.0, 0.0), MPI (2.0, 0.0));
+      Bad   : constant PL.Rough_Complex_Measured_Result :=
+        PL.Rough_Reflection (PL.Ty.S, MC (1.1, 0.02, -1.0, 0.0), Tr, Xm, Wl, Rg);
+      Bad_R : constant PL.Rough_Complex_Measured_Result :=
+        PL.Rough_Transmission (PL.Ty.S, Inc, Tr, Xm, Wl, Rg, -0.2);
+      Plain : constant PL.Rough_Real_Measured_Result :=
+        PL.Rough_Interface_Reflectance
+          (PL.Ty.S, Inc, Tr, Xm, MPI (-550.0, 0.0), Rg);
+      Near  : constant PL.Rough_Complex_Measured_Result :=
+        PL.Rough_Reflection
+          (PL.Ty.S, Inc, Tr, Xm, MPI (550.0, 0.0), MPI (0.001, 0.001));
+      Edge  : constant PL.Rough_Real_Measured_Result :=
+        PL.Rough_Interface_Reflectance
+          (PL.Ty.S, MC (1.1, 0.0, 0.01, 0.01), Tr, MPI (1.1, 0.01), Wl, Rg);
+   begin
+      Assert (Zero.Ok and then Zero_T.Ok
+              and then PL.Ang.Std_Dev (Zero.Re_Item) = 0.0
+              and then PL.Ang.Std_Dev (Zero_T.Re_Item) = 0.0,
+              "exact inputs give std_dev 0");
+      Assert (Corr.Ok and then Indep.Ok
+              and then PL.Ang.Std_Dev (Corr.Item) /= PL.Ang.Std_Dev (Indep.Item),
+              "the correlation changes the std_dev");
+      Assert (not Bad.Ok and then not Bad_R.Ok and then not Plain.Ok,
+              "std_dev, correlation and plain errors");
+      Assert (Near.Ok and then PL.Ang.Note_Of (Near.Re_Item).Kind = PL.Ang.Near_Limit,
+              "near limit note");
+      Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
+   end Test_Rough_Special;
+
 
    --  One row of film_phase_thickness: bits of the plain value, gradient, std_dev.
    procedure Check_Phase
@@ -1680,6 +1853,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Debye_Special'Access,
          "Ada Debye-Waller reflection form: special cases");
+      Register_Routine
+        (T, Test_Rough_Reference'Access,
+         "Ada rough reflection, transmission and reflectance forms agree with the reference table");
+      Register_Routine
+        (T, Test_Rough_Special'Access,
+         "Ada rough forms: special cases");
       Register_Routine
         (T, Test_Phase_Reference'Access,
          "Ada film phase thickness form agrees with the reference table");

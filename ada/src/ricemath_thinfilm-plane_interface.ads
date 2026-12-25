@@ -21,6 +21,8 @@ is
    subtype Measured is Ang.Measured;
    subtype Measured_Complex is Ang.Measured_Complex;
    type Interface_Gradient is array (1 .. 5) of Real;
+   --  Gradient of a rough form: the five inputs above, then wavelength and roughness.
+   type Rough_Gradient is array (1 .. 7) of Real;
 
    type Interface_Measured_Result (Ok : Boolean := True) is record
       case Ok is
@@ -43,6 +45,20 @@ is
             Im_Item : Ang.Output;
             Re_Grad : Interface_Gradient := [others => 0.0];
             Im_Grad : Interface_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   --  Uncertain result of a complex output of a rough form (seven inputs).
+   type Rough_Complex_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Re_Item : Ang.Output;
+            Im_Item : Ang.Output;
+            Re_Grad : Rough_Gradient := [others => 0.0];
+            Im_Grad : Rough_Gradient := [others => 0.0];
 
          when False =>
             Failure : Error;
@@ -180,6 +196,17 @@ is
      (Pol                       : Polarization;
       Incident, Transmitted     : Complex;
       Xi, Wavelength, Roughness : Real) return Complex_Result;
+
+   --  Uncertain form of Debye_Waller_Reflection. Errors: Invalid_Input "std_dev" and
+   --  "correlation" first, then the errors of the plain function; No_Value when the
+   --  derivative has no direction (as the uncertain Fresnel_Reflection) or both parts have
+   --  no finite standard deviation. The value has the bits of the plain result. Gradient
+   --  order: incident re, im, transmitted re, im, tangential index, wavelength, roughness.
+   function Debye_Waller_Reflection
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                   : Real := 0.0) return Rough_Complex_Measured_Result;
 
    --  Rough transmission: t exp ((k1 - k2)^2 sigma^2 / 2). Errors as Rough_Reflection.
    function Rough_Transmission

@@ -769,4 +769,192 @@ is
          else (Ok => False, Failure => Z.Failure));
    end Rough_Interface_Reflectance;
 
+   ---------------------------------------------------------------------------
+   --  Uncertain Debye_Waller_Reflection (seven inputs)
+   ---------------------------------------------------------------------------
+
+   function Spread_Status (U : Rough_Gradient; Rho : Real) return Status is
+   begin
+      for I in U'Range loop
+         if not Finite (U (I)) or else U (I) < 0.0 then
+            return
+              (Ok      => False,
+               Failure =>
+                 Invalid ("std_dev", "must be finite and not negative"));
+         end if;
+      end loop;
+      if not Finite (Rho)
+        or else Rho > 1.0
+        or else Rho < -1.0
+        or else Rho * 6.0 < -1.0
+      then
+         return
+           (Ok      => False,
+            Failure => Invalid ("correlation", "not a correlation matrix"));
+      end if;
+      return (Ok => True);
+   end Spread_Status;
+
+   function Deviation (G, U : Rough_Gradient; Rho : Real) return Real is
+      Sum : Real := 0.0;
+   begin
+      for I in G'Range loop
+         for J in G'Range loop
+            Sum :=
+              Sum
+              + G (I) * U (I) * G (J) * U (J) * (if I = J then 1.0 else Rho);
+         end loop;
+      end loop;
+      return Fn.Sqrt (Real'Max (Sum, 0.0));
+   end Deviation;
+
+   --  Slope of the Debye-Waller amplitude r exp (-2 (2 pi sigma / wavelength)^2 qi^2) in
+   --  input J, as src/uncertain/interface.rs.
+   function Debye_Slope
+     (Pol             : Polarization;
+      Ni, Nt          : Complex;
+      Xi, Wl, Rough   : Real;
+      J               : Positive) return Complex
+   is
+      function Unit (K : Positive) return Real
+      is (if J = K then 1.0 else 0.0);
+      Qi      : constant Complex := Q_Of (Ni, Xi);
+      Dqi     : constant Complex :=
+        Root_Slope (Ni, Qi, (Re => Unit (1), Im => Unit (2)), Xi, Unit (5));
+      R       : constant Complex := Coefficients (Pol, Ni, Nt, Xi).R;
+      Dr      : constant Complex :=
+        Amplitude_Slope (Pol, Ni, Nt, Xi, J, False);
+      Sc      : constant Real := 2.0 * Pi * Rough / Wl;
+      Dsc     : constant Real :=
+        2.0 * Pi * (Unit (7) / Wl - (Rough / Wl) * Unit (6) / Wl);
+      Prod    : constant Complex := Qi * Qi;
+      Dprod   : constant Complex := Scale (Qi * Dqi, 2.0);
+      Expo    : constant Complex := Scale (Prod, -2.0 * Sc * Sc);
+      Dexpo   : constant Complex :=
+        Scale (Dprod, -2.0 * Sc * Sc) + Scale (Prod, -4.0 * Sc * Dsc);
+      E       : constant Complex := Cis ((Re => Expo.Im, Im => -Expo.Re));
+   begin
+      return (Dr + R * Dexpo) * E;
+   end Debye_Slope;
+
+   function Debye_Waller_Reflection
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real := 0.0)
+      return Rough_Complex_Measured_Result
+   is
+      U : constant Rough_Gradient :=
+        [Incident.Re.Std_Dev,
+         Incident.Im.Std_Dev,
+         Transmitted.Re.Std_Dev,
+         Transmitted.Im.Std_Dev,
+         Xi.Std_Dev,
+         Wavelength.Std_Dev,
+         Roughness.Std_Dev];
+      V : constant Rough_Gradient :=
+        [Incident.Re.Value,
+         Incident.Im.Value,
+         Transmitted.Re.Value,
+         Transmitted.Im.Value,
+         Xi.Value,
+         Wavelength.Value,
+         Roughness.Value];
+      S : constant Status := Spread_Status (U, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Ni    : constant Complex := (Re => V (1), Im => V (2));
+         Nt    : constant Complex := (Re => V (3), Im => V (4));
+         Plain : constant Complex_Result :=
+           Debye_Waller_Reflection (Pol, Ni, Nt, V (5), V (6), V (7));
+         Gr    : Rough_Gradient := [others => 0.0];
+         Gi    : Rough_Gradient := [others => 0.0];
+         Note  : Ang.Note := (others => <>);
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         for I in Gr'Range loop
+            declare
+               D : constant Complex :=
+                 Debye_Slope (Pol, Ni, Nt, V (5), V (6), V (7), I);
+            begin
+               Gr (I) := D.Re;
+               Gi (I) := D.Im;
+            end;
+         end loop;
+         for Side in 0 .. 1 loop
+            declare
+               Np  : constant Positive := 1 + 2 * Side;
+               Kp  : constant Positive := 2 + 2 * Side;
+               Gap : Rough_Gradient := [others => 0.0];
+               Sd  : Real;
+               Ksd : constant Real := U (Kp);
+            begin
+               Gap (Np) := 1.0;
+               Gap (5) := -1.0;
+               Sd := Deviation (Gap, U, Rho);
+               if (V (5) > 0.0 or else U (5) > 0.0)
+                 and then (Sd > 0.0 or else Ksd > 0.0)
+                 and then abs (V (Np) - V (5)) <= 2.0 * Sd
+                 and then V (Kp) <= 2.0 * Ksd
+               then
+                  return
+                    (Ok      => False,
+                     Failure =>
+                       No_Value_Error
+                         ((if Side = 0
+                           then "incident/index and tangential_index have a "
+                           else "transmitted and tangential_index have a ")
+                          & "direction-dependent derivative"));
+               end if;
+            end;
+         end loop;
+         for I in U'Range loop
+            if U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0 then
+               Note :=
+                 (Kind   => Ang.Near_Limit,
+                  Detail =>
+                    To_Text
+                      ((case I is
+                          when 6      => "wavelength",
+                          when 7      => "roughness",
+                          when others => Input_Name (I))));
+               exit;
+            end if;
+         end loop;
+         declare
+            Sr   : constant Real := Deviation (Gr, U, Rho);
+            Si   : constant Real := Deviation (Gi, U, Rho);
+            Ok_R : constant Boolean := Finite (Sr);
+            Ok_I : constant Boolean := Finite (Si);
+         begin
+            if not Ok_R and then not Ok_I then
+               return
+                 (Ok      => False,
+                  Failure =>
+                    No_Value_Error
+                      ("index/tangential_index has no finite single derivative"));
+            end if;
+            return
+              (Ok      => True,
+               Re_Item =>
+                 (if Ok_R
+                  then Ang.Make_Output (Plain.Value.Re, Sr, Note)
+                  else Ang.Make_Unavailable
+                         ("the standard deviation is not finite")),
+               Im_Item =>
+                 (if Ok_I
+                  then Ang.Make_Output (Plain.Value.Im, Si, Note)
+                  else Ang.Make_Unavailable
+                         ("the standard deviation is not finite")),
+               Re_Grad => Gr,
+               Im_Grad => Gi);
+         end;
+      end;
+   end Debye_Waller_Reflection;
+
 end Ricemath_Thinfilm.Plane_Interface;

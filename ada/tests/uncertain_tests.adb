@@ -1115,6 +1115,158 @@ package body Uncertain_Tests is
       Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
    end Test_Amplitude_Special;
 
+
+   --  The Debye-Waller form has seven inputs: its own array and reader of the table.
+   type Seven is array (1 .. 7) of Long_Float;
+
+   procedure Split7 (Field : String; Item : out Seven) is
+      Start      : Positive := Field'First;
+      Count      : Natural := 0;
+      Ok, Absent : Boolean;
+   begin
+      Item := [others => 0.0];
+      for K in Field'First .. Field'Last + 1 loop
+         if K > Field'Last or else Field (K) = ';' then
+            Count := Count + 1;
+            Fixture_Reader.Parse_Number
+              (Field (Start .. K - 1), Item (Count), Absent, Ok);
+            Assert (Ok, "number in the reference table: " & Field);
+            Start := K + 1;
+         end if;
+      end loop;
+   end Split7;
+
+   --  One row of debye_waller_reflection: bits of the plain value, gradient, std_dev.
+   procedure Check_Debye
+     (Comp    : Natural;
+      Pol     : PL.Polarization;
+      V, U, G : Seven;
+      Rho, W  : Long_Float)
+   is
+      R : constant PL.Rough_Complex_Measured_Result :=
+        PL.Debye_Waller_Reflection
+          (Pol,
+           MC (V (1), V (2), U (1), U (2)),
+           MC (V (3), V (4), U (3), U (4)),
+           MPI (V (5), U (5)),
+           MPI (V (6), U (6)),
+           MPI (V (7), U (7)),
+           Rho);
+      P : constant PL.Complex_Result :=
+        PL.Debye_Waller_Reflection
+          (Pol, (V (1), V (2)), (V (3), V (4)), V (5), V (6), V (7));
+   begin
+      Assert (R.Ok and then P.Ok, "debye form is whole");
+      Assert
+        (Fixture_Reader.Bits (PL.Ang.Value (R.Re_Item))
+         = Fixture_Reader.Bits (P.Value.Re)
+         and then Fixture_Reader.Bits (PL.Ang.Value (R.Im_Item))
+                  = Fixture_Reader.Bits (P.Value.Im),
+         "debye form: value has the bits of the plain result");
+      if Comp = 0 then
+         Assert (Near (PL.Ang.Std_Dev (R.Re_Item), W), "debye form: re std_dev");
+         for I in 1 .. 7 loop
+            Assert (Near (R.Re_Grad (I), G (I)), "debye form: re gradient");
+         end loop;
+      else
+         Assert (Near (PL.Ang.Std_Dev (R.Im_Item), W), "debye form: im std_dev");
+         for I in 1 .. 7 loop
+            Assert (Near (R.Im_Grad (I), G (I)), "debye form: im gradient");
+         end loop;
+      end if;
+   end Check_Debye;
+
+   procedure Test_Debye_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               if Line (Line'First .. Tab (1) - 1) = "debye_waller_reflection" then
+                  declare
+                     V, U, G : Seven;
+                     Rv, Wv  : Seven;
+                     Pol     : constant PL.Polarization :=
+                       (if Line (Tab (2) + 1) = 'S' then PL.Ty.S else PL.Ty.P);
+                  begin
+                     Split7 (Line (Tab (3) + 1 .. Tab (4) - 1), V);
+                     Split7 (Line (Tab (4) + 1 .. Tab (5) - 1), U);
+                     Split7 (Line (Tab (5) + 1 .. Tab (6) - 1), Rv);
+                     Split7 (Line (Tab (6) + 1 .. Tab (7) - 1), G);
+                     Split7 (Line (Tab (7) + 1 .. Line'Last), Wv);
+                     Seen := Seen + 1;
+                     Check_Debye
+                       (Natural'Value ("" & Line (Tab (1) + 1)),
+                        Pol, V, U, G, Rv (1), Wv (1));
+                  end;
+               end if;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 4, "rows of debye_waller_reflection were checked");
+   end Test_Debye_Reference;
+
+   --  Special cases of the Debye-Waller form: errors, correlation, near limit, no value.
+   procedure Test_Debye_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type PL.Ang.Note_Kind;
+      Inc   : constant PL.Measured_Complex := MC (1.1, 0.02, 0.001, 0.001);
+      Tr    : constant PL.Measured_Complex := MC (1.5, 0.1, 0.001, 0.001);
+      Xm    : constant PL.Measured := MPI (0.3, 0.001);
+      Wl    : constant PL.Measured := MPI (550.0, 0.001);
+      Rg    : constant PL.Measured := MPI (2.0, 0.001);
+      Corr  : constant PL.Rough_Complex_Measured_Result :=
+        PL.Debye_Waller_Reflection (PL.Ty.P, Inc, Tr, Xm, Wl, Rg, 0.4);
+      Indep : constant PL.Rough_Complex_Measured_Result :=
+        PL.Debye_Waller_Reflection (PL.Ty.P, Inc, Tr, Xm, Wl, Rg, 0.0);
+      Zero  : constant PL.Rough_Complex_Measured_Result :=
+        PL.Debye_Waller_Reflection
+          (PL.Ty.S, MC (1.1, 0.02, 0.0, 0.0), MC (1.5, 0.1, 0.0, 0.0),
+           MPI (0.3, 0.0), MPI (550.0, 0.0), MPI (2.0, 0.0));
+      Bad   : constant PL.Rough_Complex_Measured_Result :=
+        PL.Debye_Waller_Reflection
+          (PL.Ty.S, MC (1.1, 0.02, -1.0, 0.0), Tr, Xm, Wl, Rg);
+      Bad_R : constant PL.Rough_Complex_Measured_Result :=
+        PL.Debye_Waller_Reflection (PL.Ty.S, Inc, Tr, Xm, Wl, Rg, -0.2);
+      Plain : constant PL.Rough_Complex_Measured_Result :=
+        PL.Debye_Waller_Reflection (PL.Ty.S, Inc, Tr, Xm, MPI (-550.0, 0.0), Rg);
+      Near  : constant PL.Rough_Complex_Measured_Result :=
+        PL.Debye_Waller_Reflection
+          (PL.Ty.S, Inc, Tr, Xm, MPI (550.0, 0.0), MPI (0.001, 0.001));
+      Edge  : constant PL.Rough_Complex_Measured_Result :=
+        PL.Debye_Waller_Reflection
+          (PL.Ty.S, MC (1.1, 0.0, 0.01, 0.01), Tr, MPI (1.1, 0.01), Wl, Rg);
+   begin
+      Assert (Zero.Ok and then PL.Ang.Std_Dev (Zero.Re_Item) = 0.0,
+              "exact inputs give std_dev 0");
+      Assert (Corr.Ok and then Indep.Ok
+              and then PL.Ang.Std_Dev (Corr.Re_Item) /= PL.Ang.Std_Dev (Indep.Re_Item),
+              "the correlation changes the std_dev");
+      Assert (not Bad.Ok and then not Bad_R.Ok and then not Plain.Ok,
+              "std_dev, correlation and plain errors");
+      Assert (Near.Ok and then PL.Ang.Note_Of (Near.Re_Item).Kind = PL.Ang.Near_Limit,
+              "near limit note");
+      Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
+   end Test_Debye_Special;
+
    --  The complex Measured type and the special cases of the interface form.
    procedure Test_Interface_Special
      (T : in out AUnit.Test_Cases.Test_Case'Class)
@@ -1216,6 +1368,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Amplitude_Special'Access,
          "Ada Fresnel forms: special cases");
+      Register_Routine
+        (T, Test_Debye_Reference'Access,
+         "Ada Debye-Waller reflection form agrees with the reference table");
+      Register_Routine
+        (T, Test_Debye_Special'Access,
+         "Ada Debye-Waller reflection form: special cases");
       Register_Routine
         (T, Test_Literals'Access, "Plain literals stay unambiguous");
    end Register_Tests;

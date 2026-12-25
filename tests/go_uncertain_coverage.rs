@@ -186,7 +186,10 @@ fn removing_a_new_form_fails_the_check_and_names_it() {
         ("fresnelreflectionu", "fresnel_reflection_u"),
         ("vcoatthicknessespropagate", "v_coat_thicknesses_propagate"),
         ("slabtransmittanceu", "slab_transmittance_u"),
-        ("filmphasethicknesspropagate", "film_phase_thickness_propagate"),
+        (
+            "filmphasethicknesspropagate",
+            "film_phase_thickness_propagate",
+        ),
     ] {
         let mut go = complete_go(&forms);
         assert!(go.remove(go_name), "{go_name} is a wanted name");

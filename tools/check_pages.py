@@ -19,7 +19,7 @@ _LINKS = [
     ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"),
     ("Java", BASE + "java/README.md"),
-    ("Ada (under construction)", _UC + "ada"),
+    ("Ada", BASE + "docs/ada.md"),
     ("Kotlin (under construction)", _UC + "kotlin"),
     ("Fortran", BASE + "fortran/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
@@ -28,6 +28,7 @@ _LINKS = [
     ("PHP (under construction)", _UC + "php"),
     ("Swift (under construction)", _UC + "swift"),
     ("Visual Basic (under construction)", _UC + "vb"),
+    ("COBOL", BASE + "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LINKS)
 FOOTER = (

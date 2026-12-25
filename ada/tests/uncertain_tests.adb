@@ -983,6 +983,138 @@ package body Uncertain_Tests is
       Assert (Seen >= 4, "rows of the interface reflectance were checked");
    end Test_Interface_Reference;
 
+   --  One row of the Fresnel reflection or transmission: bits of the plain value, gradient,
+   --  std_dev of the real part (Comp 0) or the imaginary part (Comp 1).
+   procedure Check_Amplitude
+     (Transmission : Boolean;
+      Comp         : Natural;
+      Pol          : PL.Polarization;
+      V, U, G      : Six;
+      Rho, W       : Long_Float)
+   is
+      Inc : constant PL.Measured_Complex := MC (V (1), V (2), U (1), U (2));
+      Tr  : constant PL.Measured_Complex := MC (V (3), V (4), U (3), U (4));
+      Xm  : constant PL.Measured := MPI (V (5), U (5));
+      R   : constant PL.Complex_Measured_Result :=
+        (if Transmission
+         then PL.Fresnel_Transmission (Pol, Inc, Tr, Xm, Rho)
+         else PL.Fresnel_Reflection (Pol, Inc, Tr, Xm, Rho));
+      P   : constant PL.Complex_Result :=
+        (if Transmission
+         then PL.Fresnel_Transmission (Pol, (V (1), V (2)), (V (3), V (4)), V (5))
+         else PL.Fresnel_Reflection (Pol, (V (1), V (2)), (V (3), V (4)), V (5)));
+   begin
+      Assert (R.Ok and then P.Ok, "fresnel form is whole");
+      Assert
+        (Fixture_Reader.Bits (PL.Ang.Value (R.Re_Item))
+         = Fixture_Reader.Bits (P.Value.Re)
+         and then Fixture_Reader.Bits (PL.Ang.Value (R.Im_Item))
+                  = Fixture_Reader.Bits (P.Value.Im),
+         "fresnel form: value has the bits of the plain result");
+      if Comp = 0 then
+         Assert (Near (PL.Ang.Std_Dev (R.Re_Item), W), "fresnel form: re std_dev");
+         for I in 1 .. 5 loop
+            Assert (Near (R.Re_Grad (I), G (I)), "fresnel form: re gradient");
+         end loop;
+      else
+         Assert (Near (PL.Ang.Std_Dev (R.Im_Item), W), "fresnel form: im std_dev");
+         for I in 1 .. 5 loop
+            Assert (Near (R.Im_Grad (I), G (I)), "fresnel form: im gradient");
+         end loop;
+      end if;
+   end Check_Amplitude;
+
+   --  Rows of the reference table for fresnel_reflection and fresnel_transmission.
+   procedure Test_Amplitude_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               if Line (Line'First .. Tab (1) - 1) = "fresnel_reflection"
+                 or else Line (Line'First .. Tab (1) - 1) = "fresnel_transmission"
+               then
+                  declare
+                     V, U, G, Wv, Rv : Six;
+                     Dummy           : Natural;
+                     Pol : constant PL.Polarization :=
+                       (if Line (Tab (2) + 1) = 'S' then PL.Ty.S else PL.Ty.P);
+                  begin
+                     Split6 (Line (Tab (3) + 1 .. Tab (4) - 1), Dummy, V);
+                     Split6 (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
+                     Split6 (Line (Tab (5) + 1 .. Tab (6) - 1), Dummy, Rv);
+                     Split6 (Line (Tab (7) + 1 .. Line'Last), Dummy, Wv);
+                     Split6 (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
+                     Seen := Seen + 1;
+                     Check_Amplitude
+                       (Line (Line'First .. Tab (1) - 1) = "fresnel_transmission",
+                        Natural'Value ("" & Line (Tab (1) + 1)),
+                        Pol, V, U, G, Rv (1), Wv (1));
+                  end;
+               end if;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 8, "rows of the fresnel forms were checked");
+   end Test_Amplitude_Reference;
+
+   --  Special cases of the Fresnel forms: errors, correlation, near limit, unavailable.
+   procedure Test_Amplitude_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type PL.Ang.Note_Kind;
+      Inc   : constant PL.Measured_Complex := MC (1.1, 0.02, 0.001, 0.001);
+      Tr    : constant PL.Measured_Complex := MC (1.5, 0.1, 0.001, 0.001);
+      Xm    : constant PL.Measured := MPI (0.3, 0.001);
+      Zero  : constant PL.Complex_Measured_Result :=
+        PL.Fresnel_Reflection
+          (PL.Ty.S, MC (1.1, 0.02, 0.0, 0.0), MC (1.5, 0.1, 0.0, 0.0), MPI (0.3, 0.0));
+      Corr  : constant PL.Complex_Measured_Result :=
+        PL.Fresnel_Transmission (PL.Ty.P, Inc, Tr, Xm, 0.4);
+      Indep : constant PL.Complex_Measured_Result :=
+        PL.Fresnel_Transmission (PL.Ty.P, Inc, Tr, Xm, 0.0);
+      Bad   : constant PL.Complex_Measured_Result :=
+        PL.Fresnel_Reflection (PL.Ty.S, MC (1.1, 0.02, -1.0, 0.0), Tr, Xm);
+      Bad_R : constant PL.Complex_Measured_Result :=
+        PL.Fresnel_Transmission (PL.Ty.S, Inc, Tr, Xm, 1.5);
+      Plain : constant PL.Complex_Measured_Result :=
+        PL.Fresnel_Reflection (PL.Ty.S, Inc, Tr, MPI (-0.3, 0.0));
+      Near  : constant PL.Complex_Measured_Result :=
+        PL.Fresnel_Reflection
+          (PL.Ty.S, MC (0.001, 0.02, 0.001, 0.0), Tr, MPI (0.3, 0.0));
+      Edge  : constant PL.Complex_Measured_Result :=
+        PL.Fresnel_Transmission
+          (PL.Ty.S, MC (1.1, 0.0, 0.01, 0.01), Tr, MPI (1.1, 0.01));
+   begin
+      Assert (Zero.Ok and then PL.Ang.Std_Dev (Zero.Re_Item) = 0.0,
+              "exact inputs give std_dev 0");
+      Assert (Corr.Ok and then Indep.Ok
+              and then PL.Ang.Std_Dev (Corr.Re_Item) /= PL.Ang.Std_Dev (Indep.Re_Item),
+              "the correlation changes the std_dev");
+      Assert (not Bad.Ok and then not Bad_R.Ok and then not Plain.Ok,
+              "std_dev, correlation and plain errors");
+      Assert (Near.Ok and then PL.Ang.Note_Of (Near.Re_Item).Kind = PL.Ang.Near_Limit,
+              "near limit note");
+      Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
+   end Test_Amplitude_Special;
+
    --  The complex Measured type and the special cases of the interface form.
    procedure Test_Interface_Special
      (T : in out AUnit.Test_Cases.Test_Case'Class)
@@ -1078,6 +1210,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Interface_Special'Access,
          "Ada interface reflectance form and complex Measured: special cases");
+      Register_Routine
+        (T, Test_Amplitude_Reference'Access,
+         "Ada Fresnel reflection and transmission forms agree with the reference table");
+      Register_Routine
+        (T, Test_Amplitude_Special'Access,
+         "Ada Fresnel forms: special cases");
       Register_Routine
         (T, Test_Literals'Access, "Plain literals stay unambiguous");
    end Register_Tests;

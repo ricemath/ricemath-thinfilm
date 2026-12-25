@@ -32,4 +32,5 @@ A work that nobody read has `read: none` and `locator: "missing"`; its function 
 list unless a full derivation makes it `derived` (then the work is see-also).
 
 Part 1 covers angles, batch kernel, color, complex, ellipsometry, film, incoherent and interface.
-All other functions are in both gap lists with the reason "next part".
+Part 2 covers quarterwave, stack, the uncertain module (with `src/uncertain/`), `Layer::new` and the
+batch functions. Every function has an entry; no gap has the reason "next part".

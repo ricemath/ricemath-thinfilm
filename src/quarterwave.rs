@@ -78,6 +78,10 @@ use crate::float::Float;
 /// [`stack_reflectance`](crate::stack::stack_reflectance). For a mirror, continue with
 /// [`bragg_reflectance`]. The method is explained in [Optical
 /// coating](https://en.wikipedia.org/wiki/Optical_coating).
+///
+/// # References
+///
+/// - Method: `docs/methods/quarterwave.md#quarter_wave_thickness`.
 pub fn quarter_wave_thickness<T: Float>(
     index: T,
     wavelength: T,
@@ -134,6 +138,10 @@ pub fn quarter_wave_thickness<T: Float>(
 /// is. Check a full design, away from the design wavelength, with
 /// [`stack_reflectance`](crate::stack::stack_reflectance). The method is explained in [Distributed
 /// Bragg reflector](https://en.wikipedia.org/wiki/Distributed_Bragg_reflector).
+///
+/// # References
+///
+/// - Method: `docs/methods/quarterwave.md#bragg_reflectance`.
 pub fn bragg_reflectance<T: Float>(
     high: T,
     low: T,
@@ -182,6 +190,10 @@ pub fn bragg_reflectance<T: Float>(
 ///
 /// # See also
 /// [`quarter_wave_thickness`].
+///
+/// # References
+///
+/// - Method: `docs/methods/quarterwave.md#ideal_ar_index`.
 pub fn ideal_ar_index<T: Float>(ambient: T, substrate: T) -> Result<T, Error> {
     check_positive("ambient", ambient)?;
     check_positive("substrate", substrate)?;
@@ -213,6 +225,10 @@ pub fn ideal_ar_index<T: Float>(ambient: T, substrate: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`ideal_ar_index`].
+///
+/// # References
+///
+/// - Method: `docs/methods/quarterwave.md#quarter_wave_ar_reflectance`.
 pub fn quarter_wave_ar_reflectance<T: Float>(
     ambient: T,
     film: T,
@@ -275,6 +291,11 @@ pub fn quarter_wave_ar_reflectance<T: Float>(
 ///
 /// # See also
 /// [`quarter_wave_ar_reflectance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/quarterwave.md#v_coat_thicknesses`.
+/// - Gap: no named source and no full derivation written.
 pub fn v_coat_thicknesses<T: Float>(
     ambient: T,
     outer: T,
@@ -358,6 +379,10 @@ pub fn v_coat_thicknesses<T: Float>(
 /// the real shape of the band, call [`stack_reflectance`](crate::stack::stack_reflectance) at many
 /// wavelengths. The method is explained in [Distributed Bragg
 /// reflector](https://en.wikipedia.org/wiki/Distributed_Bragg_reflector).
+///
+/// # References
+///
+/// - Method: `docs/methods/quarterwave.md#bragg_bandwidth`.
 pub fn bragg_bandwidth<T: Float>(high: T, low: T) -> Result<T, Error> {
     check_positive("high", high)?;
     check_positive("low", low)?;

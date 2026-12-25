@@ -122,6 +122,10 @@ fn run<T: Float, const N: usize>(
 /// ```
 /// # See also
 /// [`crate::angles::brewster_angle`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#brewster_angle_u`.
 pub fn brewster_angle_u<T: Float>(
     incident: Measured<T>,
     transmitted: Measured<T>,
@@ -151,6 +155,10 @@ pub fn brewster_angle_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::angles::brewster_angle`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#brewster_angle_propagate`.
 pub fn brewster_angle_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -180,6 +188,10 @@ pub fn brewster_angle_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::angles::critical_angle`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#critical_angle_u`.
 pub fn critical_angle_u<T: Float>(
     incident: Measured<T>,
     transmitted: Measured<T>,
@@ -209,6 +221,10 @@ pub fn critical_angle_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::angles::critical_angle`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#critical_angle_propagate`.
 pub fn critical_angle_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -238,6 +254,10 @@ pub fn critical_angle_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::angles::refraction_angle`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#refraction_angle_u`.
 pub fn refraction_angle_u<T: Float>(
     incident: Measured<T>,
     transmitted: Measured<T>,
@@ -270,6 +290,10 @@ pub fn refraction_angle_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::angles::refraction_angle`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#refraction_angle_propagate`.
 pub fn refraction_angle_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -301,6 +325,10 @@ pub fn refraction_angle_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::angles::tir_phase_difference`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#tir_phase_difference_u`.
 pub fn tir_phase_difference_u<T: Float>(
     incident: Measured<T>,
     transmitted: Measured<T>,
@@ -333,6 +361,10 @@ pub fn tir_phase_difference_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::angles::tir_phase_difference`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#tir_phase_difference_propagate`.
 pub fn tir_phase_difference_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -364,6 +396,10 @@ pub fn tir_phase_difference_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::angles::penetration_depth`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#penetration_depth_u`.
 pub fn penetration_depth_u<T: Float>(
     incident: Measured<T>,
     transmitted: Measured<T>,
@@ -407,6 +443,10 @@ pub fn penetration_depth_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::angles::penetration_depth`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#penetration_depth_propagate`.
 pub fn penetration_depth_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -437,6 +477,10 @@ pub fn penetration_depth_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::angles::tir_phase_shifts`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#tir_phase_shifts_u`.
 pub fn tir_phase_shifts_u<T: Float>(
     incident: Measured<T>,
     transmitted: Measured<T>,
@@ -480,6 +524,10 @@ pub fn tir_phase_shifts_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::angles::tir_phase_shifts`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#tir_phase_shifts_propagate`.
 pub fn tir_phase_shifts_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],

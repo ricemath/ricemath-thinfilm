@@ -35,6 +35,10 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::exact`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measurednew`.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if !std_dev.is_finite() || std_dev < T::ZERO {
             return Err(UncertainError::BadStdDev { input: "" });
@@ -51,6 +55,10 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::new`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredexact`.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -68,6 +76,10 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::std_dev`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredvalue`.
     #[must_use]
     pub const fn value(self) -> T {
         self.value
@@ -82,6 +94,10 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::value`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredstd_dev`.
     #[must_use]
     pub const fn std_dev(self) -> T {
         self.std_dev
@@ -99,6 +115,10 @@ impl<T: Float> Complex<T> {
     /// ```
     /// # See also
     /// [`Self::new`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#complexnew_u`.
     #[must_use]
     pub const fn new_u(re: Measured<T>, im: Measured<T>) -> Complex<Measured<T>> {
         Complex { re, im }

@@ -351,6 +351,10 @@ impl<T> Layer<T> {
     /// ```
     /// # See also
     /// [`Self::new`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#layernew_u`.
     #[must_use]
     pub const fn new_u(index: Complex<Measured<T>>, thickness: Measured<T>) -> Layer<Measured<T>> {
         Layer { index, thickness }
@@ -614,6 +618,10 @@ film_pair!(
 /// ```
 /// # See also
 /// [`crate::film::film_phase_thickness`].
+///
+/// # References
+///
+/// Same method as `film_phase_thickness_propagate`.
 pub fn film_phase_thickness_u<T: Float>(
     ambient: Measured<T>,
     film: Layer<Measured<T>>,
@@ -647,6 +655,10 @@ pub fn film_phase_thickness_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::film::film_phase_thickness`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#film_phase_thickness_propagate`.
 pub fn film_phase_thickness_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -700,6 +712,10 @@ fn real_q<const N: usize>(ambient: D<N>, n: D<N>, angle: D<N>) -> (D<N>, D<N>) {
 /// ```
 /// # See also
 /// [`crate::film::film_extremum_wavelength`].
+///
+/// # References
+///
+/// Same method as `film_extremum_wavelength_propagate`.
 pub fn film_extremum_wavelength_u<T: Float>(
     ambient: Measured<T>,
     film_index: Measured<T>,
@@ -729,6 +745,10 @@ pub fn film_extremum_wavelength_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::film::film_extremum_wavelength`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#film_extremum_wavelength_propagate`.
 pub fn film_extremum_wavelength_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -767,6 +787,10 @@ pub fn film_extremum_wavelength_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::film::film_thickness_from_fringes`].
+///
+/// # References
+///
+/// Same method as `film_thickness_from_fringes_propagate`.
 pub fn film_thickness_from_fringes_u<T: Float>(
     ambient: Measured<T>,
     film_index: Measured<T>,
@@ -795,6 +819,10 @@ pub fn film_thickness_from_fringes_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::film::film_thickness_from_fringes`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#film_thickness_from_fringes_propagate`.
 pub fn film_thickness_from_fringes_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -849,6 +877,10 @@ fn internal_dual<const N: usize>(index: Z<N>, d: D<N>, xi: D<N>, wl: D<N>) -> D<
 /// ```
 /// # See also
 /// [`crate::incoherent::internal_transmittance`].
+///
+/// # References
+///
+/// Same method as `internal_transmittance_propagate`.
 pub fn internal_transmittance_u<T: Float>(
     layer: Layer<Measured<T>>,
     tangential_index: Measured<T>,
@@ -881,6 +913,10 @@ pub fn internal_transmittance_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::incoherent::internal_transmittance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#internal_transmittance_propagate`.
 pub fn internal_transmittance_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -927,6 +963,10 @@ pub fn internal_transmittance_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::incoherent::cascade_reflectance`].
+///
+/// # References
+///
+/// Same method as `cascade_reflectance_propagate`.
 pub fn cascade_reflectance_u<T: Float>(
     front_reflectance: Measured<T>,
     front_transmittance: Measured<T>,
@@ -961,6 +1001,10 @@ pub fn cascade_reflectance_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::incoherent::cascade_reflectance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#cascade_reflectance_propagate`.
 pub fn cascade_reflectance_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -1012,6 +1056,10 @@ fn cascade_t<const N: usize>(ft: D<N>, frb: D<N>, br: D<N>, bt: D<N>, int: D<N>)
 /// ```
 /// # See also
 /// [`crate::incoherent::cascade_transmittance`].
+///
+/// # References
+///
+/// Same method as `cascade_transmittance_propagate`.
 pub fn cascade_transmittance_u<T: Float>(
     front_transmittance: Measured<T>,
     front_reflectance_back: Measured<T>,
@@ -1048,6 +1096,10 @@ pub fn cascade_transmittance_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::incoherent::cascade_transmittance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#cascade_transmittance_propagate`.
 pub fn cascade_transmittance_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -1099,6 +1151,10 @@ const SLAB: [&str; 7] = [
 /// ```
 /// # See also
 /// [`crate::incoherent::slab_reflectance`].
+///
+/// # References
+///
+/// Same method as `slab_reflectance_propagate`.
 pub fn slab_reflectance_u<T: Float>(
     polarization: Polarization,
     ambient: Measured<T>,
@@ -1137,6 +1193,10 @@ pub fn slab_reflectance_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::incoherent::slab_reflectance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#slab_reflectance_propagate`.
 pub fn slab_reflectance_propagate<T: Float>(
     polarization: Polarization,
     values: [T; 7],
@@ -1191,6 +1251,10 @@ pub fn slab_reflectance_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`crate::incoherent::slab_transmittance`].
+///
+/// # References
+///
+/// Same method as `slab_transmittance_propagate`.
 pub fn slab_transmittance_u<T: Float>(
     polarization: Polarization,
     ambient: Measured<T>,
@@ -1229,6 +1293,10 @@ pub fn slab_transmittance_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::incoherent::slab_transmittance`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#slab_transmittance_propagate`.
 pub fn slab_transmittance_propagate<T: Float>(
     polarization: Polarization,
     values: [T; 7],

@@ -4,7 +4,12 @@ function failures = run_tests()
     failures = 0;
     files = dir(fullfile(fileparts(mfilename('fullpath')), 'test_*.m'));
     for k = 1:numel(files)
-        [passed, total] = test(fullfile(files(k).folder, files(k).name), 'quiet');
+        name = fullfile(files(k).folder, files(k).name);
+        [passed, total] = test(name, 'quiet');
+        if passed < total
+            fprintf('FAILED %s: %d of %d tests passed\n', name, passed, total);
+            test(name, 'verbose');
+        end
         failures = failures + total - passed;
     end
 end

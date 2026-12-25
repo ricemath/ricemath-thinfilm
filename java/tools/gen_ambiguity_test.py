@@ -122,14 +122,18 @@ def main() -> None:
             "double[]": ("double[]", "float[]"),
             "Complex": ("Thinfilm.Complex", "Thinfilm.ComplexF32"),
         }[kind_out]
-        lines.append(f"        {{ // {name}")
-        lines.append(f"            {shape[0]} d = Thinfilm.{name}({call_d});")
-        lines.append(f"            {shape[1]} f = Thinfilm.{name}({call_f});")
-        lines.append(f"            Object m = Thinfilm.{name}({call_m});")
-        lines.append("            Object boxed = f;")
-        lines.append(f'            check(sameBits(d, m) && boxed != null, "{name}");')
-        lines.append("            calls += 2;")
-        lines.append("        }")
+        lines.extend(
+            (
+                f"        {{ // {name}",
+                f"            {shape[0]} d = Thinfilm.{name}({call_d});",
+                f"            {shape[1]} f = Thinfilm.{name}({call_f});",
+                f"            Object m = Thinfilm.{name}({call_m});",
+                "            Object boxed = f;",
+                f'            check(sameBits(d, m) && boxed != null, "{name}");',
+                "            calls += 2;",
+                "        }",
+            )
+        )
         count += 1
     body = "\n".join(lines)
     TARGET.write_text(f"""package com.ricemath.thinfilm;

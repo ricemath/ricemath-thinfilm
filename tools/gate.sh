@@ -652,6 +652,44 @@ mkdir -p target/wheel-run
     || fail "installed pyrmaththinfilm does not use its compiled module pyrmaththinfilm._native_pyo3"
 )
 
+step "Python: source package, free-threaded check, keep.rs and extra- artifacts"
+python3 -I tools/gen_keep.py --check
+cargo check --offline $J --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml
+python3 -I - <<'PYTHON'
+import re
+import sys
+from pathlib import Path
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+for job in ("sdist", "freethreaded"):
+    block = re.search(rf"^  {job}:\s*$(.*?)(?=^  \S|\Z)", text, re.M | re.S)
+    if not block:
+        sys.exit(f"wheels.yml: the job {job} is missing")
+    if not re.search(r"^          name: extra-", block.group(1), re.M):
+        sys.exit(f"wheels.yml: the artifacts of {job} must be named extra-*")
+PYTHON
+SDIST_DIR="$PWD/target/sdist-out"
+mkdir -p "$SDIST_DIR"
+find "$SDIST_DIR" -maxdepth 1 -name 'pyrmaththinfilm-*.tar.gz' -delete
+(cd python && CARGO_NET_OFFLINE=true maturin sdist --out "$SDIST_DIR")
+python3 -I - "$SDIST_DIR" <<'PYTHON'
+import sys
+import tarfile
+from pathlib import Path
+
+archive = next(Path(sys.argv[1]).glob("pyrmaththinfilm-*.tar.gz"))
+with tarfile.open(archive) as tar:
+    names = tar.getnames()
+for name in names:
+    if name.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd")):
+        sys.exit(f"source package holds a built file: {name}")
+for needed in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+               "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if not any(name.endswith("/" + needed) for name in names):
+        sys.exit(f"source package misses {needed}")
+PYTHON
+CARGO_NET_OFFLINE=true bash tools/python/sdist_install_check.sh "$SDIST_DIR" "$PWD/target/python/fixture_results.tsv"
+
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
 step "Perl: perl -c and podchecker (perl/)"

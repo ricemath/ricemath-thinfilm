@@ -41,7 +41,8 @@ def test_pyo3_package_manifest_is_pinned_and_linted(root: Path) -> None:
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     pyo3 = manifest["dependencies"]["pyo3"]
     assert re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"])
-    assert sorted(pyo3["features"]) == ["abi3-py311", "extension-module"]
+    assert pyo3["features"] == ["extension-module"]
+    assert manifest["features"]["abi3"] == ["pyo3/abi3-py311"]
     assert manifest["dependencies"]["ricemath-thinfilm"] == {"path": "../.."}
     assert manifest["lints"] == {"workspace": True}
     assert manifest["workspace"]["lints"] == _toml(root / "Cargo.toml")["workspace"]["lints"]

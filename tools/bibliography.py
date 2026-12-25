@@ -171,7 +171,7 @@ def check_specs(root: Path, works: dict, funcs: dict) -> list[str]:
     faults = []
     for spec in sorted((root / "spec").glob("*.yaml")):
         text = spec.read_text(encoding="utf-8")
-        for m in re.finditer(r"^\s+work:\s*(\S+)\s*\n(?:.*\n)*?\s+read:\s*(\S+)", text, re.M):
+        for m in re.finditer(r"^\s+work:\s*(\S+)\s*\n(?:.*\n)*?\s+read:\s*(\S+)", text, re.MULTILINE):
             key, read = m.group(1), m.group(2)
             if key not in works:
                 faults.append(f"{spec.name}: citation names no work: {key}")
@@ -292,8 +292,8 @@ def reference_lines(name: str, e: dict, works: dict, gaps: dict) -> list[str]:
         return lines
     lines.append(f"- Method: `{e['method']}`.")
     for r in e.get("refs", []):
-        w = works[r["work"]]
-        via = f" (via {r['via']})" if r.get("read") == "via" else ""
+        w = works.get(r["work"], {})
+        via = f" (via {r.get('via', 'missing')})" if r.get("read") == "via" else ""
         lines.append(f"- {author_text(w)}, {w.get('title', '')}; locator: "
                      f"{r.get('locator', 'missing')}; read: {r['read']}{via}; role: {r['role']}.")
     if name in gaps:
@@ -375,7 +375,7 @@ def sources_line(name: str, e: dict, works: dict, gaps: dict) -> str:
     if e.get("kind") == "same-as":
         return f"**Sources:** same method as `{e['of']}`."
     cited = "; ".join(
-        f"{works[r['work']].get('title', r['work'])} ({r['read']}-read state: "
+        f"{works.get(r['work'], {}).get('title', r['work'])} ({r['read']}-read state: "
         f"{READ_WORDS[r['read']]})" for r in e.get("refs", []))
     base = f"**Sources:** method in `{e['method']}`"
     if cited:

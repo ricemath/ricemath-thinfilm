@@ -262,6 +262,9 @@ package body Uncertain_Tests is
          "uncertain value has the bits of the plain value");
    end Test_Literals;
 
+   function MQ (V, U : Long_Float) return Q.Measured
+   is (Value => V, Std_Dev => U);
+
    --  Rows of the reference table for the quarter-wave group, with rho 0 and rho 0.4.
    procedure Test_Quarterwave_Reference
      (T : in out AUnit.Test_Cases.Test_Case'Class)
@@ -306,16 +309,16 @@ package body Uncertain_Tests is
                      Assert (Ok, "rho");
                      Seen := Seen + 1;
                      if Name = "ideal_ar_index" then
-                        R := Q.Ideal_Ar_Index (M (V (1), U (1)), M (V (2), U (2)), Rh);
+                        R := Q.Ideal_Ar_Index (MQ (V (1), U (1)), MQ (V (2), U (2)), Rh);
                         P := Q.Ideal_Ar_Index (V (1), V (2));
                      elsif Name = "bragg_bandwidth" then
-                        R := Q.Bragg_Bandwidth (M (V (1), U (1)), M (V (2), U (2)), Rh);
+                        R := Q.Bragg_Bandwidth (MQ (V (1), U (1)), MQ (V (2), U (2)), Rh);
                         P := Q.Bragg_Bandwidth (V (1), V (2));
                      else
                         R :=
                           Q.Bragg_Reflectance
-                            (M (V (1), U (1)), M (V (2), U (2)), 4,
-                             M (V (3), U (3)), M (V (4), U (4)), Rh);
+                            (MQ (V (1), U (1)), MQ (V (2), U (2)), 4,
+                             MQ (V (3), U (3)), MQ (V (4), U (4)), Rh);
                         P := Q.Bragg_Reflectance (V (1), V (2), 4, V (3), V (4));
                      end if;
                      Assert (R.Ok and then P.Ok, Name);
@@ -343,13 +346,13 @@ package body Uncertain_Tests is
       pragma Unreferenced (T);
       use type Q.Ang.Note_Kind;
       Near_Zero : constant Q.Measured_Result :=
-        Q.Ideal_Ar_Index (M (0.001, 0.001), M (2.0, 0.001));
+        Q.Ideal_Ar_Index (MQ (0.001, 0.001), MQ (2.0, 0.001));
       Seam      : constant Q.Measured_Result :=
-        Q.Bragg_Bandwidth (M (1.5, 0.001), M (1.5, 0.001));
+        Q.Bragg_Bandwidth (MQ (1.5, 0.001), MQ (1.5, 0.001));
       Bad       : constant Q.Measured_Result :=
-        Q.Ideal_Ar_Index (M (1.0, -1.0), M (2.0, 0.0));
+        Q.Ideal_Ar_Index (MQ (1.0, -1.0), MQ (2.0, 0.0));
       Bad_Rho   : constant Q.Measured_Result :=
-        Q.Ideal_Ar_Index (M (1.0, 0.1), M (2.0, 0.1), 1.5);
+        Q.Ideal_Ar_Index (MQ (1.0, 0.1), MQ (2.0, 0.1), 1.5);
    begin
       Assert
         (Near_Zero.Ok

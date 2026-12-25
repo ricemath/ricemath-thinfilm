@@ -768,4 +768,292 @@ is
       end;
    end Internal_Transmittance;
 
+   ---------------------------------------------------------------------------
+   --  Bare slab: the chain rule over the interface, internal and cascade forms
+   ---------------------------------------------------------------------------
+
+   type Vec7 is array (1 .. 7) of Real;
+   type Slots is array (1 .. 4) of Natural;
+
+   SN1 : aliased constant String := "ambient";
+   SN2 : aliased constant String := "slab.index.re";
+   SN3 : aliased constant String := "slab.index.im";
+   SN4 : aliased constant String := "slab.thickness";
+   SN5 : aliased constant String := "exit";
+   SN6 : aliased constant String := "wavelength";
+   SN7 : aliased constant String := "angle";
+
+   S_Names : constant Name_List :=
+     [SN1'Access,
+      SN2'Access,
+      SN3'Access,
+      SN4'Access,
+      SN5'Access,
+      SN6'Access,
+      SN7'Access];
+
+   --  d/dx of a function of (inc re, inc im, tr re, tr im, xi); Map names the input of
+   --  the slab (0 for a constant) behind each of the four index parts; Dxi is d xi / dx.
+   function Pull
+     (Gi : P.Interface_Gradient; Map : Slots; Dxi : Vec7) return Vec7
+   is
+      R : Vec7 := [others => 0.0];
+   begin
+      for K in 1 .. 4 loop
+         if Map (K) /= 0 then
+            R (Map (K)) := R (Map (K)) + Gi (K);
+         end if;
+      end loop;
+      for I in 1 .. 7 loop
+         R (I) := R (I) + Gi (5) * Dxi (I);
+      end loop;
+      return R;
+   end Pull;
+
+   function Slab_Run
+     (Pol        : P.Polarization;
+      Ambient    : Measured;
+      Slab       : Measured_Layer;
+      Exit_Index : Measured;
+      Wavelength : Measured;
+      Angle      : Measured;
+      Rho        : Real;
+      Want_R     : Boolean) return Slab_Measured_Result
+   is
+      A : constant array (1 .. 7) of Measured :=
+        [Ambient,
+         Slab.Index_Re,
+         Slab.Index_Im,
+         Slab.Thickness,
+         Exit_Index,
+         Wavelength,
+         Angle];
+      U : Vec7;
+      V : Vec7;
+   begin
+      for I in 1 .. 7 loop
+         U (I) := A (I).Std_Dev;
+         V (I) := A (I).Value;
+      end loop;
+      for I in 1 .. 7 loop
+         if not Finite (U (I)) or else U (I) < 0.0 then
+            return
+              (Ok      => False,
+               Failure =>
+                 Invalid ("std_dev", "must be finite and not negative"));
+         end if;
+      end loop;
+      if not Finite (Rho)
+        or else Rho > 1.0
+        or else Rho < -1.0
+        or else Rho * 6.0 < -1.0
+      then
+         return
+           (Ok      => False,
+            Failure => Invalid ("correlation", "not a correlation matrix"));
+      end if;
+      declare
+         Layer_V : constant Layer :=
+           (Index => (Re => V (2), Im => V (3)), Thickness => V (4));
+         Plain   : constant Result :=
+           (if Want_R
+            then Slab_Reflectance (Pol, V (1), Layer_V, V (5), V (6), V (7))
+            else
+              Slab_Transmittance (Pol, V (1), Layer_V, V (5), V (6), V (7)));
+         Xi      : constant Real := V (1) * Fn.Sin (V (7));
+         Dxi     : constant Vec7 :=
+           [Fn.Sin (V (7)), 0.0, 0.0, 0.0, 0.0, 0.0, V (1) * Fn.Cos (V (7))];
+         Gone    : constant Slab_Measured_Result :=
+           (Ok      => False,
+            Failure =>
+              No_Value_Error ("a slope of the slab has no direction"));
+
+         function Pm (X : Real) return P.Measured
+         is (Value => X, Std_Dev => 0.0);
+         function Pc (Re, Im : Real) return P.Measured_Complex
+         is (Re => Pm (Re), Im => Pm (Im));
+         function Z (X : Real) return Measured
+         is (Value => X, Std_Dev => 0.0);
+
+         N0 : constant P.Measured_Complex := Pc (V (1), 0.0);
+         Ns : constant P.Measured_Complex := Pc (V (2), V (3));
+         Ne : constant P.Measured_Complex := Pc (V (5), 0.0);
+         Xm : constant P.Measured := Pm (Xi);
+
+         function Bad (R : P.Interface_Measured_Result) return Boolean
+         is (not R.Ok
+             or else P.Ang."="
+                       (P.Ang.Note_Of (R.Item).Kind, P.Ang.Unavailable));
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            Fr : constant P.Interface_Measured_Result :=
+              P.Interface_Reflectance (Pol, N0, Ns, Xm);
+            Ft : constant P.Interface_Measured_Result :=
+              P.Interface_Transmittance (Pol, N0, Ns, Xm);
+            Br : constant P.Interface_Measured_Result :=
+              P.Interface_Reflectance (Pol, Ns, N0, Xm);
+            Bt : constant P.Interface_Measured_Result :=
+              P.Interface_Transmittance (Pol, Ns, N0, Xm);
+            Er : constant P.Interface_Measured_Result :=
+              P.Interface_Reflectance (Pol, Ns, Ne, Xm);
+            Et : constant P.Interface_Measured_Result :=
+              P.Interface_Transmittance (Pol, Ns, Ne, Xm);
+            It : constant Internal_Measured_Result :=
+              Internal_Transmittance
+                ((Index_Re  => Z (V (2)),
+                  Index_Im  => Z (V (3)),
+                  Thickness => Z (V (4))),
+                 Z (Xi),
+                 Z (V (6)));
+         begin
+            if Bad (Fr)
+              or else Bad (Ft)
+              or else Bad (Br)
+              or else Bad (Bt)
+              or else Bad (Er)
+              or else Bad (Et)
+              or else not It.Ok
+              or else Ang."=" (Ang.Note_Of (It.Item).Kind, Ang.Unavailable)
+            then
+               return Gone;
+            end if;
+            declare
+               Gfr  : constant Vec7 := Pull (Fr.Grad, [1, 0, 2, 3], Dxi);
+               Gft  : constant Vec7 := Pull (Ft.Grad, [1, 0, 2, 3], Dxi);
+               Gbr  : constant Vec7 := Pull (Br.Grad, [2, 3, 1, 0], Dxi);
+               Gbt  : constant Vec7 := Pull (Bt.Grad, [2, 3, 1, 0], Dxi);
+               Ger  : constant Vec7 := Pull (Er.Grad, [2, 3, 5, 0], Dxi);
+               Get  : constant Vec7 := Pull (Et.Grad, [2, 3, 5, 0], Dxi);
+               Gint : Vec7 :=
+                 [2      => It.Grad (1),
+                  3      => It.Grad (2),
+                  4      => It.Grad (3),
+                  6      => It.Grad (5),
+                  others => 0.0];
+               Cas  : Cascade_Measured_Result;
+               G    : Vec7 := [others => 0.0];
+               Nt   : Ang.Note := (others => <>);
+               Gr   : Slab_Gradient := [others => 0.0];
+               Sum  : Real := 0.0;
+               Gc   : array (1 .. 6) of Vec7 := [others => [others => 0.0]];
+               Nc   : Positive;
+            begin
+               for I in 1 .. 7 loop
+                  Gint (I) := Gint (I) + It.Grad (4) * Dxi (I);
+               end loop;
+               if Want_R then
+                  Cas :=
+                    Cascade_Reflectance
+                      (Z (P.Ang.Value (Fr.Item)),
+                       Z (P.Ang.Value (Ft.Item)),
+                       Z (P.Ang.Value (Br.Item)),
+                       Z (P.Ang.Value (Bt.Item)),
+                       Z (P.Ang.Value (Er.Item)),
+                       Z (Ang.Value (It.Item)));
+                  Gc := [Gfr, Gft, Gbr, Gbt, Ger, Gint];
+                  Nc := 6;
+               else
+                  Cas :=
+                    Cascade_Transmittance
+                      (Z (P.Ang.Value (Ft.Item)),
+                       Z (P.Ang.Value (Br.Item)),
+                       Z (P.Ang.Value (Er.Item)),
+                       Z (P.Ang.Value (Et.Item)),
+                       Z (Ang.Value (It.Item)));
+                  Gc := [Gft, Gbr, Ger, Get, Gint, [others => 0.0]];
+                  Nc := 5;
+               end if;
+               if not Cas.Ok
+                 or else Ang."=" (Ang.Note_Of (Cas.Item).Kind, Ang.Unavailable)
+               then
+                  return Gone;
+               end if;
+               for I in 1 .. 7 loop
+                  for K in 1 .. Nc loop
+                     G (I) := G (I) + Cas.Grad (K) * Gc (K) (I);
+                  end loop;
+               end loop;
+               for I in 1 .. 7 loop
+                  if not Finite (G (I)) then
+                     return
+                       (Ok   => True,
+                        Item => Ang.Make_Unavailable (S_Names (I).all),
+                        Grad => Gr);
+                  end if;
+               end loop;
+               for I in 1 .. 7 loop
+                  if U (I) > 0.0
+                    and then (V (I) - 2.0 * U (I) <= 0.0
+                              or else (I = 7
+                                       and then V (I) + 2.0 * U (I)
+                                                >= Pi * 0.5))
+                  then
+                     Nt :=
+                       (Kind   => Ang.Near_Limit,
+                        Detail => To_Text (S_Names (I).all));
+                     exit;
+                  end if;
+               end loop;
+               for I in 1 .. 7 loop
+                  for J in 1 .. 7 loop
+                     if U (I) > 0.0 and then U (J) > 0.0 then
+                        Sum :=
+                          Sum
+                          + G (I)
+                            * U (I)
+                            * G (J)
+                            * U (J)
+                            * (if I = J then 1.0 else Rho);
+                     end if;
+                  end loop;
+               end loop;
+               declare
+                  Sd : constant Real := Fn.Sqrt (Real'Max (Sum, 0.0));
+               begin
+                  if not Finite (Sd) then
+                     return
+                       (Ok   => True,
+                        Item =>
+                          Ang.Make_Unavailable
+                            ("input uncertainty gives a nonfinite std_dev"),
+                        Grad => Gr);
+                  end if;
+                  for I in 1 .. 7 loop
+                     Gr (I) := G (I);
+                  end loop;
+                  return
+                    (Ok   => True,
+                     Item => Ang.Make_Output (Plain.Value, Sd, Nt),
+                     Grad => Gr);
+               end;
+            end;
+         end;
+      end;
+   end Slab_Run;
+
+   function Slab_Reflectance
+     (Pol        : P.Polarization;
+      Ambient    : Measured;
+      Slab       : Measured_Layer;
+      Exit_Index : Measured;
+      Wavelength : Measured;
+      Angle      : Measured;
+      Rho        : Real := 0.0) return Slab_Measured_Result
+   is (Slab_Run
+         (Pol, Ambient, Slab, Exit_Index, Wavelength, Angle, Rho, True));
+
+   function Slab_Transmittance
+     (Pol        : P.Polarization;
+      Ambient    : Measured;
+      Slab       : Measured_Layer;
+      Exit_Index : Measured;
+      Wavelength : Measured;
+      Angle      : Measured;
+      Rho        : Real := 0.0) return Slab_Measured_Result
+   is (Slab_Run
+         (Pol, Ambient, Slab, Exit_Index, Wavelength, Angle, Rho, False));
+
 end Ricemath_Thinfilm.Incoherent;

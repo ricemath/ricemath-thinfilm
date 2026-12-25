@@ -601,4 +601,304 @@ is
       end;
    end Quarter_Wave_Ar_Reflectance;
 
+   ---------------------------------------------------------------------------
+   --  V coat thicknesses: forward-mode slopes over the five inputs
+   ---------------------------------------------------------------------------
+
+   type Dual is record
+      V : Real;
+      G : V_Coat_Gradient;
+   end record;
+
+   function Const (X : Real) return Dual
+   is (V => X, G => [others => 0.0]);
+
+   function Seed (X : Real; K : Positive) return Dual is
+      D : Dual := Const (X);
+   begin
+      D.G (K) := 1.0;
+      return D;
+   end Seed;
+
+   function "+" (A, B : Dual) return Dual is
+      R : Dual := (V => A.V + B.V, G => [others => 0.0]);
+   begin
+      for I in R.G'Range loop
+         R.G (I) := A.G (I) + B.G (I);
+      end loop;
+      return R;
+   end "+";
+
+   function "-" (A, B : Dual) return Dual is
+      R : Dual := (V => A.V - B.V, G => [others => 0.0]);
+   begin
+      for I in R.G'Range loop
+         R.G (I) := A.G (I) - B.G (I);
+      end loop;
+      return R;
+   end "-";
+
+   function "-" (A : Dual) return Dual
+   is (Const (0.0) - A);
+
+   function "*" (A, B : Dual) return Dual is
+      R : Dual := (V => A.V * B.V, G => [others => 0.0]);
+   begin
+      for I in R.G'Range loop
+         R.G (I) := A.G (I) * B.V + A.V * B.G (I);
+      end loop;
+      return R;
+   end "*";
+
+   function "/" (A, B : Dual) return Dual is
+      R : Dual := (V => A.V / B.V, G => [others => 0.0]);
+   begin
+      for I in R.G'Range loop
+         R.G (I) := (A.G (I) * B.V - A.V * B.G (I)) / (B.V * B.V);
+      end loop;
+      return R;
+   end "/";
+
+   function Sqrt (A : Dual) return Dual is
+      S : constant Real := Fn.Sqrt (A.V);
+      R : Dual := (V => S, G => [others => 0.0]);
+   begin
+      for I in R.G'Range loop
+         R.G (I) := A.G (I) / (2.0 * S);
+      end loop;
+      return R;
+   end Sqrt;
+
+   function Sqrt_Abs (A : Dual) return Dual
+   is (if A.V < 0.0 then Sqrt (-A) else Sqrt (A));
+
+   function Atan2 (Y, X : Dual) return Dual is
+      R : Dual := (V => Fn.Arctan (Y.V, X.V), G => [others => 0.0]);
+      H : constant Real := X.V * X.V + Y.V * Y.V;
+   begin
+      for I in R.G'Range loop
+         R.G (I) := (X.V * Y.G (I) - Y.V * X.G (I)) / H;
+      end loop;
+      return R;
+   end Atan2;
+
+   Outer_Name : aliased constant String := "outer";
+   Inner_Name : aliased constant String := "inner";
+   VC_Names   : constant array (1 .. 5) of Name_Ref :=
+     [Ambient_Name'Access,
+      Outer_Name'Access,
+      Inner_Name'Access,
+      Substrate_Name'Access,
+      Wavelength_Name'Access];
+
+   B_Name : aliased constant String := "inner - sqrt(ambient substrate)";
+   C_Name : aliased constant String := "sqrt(ambient substrate) - outer";
+   A_Name : aliased constant String := "substrate - ambient";
+   E_Name : aliased constant String :=
+     "outer sqrt(substrate) - inner sqrt(ambient)";
+
+   --  Std_Dev of the sum of G (I) x (I): inputs with Std_Dev 0 are left out.
+   function VC_Deviation
+     (G : V_Coat_Gradient; U : V_Coat_Gradient; Rho : Real) return Real
+   is
+      Sum : Real := 0.0;
+   begin
+      for I in 1 .. 5 loop
+         for J in 1 .. 5 loop
+            if U (I) > 0.0 and then U (J) > 0.0 then
+               Sum :=
+                 Sum
+                 + G (I)
+                   * U (I)
+                   * G (J)
+                   * U (J)
+                   * (if I = J then 1.0 else Rho);
+            end if;
+         end loop;
+      end loop;
+      return Fn.Sqrt (Real'Max (Sum, 0.0));
+   end VC_Deviation;
+
+   function V_Coat_Thicknesses
+     (Ambient, Outer, Inner, Substrate, Wavelength : Measured;
+      Rho                                          : Real := 0.0)
+      return V_Coat_Measured_Result
+   is
+      Vv : constant V_Coat_Gradient :=
+        [Ambient.Value,
+         Outer.Value,
+         Inner.Value,
+         Substrate.Value,
+         Wavelength.Value];
+      U  : constant V_Coat_Gradient :=
+        [Ambient.Std_Dev,
+         Outer.Std_Dev,
+         Inner.Std_Dev,
+         Substrate.Std_Dev,
+         Wavelength.Std_Dev];
+      S  : constant Status := Check ("", [U (1), U (2), U (3), U (4)], 4, Rho);
+      Sw : constant Status := Check ("", [U (5), 0.0, 0.0, 0.0], 1, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      elsif not Sw.Ok then
+         return (Ok => False, Failure => Sw.Failure);
+      elsif Rho * 4.0 < -1.0 then
+         return
+           (Ok      => False,
+            Failure => Invalid ("correlation", "not a correlation matrix"));
+      end if;
+      declare
+         Plain : constant Pair_Result :=
+           V_Coat_Thicknesses (Vv (1), Vv (2), Vv (3), Vv (4), Vv (5));
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            X : constant array (1 .. 5) of Dual :=
+              [Seed (Vv (1), 1),
+               Seed (Vv (2), 2),
+               Seed (Vv (3), 3),
+               Seed (Vv (4), 4),
+               Seed (Vv (5), 5)];
+
+            Index_U    : constant Boolean :=
+              U (1) > 0.0
+              or else U (2) > 0.0
+              or else U (3) > 0.0
+              or else U (4) > 0.0;
+            Any_U      : constant Boolean := Index_U or else U (5) > 0.0;
+            Near_Equal : Boolean := Index_U;
+            T1, T2     : Dual;
+            Nt         : Ang.Note := (others => <>);
+
+            function Near_Zero (D : Dual) return Boolean
+            is (Any_U and then abs D.V <= 2.0 * VC_Deviation (D.G, U, Rho));
+
+            --  The Output of one thickness: its slopes first, then the std_dev.
+            procedure Make
+              (T    : Dual;
+               Item : out Ang.Output;
+               Grad : out V_Coat_Gradient;
+               Ok   : in out Boolean)
+            is
+               Sd : Real;
+            begin
+               Grad := [others => 0.0];
+               for I in 1 .. 5 loop
+                  if U (I) > 0.0 and then not Is_Finite (T.G (I)) then
+                     Item := Ang.Make_Unavailable (VC_Names (I).all);
+                     return;
+                  end if;
+               end loop;
+               Sd := VC_Deviation (T.G, U, Rho);
+               if not Is_Finite (Sd) then
+                  Item :=
+                    Ang.Make_Unavailable
+                      ("input uncertainty gives a nonfinite std_dev");
+                  return;
+               end if;
+               for I in 1 .. 5 loop
+                  if Is_Finite (T.G (I)) then
+                     Grad (I) := T.G (I);
+                  end if;
+               end loop;
+               Item := Ang.Make_Output (T.V, Sd, Nt);
+               Ok := True;
+            end Make;
+
+            R   : V_Coat_Measured_Result;
+            Any : Boolean := False;
+         begin
+            for K in 2 .. 4 loop
+               declare
+                  D : constant Dual := X (K) - X (1);
+               begin
+                  Near_Equal :=
+                    Near_Equal
+                    and then abs D.V <= 2.0 * VC_Deviation (D.G, U, Rho);
+               end;
+            end loop;
+            if Near_Equal then
+               return
+                 (Ok      => False,
+                  Failure =>
+                    No_Value_Error
+                      ("ambient, outer, inner, substrate: equal point has no"
+                       & " single slope"));
+            end if;
+            if Vv (1) = Vv (2)
+              and then Vv (2) = Vv (3)
+              and then Vv (3) = Vv (4)
+            then
+               T1 := Const (Plain.Outer);
+               T2 := Const (Plain.Inner);
+               T1.G (5) := 1.0 / (4.0 * Vv (2));
+               T2.G (5) := 1.0 / (4.0 * Vv (3));
+            else
+               declare
+                  Tp : constant Dual := Const (2.0 * Pi);
+                  M  : constant Dual := Sqrt (X (1)) * Sqrt (X (4));
+                  A  : constant Dual := X (4) - X (1);
+                  B  : constant Dual := X (3) - M;
+                  C  : constant Dual := M - X (2);
+                  P  : constant Dual := X (2) * Sqrt (X (4));
+                  Q  : constant Dual := X (3) * Sqrt (X (1));
+                  E  : constant Dual := P - Q;
+                  Sa : constant Dual := Sqrt_Abs (A);
+                  Sb : constant Dual := Sqrt_Abs (B) * Sqrt (X (3) + M);
+                  Sc : constant Dual := Sqrt_Abs (C) * Sqrt (M + X (2));
+                  Se : constant Dual := Sqrt_Abs (E) * Sqrt (P + Q);
+                  P1 : constant Dual := Atan2 (X (2) * (Sa * Sb), Se * Sc);
+                  P2 : constant Dual := Atan2 (X (3) * (Sa * Sc), Se * Sb);
+               begin
+                  T1 := P1 / (Tp * X (2)) * X (5);
+                  T2 := P2 / (Tp * X (3)) * X (5);
+                  T1.V := Plain.Outer;
+                  T2.V := Plain.Inner;
+                  for I in 1 .. 5 loop
+                     if U (I) > 0.0 and then Vv (I) - 2.0 * U (I) <= 0.0 then
+                        Nt :=
+                          (Kind   => Ang.Near_Limit,
+                           Detail => To_Text (VC_Names (I).all));
+                        exit;
+                     end if;
+                  end loop;
+                  if Ang."=" (Nt.Kind, Ang.Clear) then
+                     if Near_Zero (A) then
+                        Nt :=
+                          (Kind => Ang.Near_Limit, Detail => To_Text (A_Name));
+                     elsif Near_Zero (B) then
+                        Nt :=
+                          (Kind => Ang.Near_Limit, Detail => To_Text (B_Name));
+                     elsif Near_Zero (C) then
+                        Nt :=
+                          (Kind => Ang.Near_Limit, Detail => To_Text (C_Name));
+                     elsif Near_Zero (E) then
+                        Nt :=
+                          (Kind => Ang.Near_Limit, Detail => To_Text (E_Name));
+                     end if;
+                  end if;
+               end;
+            end if;
+            R := (Ok => True, others => <>);
+            declare
+               Ok1, Ok2 : Boolean := False;
+            begin
+               Make (T1, R.Outer_Item, R.Outer_Grad, Ok1);
+               Make (T2, R.Inner_Item, R.Inner_Grad, Ok2);
+               Any := Ok1 or else Ok2;
+            end;
+            if not Any then
+               return
+                 (Ok      => False,
+                  Failure =>
+                    No_Value_Error ("no thickness has a finite uncertainty"));
+            end if;
+            return R;
+         end;
+      end;
+   end V_Coat_Thicknesses;
+
 end Ricemath_Thinfilm.Quarterwave;

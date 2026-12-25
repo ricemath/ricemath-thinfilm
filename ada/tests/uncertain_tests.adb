@@ -1267,6 +1267,462 @@ package body Uncertain_Tests is
       Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
    end Test_Debye_Special;
 
+   --  Rough forms (reflection, transmission, reflectance): one checker for the table rows.
+   --  Kind 1: rough_reflection, 2: rough_transmission, 3: rough_interface_reflectance.
+   procedure Check_Rough
+     (Kind    : Positive;
+      Comp    : Natural;
+      Pol     : PL.Polarization;
+      V, U, G : Seven;
+      Rho, W  : Long_Float)
+   is
+      Inc : constant PL.Measured_Complex := MC (V (1), V (2), U (1), U (2));
+      Tr  : constant PL.Measured_Complex := MC (V (3), V (4), U (3), U (4));
+      Xm  : constant PL.Measured := MPI (V (5), U (5));
+      Wl  : constant PL.Measured := MPI (V (6), U (6));
+      Rg  : constant PL.Measured := MPI (V (7), U (7));
+      Ip  : constant PL.Complex := (V (1), V (2));
+      Tp  : constant PL.Complex := (V (3), V (4));
+   begin
+      if Kind = 3 then
+         declare
+            R : constant PL.Rough_Real_Measured_Result :=
+              PL.Rough_Interface_Reflectance (Pol, Inc, Tr, Xm, Wl, Rg, Rho);
+            P : constant PL.Result :=
+              PL.Rough_Interface_Reflectance (Pol, Ip, Tp, V (5), V (6), V (7));
+         begin
+            Assert (R.Ok and then P.Ok, "rough reflectance form is whole");
+            Assert (Fixture_Reader.Bits (PL.Ang.Value (R.Item))
+                    = Fixture_Reader.Bits (P.Value),
+                    "rough reflectance: value has the bits of the plain result");
+            Assert (Near (PL.Ang.Std_Dev (R.Item), W), "rough reflectance: std_dev");
+            for I in 1 .. 7 loop
+               Assert (Near (R.Grad (I), G (I)), "rough reflectance: gradient");
+            end loop;
+         end;
+         return;
+      end if;
+      declare
+         R : constant PL.Rough_Complex_Measured_Result :=
+           (if Kind = 1
+            then PL.Rough_Reflection (Pol, Inc, Tr, Xm, Wl, Rg, Rho)
+            else PL.Rough_Transmission (Pol, Inc, Tr, Xm, Wl, Rg, Rho));
+         P : constant PL.Complex_Result :=
+           (if Kind = 1
+            then PL.Rough_Reflection (Pol, Ip, Tp, V (5), V (6), V (7))
+            else PL.Rough_Transmission (Pol, Ip, Tp, V (5), V (6), V (7)));
+      begin
+         Assert (R.Ok and then P.Ok, "rough amplitude form is whole");
+         Assert
+           (Fixture_Reader.Bits (PL.Ang.Value (R.Re_Item))
+            = Fixture_Reader.Bits (P.Value.Re)
+            and then Fixture_Reader.Bits (PL.Ang.Value (R.Im_Item))
+                     = Fixture_Reader.Bits (P.Value.Im),
+            "rough amplitude form: value has the bits of the plain result");
+         if Comp = 0 then
+            Assert (Near (PL.Ang.Std_Dev (R.Re_Item), W), "rough form: re std_dev");
+            for I in 1 .. 7 loop
+               Assert (Near (R.Re_Grad (I), G (I)), "rough form: re gradient");
+            end loop;
+         else
+            Assert (Near (PL.Ang.Std_Dev (R.Im_Item), W), "rough form: im std_dev");
+            for I in 1 .. 7 loop
+               Assert (Near (R.Im_Grad (I), G (I)), "rough form: im gradient");
+            end loop;
+         end if;
+      end;
+   end Check_Rough;
+
+   procedure Test_Rough_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : array (1 .. 3) of Natural := [others => 0];
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+                  Kind : constant Natural :=
+                    (if Name = "rough_reflection" then 1
+                     elsif Name = "rough_transmission" then 2
+                     elsif Name = "rough_interface_reflectance" then 3
+                     else 0);
+               begin
+                  if Kind > 0 then
+                     declare
+                        V, U, G : Seven;
+                        Rv, Wv  : Seven;
+                        Pol     : constant PL.Polarization :=
+                          (if Line (Tab (2) + 1) = 'S' then PL.Ty.S else PL.Ty.P);
+                     begin
+                        Split7 (Line (Tab (3) + 1 .. Tab (4) - 1), V);
+                        Split7 (Line (Tab (4) + 1 .. Tab (5) - 1), U);
+                        Split7 (Line (Tab (5) + 1 .. Tab (6) - 1), Rv);
+                        Split7 (Line (Tab (6) + 1 .. Tab (7) - 1), G);
+                        Split7 (Line (Tab (7) + 1 .. Line'Last), Wv);
+                        Seen (Kind) := Seen (Kind) + 1;
+                        Check_Rough
+                          (Kind, Natural'Value ("" & Line (Tab (1) + 1)),
+                           Pol, V, U, G, Rv (1), Wv (1));
+                     end;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen (1) >= 4 and then Seen (2) >= 4 and then Seen (3) >= 2,
+              "rows of the three rough forms were checked");
+   end Test_Rough_Reference;
+
+   --  Special cases of the rough forms: errors, correlation, near limit, no value.
+   procedure Test_Rough_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type PL.Ang.Note_Kind;
+      Inc   : constant PL.Measured_Complex := MC (1.1, 0.02, 0.001, 0.001);
+      Tr    : constant PL.Measured_Complex := MC (1.5, 0.1, 0.001, 0.001);
+      Xm    : constant PL.Measured := MPI (0.3, 0.001);
+      Wl    : constant PL.Measured := MPI (550.0, 0.001);
+      Rg    : constant PL.Measured := MPI (2.0, 0.001);
+      Ex_I  : constant PL.Measured_Complex := MC (1.1, 0.02, 0.0, 0.0);
+      Ex_T  : constant PL.Measured_Complex := MC (1.5, 0.1, 0.0, 0.0);
+      Corr  : constant PL.Rough_Real_Measured_Result :=
+        PL.Rough_Interface_Reflectance (PL.Ty.P, Inc, Tr, Xm, Wl, Rg, 0.4);
+      Indep : constant PL.Rough_Real_Measured_Result :=
+        PL.Rough_Interface_Reflectance (PL.Ty.P, Inc, Tr, Xm, Wl, Rg, 0.0);
+      Zero  : constant PL.Rough_Complex_Measured_Result :=
+        PL.Rough_Reflection
+          (PL.Ty.S, Ex_I, Ex_T, MPI (0.3, 0.0), MPI (550.0, 0.0), MPI (2.0, 0.0));
+      Zero_T : constant PL.Rough_Complex_Measured_Result :=
+        PL.Rough_Transmission
+          (PL.Ty.S, Ex_I, Ex_T, MPI (0.3, 0.0), MPI (550.0, 0.0), MPI (2.0, 0.0));
+      Bad   : constant PL.Rough_Complex_Measured_Result :=
+        PL.Rough_Reflection (PL.Ty.S, MC (1.1, 0.02, -1.0, 0.0), Tr, Xm, Wl, Rg);
+      Bad_R : constant PL.Rough_Complex_Measured_Result :=
+        PL.Rough_Transmission (PL.Ty.S, Inc, Tr, Xm, Wl, Rg, -0.2);
+      Plain : constant PL.Rough_Real_Measured_Result :=
+        PL.Rough_Interface_Reflectance
+          (PL.Ty.S, Inc, Tr, Xm, MPI (-550.0, 0.0), Rg);
+      Near  : constant PL.Rough_Complex_Measured_Result :=
+        PL.Rough_Reflection
+          (PL.Ty.S, Inc, Tr, Xm, MPI (550.0, 0.0), MPI (0.001, 0.001));
+      Edge  : constant PL.Rough_Real_Measured_Result :=
+        PL.Rough_Interface_Reflectance
+          (PL.Ty.S, MC (1.1, 0.0, 0.01, 0.01), Tr, MPI (1.1, 0.01), Wl, Rg);
+   begin
+      Assert (Zero.Ok and then Zero_T.Ok
+              and then PL.Ang.Std_Dev (Zero.Re_Item) = 0.0
+              and then PL.Ang.Std_Dev (Zero_T.Re_Item) = 0.0,
+              "exact inputs give std_dev 0");
+      Assert (Corr.Ok and then Indep.Ok
+              and then PL.Ang.Std_Dev (Corr.Item) /= PL.Ang.Std_Dev (Indep.Item),
+              "the correlation changes the std_dev");
+      Assert (not Bad.Ok and then not Bad_R.Ok and then not Plain.Ok,
+              "std_dev, correlation and plain errors");
+      Assert (Near.Ok and then PL.Ang.Note_Of (Near.Re_Item).Kind = PL.Ang.Near_Limit,
+              "near limit note");
+      Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
+   end Test_Rough_Special;
+
+   --  Rows of interface_transmittance (five inputs) and normal_index (three inputs).
+   procedure Check_Index_Rows
+     (Name : String; Comp : Natural; Pol : PL.Polarization;
+      V, U, G : Seven; Rho, W : Long_Float)
+   is
+   begin
+      if Name = "normal_index" then
+         declare
+            R : constant PL.Index_Measured_Result :=
+              PL.Normal_Index
+                (MC (V (1), V (2), U (1), U (2)), MPI (V (3), U (3)), Rho);
+            P : constant PL.Complex_Result :=
+              PL.Normal_Index ((V (1), V (2)), V (3));
+         begin
+            Assert (R.Ok and then P.Ok, "normal_index form is whole");
+            Assert
+              (Fixture_Reader.Bits (PL.Ang.Value (R.Re_Item))
+               = Fixture_Reader.Bits (P.Value.Re)
+               and then Fixture_Reader.Bits (PL.Ang.Value (R.Im_Item))
+                        = Fixture_Reader.Bits (P.Value.Im),
+               "normal_index: value has the bits of the plain result");
+            Assert
+              (Near (PL.Ang.Std_Dev (if Comp = 0 then R.Re_Item else R.Im_Item), W),
+               "normal_index: std_dev");
+            for I in 1 .. 3 loop
+               Assert
+                 (Near ((if Comp = 0 then R.Re_Grad (I) else R.Im_Grad (I)), G (I)),
+                  "normal_index: gradient");
+            end loop;
+         end;
+      else
+         declare
+            R : constant PL.Interface_Measured_Result :=
+              PL.Interface_Transmittance
+                (Pol,
+                 MC (V (1), V (2), U (1), U (2)),
+                 MC (V (3), V (4), U (3), U (4)),
+                 MPI (V (5), U (5)),
+                 Rho);
+            P : constant PL.Result :=
+              PL.Interface_Transmittance
+                (Pol, (V (1), V (2)), (V (3), V (4)), V (5));
+         begin
+            Assert (R.Ok and then P.Ok, "interface_transmittance form is whole");
+            Assert (Fixture_Reader.Bits (PL.Ang.Value (R.Item))
+                    = Fixture_Reader.Bits (P.Value),
+                    "interface_transmittance: value has the bits of the plain result");
+            Assert (Near (PL.Ang.Std_Dev (R.Item), W),
+                    "interface_transmittance: std_dev");
+            for I in 1 .. 5 loop
+               Assert (Near (R.Grad (I), G (I)),
+                       "interface_transmittance: gradient");
+            end loop;
+         end;
+      end if;
+   end Check_Index_Rows;
+
+   procedure Test_Index_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+               begin
+                  if Name = "normal_index" or else Name = "interface_transmittance" then
+                     declare
+                        V, U, G : Seven;
+                        Rv, Wv  : Seven;
+                        Pol     : constant PL.Polarization :=
+                          (if Line (Tab (2) + 1) = 'S' then PL.Ty.S else PL.Ty.P);
+                     begin
+                        Split7 (Line (Tab (3) + 1 .. Tab (4) - 1), V);
+                        Split7 (Line (Tab (4) + 1 .. Tab (5) - 1), U);
+                        Split7 (Line (Tab (5) + 1 .. Tab (6) - 1), Rv);
+                        Split7 (Line (Tab (6) + 1 .. Tab (7) - 1), G);
+                        Split7 (Line (Tab (7) + 1 .. Line'Last), Wv);
+                        Seen := Seen + 1;
+                        Check_Index_Rows
+                          (Name, Natural'Value ("" & Line (Tab (1) + 1)),
+                           Pol, V, U, G, Rv (1), Wv (1));
+                     end;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 8, "rows of normal_index and interface_transmittance were checked");
+   end Test_Index_Reference;
+
+   --  Special cases of the two forms: errors, correlation, near limit, no value.
+   procedure Test_Index_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type PL.Ang.Note_Kind;
+      Inc   : constant PL.Measured_Complex := MC (1.1, 0.02, 0.001, 0.001);
+      Tr    : constant PL.Measured_Complex := MC (1.5, 0.1, 0.001, 0.001);
+      Xm    : constant PL.Measured := MPI (0.3, 0.001);
+      Corr  : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance (PL.Ty.P, Inc, Tr, Xm, 0.4);
+      Indep : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance (PL.Ty.P, Inc, Tr, Xm, 0.0);
+      Zero  : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance
+          (PL.Ty.S, MC (1.1, 0.02, 0.0, 0.0), MC (1.5, 0.1, 0.0, 0.0), MPI (0.3, 0.0));
+      Bad   : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance (PL.Ty.S, MC (1.1, 0.02, -1.0, 0.0), Tr, Xm);
+      Bad_R : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance (PL.Ty.S, Inc, Tr, Xm, 1.5);
+      Plain : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance (PL.Ty.S, Inc, Tr, MPI (-0.3, 0.0));
+      Near  : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance
+          (PL.Ty.S, MC (0.001, 0.02, 0.001, 0.0), Tr, MPI (0.3, 0.0));
+      Edge  : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance
+          (PL.Ty.S, MC (1.1, 0.0, 0.01, 0.01), Tr, MPI (1.1, 0.01));
+      N_Ok  : constant PL.Index_Measured_Result :=
+        PL.Normal_Index (MC (1.5, 0.1, 0.001, 0.001), Xm, 0.4);
+      N_Ind : constant PL.Index_Measured_Result :=
+        PL.Normal_Index (MC (1.5, 0.1, 0.001, 0.001), Xm, 0.0);
+      N_Bad : constant PL.Index_Measured_Result :=
+        PL.Normal_Index (MC (-1.5, 0.1, 0.001, 0.001), Xm);
+      N_Rho : constant PL.Index_Measured_Result :=
+        PL.Normal_Index (MC (1.5, 0.1, 0.001, 0.001), Xm, 1.5);
+      N_Near : constant PL.Index_Measured_Result :=
+        PL.Normal_Index (MC (0.001, 0.1, 0.001, 0.0), MPI (0.0005, 0.0));
+      N_Edge : constant PL.Index_Measured_Result :=
+        PL.Normal_Index (MC (1.1, 0.0, 0.01, 0.01), MPI (1.1, 0.01));
+   begin
+      Assert (Zero.Ok and then PL.Ang.Std_Dev (Zero.Item) = 0.0,
+              "exact inputs give std_dev 0");
+      Assert (Corr.Ok and then Indep.Ok
+              and then PL.Ang.Std_Dev (Corr.Item) /= PL.Ang.Std_Dev (Indep.Item),
+              "the correlation changes the std_dev");
+      Assert (not Bad.Ok and then not Bad_R.Ok and then not Plain.Ok,
+              "std_dev, correlation and plain errors");
+      Assert (Near.Ok and then PL.Ang.Note_Of (Near.Item).Kind = PL.Ang.Near_Limit,
+              "near limit note");
+      Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
+      Assert (N_Ok.Ok and then N_Ind.Ok
+              and then PL.Ang.Std_Dev (N_Ok.Re_Item) /= PL.Ang.Std_Dev (N_Ind.Re_Item),
+              "normal_index: the correlation changes the std_dev");
+      Assert (not N_Bad.Ok and then not N_Rho.Ok, "normal_index: errors");
+      Assert (N_Near.Ok and then PL.Ang.Note_Of (N_Near.Re_Item).Kind = PL.Ang.Near_Limit,
+              "normal_index: near limit note");
+      Assert (not N_Edge.Ok, "normal_index: no value inside the seam");
+   end Test_Index_Special;
+
+   --  pseudo_dielectric (six inputs): rows of the table, bits of the plain value.
+   function MCE (Re, Im, Ure, Uim : Long_Float) return E.Measured_Complex
+   is (Re => ME (Re, Ure), Im => ME (Im, Uim));
+
+   procedure Test_Pseudo_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               if Line (Line'First .. Tab (1) - 1) = "pseudo_dielectric" then
+                  declare
+                     V, U, G, Rv, Wv : Seven;
+                     Comp : constant Natural :=
+                       Natural'Value ("" & Line (Tab (1) + 1));
+                  begin
+                     Split7 (Line (Tab (3) + 1 .. Tab (4) - 1), V);
+                     Split7 (Line (Tab (4) + 1 .. Tab (5) - 1), U);
+                     Split7 (Line (Tab (5) + 1 .. Tab (6) - 1), Rv);
+                     Split7 (Line (Tab (6) + 1 .. Tab (7) - 1), G);
+                     Split7 (Line (Tab (7) + 1 .. Line'Last), Wv);
+                     Seen := Seen + 1;
+                     declare
+                        R : constant E.Pseudo_Measured_Result :=
+                          E.Pseudo_Dielectric
+                            (MCE (V (1), V (2), U (1), U (2)),
+                             MCE (V (3), V (4), U (3), U (4)),
+                             ME (V (5), U (5)), ME (V (6), U (6)), Rv (1));
+                        P : constant PL.Complex_Result :=
+                          E.Pseudo_Dielectric
+                            ((V (1), V (2)), (V (3), V (4)), V (5), V (6));
+                     begin
+                        Assert (R.Ok and then P.Ok, "pseudo_dielectric is whole");
+                        Assert
+                          (Fixture_Reader.Bits (E.Ang.Value (R.Re_Item))
+                           = Fixture_Reader.Bits (P.Value.Re)
+                           and then Fixture_Reader.Bits (E.Ang.Value (R.Im_Item))
+                                    = Fixture_Reader.Bits (P.Value.Im),
+                           "pseudo_dielectric: value has the bits of the plain result");
+                        Assert
+                          (Near (E.Ang.Std_Dev (if Comp = 0 then R.Re_Item else R.Im_Item),
+                                 Wv (1)),
+                           "pseudo_dielectric: std_dev");
+                        for I in 1 .. 6 loop
+                           Assert
+                             (Near ((if Comp = 0 then R.Re_Grad (I) else R.Im_Grad (I)),
+                                    G (I)),
+                              "pseudo_dielectric: gradient");
+                        end loop;
+                     end;
+                  end;
+               end if;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 4, "rows of pseudo_dielectric were checked");
+   end Test_Pseudo_Reference;
+
+   procedure Test_Pseudo_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type E.Ang.Note_Kind;
+      Rp    : constant E.Measured_Complex := MCE (-0.2, 0.1, 0.001, 0.001);
+      Rs    : constant E.Measured_Complex := MCE (-0.4, 0.05, 0.001, 0.001);
+      Ex    : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric
+          (MCE (-0.2, 0.1, 0.0, 0.0), MCE (-0.4, 0.05, 0.0, 0.0),
+           ME (1.0, 0.0), ME (1.0, 0.0));
+      Corr  : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric (Rp, Rs, ME (1.0, 0.001), ME (1.0, 0.001), 0.4);
+      Indep : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric (Rp, Rs, ME (1.0, 0.001), ME (1.0, 0.001), 0.0);
+      Bad   : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric (Rp, Rs, ME (1.0, -0.1), ME (1.0, 0.001));
+      Bad_R : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric (Rp, Rs, ME (1.0, 0.001), ME (1.0, 0.001), 1.5);
+      Plain : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric (Rp, Rs, ME (-1.0, 0.001), ME (1.0, 0.001));
+      Near_A : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric (Rp, Rs, ME (0.001, 0.001), ME (1.0, 0.001));
+      Near_S : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric
+          (Rp, MCE (0.001, 0.001, 0.001, 0.001), ME (1.0, 0.001), ME (1.0, 0.001));
+   begin
+      Assert (Ex.Ok and then E.Ang.Std_Dev (Ex.Re_Item) = 0.0,
+              "exact inputs give std_dev 0");
+      Assert (Corr.Ok and then Indep.Ok
+              and then E.Ang.Std_Dev (Corr.Re_Item) /= E.Ang.Std_Dev (Indep.Re_Item),
+              "the correlation changes the std_dev");
+      Assert (not Bad.Ok and then not Bad_R.Ok and then not Plain.Ok,
+              "std_dev, correlation and plain errors");
+      Assert (Near_A.Ok
+              and then E.Ang.Note_Of (Near_A.Re_Item).Kind = E.Ang.Near_Limit,
+              "near limit note for the ambient index");
+      Assert (Near_S.Ok
+              and then E.Ang.Note_Of (Near_S.Re_Item).Kind = E.Ang.Near_Limit,
+              "near limit note for r_s");
+   end Test_Pseudo_Special;
+
 
    --  One row of film_phase_thickness: bits of the plain value, gradient, std_dev.
    procedure Check_Phase
@@ -1623,6 +2079,243 @@ package body Uncertain_Tests is
       Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
    end Test_Interface_Special;
 
+   function ML (Re, Im, D : Long_Float; U : Long_Float := 0.0)
+     return I.Measured_Layer
+   is (Index_Re  => (Value => Re, Std_Dev => U),
+       Index_Im  => (Value => Im, Std_Dev => U),
+       Thickness => (Value => D, Std_Dev => U));
+
+   --  Rows of the reference table for the slab forms and the V coat form.
+   procedure Test_Slab_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File       : Ada.Text_IO.File_Type;
+      Slabs, Vcs : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               declare
+                  Name       : constant String :=
+                    Line (Line'First .. Tab (1) - 1);
+                  V, U, G, W : Seven;
+                  Rv         : Seven;
+               begin
+                  if Name in "slab_reflectance" | "slab_transmittance"
+                    | "v_coat_thicknesses"
+                  then
+                     Split7 (Line (Tab (3) + 1 .. Tab (4) - 1), V);
+                     Split7 (Line (Tab (4) + 1 .. Tab (5) - 1), U);
+                     Split7 (Line (Tab (5) + 1 .. Tab (6) - 1), Rv);
+                     Split7 (Line (Tab (6) + 1 .. Tab (7) - 1), G);
+                     Split7 (Line (Tab (7) + 1 .. Line'Last), W);
+                  end if;
+                  if Name in "slab_reflectance" | "slab_transmittance" then
+                     declare
+                        Pol   : constant PL.Polarization :=
+                          (if Line (Tab (2) + 1) = 'S'
+                           then PL.Ty.S
+                           else PL.Ty.P);
+                        Refl  : constant Boolean := Name = "slab_reflectance";
+                        R     : constant I.Slab_Measured_Result :=
+                          (if Refl
+                           then I.Slab_Reflectance
+                             (Pol, MP (V (1), U (1)),
+                              (MP (V (2), U (2)), MP (V (3), U (3)),
+                               MP (V (4), U (4))),
+                              MP (V (5), U (5)), MP (V (6), U (6)),
+                              MP (V (7), U (7)), Rv (1))
+                           else I.Slab_Transmittance
+                             (Pol, MP (V (1), U (1)),
+                              (MP (V (2), U (2)), MP (V (3), U (3)),
+                               MP (V (4), U (4))),
+                              MP (V (5), U (5)), MP (V (6), U (6)),
+                              MP (V (7), U (7)), Rv (1)));
+                        Plain : constant I.Result :=
+                          (if Refl
+                           then I.Slab_Reflectance
+                             (Pol, V (1), (Index => (Re => V (2), Im => V (3)),
+                                           Thickness => V (4)),
+                              V (5), V (6), V (7))
+                           else I.Slab_Transmittance
+                             (Pol, V (1), (Index => (Re => V (2), Im => V (3)),
+                                           Thickness => V (4)),
+                              V (5), V (6), V (7)));
+                     begin
+                        Slabs := Slabs + 1;
+                        Assert (R.Ok and then Plain.Ok, Name & ": calls succeed");
+                        Assert
+                          (Fixture_Reader.Bits (I.Ang.Value (R.Item))
+                           = Fixture_Reader.Bits (Plain.Value),
+                           Name & ": value has the bits of the plain result");
+                        Assert
+                          (Near (I.Ang.Std_Dev (R.Item), W (1)),
+                           Name & ": std_dev");
+                        for N in 1 .. 7 loop
+                           Assert
+                             (Near (R.Grad (N), G (N)),
+                              Name & ": gradient" & N'Image);
+                        end loop;
+                     end;
+                  elsif Name = "v_coat_thicknesses" then
+                     declare
+                        R     : constant Q.V_Coat_Measured_Result :=
+                          Q.V_Coat_Thicknesses
+                            (MQ (V (1), U (1)), MQ (V (2), U (2)),
+                             MQ (V (3), U (3)), MQ (V (4), U (4)),
+                             MQ (V (5), U (5)), Rv (1));
+                        Plain : constant Q.Pair_Result :=
+                          Q.V_Coat_Thicknesses
+                            (V (1), V (2), V (3), V (4), V (5));
+                        Inner : constant Boolean := Line (Tab (1) + 1) = '1';
+                     begin
+                        Vcs := Vcs + 1;
+                        Assert (R.Ok and then Plain.Ok, Name & ": calls succeed");
+                        Assert
+                          (Fixture_Reader.Bits
+                             (Q.Ang.Value
+                                (if Inner then R.Inner_Item else R.Outer_Item))
+                           = Fixture_Reader.Bits
+                               (if Inner then Plain.Inner else Plain.Outer),
+                           Name & ": value has the bits of the plain result");
+                        Assert
+                          (Near
+                             (Q.Ang.Std_Dev
+                                (if Inner then R.Inner_Item else R.Outer_Item),
+                              W (1)),
+                           Name & ": std_dev");
+                        for N in 1 .. 5 loop
+                           Assert
+                             (Near
+                                ((if Inner then R.Inner_Grad (N)
+                                  else R.Outer_Grad (N)),
+                                 G (N)),
+                              Name & ": gradient" & N'Image);
+                        end loop;
+                     end;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Slabs >= 8, "rows of the slab forms were checked");
+      Assert (Vcs >= 4, "rows of the V coat form were checked");
+   end Test_Slab_Reference;
+
+   procedure Test_Slab_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type I.Ang.Note_Kind;
+      use type Q.Ang.Note_Kind;
+      Pol  : constant PL.Polarization := PL.Ty.S;
+      Near_Zero : constant I.Slab_Measured_Result :=
+        I.Slab_Reflectance
+          (Pol, MP (1.0, 0.0), ML (1.5, 0.001, 1000.0), MP (1.0, 0.0),
+           MP (550.0, 0.0), MP (0.002, 0.001));
+      Near_Pi : constant I.Slab_Measured_Result :=
+        I.Slab_Transmittance
+          (Pol, MP (1.0, 0.0), ML (1.5, 0.001, 1000.0), MP (1.0, 0.0),
+           MP (550.0, 0.0), MP (1.5707, 0.001));
+      Corr  : constant I.Slab_Measured_Result :=
+        I.Slab_Reflectance
+          (Pol, MP (1.1, 0.001), ML (1.5, 0.001, 1000.0, 0.001),
+           MP (1.0, 0.001), MP (550.0, 0.001), MP (0.3, 0.001), 0.4);
+      Indep : constant I.Slab_Measured_Result :=
+        I.Slab_Reflectance
+          (Pol, MP (1.1, 0.001), ML (1.5, 0.001, 1000.0, 0.001),
+           MP (1.0, 0.001), MP (550.0, 0.001), MP (0.3, 0.001), 0.0);
+      Bad   : constant I.Slab_Measured_Result :=
+        I.Slab_Reflectance
+          (Pol, MP (1.1, -1.0), ML (1.5, 0.001, 1000.0),
+           MP (1.0, 0.0), MP (550.0, 0.0), MP (0.3, 0.0));
+      Bad_Rho : constant I.Slab_Measured_Result :=
+        I.Slab_Transmittance
+          (Pol, MP (1.1, 0.0), ML (1.5, 0.001, 1000.0),
+           MP (1.0, 0.0), MP (550.0, 0.0), MP (0.3, 0.0), 2.0);
+      Plain_Err : constant I.Slab_Measured_Result :=
+        I.Slab_Reflectance
+          (Pol, MP (-1.0, 0.0), ML (1.5, 0.001, 1000.0),
+           MP (1.0, 0.0), MP (550.0, 0.0), MP (0.3, 0.0));
+      V_Near : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (1.0, 0.001), MQ (1.2, 0.001), MQ (1.4, 0.001),
+           MQ (1.52, 0.001), MQ (0.001, 0.001));
+      V_Equal : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (1.5, 0.001), MQ (1.5, 0.001), MQ (1.5, 0.001),
+           MQ (1.5, 0.001), MQ (550.0, 0.001));
+      V_Exact : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (1.5, 0.0), MQ (1.5, 0.0), MQ (1.5, 0.0), MQ (1.5, 0.0),
+           MQ (550.0, 1.0));
+      V_Corr  : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (1.0, 0.001), MQ (1.2, 0.001), MQ (1.4, 0.001),
+           MQ (1.52, 0.001), MQ (550.0, 0.001), 0.4);
+      V_Ind   : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (1.0, 0.001), MQ (1.2, 0.001), MQ (1.4, 0.001),
+           MQ (1.52, 0.001), MQ (550.0, 0.001), 0.0);
+      V_Bad   : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (1.0, -1.0), MQ (1.2, 0.0), MQ (1.4, 0.0), MQ (1.52, 0.0),
+           MQ (550.0, 0.0));
+      V_Err   : constant Q.V_Coat_Measured_Result :=
+        Q.V_Coat_Thicknesses
+          (MQ (-1.0, 0.0), MQ (1.2, 0.0), MQ (1.4, 0.0), MQ (1.52, 0.0),
+           MQ (550.0, 0.0));
+   begin
+      Assert
+        (Near_Zero.Ok
+         and then I.Ang.Note_Of (Near_Zero.Item).Kind = I.Ang.Near_Limit
+         and then I.Ang.Image (I.Ang.Note_Of (Near_Zero.Item))
+                  = "near_limit: angle",
+         "angle near 0 gives a note");
+      Assert
+        (Near_Pi.Ok
+         and then I.Ang.Image (I.Ang.Note_Of (Near_Pi.Item))
+                  = "near_limit: angle",
+         "angle near pi/2 gives a note");
+      Assert
+        (Corr.Ok and then Indep.Ok
+         and then I.Ang.Std_Dev (Corr.Item) /= I.Ang.Std_Dev (Indep.Item),
+         "the correlation changes the std_dev of the slab");
+      Assert (not Bad.Ok, "slab: negative std_dev is an error");
+      Assert (not Bad_Rho.Ok, "slab: bad correlation is an error");
+      Assert (not Plain_Err.Ok, "slab: a plain error is returned");
+      Assert
+        (V_Near.Ok
+         and then Q.Ang.Note_Of (V_Near.Outer_Item).Kind = Q.Ang.Near_Limit,
+         "V coat: wavelength near 0 gives a note");
+      Assert (not V_Equal.Ok, "V coat: the equal point has no single slope");
+      Assert
+        (V_Exact.Ok
+         and then Q.Ang.Std_Dev (V_Exact.Outer_Item) > 0.0
+         and then Q.Ang.Std_Dev (V_Exact.Inner_Item) > 0.0,
+         "V coat: exact equal indices keep the wavelength slope");
+      Assert
+        (V_Corr.Ok and then V_Ind.Ok
+         and then Q.Ang.Std_Dev (V_Corr.Outer_Item)
+                  /= Q.Ang.Std_Dev (V_Ind.Outer_Item),
+         "the correlation changes the std_dev of the V coat");
+      Assert (not V_Bad.Ok, "V coat: negative std_dev is an error");
+      Assert (not V_Err.Ok, "V coat: a plain error is returned");
+   end Test_Slab_Special;
+
    overriding
    procedure Register_Tests (T : in out Uncertain_Case) is
       use AUnit.Test_Cases.Registration;
@@ -1681,6 +2374,24 @@ package body Uncertain_Tests is
         (T, Test_Debye_Special'Access,
          "Ada Debye-Waller reflection form: special cases");
       Register_Routine
+        (T, Test_Rough_Reference'Access,
+         "Ada rough reflection, transmission and reflectance forms agree with the reference table");
+      Register_Routine
+        (T, Test_Rough_Special'Access,
+         "Ada rough forms: special cases");
+      Register_Routine
+        (T, Test_Index_Reference'Access,
+         "Ada normal index and interface transmittance forms agree with the reference table");
+      Register_Routine
+        (T, Test_Index_Special'Access,
+         "Ada normal index and interface transmittance forms: special cases");
+      Register_Routine
+        (T, Test_Pseudo_Reference'Access,
+         "Ada pseudo dielectric form agrees with the reference table");
+      Register_Routine
+        (T, Test_Pseudo_Special'Access,
+         "Ada pseudo dielectric form: special cases");
+      Register_Routine
         (T, Test_Phase_Reference'Access,
          "Ada film phase thickness form agrees with the reference table");
       Register_Routine
@@ -1692,6 +2403,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Film8_Special'Access,
          "Ada film amplitude and power forms: special cases");
+      Register_Routine
+        (T, Test_Slab_Reference'Access,
+         "Ada slab and V coat forms agree with the reference table");
+      Register_Routine
+        (T, Test_Slab_Special'Access,
+         "Ada slab and V coat forms: special cases");
       Register_Routine
         (T, Test_Literals'Access, "Plain literals stay unambiguous");
    end Register_Tests;

@@ -23,6 +23,22 @@ is
    subtype Measured_Result is Ang.Measured_Result;
    subtype Gradient is Ang.Gradient;
 
+   --  Gradient of the V coat thicknesses: ambient, outer, inner, substrate, wavelength.
+   type V_Coat_Gradient is array (1 .. 5) of Real;
+
+   --  Uncertain result of V_Coat_Thicknesses: each thickness is an Output (Unavailable on
+   --  its own when its slope is not finite) with its gradient.
+   type V_Coat_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Outer_Item, Inner_Item : Ang.Output;
+            Outer_Grad, Inner_Grad : V_Coat_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
    type Pair_Result (Ok : Boolean := True) is record
       case Ok is
          when True =>
@@ -93,5 +109,18 @@ is
    function Quarter_Wave_Ar_Reflectance
      (Ambient, Film, Substrate : Measured; Rho : Real := 0.0)
       return Measured_Result;
+
+   --  Uncertain form of V_Coat_Thicknesses. The values have the bits of the plain result;
+   --  Rho is the correlation of every pair of inputs (default 0); a bad Std_Dev or Rho gives
+   --  Invalid_Input "std_dev" or "correlation" (checked first); a plain error is returned as
+   --  it is. An input within 2 Std_Dev of 0, or a solution boundary (substrate - ambient,
+   --  inner - sqrt (ambient substrate), sqrt (ambient substrate) - outer, outer sqrt
+   --  (substrate) - inner sqrt (ambient)) within 2 Std_Dev of 0, gives the Near_Limit note.
+   --  Within 2 Std_Dev of the point where the four indices are equal the derivative has no
+   --  direction: the call gives No_Value.
+   function V_Coat_Thicknesses
+     (Ambient, Outer, Inner, Substrate, Wavelength : Measured;
+      Rho                                          : Real := 0.0)
+      return V_Coat_Measured_Result;
 
 end Ricemath_Thinfilm.Quarterwave;

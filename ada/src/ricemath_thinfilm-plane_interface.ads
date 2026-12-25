@@ -65,6 +65,35 @@ is
       end case;
    end record;
 
+   type Index_Gradient is array (1 .. 3) of Real;
+
+   --  Uncertain result of Normal_Index: real and imaginary parts, each with a gradient over
+   --  index re, index im, tangential index.
+   type Index_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Re_Item : Ang.Output;
+            Im_Item : Ang.Output;
+            Re_Grad : Index_Gradient := [others => 0.0];
+            Im_Grad : Index_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   --  Uncertain result of a real output of a rough form (seven inputs).
+   type Rough_Real_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Item : Ang.Output;
+            Grad : Rough_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
    package Ty is new Ricemath_Thinfilm.Types (Real);
 
    subtype Complex is Ty.Complex;
@@ -134,6 +163,15 @@ is
    --  No_Value when q is not finite.
    function Normal_Index (Index : Complex; Xi : Real) return Complex_Result;
 
+   --  Uncertain form of Normal_Index. Errors: Invalid_Input "std_dev" and "correlation"
+   --  first, then the errors of the plain function; No_Value when the derivative has no
+   --  direction (n within 2 Std_Dev of the tangential index with k within 2 Std_Dev of 0)
+   --  or both parts have no finite standard deviation. The value has the bits of the plain
+   --  result. Gradient order: index re, index im, tangential index.
+   function Normal_Index
+     (Index : Measured_Complex; Xi : Measured; Rho : Real := 0.0)
+      return Index_Measured_Result;
+
    --  Amplitude reflection coefficient r. Dimensionless. Errors: Invalid_Input "incident",
    --  "transmitted", "tangential_index" (in that order); No_Value for a non-finite result.
    function Fresnel_Reflection
@@ -183,6 +221,14 @@ is
      (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
       return Result;
 
+   --  Uncertain form of Interface_Transmittance. Errors, the value bits, the gradient
+   --  order and the No_Value rule are those of the uncertain Interface_Reflectance.
+   function Interface_Transmittance
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real := 0.0) return Interface_Measured_Result;
+
    --  Rough interface: r exp (-2 k1 k2 sigma^2), with kj = 2 pi qj / wavelength.
    --  Wavelength and roughness share a length unit. Errors: the checks of
    --  Fresnel_Reflection, then Invalid_Input "wavelength" (> 0), "roughness" (>= 0).
@@ -208,6 +254,30 @@ is
       Xi, Wavelength, Roughness : Measured;
       Rho                       : Real := 0.0)
       return Rough_Complex_Measured_Result;
+
+   --  Uncertain forms of Rough_Reflection, Rough_Transmission and
+   --  Rough_Interface_Reflectance. Errors, the value bits, the gradient order and the
+   --  No_Value rule are those of the uncertain Debye_Waller_Reflection.
+   function Rough_Reflection
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real := 0.0)
+      return Rough_Complex_Measured_Result;
+
+   function Rough_Transmission
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real := 0.0)
+      return Rough_Complex_Measured_Result;
+
+   function Rough_Interface_Reflectance
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real := 0.0)
+      return Rough_Real_Measured_Result;
 
    --  Rough transmission: t exp ((k1 - k2)^2 sigma^2 / 2). Errors as Rough_Reflection.
    function Rough_Transmission

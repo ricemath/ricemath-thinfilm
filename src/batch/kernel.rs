@@ -23,6 +23,10 @@ pub(super) const CHUNK: usize = 64;
 /// # See also
 ///
 /// [`chromaticity_batch`](crate::chromaticity_batch).
+///
+/// # References
+///
+/// - Method: `docs/methods/batch_kernel.md#batch_kernel`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     if accelerated() {
@@ -58,6 +62,10 @@ static FORCE_SCALAR: core::sync::atomic::AtomicBool = core::sync::atomic::Atomic
 /// # See also
 ///
 /// [`batch_kernel`].
+///
+/// # References
+///
+/// - Method: `docs/methods/batch_kernel.md#force_scalar_kernel`.
 #[cfg(feature = "simd")]
 pub fn force_scalar_kernel(force: bool) {
     FORCE_SCALAR.store(force, core::sync::atomic::Ordering::Relaxed);

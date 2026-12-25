@@ -29,8 +29,7 @@ Equations, with t = X/Xn, Y/Yn, Z/Zn, d = 216/24389, f(t) = cbrt(t) for t > d el
 L* = 116 cbrt(Yr) - 16 for Yr > d, else (24389/27) Yr; a* = 500 (f(Xr) - f(Yr));
 b* = 200 (f(Yr) - f(Zr)).
 Steps: the differences f(Xr) - f(Yr) and f(Yr) - f(Zr) are computed as (t1 - t2)(841/108)
-when both ratios are <= d (the constants 4/29 cancel), else as f(t1) - f(t2). The constants
-216/24389 and 24389/27 are the exact-fraction form of the CIE values.
+when both ratios are <= d (the constants 4/29 cancel), else as f(t1) - f(t2).  The constants are the exact fractions that the code uses.
 
 ## xyz_from_cielab
 
@@ -62,6 +61,6 @@ Calculates the CIEDE2000 colour difference of two Lab values. Steps, all in radi
 7. SL = 1 + 0.015 (Lm - 50)^2 / sqrt(20 + (Lm - 50)^2); SC = 1 + 0.045 C'm;
    SH = 1 + 0.015 C'm T; RT = -sin(2 dtheta) Rc.
 8. Result = sqrt(max(0, (dL/SL)^2 + (dC'/SC)^2 + (dH'/SH)^2 + RT (dC'/SC)(dH'/SH))).
-Parametric weights kL, kC, kH are 1. The constants are the published CIEDE2000 values; the
+Parametric weights kL, kC, kH are 1. The constants are the ones in the code. The
 paper of Sharma, Wu and Dalal gives the same formula with test data; nobody read it for this
 register (`read: none`).

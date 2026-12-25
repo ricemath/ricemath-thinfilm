@@ -80,6 +80,11 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// Use [`critical_angle`] for the start of total internal reflection instead. Use
 /// [`refraction_angle`] to find where the transmitted ray goes at the same boundary. The method is
 /// explained in [Brewster's angle](https://en.wikipedia.org/wiki/Brewster%27s_angle).
+///
+/// # References
+///
+/// - Method: `docs/methods/angles.md#brewster_angle`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn brewster_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;
@@ -127,6 +132,11 @@ pub fn brewster_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
 /// [`refraction_angle`] fails because the ray is totally reflected. Use [`brewster_angle`] for the
 /// angle where P light does not reflect. The method is explained in [Total internal
 /// reflection](https://en.wikipedia.org/wiki/Total_internal_reflection).
+///
+/// # References
+///
+/// - Method: `docs/methods/angles.md#critical_angle`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;
@@ -182,6 +192,11 @@ pub fn critical_angle<T: Float>(incident: T, transmitted: T) -> Result<T, Error>
 /// Call [`critical_angle`] first if you want to know where the bending stops. In a stack, the
 /// tangential index `n sin(angle)` stays the same in every layer, and the stack functions use it
 /// for you. The method is explained in [Snell's law](https://en.wikipedia.org/wiki/Snell%27s_law).
+///
+/// # References
+///
+/// - Method: `docs/methods/angles.md#refraction_angle`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn refraction_angle<T: Float>(incident: T, transmitted: T, angle: T) -> Result<T, Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;
@@ -220,6 +235,11 @@ pub fn refraction_angle<T: Float>(incident: T, transmitted: T, angle: T) -> Resu
 /// let [s, p] = tir_phase_shifts(1.5_f64, 1.0, 1.0).unwrap();
 /// assert!(s < 0.0 && p < 0.0);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/angles.md#tir_phase_shifts`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn tir_phase_shifts<T: Float>(incident: T, transmitted: T, angle: T) -> Result<[T; 2], Error> {
     check_positive("incident", incident)?;
     check_positive("transmitted", transmitted)?;
@@ -265,6 +285,10 @@ pub fn tir_phase_shifts<T: Float>(incident: T, transmitted: T, angle: T) -> Resu
 /// let d = tir_phase_difference(1.5_f64, 1.0, 1.0).unwrap();
 /// assert!(d.is_finite());
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/angles.md#tir_phase_difference`.
 pub fn tir_phase_difference<T: Float>(incident: T, transmitted: T, angle: T) -> Result<T, Error> {
     let [s, p] = tir_phase_shifts(incident, transmitted, angle)?;
     value(p - s)
@@ -295,6 +319,11 @@ pub fn tir_phase_difference<T: Float>(incident: T, transmitted: T, angle: T) -> 
 /// let d = penetration_depth(1.5_f64, 1.0, 1.0, 550.0).unwrap();
 /// assert!(d > 0.0);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/angles.md#penetration_depth`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn penetration_depth<T: Float>(
     incident: T,
     transmitted: T,

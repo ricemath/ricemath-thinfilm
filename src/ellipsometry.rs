@@ -99,6 +99,11 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// [`fresnel_reflection`](crate::interface::fresnel_reflection). Compare the result with the angles
 /// of a real measurement. Use [`pseudo_dielectric`] to turn the same pair into one material
 /// property. The method is explained in [Ellipsometry](https://en.wikipedia.org/wiki/Ellipsometry).
+///
+/// # References
+///
+/// - Method: `docs/methods/ellipsometry.md#ellipsometric_angles`.
+/// - Azzam, R. M. A.; Bashara, N. M., Ellipsometry and Polarized Light; locator: missing; read: none; role: see-also.
 pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Result<[T; 2], Error> {
     check_coefficient("r_p", r_p)?;
     check_coefficient("r_s", r_s)?;
@@ -164,6 +169,12 @@ pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Resul
 /// Get `r_p` and `r_s` from a measurement, or from [`stack_reflection`] for a test. Use
 /// [`ellipsometric_angles`] to see the same pair as psi and delta. The method is explained in
 /// [Permittivity](https://en.wikipedia.org/wiki/Permittivity).
+///
+/// # References
+///
+/// - Method: `docs/methods/ellipsometry.md#pseudo_dielectric`.
+/// - Azzam, R. M. A.; Bashara, N. M., Ellipsometry and Polarized Light; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn pseudo_dielectric<T: Float>(
     r_p: Complex<T>,
     r_s: Complex<T>,
@@ -199,6 +210,10 @@ pub fn pseudo_dielectric<T: Float>(
 /// ```
 /// # See also
 /// [`ellipsometric_angles`], [`ellipsometric_nsc`].
+///
+/// # References
+///
+/// - Method: `docs/methods/ellipsometry.md#stack_ellipsometric_angles`.
 pub fn stack_ellipsometric_angles<T: Float>(
     ambient: T,
     layers: &[Layer<T>],
@@ -245,6 +260,11 @@ fn check_angles<T: Float>(psi: T, delta: T) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`ellipsometric_angles`], [`pseudo_dielectric_from_angles`].
+///
+/// # References
+///
+/// - Method: `docs/methods/ellipsometry.md#rho_from_angles`.
+/// - Azzam, R. M. A.; Bashara, N. M., Ellipsometry and Polarized Light; locator: missing; read: none; role: see-also.
 pub fn rho_from_angles<T: Float>(psi: T, delta: T) -> Result<Complex<T>, Error> {
     check_angles(psi, delta)?;
     let tangent = psi.sin() / psi.cos();
@@ -263,6 +283,10 @@ pub fn rho_from_angles<T: Float>(psi: T, delta: T) -> Result<Complex<T>, Error> 
 /// ```
 /// # See also
 /// [`rho_from_angles`], [`stack_ellipsometric_angles`].
+///
+/// # References
+///
+/// - Method: `docs/methods/ellipsometry.md#ellipsometric_nsc`.
 pub fn ellipsometric_nsc<T: Float>(psi: T, delta: T) -> Result<[T; 3], Error> {
     check_angles(psi, delta)?;
     let twice = T::TWO * psi;
@@ -281,6 +305,12 @@ pub fn ellipsometric_nsc<T: Float>(psi: T, delta: T) -> Result<[T; 3], Error> {
 /// ```
 /// # See also
 /// [`pseudo_dielectric`], [`rho_from_angles`].
+///
+/// # References
+///
+/// - Method: `docs/methods/ellipsometry.md#pseudo_dielectric_from_angles`.
+/// - Azzam, R. M. A.; Bashara, N. M., Ellipsometry and Polarized Light; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn pseudo_dielectric_from_angles<T: Float>(
     psi: T,
     delta: T,

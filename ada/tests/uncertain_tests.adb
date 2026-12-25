@@ -14,6 +14,7 @@ package body Uncertain_Tests is
    package A renames Ricemath_Thinfilm.Instances.Angles_Long_Float;
    package Q renames Ricemath_Thinfilm.Instances.Quarterwave_Long_Float;
    package I renames Ricemath_Thinfilm.Instances.Incoherent_Long_Float;
+   package F renames Ricemath_Thinfilm.Instances.Film_Long_Float;
    package AF renames Ricemath_Thinfilm.Instances.Angles_Float;
 
    Reference : constant String := "tests/data/uncertain_reference.tsv";
@@ -508,6 +509,136 @@ package body Uncertain_Tests is
       Assert (not Plain_Err.Ok, "a plain error is returned");
    end Test_Cascade_Special;
 
+   function MF (V, U : Long_Float) return F.Measured
+   is (Value => V, Std_Dev => U);
+
+   --  Film forms: extremum wavelength (4 inputs) and thickness from fringes (5 inputs).
+   procedure Check_Film (Name : String; V, U, G : Six; Rho, W : Long_Float) is
+      Out_Item : F.Ang.Output;
+      Grad     : Six := [others => 0.0];
+      Plain    : F.Result;
+      N        : constant Positive := (if Name = "film_extremum_wavelength" then 4 else 5);
+   begin
+      if N = 4 then
+         declare
+            R : constant F.Measured_Result :=
+              F.Film_Extremum_Wavelength
+                (MF (V (1), U (1)), MF (V (2), U (2)), MF (V (3), U (3)),
+                 MF (V (4), U (4)), 4.0, Rho);
+         begin
+            Assert (R.Ok, Name & ": call succeeds");
+            Out_Item := R.Item;
+            for K in 1 .. 4 loop
+               Grad (K) := R.Grad (K);
+            end loop;
+            Plain := F.Film_Extremum_Wavelength (V (1), V (2), V (3), V (4), 4.0);
+         end;
+      else
+         declare
+            R : constant F.Fringe_Measured_Result :=
+              F.Film_Thickness_From_Fringes
+                (MF (V (1), U (1)), MF (V (2), U (2)), MF (V (3), U (3)),
+                 MF (V (4), U (4)), MF (V (5), U (5)), Rho);
+         begin
+            Assert (R.Ok, Name & ": call succeeds");
+            Out_Item := R.Item;
+            for K in 1 .. 5 loop
+               Grad (K) := R.Grad (K);
+            end loop;
+            Plain :=
+              F.Film_Thickness_From_Fringes (V (1), V (2), V (3), V (4), V (5));
+         end;
+      end if;
+      Assert (Plain.Ok, Name & ": plain call");
+      Assert
+        (Fixture_Reader.Bits (F.Ang.Value (Out_Item))
+         = Fixture_Reader.Bits (Plain.Value),
+         Name & ": value has the bits of the plain result");
+      Assert (Near (F.Ang.Std_Dev (Out_Item), W), Name & ": std_dev" & Rho'Image);
+      for K in 1 .. N loop
+         Assert (Near (Grad (K), G (K)), Name & ": gradient" & K'Image);
+      end loop;
+   end Check_Film;
+
+   procedure Test_Film_Reference (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+                  V, U, G, Wv, Rv : Six;
+                  Dummy           : Natural;
+               begin
+                  if Name in "film_extremum_wavelength"
+                    | "film_thickness_from_fringes"
+                  then
+                     Split6 (Line (Tab (3) + 1 .. Tab (4) - 1), Dummy, V);
+                     Split6 (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
+                     Split6 (Line (Tab (5) + 1 .. Tab (6) - 1), Dummy, Rv);
+                     Split6 (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
+                     Split6 (Line (Tab (7) + 1 .. Line'Last), Dummy, Wv);
+                     Seen := Seen + 1;
+                     Check_Film (Name, V, U, G, Rv (1), Wv (1));
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 4, "rows of the film group were checked");
+   end Test_Film_Reference;
+
+   procedure Test_Film_Special (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Near_Gap : constant F.Measured_Result :=
+        F.Film_Extremum_Wavelength
+          (MF (1.0, 0.001), MF (0.5003, 0.001), MF (275.0, 0.001),
+           MF (0.5236, 0.001), 4.0);
+      Bad : constant F.Measured_Result :=
+        F.Film_Extremum_Wavelength
+          (MF (1.0, -1.0), MF (2.0, 0.1), MF (275.0, 0.1), MF (0.3, 0.1), 4.0);
+      Bad_Rho : constant F.Fringe_Measured_Result :=
+        F.Film_Thickness_From_Fringes
+          (MF (1.0, 0.1), MF (2.0, 0.1), MF (0.3, 0.1), MF (400.0, 1.0),
+           MF (600.0, 1.0), 2.0);
+      Equal : constant F.Fringe_Measured_Result :=
+        F.Film_Thickness_From_Fringes
+          (MF (1.0, 0.1), MF (2.0, 0.1), MF (0.3, 0.1), MF (400.0, 1.0),
+           MF (400.0, 1.0));
+      Near_Zero : constant F.Fringe_Measured_Result :=
+        F.Film_Thickness_From_Fringes
+          (MF (1.0, 0.001), MF (2.0, 0.001), MF (0.0, 0.001), MF (400.0, 1.0),
+           MF (600.0, 1.0));
+   begin
+      Assert (Near_Gap.Ok, "near the gap limit is not an error");
+      Assert
+        (F.Ang.Image (F.Ang.Note_Of (Near_Gap.Item)) = "near_limit: film_index",
+         "gap near 0 warns for film_index");
+      Assert (not Bad.Ok, "negative std_dev is an error");
+      Assert (not Bad_Rho.Ok, "bad correlation is an error");
+      Assert (not Equal.Ok, "equal wavelengths are an error");
+      Assert
+        (Near_Zero.Ok
+         and then F.Ang.Image (F.Ang.Note_Of (Near_Zero.Item))
+                  = "near_limit: angle",
+         "angle near 0 warns");
+   end Test_Film_Special;
+
    overriding
    function Name (T : Uncertain_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -539,6 +670,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Cascade_Special'Access,
          "Ada cascade forms: near limit and errors");
+      Register_Routine
+        (T, Test_Film_Reference'Access,
+         "Ada film forms agree with the reference table");
+      Register_Routine
+        (T, Test_Film_Special'Access,
+         "Ada film forms: near limit and errors");
       Register_Routine
         (T, Test_Literals'Access, "Plain literals stay unambiguous");
    end Register_Tests;

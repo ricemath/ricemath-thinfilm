@@ -237,7 +237,6 @@ is
                (abs (High - Low), 2.0 * (Fn.Sqrt (High) * Fn.Sqrt (Low))));
    end Bragg_Bandwidth;
 
-
    ---------------------------------------------------------------------------
    --  Uncertain forms
    ---------------------------------------------------------------------------
@@ -255,8 +254,8 @@ is
    is (V - V = 0.0);
 
    --  Std_Dev and Rho checks, before any other work.
-   function Check (Names : String; U : Vec; N : Positive; Rho : Real)
-      return Status
+   function Check
+     (Names : String; U : Vec; N : Positive; Rho : Real) return Status
    is
       pragma Unreferenced (Names);
    begin
@@ -322,12 +321,12 @@ is
             Failure =>
               No_Value_Error ("the standard deviation is not finite"));
       end if;
-      return (Ok => True, Item => Ang.Make_Output (Nominal, Sd, Nt), Grad => G);
+      return
+        (Ok => True, Item => Ang.Make_Output (Nominal, Sd, Nt), Grad => G);
    end Finish;
 
    function Ideal_Ar_Index
-     (Ambient, Substrate : Measured; Rho : Real := 0.0)
-      return Measured_Result
+     (Ambient, Substrate : Measured; Rho : Real := 0.0) return Measured_Result
    is
       U : constant Vec := [Ambient.Std_Dev, Substrate.Std_Dev, 0.0, 0.0];
       V : constant Vec := [Ambient.Value, Substrate.Value, 0.0, 0.0];
@@ -346,8 +345,15 @@ is
          return
            Finish
              (Plain.Value,
-              [Plain.Value / (2.0 * V (1)), Plain.Value / (2.0 * V (2)), 0.0, 0.0],
-              V, U, 2, Rho, [Ambient_Name'Access, Substrate_Name'Access]);
+              [Plain.Value / (2.0 * V (1)),
+               Plain.Value / (2.0 * V (2)),
+               0.0,
+               0.0],
+              V,
+              U,
+              2,
+              Rho,
+              [Ambient_Name'Access, Substrate_Name'Access]);
       end;
    end Ideal_Ar_Index;
 
@@ -399,12 +405,18 @@ is
                  (if Deviation (Neg, U, 2, Rho) > Deviation (Pos, U, 2, Rho)
                   then Neg
                   else Pos)
-               elsif D > 0.0 then Pos
+               elsif D > 0.0
+               then Pos
                else Neg);
          begin
             return
               Finish
-                (Plain.Value, G, V, U, 2, Rho,
+                (Plain.Value,
+                 G,
+                 V,
+                 U,
+                 2,
+                 Rho,
                  [High_Name'Access, Low_Name'Access],
                  Seam => Near and then Any);
          end;
@@ -445,8 +457,11 @@ is
                   Q  : constant Real := (A - Sb) / (A + Sb);
                   Dn : constant Real := (A + Sb) * (A + Sb);
                begin
-                  G := [0.0, 0.0, 2.0 * Q * (2.0 * Sb / Dn),
-                        2.0 * Q * (-2.0 * A / Dn)];
+                  G :=
+                    [0.0,
+                     0.0,
+                     2.0 * Q * (2.0 * Sb / Dn),
+                     2.0 * Q * (-2.0 * A / Dn)];
                end;
             else
                declare
@@ -455,14 +470,24 @@ is
                   T  : constant Real := Fn.Tanh (Lg);
                   F  : constant Real := 2.0 * T * (1.0 - T * T);
                begin
-                  G := [F * Np / V (1), -F * Np / V (2),
-                        -F * 0.5 / A, F * 0.5 / Sb];
+                  G :=
+                    [F * Np / V (1),
+                     -F * Np / V (2),
+                     -F * 0.5 / A,
+                     F * 0.5 / Sb];
                end;
             end if;
             return
               Finish
-                (Plain.Value, G, V, U, 4, Rho,
-                 [High_Name'Access, Low_Name'Access, Ambient_Name'Access,
+                (Plain.Value,
+                 G,
+                 V,
+                 U,
+                 4,
+                 Rho,
+                 [High_Name'Access,
+                  Low_Name'Access,
+                  Ambient_Name'Access,
                   Substrate_Name'Access]);
          end;
       end;

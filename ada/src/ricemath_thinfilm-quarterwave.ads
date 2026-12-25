@@ -79,8 +79,7 @@ is
       Rho                : Real := 0.0) return Measured_Result;
 
    function Ideal_Ar_Index
-     (Ambient, Substrate : Measured; Rho : Real := 0.0)
-      return Measured_Result;
+     (Ambient, Substrate : Measured; Rho : Real := 0.0) return Measured_Result;
 
    function Bragg_Bandwidth
      (High, Low : Measured; Rho : Real := 0.0) return Measured_Result;

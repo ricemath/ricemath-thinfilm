@@ -342,7 +342,8 @@ for f in funcs:
         + "]"
     )
     s += [
-        "    real(c_double), target :: v(n_in), s(n_in), c(n_in, n_in), ov(n_out), os(n_out), g(n_in, n_out)",
+        "    real(c_double), target :: v(n_in), s(n_in), c(n_in, n_in), ov(n_out), "
+        "os(n_out), g(n_in, n_out)",
         "    integer(c_int32_t) :: nt(n_out)",
         "    type(rm_error_detail) :: d",
         "    if (present(correlation)) then",
@@ -371,7 +372,8 @@ for f in funcs:
     cargs = leadarg + "v, s, {corr}, ov, os, nt, c_loc(g), d"
     s += [
         "    if (present(correlation)) c = transpose(correlation)",
-        f"    status = int(rm_thinfilm_{n}_propagate({cargs.format(corr='merge(c_loc(c), c_null_ptr, present(correlation))')}))",
+        "    status = "
+        f"int(rm_thinfilm_{n}_propagate({cargs.format(corr='merge(c_loc(c), c_null_ptr, present(correlation))')}))",
         "    if (present(detail)) detail = d",
         "    if (status /= 0) return",
     ]
@@ -445,7 +447,8 @@ for f in funcs:
         elif kind == "complex":
             pl.append(f"cmplx(v({k + 1}), v({k + 2}), c_double)")
             actual.append(
-                f"measured_complex(measured(v({k + 1}), u({k + 1})), measured(v({k + 2}), u({k + 2})))"
+                f"measured_complex(measured(v({k + 1}), u({k + 1})), measured(v({k + 2}), "
+                f"u({k + 2})))"
             )
             k += 2
         else:
@@ -492,18 +495,21 @@ for f in funcs:
             t += [f"          ov({i}) = o({i})%value", f"          os({i}) = o({i})%std_dev"]
     if ok[0] == "real":
         t.append(
-            "          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, 1_c_int64_t)"
+            "          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(p, "
+            "1_c_int64_t)"
         )
     elif ok[0] == "complex":
         t.append(
-            "          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == transfer(real(p), 1_c_int64_t) &"
+            "          bits = ps == 0 .and. transfer(ov(1), 1_c_int64_t) == "
+            "transfer(real(p), 1_c_int64_t) &"
         )
         t.append(
             "              .and. transfer(ov(2), 1_c_int64_t) == transfer(aimag(p), 1_c_int64_t)"
         )
     else:
         t.append(
-            "          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == transfer(p(i), 1_c_int64_t), &"
+            "          bits = ps == 0 .and. all([(transfer(ov(i), 1_c_int64_t) == "
+            "transfer(p(i), 1_c_int64_t), &"
         )
         t.append(f"              i = 1, {ok[1]})])")
     t += [f"          grad(1:{no}, 1:{ni}) = gl", "        end if", "      end block"]

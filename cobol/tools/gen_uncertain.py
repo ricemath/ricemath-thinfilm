@@ -74,7 +74,8 @@ def caller(funcs: list[tuple[str, int, int, int]]) -> str:
     lead_arg = {0: "", 1: "BY VALUE LEAD-I ", 2: "BY VALUE LEAD-U ", 3: "BY VALUE RM-U-LEAD "}
     text = [
         "      * Written by cobol/tools/gen_uncertain.py. Do not edit by hand.\n",
-        "      * RMUCALL: calls the _propagate function that RM-U-NAME names. It changes no plain call.\n",
+        "      * RMUCALL: calls the _propagate function that RM-U-NAME names. It changes no "
+        "plain call.\n",
         "      * RMNOTE and RMUSTAT (rmnote.cob) turn a note code and a status into text.\n",
         "       IDENTIFICATION DIVISION.\n",
         "       PROGRAM-ID. RMUCALL.\n",

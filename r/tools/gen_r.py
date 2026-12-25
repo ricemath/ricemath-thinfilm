@@ -139,7 +139,8 @@ def build_propagate(name: str, f32: bool, leads: list[tuple[str, str]], n: int, 
     body += [
         f"  const double *dn = prop_vec(a_nominal, {n});",
         f"  const double *ds = prop_vec(a_std_dev, {n});",
-        f"  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, {n * n});",
+        "  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, "
+        f"{n * n});",
     ]
     if f32:
         body += [
@@ -158,7 +159,8 @@ def build_propagate(name: str, f32: bool, leads: list[tuple[str, str]], n: int, 
     ]
     args += ["ov", "os", "on", "gr", "&detail"]
     body.append(
-        f"  int32_t status = rm_thinfilm_{name}_propagate{'_f32' if f32 else ''}({', '.join(args)});"
+        "  int32_t status = "
+        f"rm_thinfilm_{name}_propagate{'_f32' if f32 else ''}({', '.join(args)});"
     )
     if f32:
         body += [
@@ -174,7 +176,8 @@ def build_propagate(name: str, f32: bool, leads: list[tuple[str, str]], n: int, 
 
 
 def rkind(kind: str, cname: str, leads: set[str]) -> str:
-    """Return the one-letter kind of an R argument: P/U/R lead, T real, C complex, L layer, A array."""
+    """Return the one-letter kind of an R argument: P/U/R lead, T real, C complex, L layer, "
+    "A array."""
     if cname in leads:
         return {"pol": "P", "uint": "U", "size": "U"}.get(kind, "R")
     return {"num": "T", "cplx": "C", "layer": "L"}.get(kind, "A")

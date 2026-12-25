@@ -55,6 +55,7 @@ COMPLEX = {
 
 
 CURRENT = [""]
+NOCAST = "compile without a cast."
 BITS = "Double.doubleToRawLongBits"
 OVERRIDE = {("refractionAngle", "incident"): "1.0", ("refractionAngle", "transmitted"): "1.5"}
 
@@ -133,7 +134,7 @@ def main() -> None:
     body = "\n".join(lines)
     TARGET.write_text(f"""package com.ricemath.thinfilm;
 
-/** Checks that plain calls with double and float arguments compile without a cast. The file is made by
+/** Checks that plain calls with double and float arguments {NOCAST} The file is made by
  * java/tools/gen_ambiguity_test.py; do not edit it by hand. */
 public final class AmbiguityTest {{
     private AmbiguityTest() {{}}

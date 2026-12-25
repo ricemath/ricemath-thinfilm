@@ -1,5 +1,0 @@
-Ada: format ricemath_thinfilm-film.adb with gnatformat
-
-Fixes the gnatformat --check gate step. Layout change only.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

@@ -472,7 +472,7 @@ for want in ("runtimes/%s/native/libricemath_thinfilm_capi.so" % sys.argv[2], "R
         sys.exit("gate: ERROR: the NuGet package lacks " + want)
 PYTHON
   env -u RICEMATH_THINFILM_LIB -u LD_LIBRARY_PATH dotnet build csharp/package-tests/PackageTests.csproj -c Release --configfile csharp/NuGet.config "-p:RestoreSources=$PWD/target/csharp/packages" "-p:RestorePackagesPath=$PWD/target/csharp/nuget-cache" "-p:PackageVersion=$cargo_version" -warnaserror
-  env -u RICEMATH_THINFILM_LIB -u LD_LIBRARY_PATH dotnet target/csharp/bin/PackageTests/Release/net10.0/PackageTests.dll target/csharp/fixture_results.tsv
+  env -u RICEMATH_THINFILM_LIB -u LD_LIBRARY_PATH dotnet target/csharp/bin/PackageTests/Release/net10.0/Tests.dll target/csharp/fixture_results.tsv
 fi
 
 step "Go: build, vet, standard library only (go/)"

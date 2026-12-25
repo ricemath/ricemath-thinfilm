@@ -24,7 +24,7 @@ internal static unsafe partial class Native
         (OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux")
         + "-" + RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
 
-    private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
+    internal static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != Lib)
         {

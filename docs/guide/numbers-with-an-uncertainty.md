@@ -65,10 +65,11 @@ The call has the same name in each language; only the form of a measured number 
 | JavaScript | `m.f64.brewsterAngle(1.0, 1.5)` | `m.f64.brewsterAngle({ value: 1.0, stdDev: 0.001 }, { value: 1.5, stdDev: 0.001 })` |
 | Go | `thinfilm.BrewsterAngle(1.0, 1.5)` | `thinfilm.BrewsterAngleU(thinfilm.Exact(1.0), thinfilm.Measured[float64]{Value: 1.5, StdDev: 0.001})` |
 | Java | `Thinfilm.brewsterAngle(1.0, 1.5)` | `Thinfilm.brewsterAngle(new Measured(1.0, 0.01), new Measured(1.5, 0.02))` |
+| C# | `Thinfilm.BrewsterAngle(1.0, 1.5)` | `Thinfilm.BrewsterAngle(new Measured(1.0, 0.001), Measured.Exact(1.5))` |
 
 For JavaScript, Perl and MATLAB: the inputs count as independent. If two of your inputs are not independent, the `std_dev` of the result is not right. See the section on correlated inputs.
 
-Each language page has its own section with the full example: [Rust](../../README.md), [Python](../python.md), [JavaScript](../wasm.md), [Go](../go.md), [Java](../../java/README.md), [Perl](../perl.md), [MATLAB](../matlab.md), [Ada](../ada.md), [Excel](../excel.md), [C](../c-api.md).
+Each language page has its own section with the full example: [Rust](../../README.md), [Python](../python.md), [JavaScript](../wasm.md), [Go](../go.md), [Java](../../java/README.md), [C#](../../csharp/README.md), [Perl](../perl.md), [MATLAB](../matlab.md), [Ada](../ada.md), [Excel](../excel.md), [C](../c-api.md).
 
 ## How a warning looks
 
@@ -89,7 +90,7 @@ println!("{}", r.warning.unwrap());
 near_limit: transmitted
 ```
 
-In Python the call gives a `NearLimitWarning`. In JavaScript and Java the result lists the warning and the library also logs it. A nominal value outside its range is an error, as in the plain call.
+In Python the call gives a `NearLimitWarning`. In JavaScript and Java the result lists the warning and the library also logs it. In C# the result lists the warning in `Warnings`. A nominal value outside its range is an error, as in the plain call.
 
 Near a corner (a point where the formula changes but the output does not jump), you get the result and the larger of the possible `std_dev` values. The library takes the step of the output across the corner into the `std_dev`, so it is never too small.
 

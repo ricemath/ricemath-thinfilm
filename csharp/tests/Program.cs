@@ -225,6 +225,19 @@ internal static class Program
         }
 
         Check(page.Contains("```text\n" + buffer + "```", StringComparison.Ordinal), "README output differs");
+        Check(page.Contains("```csharp\n" + File.ReadAllText("csharp/tests/ExampleUncertain.cs") + "```", StringComparison.Ordinal), "README uncertain example differs from the tested source");
+        buffer = new StringWriter { NewLine = "\n" };
+        Console.SetOut(buffer);
+        try
+        {
+            Examples.ExampleUncertain.Main();
+        }
+        finally
+        {
+            Console.SetOut(previous);
+        }
+
+        Check(page.Contains("```text\n" + buffer + "```", StringComparison.Ordinal), "README uncertain output differs");
         Console.WriteLine("C# user page and example passed");
     }
 
@@ -281,6 +294,9 @@ internal static class Program
             Console.WriteLine($"C# replay passed: {rows.Count} rows");
             Errors();
             Console.WriteLine("C# errors passed");
+            UncertainTests.PlainCalls();
+            UncertainTests.Replay("tests/data/uncertain_reference.tsv");
+            UncertainTests.Behavior();
             Threads(rows);
             Page();
             Loader();

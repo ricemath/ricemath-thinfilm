@@ -20,6 +20,15 @@ public enum ThinfilmErrorKind
 
     /// <summary>Another error.</summary>
     UnknownError = 5,
+
+    /// <summary>A standard deviation is negative, infinite or not a number.</summary>
+    BadStdDev = 6,
+
+    /// <summary>The correlation matrix is not valid.</summary>
+    BadCorrelation = 7,
+
+    /// <summary>No output is available, or an unavailable output was read.</summary>
+    Unavailable = 8,
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -63,6 +72,15 @@ public sealed class ThinfilmException : Exception
         }
     }
 
+    internal ThinfilmException(ThinfilmErrorKind kind, string field, string reason, int? position = null)
+        : base(null)
+    {
+        Kind = kind;
+        ArgumentPosition = position;
+        Field = field;
+        Reason = reason;
+    }
+
     /// <summary>Gets the error kind.</summary>
     public ThinfilmErrorKind Kind { get; }
 
@@ -95,5 +113,5 @@ public sealed class ThinfilmException : Exception
         Field.Length == 0 ? $"{Kind}: {Reason}" : $"{Kind}: {Field}: {Reason}";
 
     internal static ThinfilmErrorKind KindOf(int kind) =>
-        kind is >= 1 and <= 5 ? (ThinfilmErrorKind)kind : ThinfilmErrorKind.UnknownError;
+        kind is >= 1 and <= 8 ? (ThinfilmErrorKind)kind : ThinfilmErrorKind.UnknownError;
 }

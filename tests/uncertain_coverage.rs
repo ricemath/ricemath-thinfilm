@@ -100,7 +100,6 @@ const ADA_PENDING: &[&str] = &[
     "film_reflectance",
     "film_transmittance",
     "film_phase_thickness",
-    "internal_transmittance",
     "slab_reflectance",
     "slab_transmittance",
     "normal_index",

@@ -679,10 +679,10 @@ is
       Rho                          : Real := 0.0)
       return Internal_Measured_Result
    is
-      A : constant array (1 .. 5) of Measured :=
+      A     : constant array (1 .. 5) of Measured :=
         [L.Index_Re, L.Index_Im, L.Thickness, Tangential_Index, Wavelength];
-      U : Vec := [others => 0.0];
-      V : Vec := [others => 0.0];
+      U     : Vec := [others => 0.0];
+      V     : Vec := [others => 0.0];
       Names : constant Name_List :=
         [IT1'Access, IT2'Access, IT3'Access, IT4'Access, IT5'Access];
    begin
@@ -708,19 +708,13 @@ is
             return (Ok => False, Failure => Plain.Failure);
          end if;
          declare
-            N  : constant Complex := (Re => V (1), Im => V (2));
-            Q  : constant Complex := Q_Of (N, V (4));
+            N   : constant Complex := (Re => V (1), Im => V (2));
+            Q   : constant Complex := Q_Of (N, V (4));
             --  dq = (N dN - xi dxi) / q, so the slopes of Im q follow.
-            Nq : constant Complex := N / Q;
-            Xq : constant Complex := (Re => -V (4), Im => 0.0) / Q;
-            K  : constant Real := 4.0 * Pi * V (3) / V (5);
-            Gq : constant Vec :=
-              [Nq.Im,
-               Nq.Re,
-               0.0,
-               Xq.Im,
-               0.0,
-               0.0];
+            Nq  : constant Complex := N / Q;
+            Xq  : constant Complex := (Re => -V (4), Im => 0.0) / Q;
+            K   : constant Real := 4.0 * Pi * V (3) / V (5);
+            Gq  : constant Vec := [Nq.Im, Nq.Re, 0.0, Xq.Im, 0.0, 0.0];
             Nom : constant Real := Plain.Value;
             G   : Vec;
          begin
@@ -745,7 +739,8 @@ is
                for I in 1 .. 5 loop
                   if U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0 then
                      Nt :=
-                       (Kind => Ang.Near_Limit, Detail => To_Text (Names (I).all));
+                       (Kind   => Ang.Near_Limit,
+                        Detail => To_Text (Names (I).all));
                      exit;
                   end if;
                end loop;

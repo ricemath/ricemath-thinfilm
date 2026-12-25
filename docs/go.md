@@ -149,6 +149,22 @@ The plain functions above do not change: their names, signatures and results are
 |---|---|
 | `thinfilm.BrewsterAngle(1.0, 1.5)` | `thinfilm.BrewsterAngleU(thinfilm.Exact(1.0), thinfilm.Measured[float64]{Value: 1.5, StdDev: 0.001})` |
 | `thinfilm.CriticalAngle(1.5, 1.0)` | `thinfilm.CriticalAnglePropagate([]float64{1.5, 1.0}, []float64{0.001, 0.001}, nil)` |
+| `thinfilm.RefractionAngle(1.0, 1.5, 0.5)` | `thinfilm.RefractionAngleU(thinfilm.Exact(1.0), thinfilm.Measured[float64]{Value: 1.5, StdDev: 0.001}, thinfilm.Exact(0.5))` |
+| `thinfilm.TirPhaseDifference(1.5, 1.0, 0.9)` | `thinfilm.TirPhaseDifferenceU(thinfilm.Exact(1.5), thinfilm.Measured[float64]{Value: 1.0, StdDev: 0.001}, thinfilm.Exact(0.9))` |
+| `thinfilm.PenetrationDepth(1.5, 1.0, 0.9, 550)` | `thinfilm.PenetrationDepthU(thinfilm.Exact(1.5), thinfilm.Measured[float64]{Value: 1.0, StdDev: 0.001}, thinfilm.Exact(0.9), thinfilm.Exact(550.0))` |
+| `thinfilm.TirPhaseShifts(1.5, 1.0, 0.9)` | `thinfilm.TirPhaseShiftsU(thinfilm.Exact(1.5), thinfilm.Measured[float64]{Value: 1.0, StdDev: 0.001}, thinfilm.Exact(0.9))` |
+| `thinfilm.QuarterWaveThickness(1.38, 550, 0)` | `thinfilm.QuarterWaveThicknessU(thinfilm.Measured[float64]{Value: 1.38, StdDev: 0.01}, thinfilm.Exact(550.0), thinfilm.Exact(0.0))` |
+| `thinfilm.BraggReflectance(2.3, 1.45, 8, 1.0, 1.52)` | `thinfilm.BraggReflectanceU(thinfilm.Measured[float64]{Value: 2.3, StdDev: 0.01}, thinfilm.Exact(1.45), 8, thinfilm.Exact(1.0), thinfilm.Exact(1.52))` |
+| `thinfilm.IdealArIndex(1.0, 1.52)` | `thinfilm.IdealArIndexU(thinfilm.Exact(1.0), thinfilm.Measured[float64]{Value: 1.52, StdDev: 0.005})` |
+| `thinfilm.QuarterWaveArReflectance(1.0, 1.38, 1.52)` | `thinfilm.QuarterWaveArReflectanceU(thinfilm.Exact(1.0), thinfilm.Measured[float64]{Value: 1.38, StdDev: 0.01}, thinfilm.Exact(1.52))` |
+| `thinfilm.BraggBandwidth(2.3, 1.45)` | `thinfilm.BraggBandwidthU(thinfilm.Measured[float64]{Value: 2.3, StdDev: 0.01}, thinfilm.Exact(1.45))` |
+| `thinfilm.FilmExtremumWavelength(1.0, 1.45, 500, 0, 2)` | `thinfilm.FilmExtremumWavelengthU(thinfilm.Exact(1.0), thinfilm.Exact(1.45), thinfilm.Measured[float64]{Value: 500.0, StdDev: 1.0}, thinfilm.Exact(0.0), 2)` |
+| `thinfilm.FilmThicknessFromFringes(1.0, 1.45, 0, 600, 500)` | `thinfilm.FilmThicknessFromFringesU(thinfilm.Exact(1.0), thinfilm.Exact(1.45), thinfilm.Exact(0.0), thinfilm.Measured[float64]{Value: 600.0, StdDev: 0.5}, thinfilm.Exact(500.0))` |
+| `thinfilm.CascadeReflectance(0.04, 0.96, 0.04, 0.96, 0.04, 0.9)` | `thinfilm.CascadeReflectanceU(thinfilm.Measured[float64]{Value: 0.04, StdDev: 0.001}, thinfilm.Exact(0.96), thinfilm.Exact(0.04), thinfilm.Exact(0.96), thinfilm.Exact(0.04), thinfilm.Exact(0.9))` |
+| `thinfilm.CascadeTransmittance(0.96, 0.04, 0.04, 0.96, 0.9)` | `thinfilm.CascadeTransmittanceU(thinfilm.Measured[float64]{Value: 0.96, StdDev: 0.001}, thinfilm.Exact(0.04), thinfilm.Exact(0.04), thinfilm.Exact(0.96), thinfilm.Exact(0.9))` |
+| `thinfilm.InternalTransmittance(layer, 0.0, 550.0)` | `thinfilm.InternalTransmittanceU(thinfilm.Exact(1.5), thinfilm.Measured[float64]{Value: 0.001, StdDev: 0.0001}, thinfilm.Exact(1000.0), thinfilm.Exact(0.0), thinfilm.Exact(550.0))` |
+
+Every function above has a `U` form and a `Propagate` form (the exact order or pair count stays a plain argument, as the signatures show). Each row gives a plain call and an uncertain call; the `Propagate` form takes the same values as slices. The functions without a form, and the reason for each, are in [the scope page](uncertainty-scope.md). `tests/go_uncertain_coverage.rs` runs in the gate and fails when a form is removed.
 
 The Go replay test reads `tests/data/uncertain_reference.tsv` directly and checks the gradient and standard deviation of each ported function against it.
 

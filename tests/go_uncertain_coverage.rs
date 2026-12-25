@@ -13,28 +13,13 @@ const REASON_MULTI: &str =
     "Returns several outputs; the Go Result type holds one real value and one gradient.";
 
 const NO_GO_FORM: &[(&str, &str)] = &[
-    ("normal_index", REASON_COMPLEX),
-    ("fresnel_reflection", REASON_COMPLEX),
-    ("fresnel_transmission", REASON_COMPLEX),
-    ("interface_reflectance", REASON_COMPLEX),
     ("interface_transmittance", REASON_COMPLEX),
-    ("rough_reflection", REASON_COMPLEX),
-    ("rough_transmission", REASON_COMPLEX),
-    ("rough_interface_reflectance", REASON_COMPLEX),
-    ("debye_waller_reflection", REASON_COMPLEX),
     ("rho_from_angles", REASON_COMPLEX),
     ("pseudo_dielectric", REASON_COMPLEX),
     ("pseudo_dielectric_from_angles", REASON_COMPLEX),
-    ("film_reflection", REASON_LAYER),
-    ("film_transmission", REASON_LAYER),
     ("film_reflectance", REASON_LAYER),
     ("film_transmittance", REASON_LAYER),
-    ("film_phase_thickness", REASON_LAYER),
-    ("slab_reflectance", REASON_LAYER),
-    ("slab_transmittance", REASON_LAYER),
     ("ellipsometric_angles", REASON_MULTI),
-    ("ellipsometric_nsc", REASON_MULTI),
-    ("v_coat_thicknesses", REASON_MULTI),
 ];
 
 /// Form kinds: the C suffix and the Go suffix.
@@ -191,5 +176,20 @@ fn skipped_forms_are_skipped_with_a_real_reason_in_the_check() {
     let gone = missing(&forms, &go);
     for (name, _) in NO_GO_FORM {
         assert!(!gone.iter().any(|g| g.starts_with(&format!("{name}_"))));
+    }
+}
+
+#[test]
+fn removing_a_new_form_fails_the_check_and_names_it() {
+    let forms = c_forms(&header());
+    for (go_name, c_name) in [
+        ("fresnelreflectionu", "fresnel_reflection_u"),
+        ("vcoatthicknessespropagate", "v_coat_thicknesses_propagate"),
+        ("slabtransmittanceu", "slab_transmittance_u"),
+        ("filmphasethicknesspropagate", "film_phase_thickness_propagate"),
+    ] {
+        let mut go = complete_go(&forms);
+        assert!(go.remove(go_name), "{go_name} is a wanted name");
+        assert_eq!(missing(&forms, &go), vec![c_name.to_string()]);
     }
 }

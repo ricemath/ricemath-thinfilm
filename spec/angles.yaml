@@ -14,6 +14,7 @@ formula: "theta_B = atan(n2/n1); theta_c = asin(n2/n1) for n2 < n1; theta_t = as
 range_note: "indices finite and > 0; 0 <= angle < pi/2 (else InvalidInput angle); NoValue when n2 >= n1 (critical angle) or n1 sin(theta)/n2 > 1 (refraction)"
 citations:
   - source: "M. Born and E. Wolf, Principles of Optics (the Fresnel formulae, stratified media and the characteristic matrix; the book was not read in the seed session)"
+    work: bornwolf
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

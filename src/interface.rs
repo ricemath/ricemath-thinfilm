@@ -162,6 +162,11 @@ fn check_interface<T: Float>(
 /// It is the first step inside [`fresnel_reflection`] and [`fresnel_transmission`]. The film and
 /// stack functions call it for each layer. The method is explained in [Refractive
 /// index](https://en.wikipedia.org/wiki/Refractive_index).
+///
+/// # References
+///
+/// - Method: `docs/methods/interface.md#normal_index`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn normal_index<T: Float>(index: Complex<T>, tangential_index: T) -> Result<Complex<T>, Error> {
     check_index("index", index)?;
     check_non_negative("tangential_index", tangential_index)?;
@@ -211,6 +216,12 @@ pub fn normal_index<T: Float>(index: Complex<T>, tangential_index: T) -> Result<
 /// The power share is [`interface_reflectance`]. The transmitted wave is [`fresnel_transmission`].
 /// The film and stack functions use these coefficients for every boundary inside them. The method
 /// is explained in [Fresnel equations](https://en.wikipedia.org/wiki/Fresnel_equations).
+///
+/// # References
+///
+/// - Method: `docs/methods/interface.md#fresnel_reflection`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn fresnel_reflection<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -262,6 +273,12 @@ pub fn fresnel_reflection<T: Float>(
 ///
 /// The power share is [`interface_transmittance`]. The reflected wave is [`fresnel_reflection`].
 /// The method is explained in [Fresnel equations](https://en.wikipedia.org/wiki/Fresnel_equations).
+///
+/// # References
+///
+/// - Method: `docs/methods/interface.md#fresnel_transmission`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn fresnel_transmission<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -314,6 +331,12 @@ pub fn fresnel_transmission<T: Float>(
 /// [`stack_reflectance`](crate::stack::stack_reflectance). The same boundary gives
 /// [`interface_transmittance`] for the part that goes through. The method is explained in
 /// [Reflectance](https://en.wikipedia.org/wiki/Reflectance).
+///
+/// # References
+///
+/// - Method: `docs/methods/interface.md#interface_reflectance`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn interface_reflectance<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -372,6 +395,12 @@ pub fn interface_reflectance<T: Float>(
 /// Use it with [`interface_reflectance`] for one boundary. For a stack, use
 /// [`stack_transmittance`](crate::stack::stack_transmittance). The method is explained in
 /// [Transmittance](https://en.wikipedia.org/wiki/Transmittance).
+///
+/// # References
+///
+/// - Method: `docs/methods/interface.md#interface_transmittance`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn interface_transmittance<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -423,6 +452,13 @@ fn rough_amplitude<T: Float>(
 /// ```
 /// # See also
 /// [`fresnel_reflection`], [`fresnel_transmission`].
+///
+/// # References
+///
+/// - Method: `docs/methods/interface.md#rough_reflection`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Névot, L.; Croce, P., Caractérisation des surfaces par réflexion rasante de rayons X. Application à l'étude du polissage de quelques verres silicates; locator: missing; read: none; role: see-also.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn rough_reflection<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -448,6 +484,12 @@ pub fn rough_reflection<T: Float>(
 /// ```
 /// # See also
 /// [`fresnel_reflection`], [`fresnel_transmission`].
+///
+/// # References
+///
+/// - Method: `docs/methods/interface.md#debye_waller_reflection`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn debye_waller_reflection<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -473,6 +515,12 @@ pub fn debye_waller_reflection<T: Float>(
 /// ```
 /// # See also
 /// [`fresnel_reflection`], [`fresnel_transmission`].
+///
+/// # References
+///
+/// - Method: `docs/methods/interface.md#rough_transmission`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn rough_transmission<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -498,6 +546,13 @@ pub fn rough_transmission<T: Float>(
 /// ```
 /// # See also
 /// [`fresnel_reflection`], [`fresnel_transmission`].
+///
+/// # References
+///
+/// - Method: `docs/methods/interface.md#rough_interface_reflectance`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Névot, L.; Croce, P., Caractérisation des surfaces par réflexion rasante de rayons X. Application à l'étude du polissage de quelques verres silicates; locator: missing; read: none; role: see-also.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn rough_interface_reflectance<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,

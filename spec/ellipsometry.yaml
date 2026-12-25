@@ -13,6 +13,7 @@ formula: "rho = r_p/r_s = tan(psi) e^(i delta); <eps> = n0^2 sin^2(th) (1 + tan^
 range_note: "r_p, r_s with finite parts (else InvalidInput with the name); ambient finite and > 0; 0 < angle < pi/2 (else InvalidInput angle); NoValue when r_p or r_s is 0, rho = -1, or a result that is not finite"
 citations:
   - source: "R. M. A. Azzam and N. M. Bashara, Ellipsometry and Polarized Light (the two-phase inversion; the book was not read in the seed session)"
+    work: azzambashara
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

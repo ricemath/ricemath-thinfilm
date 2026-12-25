@@ -48,6 +48,10 @@ step "python/pyproject.toml version equals the root Cargo.toml version"
 python3 -I tools/check_python_version.py
 python3 -I tools/test_check_python_version.py
 
+step "bibliography: sources and methods of the public functions"
+python3 -I tests/bibliography/test_bibliography.py
+python3 -I tools/bibliography.py --check
+
 step "user text: no plan row, task name or private file name in user pages and citations"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
@@ -549,7 +553,20 @@ fi
 
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -q -P ada/ricemath_thinfilm.gpr -rules -from=ada/gnatcheck.rules
+  # gnatcheck -q prints nothing on a finding; its report is gnatcheck.out in the object folder.
+  gnat_out="target/ada/lib/gnatcheck.out"
+  rm -f "$gnat_out"
+  gnat_rc=0
+  gnat_log=$(gnatcheck -q -P ada/ricemath_thinfilm.gpr -rules -from=ada/gnatcheck.rules 2>&1) || gnat_rc=$?
+  if [ "$gnat_rc" -ne 0 ]; then
+    if [ -f "$gnat_out" ] && grep -E -q '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnat_out"; then
+      grep -E '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnat_out"
+    else
+      printf 'gnatcheck output:\n%s\n' "$gnat_log"
+      printf 'no finding with a file, line and column in: %s\n' "$gnat_out"
+    fi
+    fail "gnatcheck failed (exit $gnat_rc); findings are listed above"
+  fi
 else
   echo "SKIPPED: gnatcheck is not installed; Ada lint rules"
 fi

@@ -140,6 +140,12 @@ fn amplitudes<T: Float>(
 /// The two boundary coefficients come from
 /// [`fresnel_reflection`](crate::interface::fresnel_reflection). The method is explained in
 /// [Thin-film interference](https://en.wikipedia.org/wiki/Thin-film_interference).
+///
+/// # References
+///
+/// - Method: `docs/methods/film.md#film_reflection`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn film_reflection<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -199,6 +205,12 @@ pub fn film_reflection<T: Float>(
 /// [`stack_transmission`](crate::stack::stack_transmission). The reflected wave of the same film is
 /// [`film_reflection`]. The method is explained in [Thin-film
 /// interference](https://en.wikipedia.org/wiki/Thin-film_interference).
+///
+/// # References
+///
+/// - Method: `docs/methods/film.md#film_transmission`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn film_transmission<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -259,6 +271,12 @@ pub fn film_transmission<T: Float>(
 /// [`quarter_wave_thickness`](crate::quarterwave::quarter_wave_thickness) to find a good first
 /// thickness. The method is explained in [Anti-reflective
 /// coating](https://en.wikipedia.org/wiki/Anti-reflective_coating).
+///
+/// # References
+///
+/// - Method: `docs/methods/film.md#film_reflectance`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn film_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -319,6 +337,12 @@ pub fn film_reflectance<T: Float>(
 /// [`stack_transmittance`](crate::stack::stack_transmittance). Check the balance with
 /// [`stack_absorptance`](crate::stack::stack_absorptance). The method is explained in
 /// [Transmittance](https://en.wikipedia.org/wiki/Transmittance).
+///
+/// # References
+///
+/// - Method: `docs/methods/film.md#film_transmittance`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
+/// - Gap: named source not read (read: none) and no full derivation.
 pub fn film_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -381,6 +405,11 @@ fn real_q<T: Float>(ambient: T, film_index: T, angle: T) -> Result<T, Error> {
 ///
 /// - [`film_reflection`]: the amplitude that uses `beta`.
 /// - [`film_extremum_wavelength`]: wavelengths where `2 beta` is a multiple of pi.
+///
+/// # References
+///
+/// - Method: `docs/methods/film.md#film_phase_thickness`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn film_phase_thickness<T: Float>(
     ambient: T,
     film: Layer<T>,
@@ -424,6 +453,11 @@ pub fn film_phase_thickness<T: Float>(
 ///
 /// - [`film_thickness_from_fringes`]: the inverse, from two extrema.
 /// - [`film_phase_thickness`]: the phase `beta`.
+///
+/// # References
+///
+/// - Method: `docs/methods/film.md#film_extremum_wavelength`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn film_extremum_wavelength<T: Float>(
     ambient: T,
     film_index: T,
@@ -469,6 +503,11 @@ pub fn film_extremum_wavelength<T: Float>(
 /// # See also
 ///
 /// - [`film_extremum_wavelength`]: the forward relation.
+///
+/// # References
+///
+/// - Method: `docs/methods/film.md#film_thickness_from_fringes`.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn film_thickness_from_fringes<T: Float>(
     ambient: T,
     film_index: T,

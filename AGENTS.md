@@ -9,7 +9,7 @@
    `PROVENANCE.md` first. CIE publications: equations only; never copy a table (colour-matching
    functions, illuminants): a table value is a caller input.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports, standards and books may be read.
+   text), GSL and any other GPL or LGPL code. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The Python package `tmm` (S. J. Byrnes, MIT licence by the plan's licence check) was not installed,
    not run and not read; a row does not write `tmm` code from memory.
@@ -98,6 +98,14 @@
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
 12. Java rows bind the C library through the Java 22 Foreign Function and Memory API, with no third-party Java dependency. Binding rows edit only `java/`, `tools/gate.sh`, this file-set item, and the user pages and page checker named by the task. They add at most 30 files. Tests are plain Java main programs, finish in under one minute, and compile with `--release 22 -Xlint:all -Werror`; Javadoc passes `-Xdoclint:all` without warnings. Runtime native calls use `--enable-native-access=ALL-UNNAMED`.
+
+## 6a. Sources and methods of public functions
+
+A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section
+in `docs/methods/<module>.md`, or a line in `docs/missing-citations.txt` with the reason. The form is in
+`docs/bibliography/README.md`. `python3 -I tools/bibliography.py --check` runs in the gate; run
+`--write` to make the generated files. Write "the formula is published in ...", never that a paper makes
+a work public domain.
 
 ## 7. Where things are
 

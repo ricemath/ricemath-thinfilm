@@ -16,6 +16,7 @@ formula: "a = exp(-4 pi d Im(q)/lambda); R = Rf + Tf Tf' Rb a^2/(1 - Rf' Rb a^2)
 range_note: "layer and slab: index valid, thickness finite and >= 0; tangential index finite and >= 0; ambient, exit, wavelength finite and > 0; each cascade argument finite and in [0, 1] (else InvalidInput with the name); 0 <= angle < pi/2; NoValue when 1 - Rf' Rb a^2 <= 0, no energy flux, or a result that is not finite"
 citations:
   - source: "M. Born and E. Wolf, Principles of Optics (the Fresnel formulae, stratified media and the characteristic matrix; the book was not read in the seed session)"
+    work: bornwolf
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

@@ -114,6 +114,12 @@ fn same_len<T: Float>(name: &'static str, values: &[T], n: usize) -> Result<(), 
 /// [`chromaticity`] for the colour apart from brightness, or to [`cielab`] for a perceptual colour.
 /// The method is explained in [CIE 1931 color
 /// space](https://en.wikipedia.org/wiki/CIE_1931_color_space).
+///
+/// # References
+///
+/// - Method: `docs/methods/color.md#tristimulus`.
+/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
+/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn tristimulus<T: Float>(
     spectrum: &[T],
     x_weights: &[T],
@@ -182,6 +188,12 @@ pub fn tristimulus<T: Float>(
 /// Take the XYZ values from [`tristimulus`]. Use [`cielab`] when you also need lightness and a
 /// reference white. Use [`chromaticity_batch`](crate::batch::chromaticity_batch) for a long list of
 /// colours. The method is explained in [Chromaticity](https://en.wikipedia.org/wiki/Chromaticity).
+///
+/// # References
+///
+/// - Method: `docs/methods/color.md#chromaticity`.
+/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
+/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
     let [x, y, z] = xyz;
     check_finite("xyz", x)?;
@@ -233,6 +245,12 @@ pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
 /// Take the XYZ values from [`tristimulus`]. To compare two colours, use [`delta_e76`] on two
 /// CIELAB results. Use [`chromaticity`] when you do not need a reference white. The method is
 /// explained in [CIELAB color space](https://en.wikipedia.org/wiki/CIELAB_color_space).
+///
+/// # References
+///
+/// - Method: `docs/methods/color.md#cielab`.
+/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
+/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn cielab<T: Float>(xyz: [T; 3], white: [T; 3]) -> Result<[T; 3], Error> {
     let [x, y, z] = xyz;
     check_non_negative("xyz", x)?;
@@ -295,6 +313,12 @@ fn check_lab<T: Float>(name: &'static str, lab: [T; 3]) -> Result<(), Error> {
 ///
 /// # See also
 /// [`cielab`].
+///
+/// # References
+///
+/// - Method: `docs/methods/color.md#xyz_from_cielab`.
+/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
+/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn xyz_from_cielab<T: Float>(lab: [T; 3], white: [T; 3]) -> Result<[T; 3], Error> {
     check_lab("lab", lab)?;
     for w in white {
@@ -342,6 +366,12 @@ fn hue<T: Float>(b: T, a: T) -> T {
 ///
 /// # See also
 /// [`cielab`].
+///
+/// # References
+///
+/// - Method: `docs/methods/color.md#cielch`.
+/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
+/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn cielch<T: Float>(lab: [T; 3]) -> Result<[T; 3], Error> {
     check_lab("lab", lab)?;
     let [l, a, b] = lab;
@@ -370,6 +400,12 @@ pub fn cielch<T: Float>(lab: [T; 3]) -> Result<[T; 3], Error> {
 ///
 /// # See also
 /// [`delta_e2000`].
+///
+/// # References
+///
+/// - Method: `docs/methods/color.md#delta_e76`.
+/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
+/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn delta_e76<T: Float>(lab1: [T; 3], lab2: [T; 3]) -> Result<T, Error> {
     check_lab("lab1", lab1)?;
     check_lab("lab2", lab2)?;
@@ -409,6 +445,13 @@ fn pow7<T: Float>(x: T) -> T {
 ///
 /// # See also
 /// [`delta_e76`].
+///
+/// # References
+///
+/// - Method: `docs/methods/color.md#delta_e2000`.
+/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
+/// - Sharma, G.; Wu, W.; Dalal, E. N., The CIEDE2000 color-difference formula: Implementation notes, supplementary test data, and mathematical observations; locator: missing; read: none; role: see-also.
+/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn delta_e2000<T: Float>(lab1: [T; 3], lab2: [T; 3]) -> Result<T, Error> {
     check_lab("lab1", lab1)?;
     check_lab("lab2", lab2)?;

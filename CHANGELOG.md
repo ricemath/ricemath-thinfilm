@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Ada: every function with an uncertain form in the C header has one in Ada; the exception list (`ADA_EXCEPTIONS` in `tests/test_ada_uncertainty_coverage.py`) is empty. `docs/ada.md` describes the forms.
+- Gate: a failed "Ada: gnatcheck" step prints each finding (file, line, column and rule text) from `target/ada/lib/gnatcheck.out`, and deletes an old `gnatcheck.out` first. Rules, limits and exemptions do not change.
 - Ada: uncertain forms of `Slab_Reflectance`, `Slab_Transmittance` (`Measured` inputs and a `Measured_Layer`, optional correlation `Rho`, `Slab_Measured_Result` with a 7-place gradient) and `V_Coat_Thicknesses` (`V_Coat_Measured_Result`). Plain calls do not change. Every function with an uncertain form in the C header now has one in Ada.
 - Ada: uncertain forms of `Interface_Transmittance`, `Normal_Index`, `Pseudo_Dielectric`, `Rough_Reflection`, `Rough_Transmission` and `Rough_Interface_Reflectance` (`Measured` and `Measured_Complex` inputs, optional correlation `Rho`). Plain calls do not change.
 - Ada: `Fresnel_Reflection` and `Fresnel_Transmission` accept `Measured_Complex` and `Measured` inputs (optional correlation `Rho`) and give a `Complex_Measured_Result` (real part and imaginary part, each with a standard deviation and a gradient). Plain calls do not change.

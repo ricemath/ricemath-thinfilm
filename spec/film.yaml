@@ -15,6 +15,7 @@ formula: "r = (r01 + r12 e^(2 i beta))/(1 + r01 r12 e^(2 i beta)); t = t01 t12 e
 range_note: "ambient finite and > 0; film index valid and thickness finite and >= 0 (else InvalidInput film); substrate index valid; wavelength finite and > 0; 0 <= angle < pi/2 (else InvalidInput angle); NoValue as the interface module"
 citations:
   - source: "M. Born and E. Wolf, Principles of Optics (the Fresnel formulae, stratified media and the characteristic matrix; the book was not read in the seed session)"
+    work: bornwolf
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

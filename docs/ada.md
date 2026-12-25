@@ -1711,6 +1711,7 @@ The quarter-wave package has the forms of `Bragg_Reflectance`, `Ideal_Ar_Index` 
 `Fresnel_Reflection` and `Fresnel_Transmission` have the same uncertain inputs and return `Complex_Measured_Result`: an `Output` and a gradient (5 places) for the real part (`Re_Item`, `Re_Grad`) and for the imaginary part (`Im_Item`, `Im_Grad`). A part with no finite standard deviation is unavailable; when both are, the call gives No_Value.
 
 `Debye_Waller_Reflection` has the same uncertain inputs plus `Wavelength` and `Roughness` (both `Measured`) and returns `Rough_Complex_Measured_Result`: as `Complex_Measured_Result`, with 7-place gradients (incident re, im, transmitted re, im, tangential index, wavelength, roughness). Errors, the near_limit note and the No_Value rule are those of the uncertain `Fresnel_Reflection`.
+`Film_Phase_Thickness` of the film package has an uncertain form: `Measured` ambient, `Measured_Complex` film index, `Measured` thickness, wavelength and angle, optional `Rho`; it returns `Phase_Measured_Result` (`Re_Item`, `Im_Item`, `Re_Grad`, `Im_Grad` with 6 places: ambient, index re, index im, thickness, wavelength, angle). The note is near_limit when an input is within 2 Std_Dev of its limit.
 The other functions have no uncertain form yet; run
 `python3 tests/test_ada_uncertainty_coverage.py --list-missing` for the list.
 

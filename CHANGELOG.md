@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Ada: `Fresnel_Reflection` and `Fresnel_Transmission` accept `Measured_Complex` and `Measured` inputs (optional correlation `Rho`) and give a `Complex_Measured_Result` (real part and imaginary part, each with a standard deviation and a gradient). Plain calls do not change.
+- Ada: `Film_Phase_Thickness` accepts `Measured` ambient, `Measured_Complex` film index, thickness, wavelength and angle (optional correlation `Rho`) and gives a `Phase_Measured_Result` (real and imaginary part, each with a standard deviation and a 6-place gradient). Plain calls do not change.
 - Ada: `Debye_Waller_Reflection` accepts `Measured_Complex` and `Measured` inputs (incident, transmitted, tangential index, wavelength, roughness; optional correlation `Rho`) and gives a `Rough_Complex_Measured_Result` (real and imaginary part, each with a standard deviation and a 7-place gradient). Plain calls do not change.
 - Ada: `Measured_Complex` (real part, imaginary part, each with a standard deviation) and an uncertain `Interface_Reflectance` that takes it, with optional correlation `Rho`. Plain calls do not change.
 - Tests: `cargo test` passes with Rust only. A test that needs `python3`, `bash`, `cc` or `nm` prints `SKIP:` and returns when the program is missing; `tools/gate.sh` sets `RICEMATH_REPO_TESTS=1`, so there a missing program fails the test.

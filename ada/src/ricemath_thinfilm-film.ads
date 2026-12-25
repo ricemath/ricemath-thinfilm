@@ -29,6 +29,24 @@ is
    package Ang is new Ricemath_Thinfilm.Angles (Real);
    subtype Measured is Ang.Measured;
    subtype Measured_Result is Ang.Measured_Result;
+   subtype Measured_Complex is Ang.Measured_Complex;
+   type Phase_Gradient is array (1 .. 6) of Real;
+
+   --  Uncertain result of the complex phase thickness: one Output and one gradient for the
+   --  real part and for the imaginary part. A part with no finite standard deviation is
+   --  Unavailable; both parts Unavailable is the error No_Value.
+   type Phase_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Re_Item : Ang.Output;
+            Im_Item : Ang.Output;
+            Re_Grad : Phase_Gradient := [others => 0.0];
+            Im_Grad : Phase_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
    type Fringe_Gradient is array (1 .. 5) of Real;
 
    type Fringe_Measured_Result (Ok : Boolean := True) is record
@@ -86,6 +104,19 @@ is
    function Film_Phase_Thickness
      (Ambient : Real; Film : Layer; Wavelength : Real; Angle : Real)
       return Complex_Result;
+
+   --  Uncertain form of Film_Phase_Thickness. Errors: Invalid_Input "std_dev" and
+   --  "correlation" first, then the errors of the plain function; No_Value when both parts
+   --  have no finite standard deviation. The value has the bits of the plain result.
+   --  Gradient order: ambient, film index re, film index im, thickness, wavelength, angle.
+   --  The note is near_limit when an input is within 2 Std_Dev of its limit.
+   function Film_Phase_Thickness
+     (Ambient     : Measured;
+      Film_Index  : Measured_Complex;
+      Thickness   : Measured;
+      Wavelength  : Measured;
+      Angle       : Measured;
+      Rho         : Real := 0.0) return Phase_Measured_Result;
 
    --  Wavelength of the extremum of an order: 4 d q / order, q = sqrt (n^2 - xi^2),
    --  xi = ambient sin (angle). Errors: Invalid_Input "ambient", "film_index", "thickness",

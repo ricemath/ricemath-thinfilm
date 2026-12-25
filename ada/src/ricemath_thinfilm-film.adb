@@ -288,6 +288,9 @@ is
    Index_Name    : aliased constant String := "film_index";
    Thickness_Nm  : aliased constant String := "thickness";
    Angle_Name    : aliased constant String := "angle";
+   Index_Re_Name : aliased constant String := "film.index.re";
+   Index_Im_Name : aliased constant String := "film.index.im";
+   Wavelength_Name : aliased constant String := "wavelength";
    Wavelength_1N : aliased constant String := "wavelength_1";
    Wavelength_2N : aliased constant String := "wavelength_2";
 
@@ -522,5 +525,159 @@ is
          end;
       end;
    end Film_Thickness_From_Fringes;
+
+   ---------------------------------------------------------------------------
+   --  Uncertain Film_Phase_Thickness (six inputs)
+   ---------------------------------------------------------------------------
+
+   function Film_Phase_Thickness
+     (Ambient    : Measured;
+      Film_Index : Measured_Complex;
+      Thickness  : Measured;
+      Wavelength : Measured;
+      Angle      : Measured;
+      Rho        : Real := 0.0) return Phase_Measured_Result
+   is
+      U : constant Phase_Gradient :=
+        [Ambient.Std_Dev,
+         Film_Index.Re.Std_Dev,
+         Film_Index.Im.Std_Dev,
+         Thickness.Std_Dev,
+         Wavelength.Std_Dev,
+         Angle.Std_Dev];
+      V : constant Phase_Gradient :=
+        [Ambient.Value,
+         Film_Index.Re.Value,
+         Film_Index.Im.Value,
+         Thickness.Value,
+         Wavelength.Value,
+         Angle.Value];
+
+      function Deviation (G : Phase_Gradient) return Real is
+         Sum : Real := 0.0;
+      begin
+         for I in G'Range loop
+            for J in G'Range loop
+               Sum :=
+                 Sum
+                 + G (I) * U (I) * G (J) * U (J)
+                   * (if I = J then 1.0 else Rho);
+            end loop;
+         end loop;
+         return Fn.Sqrt (Real'Max (Sum, 0.0));
+      end Deviation;
+
+      Names : constant array (Phase_Gradient'Range) of access constant String :=
+        [Ambient_Name'Access,
+         Index_Re_Name'Access,
+         Index_Im_Name'Access,
+         Thickness_Nm'Access,
+         Wavelength_Name'Access,
+         Angle_Name'Access];
+   begin
+      for I in U'Range loop
+         if not Is_Finite (U (I)) or else U (I) < 0.0 then
+            return
+              (Ok      => False,
+               Failure =>
+                 Invalid ("std_dev", "must be finite and not negative"));
+         end if;
+      end loop;
+      if not Is_Finite (Rho)
+        or else Rho > 1.0
+        or else Rho < -1.0
+        or else Rho * 5.0 < -1.0
+      then
+         return
+           (Ok      => False,
+            Failure => Invalid ("correlation", "not a correlation matrix"));
+      end if;
+      declare
+         Index : constant Complex := (Re => V (2), Im => V (3));
+         Plain : constant Complex_Result :=
+           Film_Phase_Thickness
+             (V (1), (Index => Index, Thickness => V (4)), V (5), V (6));
+         Gr    : Phase_Gradient := [others => 0.0];
+         Gi    : Phase_Gradient := [others => 0.0];
+         Note  : Ang.Note := (others => <>);
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            Xi     : constant Real := V (1) * Fn.Sin (V (6));
+            Q      : constant Complex := Q_Of (Index, Xi);
+            Factor : constant Real := 2.0 * Pi * (V (4) / V (5));
+         begin
+            for J in Gr'Range loop
+               declare
+                  function Unit (K : Positive) return Real
+                  is (if J = K then 1.0 else 0.0);
+                  Dxi  : constant Real :=
+                    Unit (1) * Fn.Sin (V (6))
+                    + V (1) * Fn.Cos (V (6)) * Unit (6);
+                  Top  : constant Complex :=
+                    Index * (Re => Unit (2), Im => Unit (3))
+                    - (Re => Xi * Dxi, Im => 0.0);
+                  Dq   : constant Complex :=
+                    (if abs Top.Re + abs Top.Im <= 0.0
+                     then (Re => 0.0, Im => 0.0)
+                     elsif Norm_Sqr (Q) <= 0.0
+                     then (Re => Real'Last, Im => Real'Last)
+                     else Top / Q);
+                  Dfac : constant Real :=
+                    2.0 * Pi
+                    * (Unit (4) / V (5)
+                       - (V (4) / V (5)) * Unit (5) / V (5));
+                  D    : constant Complex :=
+                    Scale (Q, Dfac) + Scale (Dq, Factor);
+               begin
+                  Gr (J) := D.Re;
+                  Gi (J) := D.Im;
+               end;
+            end loop;
+         end;
+         for I in U'Range loop
+            if (if I = 6
+                then
+                  V (I) - 2.0 * U (I) < 0.0
+                  or else V (I) + 2.0 * U (I) >= Pi * 0.5
+                else V (I) - 2.0 * U (I) <= 0.0)
+            then
+               Note :=
+                 (Kind => Ang.Near_Limit, Detail => To_Text (Names (I).all));
+               exit;
+            end if;
+         end loop;
+         declare
+            Sr   : constant Real := Deviation (Gr);
+            Si   : constant Real := Deviation (Gi);
+            Ok_R : constant Boolean := Is_Finite (Sr);
+            Ok_I : constant Boolean := Is_Finite (Si);
+         begin
+            if not Ok_R and then not Ok_I then
+               return
+                 (Ok      => False,
+                  Failure =>
+                    No_Value_Error
+                      ("the standard deviation is not finite"));
+            end if;
+            return
+              (Ok      => True,
+               Re_Item =>
+                 (if Ok_R
+                  then Ang.Make_Output (Plain.Value.Re, Sr, Note)
+                  else Ang.Make_Unavailable
+                         ("the standard deviation is not finite")),
+               Im_Item =>
+                 (if Ok_I
+                  then Ang.Make_Output (Plain.Value.Im, Si, Note)
+                  else Ang.Make_Unavailable
+                         ("the standard deviation is not finite")),
+               Re_Grad => Gr,
+               Im_Grad => Gi);
+         end;
+      end;
+   end Film_Phase_Thickness;
 
 end Ricemath_Thinfilm.Film;

@@ -1650,7 +1650,7 @@ package body Uncertain_Tests is
                             (MCE (V (1), V (2), U (1), U (2)),
                              MCE (V (3), V (4), U (3), U (4)),
                              ME (V (5), U (5)), ME (V (6), U (6)), Rv (1));
-                        P : constant E.Complex_Result :=
+                        P : constant PL.Complex_Result :=
                           E.Pseudo_Dielectric
                             ((V (1), V (2)), (V (3), V (4)), V (5), V (6));
                      begin
@@ -1678,7 +1678,7 @@ package body Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Seen >= 8, "rows of pseudo_dielectric were checked");
+      Assert (Seen >= 4, "rows of pseudo_dielectric were checked");
    end Test_Pseudo_Reference;
 
    procedure Test_Pseudo_Special

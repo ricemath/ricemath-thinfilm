@@ -195,6 +195,14 @@ is
      (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
       return Result;
 
+   --  Uncertain form of Interface_Transmittance. Errors, the value bits, the gradient
+   --  order and the No_Value rule are those of the uncertain Interface_Reflectance.
+   function Interface_Transmittance
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real := 0.0) return Interface_Measured_Result;
+
    --  Rough interface: r exp (-2 k1 k2 sigma^2), with kj = 2 pi qj / wavelength.
    --  Wavelength and roughness share a length unit. Errors: the checks of
    --  Fresnel_Reflection, then Invalid_Input "wavelength" (> 0), "roughness" (>= 0).

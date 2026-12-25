@@ -383,6 +383,49 @@ is
       end;
    end Reflectance_Slope;
 
+   --  Slope of the flux factor of the medium N with root Q, as src/uncertain/interface.rs.
+   function Flux_Slope
+     (Pol : Polarization; N, Q, Dn, Dq : Complex) return Real is
+   begin
+      if Pol = Ty.S then
+         return Dq.Re;
+      end if;
+      declare
+         Num  : constant Complex := N * Conj (Q);
+         Dnum : constant Complex := Dn * Conj (Q) + N * Conj (Dq);
+         Top  : constant Complex := Dnum * Conj (N) - Num * Conj (Dn);
+         Q2   : constant Complex := Conj (N) * Conj (N);
+      begin
+         return (Top / Q2).Re;
+      end;
+   end Flux_Slope;
+
+   --  Slope of the transmittance |t|^2 f_t / f_i in input J.
+   function Transmittance_Slope
+     (Pol : Polarization; Ni, Nt : Complex; Xi : Real; J : Positive)
+      return Real
+   is
+      function Unit (K : Positive) return Real
+      is (if J = K then 1.0 else 0.0);
+      Dni : constant Complex := (Re => Unit (1), Im => Unit (2));
+      Dnt : constant Complex := (Re => Unit (3), Im => Unit (4));
+      Qi  : constant Complex := Q_Of (Ni, Xi);
+      Qt  : constant Complex := Q_Of (Nt, Xi);
+      Dqi : constant Complex := Root_Slope (Ni, Qi, Dni, Xi, Unit (5));
+      Dqt : constant Complex := Root_Slope (Nt, Qt, Dnt, Xi, Unit (5));
+      T   : constant Complex := Coefficients (Pol, Ni, Nt, Xi).T;
+      Dt  : constant Complex := Amplitude_Slope (Pol, Ni, Nt, Xi, J, True);
+      Fi  : constant Real := Flux (Pol, Ni, Qi);
+      Ft  : constant Real := Flux (Pol, Nt, Qt);
+      Dfi : constant Real := Flux_Slope (Pol, Ni, Qi, Dni, Dqi);
+      Dft : constant Real := Flux_Slope (Pol, Nt, Qt, Dnt, Dqt);
+      Pr  : constant Complex := Conj (T) * Dt;
+   begin
+      return
+        2.0 * Pr.Re * (Ft / Fi)
+        + Norm_Sqr (T) * (Dft / Fi - (Ft / Fi) * (Dfi / Fi));
+   end Transmittance_Slope;
+
    --  Slope of r (or of t) in input J, from the mathematical formulas of the coefficients.
    function Amplitude_Slope
      (Pol          : Polarization;
@@ -562,11 +605,12 @@ is
       Rho                   : Real := 0.0) return Complex_Measured_Result
    is (Amplitude_Form (Pol, Incident, Transmitted, Xi, Rho, True));
 
-   function Interface_Reflectance
+   function Power_Form
      (Pol                   : Polarization;
       Incident, Transmitted : Measured_Complex;
       Xi                    : Measured;
-      Rho                   : Real := 0.0) return Interface_Measured_Result
+      Rho                   : Real;
+      Transmittance         : Boolean) return Interface_Measured_Result
    is
       U : constant Vec5 :=
         [Incident.Re.Std_Dev,
@@ -587,11 +631,16 @@ is
       end if;
       declare
          Plain : constant Result :=
-           Interface_Reflectance
+           (if Transmittance then Interface_Transmittance
+                                    (Pol,
+                                     (Re => V (1), Im => V (2)),
+                                     (Re => V (3), Im => V (4)),
+                                     V (5))
+            else Interface_Reflectance
              (Pol,
               (Re => V (1), Im => V (2)),
               (Re => V (3), Im => V (4)),
-              V (5));
+              V (5)));
          G     : Vec5 := [others => 0.0];
          Note  : Ang.Note := (others => <>);
          Any   : Boolean := False;
@@ -600,13 +649,23 @@ is
             return (Ok => False, Failure => Plain.Failure);
          end if;
          for I in Vec5'Range loop
-            G (I) :=
-              Reflectance_Slope
-                (Pol,
-                 (Re => V (1), Im => V (2)),
-                 (Re => V (3), Im => V (4)),
-                 V (5),
-                 I);
+            if Transmittance then
+               G (I) :=
+                 Transmittance_Slope
+                   (Pol,
+                    (Re => V (1), Im => V (2)),
+                    (Re => V (3), Im => V (4)),
+                    V (5),
+                    I);
+            else
+               G (I) :=
+                 Reflectance_Slope
+                   (Pol,
+                    (Re => V (1), Im => V (2)),
+                    (Re => V (3), Im => V (4)),
+                    V (5),
+                    I);
+            end if;
             Any := Any or else U (I) > 0.0;
          end loop;
          --  The gap n - xi of each side: no single derivative inside it.
@@ -659,7 +718,21 @@ is
                Grad => G);
          end;
       end;
-   end Interface_Reflectance;
+   end Power_Form;
+
+   function Interface_Reflectance
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real := 0.0) return Interface_Measured_Result
+   is (Power_Form (Pol, Incident, Transmitted, Xi, Rho, False));
+
+   function Interface_Transmittance
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real := 0.0) return Interface_Measured_Result
+   is (Power_Form (Pol, Incident, Transmitted, Xi, Rho, True));
 
    function Interface_Transmittance
      (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)

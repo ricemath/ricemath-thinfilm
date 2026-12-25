@@ -1,0 +1,38 @@
+# Milestone THINFILM-MS-RELEASE-bc5b4612: Release: the next version
+
+- THINFILM-CSHARP-1-BINDING-TESTS-AND-PAGE | thinfilm: C# binding in csharp/ over the C library, with replay tests and the user page | d0542b5f5b608511613cc8854149d5bb0e5bb685
+  - THINFILM-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | thinfilm: Java jar with the C library for each platform, and the Maven Central workflow | ff2305ab53fefc1674c5fab5a192c1720958ba56
+    - THINFILM-JAVA-1-BINDING-TESTS-AND-PAGE | thinfilm: Java binding in java/ over the C library, with replay tests and the user page | b9c2cab8c74f35605aef0efe2f105e2f155757be
+    - THINFILM-PLATFORM-TEMPLATE | ricemath-thinfilm: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | 94f957a0d33c7b1bd55073c91aa94f0bf5f4dab5
+- THINFILM-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | thinfilm: NuGet package with the C library for each platform, and its publish workflow | 2c481e4b5ccf3c616b573d8358496c854279807a
+- THINFILM-UNCERTAIN-03-C-ABI | thinfilm: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+  - THINFILM-UNCERTAIN-02-PART-3-RUST-U-FUNCTIONS | thinfilm: Rust functions with _u take and return numbers with an uncertainty (part 3 of 3) | d004b95ec26138b8bde864e5dcd61f660a60b1c8
+    - THINFILM-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | thinfilm: Rust functions with _u take and return numbers with an uncertainty (part 2 of 3) | d186cc42591d11e55aadd0a96017811e383384fa
+      - THINFILM-UNCERTAIN-02-RUST-U-FUNCTIONS | thinfilm: Rust functions with _u take and return numbers with an uncertainty (part 1 of 3) | b0364415ccb8b7450cca6c93c1cb0e920f8a4e10
+        - THINFILM-UNCERTAIN-01-PLAIN-CALLS-PINNED | thinfilm: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 2425ab152205300162b113eb06f15c11e47c02ff
+  - THINFILM-UNCERTAIN-03-C-ABI-1 | thinfilm: implement optional uncertainty types and propagation exports | f7aa5d6c807e4802f06c6d74fb7f660bae796cf1
+  - THINFILM-UNCERTAIN-03-C-ABI-2 | thinfilm: add measured C calls and verify ABI compatibility | 7a28e6058ea26b0fe8df1a26c57fd01522ebb566
+  - THINFILM-UNCERTAIN-03-C-ABI-3 | thinfilm: integrate uncertainty releases, documentation and gate checks | 2d66684b85e29e9b0ffa085e2027c85dc69b7648
+- THINFILM-UNCERTAIN-04-PYTHON-AND-R | thinfilm: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - THINFILM-UNCERTAIN-04-PYTHON-AND-R-1 | thinfilm Python: normal functions accept uncertain numbers, with NearLimitWarning and unavailable outputs | 69942d993d084789b057ba27dd4e6b7fa85fd349
+  - THINFILM-UNCERTAIN-04-PYTHON-AND-R-2 | thinfilm R: functions accept S3 class uncertain objects under the same names | a24ef8a98f0f0950fb28d8e40dd9647f223df8c9
+  - THINFILM-UNCERTAIN-04-PYTHON-AND-R-3 | thinfilm: user docs, scope table, changelog and gate for uncertain numbers | b87f05f0ee4a01a5f48bb1da4f949f10b3660bc9
+- THINFILM-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | thinfilm: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - THINFILM-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | thinfilm JavaScript: functions accept { value, stdDev } records under the same name | dffd5fbc90ef9d4053315fbf99ba1c8b248b0afb
+  - THINFILM-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | thinfilm Perl: functions accept { value, std_dev } hash records under the same name | e8d9e916a6cba271986fb41483719dd9806f8ea3
+  - THINFILM-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | thinfilm MATLAB: functions accept value and std_dev structs under the same name | 7421d6356e66387b774175ef2fce21d77c73cfef
+- THINFILM-UNCERTAIN-06-ADA-FORTRAN-COBOL | thinfilm: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - THINFILM-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | thinfilm Ada: uncertain numbers under the same function names | 92bcef6717c910e4c14db7b08506d0c1ab60fe91
+  - THINFILM-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | thinfilm Fortran: uncertain numbers through generic interfaces | 1164439dda6faa2ad9a3a3e105b9a470546ea58f
+  - THINFILM-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | thinfilm COBOL: -U copybook entries, example program and final check | e3e94c3713b47030a74599d4898262dda9c8b970
+- THINFILM-UNCERTAIN-07-GO | thinfilm: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+  - THINFILM-UNCERTAIN-07-GO-1 | thinfilm: Add native Go measured values and uncertainty propagation | 6bf3560d9d78363442048ed084e9724e953d6438
+  - THINFILM-UNCERTAIN-07-GO-2 | thinfilm: Port all scoped Go U and Propagate functions from Rust | 6851c65047fd1ad06b77f53c02fcc6fbe675d37d
+  - THINFILM-UNCERTAIN-07-GO-3 | thinfilm: Replay the uncertainty reference, document Go calls and verify the gate | 6d2897d5d00b0dacdf45e3c1639fa8afdb714663
+- THINFILM-UNCERTAIN-08-EXCEL | thinfilm: Excel functions with _U take values and standard deviations from cells | 64408772324de8e9388a2e194cff34da85944bdb
+- THINFILM-UNCERTAIN-09-JAVA | thinfilm: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - THINFILM-UNCERTAIN-09-JAVA-1 | thinfilm Java: Measured, result record, Propagate methods and new exception kinds | 0e86190ade7bb12a0d56272ca5c319c3a3f1bcaf
+  - THINFILM-UNCERTAIN-09-JAVA-2 | thinfilm Java: same-name Measured overloads with near_limit warning, corner and jump handling | a4c324841040e3308d55d3b72c305f75fce46bbf
+  - THINFILM-UNCERTAIN-09-JAVA-3 | thinfilm Java: ambiguity and reference tests, README, docs, CHANGELOG and gate | 482da59b9176c1bc84a5fc3a4d0118cb78996504
+- THINFILM-UNCERTAIN-10-USER-DOCUMENTATION | thinfilm: user pages explain numbers with an uncertainty and that plain calls do not change | 7d77cd5eb9831904e9174d40fc83932e26779ece
+- THINFILM-UNCERTAIN-11-CSHARP | thinfilm: C# methods accept uncertain numbers under the same name | 178ba29961072fb3f775826b34c8d30c19a4c5e3

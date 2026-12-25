@@ -884,11 +884,6 @@ is
    Sub_Re_Name : aliased constant String := "substrate.re";
    Sub_Im_Name : aliased constant String := "substrate.im";
 
-   type Film_Slopes is record
-      R, T, Power_R, Power_T : Dual_Complex;
-      Rr, Tt                 : Dual;
-   end record;
-
    --  Common run: the unit tests compare with the plain value. Kind 1 reflection,
    --  2 transmission, 3 reflectance, 4 transmittance.
    function Film_Run
@@ -1109,7 +1104,8 @@ is
       Rx : Film_Real_Measured_Result;
    begin
       if Film_Run (1, Pol, Ambient, Film_Index, Thickness, Substrate,
-                  Wavelength, Angle, Rho, Cx, Rx) then
+                  Wavelength, Angle, Rho, Cx, Rx)
+      then
          null;
       end if;
       return Cx;
@@ -1129,7 +1125,8 @@ is
       Rx : Film_Real_Measured_Result;
    begin
       if Film_Run (2, Pol, Ambient, Film_Index, Thickness, Substrate,
-                  Wavelength, Angle, Rho, Cx, Rx) then
+                  Wavelength, Angle, Rho, Cx, Rx)
+      then
          null;
       end if;
       return Cx;
@@ -1149,7 +1146,8 @@ is
       Rx : Film_Real_Measured_Result;
    begin
       if Film_Run (3, Pol, Ambient, Film_Index, Thickness, Substrate,
-                  Wavelength, Angle, Rho, Cx, Rx) then
+                  Wavelength, Angle, Rho, Cx, Rx)
+      then
          null;
       end if;
       return Rx;
@@ -1169,7 +1167,8 @@ is
       Rx : Film_Real_Measured_Result;
    begin
       if Film_Run (4, Pol, Ambient, Film_Index, Thickness, Substrate,
-                  Wavelength, Angle, Rho, Cx, Rx) then
+                  Wavelength, Angle, Rho, Cx, Rx)
+      then
          null;
       end if;
       return Rx;

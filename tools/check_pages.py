@@ -201,7 +201,7 @@ def self_test() -> None:
     assert check_functions_page(base, funcs) == []
     assert check_user_page("go/README.md", page, funcs, plain) == []
     cobol = page.replace("### NewRafterLength", "### rm_thinfilm_rafter_length")
-    assert check_user_page("cobol/README.md", cobol, funcs, plain) == []
+    assert not check_user_page("cobol/README.md", cobol, funcs, plain)
     assert check_user_page("cobol/README.md", cobol.replace("rm_thinfilm_rafter_length", "x"), funcs, plain)
     cases = {
         "missing function section": base.replace("### roof_pitch", "### other"),

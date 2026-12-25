@@ -43,6 +43,21 @@ is
       end case;
    end record;
 
+   --  Gradient of a bare slab: ambient, index re, index im, thickness, exit index,
+   --  wavelength, angle.
+   type Slab_Gradient is array (1 .. 7) of Real;
+
+   type Slab_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Item : Ang.Output;
+            Grad : Slab_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
    type Cascade_Measured_Result (Ok : Boolean := True) is record
       case Ok is
          when True =>
@@ -121,6 +136,32 @@ is
       Exit_Index : Real;
       Wavelength : Real;
       Angle      : Real) return Result;
+
+   --  Uncertain forms of Slab_Reflectance and Slab_Transmittance. The value has the bits of
+   --  the plain result. Rho is the correlation of every pair of the seven inputs (-1 .. 1,
+   --  default 0); a bad Rho gives Invalid_Input "correlation", a bad Std_Dev gives
+   --  Invalid_Input "std_dev" (both checked first); a plain error is returned as it is. An
+   --  input within 2 Std_Dev of 0, or the angle within 2 Std_Dev of pi/2, gives the
+   --  Near_Limit note. A slope that is not finite gives an Unavailable output. The slopes
+   --  follow the chain rule over the uncertain interface, internal transmittance and
+   --  cascade forms.
+   function Slab_Reflectance
+     (Pol        : P.Polarization;
+      Ambient    : Measured;
+      Slab       : Measured_Layer;
+      Exit_Index : Measured;
+      Wavelength : Measured;
+      Angle      : Measured;
+      Rho        : Real := 0.0) return Slab_Measured_Result;
+
+   function Slab_Transmittance
+     (Pol        : P.Polarization;
+      Ambient    : Measured;
+      Slab       : Measured_Layer;
+      Exit_Index : Measured;
+      Wavelength : Measured;
+      Angle      : Measured;
+      Rho        : Real := 0.0) return Slab_Measured_Result;
 
    --  Reflectance of incoherent layers, from the exit back to the ambient. Errors:
    --  "ambient", "layers" (each layer: index, then thickness), "exit", "wavelength", "angle".

@@ -83,7 +83,11 @@ fn ada_has_uncertain(ada: &str, name: &str) -> bool {
     let mut rest = ada;
     while let Some(i) = rest.find(&head) {
         let after = &rest[i + head.len()..];
-        let end = after.find(';').unwrap_or(after.len());
+        // The parameter list ends at the word return (a parameter line may end in a semicolon).
+        let end = after
+            .find("return")
+            .or_else(|| after.find(';'))
+            .unwrap_or(after.len());
         let next = after.chars().next().unwrap_or(' ');
         if (next.is_whitespace() || next == '(') && after[..end].contains("measured") {
             return true;

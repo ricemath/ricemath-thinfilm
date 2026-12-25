@@ -348,12 +348,14 @@ is
    is
       function Unit (K : Positive) return Real
       is (if J = K then 1.0 else 0.0);
-      Dni : constant Complex := (Re => Unit (1), Im => Unit (2));
-      Dnt : constant Complex := (Re => Unit (3), Im => Unit (4));
-      Qi  : constant Complex := Q_Of (Ni, Xi);
-      Qt  : constant Complex := Q_Of (Nt, Xi);
-      Dqi : constant Complex := Root_Slope (Ni, Qi, Dni, Xi, Unit (5));
-      Dqt : constant Complex := Root_Slope (Nt, Qt, Dnt, Xi, Unit (5));
+      Dni          : constant Complex := (Re => Unit (1), Im => Unit (2));
+      Dnt          : constant Complex := (Re => Unit (3), Im => Unit (4));
+      Qi           : constant Complex := Q_Of (Ni, Xi);
+      Qt           : constant Complex := Q_Of (Nt, Xi);
+      Dqi          : constant Complex :=
+        Root_Slope (Ni, Qi, Dni, Xi, Unit (5));
+      Dqt          : constant Complex :=
+        Root_Slope (Nt, Qt, Dnt, Xi, Unit (5));
       U, Du, Z, Dz : Complex;
    begin
       if Pol = Ty.S then

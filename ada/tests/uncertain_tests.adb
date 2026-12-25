@@ -1607,6 +1607,122 @@ package body Uncertain_Tests is
       Assert (not N_Edge.Ok, "normal_index: no value inside the seam");
    end Test_Index_Special;
 
+   --  pseudo_dielectric (six inputs): rows of the table, bits of the plain value.
+   function MCE (Re, Im, Ure, Uim : Long_Float) return E.Measured_Complex
+   is (Re => ME (Re, Ure), Im => ME (Im, Uim));
+
+   procedure Test_Pseudo_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               if Line (Line'First .. Tab (1) - 1) = "pseudo_dielectric" then
+                  declare
+                     V, U, G, Rv, Wv : Seven;
+                     Comp : constant Natural :=
+                       Natural'Value ("" & Line (Tab (1) + 1));
+                  begin
+                     Split7 (Line (Tab (3) + 1 .. Tab (4) - 1), V);
+                     Split7 (Line (Tab (4) + 1 .. Tab (5) - 1), U);
+                     Split7 (Line (Tab (5) + 1 .. Tab (6) - 1), Rv);
+                     Split7 (Line (Tab (6) + 1 .. Tab (7) - 1), G);
+                     Split7 (Line (Tab (7) + 1 .. Line'Last), Wv);
+                     Seen := Seen + 1;
+                     declare
+                        R : constant E.Pseudo_Measured_Result :=
+                          E.Pseudo_Dielectric
+                            (MCE (V (1), V (2), U (1), U (2)),
+                             MCE (V (3), V (4), U (3), U (4)),
+                             ME (V (5), U (5)), ME (V (6), U (6)), Rv (1));
+                        P : constant E.Complex_Result :=
+                          E.Pseudo_Dielectric
+                            ((V (1), V (2)), (V (3), V (4)), V (5), V (6));
+                     begin
+                        Assert (R.Ok and then P.Ok, "pseudo_dielectric is whole");
+                        Assert
+                          (Fixture_Reader.Bits (E.Ang.Value (R.Re_Item))
+                           = Fixture_Reader.Bits (P.Value.Re)
+                           and then Fixture_Reader.Bits (E.Ang.Value (R.Im_Item))
+                                    = Fixture_Reader.Bits (P.Value.Im),
+                           "pseudo_dielectric: value has the bits of the plain result");
+                        Assert
+                          (Near (E.Ang.Std_Dev (if Comp = 0 then R.Re_Item else R.Im_Item),
+                                 Wv (1)),
+                           "pseudo_dielectric: std_dev");
+                        for I in 1 .. 6 loop
+                           Assert
+                             (Near ((if Comp = 0 then R.Re_Grad (I) else R.Im_Grad (I)),
+                                    G (I)),
+                              "pseudo_dielectric: gradient");
+                        end loop;
+                     end;
+                  end;
+               end if;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 8, "rows of pseudo_dielectric were checked");
+   end Test_Pseudo_Reference;
+
+   procedure Test_Pseudo_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type E.Ang.Note_Kind;
+      Rp    : constant E.Measured_Complex := MCE (-0.2, 0.1, 0.001, 0.001);
+      Rs    : constant E.Measured_Complex := MCE (-0.4, 0.05, 0.001, 0.001);
+      Ex    : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric
+          (MCE (-0.2, 0.1, 0.0, 0.0), MCE (-0.4, 0.05, 0.0, 0.0),
+           ME (1.0, 0.0), ME (1.0, 0.0));
+      Corr  : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric (Rp, Rs, ME (1.0, 0.001), ME (1.0, 0.001), 0.4);
+      Indep : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric (Rp, Rs, ME (1.0, 0.001), ME (1.0, 0.001), 0.0);
+      Bad   : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric (Rp, Rs, ME (1.0, -0.1), ME (1.0, 0.001));
+      Bad_R : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric (Rp, Rs, ME (1.0, 0.001), ME (1.0, 0.001), 1.5);
+      Plain : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric (Rp, Rs, ME (-1.0, 0.001), ME (1.0, 0.001));
+      Near_A : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric (Rp, Rs, ME (0.001, 0.001), ME (1.0, 0.001));
+      Near_S : constant E.Pseudo_Measured_Result :=
+        E.Pseudo_Dielectric
+          (Rp, MCE (0.001, 0.001, 0.001, 0.001), ME (1.0, 0.001), ME (1.0, 0.001));
+   begin
+      Assert (Ex.Ok and then E.Ang.Std_Dev (Ex.Re_Item) = 0.0,
+              "exact inputs give std_dev 0");
+      Assert (Corr.Ok and then Indep.Ok
+              and then E.Ang.Std_Dev (Corr.Re_Item) /= E.Ang.Std_Dev (Indep.Re_Item),
+              "the correlation changes the std_dev");
+      Assert (not Bad.Ok and then not Bad_R.Ok and then not Plain.Ok,
+              "std_dev, correlation and plain errors");
+      Assert (Near_A.Ok
+              and then E.Ang.Note_Of (Near_A.Re_Item).Kind = E.Ang.Near_Limit,
+              "near limit note for the ambient index");
+      Assert (Near_S.Ok
+              and then E.Ang.Note_Of (Near_S.Re_Item).Kind = E.Ang.Near_Limit,
+              "near limit note for r_s");
+   end Test_Pseudo_Special;
+
 
    --  One row of film_phase_thickness: bits of the plain value, gradient, std_dev.
    procedure Check_Phase
@@ -2032,6 +2148,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Index_Special'Access,
          "Ada normal index and interface transmittance forms: special cases");
+      Register_Routine
+        (T, Test_Pseudo_Reference'Access,
+         "Ada pseudo dielectric form agrees with the reference table");
+      Register_Routine
+        (T, Test_Pseudo_Special'Access,
+         "Ada pseudo dielectric form: special cases");
       Register_Routine
         (T, Test_Phase_Reference'Access,
          "Ada film phase thickness form agrees with the reference table");

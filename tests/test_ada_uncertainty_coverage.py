@@ -7,10 +7,10 @@ Usage:
 The list is calculated from the sources on each run. Nothing is stored.
 """
 import os
-from pathlib import Path
 import re
 import sys
 import tempfile
+from pathlib import Path
 
 C_FORM = re.compile(r"\brm_thinfilm_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)(?:_f32)?\s*\(")
 ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z0-9_]+)\s*(\((?:[^;()]|\([^()]*\))*\))?\s*return\b", re.DOTALL | re.IGNORECASE)
@@ -54,11 +54,11 @@ def self_test():
         Path(h, "x.h").write_text(
             "int rm_thinfilm_alpha_u(a);\nint rm_thinfilm_alpha_f32_u(a);\n"
             "int rm_thinfilm_beta_propagate(a);\nint rm_thinfilm_beta_propagate_f32(a);\n"
-                    "int rm_thinfilm_gamma_f32_u(a);\nint rm_thinfilm_plain(a);\n")
-        with open(os.path.join(a, "p.ads"), "w") as f:
-            f.write("function Alpha (X : Measured) return Measured_Result;\n"
-                    "function Gamma (X : Real) return Result;\n"
-                    "--  function Beta (X : Measured) return Measured_Result;\n")
+            "int rm_thinfilm_gamma_f32_u(a);\nint rm_thinfilm_plain(a);\n")
+        Path(a, "p.ads").write_text(
+            "function Alpha (X : Measured) return Measured_Result;\n"
+            "function Gamma (X : Real) return Result;\n"
+            "--  function Beta (X : Measured) return Measured_Result;\n")
         got = missing(h, a)
         assert got == ["beta", "gamma"], got
     print("self-test ok")

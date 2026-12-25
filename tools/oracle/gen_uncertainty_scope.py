@@ -281,13 +281,13 @@ def other_languages() -> str:
     """Release notes of the Excel, Python and R forms."""
     excel = (
         "The Excel add-in and the XLL have a function with the suffix `_U` for each "
-        + "in-scope method (38 functions). The same name cannot work, because a cell holds "
-        + "one number. Plain formulas do not change."
+        "in-scope method (38 functions). The same name cannot work, because a cell holds "
+        "one number. Plain formulas do not change."
     )
     python_r = (
         "Python and R: each in-scope function accepts uncertain numbers under its plain "
-        + "name; plain calls do not change. The user pages are `python/README.md`, "
-        + "`docs/python.md` and `r/README.md`."
+        "name; plain calls do not change. The user pages are `python/README.md`, "
+        "`docs/python.md` and `r/README.md`."
     )
     return excel + "\n" + python_r
 
@@ -300,10 +300,10 @@ def go_section() -> str:
     skipped = re.findall(r'\("(\w+)", (REASON_\w+)\)', block)
     intro = (
         "Go: each in-scope function has a `U` form (`Measured` inputs, a `Result` with "
-        + "value, standard deviation and gradient) and a `Propagate` form (slices and a "
-        + "correlation matrix). Plain calls do not change. The user page is `docs/go.md`. "
-        + "`tests/go_uncertain_coverage.rs` runs in the gate and fails when one form is "
-        + "removed. These functions have no Go form, each for the reason given:"
+        "value, standard deviation and gradient) and a `Propagate` form (slices and a "
+        "correlation matrix). Plain calls do not change. The user page is `docs/go.md`. "
+        "`tests/go_uncertain_coverage.rs` runs in the gate and fails when one form is "
+        "removed. These functions have no Go form, each for the reason given:"
     )
     lines = [intro, ""]
     for name, key in skipped:

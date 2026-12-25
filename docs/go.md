@@ -166,6 +166,28 @@ The plain functions above do not change: their names, signatures and results are
 
 Every function above has a `U` form and a `Propagate` form (the exact order or pair count stays a plain argument, as the signatures show). Each row gives a plain call and an uncertain call; the `Propagate` form takes the same values as slices. The functions without a form, and the reason for each, are in [the scope page](uncertainty-scope.md). `tests/go_uncertain_coverage.rs` runs in the gate and fails when a form is removed.
 
+These 15 functions have a `U` form and a `Propagate` form in Go. A complex result is a `ComplexResult` with `Re` and `Im` (each a `Result`); a part with no finite slope is unavailable alone. A layer is given as its index parts (real, imaginary) and its thickness, each a `Measured` number. Functions with several outputs give an array of `Result`.
+
+| Plain call | Uncertain call |
+|---|---|
+| `thinfilm.NormalIndex(n, xi)` | `thinfilm.NormalIndexU(nRe, nIm, xi)` |
+| `thinfilm.FresnelReflection(p, ni, nt, xi)` | `thinfilm.FresnelReflectionU(p, niRe, niIm, ntRe, ntIm, xi)` |
+| `thinfilm.FresnelTransmission(p, ni, nt, xi)` | `thinfilm.FresnelTransmissionU(p, niRe, niIm, ntRe, ntIm, xi)` |
+| `thinfilm.InterfaceReflectance(p, ni, nt, xi)` | `thinfilm.InterfaceReflectanceU(p, niRe, niIm, ntRe, ntIm, xi)` |
+| `thinfilm.RoughReflection(p, ni, nt, xi, wl, sigma)` | `thinfilm.RoughReflectionU(p, niRe, niIm, ntRe, ntIm, xi, wl, sigma)` |
+| `thinfilm.DebyeWallerReflection(p, ni, nt, xi, wl, sigma)` | `thinfilm.DebyeWallerReflectionU(p, niRe, niIm, ntRe, ntIm, xi, wl, sigma)` |
+| `thinfilm.RoughTransmission(p, ni, nt, xi, wl, sigma)` | `thinfilm.RoughTransmissionU(p, niRe, niIm, ntRe, ntIm, xi, wl, sigma)` |
+| `thinfilm.RoughInterfaceReflectance(p, ni, nt, xi, wl, sigma)` | `thinfilm.RoughInterfaceReflectanceU(p, niRe, niIm, ntRe, ntIm, xi, wl, sigma)` |
+| `thinfilm.FilmReflection(p, a, film, sub, wl, angle)` | `thinfilm.FilmReflectionU(p, a, nRe, nIm, d, subRe, subIm, wl, angle)` |
+| `thinfilm.FilmTransmission(p, a, film, sub, wl, angle)` | `thinfilm.FilmTransmissionU(p, a, nRe, nIm, d, subRe, subIm, wl, angle)` |
+| `thinfilm.FilmPhaseThickness(a, film, wl, angle)` | `thinfilm.FilmPhaseThicknessU(a, nRe, nIm, d, wl, angle)` |
+| `thinfilm.SlabReflectance(p, a, slab, exit, wl, angle)` | `thinfilm.SlabReflectanceU(p, a, nRe, nIm, d, exit, wl, angle)` |
+| `thinfilm.SlabTransmittance(p, a, slab, exit, wl, angle)` | `thinfilm.SlabTransmittanceU(p, a, nRe, nIm, d, exit, wl, angle)` |
+| `thinfilm.EllipsometricNsc(psi, delta)` | `thinfilm.EllipsometricNscU(psi, delta)` (gives `[3]Result`) |
+| `thinfilm.VCoatThicknesses(a, o, i, s, wl)` | `thinfilm.VCoatThicknessesU(a, o, i, s, wl)` (gives `[2]Result`) |
+
+The `Propagate` form of each takes the values as one slice, the standard deviations as one slice and a correlation matrix (`nil` for independent inputs). Fresnel, rough, film and slab functions take the polarization first. An invalid input gives the same error as the plain function.
+
 The Go replay test reads `tests/data/uncertain_reference.tsv` directly and checks the gradient and standard deviation of each ported function against it.
 
 For a worked example, warnings, unavailable outputs and correlated inputs, read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/guide/numbers-with-an-uncertainty.md).

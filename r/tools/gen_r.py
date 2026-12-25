@@ -37,7 +37,8 @@ def parse() -> list[tuple[str, bool, list[tuple[str, str]]]]:
         for raw in params.split(", "):
             mm = re.match(r"^(.*?)\s*(\*?)(\w+)(\[\d\])?$", raw.strip())
             if mm is None:
-                raise SystemExit(f"cannot parse the argument {raw!r} of {name}")
+                msg = f"cannot parse the argument {raw!r} of {name}"
+                raise SystemExit(msg)
             ctype = (mm.group(1) + (" *" if mm.group(2) else "") + (mm.group(4) or "")).strip()
             plist.append((ctype, mm.group(3)))
         out.append((name[:-4] if f32 else name, f32, plist))
@@ -58,7 +59,8 @@ def parse_propagate() -> dict[tuple[str, bool], tuple[list[tuple[str, str]], int
                 break
             mm = re.match(r"^(\w+)\s+(\w+)$", raw.strip())
             if mm is None:
-                raise SystemExit(f"cannot parse the argument {raw!r} of {name}")
+                msg = f"cannot parse the argument {raw!r} of {name}"
+                raise SystemExit(msg)
             leads.append((mm.group(1), mm.group(2)))
         out[(name, f32)] = (leads, *counts[name])
     return out
@@ -124,7 +126,7 @@ def output_arg(out_t: str, *, f32: bool) -> tuple[str, str]:
     return f"  {t} out[{n}] = {{0}};", f"mk_vector_{'f' if f32 else 'd'}(out, {n})"
 
 
-def build_propagate(name: str, f32: bool, leads: list[tuple[str, str]], n: int, m: int) -> str:
+def build_propagate(name: str, *, f32: bool, leads: list[tuple[str, str]], n: int, m: int) -> str:
     """Return the C wrapper of one _propagate export; it gives status, field, reason and a list."""
     t = "float" if f32 else "double"
     rname = name + ("_f32" if f32 else "")
@@ -139,8 +141,10 @@ def build_propagate(name: str, f32: bool, leads: list[tuple[str, str]], n: int, 
     body += [
         f"  const double *dn = prop_vec(a_nominal, {n});",
         f"  const double *ds = prop_vec(a_std_dev, {n});",
-        "  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, "
-        f"{n * n});",
+        (
+            "  const double *dc = a_correlation == R_NilValue ? NULL : prop_vec(a_correlation, "
+            f"{n * n});"
+        ),
     ]
     if f32:
         body += [
@@ -176,8 +180,10 @@ def build_propagate(name: str, f32: bool, leads: list[tuple[str, str]], n: int, 
 
 
 def rkind(kind: str, cname: str, leads: set[str]) -> str:
-    """Return the one-letter kind of an R argument: P/U/R lead, T real, C complex, L layer, "
-    "A array."""
+    """Return the one-letter kind of an R argument.
+
+    P/U/R lead, T real, C complex, L layer, A array.
+    """
     if cname in leads:
         return {"pol": "P", "uint": "U", "size": "U"}.get(kind, "R")
     return {"num": "T", "cplx": "C", "layer": "L"}.get(kind, "A")
@@ -263,7 +269,7 @@ def build(
     ctext = "\n".join(text)
     if can and entry is not None:
         leads, n_in, n_out = entry
-        ctext += "\n" + build_propagate(name, f32, leads, n_in, n_out)
+        ctext += "\n" + build_propagate(name, f32=f32, leads=leads, n=n_in, m=n_out)
     return ctext, "\n".join(rcode), rname, len(rargs), (rname + "_propagate") if can else None
 
 

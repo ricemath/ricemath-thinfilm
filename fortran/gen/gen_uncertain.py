@@ -34,15 +34,15 @@ for m in re.finditer(
     r"  function thinfilm_(\w+)\(([^)]*)\) result\(status\)\n(.*?)end function", PLAIN, re.DOTALL
 ):
     decls = []
-    for line in m.group(3).split("\n"):
-        line = line.strip()
+    for raw_line in m.group(3).split("\n"):
+        line = raw_line.strip()
         if "intent" in line and "::" in line:
             t, n = [p.strip() for p in line.split("::")]
             decls.append((n, t))
     plain[m.group(1)] = decls
 
 
-def wrap(items, first, rest, sep=", ", width=88):
+def wrap(items: list[str], first: str, rest: str, sep: str = ", ", width: int = 88) -> str:
     """Join items with a continuation mark so that no line is longer than width."""
     out, cur = [], first
     for i, it in enumerate(items):
@@ -59,7 +59,8 @@ def wrap(items, first, rest, sep=", ", width=88):
 funcs = []
 for name, (lead, n_in, n_out) in cfuncs.items():
     if name not in plain:
-        raise SystemExit(f"no plain Fortran procedure for {name}")
+        msg = f"no plain Fortran procedure for {name}"
+        raise SystemExit(msg)
     inputs = []  # (arg, kind)
     out_kind = None
     # decl keys carry the dimension, e.g. out(2)
@@ -78,7 +79,8 @@ for name, (lead, n_in, n_out) in cfuncs.items():
                 out_kind = ("real", 1)
             continue
         if "(" in key:
-            raise SystemExit(f"{name}: array input {key} is outside the scope")
+            msg = f"{name}: array input {key} is outside the scope"
+            raise SystemExit(msg)
         if base in ("polarization", "pairs"):
             kind = "exact_int"
         elif base == "order":
@@ -103,7 +105,8 @@ for name, (lead, n_in, n_out) in cfuncs.items():
                 (base, f"{base}%thickness"),
             ]
     assert len(flat) == n_in, (name, len(flat), n_in)
-    assert out_kind is not None and out_kind[1] == n_out, (name, out_kind, n_out)
+    assert out_kind is not None, (name, out_kind, n_out)
+    assert out_kind[1] == n_out, (name, out_kind, n_out)
     funcs.append(
         {
             "name": name,
@@ -189,7 +192,8 @@ for m in re.finditer(r"public :: ((?:[^\n&]*&\n)*[^\n]*)", PLAIN):
 scoped = {f"thinfilm_{f['name']}" for f in funcs}
 plain_public = [p for p in public_plain if p not in scoped]
 
-HEAD = f"""{BANNER}! Numbers with uncertainty. A plain call does not change. Use this module instead of
+INTRO = "! Numbers with uncertainty. A plain call does not change. Use this module instead of"
+HEAD = f"""{BANNER}{INTRO}
 ! ricemath_thinfilm to call each in-scope function with `measured` inputs: the generic name is the
 ! plain name, and the plain procedure is one specific of that generic.
 module ricemath_thinfilm_uncertain
@@ -297,9 +301,9 @@ body.extend(
 )
 
 
-def flat_expr(f, field):
-    parts = [f"{e}%{field}" for _, e in f["flat"]]
-    return parts
+def flat_expr(f: dict, field: str) -> list[str]:
+    """Return the component expressions of one field of the flat inputs."""
+    return [f"{e}%{field}" for _, e in f["flat"]]
 
 
 for f in funcs:
@@ -314,7 +318,7 @@ for f in funcs:
         "exact_real": "real(c_double), intent(in)",
     }
     s = [f"  function thinfilm_{n}_measured("]
-    sig = argnames + ["out", "detail", "correlation", "gradient"]
+    sig = [*argnames, "out", "detail", "correlation", "gradient"]
     s[0] += "&\n" + wrap(sig, "      ", "      ") + ") result(status)"
     for b, k in f["inputs"]:
         s.append(f"    {types[k]} :: {b}")
@@ -342,8 +346,10 @@ for f in funcs:
         + "]"
     )
     s += [
-        "    real(c_double), target :: v(n_in), s(n_in), c(n_in, n_in), ov(n_out), "
-        "os(n_out), g(n_in, n_out)",
+        (
+            "    real(c_double), target :: v(n_in), s(n_in), c(n_in, n_in), ov(n_out), "
+            "os(n_out), g(n_in, n_out)"
+        ),
         "    integer(c_int32_t) :: nt(n_out)",
         "    type(rm_error_detail) :: d",
         "    if (present(correlation)) then",
@@ -370,10 +376,10 @@ for f in funcs:
         lname = f["lead"].split()[-1]
         leadarg = f"int({lname}, c_int32_t), " if f["lead"].split()[0] != "double" else f"{lname}, "
     cargs = leadarg + "v, s, {corr}, ov, os, nt, c_loc(g), d"
+    corr_arg = "merge(c_loc(c), c_null_ptr, present(correlation))"
     s += [
         "    if (present(correlation)) c = transpose(correlation)",
-        "    status = "
-        f"int(rm_thinfilm_{n}_propagate({cargs.format(corr='merge(c_loc(c), c_null_ptr, present(correlation))')}))",
+        (f"    status = int(rm_thinfilm_{n}_propagate({cargs.format(corr=corr_arg)}))"),
         "    if (present(detail)) detail = d",
         "    if (status /= 0) return",
     ]
@@ -433,7 +439,7 @@ for f in funcs:
     t.append("      block")
     k = 0
     actual, pl = [], []
-    for b, kind in f["inputs"]:
+    for _b, kind in f["inputs"]:
         if kind == "exact_int":
             actual.append("int(lead)")
             pl.append("int(lead)")
@@ -473,13 +479,13 @@ for f in funcs:
     t.append("        integer :: ps")
     t.append(
         wrap(
-            actual + ["o", f"correlation=r(1:{ni}, 1:{ni})", "gradient=gl"],
+            [*actual, "o", f"correlation=r(1:{ni}, 1:{ni})", "gradient=gl"],
             f"        status = thinfilm_{n}(",
             "            ",
         )
         + ")"
     )
-    t.append(wrap(pl + ["p"], f"        ps = thinfilm_{n}(", "            ") + ")")
+    t.append(wrap([*pl, "p"], f"        ps = thinfilm_{n}(", "            ") + ")")
     t.append("        if (status == 0) then")
     if ok[0] == "real":
         t += ["          ov(1) = o%value", "          os(1) = o%std_dev"]

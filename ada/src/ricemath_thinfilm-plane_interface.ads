@@ -4,6 +4,8 @@
 --  index xi = n0 sin (theta0) is dimensionless. The p convention gives r_p = -r_s at normal
 --  incidence. Every function checks its inputs first, in the order of its arguments.
 
+with Ricemath_Thinfilm.Angles;
+
 generic
    type Real is digits <>;
 package Ricemath_Thinfilm.Plane_Interface with
@@ -11,6 +13,25 @@ package Ricemath_Thinfilm.Plane_Interface with
 is
 
    subtype Real_Type is Real;
+
+   --  Uncertain forms use the types of Angles: a Measured number for a real input and a
+   --  Measured_Complex for a complex one. Rho is the one correlation of every pair of the
+   --  real inputs (incident re, im, transmitted re, im, then the tangential index).
+   package Ang is new Ricemath_Thinfilm.Angles (Real);
+   subtype Measured is Ang.Measured;
+   subtype Measured_Complex is Ang.Measured_Complex;
+   type Interface_Gradient is array (1 .. 5) of Real;
+
+   type Interface_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Item : Ang.Output;
+            Grad : Interface_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
 
    package Ty is new Ricemath_Thinfilm.Types (Real);
 
@@ -99,6 +120,17 @@ is
 
    --  Transmittance T = |t|^2 f_t / f_i, dimensionless. Errors as Fresnel_Reflection;
    --  No_Value also when the incident normal flux is <= 0.
+   --  Uncertain form of Interface_Reflectance. Errors: Invalid_Input "std_dev" and
+   --  "correlation" first, then the errors of the plain function; No_Value when the
+   --  derivative has no direction (n within 2 Std_Dev of the tangential index with k
+   --  within 2 Std_Dev of 0). The value has the bits of the plain result. Gradient order:
+   --  incident re, im, transmitted re, im, tangential index.
+   function Interface_Reflectance
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real := 0.0) return Interface_Measured_Result;
+
    function Interface_Transmittance
      (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
       return Result;

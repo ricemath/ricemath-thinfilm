@@ -66,7 +66,9 @@ def self_test() -> None:
             "--  function Beta (X : Measured) return Measured_Result;\n",
         )
         got = missing(h, a)
-        if any(not r.strip() or r.strip().lower() == "not written yet" for r in ADA_EXCEPTIONS.values()):
+        reasons = [r.strip().lower() for r in ADA_EXCEPTIONS.values()]
+        bad = [r for r in reasons if not r or r == "not written yet"]
+        if bad:
             sys.exit("self-test failed: bad exception reason")
         if got != ["beta", "gamma"]:
             sys.exit("self-test failed: " + repr(got))

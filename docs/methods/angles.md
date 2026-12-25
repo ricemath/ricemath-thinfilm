@@ -65,7 +65,7 @@ Derivation. Start from the Fresnel amplitudes r_s = (q1 - q2)/(q1 + q2) and
 r_p = (n2^2 q1 - n1^2 q2)/(n2^2 q1 + n1^2 q2), with q = sqrt(n^2 - xi^2) and
 xi = n1 sin(a). Beyond the critical angle q2 = i n1 w (taking the branch with Im q2 >= 0),
 q1 = n1 cos(a). Divide by n1: r_s = (cos(a) - i w)/(cos(a) + i w). The two terms are complex
-conjugates, so |r_s| = 1 and arg(r_s) = -2 atan2(w, cos(a)). For P, divide by n1^2 n2^2... with
+conjugates, so |r_s| = 1 and arg(r_s) = -2 atan2(w, cos(a)). For P, divide numerator and denominator by n1^3, with
 n = n2/n1: r_p = (n^2 cos(a) - i w)/(n^2 cos(a) + i w), so arg(r_p) = -2 atan2(w, n^2 cos(a)).
 
 ## tir_phase_difference

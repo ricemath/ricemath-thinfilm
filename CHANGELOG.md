@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Docs: colour functions cite free sources in place of CIE documents (owner decision of 2026-12-25); the white point 95.0456, 100, 108.9058 (D65, CSS Color Module 4) replaces 95.047, 100, 108.883 in the examples. No result of the library changes.
 - Gate: a failed "Ada: gnatcheck" step prints each finding (file, line, column and rule text) from `target/ada/lib/gnatcheck.out`, and deletes an old `gnatcheck.out` first. Rules, limits and exemptions do not change.
 - Ada: uncertain forms of `Slab_Reflectance`, `Slab_Transmittance` (`Measured` inputs and a `Measured_Layer`, optional correlation `Rho`, `Slab_Measured_Result` with a 7-place gradient) and `V_Coat_Thicknesses` (`V_Coat_Measured_Result`). Plain calls do not change. Every function with an uncertain form in the C header now has one in Ada.
 - Ada: uncertain forms of `Interface_Transmittance`, `Normal_Index`, `Pseudo_Dielectric`, `Rough_Reflection`, `Rough_Transmission` and `Rough_Interface_Reflectance` (`Measured` and `Measured_Complex` inputs, optional correlation `Rho`). Plain calls do not change.

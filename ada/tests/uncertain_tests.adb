@@ -1267,6 +1267,118 @@ package body Uncertain_Tests is
       Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
    end Test_Debye_Special;
 
+
+   --  One row of film_phase_thickness: bits of the plain value, gradient, std_dev.
+   procedure Check_Phase
+     (Comp : Natural; V, U, G : Seven; Rho, W : Long_Float)
+   is
+      R : constant F.Phase_Measured_Result :=
+        F.Film_Phase_Thickness
+          (MF (V (1), U (1)),
+           (Re => MF (V (2), U (2)), Im => MF (V (3), U (3))),
+           MF (V (4), U (4)),
+           MF (V (5), U (5)),
+           MF (V (6), U (6)),
+           Rho);
+      P : constant F.Complex_Result :=
+        F.Film_Phase_Thickness
+          (V (1), (Index => (V (2), V (3)), Thickness => V (4)), V (5), V (6));
+   begin
+      Assert (R.Ok and then P.Ok, "phase form is whole");
+      Assert
+        (Fixture_Reader.Bits (F.Ang.Value (R.Re_Item))
+         = Fixture_Reader.Bits (P.Value.Re)
+         and then Fixture_Reader.Bits (F.Ang.Value (R.Im_Item))
+                  = Fixture_Reader.Bits (P.Value.Im),
+         "phase form: value has the bits of the plain result");
+      for I in 1 .. 6 loop
+         Assert
+           (Near ((if Comp = 0 then R.Re_Grad (I) else R.Im_Grad (I)), G (I)),
+            "phase form: gradient");
+      end loop;
+      Assert
+        (Near
+           (F.Ang.Std_Dev (if Comp = 0 then R.Re_Item else R.Im_Item), W),
+         "phase form: std_dev");
+   end Check_Phase;
+
+   procedure Test_Phase_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               if Line (Line'First .. Tab (1) - 1) = "film_phase_thickness" then
+                  declare
+                     V, U, G, Rv, Wv : Seven;
+                  begin
+                     Split7 (Line (Tab (3) + 1 .. Tab (4) - 1), V);
+                     Split7 (Line (Tab (4) + 1 .. Tab (5) - 1), U);
+                     Split7 (Line (Tab (5) + 1 .. Tab (6) - 1), Rv);
+                     Split7 (Line (Tab (6) + 1 .. Tab (7) - 1), G);
+                     Split7 (Line (Tab (7) + 1 .. Line'Last), Wv);
+                     Seen := Seen + 1;
+                     Check_Phase
+                       (Natural'Value ("" & Line (Tab (1) + 1)),
+                        V, U, G, Rv (1), Wv (1));
+                  end;
+               end if;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 4, "rows of film_phase_thickness were checked");
+   end Test_Phase_Reference;
+
+   procedure Test_Phase_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type F.Ang.Note_Kind;
+      function Run
+        (Std, Rho, Ang_V : Long_Float; Idx_Im : Long_Float := 0.01)
+         return F.Phase_Measured_Result
+      is (F.Film_Phase_Thickness
+            (MF (1.1, Std),
+             (Re => MF (1.4, Std), Im => MF (Idx_Im, Std)),
+             MF (100.0, Std),
+             MF (550.0, Std),
+             MF (Ang_V, Std),
+             Rho));
+      Zero  : constant F.Phase_Measured_Result := Run (0.0, 0.0, 0.3);
+      Corr  : constant F.Phase_Measured_Result := Run (0.001, 0.4, 0.3);
+      Indep : constant F.Phase_Measured_Result := Run (0.001, 0.0, 0.3);
+      Bad   : constant F.Phase_Measured_Result := Run (-0.001, 0.0, 0.3);
+      Bad_R : constant F.Phase_Measured_Result := Run (0.001, 1.5, 0.3);
+      Plain : constant F.Phase_Measured_Result := Run (0.001, 0.0, 2.0);
+      Near_L : constant F.Phase_Measured_Result := Run (0.001, 0.0, 0.0005);
+   begin
+      Assert (Zero.Ok and then F.Ang.Std_Dev (Zero.Re_Item) = 0.0,
+              "exact inputs give std_dev 0");
+      Assert (Corr.Ok and then Indep.Ok
+              and then F.Ang.Std_Dev (Corr.Re_Item) /= F.Ang.Std_Dev (Indep.Re_Item),
+              "the correlation changes the std_dev");
+      Assert (not Bad.Ok and then not Bad_R.Ok and then not Plain.Ok,
+              "std_dev, correlation and plain errors");
+      Assert (Near_L.Ok and then F.Ang.Note_Of (Near_L.Re_Item).Kind = F.Ang.Near_Limit,
+              "near limit note");
+   end Test_Phase_Special;
+
    --  The complex Measured type and the special cases of the interface form.
    procedure Test_Interface_Special
      (T : in out AUnit.Test_Cases.Test_Case'Class)
@@ -1374,6 +1486,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Debye_Special'Access,
          "Ada Debye-Waller reflection form: special cases");
+      Register_Routine
+        (T, Test_Phase_Reference'Access,
+         "Ada film phase thickness form agrees with the reference table");
+      Register_Routine
+        (T, Test_Phase_Special'Access,
+         "Ada film phase thickness form: special cases");
       Register_Routine
         (T, Test_Literals'Access, "Plain literals stay unambiguous");
    end Register_Tests;

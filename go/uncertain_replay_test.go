@@ -66,6 +66,13 @@ func replayTable() map[string]replayFn {
 			x, err := EllipsometricNscPropagate(v, u, r)
 			return x[c], err
 		},
+		"film_reflection":   cplx(FilmReflectionPropagate[float64]),
+		"film_transmission": cplx(FilmTransmissionPropagate[float64]),
+		"film_phase_thickness": cplx(func(_ Polarization, v, u []float64, r [][]float64) (ComplexResult[float64], error) {
+			return FilmPhaseThicknessPropagate(v, u, r)
+		}),
+		"slab_reflectance":   realP(SlabReflectancePropagate[float64]),
+		"slab_transmittance": realP(SlabTransmittancePropagate[float64]),
 		"tir_phase_shifts": func(v, u []float64, r [][]float64, c int, _ Polarization) (Result[float64], error) {
 			x, err := TirPhaseShiftsPropagate(v, u, r)
 			return x[c], err

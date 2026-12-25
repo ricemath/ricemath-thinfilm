@@ -1,10 +1,5 @@
 //! Analytic derivatives of film, incoherent and cascade functions (forward mode, f64).
 //! Nominal values always come from the plain functions; the private dual type only gives slopes.
-#![expect(
-    clippy::indexing_slicing,
-    clippy::suspicious_arithmetic_impl,
-    reason = "fixed-size gradient arrays are indexed below their const length"
-)]
 use super::{
     ComplexPropagated, ComplexUncertain, Measured, Propagated, Uncertain, UncertainError, Warning,
     deviation, factor, limits, output, unavailable, warn,
@@ -48,12 +43,36 @@ impl<const N: usize> D<N> {
         self.chain(s, 0.5 / s)
     }
 }
+// Element-wise combination of two gradients.
+fn zip<const N: usize>(a: [f64; N], b: [f64; N], f: impl Fn(f64, f64) -> f64) -> [f64; N] {
+    let mut g = a;
+    for (x, y) in g.iter_mut().zip(b) {
+        *x = f(*x, y);
+    }
+    g
+}
+// Product rule, same operations and order as before.
+fn mul_slope<const N: usize>(a: D<N>, o: D<N>) -> [f64; N] {
+    let mut g = a.g;
+    for (x, y) in g.iter_mut().zip(o.g) {
+        *x = *x * o.v + a.v * y;
+    }
+    g
+}
+// Quotient rule, same operations and order as before.
+fn div_slope<const N: usize>(a: D<N>, o: D<N>) -> [f64; N] {
+    let mut g = a.g;
+    for (x, y) in g.iter_mut().zip(o.g) {
+        *x = (*x - a.v / o.v * y) / o.v;
+    }
+    g
+}
 impl<const N: usize> Add for D<N> {
     type Output = Self;
     fn add(self, o: Self) -> Self {
         Self {
             v: self.v + o.v,
-            g: core::array::from_fn(|k| self.g[k] + o.g[k]),
+            g: zip(self.g, o.g, |a, b| a + b),
         }
     }
 }
@@ -62,7 +81,7 @@ impl<const N: usize> Sub for D<N> {
     fn sub(self, o: Self) -> Self {
         Self {
             v: self.v - o.v,
-            g: core::array::from_fn(|k| self.g[k] - o.g[k]),
+            g: zip(self.g, o.g, |a, b| a - b),
         }
     }
 }
@@ -71,7 +90,7 @@ impl<const N: usize> Mul for D<N> {
     fn mul(self, o: Self) -> Self {
         Self {
             v: self.v * o.v,
-            g: core::array::from_fn(|k| self.g[k] * o.v + self.v * o.g[k]),
+            g: mul_slope(self, o),
         }
     }
 }
@@ -80,7 +99,7 @@ impl<const N: usize> Div for D<N> {
     fn div(self, o: Self) -> Self {
         Self {
             v: self.v / o.v,
-            g: core::array::from_fn(|k| (self.g[k] - self.v / o.v * o.g[k]) / o.v),
+            g: div_slope(self, o),
         }
     }
 }
@@ -176,10 +195,11 @@ pub(super) fn qz<const N: usize>(n: Z<N>, xi: D<N>) -> Z<N> {
         re: D::c(q.re),
         im: D::c(q.im),
     };
-    for k in 0..N {
-        let s = Complex::new(z.re.g[k], z.im.g[k]) / q.scale(2.0);
-        out.re.g[k] = s.re;
-        out.im.g[k] = s.im;
+    let slopes = z.re.g.into_iter().zip(z.im.g);
+    for ((re, im), (o_re, o_im)) in slopes.zip(out.re.g.iter_mut().zip(out.im.g.iter_mut())) {
+        let s = Complex::new(re, im) / q.scale(2.0);
+        *o_re = s.re;
+        *o_im = s.im;
     }
     out
 }
@@ -225,7 +245,14 @@ fn airy<const N: usize>(p: Polarization, x: &[D<N>; N], sub: Z<N>) -> (Z<N>, Z<N
     ((r01 + x2) / den, ((t01 * t12) * e1) / den, n0, xi)
 }
 pub(super) fn seeds<T: Float, const N: usize>(v: [T; N]) -> [D<N>; N] {
-    core::array::from_fn(|i| D::var(i, v[i].to_f64()))
+    {
+    let mut i = 0;
+    v.map(|x| {
+        let d = D::var(i, x.to_f64());
+        i += 1;
+        d
+    })
+}
 }
 fn unit_warn<T: Float, const N: usize>(
     v: [T; N],

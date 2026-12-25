@@ -1,9 +1,5 @@
 //! Analytic derivatives of quarter-wave design and ellipsometry functions (forward mode, f64).
 //! Nominal values always come from the plain functions; the dual type only gives slopes.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "fixed-size gradient arrays are indexed below their const length"
-)]
 use super::film::{D, Z, seeds};
 use super::{
     ComplexPropagated, ComplexUncertain, Field, Measured, Propagated, Unavailable, Uncertain,

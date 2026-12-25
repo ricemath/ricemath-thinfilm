@@ -51,10 +51,6 @@ fn flux_derivative(
     }
 }
 // Differentiate the mathematical coefficients, never the floating-point implementation's branches.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one table of closed-form slopes for each coefficient kind"
-)]
 fn slope(kind: Kind, p: Polarization, v: [f64; 7], j: usize) -> Complex<f64> {
     let [nr, nk, tr, tk, xi, wavelength, roughness] = v;
     let ni = Complex::new(nr, nk);

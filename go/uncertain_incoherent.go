@@ -17,7 +17,7 @@ func qDual(nre, nim, xi dual) (re, im dual) {
 	zim := nre.mul(nim).scale(2)
 	re, im = dualConst(q.Re, len(xi.g)), dualConst(q.Im, len(xi.g))
 	for k := range xi.g {
-		s := Complex[float64]{Re: zre.g[k], Im: zim.g[k]}.div(Complex[float64]{Re: 2 * q.Re, Im: 2 * q.Im})
+		s := Complex[float64]{Re: zre.g[k], Im: zim.g[k]}.Div(Complex[float64]{Re: 2 * q.Re, Im: 2 * q.Im})
 		re.g[k], im.g[k] = s.Re, s.Im
 	}
 	return re, im

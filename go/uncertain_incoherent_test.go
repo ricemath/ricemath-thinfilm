@@ -35,8 +35,11 @@ func TestUncertainInternalTransmittance(t *testing.T) {
 	c[1][2], c[2][1] = 0.9, 0.9
 	rc, err := InternalTransmittancePropagate(v, u, c)
 	g := r.Gradient
-	want := math.Sqrt(math.Pow(g[0]*u[0], 2) + math.Pow(g[1]*u[1]+g[2]*u[2], 2) - 0 + 0)
-	_ = want
+	a, b := g[1]*u[1], g[2]*u[2]
+	want := math.Sqrt(math.Pow(g[0]*u[0], 2) + a*a + b*b + 2*0.9*a*b + math.Pow(g[3]*u[3], 2) + math.Pow(g[4]*u[4], 2))
+	if err != nil || math.Abs(rc.StdDev-want) > 1e-9*want {
+		t.Fatalf("%v vs %v %v", rc.StdDev, want, err)
+	}
 	if err != nil || rc.StdDev == r.StdDev {
 		t.Fatalf("%v %v", rc, err)
 	}

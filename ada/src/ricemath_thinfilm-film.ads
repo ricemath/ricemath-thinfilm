@@ -146,7 +146,8 @@ is
       Angle      : Measured;
       Rho        : Real := 0.0) return Phase_Measured_Result;
 
-   --  Uncertain form of Film_Reflection. Errors: Invalid_Input "std_dev" and "correlation" first,
+   --  Uncertain form of Film_Reflection. Errors: Invalid_Input "std_dev" and "correlation"
+   --  first,
    --  then the errors of the plain function; No_Value when no output has a finite standard
    --  deviation. The value has the bits of the plain result. The note is near_limit when an
    --  input is within 2 Std_Dev of its limit (angle also near pi/2).
@@ -160,7 +161,8 @@ is
       Angle      : Measured;
       Rho        : Real := 0.0) return Film_Complex_Measured_Result;
 
-   --  Uncertain form of Film_Transmission. Errors: Invalid_Input "std_dev" and "correlation" first,
+   --  Uncertain form of Film_Transmission. Errors: Invalid_Input "std_dev" and "correlation"
+   --  first,
    --  then the errors of the plain function; No_Value when no output has a finite standard
    --  deviation. The value has the bits of the plain result. The note is near_limit when an
    --  input is within 2 Std_Dev of its limit (angle also near pi/2).
@@ -174,7 +176,8 @@ is
       Angle      : Measured;
       Rho        : Real := 0.0) return Film_Complex_Measured_Result;
 
-   --  Uncertain form of Film_Reflectance. Errors: Invalid_Input "std_dev" and "correlation" first,
+   --  Uncertain form of Film_Reflectance. Errors: Invalid_Input "std_dev" and "correlation"
+   --  first,
    --  then the errors of the plain function; No_Value when no output has a finite standard
    --  deviation. The value has the bits of the plain result. The note is near_limit when an
    --  input is within 2 Std_Dev of its limit (angle also near pi/2).
@@ -188,7 +191,8 @@ is
       Angle      : Measured;
       Rho        : Real := 0.0) return Film_Real_Measured_Result;
 
-   --  Uncertain form of Film_Transmittance. Errors: Invalid_Input "std_dev" and "correlation" first,
+   --  Uncertain form of Film_Transmittance. Errors: Invalid_Input "std_dev" and "correlation"
+   --  first,
    --  then the errors of the plain function; No_Value when no output has a finite standard
    --  deviation. The value has the bits of the plain result. The note is near_limit when an
    --  input is within 2 Std_Dev of its limit (angle also near pi/2).

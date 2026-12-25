@@ -13,6 +13,7 @@ package body Uncertain_Tests is
 
    package A renames Ricemath_Thinfilm.Instances.Angles_Long_Float;
    package Q renames Ricemath_Thinfilm.Instances.Quarterwave_Long_Float;
+   package I renames Ricemath_Thinfilm.Instances.Incoherent_Long_Float;
    package AF renames Ricemath_Thinfilm.Instances.Angles_Float;
 
    Reference : constant String := "tests/data/uncertain_reference.tsv";
@@ -365,6 +366,148 @@ package body Uncertain_Tests is
       Assert (not Bad_Rho.Ok, "bad correlation is an error");
    end Test_Quarterwave_Special;
 
+   --  Cascade forms: 5 or 6 inputs, so they have their own reader of the table.
+   type Six is array (1 .. 6) of Long_Float;
+
+   procedure Split6 (Field : String; Count : out Natural; Item : out Six) is
+      Start      : Positive := Field'First;
+      Ok, Absent : Boolean;
+   begin
+      Count := 0;
+      Item := [others => 0.0];
+      for K in Field'First .. Field'Last + 1 loop
+         if K > Field'Last or else Field (K) = ';' then
+            Count := Count + 1;
+            Fixture_Reader.Parse_Number
+              (Field (Start .. K - 1), Item (Count), Absent, Ok);
+            Assert (Ok, "number in the reference table: " & Field);
+            Start := K + 1;
+         end if;
+      end loop;
+   end Split6;
+
+   function MI (V, U : Long_Float) return I.Measured
+   is (Value => V, Std_Dev => U);
+
+   procedure Check_Cascade
+     (Name : String; V, U, G : Six; Rho, W : Long_Float)
+   is
+      R     : I.Cascade_Measured_Result;
+      Plain : I.Result;
+      N     : constant Positive := (if Name = "cascade_reflectance" then 6 else 5);
+   begin
+      if N = 6 then
+         R :=
+           I.Cascade_Reflectance
+             (MI (V (1), U (1)), MI (V (2), U (2)), MI (V (3), U (3)),
+              MI (V (4), U (4)), MI (V (5), U (5)), MI (V (6), U (6)), Rho);
+         Plain :=
+           I.Cascade_Reflectance (V (1), V (2), V (3), V (4), V (5), V (6));
+      else
+         R :=
+           I.Cascade_Transmittance
+             (MI (V (1), U (1)), MI (V (2), U (2)), MI (V (3), U (3)),
+              MI (V (4), U (4)), MI (V (5), U (5)), Rho);
+         Plain :=
+           I.Cascade_Transmittance (V (1), V (2), V (3), V (4), V (5));
+      end if;
+      Assert (R.Ok and then Plain.Ok, Name & ": calls succeed");
+      Assert
+        (Fixture_Reader.Bits (I.Ang.Value (R.Item))
+         = Fixture_Reader.Bits (Plain.Value),
+         Name & ": value has the bits of the plain result");
+      Assert (Near (I.Ang.Std_Dev (R.Item), W), Name & ": std_dev");
+      for K in 1 .. N loop
+         Assert (Near (R.Grad (K), G (K)), Name & ": gradient" & K'Image);
+      end loop;
+   end Check_Cascade;
+
+   procedure Test_Cascade_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+                  V, U, G    : Six;
+                  Wv         : Six;
+                  Rv         : Six;
+                  Dummy      : Natural;
+               begin
+                  if Name in "cascade_reflectance" | "cascade_transmittance"
+                  then
+                     Split6 (Line (Tab (3) + 1 .. Tab (4) - 1), Dummy, V);
+                     Split6 (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
+                     Split6 (Line (Tab (5) + 1 .. Tab (6) - 1), Dummy, Rv);
+                     Split6 (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
+                     Split6 (Line (Tab (7) + 1 .. Line'Last), Dummy, Wv);
+                     Seen := Seen + 1;
+                     Check_Cascade (Name, V, U, G, Rv (1), Wv (1));
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 4, "rows of the cascade group were checked");
+   end Test_Cascade_Reference;
+
+   procedure Test_Cascade_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Near_One : constant I.Cascade_Measured_Result :=
+        I.Cascade_Reflectance
+          (MI (0.04, 0.001), MI (0.96, 0.001), MI (0.04, 0.001),
+           MI (0.96, 0.001), MI (0.04, 0.001), MI (0.9, 0.06));
+      Near_Zero : constant I.Cascade_Measured_Result :=
+        I.Cascade_Transmittance
+          (MI (0.96, 0.001), MI (0.04, 0.001), MI (0.001, 0.001),
+           MI (0.96, 0.001), MI (0.9, 0.001));
+      Bad : constant I.Cascade_Measured_Result :=
+        I.Cascade_Transmittance
+          (MI (0.96, -1.0), MI (0.04, 0.0), MI (0.04, 0.0),
+           MI (0.96, 0.0), MI (0.9, 0.0));
+      Bad_Rho : constant I.Cascade_Measured_Result :=
+        I.Cascade_Transmittance
+          (MI (0.96, 0.0), MI (0.04, 0.0), MI (0.04, 0.0),
+           MI (0.96, 0.0), MI (0.9, 0.0), 2.0);
+      Plain_Err : constant I.Cascade_Measured_Result :=
+        I.Cascade_Transmittance
+          (MI (1.5, 0.0), MI (0.04, 0.0), MI (0.04, 0.0),
+           MI (0.96, 0.0), MI (0.9, 0.0));
+   begin
+      Assert
+        (Near_One.Ok
+         and then I.Ang.Image (I.Ang.Note_Of (Near_One.Item))
+                  = "near_limit: internal",
+         "near the limit 1 gives a note");
+      Assert
+        (Near_Zero.Ok
+         and then I.Ang.Image (I.Ang.Note_Of (Near_Zero.Item))
+                  = "near_limit: back_reflectance",
+         "near the limit 0 gives a note");
+      Assert (not Bad.Ok, "negative std_dev is an error");
+      Assert (not Bad_Rho.Ok, "bad correlation is an error");
+      Assert (not Plain_Err.Ok, "a plain error is returned");
+   end Test_Cascade_Special;
+
    overriding
    function Name (T : Uncertain_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -390,6 +533,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Quarterwave_Special'Access,
          "Ada quarter-wave forms: near limit, seam and errors");
+      Register_Routine
+        (T, Test_Cascade_Reference'Access,
+         "Ada cascade forms agree with the reference table");
+      Register_Routine
+        (T, Test_Cascade_Special'Access,
+         "Ada cascade forms: near limit and errors");
       Register_Routine
         (T, Test_Literals'Access, "Plain literals stay unambiguous");
    end Register_Tests;

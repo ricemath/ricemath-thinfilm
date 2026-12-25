@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ada: `Ellipsometric_Angles` and `Ellipsometric_Nsc` accept `Measured` inputs (optional correlation `Rho`) and give the value, the standard deviation, the gradient and the note. Plain calls do not change.
+- Ada: `Bragg_Reflectance`, `Ideal_Ar_Index` and `Bragg_Bandwidth` accept `Measured` inputs (optional correlation `Rho`) and give a `Measured_Result`. Plain calls do not change.
 - Python: `wheels.yml` builds a source package (it installs with no built C library) and wheels for free-threaded Python 3.14t; both are uploaded as `extra-...` artifacts and are not published. New feature `free-threaded` in `python/pyo3`; the default build does not change.
 - C#: methods of the same name accept `Measured` inputs and give an `UncertainResult`; methods with the ending `Propagate` take spans and a correlation matrix. Plain calls do not change.
 

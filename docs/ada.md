@@ -495,6 +495,8 @@ Answer : constant Ellipsometry.Triple_Result := Ellipsometry.Ellipsometric_Nsc
 
 Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read `Answer.Failure`.
 
+**Uncertain forms (Ellipsometry):** `Ellipsometric_Nsc (Psi, Phase : Measured; Rho : Real := 0.0) return Triple_Measured_Result` and `Ellipsometric_Angles (Rp_Re, Rp_Im, Rs_Re, Rs_Im : Measured; Rho : Real := 0.0) return Pair_Measured_Result`. Each gives the value (the bits of the plain result), the standard deviation (full gradient, one correlation Rho for every pair), the note and the gradient. The note is `near_limit` for `psi` within 2 Std_Dev of 0 or pi/2, for `r_p` or `r_s` within 2 Std_Dev of 0, and for `delta` near the cut of the negative real axis.
+
 ### Pseudo_Dielectric_From_Angles
 
 Pseudo_Dielectric (tan(psi) exp(i delta), 1, ambient, angle). Errors propagate from Rho_From_Angles then Pseudo_Dielectric.
@@ -965,6 +967,8 @@ Answer : constant Film.Result := Film.Film_Thickness_From_Fringes
 ```
 
 Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read `Answer.Failure`.
+
+**Uncertain forms (Film):** `Film_Extremum_Wavelength (Ambient, Film_Index, Thickness, Angle : Measured; Order : Real; Rho : Real := 0.0) return Measured_Result` and `Film_Thickness_From_Fringes (Ambient, Film_Index, Angle, Wavelength_1, Wavelength_2 : Measured; Rho : Real := 0.0) return Fringe_Measured_Result`. Each gives the value (the bits of the plain result), the standard deviation (full gradient, one correlation Rho for every pair), the note and the gradient. The note is `near_limit` when an input is within 2 Std_Dev of its limit, or the gap n^2 - xi^2 is within 2 Std_Dev of 0 (`film_index`).
 
 ## Multilayer stack
 
@@ -1698,7 +1702,10 @@ Plain calls do not change: same arguments, same types, same error texts, same re
 This section is for a reader who wants a standard deviation with the result.
 It covers the six functions of the angles package: `Brewster_Angle`, `Critical_Angle`,
 `Refraction_Angle`, `Tir_Phase_Shifts`, `Tir_Phase_Difference` and `Penetration_Depth`.
-The other packages have no uncertain form yet.
+The quarter-wave package has the forms of `Bragg_Reflectance`, `Ideal_Ar_Index` and
+`Bragg_Bandwidth`; they take an optional `Rho`, the correlation of every pair of inputs
+(default 0). The other functions have no uncertain form yet; run
+`python3 tests/test_ada_uncertainty_coverage.py --list-missing` for the list.
 
 Each uncertain call has the same name and takes one `Measured` number (`Value`, `Std_Dev`)
 for each input, in the order of the plain function. `Std_Dev` has the unit of its input.

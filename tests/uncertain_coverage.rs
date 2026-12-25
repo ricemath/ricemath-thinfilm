@@ -94,21 +94,15 @@ fn ada_has_uncertain(ada: &str, name: &str) -> bool {
 }
 
 const ADA_PENDING: &[&str] = &[
-    "ellipsometric_angles",
     "pseudo_dielectric",
     "rho_from_angles",
-    "ellipsometric_nsc",
     "pseudo_dielectric_from_angles",
     "film_reflection",
     "film_transmission",
     "film_reflectance",
     "film_transmittance",
     "film_phase_thickness",
-    "film_extremum_wavelength",
-    "film_thickness_from_fringes",
     "internal_transmittance",
-    "cascade_reflectance",
-    "cascade_transmittance",
     "slab_reflectance",
     "slab_transmittance",
     "normal_index",
@@ -121,9 +115,6 @@ const ADA_PENDING: &[&str] = &[
     "rough_transmission",
     "rough_interface_reflectance",
     "quarter_wave_thickness",
-    "bragg_reflectance",
-    "ideal_ar_index",
     "quarter_wave_ar_reflectance",
     "v_coat_thicknesses",
-    "bragg_bandwidth",
 ];

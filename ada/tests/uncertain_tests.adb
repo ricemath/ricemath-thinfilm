@@ -12,6 +12,10 @@ package body Uncertain_Tests is
    use type Interfaces.Unsigned_64;
 
    package A renames Ricemath_Thinfilm.Instances.Angles_Long_Float;
+   package Q renames Ricemath_Thinfilm.Instances.Quarterwave_Long_Float;
+   package I renames Ricemath_Thinfilm.Instances.Incoherent_Long_Float;
+   package F renames Ricemath_Thinfilm.Instances.Film_Long_Float;
+   package E renames Ricemath_Thinfilm.Instances.Ellipsometry_Long_Float;
    package AF renames Ricemath_Thinfilm.Instances.Angles_Float;
 
    Reference : constant String := "tests/data/uncertain_reference.tsv";
@@ -261,6 +265,515 @@ package body Uncertain_Tests is
          "uncertain value has the bits of the plain value");
    end Test_Literals;
 
+   function MQ (V, U : Long_Float) return Q.Measured
+   is (Value => V, Std_Dev => U);
+
+   --  Rows of the reference table for the quarter-wave group, with rho 0 and rho 0.4.
+   procedure Test_Quarterwave_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for I in Line'Range loop
+                  if Line (I) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := I;
+                  end if;
+               end loop;
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+                  Rho  : constant String := Line (Tab (5) + 1 .. Tab (6) - 1);
+                  V, U, G, W : Numbers;
+                  N, Dummy   : Natural;
+                  R    : Q.Measured_Result;
+                  P    : Q.Result;
+                  Rh   : Long_Float;
+                  Ok   : Boolean;
+                  Ab   : Boolean;
+               begin
+                  if Name in "ideal_ar_index" | "bragg_bandwidth"
+                    | "bragg_reflectance"
+                  then
+                     Split (Line (Tab (3) + 1 .. Tab (4) - 1), N, V);
+                     Split (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
+                     Split (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
+                     Split (Line (Tab (7) + 1 .. Line'Last), Dummy, W);
+                     Fixture_Reader.Parse_Number (Rho, Rh, Ab, Ok);
+                     Assert (Ok, "rho");
+                     Seen := Seen + 1;
+                     if Name = "ideal_ar_index" then
+                        R := Q.Ideal_Ar_Index (MQ (V (1), U (1)), MQ (V (2), U (2)), Rh);
+                        P := Q.Ideal_Ar_Index (V (1), V (2));
+                     elsif Name = "bragg_bandwidth" then
+                        R := Q.Bragg_Bandwidth (MQ (V (1), U (1)), MQ (V (2), U (2)), Rh);
+                        P := Q.Bragg_Bandwidth (V (1), V (2));
+                     else
+                        R :=
+                          Q.Bragg_Reflectance
+                            (MQ (V (1), U (1)), MQ (V (2), U (2)), 4,
+                             MQ (V (3), U (3)), MQ (V (4), U (4)), Rh);
+                        P := Q.Bragg_Reflectance (V (1), V (2), 4, V (3), V (4));
+                     end if;
+                     Assert (R.Ok and then P.Ok, Name);
+                     Assert
+                       (Fixture_Reader.Bits (Q.Ang.Value (R.Item))
+                        = Fixture_Reader.Bits (P.Value),
+                        Name & ": value has the bits of the plain result");
+                     Assert
+                       (Near (Q.Ang.Std_Dev (R.Item), W (1)), Name & ": std_dev");
+                     for I in 1 .. N loop
+                        Assert (Near (R.Grad (I), G (I)), Name & ": gradient");
+                     end loop;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 6, "rows of the quarter-wave group were checked");
+   end Test_Quarterwave_Reference;
+
+   procedure Test_Quarterwave_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type Q.Ang.Note_Kind;
+      Near_Zero : constant Q.Measured_Result :=
+        Q.Ideal_Ar_Index (MQ (0.001, 0.001), MQ (2.0, 0.001));
+      Seam      : constant Q.Measured_Result :=
+        Q.Bragg_Bandwidth (MQ (1.5, 0.001), MQ (1.5, 0.001));
+      Bad       : constant Q.Measured_Result :=
+        Q.Ideal_Ar_Index (MQ (1.0, -1.0), MQ (2.0, 0.0));
+      Bad_Rho   : constant Q.Measured_Result :=
+        Q.Ideal_Ar_Index (MQ (1.0, 0.1), MQ (2.0, 0.1), 1.5);
+   begin
+      Assert
+        (Near_Zero.Ok
+         and then Q.Ang.Note_Of (Near_Zero.Item).Kind = Q.Ang.Near_Limit,
+         "near limit note of an index near 0");
+      Assert
+        (Seam.Ok and then Q.Ang.Image (Q.Ang.Note_Of (Seam.Item)) = "near_limit: high",
+         "seam note of the bandwidth");
+      Assert (not Bad.Ok, "negative std_dev is an error");
+      Assert (not Bad_Rho.Ok, "bad correlation is an error");
+   end Test_Quarterwave_Special;
+
+   --  Cascade forms: 5 or 6 inputs, so they have their own reader of the table.
+   type Six is array (1 .. 6) of Long_Float;
+
+   procedure Split6 (Field : String; Count : out Natural; Item : out Six) is
+      Start      : Positive := Field'First;
+      Ok, Absent : Boolean;
+   begin
+      Count := 0;
+      Item := [others => 0.0];
+      for K in Field'First .. Field'Last + 1 loop
+         if K > Field'Last or else Field (K) = ';' then
+            Count := Count + 1;
+            Fixture_Reader.Parse_Number
+              (Field (Start .. K - 1), Item (Count), Absent, Ok);
+            Assert (Ok, "number in the reference table: " & Field);
+            Start := K + 1;
+         end if;
+      end loop;
+   end Split6;
+
+   function MI (V, U : Long_Float) return I.Measured
+   is (Value => V, Std_Dev => U);
+
+   procedure Check_Cascade
+     (Name : String; V, U, G : Six; Rho, W : Long_Float)
+   is
+      R     : I.Cascade_Measured_Result;
+      Plain : I.Result;
+      N     : constant Positive := (if Name = "cascade_reflectance" then 6 else 5);
+   begin
+      if N = 6 then
+         R :=
+           I.Cascade_Reflectance
+             (MI (V (1), U (1)), MI (V (2), U (2)), MI (V (3), U (3)),
+              MI (V (4), U (4)), MI (V (5), U (5)), MI (V (6), U (6)), Rho);
+         Plain :=
+           I.Cascade_Reflectance (V (1), V (2), V (3), V (4), V (5), V (6));
+      else
+         R :=
+           I.Cascade_Transmittance
+             (MI (V (1), U (1)), MI (V (2), U (2)), MI (V (3), U (3)),
+              MI (V (4), U (4)), MI (V (5), U (5)), Rho);
+         Plain :=
+           I.Cascade_Transmittance (V (1), V (2), V (3), V (4), V (5));
+      end if;
+      Assert (R.Ok and then Plain.Ok, Name & ": calls succeed");
+      Assert
+        (Fixture_Reader.Bits (I.Ang.Value (R.Item))
+         = Fixture_Reader.Bits (Plain.Value),
+         Name & ": value has the bits of the plain result");
+      Assert (Near (I.Ang.Std_Dev (R.Item), W), Name & ": std_dev");
+      for K in 1 .. N loop
+         Assert (Near (R.Grad (K), G (K)), Name & ": gradient" & K'Image);
+      end loop;
+   end Check_Cascade;
+
+   procedure Test_Cascade_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+                  V, U, G    : Six;
+                  Wv         : Six;
+                  Rv         : Six;
+                  Dummy      : Natural;
+               begin
+                  if Name in "cascade_reflectance" | "cascade_transmittance"
+                  then
+                     Split6 (Line (Tab (3) + 1 .. Tab (4) - 1), Dummy, V);
+                     Split6 (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
+                     Split6 (Line (Tab (5) + 1 .. Tab (6) - 1), Dummy, Rv);
+                     Split6 (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
+                     Split6 (Line (Tab (7) + 1 .. Line'Last), Dummy, Wv);
+                     Seen := Seen + 1;
+                     Check_Cascade (Name, V, U, G, Rv (1), Wv (1));
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 4, "rows of the cascade group were checked");
+   end Test_Cascade_Reference;
+
+   procedure Test_Cascade_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Near_One : constant I.Cascade_Measured_Result :=
+        I.Cascade_Reflectance
+          (MI (0.04, 0.001), MI (0.96, 0.001), MI (0.04, 0.001),
+           MI (0.96, 0.001), MI (0.04, 0.001), MI (0.9, 0.06));
+      Near_Zero : constant I.Cascade_Measured_Result :=
+        I.Cascade_Transmittance
+          (MI (0.96, 0.001), MI (0.04, 0.001), MI (0.001, 0.001),
+           MI (0.96, 0.001), MI (0.9, 0.001));
+      Bad : constant I.Cascade_Measured_Result :=
+        I.Cascade_Transmittance
+          (MI (0.96, -1.0), MI (0.04, 0.0), MI (0.04, 0.0),
+           MI (0.96, 0.0), MI (0.9, 0.0));
+      Bad_Rho : constant I.Cascade_Measured_Result :=
+        I.Cascade_Transmittance
+          (MI (0.96, 0.0), MI (0.04, 0.0), MI (0.04, 0.0),
+           MI (0.96, 0.0), MI (0.9, 0.0), 2.0);
+      Plain_Err : constant I.Cascade_Measured_Result :=
+        I.Cascade_Transmittance
+          (MI (1.5, 0.0), MI (0.04, 0.0), MI (0.04, 0.0),
+           MI (0.96, 0.0), MI (0.9, 0.0));
+   begin
+      Assert
+        (Near_One.Ok
+         and then I.Ang.Image (I.Ang.Note_Of (Near_One.Item))
+                  = "near_limit: internal",
+         "near the limit 1 gives a note");
+      Assert
+        (Near_Zero.Ok
+         and then I.Ang.Image (I.Ang.Note_Of (Near_Zero.Item))
+                  = "near_limit: back_reflectance",
+         "near the limit 0 gives a note");
+      Assert (not Bad.Ok, "negative std_dev is an error");
+      Assert (not Bad_Rho.Ok, "bad correlation is an error");
+      Assert (not Plain_Err.Ok, "a plain error is returned");
+   end Test_Cascade_Special;
+
+   function MF (V, U : Long_Float) return F.Measured
+   is (Value => V, Std_Dev => U);
+
+   --  Film forms: extremum wavelength (4 inputs) and thickness from fringes (5 inputs).
+   procedure Check_Film (Name : String; V, U, G : Six; Rho, W : Long_Float) is
+      Out_Item : F.Ang.Output;
+      Grad     : Six := [others => 0.0];
+      Plain    : F.Result;
+      N        : constant Positive := (if Name = "film_extremum_wavelength" then 4 else 5);
+   begin
+      if N = 4 then
+         declare
+            R : constant F.Measured_Result :=
+              F.Film_Extremum_Wavelength
+                (MF (V (1), U (1)), MF (V (2), U (2)), MF (V (3), U (3)),
+                 MF (V (4), U (4)), 4.0, Rho);
+         begin
+            Assert (R.Ok, Name & ": call succeeds");
+            Out_Item := R.Item;
+            for K in 1 .. 4 loop
+               Grad (K) := R.Grad (K);
+            end loop;
+            Plain := F.Film_Extremum_Wavelength (V (1), V (2), V (3), V (4), 4.0);
+         end;
+      else
+         declare
+            R : constant F.Fringe_Measured_Result :=
+              F.Film_Thickness_From_Fringes
+                (MF (V (1), U (1)), MF (V (2), U (2)), MF (V (3), U (3)),
+                 MF (V (4), U (4)), MF (V (5), U (5)), Rho);
+         begin
+            Assert (R.Ok, Name & ": call succeeds");
+            Out_Item := R.Item;
+            for K in 1 .. 5 loop
+               Grad (K) := R.Grad (K);
+            end loop;
+            Plain :=
+              F.Film_Thickness_From_Fringes (V (1), V (2), V (3), V (4), V (5));
+         end;
+      end if;
+      Assert (Plain.Ok, Name & ": plain call");
+      Assert
+        (Fixture_Reader.Bits (F.Ang.Value (Out_Item))
+         = Fixture_Reader.Bits (Plain.Value),
+         Name & ": value has the bits of the plain result");
+      Assert (Near (F.Ang.Std_Dev (Out_Item), W), Name & ": std_dev" & Rho'Image);
+      for K in 1 .. N loop
+         Assert (Near (Grad (K), G (K)), Name & ": gradient" & K'Image);
+      end loop;
+   end Check_Film;
+
+   procedure Test_Film_Reference (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+                  V, U, G, Wv, Rv : Six;
+                  Dummy           : Natural;
+               begin
+                  if Name in "film_extremum_wavelength"
+                    | "film_thickness_from_fringes"
+                  then
+                     Split6 (Line (Tab (3) + 1 .. Tab (4) - 1), Dummy, V);
+                     Split6 (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
+                     Split6 (Line (Tab (5) + 1 .. Tab (6) - 1), Dummy, Rv);
+                     Split6 (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
+                     Split6 (Line (Tab (7) + 1 .. Line'Last), Dummy, Wv);
+                     Seen := Seen + 1;
+                     Check_Film (Name, V, U, G, Rv (1), Wv (1));
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 4, "rows of the film group were checked");
+   end Test_Film_Reference;
+
+   procedure Test_Film_Special (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Near_Gap : constant F.Measured_Result :=
+        F.Film_Extremum_Wavelength
+          (MF (1.0, 0.001), MF (0.5003, 0.001), MF (275.0, 0.001),
+           MF (0.5236, 0.001), 4.0);
+      Bad : constant F.Measured_Result :=
+        F.Film_Extremum_Wavelength
+          (MF (1.0, -1.0), MF (2.0, 0.1), MF (275.0, 0.1), MF (0.3, 0.1), 4.0);
+      Bad_Rho : constant F.Fringe_Measured_Result :=
+        F.Film_Thickness_From_Fringes
+          (MF (1.0, 0.1), MF (2.0, 0.1), MF (0.3, 0.1), MF (400.0, 1.0),
+           MF (600.0, 1.0), 2.0);
+      Equal : constant F.Fringe_Measured_Result :=
+        F.Film_Thickness_From_Fringes
+          (MF (1.0, 0.1), MF (2.0, 0.1), MF (0.3, 0.1), MF (400.0, 1.0),
+           MF (400.0, 1.0));
+      Near_Zero : constant F.Fringe_Measured_Result :=
+        F.Film_Thickness_From_Fringes
+          (MF (1.0, 0.001), MF (2.0, 0.001), MF (0.0, 0.001), MF (400.0, 1.0),
+           MF (600.0, 1.0));
+   begin
+      Assert (Near_Gap.Ok, "near the gap limit is not an error");
+      Assert
+        (F.Ang.Image (F.Ang.Note_Of (Near_Gap.Item)) = "near_limit: film_index",
+         "gap near 0 warns for film_index");
+      Assert (not Bad.Ok, "negative std_dev is an error");
+      Assert (not Bad_Rho.Ok, "bad correlation is an error");
+      Assert (not Equal.Ok, "equal wavelengths are an error");
+      Assert
+        (Near_Zero.Ok
+         and then F.Ang.Image (F.Ang.Note_Of (Near_Zero.Item))
+                  = "near_limit: angle",
+         "angle near 0 warns");
+   end Test_Film_Special;
+
+   function ME (V, U : Long_Float) return E.Measured
+   is (Value => V, Std_Dev => U);
+
+   --  Ellipsometry forms: ellipsometric_angles (4 inputs) and ellipsometric_nsc (2 inputs).
+   procedure Check_Ellipsometry
+     (Name : String; Comp : Natural; V, U, G : Six; Rho, W : Long_Float)
+   is
+      Out_Item : E.Ang.Output;
+      Grad     : E.Ang.Gradient := [others => 0.0];
+      Plain    : Long_Float;
+      N        : constant Positive := (if Name = "ellipsometric_nsc" then 2 else 4);
+   begin
+      if N = 2 then
+         declare
+            R : constant E.Triple_Measured_Result :=
+              E.Ellipsometric_Nsc (ME (V (1), U (1)), ME (V (2), U (2)), Rho);
+            P : constant E.Triple_Result := E.Ellipsometric_Nsc (V (1), V (2));
+         begin
+            Assert (R.Ok and then P.Ok, Name & ": call succeeds");
+            Out_Item := R.Items (Comp + 1);
+            Grad := R.Grads (Comp + 1);
+            Plain := P.Value (Comp + 1);
+         end;
+      else
+         declare
+            R : constant E.Ang.Pair_Measured_Result :=
+              E.Ellipsometric_Angles
+                (ME (V (1), U (1)), ME (V (2), U (2)), ME (V (3), U (3)),
+                 ME (V (4), U (4)), Rho);
+            P : constant E.Pair_Result :=
+              E.Ellipsometric_Angles ((V (1), V (2)), (V (3), V (4)));
+         begin
+            Assert (R.Ok and then P.Ok, Name & ": call succeeds");
+            Out_Item := R.Items (Comp + 1);
+            Grad := R.Grads (Comp + 1);
+            Plain := P.Value (Comp + 1);
+         end;
+      end if;
+      Assert
+        (Fixture_Reader.Bits (E.Ang.Value (Out_Item)) = Fixture_Reader.Bits (Plain),
+         Name & ": value has the bits of the plain result");
+      Assert (Near (E.Ang.Std_Dev (Out_Item), W), Name & ": std_dev" & Rho'Image);
+      for K in 1 .. N loop
+         Assert (Near (Grad (K), G (K)), Name & ": gradient" & K'Image);
+      end loop;
+   end Check_Ellipsometry;
+
+   procedure Test_Ellipsometry_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+                  V, U, G, Wv, Rv : Six;
+                  Dummy           : Natural;
+               begin
+                  if Name in "ellipsometric_angles" | "ellipsometric_nsc" then
+                     Split6 (Line (Tab (3) + 1 .. Tab (4) - 1), Dummy, V);
+                     Split6 (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
+                     Split6 (Line (Tab (5) + 1 .. Tab (6) - 1), Dummy, Rv);
+                     Split6 (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
+                     Split6 (Line (Tab (7) + 1 .. Line'Last), Dummy, Wv);
+                     Seen := Seen + 1;
+                     Check_Ellipsometry
+                       (Name,
+                        Natural'Value (Line (Tab (1) + 1 .. Tab (2) - 1)),
+                        V, U, G, Rv (1), Wv (1));
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 10, "rows of the ellipsometry group were checked");
+   end Test_Ellipsometry_Reference;
+
+   procedure Test_Ellipsometry_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Near_Psi : constant E.Triple_Measured_Result :=
+        E.Ellipsometric_Nsc (ME (0.001, 0.01), ME (1.0, 0.01));
+      Bad : constant E.Triple_Measured_Result :=
+        E.Ellipsometric_Nsc (ME (0.5, -1.0), ME (1.0, 0.01));
+      Bad_Rho : constant E.Ang.Pair_Measured_Result :=
+        E.Ellipsometric_Angles
+          (ME (0.3, 0.1), ME (-0.2, 0.1), ME (0.5, 0.1), ME (0.1, 0.1), 2.0);
+      Zero_Rs : constant E.Ang.Pair_Measured_Result :=
+        E.Ellipsometric_Angles
+          (ME (0.3, 0.1), ME (-0.2, 0.1), ME (0.0, 0.1), ME (0.0, 0.1));
+      Near_Rs : constant E.Ang.Pair_Measured_Result :=
+        E.Ellipsometric_Angles
+          (ME (0.3, 0.001), ME (-0.2, 0.001), ME (0.001, 0.01), ME (0.0, 0.01));
+      Seam : constant E.Ang.Pair_Measured_Result :=
+        E.Ellipsometric_Angles
+          (ME (-0.3, 0.001), ME (0.0, 0.01), ME (0.5, 0.001), ME (0.0, 0.001));
+   begin
+      Assert
+        (Near_Psi.Ok
+         and then E.Ang.Image (E.Ang.Note_Of (Near_Psi.Items (1)))
+                  = "near_limit: psi",
+         "psi near 0 warns");
+      Assert (not Bad.Ok, "negative std_dev is an error");
+      Assert (not Bad_Rho.Ok, "bad correlation is an error");
+      Assert (not Zero_Rs.Ok, "zero coefficient is an error");
+      Assert
+        (Near_Rs.Ok
+         and then E.Ang.Image (E.Ang.Note_Of (Near_Rs.Items (1)))
+                  = "near_limit: r_s",
+         "r_s near 0 warns");
+      Assert
+        (Seam.Ok
+         and then E.Ang.Image (E.Ang.Note_Of (Seam.Items (2)))
+                  = "near_limit: delta",
+         "phase near the seam warns");
+   end Test_Ellipsometry_Special;
+
    overriding
    function Name (T : Uncertain_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -280,6 +793,30 @@ package body Uncertain_Tests is
         (T, Test_Errors'Access, "Ada errors name the reason");
       Register_Routine
         (T, Test_Unavailable'Access, "Ada unavailable output cannot be read");
+      Register_Routine
+        (T, Test_Quarterwave_Reference'Access,
+         "Ada quarter-wave forms agree with the reference table");
+      Register_Routine
+        (T, Test_Quarterwave_Special'Access,
+         "Ada quarter-wave forms: near limit, seam and errors");
+      Register_Routine
+        (T, Test_Cascade_Reference'Access,
+         "Ada cascade forms agree with the reference table");
+      Register_Routine
+        (T, Test_Cascade_Special'Access,
+         "Ada cascade forms: near limit and errors");
+      Register_Routine
+        (T, Test_Film_Reference'Access,
+         "Ada film forms agree with the reference table");
+      Register_Routine
+        (T, Test_Film_Special'Access,
+         "Ada film forms: near limit and errors");
+      Register_Routine
+        (T, Test_Ellipsometry_Reference'Access,
+         "Ada ellipsometry forms agree with the reference table");
+      Register_Routine
+        (T, Test_Ellipsometry_Special'Access,
+         "Ada ellipsometry forms: near limit and errors");
       Register_Routine
         (T, Test_Literals'Access, "Plain literals stay unambiguous");
    end Register_Tests;

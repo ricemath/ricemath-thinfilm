@@ -3,6 +3,7 @@
 --  its inputs first, in the order of its arguments.
 
 with Interfaces;
+with Ricemath_Thinfilm.Angles;
 with Ricemath_Thinfilm.Plane_Interface;
 
 generic
@@ -13,6 +14,14 @@ is
 
    subtype Real is P.Real_Type;
    subtype Result is P.Result;
+
+   --  Uncertain forms use the types of Angles: one Measured number for each real input, in
+   --  the order of the plain function; the result has the value, the standard deviation,
+   --  the note and the gradient (order: the Measured inputs, Pairs left out).
+   package Ang is new Ricemath_Thinfilm.Angles (Real);
+   subtype Measured is Ang.Measured;
+   subtype Measured_Result is Ang.Measured_Result;
+   subtype Gradient is Ang.Gradient;
 
    type Pair_Result (Ok : Boolean := True) is record
       case Ok is
@@ -56,5 +65,23 @@ is
    --  Bandwidth (4 / pi) atan2 (|high - low|, 2 sqrt (high) sqrt (low)), in radians units
    --  of dimensionless fraction. Errors: Invalid_Input "high", "low".
    function Bragg_Bandwidth (High, Low : Real) return Result;
+
+   --  Uncertain forms of the three functions above. The value has the bits of the plain
+   --  result. Rho is the correlation of every pair of inputs (-1 .. 1, default 0); a bad
+   --  Rho gives Invalid_Input "correlation", a bad Std_Dev gives Invalid_Input "std_dev"
+   --  (both checked first); a plain error is returned as it is. An input within 2 Std_Dev
+   --  of 0 gives the Near_Limit note. Bragg_Bandwidth has a seam at High = Low: within 2
+   --  Std_Dev of it the note is Near_Limit "high" and the larger one-sided deviation holds.
+   function Bragg_Reflectance
+     (High, Low          : Measured;
+      Pairs              : Interfaces.Unsigned_32;
+      Ambient, Substrate : Measured;
+      Rho                : Real := 0.0) return Measured_Result;
+
+   function Ideal_Ar_Index
+     (Ambient, Substrate : Measured; Rho : Real := 0.0) return Measured_Result;
+
+   function Bragg_Bandwidth
+     (High, Low : Measured; Rho : Real := 0.0) return Measured_Result;
 
 end Ricemath_Thinfilm.Quarterwave;

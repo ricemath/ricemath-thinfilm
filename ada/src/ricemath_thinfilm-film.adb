@@ -277,4 +277,250 @@ is
       end;
    end Film_Thickness_From_Fringes;
 
+   ---------------------------------------------------------------------------
+   --  Uncertain forms
+   ---------------------------------------------------------------------------
+
+   type Vec5 is array (1 .. 5) of Real;
+   type Name_List is array (Positive range <>) of access constant String;
+
+   Ambient_Name  : aliased constant String := "ambient";
+   Index_Name    : aliased constant String := "film_index";
+   Thickness_Nm  : aliased constant String := "thickness";
+   Angle_Name    : aliased constant String := "angle";
+   Wavelength_1N : aliased constant String := "wavelength_1";
+   Wavelength_2N : aliased constant String := "wavelength_2";
+
+   function Is_Finite (V : Real) return Boolean
+   is (V - V = 0.0);
+
+   --  Std_Dev and Rho checks, before any other work.
+   function Check_Spread (U : Vec5; N : Positive; Rho : Real) return Status is
+   begin
+      for I in 1 .. N loop
+         if not Is_Finite (U (I)) or else U (I) < 0.0 then
+            return
+              (Ok      => False,
+               Failure =>
+                 Invalid ("std_dev", "must be finite and not negative"));
+         end if;
+      end loop;
+      if not Is_Finite (Rho)
+        or else Rho > 1.0
+        or else Rho < -1.0
+        or else Rho * Real (N - 1) < -1.0
+      then
+         return
+           (Ok      => False,
+            Failure => Invalid ("correlation", "not a correlation matrix"));
+      end if;
+      return (Ok => True);
+   end Check_Spread;
+
+   --  Square root of the variance of the sum of G (I) x (I): the full gradient and the
+   --  matrix with 1 on the diagonal and Rho elsewhere.
+   function Deviation (G, U : Vec5; N : Positive; Rho : Real) return Real is
+      Sum : Real := 0.0;
+   begin
+      for I in 1 .. N loop
+         for J in 1 .. N loop
+            Sum :=
+              Sum
+              + G (I) * U (I) * G (J) * U (J) * (if I = J then 1.0 else Rho);
+         end loop;
+      end loop;
+      return Fn.Sqrt (Real'Max (Sum, 0.0));
+   end Deviation;
+
+   --  The note: an input within 2 Std_Dev of its limit (the angle: of 0 or pi/2), else the
+   --  gap n^2 - xi^2 (value Gap, gradient Gap_G) within 2 Std_Dev of 0.
+   function Note_Of
+     (V, U, Gap_G : Vec5;
+      N           : Positive;
+      Rho         : Real;
+      Names       : Name_List;
+      Angle_At    : Natural;
+      Gap         : Real) return Ang.Note
+   is
+      Any : Boolean := False;
+   begin
+      for I in 1 .. N loop
+         Any := Any or else U (I) > 0.0;
+         if (if I = Angle_At
+             then
+               V (I) - 2.0 * U (I) < 0.0
+               or else V (I) + 2.0 * U (I) >= Pi * 0.5
+             else V (I) - 2.0 * U (I) <= 0.0)
+         then
+            return (Kind => Ang.Near_Limit, Detail => To_Text (Names (I).all));
+         end if;
+      end loop;
+      if Any and then Gap <= 2.0 * Deviation (Gap_G, U, N, Rho) then
+         return (Kind => Ang.Near_Limit, Detail => To_Text ("film_index"));
+      end if;
+      return (others => <>);
+   end Note_Of;
+
+   function Film_Extremum_Wavelength
+     (Ambient, Film_Index, Thickness, Angle : Measured;
+      Order                                 : Real;
+      Rho                                   : Real := 0.0)
+      return Measured_Result
+   is
+      V : constant Vec5 :=
+        [Ambient.Value, Film_Index.Value, Thickness.Value, Angle.Value, 0.0];
+      U : constant Vec5 :=
+        [Ambient.Std_Dev,
+         Film_Index.Std_Dev,
+         Thickness.Std_Dev,
+         Angle.Std_Dev,
+         0.0];
+      S : constant Status := Check_Spread (U, 4, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Plain : constant Result :=
+           Film_Extremum_Wavelength (V (1), V (2), V (3), V (4), Order);
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            Sn  : constant Real := Fn.Sin (V (4));
+            Cs  : constant Real := Fn.Cos (V (4));
+            Gap : constant Real := V (2) * V (2) - (V (1) * Sn)**2;
+            Q   : constant Real := Fn.Sqrt (Gap);
+            K   : constant Real := 4.0 / Order;
+            G   : constant Vec5 :=
+              [K * V (3) * (-V (1) * Sn * Sn) / Q,
+               K * V (3) * V (2) / Q,
+               K * Q,
+               K * V (3) * (-V (1) * V (1) * Sn * Cs) / Q,
+               0.0];
+            Gg  : constant Vec5 :=
+              [-2.0 * V (1) * Sn * Sn,
+               2.0 * V (2),
+               0.0,
+               -2.0 * V (1) * V (1) * Sn * Cs,
+               0.0];
+            Sd  : constant Real := Deviation (G, U, 4, Rho);
+         begin
+            if not Is_Finite (Sd) then
+               return
+                 (Ok      => False,
+                  Failure =>
+                    No_Value_Error ("the standard deviation is not finite"));
+            end if;
+            return
+              (Ok   => True,
+               Item =>
+                 Ang.Make_Output
+                   (Plain.Value,
+                    Sd,
+                    Note_Of
+                      (V,
+                       U,
+                       Gg,
+                       4,
+                       Rho,
+                       [Ambient_Name'Access,
+                        Index_Name'Access,
+                        Thickness_Nm'Access,
+                        Angle_Name'Access],
+                       4,
+                       Gap)),
+               Grad => [G (1), G (2), G (3), G (4)]);
+         end;
+      end;
+   end Film_Extremum_Wavelength;
+
+   function Film_Thickness_From_Fringes
+     (Ambient, Film_Index, Angle, Wavelength_1, Wavelength_2 : Measured;
+      Rho                                                    : Real := 0.0)
+      return Fringe_Measured_Result
+   is
+      V : constant Vec5 :=
+        [Ambient.Value,
+         Film_Index.Value,
+         Angle.Value,
+         Wavelength_1.Value,
+         Wavelength_2.Value];
+      U : constant Vec5 :=
+        [Ambient.Std_Dev,
+         Film_Index.Std_Dev,
+         Angle.Std_Dev,
+         Wavelength_1.Std_Dev,
+         Wavelength_2.Std_Dev];
+      S : constant Status := Check_Spread (U, 5, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Plain : constant Result :=
+           Film_Thickness_From_Fringes (V (1), V (2), V (3), V (4), V (5));
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            Sn  : constant Real := Fn.Sin (V (3));
+            Cs  : constant Real := Fn.Cos (V (3));
+            Gap : constant Real := V (2) * V (2) - (V (1) * Sn)**2;
+            Q   : constant Real := Fn.Sqrt (Gap);
+            Dl  : constant Real := V (4) - V (5);
+            Sg  : constant Real := (if Dl > 0.0 then 1.0 else -1.0);
+            W   : constant Real := Plain.Value;
+            Dq  : constant Vec5 :=
+              [-V (1) * Sn * Sn / Q,
+               V (2) / Q,
+               -V (1) * V (1) * Sn * Cs / Q,
+               0.0,
+               0.0];
+            G   : constant Vec5 :=
+              [-W / Q * Dq (1),
+               -W / Q * Dq (2),
+               -W / Q * Dq (3),
+               W / V (4) - W * Sg / abs Dl,
+               W / V (5) + W * Sg / abs Dl];
+            Gg  : constant Vec5 :=
+              [-2.0 * V (1) * Sn * Sn,
+               2.0 * V (2),
+               -2.0 * V (1) * V (1) * Sn * Cs,
+               0.0,
+               0.0];
+            Sd  : constant Real := Deviation (G, U, 5, Rho);
+         begin
+            if not Is_Finite (Sd) then
+               return
+                 (Ok      => False,
+                  Failure =>
+                    No_Value_Error ("the standard deviation is not finite"));
+            end if;
+            return
+              (Ok   => True,
+               Item =>
+                 Ang.Make_Output
+                   (W,
+                    Sd,
+                    Note_Of
+                      (V,
+                       U,
+                       Gg,
+                       5,
+                       Rho,
+                       [Ambient_Name'Access,
+                        Index_Name'Access,
+                        Angle_Name'Access,
+                        Wavelength_1N'Access,
+                        Wavelength_2N'Access],
+                       3,
+                       Gap)),
+               Grad => Fringe_Gradient (G));
+         end;
+      end;
+   end Film_Thickness_From_Fringes;
+
 end Ricemath_Thinfilm.Film;

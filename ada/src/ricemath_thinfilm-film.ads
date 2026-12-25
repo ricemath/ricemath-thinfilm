@@ -6,6 +6,7 @@
 --  Checks run first, in the order of the arguments: ambient, film (index, then thickness),
 --  substrate, wavelength, angle.
 
+with Ricemath_Thinfilm.Angles;
 with Ricemath_Thinfilm.Plane_Interface;
 
 generic
@@ -19,6 +20,27 @@ is
    subtype Layer is P.Ty.Layer;
    subtype Result is P.Result;
    subtype Complex_Result is P.Complex_Result;
+
+   --  Uncertain forms use the types of Angles: one Measured number for each real input, in
+   --  the order of the plain function (the whole Order stays a plain number). Rho is the
+   --  one correlation of every pair of inputs. The value has the bits of the plain result.
+   --  The note is near_limit when an input is within 2 Std_Dev of its limit, or when the
+   --  gap n^2 - xi^2 is within 2 Std_Dev of 0 (then the input is film_index).
+   package Ang is new Ricemath_Thinfilm.Angles (Real);
+   subtype Measured is Ang.Measured;
+   subtype Measured_Result is Ang.Measured_Result;
+   type Fringe_Gradient is array (1 .. 5) of Real;
+
+   type Fringe_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Item : Ang.Output;
+            Grad : Fringe_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
 
    --  r = (r01 + r12 e2) / den, complex, dimensionless. Errors: Invalid_Input "ambient",
    --  "film" (index, then thickness), "substrate", "wavelength", "angle" (finite, in
@@ -77,5 +99,18 @@ is
    function Film_Thickness_From_Fringes
      (Ambient, Film_Index, Angle, Wavelength_1, Wavelength_2 : Real)
       return Result;
+
+   --  Uncertain forms. Errors: Invalid_Input "std_dev" and "correlation" first, then the
+   --  errors of the plain function. Gradient order: the Measured inputs.
+   function Film_Extremum_Wavelength
+     (Ambient, Film_Index, Thickness, Angle : Measured;
+      Order                                 : Real;
+      Rho                                   : Real := 0.0)
+      return Measured_Result;
+
+   function Film_Thickness_From_Fringes
+     (Ambient, Film_Index, Angle, Wavelength_1, Wavelength_2 : Measured;
+      Rho                                                    : Real := 0.0)
+      return Fringe_Measured_Result;
 
 end Ricemath_Thinfilm.Film;

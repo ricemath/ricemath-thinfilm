@@ -422,4 +422,249 @@ is
          else (Ok => False, Failure => T.Failure));
    end Incoherent_Stack_Absorptance;
 
+   ---------------------------------------------------------------------------
+   --  Uncertain forms
+   ---------------------------------------------------------------------------
+
+   type Vec is array (1 .. 6) of Real;
+   type Name_Ref is access constant String;
+   type Name_List is array (Positive range <>) of Name_Ref;
+
+   N1 : aliased constant String := "front_reflectance";
+   N2 : aliased constant String := "front_transmittance";
+   N3 : aliased constant String := "front_reflectance_back";
+   N4 : aliased constant String := "front_transmittance_back";
+   N5 : aliased constant String := "back_reflectance";
+   N6 : aliased constant String := "internal";
+
+   T_N1 : aliased constant String := "front_transmittance";
+   T_N4 : aliased constant String := "back_transmittance";
+
+   function Finite (V : Real) return Boolean
+   is (V - V = 0.0);
+
+   --  Std_Dev and Rho checks, before any other work.
+   function Check_Spread (U : Vec; N : Positive; Rho : Real) return Status is
+   begin
+      for I in 1 .. N loop
+         if not Finite (U (I)) or else U (I) < 0.0 then
+            return
+              (Ok      => False,
+               Failure =>
+                 Invalid ("std_dev", "must be finite and not negative"));
+         end if;
+      end loop;
+      if not Finite (Rho)
+        or else Rho > 1.0
+        or else Rho < -1.0
+        or else Rho * Real (N - 1) < -1.0
+      then
+         return
+           (Ok      => False,
+            Failure => Invalid ("correlation", "not a correlation matrix"));
+      end if;
+      return (Ok => True);
+   end Check_Spread;
+
+   --  Std_Dev of the sum of G (I) x (I): the full gradient, 1 on the diagonal of the
+   --  correlation matrix and Rho elsewhere.
+   function Deviation (G, U : Vec; N : Positive; Rho : Real) return Real is
+      Sum : Real := 0.0;
+   begin
+      for I in 1 .. N loop
+         for J in 1 .. N loop
+            Sum :=
+              Sum
+              + G (I) * U (I) * G (J) * U (J) * (if I = J then 1.0 else Rho);
+         end loop;
+      end loop;
+      return Fn.Sqrt (Real'Max (Sum, 0.0));
+   end Deviation;
+
+   function Finish
+     (Nominal : Real;
+      G, V, U : Vec;
+      N       : Positive;
+      Rho     : Real;
+      Names   : Name_List) return Cascade_Measured_Result
+   is
+      Nt : Ang.Note := (others => <>);
+      Gr : Cascade_Gradient := [others => 0.0];
+   begin
+      for I in 1 .. N loop
+         if U (I) > 0.0 and then not Finite (G (I)) then
+            return
+              (Ok   => True,
+               Item => Ang.Make_Unavailable (Names (I).all),
+               Grad => Gr);
+         end if;
+      end loop;
+      --  The limit of 0 first, then the limit of 1, as the Rust core does.
+      for I in 1 .. N loop
+         if U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0 then
+            Nt := (Kind => Ang.Near_Limit, Detail => To_Text (Names (I).all));
+            exit;
+         end if;
+      end loop;
+      if Ang."=" (Nt.Kind, Ang.Clear) then
+         for I in 1 .. N loop
+            if U (I) > 0.0 and then V (I) + 2.0 * U (I) >= 1.0 then
+               Nt :=
+                 (Kind => Ang.Near_Limit, Detail => To_Text (Names (I).all));
+               exit;
+            end if;
+         end loop;
+      end if;
+      declare
+         Sd : constant Real := Deviation (G, U, N, Rho);
+      begin
+         if not Finite (Sd) then
+            return
+              (Ok   => True,
+               Item =>
+                 Ang.Make_Unavailable
+                   ("input uncertainty gives a nonfinite std_dev"),
+               Grad => Gr);
+         end if;
+         for I in 1 .. N loop
+            Gr (I) := G (I);
+         end loop;
+         return
+           (Ok => True, Item => Ang.Make_Output (Nominal, Sd, Nt), Grad => Gr);
+      end;
+   end Finish;
+
+   function Cascade_Reflectance
+     (Front_Reflectance        : Measured;
+      Front_Transmittance      : Measured;
+      Front_Reflectance_Back   : Measured;
+      Front_Transmittance_Back : Measured;
+      Back_Reflectance         : Measured;
+      Internal                 : Measured;
+      Rho                      : Real := 0.0) return Cascade_Measured_Result
+   is
+      A : constant array (1 .. 6) of Measured :=
+        [Front_Reflectance,
+         Front_Transmittance,
+         Front_Reflectance_Back,
+         Front_Transmittance_Back,
+         Back_Reflectance,
+         Internal];
+      U : Vec;
+      V : Vec;
+   begin
+      for I in 1 .. 6 loop
+         U (I) := A (I).Std_Dev;
+         V (I) := A (I).Value;
+      end loop;
+      declare
+         S : constant Status := Check_Spread (U, 6, Rho);
+      begin
+         if not S.Ok then
+            return (Ok => False, Failure => S.Failure);
+         end if;
+      end;
+      declare
+         Plain : constant Result :=
+           Cascade_Reflectance (V (1), V (2), V (3), V (4), V (5), V (6));
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            A2  : constant Real := V (6) * V (6);
+            Den : constant Real := 1.0 - (V (3) * V (5)) * A2;
+            Num : constant Real := (V (2) * V (4)) * (V (5) * A2);
+            Q   : constant Real := Num / Den;
+            G   : constant Vec :=
+              [1.0,
+               (V (4) * (V (5) * A2)) / Den,
+               Q * (V (5) * A2) / Den,
+               (V (2) * (V (5) * A2)) / Den,
+               ((V (2) * V (4)) * A2) / Den + Q * (V (3) * A2) / Den,
+               (2.0 * V (6))
+               * ((V (2) * V (4)) * V (5))
+               / Den
+               + Q * (2.0 * V (6)) * (V (3) * V (5)) / Den];
+         begin
+            return
+              Finish
+                (Plain.Value,
+                 G,
+                 V,
+                 U,
+                 6,
+                 Rho,
+                 [N1'Access,
+                  N2'Access,
+                  N3'Access,
+                  N4'Access,
+                  N5'Access,
+                  N6'Access]);
+         end;
+      end;
+   end Cascade_Reflectance;
+
+   function Cascade_Transmittance
+     (Front_Transmittance    : Measured;
+      Front_Reflectance_Back : Measured;
+      Back_Reflectance       : Measured;
+      Back_Transmittance     : Measured;
+      Internal               : Measured;
+      Rho                    : Real := 0.0) return Cascade_Measured_Result
+   is
+      A : constant array (1 .. 5) of Measured :=
+        [Front_Transmittance,
+         Front_Reflectance_Back,
+         Back_Reflectance,
+         Back_Transmittance,
+         Internal];
+      U : Vec := [others => 0.0];
+      V : Vec := [others => 0.0];
+   begin
+      for I in 1 .. 5 loop
+         U (I) := A (I).Std_Dev;
+         V (I) := A (I).Value;
+      end loop;
+      declare
+         S : constant Status := Check_Spread (U, 5, Rho);
+      begin
+         if not S.Ok then
+            return (Ok => False, Failure => S.Failure);
+         end if;
+      end;
+      declare
+         Plain : constant Result :=
+           Cascade_Transmittance (V (1), V (2), V (3), V (4), V (5));
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            A2  : constant Real := V (5) * V (5);
+            Den : constant Real := 1.0 - (V (2) * V (3)) * A2;
+            T   : constant Real := Plain.Value;
+            G   : constant Vec :=
+              [(V (4) * V (5)) / Den,
+               T * (V (3) * A2) / Den,
+               T * (V (2) * A2) / Den,
+               (V (1) * V (5)) / Den,
+               (V (1) * V (4))
+               / Den
+               + T * (2.0 * V (5)) * (V (2) * V (3)) / Den,
+               0.0];
+         begin
+            return
+              Finish
+                (T,
+                 G,
+                 V,
+                 U,
+                 5,
+                 Rho,
+                 [T_N1'Access, N3'Access, N5'Access, T_N4'Access, N6'Access]);
+         end;
+      end;
+   end Cascade_Transmittance;
+
 end Ricemath_Thinfilm.Incoherent;

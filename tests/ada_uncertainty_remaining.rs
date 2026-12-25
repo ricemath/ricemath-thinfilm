@@ -24,7 +24,7 @@ fn list_missing_prints_no_name() {
         .output()
         .expect("python3 runs");
     assert!(out.status.success());
-    assert!(String::from_utf8_lossy(&out.stdout).trim().is_empty());
+    assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "");
 }
 
 #[test]

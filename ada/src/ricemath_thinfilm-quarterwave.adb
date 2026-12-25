@@ -296,18 +296,19 @@ is
 
    --  The note: an input within 2 Std_Dev of 0 (the first one), or the seam.
    function Finish
-     (Nominal : Real;
-      G, V, U : Vec;
-      N       : Positive;
-      Rho     : Real;
-      Names   : Name_List;
-      Seam    : Boolean := False) return Measured_Result
+     (Nominal   : Real;
+      G, V, U   : Vec;
+      N         : Positive;
+      Rho       : Real;
+      Names     : Name_List;
+      Seam      : Boolean := False;
+      Seam_Name : String := "high") return Measured_Result
    is
       Nt : Ang.Note := (others => <>);
       Sd : constant Real := Deviation (G, U, N, Rho);
    begin
       if Seam then
-         Nt := (Kind => Ang.Near_Limit, Detail => To_Text ("high"));
+         Nt := (Kind => Ang.Near_Limit, Detail => To_Text (Seam_Name));
       end if;
       for I in 1 .. N loop
          if U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0 then
@@ -492,5 +493,112 @@ is
          end;
       end;
    end Bragg_Reflectance;
+
+   Index_Name      : aliased constant String := "index";
+   Wavelength_Name : aliased constant String := "wavelength";
+   Tangential_Name : aliased constant String := "tangential_index";
+   Film_Name       : aliased constant String := "film";
+
+   function Quarter_Wave_Thickness
+     (Index, Wavelength, Tangential_Index : Measured; Rho : Real := 0.0)
+      return Measured_Result
+   is
+      U : constant Vec :=
+        [Index.Std_Dev, Wavelength.Std_Dev, Tangential_Index.Std_Dev, 0.0];
+      V : constant Vec :=
+        [Index.Value, Wavelength.Value, Tangential_Index.Value, 0.0];
+      S : constant Status := Check ("", U, 3, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Plain : constant Result :=
+           Quarter_Wave_Thickness (V (1), V (2), V (3));
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            Gap  : constant Real := (V (1) - V (3)) * (V (1) + V (3));
+            C    : constant Real := Fn.Sqrt (Gap);
+            C3   : constant Real := Gap * C;
+            G    : constant Vec :=
+              [-V (2) * V (1) / (4.0 * C3),
+               1.0 / (4.0 * C),
+               V (2) * V (3) / (4.0 * C3),
+               0.0];
+            Gg   : constant Vec := [2.0 * V (1), 0.0, -2.0 * V (3), 0.0];
+            Near : constant Boolean :=
+              (U (1) > 0.0 or else U (2) > 0.0 or else U (3) > 0.0)
+              and then abs Gap <= 2.0 * Deviation (Gg, U, 3, Rho);
+            Low  : Boolean := False;
+         begin
+            for I in 1 .. 3 loop
+               Low :=
+                 Low or else (U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0);
+            end loop;
+            return
+              Finish
+                (Plain.Value,
+                 G,
+                 V,
+                 U,
+                 3,
+                 Rho,
+                 [Index_Name'Access,
+                  Wavelength_Name'Access,
+                  Tangential_Name'Access],
+                 Seam      => Near and then not Low,
+                 Seam_Name => "tangential_index");
+         end;
+      end;
+   end Quarter_Wave_Thickness;
+
+   function Quarter_Wave_Ar_Reflectance
+     (Ambient, Film, Substrate : Measured; Rho : Real := 0.0)
+      return Measured_Result
+   is
+      U : constant Vec :=
+        [Ambient.Std_Dev, Film.Std_Dev, Substrate.Std_Dev, 0.0];
+      V : constant Vec := [Ambient.Value, Film.Value, Substrate.Value, 0.0];
+      S : constant Status := Check ("", U, 3, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Plain : constant Result :=
+           Quarter_Wave_Ar_Reflectance (V (1), V (2), V (3));
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            M2 : constant Real := V (1) * V (3);
+            F2 : constant Real := V (2) * V (2);
+            Q  : constant Real := M2 + F2;
+            R  : constant Real := (M2 - F2) / Q;
+            Dm : constant Real := 2.0 * R * (2.0 * F2 / (Q * Q));
+            G  : constant Vec :=
+              [Dm * V (3),
+               2.0 * R * (-2.0 * M2 / (Q * Q)) * 2.0 * V (2),
+               Dm * V (1),
+               0.0];
+         begin
+            return
+              Finish
+                (Plain.Value,
+                 G,
+                 V,
+                 U,
+                 3,
+                 Rho,
+                 [Ambient_Name'Access,
+                  Film_Name'Access,
+                  Substrate_Name'Access]);
+         end;
+      end;
+   end Quarter_Wave_Ar_Reflectance;
 
 end Ricemath_Thinfilm.Quarterwave;

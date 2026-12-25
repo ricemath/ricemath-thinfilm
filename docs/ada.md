@@ -1705,8 +1705,16 @@ This section is for a reader who wants a standard deviation with the result.
 It covers the six functions of the angles package: `Brewster_Angle`, `Critical_Angle`,
 `Refraction_Angle`, `Tir_Phase_Shifts`, `Tir_Phase_Difference` and `Penetration_Depth`.
 The quarter-wave package has the forms of `Bragg_Reflectance`, `Ideal_Ar_Index` and
-`Bragg_Bandwidth`; they take an optional `Rho`, the correlation of every pair of inputs
-(default 0). The other functions have no uncertain form yet; run
+`Bragg_Bandwidth`, `Quarter_Wave_Thickness` and `Quarter_Wave_Ar_Reflectance`; they take an optional `Rho`, the correlation of every pair of inputs
+(default 0).
+`Interface_Reflectance` of the plane-interface package has an uncertain form too. It takes a `Measured_Complex` (`Re` and `Im`, each a `Measured`; the C header uses the same layout) for the incident and transmitted index and a `Measured` tangential index, and returns `Interface_Measured_Result` with the value, the standard deviation, the gradient (5 places) and the note. `Check_Std_Dev (Z)` gives Invalid_Input `std_dev` when a standard deviation of a `Measured_Complex` is not finite or is below 0. When the index is within 2 standard deviations of the tangential index with `k` within 2 standard deviations of 0, the call gives No_Value, as the Rust core gives an unavailable output.
+`Fresnel_Reflection` and `Fresnel_Transmission` have the same uncertain inputs and return `Complex_Measured_Result`: an `Output` and a gradient (5 places) for the real part (`Re_Item`, `Re_Grad`) and for the imaginary part (`Im_Item`, `Im_Grad`). A part with no finite standard deviation is unavailable; when both are, the call gives No_Value.
+
+`Debye_Waller_Reflection` has the same uncertain inputs plus `Wavelength` and `Roughness` (both `Measured`) and returns `Rough_Complex_Measured_Result`: as `Complex_Measured_Result`, with 7-place gradients (incident re, im, transmitted re, im, tangential index, wavelength, roughness). Errors, the near_limit note and the No_Value rule are those of the uncertain `Fresnel_Reflection`.
+`Film_Phase_Thickness` of the film package has an uncertain form: `Measured` ambient, `Measured_Complex` film index, `Measured` thickness, wavelength and angle, optional `Rho`; it returns `Phase_Measured_Result` (`Re_Item`, `Im_Item`, `Re_Grad`, `Im_Grad` with 6 places: ambient, index re, index im, thickness, wavelength, angle). The note is near_limit when an input is within 2 Std_Dev of its limit.
+
+`Film_Reflection`, `Film_Transmission`, `Film_Reflectance` and `Film_Transmittance` of the film package have uncertain forms: `Measured` ambient, `Measured_Complex` film index, `Measured` thickness, `Measured_Complex` substrate, `Measured` wavelength and angle, optional `Rho`. The amplitude forms return `Film_Complex_Measured_Result` (`Re_Item`, `Im_Item`, `Re_Grad`, `Im_Grad`); the power forms return `Film_Real_Measured_Result` (`Item`, `Grad`). The gradient has 8 places: ambient, index re, index im, thickness, substrate re, substrate im, wavelength, angle. The value has the bits of the plain result; the note is near_limit when an input is within 2 Std_Dev of its limit.
+The other functions have no uncertain form yet; run
 `python3 tests/test_ada_uncertainty_coverage.py --list-missing` for the list.
 
 Each uncertain call has the same name and takes one `Measured` number (`Value`, `Std_Dev`)

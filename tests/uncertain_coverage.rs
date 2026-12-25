@@ -83,7 +83,11 @@ fn ada_has_uncertain(ada: &str, name: &str) -> bool {
     let mut rest = ada;
     while let Some(i) = rest.find(&head) {
         let after = &rest[i + head.len()..];
-        let end = after.find(';').unwrap_or(after.len());
+        // The parameter list ends at the word return (a parameter line may end in a semicolon).
+        let end = after
+            .find("return")
+            .or_else(|| after.find(';'))
+            .unwrap_or(after.len());
         let next = after.chars().next().unwrap_or(' ');
         if (next.is_whitespace() || next == '(') && after[..end].contains("measured") {
             return true;
@@ -95,26 +99,12 @@ fn ada_has_uncertain(ada: &str, name: &str) -> bool {
 
 const ADA_PENDING: &[&str] = &[
     "pseudo_dielectric",
-    "rho_from_angles",
-    "pseudo_dielectric_from_angles",
-    "film_reflection",
-    "film_transmission",
-    "film_reflectance",
-    "film_transmittance",
-    "film_phase_thickness",
-    "internal_transmittance",
     "slab_reflectance",
     "slab_transmittance",
     "normal_index",
-    "fresnel_reflection",
-    "fresnel_transmission",
-    "interface_reflectance",
     "interface_transmittance",
     "rough_reflection",
-    "debye_waller_reflection",
     "rough_transmission",
     "rough_interface_reflectance",
-    "quarter_wave_thickness",
-    "quarter_wave_ar_reflectance",
     "v_coat_thicknesses",
 ];

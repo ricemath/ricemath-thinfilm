@@ -353,4 +353,155 @@ is
       end;
    end Ellipsometric_Nsc;
 
+   function Rho_From_Angles
+     (Psi, Phase : Measured; Rho : Real := 0.0) return Ang.Pair_Measured_Result
+   is
+      U : constant Vec := [Psi.Std_Dev, Phase.Std_Dev, 0.0, 0.0];
+      S : constant Status := Check_Spread (U, 2, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Plain : constant Complex_Result :=
+           Rho_From_Angles (Psi.Value, Phase.Value);
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            T  : constant Real := Fn.Sin (Psi.Value) / Fn.Cos (Psi.Value);
+            Sc : constant Real := 1.0 + T * T;
+            Sd : constant Real := Fn.Sin (Phase.Value);
+            Cd : constant Real := Fn.Cos (Phase.Value);
+            Gr : constant Vec := [Sc * Cd, -T * Sd, 0.0, 0.0];
+            Gi : constant Vec := [Sc * Sd, T * Cd, 0.0, 0.0];
+            Nt : constant Ang.Note :=
+              (if U (1) > 0.0
+                 and then (Psi.Value - 2.0 * U (1) <= 0.0
+                           or else Psi.Value + 2.0 * U (1) >= Pi * 0.5)
+               then Near ("psi")
+               else (others => <>));
+         begin
+            return
+              (Ok    => True,
+               Items =>
+                 [Build (Plain.Value.Re, Gr, U, 2, Rho, Nt),
+                  Build (Plain.Value.Im, Gi, U, 2, Rho, Nt)],
+               Grads => [Gr, Gi]);
+         end;
+      end;
+   end Rho_From_Angles;
+
+   function Pseudo_Dielectric_From_Angles
+     (Psi, Phase, Ambient, Angle : Measured; Rho : Real := 0.0)
+      return Ang.Pair_Measured_Result
+   is
+      U : constant Vec :=
+        [Psi.Std_Dev, Phase.Std_Dev, Ambient.Std_Dev, Angle.Std_Dev];
+      V : constant Vec := [Psi.Value, Phase.Value, Ambient.Value, Angle.Value];
+      S : constant Status := Check_Spread (U, 4, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Plain : constant Complex_Result :=
+           Pseudo_Dielectric_From_Angles (V (1), V (2), V (3), V (4));
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            --  rho = tan psi exp (i delta); eps = A^2 s^2 + A^2 s^2 t^2 g^2.
+            T    : constant Real := Fn.Sin (V (1)) / Fn.Cos (V (1));
+            Sc   : constant Real := 1.0 + T * T;
+            Sd   : constant Real := Fn.Sin (V (2));
+            Cd   : constant Real := Fn.Cos (V (2));
+            Rr   : constant Real := T * Cd;
+            Ri   : constant Real := T * Sd;
+            --  d rho / d psi and d rho / d delta
+            Dpr  : constant Real := Sc * Cd;
+            Dpi  : constant Real := Sc * Sd;
+            Ddr  : constant Real := -T * Sd;
+            Ddi  : constant Real := T * Cd;
+            --  g = (1 - rho) / (1 + rho)
+            Dn   : constant Real := (1.0 + Rr) * (1.0 + Rr) + Ri * Ri;
+            Gre  : constant Real := ((1.0 - Rr) * (1.0 + Rr) - Ri * Ri) / Dn;
+            Gim  : constant Real := (-2.0 * Ri) / Dn;
+            --  dg/drho = -2 / (1 + rho)^2 ; (1 + rho)^2 = (a, b)
+            A2   : constant Real := (1.0 + Rr) * (1.0 + Rr) - Ri * Ri;
+            B2   : constant Real := 2.0 * (1.0 + Rr) * Ri;
+            D2   : constant Real := A2 * A2 + B2 * B2;
+            Dgr  : constant Real := -2.0 * A2 / D2;
+            Dgi  : constant Real := 2.0 * B2 / D2;
+            --  d(g^2)/drho = 2 g dg/drho
+            Hr   : constant Real := 2.0 * (Gre * Dgr - Gim * Dgi);
+            Hi   : constant Real := 2.0 * (Gre * Dgi + Gim * Dgr);
+            G2r  : constant Real := Gre * Gre - Gim * Gim;
+            G2i  : constant Real := 2.0 * Gre * Gim;
+            A    : constant Real := V (3);
+            Sn   : constant Real := Fn.Sin (V (4));
+            Cn   : constant Real := Fn.Cos (V (4));
+            Tn   : constant Real := Sn / Cn;
+            P    : constant Real := A * A * Sn * Sn;
+            Q    : constant Real := P * Tn * Tn;
+            Dpa  : constant Real := 2.0 * A * Sn * Sn;
+            Dqa  : constant Real := Dpa * Tn * Tn;
+            Dpt  : constant Real := 2.0 * A * A * Sn * Cn;
+            Dqt  : constant Real :=
+              A * A * (4.0 * Sn**3 / Cn + 2.0 * Sn**5 / Cn**3);
+            --  d eps = dP + dQ g^2 + Q d(g^2)/drho d rho
+            function Rho_Part (Dr, Di : Real) return Real
+            is (Q * (Hr * Dr - Hi * Di));
+            function Rho_Part_I (Dr, Di : Real) return Real
+            is (Q * (Hr * Di + Hi * Dr));
+            Er   : constant Vec :=
+              [Rho_Part (Dpr, Dpi),
+               Rho_Part (Ddr, Ddi),
+               Dpa + Dqa * G2r,
+               Dpt + Dqt * G2r];
+            Ei   : constant Vec :=
+              [Rho_Part_I (Dpr, Dpi),
+               Rho_Part_I (Ddr, Ddi),
+               Dqa * G2i,
+               Dqt * G2i];
+            --  1 + rho near zero: modulus against the spread of its two parts.
+            Zr   : constant Vec := [Dpr, Ddr, 0.0, 0.0];
+            Zi   : constant Vec := [Dpi, Ddi, 0.0, 0.0];
+            Pole : constant Boolean :=
+              Any_Spread (U, 4)
+              and then Fn.Sqrt ((1.0 + Rr) * (1.0 + Rr) + Ri * Ri)
+                       <= 2.0
+                          * Fn.Sqrt
+                              (Deviation (Zr, U, 4, Rho)
+                               **2
+                               + Deviation (Zi, U, 4, Rho)**2);
+            Nt   : Ang.Note := (others => <>);
+         begin
+            if U (1) > 0.0
+              and then (V (1) - 2.0 * U (1) <= 0.0
+                        or else V (1) + 2.0 * U (1) >= Pi * 0.5)
+            then
+               Nt := Near ("psi");
+            elsif U (3) > 0.0 and then V (3) - 2.0 * U (3) <= 0.0 then
+               Nt := Near ("ambient");
+            elsif U (4) > 0.0
+              and then (V (4) - 2.0 * U (4) <= 0.0
+                        or else V (4) + 2.0 * U (4) >= Pi * 0.5)
+            then
+               Nt := Near ("angle");
+            elsif Pole then
+               Nt := Near ("psi");
+            end if;
+            return
+              (Ok    => True,
+               Items =>
+                 [Build (Plain.Value.Re, Er, U, 4, Rho, Nt),
+                  Build (Plain.Value.Im, Ei, U, 4, Rho, Nt)],
+               Grads => [Er, Ei]);
+         end;
+      end;
+   end Pseudo_Dielectric_From_Angles;
+
 end Ricemath_Thinfilm.Ellipsometry;

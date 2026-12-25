@@ -104,7 +104,7 @@ package body Docs_Tests is
 
    --  Helpers of the uncertain form; the page describes them in its own section.
    Helpers : constant String :=
-     " Image Value Std_Dev Note_Of Make_Output Make_Unavailable ";
+     " Image Value Std_Dev Note_Of Make_Output Make_Unavailable Check_Std_Dev ";
 
    procedure Check_Section (Doc : Lines; Name : String) is
       Active : Boolean := False;

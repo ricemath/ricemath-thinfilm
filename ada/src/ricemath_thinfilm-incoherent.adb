@@ -437,6 +437,12 @@ is
    N5 : aliased constant String := "back_reflectance";
    N6 : aliased constant String := "internal";
 
+   IT1 : aliased constant String := "layer.index.re";
+   IT2 : aliased constant String := "layer.index.im";
+   IT3 : aliased constant String := "layer.thickness";
+   IT4 : aliased constant String := "tangential_index";
+   IT5 : aliased constant String := "wavelength";
+
    T_N1 : aliased constant String := "front_transmittance";
    T_N4 : aliased constant String := "back_transmittance";
 
@@ -666,5 +672,100 @@ is
          end;
       end;
    end Cascade_Transmittance;
+
+   function Internal_Transmittance
+     (L                            : Measured_Layer;
+      Tangential_Index, Wavelength : Measured;
+      Rho                          : Real := 0.0)
+      return Internal_Measured_Result
+   is
+      A     : constant array (1 .. 5) of Measured :=
+        [L.Index_Re, L.Index_Im, L.Thickness, Tangential_Index, Wavelength];
+      U     : Vec := [others => 0.0];
+      V     : Vec := [others => 0.0];
+      Names : constant Name_List :=
+        [IT1'Access, IT2'Access, IT3'Access, IT4'Access, IT5'Access];
+   begin
+      for I in 1 .. 5 loop
+         U (I) := A (I).Std_Dev;
+         V (I) := A (I).Value;
+      end loop;
+      declare
+         S : constant Status := Check_Spread (U, 5, Rho);
+      begin
+         if not S.Ok then
+            return (Ok => False, Failure => S.Failure);
+         end if;
+      end;
+      declare
+         Plain : constant Result :=
+           Internal_Transmittance
+             ((Index => (Re => V (1), Im => V (2)), Thickness => V (3)),
+              V (4),
+              V (5));
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            N   : constant Complex := (Re => V (1), Im => V (2));
+            Q   : constant Complex := Q_Of (N, V (4));
+            --  dq = (N dN - xi dxi) / q, so the slopes of Im q follow.
+            Nq  : constant Complex := N / Q;
+            Xq  : constant Complex := (Re => -V (4), Im => 0.0) / Q;
+            K   : constant Real := 4.0 * Pi * V (3) / V (5);
+            Gq  : constant Vec := [Nq.Im, Nq.Re, 0.0, Xq.Im, 0.0, 0.0];
+            Nom : constant Real := Plain.Value;
+            G   : Vec;
+         begin
+            G (1) := -Nom * K * Gq (1);
+            G (2) := -Nom * K * Gq (2);
+            G (3) := -Nom * (4.0 * Pi / V (5)) * Q.Im;
+            G (4) := -Nom * K * Gq (4);
+            G (5) := Nom * (4.0 * Pi * V (3) / (V (5) * V (5))) * Q.Im;
+            G (6) := 0.0;
+            declare
+               Gr : Internal_Gradient := [others => 0.0];
+               Nt : Ang.Note := (others => <>);
+            begin
+               for I in 1 .. 5 loop
+                  if not Finite (G (I)) then
+                     return
+                       (Ok   => True,
+                        Item => Ang.Make_Unavailable (Names (I).all),
+                        Grad => Gr);
+                  end if;
+               end loop;
+               for I in 1 .. 5 loop
+                  if U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0 then
+                     Nt :=
+                       (Kind   => Ang.Near_Limit,
+                        Detail => To_Text (Names (I).all));
+                     exit;
+                  end if;
+               end loop;
+               declare
+                  Sd : constant Real := Deviation (G, U, 5, Rho);
+               begin
+                  if not Finite (Sd) then
+                     return
+                       (Ok   => True,
+                        Item =>
+                          Ang.Make_Unavailable
+                            ("input uncertainty gives a nonfinite std_dev"),
+                        Grad => Gr);
+                  end if;
+                  for I in 1 .. 5 loop
+                     Gr (I) := G (I);
+                  end loop;
+                  return
+                    (Ok   => True,
+                     Item => Ang.Make_Output (Nom, Sd, Nt),
+                     Grad => Gr);
+               end;
+            end;
+         end;
+      end;
+   end Internal_Transmittance;
 
 end Ricemath_Thinfilm.Incoherent;

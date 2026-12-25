@@ -87,4 +87,17 @@ is
    function Ellipsometric_Nsc
      (Psi, Phase : Measured; Rho : Real := 0.0) return Triple_Measured_Result;
 
+   --  Uncertain form of Rho_From_Angles. Inputs: psi, delta. Outputs: the real and the
+   --  imaginary part. The note is near_limit (psi) when psi is within 2 Std_Dev of 0 or pi/2.
+   function Rho_From_Angles
+     (Psi, Phase : Measured; Rho : Real := 0.0)
+      return Ang.Pair_Measured_Result;
+
+   --  Uncertain form of Pseudo_Dielectric_From_Angles. Inputs: psi, delta, ambient, angle.
+   --  Outputs: the real and the imaginary part. The note is near_limit for the first input
+   --  near a limit (psi, ambient, angle), or near_limit (psi) near the pole rho = -1.
+   function Pseudo_Dielectric_From_Angles
+     (Psi, Phase, Ambient, Angle : Measured; Rho : Real := 0.0)
+      return Ang.Pair_Measured_Result;
+
 end Ricemath_Thinfilm.Ellipsometry;

@@ -39,6 +39,18 @@ is
       Std_Dev : Real := 0.0;
    end record;
 
+   --  A complex input with an uncertainty, as in the C header: the real part and the
+   --  imaginary part, each with its Std_Dev. The correlation between the two parts is
+   --  the Rho of the call, as for the other inputs.
+   type Measured_Complex is record
+      Re : Measured;
+      Im : Measured;
+   end record;
+
+   --  Invalid_Input "std_dev" when a Std_Dev of Z is not finite or is below 0, as for a
+   --  Measured number.
+   function Check_Std_Dev (Z : Measured_Complex) return Status;
+
    --  What a reader must know about an output. Image shows it as text.
    type Note_Kind is (Clear, Near_Limit, Unavailable);
 

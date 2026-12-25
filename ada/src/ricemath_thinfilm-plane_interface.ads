@@ -4,6 +4,8 @@
 --  index xi = n0 sin (theta0) is dimensionless. The p convention gives r_p = -r_s at normal
 --  incidence. Every function checks its inputs first, in the order of its arguments.
 
+with Ricemath_Thinfilm.Angles;
+
 generic
    type Real is digits <>;
 package Ricemath_Thinfilm.Plane_Interface with
@@ -11,6 +13,57 @@ package Ricemath_Thinfilm.Plane_Interface with
 is
 
    subtype Real_Type is Real;
+
+   --  Uncertain forms use the types of Angles: a Measured number for a real input and a
+   --  Measured_Complex for a complex one. Rho is the one correlation of every pair of the
+   --  real inputs (incident re, im, transmitted re, im, then the tangential index).
+   package Ang is new Ricemath_Thinfilm.Angles (Real);
+   subtype Measured is Ang.Measured;
+   subtype Measured_Complex is Ang.Measured_Complex;
+   type Interface_Gradient is array (1 .. 5) of Real;
+   --  Gradient of a rough form: the five inputs above, then wavelength and roughness.
+   type Rough_Gradient is array (1 .. 7) of Real;
+
+   type Interface_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Item : Ang.Output;
+            Grad : Interface_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   --  Uncertain result of a complex output: one Output and one gradient for the real part
+   --  and for the imaginary part. A part with no finite standard deviation is Unavailable;
+   --  both parts Unavailable is the error No_Value.
+   type Complex_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Re_Item : Ang.Output;
+            Im_Item : Ang.Output;
+            Re_Grad : Interface_Gradient := [others => 0.0];
+            Im_Grad : Interface_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   --  Uncertain result of a complex output of a rough form (seven inputs).
+   type Rough_Complex_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Re_Item : Ang.Output;
+            Im_Item : Ang.Output;
+            Re_Grad : Rough_Gradient := [others => 0.0];
+            Im_Grad : Rough_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
 
    package Ty is new Ricemath_Thinfilm.Types (Real);
 
@@ -92,6 +145,22 @@ is
      (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
       return Complex_Result;
 
+   --  Uncertain forms of Fresnel_Reflection and Fresnel_Transmission. Errors, the value
+   --  bits, the gradient order and the No_Value rule are those of the uncertain
+   --  Interface_Reflectance below; the real part and the imaginary part of r (or t) are
+   --  two outputs, each with a gradient.
+   function Fresnel_Reflection
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real := 0.0) return Complex_Measured_Result;
+
+   function Fresnel_Transmission
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real := 0.0) return Complex_Measured_Result;
+
    --  Reflectance R = |r|^2, dimensionless. Errors as Fresnel_Reflection.
    function Interface_Reflectance
      (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
@@ -99,6 +168,17 @@ is
 
    --  Transmittance T = |t|^2 f_t / f_i, dimensionless. Errors as Fresnel_Reflection;
    --  No_Value also when the incident normal flux is <= 0.
+   --  Uncertain form of Interface_Reflectance. Errors: Invalid_Input "std_dev" and
+   --  "correlation" first, then the errors of the plain function; No_Value when the
+   --  derivative has no direction (n within 2 Std_Dev of the tangential index with k
+   --  within 2 Std_Dev of 0). The value has the bits of the plain result. Gradient order:
+   --  incident re, im, transmitted re, im, tangential index.
+   function Interface_Reflectance
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real := 0.0) return Interface_Measured_Result;
+
    function Interface_Transmittance
      (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
       return Result;
@@ -116,6 +196,18 @@ is
      (Pol                       : Polarization;
       Incident, Transmitted     : Complex;
       Xi, Wavelength, Roughness : Real) return Complex_Result;
+
+   --  Uncertain form of Debye_Waller_Reflection. Errors: Invalid_Input "std_dev" and
+   --  "correlation" first, then the errors of the plain function; No_Value when the
+   --  derivative has no direction (as the uncertain Fresnel_Reflection) or both parts have
+   --  no finite standard deviation. The value has the bits of the plain result. Gradient
+   --  order: incident re, im, transmitted re, im, tangential index, wavelength, roughness.
+   function Debye_Waller_Reflection
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
+      Xi, Wavelength, Roughness : Measured;
+      Rho                       : Real := 0.0)
+      return Rough_Complex_Measured_Result;
 
    --  Rough transmission: t exp ((k1 - k2)^2 sigma^2 / 2). Errors as Rough_Reflection.
    function Rough_Transmission

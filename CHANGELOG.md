@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go: every function with a `U` and `Propagate` form in the C header has one in `go/`, except 22 listed with a reason in `docs/uncertainty-scope.md`; `docs/go.md` gives a plain call and an uncertain call for each. The gate runs `tests/go_uncertain_coverage.rs`. Plain calls do not change.
 - Ada: `Ellipsometric_Angles` and `Ellipsometric_Nsc` accept `Measured` inputs (optional correlation `Rho`) and give the value, the standard deviation, the gradient and the note. Plain calls do not change.
 - Ada: `Bragg_Reflectance`, `Ideal_Ar_Index` and `Bragg_Bandwidth` accept `Measured` inputs (optional correlation `Rho`) and give a `Measured_Result`. Plain calls do not change.
 - Python: `wheels.yml` builds a source package (it installs with no built C library) and wheels for free-threaded Python 3.14t; both are uploaded as `extra-...` artifacts and are not published. New feature `free-threaded` in `python/pyo3`; the default build does not change.

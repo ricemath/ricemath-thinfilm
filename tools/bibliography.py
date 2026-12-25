@@ -303,10 +303,10 @@ def make_bib(works: dict) -> str:
             (
                 f"@{BIB_KINDS[w['kind']]}{{{key},",
                 f"  author = {{{' and '.join(w.get('authors', []))}}},",
+                f"  title = {{{w.get('title', '')}}},",
+                f"  year = {{{w.get('year', 'missing')}}},",
             )
         )
-        out.append(f"  title = {{{w.get('title', '')}}},")
-        out.append(f"  year = {{{w.get('year', 'missing')}}},")
         out.extend(f"  {b} = {{{w[k]}}}," for k, b in BIB_FIELDS if k in w)
         out.extend((f"  note = {{checked: {w.get('checked', 'no')}}}", "}\n"))
     return "\n".join(out)

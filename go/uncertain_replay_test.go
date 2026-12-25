@@ -58,6 +58,14 @@ func replayTable() map[string]replayFn {
 		"rough_transmission":          cplx(RoughTransmissionPropagate[float64]),
 		"interface_reflectance":       realP(InterfaceReflectancePropagate[float64]),
 		"rough_interface_reflectance": realP(RoughInterfaceReflectancePropagate[float64]),
+		"v_coat_thicknesses": func(v, u []float64, r [][]float64, c int, _ Polarization) (Result[float64], error) {
+			x, err := VCoatThicknessesPropagate(v, u, r)
+			return x[c], err
+		},
+		"ellipsometric_nsc": func(v, u []float64, r [][]float64, c int, _ Polarization) (Result[float64], error) {
+			x, err := EllipsometricNscPropagate(v, u, r)
+			return x[c], err
+		},
 		"tir_phase_shifts": func(v, u []float64, r [][]float64, c int, _ Polarization) (Result[float64], error) {
 			x, err := TirPhaseShiftsPropagate(v, u, r)
 			return x[c], err

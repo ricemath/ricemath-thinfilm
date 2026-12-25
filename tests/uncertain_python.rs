@@ -3,6 +3,7 @@
 
 #![cfg(unix)]
 
+#[cfg(test)]
 mod tool_present;
 
 use std::path::Path;

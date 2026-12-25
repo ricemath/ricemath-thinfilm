@@ -5,6 +5,7 @@
 #[cfg(test)]
 mod common;
 
+#[cfg(test)]
 mod tool_present;
 
 use std::io::Write;

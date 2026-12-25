@@ -1,6 +1,7 @@
 //! Release and documentation integration of the optional uncertainty header.
 #![cfg(unix)]
 
+#[cfg(test)]
 mod tool_present;
 
 use core::error::Error;

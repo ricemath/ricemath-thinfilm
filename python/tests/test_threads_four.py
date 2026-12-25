@@ -29,15 +29,16 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
 def test_import_keeps_gil_state() -> None:
     """Given the GIL is off before the import, when the package is imported, then it stays off."""
-    check = (
-        "import sys\n"
-        "if not hasattr(sys, '_is_gil_enabled') or sys._is_gil_enabled():\n"
-        "    raise SystemExit(0)\n"
-        "import pyrmaththinfilm\n"
-        "raise SystemExit(1 if sys._is_gil_enabled() else 0)\n"
-    )
     done = subprocess.run(  # The executable and code are fixed test inputs.
-        [sys.executable, "-c", check],
+        [
+            sys.executable,
+            "-c",
+            "import sys\n"
+            "if not hasattr(sys, '_is_gil_enabled') or sys._is_gil_enabled():\n"
+            "    raise SystemExit(0)\n"
+            "import pyrmaththinfilm\n"
+            "raise SystemExit(1 if sys._is_gil_enabled() else 0)\n",
+        ],
         check=False,
         timeout=30,
     )

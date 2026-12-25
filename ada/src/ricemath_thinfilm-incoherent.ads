@@ -3,6 +3,7 @@
 --  wavelength), q the normal index. Cascade: R = Rf + Tf Tf' Rb a^2 / (1 - Rf' Rb a^2),
 --  T = Tf Tb a / (1 - Rf' Rb a^2). Inputs are checked first, in the order of the arguments.
 
+with Ricemath_Thinfilm.Angles;
 with Ricemath_Thinfilm.Plane_Interface;
 
 generic
@@ -17,6 +18,23 @@ is
    subtype Result is P.Result;
 
    type Layer_Array is array (Positive range <>) of Layer;
+
+   --  Uncertain forms use the types of Angles. The cascade has up to 6 inputs, so its
+   --  result holds a gradient of 6 places (order of the inputs).
+   package Ang is new Ricemath_Thinfilm.Angles (Real);
+   subtype Measured is Ang.Measured;
+   type Cascade_Gradient is array (1 .. 6) of Real;
+
+   type Cascade_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Item : Ang.Output;
+            Grad : Cascade_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
 
    --  a = exp (-4 pi d Im q / wavelength), dimensionless. Errors: Invalid_Input "layer"
    --  (index, then thickness), "tangential_index" (>= 0), "wavelength" (> 0); No_Value for a
@@ -42,6 +60,29 @@ is
       Back_Reflectance       : Real;
       Back_Transmittance     : Real;
       Internal               : Real) return Result;
+
+   --  Uncertain forms of the two cascade functions. The value has the bits of the plain
+   --  result. Rho is the correlation of every pair of inputs (-1 .. 1, default 0); a bad
+   --  Rho gives Invalid_Input "correlation", a bad Std_Dev gives Invalid_Input "std_dev"
+   --  (both checked first); a plain error is returned as it is. An input with a Std_Dev
+   --  within 2 Std_Dev of 0 or 1 gives the Near_Limit note. A non-finite slope gives an
+   --  Unavailable output. There is no seam.
+   function Cascade_Reflectance
+     (Front_Reflectance        : Measured;
+      Front_Transmittance      : Measured;
+      Front_Reflectance_Back   : Measured;
+      Front_Transmittance_Back : Measured;
+      Back_Reflectance         : Measured;
+      Internal                 : Measured;
+      Rho                      : Real := 0.0) return Cascade_Measured_Result;
+
+   function Cascade_Transmittance
+     (Front_Transmittance    : Measured;
+      Front_Reflectance_Back : Measured;
+      Back_Reflectance       : Measured;
+      Back_Transmittance     : Measured;
+      Internal               : Measured;
+      Rho                    : Real := 0.0) return Cascade_Measured_Result;
 
    --  Reflectance of a bare slab: the cascade of its two interfaces. Errors: Invalid_Input
    --  "ambient", "slab" (index, then thickness), "exit", "wavelength", "angle" (finite, in

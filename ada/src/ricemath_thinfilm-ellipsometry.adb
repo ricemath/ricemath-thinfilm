@@ -168,4 +168,189 @@ is
       end if;
       return Pseudo_Dielectric (Rho.Value, (1.0, 0.0), Ambient, Angle);
    end Pseudo_Dielectric_From_Angles;
+
+   ---------------------------------------------------------------------------
+   --  Uncertain forms
+   ---------------------------------------------------------------------------
+
+   subtype Vec is Ang.Gradient;
+
+   --  Std_Dev and Rho checks, before any other work.
+   function Check_Spread (U : Vec; N : Positive; Rho : Real) return Status is
+   begin
+      for I in 1 .. N loop
+         if not Finite (U (I)) or else U (I) < 0.0 then
+            return
+              (Ok      => False,
+               Failure =>
+                 Invalid ("std_dev", "must be finite and not negative"));
+         end if;
+      end loop;
+      if not Finite (Rho)
+        or else Rho > 1.0
+        or else Rho < -1.0
+        or else Rho * Real (N - 1) < -1.0
+      then
+         return
+           (Ok      => False,
+            Failure => Invalid ("correlation", "not a correlation matrix"));
+      end if;
+      return (Ok => True);
+   end Check_Spread;
+
+   --  Square root of the variance: the full gradient and the matrix with 1 on the
+   --  diagonal and Rho elsewhere.
+   function Deviation (G, U : Vec; N : Positive; Rho : Real) return Real is
+      Sum : Real := 0.0;
+   begin
+      for I in 1 .. N loop
+         for J in 1 .. N loop
+            Sum :=
+              Sum
+              + G (I) * U (I) * G (J) * U (J) * (if I = J then 1.0 else Rho);
+         end loop;
+      end loop;
+      return Fn.Sqrt (Real'Max (Sum, 0.0));
+   end Deviation;
+
+   function Any_Spread (U : Vec; N : Positive) return Boolean is
+   begin
+      for I in 1 .. N loop
+         if U (I) > 0.0 then
+            return True;
+         end if;
+      end loop;
+      return False;
+   end Any_Spread;
+
+   --  An output with the value of the plain result; unavailable when the deviation is not
+   --  finite.
+   function Build
+     (Value : Real; G, U : Vec; N : Positive; Rho : Real; Nt : Ang.Note)
+      return Ang.Output
+   is
+      Sd : constant Real := Deviation (G, U, N, Rho);
+   begin
+      if not Finite (Sd) then
+         return Ang.Make_Unavailable ("the standard deviation is not finite");
+      end if;
+      return Ang.Make_Output (Value, Sd, Nt);
+   end Build;
+
+   function Near (Name : String) return Ang.Note
+   is ((Kind => Ang.Near_Limit, Detail => To_Text (Name)));
+
+   function Ellipsometric_Angles
+     (Rp_Re, Rp_Im, Rs_Re, Rs_Im : Measured; Rho : Real := 0.0)
+      return Ang.Pair_Measured_Result
+   is
+      U : constant Vec :=
+        [Rp_Re.Std_Dev, Rp_Im.Std_Dev, Rs_Re.Std_Dev, Rs_Im.Std_Dev];
+      S : constant Status := Check_Spread (U, 4, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         A     : constant Real := Rp_Re.Value;
+         B     : constant Real := Rp_Im.Value;
+         C     : constant Real := Rs_Re.Value;
+         D     : constant Real := Rs_Im.Value;
+         Plain : constant Pair_Result := Ellipsometric_Angles ((A, B), (C, D));
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            Mp   : constant Real := Fn.Sqrt (A * A + B * B);
+            Ms   : constant Real := Fn.Sqrt (C * C + D * D);
+            Zre  : constant Real := A * C + B * D;
+            Zim  : constant Real := B * C - A * D;
+            Den  : constant Real := Mp * Mp + Ms * Ms;
+            Dmp  : constant Vec := [A / Mp, B / Mp, 0.0, 0.0];
+            Dms  : constant Vec := [0.0, 0.0, C / Ms, D / Ms];
+            Dre  : constant Vec := [C, D, A, B];
+            Dim  : constant Vec := [-D, C, B, -A];
+            Den2 : constant Real := Zre * Zre + Zim * Zim;
+            Gp   : Vec;
+            Gd   : Vec;
+            Np   : Ang.Note := (others => <>);
+            Nd   : Ang.Note := (others => <>);
+            Any  : constant Boolean := Any_Spread (U, 4);
+         begin
+            for I in 1 .. 4 loop
+               Gp (I) := (Ms * Dmp (I) - Mp * Dms (I)) / Den;
+               Gd (I) := (Zre * Dim (I) - Zim * Dre (I)) / Den2;
+            end loop;
+            if Any and then Mp <= 2.0 * Deviation (Dmp, U, 4, Rho) then
+               Np := Near ("r_p");
+            elsif Any and then Ms <= 2.0 * Deviation (Dms, U, 4, Rho) then
+               Np := Near ("r_s");
+            end if;
+            if Zre < 0.0
+              and then Any
+              and then abs Zim <= 2.0 * Deviation (Dim, U, 4, Rho)
+            then
+               Nd := Near ("delta");
+            end if;
+            declare
+               Op : constant Ang.Output :=
+                 Build (Plain.Value (1), Gp, U, 4, Rho, Np);
+               Od : constant Ang.Output :=
+                 Build (Plain.Value (2), Gd, U, 4, Rho, Nd);
+            begin
+               return (Ok => True, Items => [Op, Od], Grads => [Gp, Gd]);
+            end;
+         end;
+      end;
+   end Ellipsometric_Angles;
+
+   function Ellipsometric_Nsc
+     (Psi, Phase : Measured; Rho : Real := 0.0) return Triple_Measured_Result
+   is
+      U : constant Vec := [Psi.Std_Dev, Phase.Std_Dev, 0.0, 0.0];
+      S : constant Status := Check_Spread (U, 2, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Plain : constant Triple_Result :=
+           Ellipsometric_Nsc (Psi.Value, Phase.Value);
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            Sn : constant Real := Fn.Sin (2.0 * Psi.Value);
+            Cs : constant Real := Fn.Cos (2.0 * Psi.Value);
+            Sd : constant Real := Fn.Sin (Phase.Value);
+            Cd : constant Real := Fn.Cos (Phase.Value);
+            G1 : constant Vec := [-2.0 * Sn, 0.0, 0.0, 0.0];
+            G2 : constant Vec := [2.0 * Cs * Cd, -Sn * Sd, 0.0, 0.0];
+            G3 : constant Vec := [2.0 * Cs * Sd, Sn * Cd, 0.0, 0.0];
+            Nt : constant Ang.Note :=
+              (if U (1) > 0.0
+                 and then (Psi.Value - 2.0 * U (1) <= 0.0
+                           or else Psi.Value + 2.0 * U (1) >= Pi * 0.5)
+               then Near ("psi")
+               else (others => <>));
+            O1 : constant Ang.Output :=
+              Build (Plain.Value (1), G1, U, 2, Rho, Nt);
+            O2 : constant Ang.Output :=
+              Build (Plain.Value (2), G2, U, 2, Rho, Nt);
+            O3 : constant Ang.Output :=
+              Build (Plain.Value (3), G3, U, 2, Rho, Nt);
+         begin
+            return
+              (Ok    => True,
+               Items => [O1, O2, O3],
+               Grads =>
+                 [[G1 (1), G1 (2), 0.0, 0.0],
+                  [G2 (1), G2 (2), 0.0, 0.0],
+                  [G3 (1), G3 (2), 0.0, 0.0]]);
+         end;
+      end;
+   end Ellipsometric_Nsc;
+
 end Ricemath_Thinfilm.Ellipsometry;

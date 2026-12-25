@@ -1,5 +1,6 @@
 --  Ellipsometry uses dimensionless indices and coefficients. All angles are radians.
 with Ricemath_Thinfilm.Plane_Interface, Ricemath_Thinfilm.Stack;
+with Ricemath_Thinfilm.Angles;
 
 generic
    with package P is new Ricemath_Thinfilm.Plane_Interface (<>);
@@ -54,4 +55,36 @@ is
    --  Errors propagate from Rho_From_Angles then Pseudo_Dielectric.
    function Pseudo_Dielectric_From_Angles
      (Psi, Phase, Ambient, Angle : Real) return P.Complex_Result;
+   --  Uncertain forms use the types of Angles: one Measured number for each real input, in
+   --  the order of the plain function (a complex input is its real part, then its imaginary
+   --  part). Rho is the one correlation of every pair of inputs. The value has the bits of
+   --  the plain result. Errors: Invalid_Input "std_dev" and "correlation" first, then the
+   --  errors of the plain function. Gradient order: the Measured inputs.
+   package Ang is new Ricemath_Thinfilm.Angles (Real);
+   subtype Measured is Ang.Measured;
+   type Triple_Output is array (1 .. 3) of Ang.Output;
+   type Triple_Gradient is array (1 .. 3) of Ang.Gradient;
+   type Triple_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Items : Triple_Output;
+            Grads : Triple_Gradient := [others => [others => 0.0]];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   --  Uncertain form of Ellipsometric_Angles. Inputs: r_p.re, r_p.im, r_s.re, r_s.im.
+   --  The note is near_limit (r_p, r_s) when a modulus is within 2 Std_Dev of 0, and
+   --  near_limit (delta) when the phase is near the cut of the negative real axis.
+   function Ellipsometric_Angles
+     (Rp_Re, Rp_Im, Rs_Re, Rs_Im : Measured; Rho : Real := 0.0)
+      return Ang.Pair_Measured_Result;
+
+   --  Uncertain form of Ellipsometric_Nsc. Inputs: psi, delta. The note is near_limit
+   --  (psi) when psi is within 2 Std_Dev of 0 or pi/2.
+   function Ellipsometric_Nsc
+     (Psi, Phase : Measured; Rho : Real := 0.0) return Triple_Measured_Result;
+
 end Ricemath_Thinfilm.Ellipsometry;

@@ -173,7 +173,7 @@ is
    --  Uncertain forms
    ---------------------------------------------------------------------------
 
-   type Vec is array (1 .. 4) of Real;
+   subtype Vec is Ang.Gradient;
 
    --  Std_Dev and Rho checks, before any other work.
    function Check_Spread (U : Vec; N : Positive; Rho : Real) return Status is

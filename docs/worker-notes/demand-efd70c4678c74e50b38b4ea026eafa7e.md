@@ -12,3 +12,4 @@ Plan: add per-function plain/uncertain example table to docs/go.md, Go section i
 Edited generator (go section from coverage test), go.md table, CHANGELOG; lint fixed; waiting on gate.
 - 2026-12-25T09:31:29Z launcher: no commit for 60 s; 816 s elapsed. Files changed so far: CHANGELOG.md, docs/go.md, docs/uncertainty-scope.md, docs/worker-notes/demand-efd70c4678c74e50b38b4ea026eafa7e.md, tools/oracle/gen_uncertainty_scope.py.
 - 2026-12-25T09:32:30Z launcher: no commit for 60 s; 877 s elapsed. Files changed so far: CHANGELOG.md, docs/go.md, docs/uncertainty-scope.md, docs/worker-notes/demand-efd70c4678c74e50b38b4ea026eafa7e.md, tools/oracle/gen_uncertainty_scope.py.
+- 2026-12-25T09:33:30Z launcher: no commit for 60 s; 937 s elapsed. Files changed so far: CHANGELOG.md, docs/go.md, docs/uncertainty-scope.md, docs/worker-notes/demand-efd70c4678c74e50b38b4ea026eafa7e.md, tools/oracle/gen_uncertainty_scope.py.

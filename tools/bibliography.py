@@ -30,7 +30,7 @@ PAID = "only a paid standard; closed by the owner's decision of 2026-12-25"
 
 
 def slug(heading: str) -> str:
-    """The anchor that GitHub gives to a heading."""
+    """Return the anchor that GitHub gives to a heading."""
     s = heading.strip().lower()
     s = re.sub(r"[^\w\- ]", "", s)
     return s.replace(" ", "-")
@@ -58,7 +58,7 @@ def public_functions(root: Path) -> dict[str, str]:
     return found
 
 
-def load(root: Path):
+def load(root: Path) -> tuple[dict, dict, dict[str, str], set[str]]:
     """Read the register files. Return works, functions, gaps (name -> reason), first."""
     b = root / "docs/bibliography"
     works = tomllib.loads((b / "works.toml").read_text(encoding="utf-8"))
@@ -74,7 +74,7 @@ def load(root: Path):
 
 
 def headings(root: Path, target: str) -> set[str] | None:
-    """The anchors of a method file, or None when the file is missing."""
+    """Return the anchors of a method file, or None when the file is missing."""
     path = root / target
     if not path.is_file():
         return None
@@ -84,8 +84,8 @@ def headings(root: Path, target: str) -> set[str] | None:
     }
 
 
-def is_complete(name: str, funcs: dict, root: Path, seen=()) -> bool:
-    """True when the entry of a function is complete (see the README)."""
+def is_complete(name: str, funcs: dict, root: Path, seen: tuple = ()) -> bool:
+    """Return True when the entry of a function is complete (see the README)."""
     e = funcs.get(name)
     if not e:
         return False
@@ -101,49 +101,54 @@ def is_complete(name: str, funcs: dict, root: Path, seen=()) -> bool:
 
 
 def section_ok(e: dict, root: Path) -> bool:
-    """True when the method section of an entry exists."""
+    """Return True when the method section of an entry exists."""
     target, _, anchor = e.get("method", "").partition("#")
     anchors = headings(root, target) if target else None
     return anchors is not None and anchor in anchors
 
 
-def check(root: Path) -> list[str]:
-    """Return the faults of the register."""
+def check_entry(name: str, e: dict, works: dict, root: Path) -> list[str]:
+    """Return the faults of one entry of functions.toml."""
     faults: list[str] = []
-    works, funcs, gaps, first = load(root)
-    public = public_functions(root)
-    for key, w in works.items():
-        if w.get("kind") not in WORK_KINDS:
-            faults.append(f"work {key}: kind must be one of {sorted(WORK_KINDS)}")
-    for name, e in funcs.items():
-        if name not in public and not (name.endswith("::*") and any(
-                p.startswith(name[:-1]) for p in public)):
-            faults.append(f"{name}: no such public function in src/; remove the entry")
-        if e.get("kind") not in KINDS:
-            faults.append(f"{name}: kind must be one of {sorted(KINDS)}")
-        if e.get("kind") == "same-as" and e.get("of") not in funcs:
-            faults.append(f"{name}: same-as needs `of` = an entry of the register")
-        if e.get("kind") != "same-as":
-            target, _, anchor = e.get("method", "").partition("#")
-            anchors = headings(root, target) if target else None
-            if anchors is None or anchor not in anchors:
-                faults.append(f"{name}: write the section {e.get('method', '(no method key)')}")
-        for r in e.get("refs", []):
-            if r.get("work") not in works:
-                faults.append(f"{name}: ref names no work: {r.get('work')}; add it to works.toml")
-            if r.get("read") not in READS:
-                faults.append(f"{name}: read must be direct, via or none")
-            if r.get("role") not in ROLES:
-                faults.append(f"{name}: role must be one of {sorted(ROLES)}")
-            if r.get("read") == "via" and r.get("via") not in works:
-                faults.append(f"{name}: read via needs `via` = the key of the work that was read")
-            if r.get("read") in ("direct", "via") and r.get("locator") in (None, "", "missing"):
-                faults.append(f"{name}: a direct or via ref needs a locator; write one you read")
+    if e.get("kind") not in KINDS:
+        faults.append(f"{name}: kind must be one of {sorted(KINDS)}")
+    if e.get("kind") != "same-as" and not section_ok(e, root):
+        faults.append(f"{name}: write the section {e.get('method', '(no method key)')}")
+    for r in e.get("refs", []):
+        faults.extend(check_ref(name, r, works))
+    return faults
+
+
+def check_ref(name: str, r: dict, works: dict) -> list[str]:
+    """Return the faults of one ref of a function."""
+    faults: list[str] = []
+    if r.get("work") not in works:
+        faults.append(f"{name}: ref names no work: {r.get('work')}; add it to works.toml")
+    if r.get("read") not in READS:
+        faults.append(f"{name}: read must be direct, via or none")
+    if r.get("role") not in ROLES:
+        faults.append(f"{name}: role must be one of {sorted(ROLES)}")
+    if r.get("read") == "via" and r.get("via") not in works:
+        faults.append(f"{name}: read via needs `via` = the key of the work that was read")
+    if r.get("read") in ("direct", "via") and r.get("locator") in (None, "", "missing"):
+        faults.append(f"{name}: a direct or via ref needs a locator; write one you read")
+    return faults
+
+
+def has_entry(name: str, funcs: dict) -> bool:
+    """Return True when a name has an entry, or its type has a `Type::*` entry."""
+    return name in funcs or f"{name.split('::')[0]}::*" in funcs
+
+
+def check_gaps(public: dict, funcs: dict, gaps: dict, first: set, root: Path) -> list[str]:
+    """Return the faults of the gap list against the entries and src/."""
+    faults: list[str] = []
     for name in sorted(public):
-        if name not in funcs and f"{name.split('::')[0]}::*" not in funcs and name not in gaps:
+        if not has_entry(name, funcs) and name not in gaps:
             faults.append(
                 f"{name}: public function with no entry; add it to docs/bibliography/"
-                "functions.toml, or to docs/missing-citations.txt with a reason")
+                "functions.toml, or to docs/missing-citations.txt with a reason",
+            )
     for name, reason in gaps.items():
         if name not in public:
             faults.append(f"{name}: gap name does not exist in src/; remove the line")
@@ -153,17 +158,39 @@ def check(root: Path) -> list[str]:
             faults.append(f"{name}: write the reason after the tab in missing-citations.txt")
         if name in funcs and is_complete(name, funcs, root):
             faults.append(f"{name}: complete, so remove it from docs/missing-citations.txt")
-    for name in sorted(funcs):
-        if name not in gaps and not is_complete(name, funcs, root):
-            faults.append(
-                f"{name}: not complete; add it to docs/missing-citations.txt with a reason")
+    faults.extend(
+        f"{name}: not complete; add it to docs/missing-citations.txt with a reason"
+        for name in sorted(funcs)
+        if name not in gaps and not is_complete(name, funcs, root)
+    )
+    return faults
+
+
+def check(root: Path) -> list[str]:
+    """Return the faults of the register."""
+    faults: list[str] = []
+    works, funcs, gaps, first = load(root)
+    public = public_functions(root)
+    faults.extend(
+        f"work {key}: kind must be one of {sorted(WORK_KINDS)}"
+        for key, w in works.items()
+        if w.get("kind") not in WORK_KINDS
+    )
+    for name, e in funcs.items():
+        wild = name.endswith("::*") and any(p.startswith(name[:-1]) for p in public)
+        if name not in public and not wild:
+            faults.append(f"{name}: no such public function in src/; remove the entry")
+        if e.get("kind") == "same-as" and e.get("of") not in funcs:
+            faults.append(f"{name}: same-as needs `of` = an entry of the register")
+        faults.extend(check_entry(name, e, works, root))
+    faults.extend(check_gaps(public, funcs, gaps, first, root))
     faults.extend(check_specs(root, works, funcs))
     faults.extend(check_written(root))
     return faults
 
 
 def check_specs(root: Path, works: dict, funcs: dict) -> list[str]:
-    """A spec citation with `work:` may not say more than the register."""
+    """Check that a spec citation with `work:` says no more than the register."""
     best: dict[str, int] = {}
     for e in funcs.values():
         for r in e.get("refs", []):
@@ -171,7 +198,8 @@ def check_specs(root: Path, works: dict, funcs: dict) -> list[str]:
     faults = []
     for spec in sorted((root / "spec").glob("*.yaml")):
         text = spec.read_text(encoding="utf-8")
-        for m in re.finditer(r"^\s+work:\s*(\S+)\s*\n(?:.*\n)*?\s+read:\s*(\S+)", text, re.MULTILINE):
+        pattern = r"^\s+work:\s*(\S+)\s*\n(?:.*\n)*?\s+read:\s*(\S+)"
+        for m in re.finditer(pattern, text, re.MULTILINE):
             key, read = m.group(1), m.group(2)
             if key not in works:
                 faults.append(f"{spec.name}: citation names no work: {key}")
@@ -181,13 +209,12 @@ def check_specs(root: Path, works: dict, funcs: dict) -> list[str]:
 
 
 def outputs(root: Path) -> dict[Path, str]:
-    """The text of each written file, by path."""
+    """Return the text of each written file, by path."""
     works, funcs, gaps, _ = load(root)
     out: dict[Path, str] = {}
     out[root / "docs/bibliography/works.bib"] = make_bib(works)
     out[root / "docs/pages/bibliography.md"] = make_page(works, funcs, gaps, root)
-    for path, text in rustdoc_outputs(root, works, funcs, gaps).items():
-        out[path] = text
+    out.update(rustdoc_outputs(root, works, funcs, gaps))
     fpath = root / "docs/pages/functions.md"
     if fpath.is_file():
         out[fpath] = functions_page(fpath.read_text(encoding="utf-8"), works, funcs, gaps)
@@ -195,8 +222,8 @@ def outputs(root: Path) -> dict[Path, str]:
 
 
 def check_written(root: Path) -> list[str]:
-    """A written file must equal what --write gives."""
-    faults = []
+    """Check that each written file equals what --write gives."""
+    faults: list[str] = []
     try:
         wanted = outputs(root)
     except (OSError, KeyError, ValueError) as err:
@@ -206,16 +233,18 @@ def check_written(root: Path) -> list[str]:
         if have != text:
             faults.append(
                 f"{path.relative_to(root)}: differs from the register; run "
-                "python3 -I tools/bibliography.py --write")
+                "python3 -I tools/bibliography.py --write",
+            )
     return faults
 
 
 def author_text(w: dict) -> str:
+    """Return the authors of a work as one text."""
     return "; ".join(w.get("authors", []))
 
 
 def short(w: dict) -> str:
-    """One citation line of a work."""
+    """Return one citation line of a work."""
     parts = [author_text(w), f"({w.get('year', 'year missing')})", w.get("title", "")]
     for k in ("container", "volume", "issue", "pages", "publisher", "edition"):
         if k in w:
@@ -285,7 +314,7 @@ def make_page(works: dict, funcs: dict, gaps: dict, root: Path) -> str:
 
 
 def reference_lines(name: str, e: dict, works: dict, gaps: dict) -> list[str]:
-    """The doc comment lines of one function."""
+    """Return the doc comment lines of one function."""
     lines = ["# References", ""]
     if e.get("kind") == "same-as":
         lines.append(f"Same method as `{e['of']}`.")

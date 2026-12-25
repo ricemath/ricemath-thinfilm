@@ -277,6 +277,25 @@ def edge_functions() -> list:
     ]
 
 
+def go_section() -> str:
+    """Go forms: the reasoned list is read from the coverage test, so the two agree."""
+    src = (ROOT / "tests/go_uncertain_coverage.rs").read_text()
+    reasons = dict(re.findall(r'const (REASON_\w+): &str =\s*"([^"]*)";', src))
+    block = src.split("const NO_GO_FORM", 1)[1].split("];", 1)[0]
+    skipped = re.findall(r'\("(\w+)", (REASON_\w+)\)', block)
+    lines = [
+        "Go: each in-scope function has a `U` form (`Measured` inputs, a `Result` with value, "
+        "standard deviation and gradient) and a `Propagate` form (slices and a correlation "
+        "matrix). Plain calls do not change. The user page is `docs/go.md`. "
+        "`tests/go_uncertain_coverage.rs` runs in the gate and fails when one form is removed. "
+        "These functions have no Go form, each for the reason given:",
+        "",
+    ]
+    for name, key in skipped:
+        lines.append(f"- `{name}`: {reasons[key]}")
+    return "\n".join(lines)
+
+
 def main() -> None:
     """Write a reproducible inventory and the calculated seam table."""
     page = runpy.run_path(str(ROOT / "tools/check_pages.py"))
@@ -301,6 +320,11 @@ The current plain API is pinned for both floating-point types. The scope include
 optical calculations and excludes arrays, batch calls and numeric helpers.
 
 Java has a same-name `Measured` overload for each in-scope method; plain calls do not change.
+
+The Excel add-in and the XLL have a function with the suffix `_U` for each in-scope method (38 functions). The same name cannot work, because a cell holds one number. Plain formulas do not change.
+Python and R: each in-scope function accepts uncertain numbers under its plain name; plain calls do not change. The user pages are `python/README.md`, `docs/python.md` and `r/README.md`.
+
+{go_section()}
 
 ## What each calculation gives you
 

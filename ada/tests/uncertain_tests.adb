@@ -1379,6 +1379,200 @@ package body Uncertain_Tests is
               "near limit note");
    end Test_Phase_Special;
 
+   --  The film amplitude and power forms have eight inputs: own array and reader.
+   type Eight is array (1 .. 8) of Long_Float;
+
+   procedure Split8 (Field : String; Item : out Eight) is
+      Start      : Positive := Field'First;
+      Count      : Natural := 0;
+      Ok, Absent : Boolean;
+   begin
+      Item := [others => 0.0];
+      for K in Field'First .. Field'Last + 1 loop
+         if K > Field'Last or else Field (K) = ';' then
+            Count := Count + 1;
+            Fixture_Reader.Parse_Number
+              (Field (Start .. K - 1), Item (Count), Absent, Ok);
+            Assert (Ok, "number in the reference table: " & Field);
+            Start := K + 1;
+         end if;
+      end loop;
+   end Split8;
+
+   --  Kind 1 reflection, 2 transmission, 3 reflectance, 4 transmittance.
+   procedure Run_Film8
+     (Kind : Positive;
+      Pol  : PL.Polarization;
+      V, U : Eight;
+      Rho  : Long_Float;
+      C    : out F.Film_Complex_Measured_Result;
+      Rx   : out F.Film_Real_Measured_Result)
+   is
+      I  : constant F.Measured_Complex :=
+        (Re => MF (V (2), U (2)), Im => MF (V (3), U (3)));
+      S  : constant F.Measured_Complex :=
+        (Re => MF (V (5), U (5)), Im => MF (V (6), U (6)));
+      A  : constant F.Measured := MF (V (1), U (1));
+      D  : constant F.Measured := MF (V (4), U (4));
+      W  : constant F.Measured := MF (V (7), U (7));
+      G  : constant F.Measured := MF (V (8), U (8));
+   begin
+      C := (Ok => False, Failure => <>);
+      Rx := (Ok => False, Failure => <>);
+      case Kind is
+         when 1 => C := F.Film_Reflection (Pol, A, I, D, S, W, G, Rho);
+         when 2 => C := F.Film_Transmission (Pol, A, I, D, S, W, G, Rho);
+         when 3 => Rx := F.Film_Reflectance (Pol, A, I, D, S, W, G, Rho);
+         when others => Rx := F.Film_Transmittance (Pol, A, I, D, S, W, G, Rho);
+      end case;
+   end Run_Film8;
+
+   --  One row of the four film forms: bits of the plain value, gradient, std_dev.
+   procedure Check_Film8
+     (Kind : Positive;
+      Comp : Natural;
+      Pol  : PL.Polarization;
+      V, U, G : Eight;
+      Rho, W : Long_Float)
+   is
+      C  : F.Film_Complex_Measured_Result;
+      Rx : F.Film_Real_Measured_Result;
+      Lay : constant F.Layer :=
+        (Index => (Re => V (2), Im => V (3)), Thickness => V (4));
+      Sub : constant F.Complex := (Re => V (5), Im => V (6));
+      Pc  : constant F.Complex_Result :=
+        (if Kind = 1
+         then F.Film_Reflection (Pol, V (1), Lay, Sub, V (7), V (8))
+         else F.Film_Transmission (Pol, V (1), Lay, Sub, V (7), V (8)));
+      Pr  : constant F.Result :=
+        (if Kind = 3
+         then F.Film_Reflectance (Pol, V (1), Lay, Sub, V (7), V (8))
+         else F.Film_Transmittance (Pol, V (1), Lay, Sub, V (7), V (8)));
+   begin
+      Run_Film8 (Kind, Pol, V, U, Rho, C, Rx);
+      if Kind <= 2 then
+         Assert (C.Ok and then Pc.Ok, "film amplitude form is whole");
+         declare
+            Item : constant F.Ang.Output := (if Comp = 0 then C.Re_Item else C.Im_Item);
+            Gr   : constant F.Film_Gradient := (if Comp = 0 then C.Re_Grad else C.Im_Grad);
+            Pv   : constant Long_Float := (if Comp = 0 then Pc.Value.Re else Pc.Value.Im);
+         begin
+            Assert (Fixture_Reader.Bits (F.Ang.Value (Item)) = Fixture_Reader.Bits (Pv),
+                    "film amplitude form: value has the bits of the plain result");
+            for K in 1 .. 8 loop
+               Assert (Near (Gr (K), G (K)), "film amplitude form: gradient");
+            end loop;
+            Assert (Near (F.Ang.Std_Dev (Item), W), "film amplitude form: std_dev");
+         end;
+      else
+         Assert (Rx.Ok and then Pr.Ok, "film power form is whole");
+         Assert (Fixture_Reader.Bits (F.Ang.Value (Rx.Item)) = Fixture_Reader.Bits (Pr.Value),
+                 "film power form: value has the bits of the plain result");
+         for K in 1 .. 8 loop
+            Assert (Near (Rx.Grad (K), G (K)), "film power form: gradient");
+         end loop;
+         Assert (Near (F.Ang.Std_Dev (Rx.Item), W), "film power form: std_dev");
+      end if;
+   end Check_Film8;
+
+   procedure Test_Film8_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Names : constant array (1 .. 4) of access constant String :=
+        [new String'("film_reflection"), new String'("film_transmission"),
+         new String'("film_reflectance"), new String'("film_transmittance")];
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               for N in Names'Range loop
+                  if Line (Line'First .. Tab (1) - 1) = Names (N).all then
+                     declare
+                        V, U, G, Rv, Wv : Eight;
+                        Pol : constant PL.Polarization :=
+                          (if Line (Tab (2) + 1) = 'S' then PL.Ty.S else PL.Ty.P);
+                     begin
+                        Split8 (Line (Tab (3) + 1 .. Tab (4) - 1), V);
+                        Split8 (Line (Tab (4) + 1 .. Tab (5) - 1), U);
+                        Split8 (Line (Tab (5) + 1 .. Tab (6) - 1), Rv);
+                        Split8 (Line (Tab (6) + 1 .. Tab (7) - 1), G);
+                        Split8 (Line (Tab (7) + 1 .. Line'Last), Wv);
+                        Seen := Seen + 1;
+                        Check_Film8
+                          (N, Natural'Value ("" & Line (Tab (1) + 1)), Pol,
+                           V, U, G, Rv (1), Wv (1));
+                     end;
+                  end if;
+               end loop;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 16, "rows of the four film forms were checked");
+   end Test_Film8_Reference;
+
+   procedure Test_Film8_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type F.Ang.Note_Kind;
+      Base : constant Eight := [1.1, 1.4, 0.01, 100.0, 1.5, 0.1, 550.0, 0.3];
+      function Std (X : Long_Float) return Eight is ([others => X]);
+      C, C2, Cz, Cb, Cr, Cn : F.Film_Complex_Measured_Result;
+      R, R2, Rz, Rb, Rr, Rn : F.Film_Real_Measured_Result;
+      Near_V : Eight := Base;
+      Plain_V : Eight := Base;
+   begin
+      Near_V (8) := 0.0005;
+      Plain_V (8) := 2.0;
+      for Kind in 1 .. 4 loop
+         Run_Film8 (Kind, PL.Ty.S, Base, Std (0.001), 0.0, C, R);
+         Run_Film8 (Kind, PL.Ty.S, Base, Std (0.001), 0.4, C2, R2);
+         Run_Film8 (Kind, PL.Ty.S, Base, Std (0.0), 0.0, Cz, Rz);
+         Run_Film8 (Kind, PL.Ty.S, Base, Std (-0.001), 0.0, Cb, Rb);
+         Run_Film8 (Kind, PL.Ty.S, Base, Std (0.001), 1.5, Cr, Rr);
+         Run_Film8 (Kind, PL.Ty.S, Plain_V, Std (0.001), 0.0, Cn, Rn);
+         if Kind <= 2 then
+            Assert (C.Ok and then C2.Ok and then Cz.Ok,
+                    "film amplitude form: valid inputs");
+            Assert (F.Ang.Std_Dev (C.Re_Item) /= F.Ang.Std_Dev (C2.Re_Item),
+                    "film amplitude form: the correlation changes the std_dev");
+            Assert (F.Ang.Std_Dev (Cz.Re_Item) = 0.0, "exact inputs give std_dev 0");
+            Assert (not Cb.Ok and then not Cr.Ok and then not Cn.Ok,
+                    "film amplitude form: std_dev, correlation and plain errors");
+         else
+            Assert (R.Ok and then R2.Ok and then Rz.Ok, "film power form: valid inputs");
+            Assert (F.Ang.Std_Dev (R.Item) /= F.Ang.Std_Dev (R2.Item),
+                    "film power form: the correlation changes the std_dev");
+            Assert (F.Ang.Std_Dev (Rz.Item) = 0.0, "exact inputs give std_dev 0");
+            Assert (not Rb.Ok and then not Rr.Ok and then not Rn.Ok,
+                    "film power form: std_dev, correlation and plain errors");
+         end if;
+         Run_Film8 (Kind, PL.Ty.S, Near_V, Std (0.001), 0.0, C, R);
+         if Kind <= 2 then
+            Assert (C.Ok and then F.Ang.Note_Of (C.Re_Item).Kind = F.Ang.Near_Limit,
+                    "film amplitude form: near limit note");
+         else
+            Assert (R.Ok and then F.Ang.Note_Of (R.Item).Kind = F.Ang.Near_Limit,
+                    "film power form: near limit note");
+         end if;
+      end loop;
+   end Test_Film8_Special;
+
    --  The complex Measured type and the special cases of the interface form.
    procedure Test_Interface_Special
      (T : in out AUnit.Test_Cases.Test_Case'Class)
@@ -1492,6 +1686,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Phase_Special'Access,
          "Ada film phase thickness form: special cases");
+      Register_Routine
+        (T, Test_Film8_Reference'Access,
+         "Ada film amplitude and power forms agree with the reference table");
+      Register_Routine
+        (T, Test_Film8_Special'Access,
+         "Ada film amplitude and power forms: special cases");
       Register_Routine
         (T, Test_Literals'Access, "Plain literals stay unambiguous");
    end Register_Tests;

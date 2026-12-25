@@ -339,9 +339,9 @@ def rustdoc_outputs(root: Path, works: dict, funcs: dict, gaps: dict) -> dict[Pa
                 start += 1
                 block = lines[start:end]
                 for k, b in enumerate(block):
-                    if b.strip() == f"{indent}/// # References":
+                    if b.strip() == "/// # References":
                         block = block[:k]
-                        while block and block[-1].strip() == f"{indent}///":
+                        while block and block[-1].strip() == "///":
                             block.pop()
                         break
                 new = [f"{indent}///"] if block else []

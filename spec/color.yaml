@@ -14,6 +14,7 @@ formula: "X = 100 sum(s x)/sum(y) (also Y, Z); x = X/(X + Y + Z), y = Y/(X + Y +
 range_note: "spectrum not empty and finite; each weight slice of the same length and finite (else InvalidInput with the name); xyz finite (chromaticity) or finite and >= 0 (cielab); white finite and > 0; NoValue when sum(y) = 0, X + Y + Z = 0 or a result that is not finite"
 citations:
   - source: "CIE colorimetry (the tristimulus integrals and the CIELAB equations of CIE 15; the publication was not read in the seed session; no table of it is in the crate)"
+    work: cie15
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

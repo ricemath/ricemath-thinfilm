@@ -16,6 +16,7 @@ formula: "q = sqrt(N^2 - xi^2) (Im q > 0, or Re q >= 0 when Im q = 0); r_s = (qi
 range_note: "indices: real part finite and > 0, imaginary part finite and >= 0; tangential index finite and >= 0 (else InvalidInput with the name); NoValue for a zero denominator, no energy flux in the incident medium, or a result that is not finite"
 citations:
   - source: "M. Born and E. Wolf, Principles of Optics (the Fresnel formulae, stratified media and the characteristic matrix; the book was not read in the seed session)"
+    work: bornwolf
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

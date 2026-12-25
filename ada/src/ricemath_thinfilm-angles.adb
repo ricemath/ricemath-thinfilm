@@ -222,6 +222,22 @@ is
        Dev       => 0.0,
        Nt        => (Kind => Unavailable, Detail => To_Text (Reason)));
 
+   function Check_Std_Dev (Z : Measured_Complex) return Status is
+   begin
+      if not Finite (Z.Re.Std_Dev) or else Z.Re.Std_Dev < 0.0 then
+         return
+           (Ok      => False,
+            Failure =>
+              Invalid ("std_dev", "must be finite and not negative: re"));
+      elsif not Finite (Z.Im.Std_Dev) or else Z.Im.Std_Dev < 0.0 then
+         return
+           (Ok      => False,
+            Failure =>
+              Invalid ("std_dev", "must be finite and not negative: im"));
+      end if;
+      return (Ok => True);
+   end Check_Std_Dev;
+
    type Kind is
      (Brewster, Critical, Refraction, Phase_S, Phase_P, Difference, Depth);
 

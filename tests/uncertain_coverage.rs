@@ -101,7 +101,5 @@ const ADA_PENDING: &[&str] = &[
     "pseudo_dielectric",
     "slab_reflectance",
     "slab_transmittance",
-    "normal_index",
-    "interface_transmittance",
     "v_coat_thicknesses",
 ];

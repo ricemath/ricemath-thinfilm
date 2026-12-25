@@ -65,6 +65,23 @@ is
       end case;
    end record;
 
+   type Index_Gradient is array (1 .. 3) of Real;
+
+   --  Uncertain result of Normal_Index: real and imaginary parts, each with a gradient over
+   --  index re, index im, tangential index.
+   type Index_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Re_Item : Ang.Output;
+            Im_Item : Ang.Output;
+            Re_Grad : Index_Gradient := [others => 0.0];
+            Im_Grad : Index_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
    --  Uncertain result of a real output of a rough form (seven inputs).
    type Rough_Real_Measured_Result (Ok : Boolean := True) is record
       case Ok is
@@ -145,6 +162,15 @@ is
    --  Xi >= 0, both dimensionless. Errors: Invalid_Input "index", "tangential_index";
    --  No_Value when q is not finite.
    function Normal_Index (Index : Complex; Xi : Real) return Complex_Result;
+
+   --  Uncertain form of Normal_Index. Errors: Invalid_Input "std_dev" and "correlation"
+   --  first, then the errors of the plain function; No_Value when the derivative has no
+   --  direction (n within 2 Std_Dev of the tangential index with k within 2 Std_Dev of 0)
+   --  or both parts have no finite standard deviation. The value has the bits of the plain
+   --  result. Gradient order: index re, index im, tangential index.
+   function Normal_Index
+     (Index : Measured_Complex; Xi : Measured; Rho : Real := 0.0)
+      return Index_Measured_Result;
 
    --  Amplitude reflection coefficient r. Dimensionless. Errors: Invalid_Input "incident",
    --  "transmitted", "tangential_index" (in that order); No_Value for a non-finite result.

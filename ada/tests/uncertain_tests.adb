@@ -1440,6 +1440,173 @@ package body Uncertain_Tests is
       Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
    end Test_Rough_Special;
 
+   --  Rows of interface_transmittance (five inputs) and normal_index (three inputs).
+   procedure Check_Index_Rows
+     (Name : String; Comp : Natural; Pol : PL.Polarization;
+      V, U, G : Seven; Rho, W : Long_Float)
+   is
+   begin
+      if Name = "normal_index" then
+         declare
+            R : constant PL.Index_Measured_Result :=
+              PL.Normal_Index
+                (MC (V (1), V (2), U (1), U (2)), MPI (V (3), U (3)), Rho);
+            P : constant PL.Complex_Result :=
+              PL.Normal_Index ((V (1), V (2)), V (3));
+         begin
+            Assert (R.Ok and then P.Ok, "normal_index form is whole");
+            Assert
+              (Fixture_Reader.Bits (PL.Ang.Value (R.Re_Item))
+               = Fixture_Reader.Bits (P.Value.Re)
+               and then Fixture_Reader.Bits (PL.Ang.Value (R.Im_Item))
+                        = Fixture_Reader.Bits (P.Value.Im),
+               "normal_index: value has the bits of the plain result");
+            Assert
+              (Near (PL.Ang.Std_Dev (if Comp = 0 then R.Re_Item else R.Im_Item), W),
+               "normal_index: std_dev");
+            for I in 1 .. 3 loop
+               Assert
+                 (Near ((if Comp = 0 then R.Re_Grad (I) else R.Im_Grad (I)), G (I)),
+                  "normal_index: gradient");
+            end loop;
+         end;
+      else
+         declare
+            R : constant PL.Interface_Measured_Result :=
+              PL.Interface_Transmittance
+                (Pol,
+                 MC (V (1), V (2), U (1), U (2)),
+                 MC (V (3), V (4), U (3), U (4)),
+                 MPI (V (5), U (5)),
+                 Rho);
+            P : constant PL.Result :=
+              PL.Interface_Transmittance
+                (Pol, (V (1), V (2)), (V (3), V (4)), V (5));
+         begin
+            Assert (R.Ok and then P.Ok, "interface_transmittance form is whole");
+            Assert (Fixture_Reader.Bits (PL.Ang.Value (R.Item))
+                    = Fixture_Reader.Bits (P.Value),
+                    "interface_transmittance: value has the bits of the plain result");
+            Assert (Near (PL.Ang.Std_Dev (R.Item), W),
+                    "interface_transmittance: std_dev");
+            for I in 1 .. 5 loop
+               Assert (Near (R.Grad (I), G (I)),
+                       "interface_transmittance: gradient");
+            end loop;
+         end;
+      end if;
+   end Check_Index_Rows;
+
+   procedure Test_Index_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+               begin
+                  if Name = "normal_index" or else Name = "interface_transmittance" then
+                     declare
+                        V, U, G : Seven;
+                        Rv, Wv  : Seven;
+                        Pol     : constant PL.Polarization :=
+                          (if Line (Tab (2) + 1) = 'S' then PL.Ty.S else PL.Ty.P);
+                     begin
+                        Split7 (Line (Tab (3) + 1 .. Tab (4) - 1), V);
+                        Split7 (Line (Tab (4) + 1 .. Tab (5) - 1), U);
+                        Split7 (Line (Tab (5) + 1 .. Tab (6) - 1), Rv);
+                        Split7 (Line (Tab (6) + 1 .. Tab (7) - 1), G);
+                        Split7 (Line (Tab (7) + 1 .. Line'Last), Wv);
+                        Seen := Seen + 1;
+                        Check_Index_Rows
+                          (Name, Natural'Value ("" & Line (Tab (1) + 1)),
+                           Pol, V, U, G, Rv (1), Wv (1));
+                     end;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 8, "rows of normal_index and interface_transmittance were checked");
+   end Test_Index_Reference;
+
+   --  Special cases of the two forms: errors, correlation, near limit, no value.
+   procedure Test_Index_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type PL.Ang.Note_Kind;
+      Inc   : constant PL.Measured_Complex := MC (1.1, 0.02, 0.001, 0.001);
+      Tr    : constant PL.Measured_Complex := MC (1.5, 0.1, 0.001, 0.001);
+      Xm    : constant PL.Measured := MPI (0.3, 0.001);
+      Corr  : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance (PL.Ty.P, Inc, Tr, Xm, 0.4);
+      Indep : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance (PL.Ty.P, Inc, Tr, Xm, 0.0);
+      Zero  : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance
+          (PL.Ty.S, MC (1.1, 0.02, 0.0, 0.0), MC (1.5, 0.1, 0.0, 0.0), MPI (0.3, 0.0));
+      Bad   : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance (PL.Ty.S, MC (1.1, 0.02, -1.0, 0.0), Tr, Xm);
+      Bad_R : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance (PL.Ty.S, Inc, Tr, Xm, 1.5);
+      Plain : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance (PL.Ty.S, Inc, Tr, MPI (-0.3, 0.0));
+      Near  : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance
+          (PL.Ty.S, MC (0.001, 0.02, 0.001, 0.0), Tr, MPI (0.3, 0.0));
+      Edge  : constant PL.Interface_Measured_Result :=
+        PL.Interface_Transmittance
+          (PL.Ty.S, MC (1.1, 0.0, 0.01, 0.01), Tr, MPI (1.1, 0.01));
+      N_Ok  : constant PL.Index_Measured_Result :=
+        PL.Normal_Index (MC (1.5, 0.1, 0.001, 0.001), Xm, 0.4);
+      N_Ind : constant PL.Index_Measured_Result :=
+        PL.Normal_Index (MC (1.5, 0.1, 0.001, 0.001), Xm, 0.0);
+      N_Bad : constant PL.Index_Measured_Result :=
+        PL.Normal_Index (MC (-1.5, 0.1, 0.001, 0.001), Xm);
+      N_Rho : constant PL.Index_Measured_Result :=
+        PL.Normal_Index (MC (1.5, 0.1, 0.001, 0.001), Xm, 1.5);
+      N_Near : constant PL.Index_Measured_Result :=
+        PL.Normal_Index (MC (0.001, 0.1, 0.001, 0.0), MPI (0.0005, 0.0));
+      N_Edge : constant PL.Index_Measured_Result :=
+        PL.Normal_Index (MC (1.1, 0.0, 0.01, 0.01), MPI (1.1, 0.01));
+   begin
+      Assert (Zero.Ok and then PL.Ang.Std_Dev (Zero.Item) = 0.0,
+              "exact inputs give std_dev 0");
+      Assert (Corr.Ok and then Indep.Ok
+              and then PL.Ang.Std_Dev (Corr.Item) /= PL.Ang.Std_Dev (Indep.Item),
+              "the correlation changes the std_dev");
+      Assert (not Bad.Ok and then not Bad_R.Ok and then not Plain.Ok,
+              "std_dev, correlation and plain errors");
+      Assert (Near.Ok and then PL.Ang.Note_Of (Near.Item).Kind = PL.Ang.Near_Limit,
+              "near limit note");
+      Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
+      Assert (N_Ok.Ok and then N_Ind.Ok
+              and then PL.Ang.Std_Dev (N_Ok.Re_Item) /= PL.Ang.Std_Dev (N_Ind.Re_Item),
+              "normal_index: the correlation changes the std_dev");
+      Assert (not N_Bad.Ok and then not N_Rho.Ok, "normal_index: errors");
+      Assert (N_Near.Ok and then PL.Ang.Note_Of (N_Near.Re_Item).Kind = PL.Ang.Near_Limit,
+              "normal_index: near limit note");
+      Assert (not N_Edge.Ok, "normal_index: no value inside the seam");
+   end Test_Index_Special;
+
 
    --  One row of film_phase_thickness: bits of the plain value, gradient, std_dev.
    procedure Check_Phase
@@ -1859,6 +2026,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Rough_Special'Access,
          "Ada rough forms: special cases");
+      Register_Routine
+        (T, Test_Index_Reference'Access,
+         "Ada normal index and interface transmittance forms agree with the reference table");
+      Register_Routine
+        (T, Test_Index_Special'Access,
+         "Ada normal index and interface transmittance forms: special cases");
       Register_Routine
         (T, Test_Phase_Reference'Access,
          "Ada film phase thickness form agrees with the reference table");

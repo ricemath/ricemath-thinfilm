@@ -734,6 +734,135 @@ is
       Rho                   : Real := 0.0) return Interface_Measured_Result
    is (Power_Form (Pol, Incident, Transmitted, Xi, Rho, True));
 
+   function Normal_Index
+     (Index : Measured_Complex; Xi : Measured; Rho : Real := 0.0)
+      return Index_Measured_Result
+   is
+      U : constant Index_Gradient :=
+        [Index.Re.Std_Dev, Index.Im.Std_Dev, Xi.Std_Dev];
+      V : constant Index_Gradient :=
+        [Index.Re.Value, Index.Im.Value, Xi.Value];
+      Bad : Boolean := False;
+   begin
+      for I in U'Range loop
+         Bad := Bad or else not Finite (U (I)) or else U (I) < 0.0;
+      end loop;
+      if Bad then
+         return
+           (Ok      => False,
+            Failure => Invalid ("std_dev", "must be finite and not negative"));
+      elsif not Finite (Rho)
+        or else Rho > 1.0
+        or else Rho < -1.0
+        or else Rho * 2.0 < -1.0
+      then
+         return
+           (Ok      => False,
+            Failure => Invalid ("correlation", "not a correlation matrix"));
+      end if;
+      declare
+         N     : constant Complex := (Re => V (1), Im => V (2));
+         Plain : constant Complex_Result := Normal_Index (N, V (3));
+         Q     : constant Complex := Q_Of (N, V (3));
+         Gr    : Index_Gradient := [others => 0.0];
+         Gi    : Index_Gradient := [others => 0.0];
+         Note  : Ang.Note := (others => <>);
+
+         function Dev (G : Index_Gradient) return Real is
+            Sum : Real := 0.0;
+         begin
+            for I in G'Range loop
+               for J in G'Range loop
+                  Sum :=
+                    Sum
+                    + G (I) * U (I) * G (J) * U (J)
+                      * (if I = J then 1.0 else Rho);
+               end loop;
+            end loop;
+            return Fn.Sqrt (Real'Max (Sum, 0.0));
+         end Dev;
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         for I in Gr'Range loop
+            declare
+               D : constant Complex :=
+                 Root_Slope
+                   (N,
+                    Q,
+                    (Re => (if I = 1 then 1.0 else 0.0),
+                     Im => (if I = 2 then 1.0 else 0.0)),
+                    V (3),
+                    (if I = 3 then 1.0 else 0.0));
+            begin
+               Gr (I) := D.Re;
+               Gi (I) := D.Im;
+            end;
+         end loop;
+         declare
+            Gap : constant Index_Gradient := [1.0, 0.0, -1.0];
+            Sd  : constant Real := Dev (Gap);
+         begin
+            if (V (3) > 0.0 or else U (3) > 0.0)
+              and then (Sd > 0.0 or else U (2) > 0.0)
+              and then abs (V (1) - V (3)) <= 2.0 * Sd
+              and then V (2) <= 2.0 * U (2)
+            then
+               return
+                 (Ok      => False,
+                  Failure =>
+                    No_Value_Error
+                      ("incident/index and tangential_index have a "
+                       & "direction-dependent derivative"));
+            end if;
+         end;
+         for I in U'Range loop
+            if U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0 then
+               Note :=
+                 (Kind   => Ang.Near_Limit,
+                  Detail =>
+                    To_Text
+                      ((case I is
+                          when 1      => "index.re",
+                          when 2      => "index.im",
+                          when others => "tangential_index")));
+               exit;
+            end if;
+         end loop;
+         declare
+            Sr   : constant Real := Dev (Gr);
+            Si   : constant Real := Dev (Gi);
+            Ok_R : constant Boolean := Finite (Sr);
+            Ok_I : constant Boolean := Finite (Si);
+         begin
+            if not Ok_R and then not Ok_I then
+               return
+                 (Ok      => False,
+                  Failure =>
+                    No_Value_Error
+                      ("index/tangential_index has no finite single derivative"));
+            end if;
+            return
+              (Ok      => True,
+               Re_Item =>
+                 (if Ok_R
+                  then Ang.Make_Output (Plain.Value.Re, Sr, Note)
+                  else
+                    Ang.Make_Unavailable
+                      ("the standard deviation is not finite")),
+               Im_Item =>
+                 (if Ok_I
+                  then Ang.Make_Output (Plain.Value.Im, Si, Note)
+                  else
+                    Ang.Make_Unavailable
+                      ("the standard deviation is not finite")),
+               Re_Grad => Gr,
+               Im_Grad => Gi);
+         end;
+      end;
+   end Normal_Index;
+
    function Interface_Transmittance
      (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
       return Result

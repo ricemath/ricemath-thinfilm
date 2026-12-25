@@ -1,17 +1,20 @@
 """Generate typed Java declarations from this repository's C header."""
 import re
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "java/src/main/java/com/ricemath/thinfilm"
 
 
-def camel(text):
+def camel(text: str) -> str:
+    """Convert a snake_case name to camelCase."""
     first, *rest = text.split("_")
     return first + "".join(word.title() for word in rest)
 
 
-def declarations():
+def declarations() -> Iterator[tuple[str, bool, list[tuple[str, str, str | None, bool]]]]:
+    """Yield (base, single, inputs) for each header function."""
     text = (ROOT / "capi/include/ricemath_thinfilm.h").read_text()
     for name, args in re.findall(r"int32_t rm_thinfilm_(\w+)\(([^;]*)\);", text):
         if name == "error_kind":
@@ -82,7 +85,7 @@ public final class Thinfilm {
 """
 
 
-def parameter_type(argument, real, suffix):
+def parameter_type(argument: tuple, real: str, suffix: str) -> tuple[str, str]:
     """Map a header input to its Java type and native wire kind."""
     ctype, field, length, pointer = argument
     if "complex" in ctype:
@@ -95,7 +98,7 @@ def parameter_type(argument, real, suffix):
             "int32_t": ("int", "P")}.get(ctype, (real, "T"))
 
 
-def parameters(inputs, real, suffix):
+def parameters(inputs: list, real: str, suffix: str) -> tuple[str, str, str, str]:
     """Render public parameters, native arguments, and parameter documentation."""
     params, values, kinds, docs = [], [], [], []
     for argument in inputs:
@@ -117,7 +120,7 @@ def parameters(inputs, real, suffix):
     return ", ".join(params), ", ".join(values), "".join(kinds), chr(10).join(docs)
 
 
-def output_kind(base, inputs):
+def output_kind(base: str, inputs: list) -> str:
     """Classify the native output buffer from its declaration."""
     out = next(arg for arg in inputs if arg[1] == "out")
     if "complex" in out[0]:
@@ -126,7 +129,7 @@ def output_kind(base, inputs):
                       "stack_ellipsometric_angles": "2", "tristimulus": "3"}.get(base, "T")
 
 
-def method(base, single, inputs):
+def method(base: str, single: object, inputs: list) -> str:
     """Render one overload, returning scalar and array calls directly."""
     real, suffix = ("float", "F32") if single else ("double", "")
     output = output_kind(base, inputs)
@@ -143,9 +146,11 @@ def method(base, single, inputs):
         description = "value" if output == "T" else "components in documented order"
         body = "return " + call + ("[0]" if output == "T" else "") + ";"
     if base == "tristimulus":
-        body = ("Native.equalLengths(spectrum.length, xWeights.length, yWeights.length, zWeights.length);"
-                 "\n        " + body)
-    return f"""    /** {base.replace('_', ' ').capitalize()}. See the user page for units and conventions.
+        check = "Native.equalLengths(spectrum.length, xWeights.length, "
+        check += "yWeights.length, zWeights.length);"
+        body = check + "\n        " + body
+    title = base.replace("_", " ").capitalize()
+    return f"""    /** {title}. See the user page for units and conventions.
 {docs}
      * @return calculated {description}
      */
@@ -161,7 +166,7 @@ PROPAGATE = re.compile(
     r"int32_t rm_thinfilm_\w+?_propagate_f32\(([^;]*)\);")
 
 
-def propagations():
+def propagations() -> Iterator[tuple]:
     """Yield (base, single, lead, n_out) for each _propagate export of the uncertain header."""
     text = (ROOT / "capi/include/ricemath_thinfilm_uncertain.h").read_text()
     for _, n_out, base, args, args32 in PROPAGATE.findall(text):
@@ -176,7 +181,7 @@ def propagations():
             yield base, single, lead, int(n_out)
 
 
-def propagate_method(base, single, lead, n_out):
+def propagate_method(base: str, single: object, lead: tuple | None, n_out: int) -> str:
     """Render one lower-level Propagate overload."""
     real = "float" if single else "double"
     params, docs, kind, argument = [], [], "", "null"
@@ -195,7 +200,8 @@ def propagate_method(base, single, lead, n_out):
     call = (f'Native.propagate("{base}", {str(single).lower()}, "{kind}", {argument}, '
             f'{convert}(values), {convert}(stdDevs), {convert}(correlation), {n_out})')
     summary = base.replace("_", " ").capitalize()
-    return f"""    /** {summary} with propagated uncertainty. Calls the C function with _propagate at the end.
+    tail = "Calls the C function with _propagate at the end."
+    return f"""    /** {summary} with propagated uncertainty. {tail}
 {chr(10).join(docs)}
      * @return one result per output field
      */
@@ -205,7 +211,7 @@ def propagate_method(base, single, lead, n_out):
 """
 
 
-def measured_method(base, lead, n_out, inputs):
+def measured_method(base: str, lead: tuple | None, n_out: int, inputs: list) -> str:
     """Render the Measured overload of one function with a _propagate export."""
     params, labels, docs = [], [], []
     lead_name = camel(lead[1]) if lead else None
@@ -239,12 +245,16 @@ def measured_method(base, lead, n_out, inputs):
         call = f'Measurements.one("{base}", {lead_text}, {label_array}, {arguments})'
     summary = base.replace("_", " ").capitalize()
     returns = "one result per output field" if n_out > 1 else "the result with its gradient"
-    return f"""    /** {summary} with measured inputs. Values have the bits of the plain call. A warning names an
-     * input whose two-standard-deviation interval leaves its range or reaches a seam; one System.Logger
+    lead_doc = "Values have the bits of the plain call. A warning names an"
+    seam_doc = "input whose two-standard-deviation interval leaves its range or reaches a seam;"
+    throws = "an input is out of range, a standard deviation is not valid,"
+    throws += " or no output is available"
+    return f"""    /** {summary} with measured inputs. {lead_doc}
+     * {seam_doc} one System.Logger
      * WARNING is written for it.
 {chr(10).join(docs)}
      * @return {returns}
-     * @throws ThinfilmException when an input is out of range, a standard deviation is not valid, or no output is available
+     * @throws ThinfilmException when {throws}
      */
     public static {result} {camel(base)}({', '.join(params)}) {{
         return {call};
@@ -252,7 +262,7 @@ def measured_method(base, lead, n_out, inputs):
 """
 
 
-def generate():
+def generate() -> None:
     """Write all header overloads with the shared public declarations."""
     methods = [method(*declaration) for declaration in declarations()]
     methods += [propagate_method(*item) for item in propagations()]

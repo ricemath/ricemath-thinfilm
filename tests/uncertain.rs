@@ -64,11 +64,164 @@ fn verify<const N: usize>(
     Ok(())
 }
 
+// One replayed row of the reference table.
+#[derive(Clone, Copy)]
+struct Row<'a> {
+    name: &'a str,
+    component: &'a str,
+    pol: Polarization,
+    values: &'a str,
+    u: &'a str,
+    rho: f64,
+    gradient: &'a str,
+    sd: f64,
+}
+type Replay = Result<bool, Box<dyn core::error::Error>>;
+macro_rules! scalar {
+    ($r:ident, $f:ident, $n:literal) => {
+        verify(
+            $f(
+                reference::<$n>($r.values)?,
+                reference::<$n>($r.u)?,
+                Some(matrix::<$n>($r.rho)),
+            )?,
+            $r.gradient,
+            $r.sd,
+        )?
+    };
+    ($r:ident, $f:ident, $n:literal, pol) => {
+        verify(
+            $f(
+                $r.pol,
+                reference::<$n>($r.values)?,
+                reference::<$n>($r.u)?,
+                Some(matrix::<$n>($r.rho)),
+            )?,
+            $r.gradient,
+            $r.sd,
+        )?
+    };
+}
+macro_rules! complex {
+    ($r:ident, $f:ident, $n:literal $(, $p:ident)?) => {{
+        let x = $f($($r.$p,)? reference::<$n>($r.values)?, reference::<$n>($r.u)?, Some(matrix::<$n>($r.rho)))?;
+        verify(if $r.component == "0" { x.re? } else { x.im? }, $r.gradient, $r.sd)?;
+    }};
+}
+fn replay_basic(r: &Row<'_>) -> Replay {
+    let Row {
+        name,
+        component,
+        values,
+        u,
+        rho,
+        gradient,
+        sd,
+    } = *r;
+    match name {
+        "brewster_angle" => scalar!(r, brewster_angle_propagate, 2),
+        "critical_angle" => scalar!(r, critical_angle_propagate, 2),
+        "refraction_angle" => scalar!(r, refraction_angle_propagate, 3),
+        "tir_phase_difference" => scalar!(r, tir_phase_difference_propagate, 3),
+        "penetration_depth" => scalar!(r, penetration_depth_propagate, 4),
+        "tir_phase_shifts" => {
+            let x =
+                tir_phase_shifts_propagate(reference(values)?, reference(u)?, Some(matrix(rho)))?;
+            verify(if component == "0" { x.s? } else { x.p? }, gradient, sd)?;
+        }
+        "normal_index" => complex!(r, normal_index_propagate, 3),
+        "fresnel_reflection" => complex!(r, fresnel_reflection_propagate, 5, pol),
+        "fresnel_transmission" => complex!(r, fresnel_transmission_propagate, 5, pol),
+        "interface_reflectance" => scalar!(r, interface_reflectance_propagate, 5, pol),
+        "interface_transmittance" => scalar!(r, interface_transmittance_propagate, 5, pol),
+        "rough_reflection" => complex!(r, rough_reflection_propagate, 7, pol),
+        "debye_waller_reflection" => complex!(r, debye_waller_reflection_propagate, 7, pol),
+        "rough_transmission" => complex!(r, rough_transmission_propagate, 7, pol),
+        "rough_interface_reflectance" => scalar!(r, rough_interface_reflectance_propagate, 7, pol),
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+fn replay_film(r: &Row<'_>) -> Replay {
+    let Row {
+        name,
+        component,
+        values,
+        u,
+        rho,
+        gradient,
+        sd,
+    } = *r;
+    match name {
+        "film_reflection" => complex!(r, film_reflection_propagate, 8, pol),
+        "film_transmission" => complex!(r, film_transmission_propagate, 8, pol),
+        "film_reflectance" => scalar!(r, film_reflectance_propagate, 8, pol),
+        "film_transmittance" => scalar!(r, film_transmittance_propagate, 8, pol),
+        "film_phase_thickness" => complex!(r, film_phase_thickness_propagate, 6),
+        "film_extremum_wavelength" => verify(
+            film_extremum_wavelength_propagate(
+                reference::<4>(values)?,
+                reference::<4>(u)?,
+                4.0,
+                Some(matrix::<4>(rho)),
+            )?,
+            gradient,
+            sd,
+        )?,
+        "film_thickness_from_fringes" => scalar!(r, film_thickness_from_fringes_propagate, 5),
+        "internal_transmittance" => scalar!(r, internal_transmittance_propagate, 5),
+        "cascade_reflectance" => scalar!(r, cascade_reflectance_propagate, 6),
+        "cascade_transmittance" => scalar!(r, cascade_transmittance_propagate, 5),
+        "slab_reflectance" => scalar!(r, slab_reflectance_propagate, 7, pol),
+        "slab_transmittance" => scalar!(r, slab_transmittance_propagate, 7, pol),
+        "quarter_wave_thickness" => scalar!(r, quarter_wave_thickness_propagate, 3),
+        "bragg_reflectance" => verify(
+            bragg_reflectance_propagate(
+                4,
+                reference::<4>(values)?,
+                reference::<4>(u)?,
+                Some(matrix::<4>(rho)),
+            )?,
+            gradient,
+            sd,
+        )?,
+        "ideal_ar_index" => scalar!(r, ideal_ar_index_propagate, 2),
+        "quarter_wave_ar_reflectance" => scalar!(r, quarter_wave_ar_reflectance_propagate, 3),
+        "bragg_bandwidth" => scalar!(r, bragg_bandwidth_propagate, 2),
+        "v_coat_thicknesses" => {
+            let x =
+                v_coat_thicknesses_propagate(reference(values)?, reference(u)?, Some(matrix(rho)))?;
+            verify(
+                if component == "0" { x.outer? } else { x.inner? },
+                gradient,
+                sd,
+            )?;
+        }
+        "rho_from_angles" => complex!(r, rho_from_angles_propagate, 2),
+        "pseudo_dielectric" => complex!(r, pseudo_dielectric_propagate, 6),
+        "pseudo_dielectric_from_angles" => {
+            complex!(r, pseudo_dielectric_from_angles_propagate, 4);
+        }
+        "ellipsometric_nsc" => {
+            let x =
+                ellipsometric_nsc_propagate(reference(values)?, reference(u)?, Some(matrix(rho)))?;
+            let k: usize = component.parse()?;
+            verify(x[k]?, gradient, sd)?;
+        }
+        "ellipsometric_angles" => {
+            let x = ellipsometric_angles_propagate(
+                reference(values)?,
+                reference(u)?,
+                Some(matrix(rho)),
+            )?;
+            let k: usize = component.parse()?;
+            verify(x[k]?, gradient, sd)?;
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
 #[test]
-#[expect(
-    clippy::too_many_lines,
-    reason = "one replay table, one arm for each reference function"
-)]
 fn mpmath_reference_replay() -> Result<(), Box<dyn core::error::Error>> {
     for row in include_str!("data/uncertain_reference.tsv")
         .lines()
@@ -84,133 +237,18 @@ fn mpmath_reference_replay() -> Result<(), Box<dyn core::error::Error>> {
         } else {
             Polarization::P
         };
-        let rho = rho.parse()?;
-        let sd = sd.parse()?;
-        macro_rules! scalar {
-            ($f:ident, $n:literal) => {
-                verify(
-                    $f(
-                        reference::<$n>(values)?,
-                        reference::<$n>(u)?,
-                        Some(matrix::<$n>(rho)),
-                    )?,
-                    gradient,
-                    sd,
-                )?
-            };
-            ($f:ident, $n:literal, pol) => {
-                verify(
-                    $f(
-                        pol,
-                        reference::<$n>(values)?,
-                        reference::<$n>(u)?,
-                        Some(matrix::<$n>(rho)),
-                    )?,
-                    gradient,
-                    sd,
-                )?
-            };
-        }
-        macro_rules! complex {
-            ($f:ident, $n:literal $(, $p:ident)?) => {{
-                let x = $f($($p,)? reference::<$n>(values)?, reference::<$n>(u)?, Some(matrix::<$n>(rho)))?;
-                verify(if component == "0" { x.re? } else { x.im? }, gradient, sd)?;
-            }};
-        }
-        match name {
-            "brewster_angle" => scalar!(brewster_angle_propagate, 2),
-            "critical_angle" => scalar!(critical_angle_propagate, 2),
-            "refraction_angle" => scalar!(refraction_angle_propagate, 3),
-            "tir_phase_difference" => scalar!(tir_phase_difference_propagate, 3),
-            "penetration_depth" => scalar!(penetration_depth_propagate, 4),
-            "tir_phase_shifts" => {
-                let x = tir_phase_shifts_propagate(
-                    reference(values)?,
-                    reference(u)?,
-                    Some(matrix(rho)),
-                )?;
-                verify(if component == "0" { x.s? } else { x.p? }, gradient, sd)?;
-            }
-            "normal_index" => complex!(normal_index_propagate, 3),
-            "fresnel_reflection" => complex!(fresnel_reflection_propagate, 5, pol),
-            "fresnel_transmission" => complex!(fresnel_transmission_propagate, 5, pol),
-            "interface_reflectance" => scalar!(interface_reflectance_propagate, 5, pol),
-            "interface_transmittance" => scalar!(interface_transmittance_propagate, 5, pol),
-            "rough_reflection" => complex!(rough_reflection_propagate, 7, pol),
-            "debye_waller_reflection" => complex!(debye_waller_reflection_propagate, 7, pol),
-            "rough_transmission" => complex!(rough_transmission_propagate, 7, pol),
-            "rough_interface_reflectance" => scalar!(rough_interface_reflectance_propagate, 7, pol),
-            "film_reflection" => complex!(film_reflection_propagate, 8, pol),
-            "film_transmission" => complex!(film_transmission_propagate, 8, pol),
-            "film_reflectance" => scalar!(film_reflectance_propagate, 8, pol),
-            "film_transmittance" => scalar!(film_transmittance_propagate, 8, pol),
-            "film_phase_thickness" => complex!(film_phase_thickness_propagate, 6),
-            "film_extremum_wavelength" => verify(
-                film_extremum_wavelength_propagate(
-                    reference::<4>(values)?,
-                    reference::<4>(u)?,
-                    4.0,
-                    Some(matrix::<4>(rho)),
-                )?,
-                gradient,
-                sd,
-            )?,
-            "film_thickness_from_fringes" => scalar!(film_thickness_from_fringes_propagate, 5),
-            "internal_transmittance" => scalar!(internal_transmittance_propagate, 5),
-            "cascade_reflectance" => scalar!(cascade_reflectance_propagate, 6),
-            "cascade_transmittance" => scalar!(cascade_transmittance_propagate, 5),
-            "slab_reflectance" => scalar!(slab_reflectance_propagate, 7, pol),
-            "slab_transmittance" => scalar!(slab_transmittance_propagate, 7, pol),
-            "quarter_wave_thickness" => scalar!(quarter_wave_thickness_propagate, 3),
-            "bragg_reflectance" => verify(
-                bragg_reflectance_propagate(
-                    4,
-                    reference::<4>(values)?,
-                    reference::<4>(u)?,
-                    Some(matrix::<4>(rho)),
-                )?,
-                gradient,
-                sd,
-            )?,
-            "ideal_ar_index" => scalar!(ideal_ar_index_propagate, 2),
-            "quarter_wave_ar_reflectance" => scalar!(quarter_wave_ar_reflectance_propagate, 3),
-            "bragg_bandwidth" => scalar!(bragg_bandwidth_propagate, 2),
-            "v_coat_thicknesses" => {
-                let x = v_coat_thicknesses_propagate(
-                    reference(values)?,
-                    reference(u)?,
-                    Some(matrix(rho)),
-                )?;
-                verify(
-                    if component == "0" { x.outer? } else { x.inner? },
-                    gradient,
-                    sd,
-                )?;
-            }
-            "rho_from_angles" => complex!(rho_from_angles_propagate, 2),
-            "pseudo_dielectric" => complex!(pseudo_dielectric_propagate, 6),
-            "pseudo_dielectric_from_angles" => {
-                complex!(pseudo_dielectric_from_angles_propagate, 4);
-            }
-            "ellipsometric_nsc" => {
-                let x = ellipsometric_nsc_propagate(
-                    reference(values)?,
-                    reference(u)?,
-                    Some(matrix(rho)),
-                )?;
-                let k: usize = component.parse()?;
-                verify(x[k]?, gradient, sd)?;
-            }
-            "ellipsometric_angles" => {
-                let x = ellipsometric_angles_propagate(
-                    reference(values)?,
-                    reference(u)?,
-                    Some(matrix(rho)),
-                )?;
-                let k: usize = component.parse()?;
-                verify(x[k]?, gradient, sd)?;
-            }
-            _ => return Err("unknown reference function".into()),
+        let r = Row {
+            name,
+            component,
+            pol,
+            values,
+            u,
+            rho: rho.parse()?,
+            gradient,
+            sd: sd.parse()?,
+        };
+        if !replay_basic(&r)? && !replay_film(&r)? {
+            return Err("unknown reference function".into());
         }
     }
     Ok(())

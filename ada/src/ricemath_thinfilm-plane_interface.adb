@@ -320,6 +320,14 @@ is
       return Fn.Sqrt (Real'Max (Sum, 0.0));
    end Deviation;
 
+   function Input_Name (I : Positive) return String
+   is (case I is
+         when 1      => "incident.re",
+         when 2      => "incident.im",
+         when 3      => "transmitted.re",
+         when 4      => "transmitted.im",
+         when others => "tangential_index");
+
    --  d q = (n dn - xi dxi) / q; 0 when the numerator is 0.
    function Root_Slope (N, Q, Dn : Complex; Xi, Dx : Real) return Complex is
       Top : constant Complex := N * Dn - (Re => Xi * Dx, Im => 0.0);
@@ -365,7 +373,11 @@ is
          R   : constant Complex := (U - Z) / Den;
          Dr  : constant Complex := ((Du - Dz) - R * Dd) / Den;
       begin
-         return 2.0 * (Conj (R) * Dr).Re;
+         declare
+            Prod : constant Complex := Conj (R) * Dr;
+         begin
+            return 2.0 * Prod.Re;
+         end;
       end;
    end Reflectance_Slope;
 
@@ -401,12 +413,6 @@ is
               V (5));
          G     : Vec5 := [others => 0.0];
          Note  : Ang.Note := (others => <>);
-         Names : constant array (Vec5'Range) of access constant String :=
-           [new String'("incident.re"),
-            new String'("incident.im"),
-            new String'("transmitted.re"),
-            new String'("transmitted.im"),
-            new String'("tangential_index")];
          Any   : Boolean := False;
       begin
          if not Plain.Ok then
@@ -448,20 +454,12 @@ is
                            else "transmitted and tangential_index have a ")
                           & "direction-dependent derivative"));
                end if;
-               if Any
-                 and then Note.Kind = Ang.Clear
-                 and then V (Kp) <= 2.0 * Ksd
-                 and then abs (V (Np) - V (5)) <= 2.0 * Sd
-               then
-                  Note.Kind := Ang.Near_Limit;  --  set after the limits below
-               end if;
             end;
          end loop;
-         Note := (others => <>);
          for I in Vec5'Range loop
             if U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0 then
                Note :=
-                 (Kind => Ang.Near_Limit, Detail => To_Text (Names (I).all));
+                 (Kind => Ang.Near_Limit, Detail => To_Text (Input_Name (I)));
                exit;
             end if;
          end loop;

@@ -4,3 +4,4 @@ Plan: AGENTS.md rule, tools/bibliography.py (--check/--write), docs/bibliography
 21:07:41 wrote tool, works/functions.toml, methods angles/kernel/complex; next methods color ellips film incoh interface, gaps, tests, AGENTS, gate
 21:08:45 tool works; check ok; next: AGENTS.md, gate.sh step, README, tests, spec work: keys, cargo doc/test
 21:09:45 lint cleanup of py files (ruff baseline), then README line, cargo doc/fmt check, final
+21:11:12 lint clean, tests pass; running check_user_text/pages/fn_docs/fmt/doctests

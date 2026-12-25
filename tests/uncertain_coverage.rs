@@ -105,7 +105,6 @@ const ADA_PENDING: &[&str] = &[
     "normal_index",
     "fresnel_reflection",
     "fresnel_transmission",
-    "interface_reflectance",
     "interface_transmittance",
     "rough_reflection",
     "debye_waller_reflection",

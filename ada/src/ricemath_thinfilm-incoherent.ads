@@ -25,6 +25,24 @@ is
    subtype Measured is Ang.Measured;
    type Cascade_Gradient is array (1 .. 6) of Real;
 
+   --  A layer with a Measured index (Re, Im) and a Measured thickness.
+   type Measured_Layer is record
+      Index_Re, Index_Im, Thickness : Measured;
+   end record;
+
+   type Internal_Gradient is array (1 .. 5) of Real;
+
+   type Internal_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Item : Ang.Output;
+            Grad : Internal_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
    type Cascade_Measured_Result (Ok : Boolean := True) is record
       case Ok is
          when True =>
@@ -131,5 +149,14 @@ is
       Exit_Index : Real;
       Wavelength : Real;
       Angle      : Real) return Result;
+
+   --  Uncertain form of Internal_Transmittance. Gradient order: index re, index im,
+   --  thickness, tangential index, wavelength. Errors: Invalid_Input "std_dev" and
+   --  "correlation" first, then the errors of the plain function.
+   function Internal_Transmittance
+     (L                            : Measured_Layer;
+      Tangential_Index, Wavelength : Measured;
+      Rho                          : Real := 0.0)
+      return Internal_Measured_Result;
 
 end Ricemath_Thinfilm.Incoherent;

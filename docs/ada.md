@@ -966,6 +966,8 @@ Answer : constant Film.Result := Film.Film_Thickness_From_Fringes
 
 Check `Answer.Ok`. When it is true, read `Answer.Value`. When it is false, read `Answer.Failure`.
 
+**Uncertain forms (Film):** `Film_Extremum_Wavelength (Ambient, Film_Index, Thickness, Angle : Measured; Order : Real; Rho : Real := 0.0) return Measured_Result` and `Film_Thickness_From_Fringes (Ambient, Film_Index, Angle, Wavelength_1, Wavelength_2 : Measured; Rho : Real := 0.0) return Fringe_Measured_Result`. Each gives the value (the bits of the plain result), the standard deviation (full gradient, one correlation Rho for every pair), the note and the gradient. The note is `near_limit` when an input is within 2 Std_Dev of its limit, or the gap n^2 - xi^2 is within 2 Std_Dev of 0 (`film_index`).
+
 ## Multilayer stack
 
 ### Stack_Reflection

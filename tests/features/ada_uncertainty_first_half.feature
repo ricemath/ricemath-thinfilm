@@ -18,3 +18,13 @@ Feature: Ada uncertainty forms, first half
     Given a correlated case and a near-limit case of the cascade functions
     When the new overloads run
     Then the standard deviation uses the correlation matrix and the note is the note of the Rust core
+
+  Scenario: Film forms agree with the reference data
+    Given the reference rows of film_extremum_wavelength and film_thickness_from_fringes, with correlation 0.0 and 0.4
+    When the Ada overload is called with Measured inputs
+    Then the value has the bits of the plain result and the standard deviation and gradient agree with the reference data (ada/tests/uncertain_tests.adb, Test_Film_Reference)
+
+  Scenario: Film special cases
+    Given a gap near 0, an angle near 0, a bad correlation and equal wavelengths
+    When the film overloads run
+    Then the note is near_limit for film_index or angle, and the bad inputs are errors (ada/tests/uncertain_tests.adb, Test_Film_Special)

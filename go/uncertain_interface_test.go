@@ -9,7 +9,7 @@ import (
 // An invalid input gives the same error as the plain function, and a bad
 // standard deviation gives a BadStdDevError that names the input.
 func TestUncertainInterfaceFilmSlabErrors(t *testing.T) {
-	m, bad := Exact[float64], Measured[float64]{Value: 1, StdDev: math.NaN()}
+	m := Exact[float64]
 	calls := map[string]func(a, b Measured[float64]) error{
 		"normal_index": func(a, b Measured[float64]) error {
 			_, e := NormalIndexU(a, m(0.1), b)
@@ -78,13 +78,10 @@ func TestUncertainInterfaceFilmSlabErrors(t *testing.T) {
 			t.Errorf("%s: invalid nominal gave %v", name, err)
 		}
 		// A NaN standard deviation on a valid nominal value is rejected by name.
-		err := call(m(1), m(0.3))
-		_ = err
 		var sd *BadStdDevError
 		if err := call(Measured[float64]{Value: 1.1, StdDev: math.NaN()}, m(0.3)); !errors.As(err, &sd) && !errors.Is(err, ErrInvalidInput) {
 			t.Errorf("%s: NaN std_dev gave %v", name, err)
 		}
-		_ = bad
 	}
 }
 

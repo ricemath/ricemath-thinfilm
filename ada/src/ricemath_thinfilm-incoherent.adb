@@ -506,7 +506,7 @@ is
             exit;
          end if;
       end loop;
-      if Nt.Kind = Ang.Clear then
+      if Ang."=" (Nt.Kind, Ang.Clear) then
          for I in 1 .. N loop
             if U (I) > 0.0 and then V (I) + 2.0 * U (I) >= 1.0 then
                Nt :=

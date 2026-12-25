@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: uncertain forms of `Interface_Transmittance`, `Normal_Index`, `Pseudo_Dielectric`, `Rough_Reflection`, `Rough_Transmission` and `Rough_Interface_Reflectance` (`Measured` and `Measured_Complex` inputs, optional correlation `Rho`). Plain calls do not change.
 - Ada: `Fresnel_Reflection` and `Fresnel_Transmission` accept `Measured_Complex` and `Measured` inputs (optional correlation `Rho`) and give a `Complex_Measured_Result` (real part and imaginary part, each with a standard deviation and a gradient). Plain calls do not change.
 - Ada: `Film_Phase_Thickness` accepts `Measured` ambient, `Measured_Complex` film index, thickness, wavelength and angle (optional correlation `Rho`) and gives a `Phase_Measured_Result` (real and imaginary part, each with a standard deviation and a 6-place gradient). Plain calls do not change.
 - Ada: `Film_Reflection`, `Film_Transmission`, `Film_Reflectance` and `Film_Transmittance` accept `Measured` and `Measured_Complex` inputs (optional correlation `Rho`) and give a value, a standard deviation, an 8-place gradient and a note. Plain calls do not change.

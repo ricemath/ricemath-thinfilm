@@ -256,8 +256,7 @@ is
          B     : constant Real := Rp_Im.Value;
          C     : constant Real := Rs_Re.Value;
          D     : constant Real := Rs_Im.Value;
-         Plain : constant Pair_Result :=
-           Ellipsometric_Angles ((A, B), (C, D));
+         Plain : constant Pair_Result := Ellipsometric_Angles ((A, B), (C, D));
       begin
          if not Plain.Ok then
             return (Ok => False, Failure => Plain.Failure);
@@ -332,9 +331,8 @@ is
             G3 : constant Vec := [2.0 * Cs * Sd, Sn * Cd, 0.0, 0.0];
             Nt : constant Ang.Note :=
               (if U (1) > 0.0
-                 and then
-                   (Psi.Value - 2.0 * U (1) <= 0.0
-                    or else Psi.Value + 2.0 * U (1) >= Pi * 0.5)
+                 and then (Psi.Value - 2.0 * U (1) <= 0.0
+                           or else Psi.Value + 2.0 * U (1) >= Pi * 0.5)
                then Near ("psi")
                else (others => <>));
             O1 : constant Ang.Output :=

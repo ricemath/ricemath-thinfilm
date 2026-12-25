@@ -347,11 +347,12 @@ is
       for I in 1 .. N loop
          Any := Any or else U (I) > 0.0;
          if (if I = Angle_At
-             then V (I) - 2.0 * U (I) < 0.0 or else V (I) + 2.0 * U (I) >= Pi * 0.5
+             then
+               V (I) - 2.0 * U (I) < 0.0
+               or else V (I) + 2.0 * U (I) >= Pi * 0.5
              else V (I) - 2.0 * U (I) <= 0.0)
          then
-            return
-              (Kind => Ang.Near_Limit, Detail => To_Text (Names (I).all));
+            return (Kind => Ang.Near_Limit, Detail => To_Text (Names (I).all));
          end if;
       end loop;
       if Any and then Gap <= 2.0 * Deviation (Gap_G, U, N, Rho) then
@@ -381,8 +382,7 @@ is
       end if;
       declare
          Plain : constant Result :=
-           Film_Extremum_Wavelength
-             (V (1), V (2), V (3), V (4), Order);
+           Film_Extremum_Wavelength (V (1), V (2), V (3), V (4), Order);
       begin
          if not Plain.Ok then
             return (Ok => False, Failure => Plain.Failure);
@@ -390,7 +390,7 @@ is
          declare
             Sn  : constant Real := Fn.Sin (V (4));
             Cs  : constant Real := Fn.Cos (V (4));
-            Gap : constant Real := V (2) * V (2) - (V (1) * Sn) ** 2;
+            Gap : constant Real := V (2) * V (2) - (V (1) * Sn)**2;
             Q   : constant Real := Fn.Sqrt (Gap);
             K   : constant Real := 4.0 / Order;
             G   : constant Vec5 :=
@@ -466,32 +466,32 @@ is
             return (Ok => False, Failure => Plain.Failure);
          end if;
          declare
-            Sn   : constant Real := Fn.Sin (V (3));
-            Cs   : constant Real := Fn.Cos (V (3));
-            Gap  : constant Real := V (2) * V (2) - (V (1) * Sn) ** 2;
-            Q    : constant Real := Fn.Sqrt (Gap);
-            Dl   : constant Real := V (4) - V (5);
-            Sg   : constant Real := (if Dl > 0.0 then 1.0 else -1.0);
-            W    : constant Real := Plain.Value;
-            Dq   : constant Vec5 :=
+            Sn  : constant Real := Fn.Sin (V (3));
+            Cs  : constant Real := Fn.Cos (V (3));
+            Gap : constant Real := V (2) * V (2) - (V (1) * Sn)**2;
+            Q   : constant Real := Fn.Sqrt (Gap);
+            Dl  : constant Real := V (4) - V (5);
+            Sg  : constant Real := (if Dl > 0.0 then 1.0 else -1.0);
+            W   : constant Real := Plain.Value;
+            Dq  : constant Vec5 :=
               [-V (1) * Sn * Sn / Q,
                V (2) / Q,
                -V (1) * V (1) * Sn * Cs / Q,
                0.0,
                0.0];
-            G    : constant Vec5 :=
+            G   : constant Vec5 :=
               [-W / Q * Dq (1),
                -W / Q * Dq (2),
                -W / Q * Dq (3),
                W / V (4) - W * Sg / abs Dl,
                W / V (5) + W * Sg / abs Dl];
-            Gg   : constant Vec5 :=
+            Gg  : constant Vec5 :=
               [-2.0 * V (1) * Sn * Sn,
                2.0 * V (2),
                -2.0 * V (1) * V (1) * Sn * Cs,
                0.0,
                0.0];
-            Sd   : constant Real := Deviation (G, U, 5, Rho);
+            Sd  : constant Real := Deviation (G, U, 5, Rho);
          begin
             if not Is_Finite (Sd) then
                return

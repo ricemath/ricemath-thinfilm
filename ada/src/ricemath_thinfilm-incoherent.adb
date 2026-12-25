@@ -522,16 +522,15 @@ is
             return
               (Ok   => True,
                Item =>
-                 Ang.Make_Unavailable ("input uncertainty gives a nonfinite std_dev"),
+                 Ang.Make_Unavailable
+                   ("input uncertainty gives a nonfinite std_dev"),
                Grad => Gr);
          end if;
          for I in 1 .. N loop
             Gr (I) := G (I);
          end loop;
          return
-           (Ok   => True,
-            Item => Ang.Make_Output (Nominal, Sd, Nt),
-            Grad => Gr);
+           (Ok => True, Item => Ang.Make_Output (Nominal, Sd, Nt), Grad => Gr);
       end;
    end Finish;
 
@@ -567,8 +566,7 @@ is
       end;
       declare
          Plain : constant Result :=
-           Cascade_Reflectance
-             (V (1), V (2), V (3), V (4), V (5), V (6));
+           Cascade_Reflectance (V (1), V (2), V (3), V (4), V (5), V (6));
       begin
          if not Plain.Ok then
             return (Ok => False, Failure => Plain.Failure);
@@ -584,7 +582,9 @@ is
                Q * (V (5) * A2) / Den,
                (V (2) * (V (5) * A2)) / Den,
                ((V (2) * V (4)) * A2) / Den + Q * (V (3) * A2) / Den,
-               (2.0 * V (6)) * ((V (2) * V (4)) * V (5)) / Den
+               (2.0 * V (6))
+               * ((V (2) * V (4)) * V (5))
+               / Den
                + Q * (2.0 * V (6)) * (V (3) * V (5)) / Den];
          begin
             return
@@ -595,7 +595,11 @@ is
                  U,
                  6,
                  Rho,
-                 [N1'Access, N2'Access, N3'Access, N4'Access, N5'Access,
+                 [N1'Access,
+                  N2'Access,
+                  N3'Access,
+                  N4'Access,
+                  N5'Access,
                   N6'Access]);
          end;
       end;
@@ -645,7 +649,8 @@ is
                T * (V (3) * A2) / Den,
                T * (V (2) * A2) / Den,
                (V (1) * V (5)) / Den,
-               (V (1) * V (4)) / Den
+               (V (1) * V (4))
+               / Den
                + T * (2.0 * V (5)) * (V (2) * V (3)) / Den,
                0.0];
          begin

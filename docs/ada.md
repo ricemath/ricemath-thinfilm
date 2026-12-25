@@ -1712,6 +1712,8 @@ The quarter-wave package has the forms of `Bragg_Reflectance`, `Ideal_Ar_Index` 
 
 `Debye_Waller_Reflection` has the same uncertain inputs plus `Wavelength` and `Roughness` (both `Measured`) and returns `Rough_Complex_Measured_Result`: as `Complex_Measured_Result`, with 7-place gradients (incident re, im, transmitted re, im, tangential index, wavelength, roughness). Errors, the near_limit note and the No_Value rule are those of the uncertain `Fresnel_Reflection`.
 `Film_Phase_Thickness` of the film package has an uncertain form: `Measured` ambient, `Measured_Complex` film index, `Measured` thickness, wavelength and angle, optional `Rho`; it returns `Phase_Measured_Result` (`Re_Item`, `Im_Item`, `Re_Grad`, `Im_Grad` with 6 places: ambient, index re, index im, thickness, wavelength, angle). The note is near_limit when an input is within 2 Std_Dev of its limit.
+
+`Film_Reflection`, `Film_Transmission`, `Film_Reflectance` and `Film_Transmittance` of the film package have uncertain forms: `Measured` ambient, `Measured_Complex` film index, `Measured` thickness, `Measured_Complex` substrate, `Measured` wavelength and angle, optional `Rho`. The amplitude forms return `Film_Complex_Measured_Result` (`Re_Item`, `Im_Item`, `Re_Grad`, `Im_Grad`); the power forms return `Film_Real_Measured_Result` (`Item`, `Grad`). The gradient has 8 places: ambient, index re, index im, thickness, substrate re, substrate im, wavelength, angle. The value has the bits of the plain result; the note is near_limit when an input is within 2 Std_Dev of its limit.
 The other functions have no uncertain form yet; run
 `python3 tests/test_ada_uncertainty_coverage.py --list-missing` for the list.
 

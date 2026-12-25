@@ -45,3 +45,8 @@ Feature: Ada uncertainty forms, first group of nine
     Given the reference rows of film_phase_thickness (correlation 0.0 and 0.4), an exact case, a correlated case, invalid inputs and a near-limit angle
     When the Ada overload is called with Measured inputs
     Then the value has the plain bits, the std_dev and the gradient agree with the reference data and the special cases agree with the core (ada/tests/uncertain_tests.adb, Test_Phase_Reference and Test_Phase_Special)
+
+  Scenario: Film reflection, transmission, reflectance and transmittance forms agree with the reference data and the core
+    Given the reference rows of the four film forms (correlation 0.0 and 0.4, S and P), exact, correlated, invalid and near-limit cases
+    When the Ada overload is called with Measured and Measured_Complex inputs
+    Then the value has the plain bits, the std_dev and the gradient agree with the reference data and the special cases agree with the core (ada/tests/uncertain_tests.adb, Test_Film8_Reference and Test_Film8_Special)

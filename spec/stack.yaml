@@ -18,7 +18,7 @@ citations:
   - source: "M. Born and E. Wolf, Principles of Optics (the Fresnel formulae, stratified media and the characteristic matrix; the book was not read in the seed session)"
     locator: "missing"
     read: none
-  - source: "F. Abeles, the matrix method of stratified media; the multilayer notes of S. J. Byrnes and the Python package tmm: named in the plan row; not read, not installed, no code of it used"
+  - source: "F. Abeles, the matrix method of stratified media; the multilayer notes of S. J. Byrnes and the Python package tmm: not read, not installed, no code of it used"
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

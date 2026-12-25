@@ -34,6 +34,7 @@ READ_WORDS = {
     "via": "taken from another source that was read",
     "none": "not read; the entry names the work only",
 }
+PAGE_LINK = "https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/bibliography.md"
 PAID = "only a paid standard; closed by the owner's decision of 2026-12-25"
 
 
@@ -226,7 +227,21 @@ def outputs(root: Path) -> dict[Path, str]:
     fpath = root / "docs/pages/functions.md"
     if fpath.is_file():
         out[fpath] = functions_page(fpath.read_text(encoding="utf-8"), works, funcs, gaps)
+    readme = root / "README.md"
+    if readme.is_file():
+        out[readme] = readme_text(readme.read_text(encoding="utf-8"), funcs, gaps, root)
     return out
+
+
+def readme_text(text: str, funcs: dict, gaps: dict, root: Path) -> str:
+    """Return the README with the one line of true counts and the link to the page."""
+    complete = sum(1 for n in funcs if is_complete(n, funcs, root))
+    line = (
+        f"- Sources and methods: {len(public_functions(root))} public functions; "
+        f"{complete} have a complete entry, {len(gaps)} are in the list of gaps. "
+        f"[The page of sources]({PAGE_LINK}) lists each work and the functions that use it."
+    )
+    return re.sub(r"(?m)^- Sources and methods: .*$", lambda _: line, text)
 
 
 def check_written(root: Path) -> list[str]:

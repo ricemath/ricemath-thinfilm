@@ -2,7 +2,9 @@ Feature: Ada uncertainty forms, first group of nine
   The first nine names of the missing list, in byte order, are debye_waller_reflection,
   film_phase_thickness, film_reflectance, film_reflection, film_transmission,
   film_transmittance, fresnel_reflection, fresnel_transmission and interface_reflectance.
-  This task adds the complex Measured type and the form of interface_reflectance.
+  This task adds the complex Measured type and the forms of interface_reflectance,
+  fresnel_reflection and fresnel_transmission (ada/tests/uncertain_tests.adb, Test_Amplitude_Reference
+  and Test_Amplitude_Special; Check_Amplitude compares the value bits with the plain call).
 
   Scenario: The complex Measured type accepts valid inputs and refuses invalid inputs
     Given complex inputs with a zero standard deviation, a zero imaginary part, correlated real and imaginary parts, and an invalid standard deviation
@@ -12,7 +14,7 @@ Feature: Ada uncertainty forms, first group of nine
   Scenario: The first group is not in the missing list
     Given the first nine names in byte order
     When python3 tests/test_ada_uncertainty_coverage.py --list-missing runs
-    Then it does not print interface_reflectance (the other eight names remain, see the commit message)
+    Then it prints none of interface_reflectance, fresnel_reflection and fresnel_transmission (the other six names remain, see the commit message)
 
   Scenario: First group agrees with the reference data
     Given the reference rows of interface_reflectance with correlation 0.0 and 0.4, polarizations S and P

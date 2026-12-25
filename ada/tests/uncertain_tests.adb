@@ -666,7 +666,7 @@ package body Uncertain_Tests is
          declare
             R : constant E.Ang.Pair_Measured_Result :=
               E.Rho_From_Angles (ME (V (1), U (1)), ME (V (2), U (2)), Rho);
-            P : constant Ricemath_Thinfilm.Instances.Plane_Interface_Long_Float.Complex_Result :=
+            P : constant Ricemath_Thinfilm.Instances.Plane_Long_Float.Complex_Result :=
               E.Rho_From_Angles (V (1), V (2));
          begin
             Assert (R.Ok and then P.Ok, Name & ": call succeeds");
@@ -680,7 +680,7 @@ package body Uncertain_Tests is
               E.Pseudo_Dielectric_From_Angles
                 (ME (V (1), U (1)), ME (V (2), U (2)), ME (V (3), U (3)),
                  ME (V (4), U (4)), Rho);
-            P : constant Ricemath_Thinfilm.Instances.Plane_Interface_Long_Float.Complex_Result :=
+            P : constant Ricemath_Thinfilm.Instances.Plane_Long_Float.Complex_Result :=
               E.Pseudo_Dielectric_From_Angles (V (1), V (2), V (3), V (4));
          begin
             Assert (R.Ok and then P.Ok, Name & ": call succeeds");

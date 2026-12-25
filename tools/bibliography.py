@@ -35,14 +35,11 @@ READ_WORDS = {
     "none": "not read; the entry names the work only",
 }
 PAGE_LINK = "https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/bibliography.md"
-PAID = "only a paid standard; closed by the owner's decision of 2026-12-25"
 
 
 def slug(heading: str) -> str:
     """Return the anchor that GitHub gives to a heading."""
-    s = heading.strip().lower()
-    s = re.sub(r"[^\w\- ]", "", s)
-    return s.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def public_functions(root: Path) -> dict[str, str]:
@@ -302,13 +299,16 @@ def make_bib(works: dict) -> str:
     out = ["% Made by tools/bibliography.py --write from docs/bibliography/works.toml.\n"]
     for key in sorted(works):
         w = works[key]
-        out.append(f"@{BIB_KINDS[w['kind']]}{{{key},")
-        out.append(f"  author = {{{' and '.join(w.get('authors', []))}}},")
+        out.extend(
+            (
+                f"@{BIB_KINDS[w['kind']]}{{{key},",
+                f"  author = {{{' and '.join(w.get('authors', []))}}},",
+            )
+        )
         out.append(f"  title = {{{w.get('title', '')}}},")
         out.append(f"  year = {{{w.get('year', 'missing')}}},")
         out.extend(f"  {b} = {{{w[k]}}}," for k, b in BIB_FIELDS if k in w)
-        out.append(f"  note = {{checked: {w.get('checked', 'no')}}}")
-        out.append("}\n")
+        out.extend((f"  note = {{checked: {w.get('checked', 'no')}}}", "}\n"))
     return "\n".join(out)
 
 
@@ -413,7 +413,7 @@ def insert_references(text: str, entries: dict, works: dict, gaps: dict) -> str:
         name = None
         if m and (not m.group(1) or cur):
             name = f"{cur}::{m.group(2)}" if m.group(1) else m.group(2)
-        if name in entries:
+        if m and name and name in entries:
             indent = m.group(1) or ""
             start, end = doc_block(lines, i, indent)
             block = lines[start:end]

@@ -10,6 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SPEC = importlib.util.spec_from_file_location("bibliography", ROOT / "tools/bibliography.py")
+assert SPEC is not None
+assert SPEC.loader is not None
 bib = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(bib)
 
@@ -36,7 +38,7 @@ DEFAULTS = {
 
 def sample(root: Path, **kw: str) -> None:
     """Write a small tree and its generated files."""
-    given = {**DEFAULTS, **kw}
+    given = DEFAULTS | kw
     files = {
         "src/m.rs": given["src"],
         "docs/bibliography/works.toml": given["works"],
@@ -68,7 +70,7 @@ def has(faults: list[str], *words: str) -> bool:
 
 def test_clean_sample_passes() -> None:
     """A sample with entries, sections and a read ref has no fault."""
-    assert faults_of() == []
+    assert not faults_of()
 
 
 def test_new_public_function_without_entry_fails_and_names_it() -> None:
@@ -83,7 +85,7 @@ def test_gap_name_not_in_first_gaps_fails() -> None:
 
 def test_gap_name_in_first_gaps_passes() -> None:
     """Given a gap name that is in first-gaps.txt, then the check passes."""
-    assert faults_of(src=SRC + GAMMA, gaps="gamma\tnext part\n", first="gamma\n") == []
+    assert not faults_of(src=SRC + GAMMA, gaps="gamma\tnext part\n", first="gamma\n")
 
 
 def test_complete_function_in_gap_list_fails() -> None:
@@ -94,7 +96,7 @@ def test_complete_function_in_gap_list_fails() -> None:
 def test_incomplete_function_must_be_in_gap_list() -> None:
     """Given a ref with read none, the function must be in the gap list."""
     assert has(faults_of(funcs=UNREAD), "beta", "not complete")
-    assert faults_of(funcs=UNREAD, gaps="beta\tnot read\n", first="beta\n") == []
+    assert not faults_of(funcs=UNREAD, gaps="beta\tnot read\n", first="beta\n")
 
 
 def test_gap_name_missing_in_src_fails() -> None:
@@ -162,7 +164,7 @@ def test_spec_citation_may_not_say_more_than_the_register() -> None:
 def test_same_as_follows_the_complete_function() -> None:
     """Given a same-as entry of a complete function, then the check passes."""
     funcs = FUNCS + '\n["gamma"]\nkind = "same-as"\nof = "alpha"\n'
-    assert faults_of(src=SRC + GAMMA, funcs=funcs) == []
+    assert not faults_of(src=SRC + GAMMA, funcs=funcs)
 
 
 def main() -> int:

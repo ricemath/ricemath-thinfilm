@@ -33,11 +33,13 @@ def test_import_keeps_gil_state() -> None:
         [
             sys.executable,
             "-c",
-            "import sys\n"
-            "if not hasattr(sys, '_is_gil_enabled') or sys._is_gil_enabled():\n"
-            "    raise SystemExit(0)\n"
-            "import pyrmaththinfilm\n"
-            "raise SystemExit(1 if sys._is_gil_enabled() else 0)\n",
+            (
+                "import sys\n"
+                "if not hasattr(sys, '_is_gil_enabled') or sys._is_gil_enabled():\n"
+                "    raise SystemExit(0)\n"
+                "import pyrmaththinfilm\n"
+                "raise SystemExit(1 if sys._is_gil_enabled() else 0)\n"
+            ),
         ],
         check=False,
         timeout=30,

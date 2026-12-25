@@ -137,7 +137,7 @@ These functions find the angles of a light ray at one boundary between two clear
 
 **How it fits:** Use [critical_angle](#critical_angle) for the start of total internal reflection instead. Use [refraction_angle](#refraction_angle) to find where the transmitted ray goes at the same boundary.
 
-**Sources:** method in `docs/methods/angles.md#brewster_angle`; Principles of Optics (none-read state: not read; the entry names the work only).
+**Sources:** method in `docs/methods/angles.md#brewster_angle`; Principles of Optics (not read; the entry names the work only).
 
 ### critical_angle
 
@@ -159,7 +159,7 @@ These functions find the angles of a light ray at one boundary between two clear
 
 **How it fits:** Below this angle, [refraction_angle](#refraction_angle) gives the direction of the bent ray. Above it, [refraction_angle](#refraction_angle) fails because the ray is totally reflected. Use [brewster_angle](#brewster_angle) for the angle where P light does not reflect.
 
-**Sources:** method in `docs/methods/angles.md#critical_angle`; Principles of Optics (none-read state: not read; the entry names the work only).
+**Sources:** method in `docs/methods/angles.md#critical_angle`; Principles of Optics (not read; the entry names the work only).
 
 ### refraction_angle
 
@@ -182,7 +182,7 @@ These functions find the angles of a light ray at one boundary between two clear
 
 **How it fits:** Call [critical_angle](#critical_angle) first if you want to know where the bending stops. In a stack, the tangential index `n sin(angle)` stays the same in every layer, and the stack functions use it for you.
 
-**Sources:** method in `docs/methods/angles.md#refraction_angle`; Principles of Optics (none-read state: not read; the entry names the work only).
+**Sources:** method in `docs/methods/angles.md#refraction_angle`; Principles of Optics (not read; the entry names the work only).
 
 ## Colour
 
@@ -210,7 +210,7 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 
 **How it fits:** Make the spectrum with [stack_reflectance](#stack_reflectance) or [film_reflectance](#film_reflectance) at many wavelengths. Then pass the result to [chromaticity](#chromaticity) for the colour apart from brightness, or to [cielab](#cielab) for a perceptual colour.
 
-**Sources:** method in `docs/methods/color.md#tristimulus`; CIE 15, Colorimetry (a paid standard; the edition is not recorded) (none-read state: not read; the entry names the work only). Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+**Sources:** method in `docs/methods/color.md#tristimulus`; CIE 15, Colorimetry (a paid standard; the edition is not recorded) (not read; the entry names the work only). Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 
 ### chromaticity
 
@@ -231,7 +231,7 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 
 **How it fits:** Take the XYZ values from [tristimulus](#tristimulus). Use [cielab](#cielab) when you also need lightness and a reference white. Use [chromaticity_batch](#chromaticity_batch) for a long list of colours.
 
-**Sources:** method in `docs/methods/color.md#chromaticity`; CIE 15, Colorimetry (a paid standard; the edition is not recorded) (none-read state: not read; the entry names the work only). Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+**Sources:** method in `docs/methods/color.md#chromaticity`; CIE 15, Colorimetry (a paid standard; the edition is not recorded) (not read; the entry names the work only). Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 
 ### cielab
 
@@ -253,7 +253,7 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 
 **How it fits:** Take the XYZ values from [tristimulus](#tristimulus). To compare two colours, use `delta_e76` on two CIELAB results. Use [chromaticity](#chromaticity) when you do not need a reference white.
 
-**Sources:** method in `docs/methods/color.md#cielab`; CIE 15, Colorimetry (a paid standard; the edition is not recorded) (none-read state: not read; the entry names the work only). Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+**Sources:** method in `docs/methods/color.md#cielab`; CIE 15, Colorimetry (a paid standard; the edition is not recorded) (not read; the entry names the work only). Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 
 ## Batch
 
@@ -365,7 +365,7 @@ Ellipsometry measures a film by the change in polarization of the light that it 
 
 **How it fits:** Make `r_p` and `r_s` with [stack_reflection](#stack_reflection) or [fresnel_reflection](#fresnel_reflection). Compare the result with the angles of a real measurement. Use [pseudo_dielectric](#pseudo_dielectric) to turn the same pair into one material property.
 
-**Sources:** method in `docs/methods/ellipsometry.md#ellipsometric_angles`; Ellipsometry and Polarized Light (none-read state: not read; the entry names the work only).
+**Sources:** method in `docs/methods/ellipsometry.md#ellipsometric_angles`; Ellipsometry and Polarized Light (not read; the entry names the work only).
 
 ### pseudo_dielectric
 
@@ -389,7 +389,7 @@ Ellipsometry measures a film by the change in polarization of the light that it 
 
 **How it fits:** Get `r_p` and `r_s` from a measurement, or from [stack_reflection](#stack_reflection) for a test. Use [ellipsometric_angles](#ellipsometric_angles) to see the same pair as psi and delta.
 
-**Sources:** method in `docs/methods/ellipsometry.md#pseudo_dielectric`; Ellipsometry and Polarized Light (none-read state: not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+**Sources:** method in `docs/methods/ellipsometry.md#pseudo_dielectric`; Ellipsometry and Polarized Light (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ## Single film
 
@@ -419,7 +419,7 @@ These functions work on one layer on a substrate. They use the Airy formula, whi
 
 **How it fits:** The square of its size is [film_reflectance](#film_reflectance). For more than one layer, use [stack_reflection](#stack_reflection), which gives the same value for one layer. The two boundary coefficients come from [fresnel_reflection](#fresnel_reflection).
 
-**Sources:** method in `docs/methods/film.md#film_reflection`; Principles of Optics (none-read state: not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+**Sources:** method in `docs/methods/film.md#film_reflection`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ### film_transmission
 
@@ -445,7 +445,7 @@ These functions work on one layer on a substrate. They use the Airy formula, whi
 
 **How it fits:** The power share is [film_transmittance](#film_transmittance). For more than one layer, use [stack_transmission](#stack_transmission). The reflected wave of the same film is [film_reflection](#film_reflection).
 
-**Sources:** method in `docs/methods/film.md#film_transmission`; Principles of Optics (none-read state: not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+**Sources:** method in `docs/methods/film.md#film_transmission`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ### film_reflectance
 
@@ -471,7 +471,7 @@ These functions work on one layer on a substrate. They use the Airy formula, whi
 
 **How it fits:** This is [film_reflection](#film_reflection) squared in size. For a coating with more than one layer, use [stack_reflectance](#stack_reflectance). Use [quarter_wave_thickness](#quarter_wave_thickness) to find a good first thickness.
 
-**Sources:** method in `docs/methods/film.md#film_reflectance`; Principles of Optics (none-read state: not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+**Sources:** method in `docs/methods/film.md#film_reflectance`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ### film_transmittance
 
@@ -497,7 +497,7 @@ These functions work on one layer on a substrate. They use the Airy formula, whi
 
 **How it fits:** This is [film_transmission](#film_transmission) as a power share. For many layers, use [stack_transmittance](#stack_transmittance). Check the balance with [stack_absorptance](#stack_absorptance).
 
-**Sources:** method in `docs/methods/film.md#film_transmittance`; Principles of Optics (none-read state: not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+**Sources:** method in `docs/methods/film.md#film_transmittance`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ## Multilayer stack
 
@@ -647,7 +647,7 @@ These functions work on one flat boundary between two materials. The materials c
 
 **How it fits:** It is the first step inside [fresnel_reflection](#fresnel_reflection) and [fresnel_transmission](#fresnel_transmission). The film and stack functions call it for each layer.
 
-**Sources:** method in `docs/methods/interface.md#normal_index`; Principles of Optics (none-read state: not read; the entry names the work only).
+**Sources:** method in `docs/methods/interface.md#normal_index`; Principles of Optics (not read; the entry names the work only).
 
 ### fresnel_reflection
 
@@ -671,7 +671,7 @@ These functions work on one flat boundary between two materials. The materials c
 
 **How it fits:** The power share is [interface_reflectance](#interface_reflectance). The transmitted wave is [fresnel_transmission](#fresnel_transmission). The film and stack functions use these coefficients for every boundary inside them.
 
-**Sources:** method in `docs/methods/interface.md#fresnel_reflection`; Principles of Optics (none-read state: not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+**Sources:** method in `docs/methods/interface.md#fresnel_reflection`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ### fresnel_transmission
 
@@ -695,7 +695,7 @@ These functions work on one flat boundary between two materials. The materials c
 
 **How it fits:** The power share is [interface_transmittance](#interface_transmittance). The reflected wave is [fresnel_reflection](#fresnel_reflection).
 
-**Sources:** method in `docs/methods/interface.md#fresnel_transmission`; Principles of Optics (none-read state: not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+**Sources:** method in `docs/methods/interface.md#fresnel_transmission`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ### interface_reflectance
 
@@ -719,7 +719,7 @@ These functions work on one flat boundary between two materials. The materials c
 
 **How it fits:** Use it for one boundary. A coating needs [film_reflectance](#film_reflectance) or [stack_reflectance](#stack_reflectance). The same boundary gives [interface_transmittance](#interface_transmittance) for the part that goes through.
 
-**Sources:** method in `docs/methods/interface.md#interface_reflectance`; Principles of Optics (none-read state: not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+**Sources:** method in `docs/methods/interface.md#interface_reflectance`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ### interface_transmittance
 
@@ -743,7 +743,7 @@ These functions work on one flat boundary between two materials. The materials c
 
 **How it fits:** Use it with [interface_reflectance](#interface_reflectance) for one boundary. For a stack, use [stack_transmittance](#stack_transmittance).
 
-**Sources:** method in `docs/methods/interface.md#interface_transmittance`; Principles of Optics (none-read state: not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
+**Sources:** method in `docs/methods/interface.md#interface_transmittance`; Principles of Optics (not read; the entry names the work only). Gap: named source not read (read: none) and no full derivation.
 
 ## Thick layers (incoherent)
 
@@ -770,7 +770,7 @@ A thick layer, for example a glass plate or a wafer, gives no interference fring
 
 **How it fits:** Use it as the `internal` input of [cascade_reflectance](#cascade_reflectance) and [cascade_transmittance](#cascade_transmittance). [slab_reflectance](#slab_reflectance) and [slab_transmittance](#slab_transmittance) call it for you.
 
-**Sources:** method in `docs/methods/incoherent.md#internal_transmittance`; Principles of Optics (none-read state: not read; the entry names the work only).
+**Sources:** method in `docs/methods/incoherent.md#internal_transmittance`; Principles of Optics (not read; the entry names the work only).
 
 ### cascade_reflectance
 

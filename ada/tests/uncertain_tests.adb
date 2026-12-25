@@ -659,9 +659,36 @@ package body Uncertain_Tests is
       Out_Item : E.Ang.Output;
       Grad     : E.Ang.Gradient := [others => 0.0];
       Plain    : Long_Float;
-      N        : constant Positive := (if Name = "ellipsometric_nsc" then 2 else 4);
+      N        : constant Positive :=
+        (if Name in "ellipsometric_nsc" | "rho_from_angles" then 2 else 4);
    begin
-      if N = 2 then
+      if Name = "rho_from_angles" then
+         declare
+            R : constant E.Ang.Pair_Measured_Result :=
+              E.Rho_From_Angles (ME (V (1), U (1)), ME (V (2), U (2)), Rho);
+            P : constant Ricemath_Thinfilm.Instances.Plane_Interface_Long_Float.Complex_Result :=
+              E.Rho_From_Angles (V (1), V (2));
+         begin
+            Assert (R.Ok and then P.Ok, Name & ": call succeeds");
+            Out_Item := R.Items (Comp + 1);
+            Grad := R.Grads (Comp + 1);
+            Plain := (if Comp = 0 then P.Value.Re else P.Value.Im);
+         end;
+      elsif Name = "pseudo_dielectric_from_angles" then
+         declare
+            R : constant E.Ang.Pair_Measured_Result :=
+              E.Pseudo_Dielectric_From_Angles
+                (ME (V (1), U (1)), ME (V (2), U (2)), ME (V (3), U (3)),
+                 ME (V (4), U (4)), Rho);
+            P : constant Ricemath_Thinfilm.Instances.Plane_Interface_Long_Float.Complex_Result :=
+              E.Pseudo_Dielectric_From_Angles (V (1), V (2), V (3), V (4));
+         begin
+            Assert (R.Ok and then P.Ok, Name & ": call succeeds");
+            Out_Item := R.Items (Comp + 1);
+            Grad := R.Grads (Comp + 1);
+            Plain := (if Comp = 0 then P.Value.Re else P.Value.Im);
+         end;
+      elsif N = 2 then
          declare
             R : constant E.Triple_Measured_Result :=
               E.Ellipsometric_Nsc (ME (V (1), U (1)), ME (V (2), U (2)), Rho);
@@ -722,7 +749,9 @@ package body Uncertain_Tests is
                   V, U, G, Wv, Rv : Six;
                   Dummy           : Natural;
                begin
-                  if Name in "ellipsometric_angles" | "ellipsometric_nsc" then
+                  if Name in "ellipsometric_angles" | "ellipsometric_nsc"
+                    | "rho_from_angles" | "pseudo_dielectric_from_angles"
+                  then
                      Split6 (Line (Tab (3) + 1 .. Tab (4) - 1), Dummy, V);
                      Split6 (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
                      Split6 (Line (Tab (5) + 1 .. Tab (6) - 1), Dummy, Rv);
@@ -739,7 +768,7 @@ package body Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Seen >= 10, "rows of the ellipsometry group were checked");
+      Assert (Seen >= 18, "rows of the ellipsometry group were checked");
    end Test_Ellipsometry_Reference;
 
    procedure Test_Ellipsometry_Special

@@ -203,10 +203,11 @@ is
    --  no finite standard deviation. The value has the bits of the plain result. Gradient
    --  order: incident re, im, transmitted re, im, tangential index, wavelength, roughness.
    function Debye_Waller_Reflection
-     (Pol                   : Polarization;
-      Incident, Transmitted : Measured_Complex;
+     (Pol                       : Polarization;
+      Incident, Transmitted     : Measured_Complex;
       Xi, Wavelength, Roughness : Measured;
-      Rho                   : Real := 0.0) return Rough_Complex_Measured_Result;
+      Rho                       : Real := 0.0)
+      return Rough_Complex_Measured_Result;
 
    --  Rough transmission: t exp ((k1 - k2)^2 sigma^2 / 2). Errors as Rough_Reflection.
    function Rough_Transmission

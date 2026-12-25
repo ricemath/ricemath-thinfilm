@@ -284,16 +284,16 @@ is
    type Vec5 is array (1 .. 5) of Real;
    type Name_List is array (Positive range <>) of access constant String;
 
-   Ambient_Name  : aliased constant String := "ambient";
-   Index_Name    : aliased constant String := "film_index";
-   Thickness_Nm  : aliased constant String := "thickness";
-   Angle_Name    : aliased constant String := "angle";
+   Ambient_Name        : aliased constant String := "ambient";
+   Index_Name          : aliased constant String := "film_index";
+   Thickness_Nm        : aliased constant String := "thickness";
+   Angle_Name          : aliased constant String := "angle";
    Film_Thickness_Name : aliased constant String := "film.thickness";
-   Index_Re_Name : aliased constant String := "film.index.re";
-   Index_Im_Name : aliased constant String := "film.index.im";
-   Wavelength_Name : aliased constant String := "wavelength";
-   Wavelength_1N : aliased constant String := "wavelength_1";
-   Wavelength_2N : aliased constant String := "wavelength_2";
+   Index_Re_Name       : aliased constant String := "film.index.re";
+   Index_Im_Name       : aliased constant String := "film.index.im";
+   Wavelength_Name     : aliased constant String := "wavelength";
+   Wavelength_1N       : aliased constant String := "wavelength_1";
+   Wavelength_2N       : aliased constant String := "wavelength_2";
 
    function Is_Finite (V : Real) return Boolean
    is (V - V = 0.0);
@@ -561,20 +561,24 @@ is
             for J in G'Range loop
                Sum :=
                  Sum
-                 + G (I) * U (I) * G (J) * U (J)
+                 + G (I)
+                   * U (I)
+                   * G (J)
+                   * U (J)
                    * (if I = J then 1.0 else Rho);
             end loop;
          end loop;
          return Fn.Sqrt (Real'Max (Sum, 0.0));
       end Deviation;
 
-      Names : constant array (Phase_Gradient'Range) of access constant String :=
-        [Ambient_Name'Access,
-         Index_Re_Name'Access,
-         Index_Im_Name'Access,
-         Film_Thickness_Name'Access,
-         Wavelength_Name'Access,
-         Angle_Name'Access];
+      Names :
+        constant array (Phase_Gradient'Range) of access constant String :=
+          [Ambient_Name'Access,
+           Index_Re_Name'Access,
+           Index_Im_Name'Access,
+           Film_Thickness_Name'Access,
+           Wavelength_Name'Access,
+           Angle_Name'Access];
    begin
       for I in U'Range loop
          if not Is_Finite (U (I)) or else U (I) < 0.0 then
@@ -615,10 +619,12 @@ is
                   function Unit (K : Positive) return Real
                   is (if J = K then 1.0 else 0.0);
                   Dxi  : constant Real :=
-                    Unit (1) * Fn.Sin (V (6))
+                    Unit (1)
+                    * Fn.Sin (V (6))
                     + V (1) * Fn.Cos (V (6)) * Unit (6);
                   Top  : constant Complex :=
-                    Index * (Re => Unit (2), Im => Unit (3))
+                    Index
+                    * (Re => Unit (2), Im => Unit (3))
                     - (Re => Xi * Dxi, Im => 0.0);
                   Dq   : constant Complex :=
                     (if abs Top.Re + abs Top.Im <= 0.0
@@ -627,9 +633,9 @@ is
                      then (Re => Real'Last, Im => Real'Last)
                      else Top / Q);
                   Dfac : constant Real :=
-                    2.0 * Pi
-                    * (Unit (4) / V (5)
-                       - (V (4) / V (5)) * Unit (5) / V (5));
+                    2.0
+                    * Pi
+                    * (Unit (4) / V (5) - (V (4) / V (5)) * Unit (5) / V (5));
                   D    : constant Complex :=
                     Scale (Q, Dfac) + Scale (Dq, Factor);
                begin
@@ -660,21 +666,22 @@ is
                return
                  (Ok      => False,
                   Failure =>
-                    No_Value_Error
-                      ("the standard deviation is not finite"));
+                    No_Value_Error ("the standard deviation is not finite"));
             end if;
             return
               (Ok      => True,
                Re_Item =>
                  (if Ok_R
                   then Ang.Make_Output (Plain.Value.Re, Sr, Note)
-                  else Ang.Make_Unavailable
-                         ("the standard deviation is not finite")),
+                  else
+                    Ang.Make_Unavailable
+                      ("the standard deviation is not finite")),
                Im_Item =>
                  (if Ok_I
                   then Ang.Make_Output (Plain.Value.Im, Si, Note)
-                  else Ang.Make_Unavailable
-                         ("the standard deviation is not finite")),
+                  else
+                    Ang.Make_Unavailable
+                      ("the standard deviation is not finite")),
                Re_Grad => Gr,
                Im_Grad => Gi);
          end;

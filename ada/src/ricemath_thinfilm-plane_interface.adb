@@ -516,8 +516,8 @@ is
             end if;
          end loop;
          declare
-            Sr : constant Real := Deviation (Gr, U, Rho);
-            Si : constant Real := Deviation (Gi, U, Rho);
+            Sr   : constant Real := Deviation (Gr, U, Rho);
+            Si   : constant Real := Deviation (Gi, U, Rho);
             Ok_R : constant Boolean := Finite (Sr);
             Ok_I : constant Boolean := Finite (Si);
          begin
@@ -533,13 +533,15 @@ is
                Re_Item =>
                  (if Ok_R
                   then Ang.Make_Output (Plain.Value.Re, Sr, Note)
-                  else Ang.Make_Unavailable
-                         ("the standard deviation is not finite")),
+                  else
+                    Ang.Make_Unavailable
+                      ("the standard deviation is not finite")),
                Im_Item =>
                  (if Ok_I
                   then Ang.Make_Output (Plain.Value.Im, Si, Note)
-                  else Ang.Make_Unavailable
-                         ("the standard deviation is not finite")),
+                  else
+                    Ang.Make_Unavailable
+                      ("the standard deviation is not finite")),
                Re_Grad => Gr,
                Im_Grad => Gi);
          end;
@@ -811,28 +813,25 @@ is
    --  Slope of the Debye-Waller amplitude r exp (-2 (2 pi sigma / wavelength)^2 qi^2) in
    --  input J, as src/uncertain/interface.rs.
    function Debye_Slope
-     (Pol             : Polarization;
-      Ni, Nt          : Complex;
-      Xi, Wl, Rough   : Real;
-      J               : Positive) return Complex
+     (Pol : Polarization; Ni, Nt : Complex; Xi, Wl, Rough : Real; J : Positive)
+      return Complex
    is
       function Unit (K : Positive) return Real
       is (if J = K then 1.0 else 0.0);
-      Qi      : constant Complex := Q_Of (Ni, Xi);
-      Dqi     : constant Complex :=
+      Qi    : constant Complex := Q_Of (Ni, Xi);
+      Dqi   : constant Complex :=
         Root_Slope (Ni, Qi, (Re => Unit (1), Im => Unit (2)), Xi, Unit (5));
-      R       : constant Complex := Coefficients (Pol, Ni, Nt, Xi).R;
-      Dr      : constant Complex :=
-        Amplitude_Slope (Pol, Ni, Nt, Xi, J, False);
-      Sc      : constant Real := 2.0 * Pi * Rough / Wl;
-      Dsc     : constant Real :=
+      R     : constant Complex := Coefficients (Pol, Ni, Nt, Xi).R;
+      Dr    : constant Complex := Amplitude_Slope (Pol, Ni, Nt, Xi, J, False);
+      Sc    : constant Real := 2.0 * Pi * Rough / Wl;
+      Dsc   : constant Real :=
         2.0 * Pi * (Unit (7) / Wl - (Rough / Wl) * Unit (6) / Wl);
-      Prod    : constant Complex := Qi * Qi;
-      Dprod   : constant Complex := Scale (Qi * Dqi, 2.0);
-      Expo    : constant Complex := Scale (Prod, -2.0 * Sc * Sc);
-      Dexpo   : constant Complex :=
+      Prod  : constant Complex := Qi * Qi;
+      Dprod : constant Complex := Scale (Qi * Dqi, 2.0);
+      Expo  : constant Complex := Scale (Prod, -2.0 * Sc * Sc);
+      Dexpo : constant Complex :=
         Scale (Dprod, -2.0 * Sc * Sc) + Scale (Prod, -4.0 * Sc * Dsc);
-      E       : constant Complex := Cis ((Re => Expo.Im, Im => -Expo.Re));
+      E     : constant Complex := Cis ((Re => Expo.Im, Im => -Expo.Re));
    begin
       return (Dr + R * Dexpo) * E;
    end Debye_Slope;
@@ -944,13 +943,15 @@ is
                Re_Item =>
                  (if Ok_R
                   then Ang.Make_Output (Plain.Value.Re, Sr, Note)
-                  else Ang.Make_Unavailable
-                         ("the standard deviation is not finite")),
+                  else
+                    Ang.Make_Unavailable
+                      ("the standard deviation is not finite")),
                Im_Item =>
                  (if Ok_I
                   then Ang.Make_Output (Plain.Value.Im, Si, Note)
-                  else Ang.Make_Unavailable
-                         ("the standard deviation is not finite")),
+                  else
+                    Ang.Make_Unavailable
+                      ("the standard deviation is not finite")),
                Re_Grad => Gr,
                Im_Grad => Gi);
          end;

@@ -111,12 +111,12 @@ is
    --  Gradient order: ambient, film index re, film index im, thickness, wavelength, angle.
    --  The note is near_limit when an input is within 2 Std_Dev of its limit.
    function Film_Phase_Thickness
-     (Ambient     : Measured;
-      Film_Index  : Measured_Complex;
-      Thickness   : Measured;
-      Wavelength  : Measured;
-      Angle       : Measured;
-      Rho         : Real := 0.0) return Phase_Measured_Result;
+     (Ambient    : Measured;
+      Film_Index : Measured_Complex;
+      Thickness  : Measured;
+      Wavelength : Measured;
+      Angle      : Measured;
+      Rho        : Real := 0.0) return Phase_Measured_Result;
 
    --  Wavelength of the extremum of an order: 4 d q / order, q = sqrt (n^2 - xi^2),
    --  xi = ambient sin (angle). Errors: Invalid_Input "ambient", "film_index", "thickness",

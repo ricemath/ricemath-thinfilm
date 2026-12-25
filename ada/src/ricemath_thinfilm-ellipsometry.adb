@@ -504,4 +504,156 @@ is
       end;
    end Pseudo_Dielectric_From_Angles;
 
+   function Pseudo_Dielectric
+     (Rp, Rs         : Measured_Complex;
+      Ambient, Angle : Measured;
+      Rho            : Real := 0.0) return Pseudo_Measured_Result
+   is
+      U : constant Gradient6 :=
+        [Rp.Re.Std_Dev,
+         Rp.Im.Std_Dev,
+         Rs.Re.Std_Dev,
+         Rs.Im.Std_Dev,
+         Ambient.Std_Dev,
+         Angle.Std_Dev];
+      V : constant Gradient6 :=
+        [Rp.Re.Value,
+         Rp.Im.Value,
+         Rs.Re.Value,
+         Rs.Im.Value,
+         Ambient.Value,
+         Angle.Value];
+      Bad : Boolean := False;
+
+      function Dev (G : Gradient6) return Real is
+         Sum : Real := 0.0;
+      begin
+         for I in G'Range loop
+            for J in G'Range loop
+               Sum :=
+                 Sum
+                 + G (I) * U (I) * G (J) * U (J)
+                   * (if I = J then 1.0 else Rho);
+            end loop;
+         end loop;
+         return Fn.Sqrt (Real'Max (Sum, 0.0));
+      end Dev;
+
+      function Mul (A, B : Complex) return Complex
+      is (Re => A.Re * B.Re - A.Im * B.Im, Im => A.Re * B.Im + A.Im * B.Re);
+
+      function Div (A, B : Complex) return Complex is
+         D : constant Real := B.Re * B.Re + B.Im * B.Im;
+      begin
+         return
+           (Re => (A.Re * B.Re + A.Im * B.Im) / D,
+            Im => (A.Im * B.Re - A.Re * B.Im) / D);
+      end Div;
+   begin
+      for I in U'Range loop
+         Bad := Bad or else not Finite (U (I)) or else U (I) < 0.0;
+      end loop;
+      if Bad then
+         return
+           (Ok      => False,
+            Failure => Invalid ("std_dev", "must be finite and not negative"));
+      elsif not Finite (Rho)
+        or else Rho > 1.0
+        or else Rho < -1.0
+        or else Rho * 5.0 < -1.0
+      then
+         return
+           (Ok      => False,
+            Failure => Invalid ("correlation", "not a correlation matrix"));
+      end if;
+      declare
+         Rpv   : constant Complex := (V (1), V (2));
+         Rsv   : constant Complex := (V (3), V (4));
+         Plain : constant Complex_Result :=
+           Pseudo_Dielectric (Rpv, Rsv, V (5), V (6));
+         Gr    : Gradient6 := [others => 0.0];
+         Gi    : Gradient6 := [others => 0.0];
+         Nt    : Ang.Note := (others => <>);
+         Rr    : constant Complex := Div (Rpv, Rsv);
+         Den   : constant Complex := (1.0 + Rr.Re, Rr.Im);
+         G     : constant Complex := Div ((1.0 - Rr.Re, -Rr.Im), Den);
+         G2    : constant Complex := Mul (G, G);
+         Sn    : constant Real := Fn.Sin (V (6));
+         Cn    : constant Real := Fn.Cos (V (6));
+         Tn    : constant Real := Sn / Cn;
+         Pp    : constant Real := V (5) * V (5) * Sn * Sn;
+         Qq    : constant Real := Pp * Tn * Tn;
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         for J in 1 .. 6 loop
+            declare
+               function Unit (K : Positive) return Real
+               is (if J = K then 1.0 else 0.0);
+               Drp : constant Complex := (Unit (1), Unit (2));
+               Drs : constant Complex := (Unit (3), Unit (4));
+               Mrs : constant Complex := Mul (Rr, Drs);
+               Num : constant Complex := (Drp.Re - Mrs.Re, Drp.Im - Mrs.Im);
+               Dr  : constant Complex := Div (Num, Rsv);
+               Den2 : constant Complex := Mul (Den, Den);
+               Dg0 : constant Complex := Div (Dr, Den2);
+               Dg  : constant Complex := (-2.0 * Dg0.Re, -2.0 * Dg0.Im);
+               Gdg : constant Complex := Mul (G, Dg);
+               Dg2 : constant Complex := (2.0 * Gdg.Re, 2.0 * Gdg.Im);
+               Dp  : constant Real :=
+                 2.0 * V (5) * Sn * Sn * Unit (5)
+                 + 2.0 * V (5) * V (5) * Sn * Cn * Unit (6);
+               Dq  : constant Real :=
+                 Dp * Tn * Tn + Pp * 2.0 * Tn * (1.0 + Tn * Tn) * Unit (6);
+            begin
+               Gr (J) := Dp + Dq * G2.Re + Qq * Dg2.Re;
+               Gi (J) := Dq * G2.Im + Qq * Dg2.Im;
+            end;
+         end loop;
+         declare
+            --  modulus of a complex combination against the spread of its two parts
+            function Near_Zero (Zr, Zi : Gradient6; Mr, Mi : Real) return Boolean
+            is
+              ((for some I in U'Range => U (I) > 0.0)
+               and then Fn.Sqrt (Mr * Mr + Mi * Mi)
+                        <= 2.0 * Fn.Sqrt (Dev (Zr) ** 2 + Dev (Zi) ** 2));
+            Rs_Re : constant Gradient6 := [0.0, 0.0, 1.0, 0.0, 0.0, 0.0];
+            Rs_Im : constant Gradient6 := [0.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+            Sm_Re : constant Gradient6 := [1.0, 0.0, 1.0, 0.0, 0.0, 0.0];
+            Sm_Im : constant Gradient6 := [0.0, 1.0, 0.0, 1.0, 0.0, 0.0];
+         begin
+            if U (5) > 0.0 and then V (5) - 2.0 * U (5) <= 0.0 then
+               Nt := Near ("ambient");
+            elsif U (6) > 0.0
+              and then (V (6) - 2.0 * U (6) <= 0.0
+                        or else V (6) + 2.0 * U (6) >= Pi * 0.5)
+            then
+               Nt := Near ("angle");
+            elsif Near_Zero (Rs_Re, Rs_Im, V (3), V (4)) then
+               Nt := Near ("r_s");
+            elsif Near_Zero (Sm_Re, Sm_Im, V (1) + V (3), V (2) + V (4)) then
+               Nt := Near ("r_p");
+            end if;
+         end;
+         declare
+            Sr   : constant Real := Dev (Gr);
+            Si   : constant Real := Dev (Gi);
+         begin
+            return
+              (Ok      => True,
+               Re_Item =>
+                 (if Finite (Sr)
+                  then Ang.Make_Output (Plain.Value.Re, Sr, Nt)
+                  else Ang.Make_Unavailable ("the standard deviation is not finite")),
+               Im_Item =>
+                 (if Finite (Si)
+                  then Ang.Make_Output (Plain.Value.Im, Si, Nt)
+                  else Ang.Make_Unavailable ("the standard deviation is not finite")),
+               Re_Grad => Gr,
+               Im_Grad => Gi);
+         end;
+      end;
+   end Pseudo_Dielectric;
+
 end Ricemath_Thinfilm.Ellipsometry;

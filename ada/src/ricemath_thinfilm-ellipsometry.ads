@@ -62,6 +62,23 @@ is
    --  errors of the plain function. Gradient order: the Measured inputs.
    package Ang is new Ricemath_Thinfilm.Angles (Real);
    subtype Measured is Ang.Measured;
+   subtype Measured_Complex is Ang.Measured_Complex;
+   type Gradient6 is array (1 .. 6) of Real;
+   --  Uncertain result of Pseudo_Dielectric: real and imaginary part, each with a gradient
+   --  over r_p re, im, r_s re, im, ambient, angle.
+   type Pseudo_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Re_Item : Ang.Output;
+            Im_Item : Ang.Output;
+            Re_Grad : Gradient6 := [others => 0.0];
+            Im_Grad : Gradient6 := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
    type Triple_Output is array (1 .. 3) of Ang.Output;
    type Triple_Gradient is array (1 .. 3) of Ang.Gradient;
    type Triple_Measured_Result (Ok : Boolean := True) is record
@@ -74,6 +91,15 @@ is
             Failure : Error;
       end case;
    end record;
+
+   --  Uncertain form of Pseudo_Dielectric. Inputs: r_p, r_s (complex), ambient, angle. The
+   --  note is near_limit (ambient, angle) near a limit, then near_limit (r_s) when r_s is
+   --  within 2 Std_Dev of 0, then near_limit (r_p) when r_p + r_s is. Errors and bits as the
+   --  other uncertain forms of this package.
+   function Pseudo_Dielectric
+     (Rp, Rs         : Measured_Complex;
+      Ambient, Angle : Measured;
+      Rho            : Real := 0.0) return Pseudo_Measured_Result;
 
    --  Uncertain form of Ellipsometric_Angles. Inputs: r_p.re, r_p.im, r_s.re, r_s.im.
    --  The note is near_limit (r_p, r_s) when a modulus is within 2 Std_Dev of 0, and

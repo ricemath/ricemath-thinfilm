@@ -1,12 +1,15 @@
 """Write the COBOL uncertainty copybook entries and the case file of the reference table.
 
 Usage:
-    python3 -I cobol/tools/gen_uncertain.py                 write cobol/copy/RMTHIN-UNCERTAIN.cpy and cobol/src/rmucall.cob
-    python3 -I cobol/tools/gen_uncertain.py CASES_OUT       also write the cases of tests/data/uncertain_reference.tsv
+    python3 -I cobol/tools/gen_uncertain.py
+        write cobol/copy/RMTHIN-UNCERTAIN.cpy and cobol/src/rmucall.cob
+    python3 -I cobol/tools/gen_uncertain.py CASES_OUT
+        also write the cases of tests/data/uncertain_reference.tsv
 
 The entries come from the _propagate exports of capi/include/ricemath_thinfilm_uncertain.h.
-COBOL passes arrays by reference, so each entry names the _propagate function. The case file has
-one text line per table row, with every number in fixed notation, for cobol/tests/check_uncertain.cob.
+COBOL passes arrays by reference, so each entry names the _propagate function. The case file
+has one text line per table row, with every number in fixed notation, for
+cobol/tests/check_uncertain.cob.
 """
 
 from __future__ import annotations
@@ -21,7 +24,10 @@ HDR = (ROOT / "capi/include/ricemath_thinfilm_uncertain.h").read_text()
 TABLE = ROOT / "tests/data/uncertain_reference.tsv"
 OUT = ROOT / "cobol/copy/RMTHIN-UNCERTAIN.cpy"
 CALLER = ROOT / "cobol/src/rmucall.cob"
-BANNER = "      * Written by cobol/tools/gen_uncertain.py from the _propagate exports. Do not edit by hand.\n"
+BANNER = (
+    "      * Written by cobol/tools/gen_uncertain.py from the _propagate exports. "
+    "Do not edit by hand.\n"
+)
 LEAD = {"int32_t polarization": 1, "uint32_t pairs": 2, "double order": 3}
 
 
@@ -40,7 +46,7 @@ def functions() -> list[tuple[str, int, int, int]]:
 
 
 def copybook(funcs: list[tuple[str, int, int, int]]) -> str:
-    """The text of cobol/copy/RMTHIN-UNCERTAIN.cpy."""
+    """Return the text of cobol/copy/RMTHIN-UNCERTAIN.cpy."""
     text = [
         BANNER,
         "      * One group per function. MOVE the group to RM-U-ENTRY (RMTHIN-UCALL), then\n",
@@ -51,27 +57,35 @@ def copybook(funcs: list[tuple[str, int, int, int]]) -> str:
         label = name.upper().replace("_", "-") + "-U"
         text.append("       01 " + label + ".\n")
         pad = 42 - len(name)
-        text.extend((
-            "           05 " + label + "-NAME.\n",
-            "               10 FILLER PIC X(12) VALUE 'rm_thinfilm_'.\n",
-            "               10 FILLER PIC X(" + str(len(name)) + ")\n",
-            "                   VALUE '" + name + "'.\n",
-            "               10 FILLER PIC X(10) VALUE '_propagate'.\n",
-            "               10 FILLER PIC X(" + str(pad) + ") VALUE SPACES.\n",
-            "           05 " + label + "-N-IN BINARY-LONG VALUE " + str(n_in) + ".\n",
-            "           05 " + label + "-N-OUT BINARY-LONG VALUE " + str(n_out) + ".\n",
-            "           05 " + label + "-LEAD BINARY-LONG VALUE " + str(lead) + ".\n",
-        ))
+        text.extend(
+            (
+                "           05 " + label + "-NAME.\n",
+                "               10 FILLER PIC X(12) VALUE 'rm_thinfilm_'.\n",
+                "               10 FILLER PIC X(" + str(len(name)) + ")\n",
+                "                   VALUE '" + name + "'.\n",
+                "               10 FILLER PIC X(10) VALUE '_propagate'.\n",
+                "               10 FILLER PIC X(" + str(pad) + ") VALUE SPACES.\n",
+                "           05 " + label + "-N-IN BINARY-LONG VALUE " + str(n_in) + ".\n",
+                "           05 " + label + "-N-OUT BINARY-LONG VALUE " + str(n_out) + ".\n",
+                "           05 " + label + "-LEAD BINARY-LONG VALUE " + str(lead) + ".\n",
+            )
+        )
     return "".join(text)
 
 
 def caller(funcs: list[tuple[str, int, int, int]]) -> str:
-    """The text of cobol/src/rmucall.cob: one static CALL for each function (names over 31 characters
-    cannot be resolved at run time)."""
+    """Return the text of cobol/src/rmucall.cob.
+
+    It holds one static CALL for each function (names over 31 characters cannot be
+    resolved at run time).
+    """
     lead_arg = {0: "", 1: "BY VALUE LEAD-I ", 2: "BY VALUE LEAD-U ", 3: "BY VALUE RM-U-LEAD "}
     text = [
         "      * Written by cobol/tools/gen_uncertain.py. Do not edit by hand.\n",
-        "      * RMUCALL: calls the _propagate function that RM-U-NAME names. It changes no plain call.\n",
+        (
+            "      * RMUCALL: calls the _propagate function that RM-U-NAME names. It changes no "
+            "plain call.\n"
+        ),
         "      * RMNOTE and RMUSTAT (rmnote.cob) turn a note code and a status into text.\n",
         "       IDENTIFICATION DIVISION.\n",
         "       PROGRAM-ID. RMUCALL.\n",
@@ -96,21 +110,23 @@ def caller(funcs: list[tuple[str, int, int, int]]) -> str:
     ]
     for name, _n_in, _n_out, lead in funcs:
         full = "rm_thinfilm_" + name + "_propagate"
-        text.extend((
-            "           WHEN '" + full + "'\n",
-            "               CALL '" + full + "' USING " + lead_arg[lead] + "\n",
-            "                   BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)\n",
-            "                   BY VALUE CORR-PTR\n",
-            "                   BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)\n",
-            "                   RM-U-OUT-NOTE(1) RM-U-GRADIENT(1) DETAIL\n",
-            "                   RETURNING RM-U-STATUS\n",
-        ))
+        text.extend(
+            (
+                "           WHEN '" + full + "'\n",
+                "               CALL '" + full + "' USING " + lead_arg[lead] + "\n",
+                "                   BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)\n",
+                "                   BY VALUE CORR-PTR\n",
+                "                   BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)\n",
+                "                   RM-U-OUT-NOTE(1) RM-U-GRADIENT(1) DETAIL\n",
+                "                   RETURNING RM-U-STATUS\n",
+            )
+        )
     text += ["           END-EVALUATE\n", "           GOBACK.\n", "       END PROGRAM RMUCALL.\n"]
     return "".join(text)
 
 
 def fixed(token: str) -> str:
-    """A table number in fixed notation, from the double that it names."""
+    """Return a table number in fixed notation, from the double that it names."""
     return format(Decimal(repr(float(token))), "f")
 
 
@@ -122,10 +138,7 @@ def cases(funcs: list[tuple[str, int, int, int]]) -> list[str]:
         if not line or line.startswith("#"):
             continue
         name, comp, pol, vals, stds, rho, grad, sd = line.split("\t")
-        if leads[name] == 1:
-            lead = "1" if pol == "P" else "0"
-        else:
-            lead = "4" if leads[name] else "0"
+        lead = ("1" if pol == "P" else "0") if leads[name] == 1 else ("4" if leads[name] else "0")
         words = [name, comp, str(leads[name]), lead, fixed(rho), fixed(sd)]
         for field in (vals, stds, grad):
             parts = [fixed(x) for x in field.split(";")]

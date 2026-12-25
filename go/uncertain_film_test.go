@@ -10,14 +10,14 @@ import (
 func TestUncertainFilmExtremumAndFringes(t *testing.T) {
 	v := []float64{1, 1.5, 300, 0.3}
 	u := []float64{1e-3, 1e-3, 1, 1e-3}
-	want, _ := FilmExtremumWavelength(v[0], v[1], v[2], v[3], 2)
+	want := must(FilmExtremumWavelength(v[0], v[1], v[2], v[3], 2))
 	got, err := FilmExtremumWavelengthPropagate(v, u, 2, nil)
 	if err != nil || math.Float64bits(got.Value) != math.Float64bits(want) {
 		t.Fatalf("%v %v", got, err)
 	}
-	f := func(v []float64) float64 { r, _ := FilmExtremumWavelength(v[0], v[1], v[2], v[3], 2); return r }
+	f := func(v []float64) float64 { return must(FilmExtremumWavelength(v[0], v[1], v[2], v[3], 2)) }
 	w := []float64{1, 1.5, 0.3, 500, 600}
-	fr := func(v []float64) float64 { r, _ := FilmThicknessFromFringes(v[0], v[1], v[2], v[3], v[4]); return r }
+	fr := func(v []float64) float64 { return must(FilmThicknessFromFringes(v[0], v[1], v[2], v[3], v[4])) }
 	gf, err := FilmThicknessFromFringesPropagate(w, []float64{1e-3, 1e-3, 1e-3, 1, 1}, nil)
 	if err != nil {
 		t.Fatal(err)

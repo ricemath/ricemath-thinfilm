@@ -12,6 +12,7 @@ package body Uncertain_Tests is
    use type Interfaces.Unsigned_64;
 
    package A renames Ricemath_Thinfilm.Instances.Angles_Long_Float;
+   package Q renames Ricemath_Thinfilm.Instances.Quarterwave_Long_Float;
    package AF renames Ricemath_Thinfilm.Instances.Angles_Float;
 
    Reference : constant String := "tests/data/uncertain_reference.tsv";
@@ -261,6 +262,106 @@ package body Uncertain_Tests is
          "uncertain value has the bits of the plain value");
    end Test_Literals;
 
+   --  Rows of the reference table for the quarter-wave group, with rho 0 and rho 0.4.
+   procedure Test_Quarterwave_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for I in Line'Range loop
+                  if Line (I) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := I;
+                  end if;
+               end loop;
+               declare
+                  Name : constant String := Line (Line'First .. Tab (1) - 1);
+                  Rho  : constant String := Line (Tab (5) + 1 .. Tab (6) - 1);
+                  V, U, G, W : Numbers;
+                  N, Dummy   : Natural;
+                  R    : Q.Measured_Result;
+                  P    : Q.Result;
+                  Rh   : Long_Float;
+                  Ok   : Boolean;
+                  Ab   : Boolean;
+               begin
+                  if Name in "ideal_ar_index" | "bragg_bandwidth"
+                    | "bragg_reflectance"
+                  then
+                     Split (Line (Tab (3) + 1 .. Tab (4) - 1), N, V);
+                     Split (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
+                     Split (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
+                     Split (Line (Tab (7) + 1 .. Line'Last), Dummy, W);
+                     Fixture_Reader.Parse_Number (Rho, Rh, Ab, Ok);
+                     Assert (Ok, "rho");
+                     Seen := Seen + 1;
+                     if Name = "ideal_ar_index" then
+                        R := Q.Ideal_Ar_Index (M (V (1), U (1)), M (V (2), U (2)), Rh);
+                        P := Q.Ideal_Ar_Index (V (1), V (2));
+                     elsif Name = "bragg_bandwidth" then
+                        R := Q.Bragg_Bandwidth (M (V (1), U (1)), M (V (2), U (2)), Rh);
+                        P := Q.Bragg_Bandwidth (V (1), V (2));
+                     else
+                        R :=
+                          Q.Bragg_Reflectance
+                            (M (V (1), U (1)), M (V (2), U (2)), 4,
+                             M (V (3), U (3)), M (V (4), U (4)), Rh);
+                        P := Q.Bragg_Reflectance (V (1), V (2), 4, V (3), V (4));
+                     end if;
+                     Assert (R.Ok and then P.Ok, Name);
+                     Assert
+                       (Fixture_Reader.Bits (Q.Ang.Value (R.Item))
+                        = Fixture_Reader.Bits (P.Value),
+                        Name & ": value has the bits of the plain result");
+                     Assert
+                       (Near (Q.Ang.Std_Dev (R.Item), W (1)), Name & ": std_dev");
+                     for I in 1 .. N loop
+                        Assert (Near (R.Grad (I), G (I)), Name & ": gradient");
+                     end loop;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 6, "rows of the quarter-wave group were checked");
+   end Test_Quarterwave_Reference;
+
+   procedure Test_Quarterwave_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type Q.Ang.Note_Kind;
+      Near_Zero : constant Q.Measured_Result :=
+        Q.Ideal_Ar_Index (M (0.001, 0.001), M (2.0, 0.001));
+      Seam      : constant Q.Measured_Result :=
+        Q.Bragg_Bandwidth (M (1.5, 0.001), M (1.5, 0.001));
+      Bad       : constant Q.Measured_Result :=
+        Q.Ideal_Ar_Index (M (1.0, -1.0), M (2.0, 0.0));
+      Bad_Rho   : constant Q.Measured_Result :=
+        Q.Ideal_Ar_Index (M (1.0, 0.1), M (2.0, 0.1), 1.5);
+   begin
+      Assert
+        (Near_Zero.Ok
+         and then Q.Ang.Note_Of (Near_Zero.Item).Kind = Q.Ang.Near_Limit,
+         "near limit note of an index near 0");
+      Assert
+        (Seam.Ok and then Q.Ang.Image (Q.Ang.Note_Of (Seam.Item)) = "near_limit: high",
+         "seam note of the bandwidth");
+      Assert (not Bad.Ok, "negative std_dev is an error");
+      Assert (not Bad_Rho.Ok, "bad correlation is an error");
+   end Test_Quarterwave_Special;
+
    overriding
    function Name (T : Uncertain_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -280,6 +381,12 @@ package body Uncertain_Tests is
         (T, Test_Errors'Access, "Ada errors name the reason");
       Register_Routine
         (T, Test_Unavailable'Access, "Ada unavailable output cannot be read");
+      Register_Routine
+        (T, Test_Quarterwave_Reference'Access,
+         "Ada quarter-wave forms agree with the reference table");
+      Register_Routine
+        (T, Test_Quarterwave_Special'Access,
+         "Ada quarter-wave forms: near limit, seam and errors");
       Register_Routine
         (T, Test_Literals'Access, "Plain literals stay unambiguous");
    end Register_Tests;

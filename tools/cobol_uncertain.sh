@@ -24,3 +24,7 @@ $cc -o "$obj/brewster_u" cobol/example/brewster_u.cob cobol/src/rmucall.cob cobo
   -L"$lib" -lricemath_thinfilm_capi
 "$obj/brewster_u" | tee "$obj/brewster_u.out"
 grep -q "near_limit" "$obj/brewster_u.out"
+# One call of each group of functions: the output is in cobol/tests/functions.out.
+$cc -o "$obj/functions" cobol/example/functions.cob -L"$lib" -lricemath_thinfilm_capi
+"$obj/functions" > "$obj/functions.out"
+cmp "$obj/functions.out" cobol/tests/functions.out

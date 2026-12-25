@@ -17,6 +17,7 @@ package body Uncertain_Tests is
    package I renames Ricemath_Thinfilm.Instances.Incoherent_Long_Float;
    package F renames Ricemath_Thinfilm.Instances.Film_Long_Float;
    package E renames Ricemath_Thinfilm.Instances.Ellipsometry_Long_Float;
+   package PL renames Ricemath_Thinfilm.Instances.Plane_Long_Float;
    package AF renames Ricemath_Thinfilm.Instances.Angles_Float;
 
    Reference : constant String := "tests/data/uncertain_reference.tsv";
@@ -902,6 +903,134 @@ package body Uncertain_Tests is
    end Name;
 
    overriding
+   function MI (V, U : Long_Float) return PL.Measured
+   is (Value => V, Std_Dev => U);
+
+   function MC (Re, Im, Ure, Uim : Long_Float) return PL.Measured_Complex
+   is (Re => MI (Re, Ure), Im => MI (Im, Uim));
+
+   --  One row of the interface reflectance: bits of the plain value, gradient, std_dev.
+   procedure Check_Interface
+     (Pol : PL.Polarization; V, U, G : Six; Rho, W : Long_Float)
+   is
+      R : constant PL.Interface_Measured_Result :=
+        PL.Interface_Reflectance
+          (Pol,
+           MC (V (1), V (2), U (1), U (2)),
+           MC (V (3), V (4), U (3), U (4)),
+           MI (V (5), U (5)),
+           Rho);
+      P : constant PL.Result :=
+        PL.Interface_Reflectance
+          (Pol, (V (1), V (2)), (V (3), V (4)), V (5));
+   begin
+      Assert (R.Ok and then P.Ok, "interface_reflectance is whole");
+      Assert
+        (Fixture_Reader.Bits (PL.Ang.Value (R.Item))
+         = Fixture_Reader.Bits (P.Value),
+         "interface_reflectance: value has the bits of the plain result");
+      Assert (Near (PL.Ang.Std_Dev (R.Item), W), "interface_reflectance: std_dev");
+      for I in 1 .. 5 loop
+         Assert (Near (R.Grad (I), G (I)), "interface_reflectance: gradient");
+      end loop;
+   end Check_Interface;
+
+   --  Rows of the reference table for the interface reflectance, rho 0 and rho 0.4.
+   procedure Test_Interface_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Tab  : array (1 .. 8) of Natural := [others => 0];
+            K    : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for P in Line'Range loop
+                  if Line (P) = ASCII.HT then
+                     K := K + 1;
+                     Tab (K) := P;
+                  end if;
+               end loop;
+               if Line (Line'First .. Tab (1) - 1) = "interface_reflectance"
+               then
+                  declare
+                     V, U, G, Wv, Rv : Six;
+                     Dummy           : Natural;
+                     Pol : constant PL.Polarization :=
+                       (if Line (Tab (2) + 1) = 'S' then PL.Ty.S else PL.Ty.P);
+                  begin
+                     Split6 (Line (Tab (3) + 1 .. Tab (4) - 1), Dummy, V);
+                     Split6 (Line (Tab (4) + 1 .. Tab (5) - 1), Dummy, U);
+                     Split6 (Line (Tab (5) + 1 .. Tab (6) - 1), Dummy, Rv);
+                     Split6 (Line (Tab (6) + 1 .. Tab (7) - 1), Dummy, G);
+                     Split6 (Line (Tab (7) + 1 .. Line'Last), Dummy, Wv);
+                     Seen := Seen + 1;
+                     Check_Interface (Pol, V, U, G, Rv (1), Wv (1));
+                  end;
+               end if;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 4, "rows of the interface reflectance were checked");
+   end Test_Interface_Reference;
+
+   --  The complex Measured type and the special cases of the interface form.
+   procedure Test_Interface_Special
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type PL.Ang.Note_Kind;
+      Zero_Sd  : constant PL.Measured_Complex := MC (1.1, 0.02, 0.0, 0.0);
+      Real_Z   : constant PL.Measured_Complex := MC (1.1, 0.0, 0.001, 0.001);
+      Tr       : constant PL.Measured_Complex := MC (1.5, 0.1, 0.001, 0.001);
+      Exact    : constant PL.Interface_Measured_Result :=
+        PL.Interface_Reflectance (PL.Ty.S, Zero_Sd, Tr, MI (0.3, 0.0));
+      Zero_Im  : constant PL.Interface_Measured_Result :=
+        PL.Interface_Reflectance (PL.Ty.P, Real_Z, Tr, MI (0.3, 0.001), 0.4);
+      Bad      : constant PL.Interface_Measured_Result :=
+        PL.Interface_Reflectance
+          (PL.Ty.S, MC (1.1, 0.02, -1.0, 0.0), Tr, MI (0.3, 0.0));
+      Bad_Im   : constant PL.Interface_Measured_Result :=
+        PL.Interface_Reflectance
+          (PL.Ty.S, MC (1.1, 0.02, 0.0, -1.0), Tr, MI (0.3, 0.0));
+      Bad_Rho  : constant PL.Interface_Measured_Result :=
+        PL.Interface_Reflectance (PL.Ty.S, Zero_Sd, Tr, MI (0.3, 0.0), 1.5);
+      Near_Zero : constant PL.Interface_Measured_Result :=
+        PL.Interface_Reflectance
+          (PL.Ty.S, MC (1.1, 0.02, 0.001, 0.0), Tr, MI (0.3, 0.0));
+      Edge     : constant PL.Interface_Measured_Result :=
+        PL.Interface_Reflectance
+          (PL.Ty.S, MC (1.1, 0.0, 0.01, 0.01), Tr, MI (1.1, 0.01));
+      Plain_Bad : constant PL.Interface_Measured_Result :=
+        PL.Interface_Reflectance (PL.Ty.S, Zero_Sd, Tr, MI (-0.3, 0.0));
+      Check_Z  : constant Status := PL.Ang.Check_Std_Dev (MC (1.0, 0.0, 0.0, 0.0));
+      Check_B  : constant Status := PL.Ang.Check_Std_Dev (MC (1.0, 0.0, -1.0, 0.0));
+      Check_N  : constant Status :=
+        PL.Ang.Check_Std_Dev (MC (1.0, 0.0, 0.0, Long_Float'Last * 2.0));
+   begin
+      Assert (Check_Z.Ok, "complex Measured: std_dev 0 and imaginary part 0 are valid");
+      Assert (not Check_B.Ok, "complex Measured: negative std_dev is refused");
+      Assert (not Check_N.Ok, "complex Measured: infinite std_dev is refused");
+      Assert (Exact.Ok and then PL.Ang.Std_Dev (Exact.Item) > 0.0,
+              "exact complex input keeps its value and gives a std_dev");
+      Assert (Zero_Im.Ok, "imaginary part 0 with a correlation");
+      Assert (not Bad.Ok and then not Bad_Im.Ok, "invalid std_dev is an error");
+      Assert (not Bad_Rho.Ok, "bad correlation is an error");
+      Assert (not Plain_Bad.Ok, "plain error is returned");
+      Assert
+        (Near_Zero.Ok
+         and then PL.Ang.Note_Of (Near_Zero.Item).Kind = PL.Ang.Near_Limit,
+         "near limit note");
+      Assert (not Edge.Ok, "n within 2 std_dev of the tangential index: no value");
+   end Test_Interface_Special;
+
    procedure Register_Tests (T : in out Uncertain_Case) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -940,6 +1069,12 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Test_Ellipsometry_Special'Access,
          "Ada ellipsometry forms: near limit and errors");
+      Register_Routine
+        (T, Test_Interface_Reference'Access,
+         "Ada interface reflectance form agrees with the reference table");
+      Register_Routine
+        (T, Test_Interface_Special'Access,
+         "Ada interface reflectance form and complex Measured: special cases");
       Register_Routine
         (T, Test_Literals'Access, "Plain literals stay unambiguous");
    end Register_Tests;

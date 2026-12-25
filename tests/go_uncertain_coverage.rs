@@ -55,7 +55,7 @@ fn go_names() -> BTreeSet<String> {
     for entry in fs::read_dir(root("go")).unwrap() {
         let path = entry.unwrap().path();
         let file = path.file_name().unwrap().to_string_lossy().to_string();
-        if !file.ends_with(".go") || file.ends_with("_test.go") {
+        if path.extension().is_none_or(|e| e != "go") || file.ends_with("_test.go") {
             continue;
         }
         for line in fs::read_to_string(&path).unwrap().lines() {
@@ -100,7 +100,7 @@ fn every_u_and_propagate_form_has_a_go_form() {
         forms.len()
     );
     let gone = missing(&forms, &go_names());
-    assert!(gone.is_empty(), "go/ lacks forms for: {gone:?}");
+    assert_eq!(gone, Vec::<String>::new(), "go/ lacks forms");
 }
 
 /// In-memory go/ name set that has every form: the real names plus each wanted name.
@@ -120,7 +120,7 @@ fn complete_go(forms: &BTreeSet<(String, Kind)>) -> BTreeSet<String> {
 fn removing_one_form_fails_the_check_and_names_it() {
     let forms = c_forms(&header());
     let mut go = complete_go(&forms);
-    assert!(missing(&forms, &go).is_empty());
+    assert_eq!(missing(&forms, &go), Vec::<String>::new());
     assert!(go.remove("brewsterangleu"));
     let gone = missing(&forms, &go);
     assert_eq!(gone, vec!["brewster_angle_u".to_string()]);

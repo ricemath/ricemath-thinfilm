@@ -1,1 +1,0 @@
-- CHANGELOG.md was the only conflict (Unreleased list). Kept both sides: the two Ada lines from HEAD and the Python wheels.yml line from dev-001. Removed the three markers; grep finds none.

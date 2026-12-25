@@ -383,6 +383,183 @@ is
       end;
    end Reflectance_Slope;
 
+   --  Slope of r (or of t) in input J, from the mathematical formulas of the coefficients.
+   function Amplitude_Slope
+     (Pol          : Polarization;
+      Ni, Nt       : Complex;
+      Xi           : Real;
+      J            : Positive;
+      Transmission : Boolean) return Complex
+   is
+      function Unit (K : Positive) return Real
+      is (if J = K then 1.0 else 0.0);
+      Dni                    : constant Complex :=
+        (Re => Unit (1), Im => Unit (2));
+      Dnt                    : constant Complex :=
+        (Re => Unit (3), Im => Unit (4));
+      Qi                     : constant Complex := Q_Of (Ni, Xi);
+      Qt                     : constant Complex := Q_Of (Nt, Xi);
+      Dqi                    : constant Complex :=
+        Root_Slope (Ni, Qi, Dni, Xi, Unit (5));
+      Dqt                    : constant Complex :=
+        Root_Slope (Nt, Qt, Dnt, Xi, Unit (5));
+      U, Du, Z, Dz, Num, Dnm : Complex;
+   begin
+      if Pol = Ty.S then
+         U := Qi;
+         Du := Dqi;
+         Z := Qt;
+         Dz := Dqt;
+         Num := Scale (Qi, 2.0);
+         Dnm := Scale (Dqi, 2.0);
+      else
+         U := (Nt * Nt) * Qi;
+         Du := Scale (Nt * Dnt * Qi, 2.0) + (Nt * Nt) * Dqi;
+         Z := (Ni * Ni) * Qt;
+         Dz := Scale (Ni * Dni * Qt, 2.0) + (Ni * Ni) * Dqt;
+         Num := Scale (Ni * Nt * Qi, 2.0);
+         Dnm := Scale ((Dni * Nt + Ni * Dnt) * Qi + Ni * Nt * Dqi, 2.0);
+      end if;
+      declare
+         Den : constant Complex := U + Z;
+         Dd  : constant Complex := Du + Dz;
+         R   : constant Complex := (U - Z) / Den;
+         T   : constant Complex := Num / Den;
+      begin
+         if Transmission then
+            return (Dnm - T * Dd) / Den;
+         end if;
+         return ((Du - Dz) - R * Dd) / Den;
+      end;
+   end Amplitude_Slope;
+
+   --  Shared body of the uncertain Fresnel_Reflection and Fresnel_Transmission.
+   function Amplitude_Form
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real;
+      Transmission          : Boolean) return Complex_Measured_Result
+   is
+      U : constant Vec5 :=
+        [Incident.Re.Std_Dev,
+         Incident.Im.Std_Dev,
+         Transmitted.Re.Std_Dev,
+         Transmitted.Im.Std_Dev,
+         Xi.Std_Dev];
+      V : constant Vec5 :=
+        [Incident.Re.Value,
+         Incident.Im.Value,
+         Transmitted.Re.Value,
+         Transmitted.Im.Value,
+         Xi.Value];
+      S : constant Status := Spread_Status (U, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Ni    : constant Complex := (Re => V (1), Im => V (2));
+         Nt    : constant Complex := (Re => V (3), Im => V (4));
+         Plain : constant Complex_Result :=
+           (if Transmission
+            then Fresnel_Transmission (Pol, Ni, Nt, V (5))
+            else Fresnel_Reflection (Pol, Ni, Nt, V (5)));
+         Gr    : Vec5 := [others => 0.0];
+         Gi    : Vec5 := [others => 0.0];
+         Note  : Ang.Note := (others => <>);
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         for I in Vec5'Range loop
+            declare
+               D : constant Complex :=
+                 Amplitude_Slope (Pol, Ni, Nt, V (5), I, Transmission);
+            begin
+               Gr (I) := D.Re;
+               Gi (I) := D.Im;
+            end;
+         end loop;
+         for Side in 0 .. 1 loop
+            declare
+               Np  : constant Positive := 1 + 2 * Side;
+               Kp  : constant Positive := 2 + 2 * Side;
+               Gap : Vec5 := [others => 0.0];
+               Sd  : Real;
+               Ksd : constant Real := U (Kp);
+            begin
+               Gap (Np) := 1.0;
+               Gap (5) := -1.0;
+               Sd := Deviation (Gap, U, Rho);
+               if (V (5) > 0.0 or else U (5) > 0.0)
+                 and then (Sd > 0.0 or else Ksd > 0.0)
+                 and then abs (V (Np) - V (5)) <= 2.0 * Sd
+                 and then V (Kp) <= 2.0 * Ksd
+               then
+                  return
+                    (Ok      => False,
+                     Failure =>
+                       No_Value_Error
+                         ((if Side = 0
+                           then "incident/index and tangential_index have a "
+                           else "transmitted and tangential_index have a ")
+                          & "direction-dependent derivative"));
+               end if;
+            end;
+         end loop;
+         for I in Vec5'Range loop
+            if U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0 then
+               Note :=
+                 (Kind => Ang.Near_Limit, Detail => To_Text (Input_Name (I)));
+               exit;
+            end if;
+         end loop;
+         declare
+            Sr : constant Real := Deviation (Gr, U, Rho);
+            Si : constant Real := Deviation (Gi, U, Rho);
+            Ok_R : constant Boolean := Finite (Sr);
+            Ok_I : constant Boolean := Finite (Si);
+         begin
+            if not Ok_R and then not Ok_I then
+               return
+                 (Ok      => False,
+                  Failure =>
+                    No_Value_Error
+                      ("index/tangential_index has no finite single derivative"));
+            end if;
+            return
+              (Ok      => True,
+               Re_Item =>
+                 (if Ok_R
+                  then Ang.Make_Output (Plain.Value.Re, Sr, Note)
+                  else Ang.Make_Unavailable
+                         ("the standard deviation is not finite")),
+               Im_Item =>
+                 (if Ok_I
+                  then Ang.Make_Output (Plain.Value.Im, Si, Note)
+                  else Ang.Make_Unavailable
+                         ("the standard deviation is not finite")),
+               Re_Grad => Gr,
+               Im_Grad => Gi);
+         end;
+      end;
+   end Amplitude_Form;
+
+   function Fresnel_Reflection
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real := 0.0) return Complex_Measured_Result
+   is (Amplitude_Form (Pol, Incident, Transmitted, Xi, Rho, False));
+
+   function Fresnel_Transmission
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real := 0.0) return Complex_Measured_Result
+   is (Amplitude_Form (Pol, Incident, Transmitted, Xi, Rho, True));
+
    function Interface_Reflectance
      (Pol                   : Polarization;
       Incident, Transmitted : Measured_Complex;

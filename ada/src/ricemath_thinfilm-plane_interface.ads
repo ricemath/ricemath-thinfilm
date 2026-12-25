@@ -33,6 +33,22 @@ is
       end case;
    end record;
 
+   --  Uncertain result of a complex output: one Output and one gradient for the real part
+   --  and for the imaginary part. A part with no finite standard deviation is Unavailable;
+   --  both parts Unavailable is the error No_Value.
+   type Complex_Measured_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Re_Item : Ang.Output;
+            Im_Item : Ang.Output;
+            Re_Grad : Interface_Gradient := [others => 0.0];
+            Im_Grad : Interface_Gradient := [others => 0.0];
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
    package Ty is new Ricemath_Thinfilm.Types (Real);
 
    subtype Complex is Ty.Complex;
@@ -112,6 +128,22 @@ is
    function Fresnel_Transmission
      (Pol : Polarization; Incident, Transmitted : Complex; Xi : Real)
       return Complex_Result;
+
+   --  Uncertain forms of Fresnel_Reflection and Fresnel_Transmission. Errors, the value
+   --  bits, the gradient order and the No_Value rule are those of the uncertain
+   --  Interface_Reflectance below; the real part and the imaginary part of r (or t) are
+   --  two outputs, each with a gradient.
+   function Fresnel_Reflection
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real := 0.0) return Complex_Measured_Result;
+
+   function Fresnel_Transmission
+     (Pol                   : Polarization;
+      Incident, Transmitted : Measured_Complex;
+      Xi                    : Measured;
+      Rho                   : Real := 0.0) return Complex_Measured_Result;
 
    --  Reflectance R = |r|^2, dimensionless. Errors as Fresnel_Reflection.
    function Interface_Reflectance

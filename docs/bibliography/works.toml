@@ -1,0 +1,47 @@
+# One table for each work. Form: docs/bibliography/README.md.
+# A work in this file is not a work that someone read: the read state is in functions.toml.
+
+[bornwolf]
+kind = "book"
+authors = ["Born, M.", "Wolf, E."]
+title = "Principles of Optics"
+year = "missing"
+checked = "no"
+
+[azzambashara]
+kind = "book"
+authors = ["Azzam, R. M. A.", "Bashara, N. M."]
+title = "Ellipsometry and Polarized Light"
+year = "missing"
+checked = "no"
+
+[cie15]
+kind = "standard"
+authors = ["CIE"]
+title = "CIE 15, Colorimetry (a paid standard; the edition is not recorded)"
+year = "missing"
+checked = "no"
+
+[sharma2005]
+kind = "paper"
+authors = ["Sharma, G.", "Wu, W.", "Dalal, E. N."]
+title = "The CIEDE2000 color-difference formula: Implementation notes, supplementary test data, and mathematical observations"
+year = 2004
+container = "Color Research & Application"
+volume = 30
+issue = 1
+pages = "21-30"
+doi = "10.1002/col.20070"
+checked = "Crossref register, 2026-12-25 (publication data only)"
+
+[nevot1980]
+kind = "paper"
+authors = ["Névot, L.", "Croce, P."]
+title = "Caractérisation des surfaces par réflexion rasante de rayons X. Application à l'étude du polissage de quelques verres silicates"
+year = 1980
+container = "Revue de Physique Appliquée"
+volume = 15
+issue = 3
+pages = "761-779"
+doi = "10.1051/rphysap:01980001503076100"
+checked = "Crossref register, 2026-12-25 (publication data only)"

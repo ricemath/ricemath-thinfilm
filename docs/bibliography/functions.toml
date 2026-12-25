@@ -1,0 +1,373 @@
+# One table for each public function. Form: docs/bibliography/README.md.
+
+["brewster_angle"]
+kind = "derived"
+method = "docs/methods/angles.md#brewster_angle"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived from r_p = 0 and Snell's law; the section has the steps."
+
+["critical_angle"]
+kind = "derived"
+method = "docs/methods/angles.md#critical_angle"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived from Snell's law with a transmitted angle of pi/2; the code has a second form near n2 = n1."
+
+["refraction_angle"]
+kind = "derived"
+method = "docs/methods/angles.md#refraction_angle"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Snell's law in the form asin(s) = atan2(s, sqrt((1-s)(1+s)))."
+
+["tir_phase_shifts"]
+kind = "derived"
+method = "docs/methods/angles.md#tir_phase_shifts"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived from the Fresnel coefficients with an imaginary normal index; the section has the steps."
+
+["tir_phase_difference"]
+kind = "derived"
+method = "docs/methods/angles.md#tir_phase_difference"
+note = "Difference of the two phase shifts of tir_phase_shifts."
+
+["penetration_depth"]
+kind = "derived"
+method = "docs/methods/angles.md#penetration_depth"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived from the decay of the evanescent wave; the depth is for the field amplitude (1/e)."
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch_kernel.md#batch_kernel"
+note = "Reports the kernel; no formula."
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch_kernel.md#force_scalar_kernel"
+note = "Switch of the kernel; exists only with the feature simd."
+
+["tristimulus"]
+kind = "published"
+method = "docs/methods/color.md#tristimulus"
+refs = [
+  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+]
+note = "Named source: CIE colorimetry only, a paid standard. Result unchanged by this row."
+
+["chromaticity"]
+kind = "published"
+method = "docs/methods/color.md#chromaticity"
+refs = [
+  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+]
+note = "Named source: CIE colorimetry only, a paid standard. Result unchanged by this row."
+
+["cielab"]
+kind = "published"
+method = "docs/methods/color.md#cielab"
+refs = [
+  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+]
+note = "Named source: CIE colorimetry only, a paid standard. Result unchanged by this row."
+
+["xyz_from_cielab"]
+kind = "published"
+method = "docs/methods/color.md#xyz_from_cielab"
+refs = [
+  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+]
+note = "Named source: CIE colorimetry only, a paid standard. Result unchanged by this row."
+
+["cielch"]
+kind = "published"
+method = "docs/methods/color.md#cielch"
+refs = [
+  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+]
+note = "Named source: CIE colorimetry only, a paid standard. Result unchanged by this row."
+
+["delta_e76"]
+kind = "published"
+method = "docs/methods/color.md#delta_e76"
+refs = [
+  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+]
+note = "Named source: CIE colorimetry only, a paid standard. Result unchanged by this row."
+
+["delta_e2000"]
+kind = "published"
+method = "docs/methods/color.md#delta_e2000"
+refs = [
+  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+  { work = "sharma2005", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Named source: CIE colorimetry only, a paid standard. The CIEDE2000 notes of Sharma et al. match the code constants (25^7, 0.17, 0.24, 0.32, 0.20, 63 degrees, 275, 25); nobody read them for this register."
+
+["Complex::new"]
+kind = "definition"
+method = "docs/methods/complex.md#complexnew"
+note = "Constructor."
+
+["Complex::real"]
+kind = "definition"
+method = "docs/methods/complex.md#complexreal"
+note = "Constructor with im = 0."
+
+["Complex::conj"]
+kind = "definition"
+method = "docs/methods/complex.md#complexconj"
+note = "Complex conjugate."
+
+["Complex::norm_sqr"]
+kind = "definition"
+method = "docs/methods/complex.md#complexnorm_sqr"
+note = "re^2 + im^2."
+
+["Complex::abs"]
+kind = "definition"
+method = "docs/methods/complex.md#complexabs"
+note = "Modulus through hypot."
+
+["Complex::scale"]
+kind = "definition"
+method = "docs/methods/complex.md#complexscale"
+note = "Multiplication by a real number."
+
+["Complex::sqrt"]
+kind = "derived"
+method = "docs/methods/complex.md#complexsqrt"
+note = "Principal square root; derived from (a+ib)^2 = x+iy."
+
+["Complex::cis"]
+kind = "derived"
+method = "docs/methods/complex.md#complexcis"
+note = "Despite the name, the code computes exp(i z) = exp(-im) (cos re + i sin re), not cos + i sin of the real part alone."
+
+["Complex::is_finite"]
+kind = "definition"
+method = "docs/methods/complex.md#complexis_finite"
+note = "Both parts finite."
+
+["ellipsometric_angles"]
+kind = "definition"
+method = "docs/methods/ellipsometry.md#ellipsometric_angles"
+refs = [
+  { work = "azzambashara", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Definition rho = r_p/r_s = tan(psi) exp(i delta), computed without the quotient."
+
+["pseudo_dielectric"]
+kind = "textbook"
+method = "docs/methods/ellipsometry.md#pseudo_dielectric"
+refs = [
+  { work = "azzambashara", locator = "missing", read = "none", role = "formula" },
+]
+note = "Two-phase inversion; named source not read."
+
+["stack_ellipsometric_angles"]
+kind = "definition"
+method = "docs/methods/ellipsometry.md#stack_ellipsometric_angles"
+note = "Calls stack_reflection for P and S, then ellipsometric_angles."
+
+["rho_from_angles"]
+kind = "definition"
+method = "docs/methods/ellipsometry.md#rho_from_angles"
+refs = [
+  { work = "azzambashara", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Inverse of the definition of psi and delta."
+
+["ellipsometric_nsc"]
+kind = "definition"
+method = "docs/methods/ellipsometry.md#ellipsometric_nsc"
+note = "N = cos 2psi, S = sin 2psi cos delta, C = sin 2psi sin delta, as the code returns them."
+
+["pseudo_dielectric_from_angles"]
+kind = "textbook"
+method = "docs/methods/ellipsometry.md#pseudo_dielectric_from_angles"
+refs = [
+  { work = "azzambashara", locator = "missing", read = "none", role = "formula" },
+]
+note = "rho_from_angles, then pseudo_dielectric with r_s = 1; named source not read."
+
+["film_reflection"]
+kind = "textbook"
+method = "docs/methods/film.md#film_reflection"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "Airy summation of one film; named source not read."
+
+["film_transmission"]
+kind = "textbook"
+method = "docs/methods/film.md#film_transmission"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "Airy summation of one film; named source not read."
+
+["film_reflectance"]
+kind = "textbook"
+method = "docs/methods/film.md#film_reflectance"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "|r|^2 of film_reflection's amplitude."
+
+["film_transmittance"]
+kind = "textbook"
+method = "docs/methods/film.md#film_transmittance"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "Power transmittance of the film amplitude; named source not read."
+
+["film_phase_thickness"]
+kind = "derived"
+method = "docs/methods/film.md#film_phase_thickness"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
+]
+note = "beta = 2 pi q d / lambda; derived from the phase of a plane wave."
+
+["film_extremum_wavelength"]
+kind = "derived"
+method = "docs/methods/film.md#film_extremum_wavelength"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived from the condition 2 beta = m pi with a real normal index."
+
+["film_thickness_from_fringes"]
+kind = "derived"
+method = "docs/methods/film.md#film_thickness_from_fringes"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived from two neighbouring fringes with the same normal index (no dispersion)."
+
+["internal_transmittance"]
+kind = "derived"
+method = "docs/methods/incoherent.md#internal_transmittance"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
+]
+note = "exp(-4 pi d Im(q) / lambda); derived from the decay of a plane wave."
+
+["cascade_reflectance"]
+kind = "derived"
+method = "docs/methods/incoherent.md#cascade_reflectance"
+note = "Geometric series of the multiple reflections of a slab; derived in the section."
+
+["cascade_transmittance"]
+kind = "derived"
+method = "docs/methods/incoherent.md#cascade_transmittance"
+note = "Geometric series of the multiple reflections of a slab; derived in the section."
+
+["slab_reflectance"]
+kind = "derived"
+method = "docs/methods/incoherent.md#slab_reflectance"
+note = "Interface R and T from the Fresnel coefficients (see interface_reflectance), then the cascade series."
+
+["slab_transmittance"]
+kind = "derived"
+method = "docs/methods/incoherent.md#slab_transmittance"
+note = "Interface R and T from the Fresnel coefficients (see interface_reflectance), then the cascade series."
+
+["incoherent_stack_reflectance"]
+kind = "derived"
+method = "docs/methods/incoherent.md#incoherent_stack_reflectance"
+note = "Folds the cascade from the last layer to the first."
+
+["incoherent_stack_transmittance"]
+kind = "derived"
+method = "docs/methods/incoherent.md#incoherent_stack_transmittance"
+note = "Folds the cascade from the last layer to the first."
+
+["incoherent_stack_absorptance"]
+kind = "derived"
+method = "docs/methods/incoherent.md#incoherent_stack_absorptance"
+note = "1 - R - T of the stack (energy balance)."
+
+["normal_index"]
+kind = "definition"
+method = "docs/methods/interface.md#normal_index"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
+]
+note = "q = sqrt(n^2 - xi^2) with the branch chosen by the code."
+
+["fresnel_reflection"]
+kind = "textbook"
+method = "docs/methods/interface.md#fresnel_reflection"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "Named source not read."
+
+["fresnel_transmission"]
+kind = "textbook"
+method = "docs/methods/interface.md#fresnel_transmission"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "Named source not read."
+
+["interface_reflectance"]
+kind = "textbook"
+method = "docs/methods/interface.md#interface_reflectance"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "Named source not read."
+
+["interface_transmittance"]
+kind = "textbook"
+method = "docs/methods/interface.md#interface_transmittance"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "Named source not read."
+
+["rough_transmission"]
+kind = "textbook"
+method = "docs/methods/interface.md#rough_transmission"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "Named source not read."
+
+["debye_waller_reflection"]
+kind = "textbook"
+method = "docs/methods/interface.md#debye_waller_reflection"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+]
+note = "Named source not read."
+
+["rough_reflection"]
+kind = "textbook"
+method = "docs/methods/interface.md#rough_reflection"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "nevot1980", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The exponent -2 k1 k2 sigma^2 is the form of Nevot and Croce; nobody read that paper for this register."
+
+["rough_interface_reflectance"]
+kind = "textbook"
+method = "docs/methods/interface.md#rough_interface_reflectance"
+refs = [
+  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "nevot1980", locator = "missing", read = "none", role = "see-also" },
+]
+note = "|rough_reflection|^2; named source not read."

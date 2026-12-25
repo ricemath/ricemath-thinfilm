@@ -549,7 +549,20 @@ fi
 
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -q -P ada/ricemath_thinfilm.gpr -rules -from=ada/gnatcheck.rules
+  # gnatcheck -q prints nothing on a finding; its report is gnatcheck.out in the object folder.
+  gnat_out="target/ada/lib/gnatcheck.out"
+  rm -f "$gnat_out"
+  gnat_rc=0
+  gnat_log=$(gnatcheck -q -P ada/ricemath_thinfilm.gpr -rules -from=ada/gnatcheck.rules 2>&1) || gnat_rc=$?
+  if [ "$gnat_rc" -ne 0 ]; then
+    if [ -f "$gnat_out" ] && grep -E -q '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnat_out"; then
+      grep -E '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnat_out"
+    else
+      printf 'gnatcheck output:\n%s\n' "$gnat_log"
+      printf 'no finding with a file, line and column in: %s\n' "$gnat_out"
+    fi
+    fail "gnatcheck failed (exit $gnat_rc); findings are listed above"
+  fi
 else
   echo "SKIPPED: gnatcheck is not installed; Ada lint rules"
 fi

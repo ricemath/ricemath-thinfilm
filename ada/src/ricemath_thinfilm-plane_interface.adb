@@ -395,36 +395,11 @@ is
          Dnum : constant Complex := Dn * Conj (Q) + N * Conj (Dq);
          Top  : constant Complex := Dnum * Conj (N) - Num * Conj (Dn);
          Q2   : constant Complex := Conj (N) * Conj (N);
+         Res  : constant Complex := Top / Q2;
       begin
-         return (Top / Q2).Re;
+         return Res.Re;
       end;
    end Flux_Slope;
-
-   --  Slope of the transmittance |t|^2 f_t / f_i in input J.
-   function Transmittance_Slope
-     (Pol : Polarization; Ni, Nt : Complex; Xi : Real; J : Positive)
-      return Real
-   is
-      function Unit (K : Positive) return Real
-      is (if J = K then 1.0 else 0.0);
-      Dni : constant Complex := (Re => Unit (1), Im => Unit (2));
-      Dnt : constant Complex := (Re => Unit (3), Im => Unit (4));
-      Qi  : constant Complex := Q_Of (Ni, Xi);
-      Qt  : constant Complex := Q_Of (Nt, Xi);
-      Dqi : constant Complex := Root_Slope (Ni, Qi, Dni, Xi, Unit (5));
-      Dqt : constant Complex := Root_Slope (Nt, Qt, Dnt, Xi, Unit (5));
-      T   : constant Complex := Coefficients (Pol, Ni, Nt, Xi).T;
-      Dt  : constant Complex := Amplitude_Slope (Pol, Ni, Nt, Xi, J, True);
-      Fi  : constant Real := Flux (Pol, Ni, Qi);
-      Ft  : constant Real := Flux (Pol, Nt, Qt);
-      Dfi : constant Real := Flux_Slope (Pol, Ni, Qi, Dni, Dqi);
-      Dft : constant Real := Flux_Slope (Pol, Nt, Qt, Dnt, Dqt);
-      Pr  : constant Complex := Conj (T) * Dt;
-   begin
-      return
-        2.0 * Pr.Re * (Ft / Fi)
-        + Norm_Sqr (T) * (Dft / Fi - (Ft / Fi) * (Dfi / Fi));
-   end Transmittance_Slope;
 
    --  Slope of r (or of t) in input J, from the mathematical formulas of the coefficients.
    function Amplitude_Slope
@@ -475,6 +450,32 @@ is
          return ((Du - Dz) - R * Dd) / Den;
       end;
    end Amplitude_Slope;
+
+   --  Slope of the transmittance |t|^2 f_t / f_i in input J.
+   function Transmittance_Slope
+     (Pol : Polarization; Ni, Nt : Complex; Xi : Real; J : Positive)
+      return Real
+   is
+      function Unit (K : Positive) return Real
+      is (if J = K then 1.0 else 0.0);
+      Dni : constant Complex := (Re => Unit (1), Im => Unit (2));
+      Dnt : constant Complex := (Re => Unit (3), Im => Unit (4));
+      Qi  : constant Complex := Q_Of (Ni, Xi);
+      Qt  : constant Complex := Q_Of (Nt, Xi);
+      Dqi : constant Complex := Root_Slope (Ni, Qi, Dni, Xi, Unit (5));
+      Dqt : constant Complex := Root_Slope (Nt, Qt, Dnt, Xi, Unit (5));
+      T   : constant Complex := Coefficients (Pol, Ni, Nt, Xi).T;
+      Dt  : constant Complex := Amplitude_Slope (Pol, Ni, Nt, Xi, J, True);
+      Fi  : constant Real := Flux (Pol, Ni, Qi);
+      Ft  : constant Real := Flux (Pol, Nt, Qt);
+      Dfi : constant Real := Flux_Slope (Pol, Ni, Qi, Dni, Dqi);
+      Dft : constant Real := Flux_Slope (Pol, Nt, Qt, Dnt, Dqt);
+      Pr  : constant Complex := Conj (T) * Dt;
+   begin
+      return
+        2.0 * Pr.Re * (Ft / Fi)
+        + Norm_Sqr (T) * (Dft / Fi - (Ft / Fi) * (Dfi / Fi));
+   end Transmittance_Slope;
 
    --  Shared body of the uncertain Fresnel_Reflection and Fresnel_Transmission.
    function Amplitude_Form

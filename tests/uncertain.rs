@@ -117,6 +117,7 @@ fn replay_basic(r: &Row<'_>) -> Replay {
         rho,
         gradient,
         sd,
+        ..
     } = *r;
     match name {
         "brewster_angle" => scalar!(r, brewster_angle_propagate, 2),
@@ -151,6 +152,7 @@ fn replay_film(r: &Row<'_>) -> Replay {
         rho,
         gradient,
         sd,
+        ..
     } = *r;
     match name {
         "film_reflection" => complex!(r, film_reflection_propagate, 8, pol),

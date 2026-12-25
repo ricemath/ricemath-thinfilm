@@ -29,7 +29,7 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
 def test_import_keeps_gil_state() -> None:
     """Given the GIL is off before the import, when the package is imported, then it stays off."""
-    done = subprocess.run(  # The executable and code are fixed test inputs.
+    done = subprocess.run(
         [
             sys.executable,
             "-c",

@@ -237,4 +237,235 @@ is
                (abs (High - Low), 2.0 * (Fn.Sqrt (High) * Fn.Sqrt (Low))));
    end Bragg_Bandwidth;
 
+
+   ---------------------------------------------------------------------------
+   --  Uncertain forms
+   ---------------------------------------------------------------------------
+
+   High_Name      : aliased constant String := "high";
+   Low_Name       : aliased constant String := "low";
+   Ambient_Name   : aliased constant String := "ambient";
+   Substrate_Name : aliased constant String := "substrate";
+   type Name_Ref is access constant String;
+   type Name_List is array (Positive range <>) of Name_Ref;
+
+   subtype Vec is Gradient;
+
+   function Is_Finite (V : Real) return Boolean
+   is (V - V = 0.0);
+
+   --  Std_Dev and Rho checks, before any other work.
+   function Check (Names : String; U : Vec; N : Positive; Rho : Real)
+      return Status
+   is
+      pragma Unreferenced (Names);
+   begin
+      for I in 1 .. N loop
+         if not Is_Finite (U (I)) or else U (I) < 0.0 then
+            return
+              (Ok      => False,
+               Failure =>
+                 Invalid ("std_dev", "must be finite and not negative"));
+         end if;
+      end loop;
+      if not Is_Finite (Rho)
+        or else Rho > 1.0
+        or else Rho < -1.0
+        or else Rho * Real (N - 1) < -1.0
+      then
+         return
+           (Ok      => False,
+            Failure => Invalid ("correlation", "not a correlation matrix"));
+      end if;
+      return (Ok => True);
+   end Check;
+
+   --  Standard deviation of the sum of G (I) x (I): the full gradient and the matrix
+   --  with 1 on the diagonal and Rho elsewhere.
+   function Deviation (G, U : Vec; N : Positive; Rho : Real) return Real is
+      Sum : Real := 0.0;
+   begin
+      for I in 1 .. N loop
+         for J in 1 .. N loop
+            Sum :=
+              Sum
+              + G (I) * U (I) * G (J) * U (J) * (if I = J then 1.0 else Rho);
+         end loop;
+      end loop;
+      return Fn.Sqrt (Real'Max (Sum, 0.0));
+   end Deviation;
+
+   --  The note: an input within 2 Std_Dev of 0 (the first one), or the seam.
+   function Finish
+     (Nominal : Real;
+      G, V, U : Vec;
+      N       : Positive;
+      Rho     : Real;
+      Names   : Name_List;
+      Seam    : Boolean := False) return Measured_Result
+   is
+      Nt : Ang.Note := (others => <>);
+      Sd : constant Real := Deviation (G, U, N, Rho);
+   begin
+      if Seam then
+         Nt := (Kind => Ang.Near_Limit, Detail => To_Text ("high"));
+      end if;
+      for I in 1 .. N loop
+         if U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0 then
+            Nt := (Kind => Ang.Near_Limit, Detail => To_Text (Names (I).all));
+            exit;
+         end if;
+      end loop;
+      if not Is_Finite (Sd) then
+         return
+           (Ok      => False,
+            Failure =>
+              No_Value_Error ("the standard deviation is not finite"));
+      end if;
+      return (Ok => True, Item => Ang.Make_Output (Nominal, Sd, Nt), Grad => G);
+   end Finish;
+
+   function Ideal_Ar_Index
+     (Ambient, Substrate : Measured; Rho : Real := 0.0)
+      return Measured_Result
+   is
+      U : constant Vec := [Ambient.Std_Dev, Substrate.Std_Dev, 0.0, 0.0];
+      V : constant Vec := [Ambient.Value, Substrate.Value, 0.0, 0.0];
+      S : constant Status := Check ("", U, 2, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Plain : constant Result :=
+           Ideal_Ar_Index (Ambient.Value, Substrate.Value);
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         return
+           Finish
+             (Plain.Value,
+              [Plain.Value / (2.0 * V (1)), Plain.Value / (2.0 * V (2)), 0.0, 0.0],
+              V, U, 2, Rho, [Ambient_Name'Access, Substrate_Name'Access]);
+      end;
+   end Ideal_Ar_Index;
+
+   function Bragg_Bandwidth
+     (High, Low : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      U : constant Vec := [High.Std_Dev, Low.Std_Dev, 0.0, 0.0];
+      V : constant Vec := [High.Value, Low.Value, 0.0, 0.0];
+      S : constant Status := Check ("", U, 2, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Plain : constant Result := Bragg_Bandwidth (High.Value, Low.Value);
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            H    : constant Real := High.Value;
+            L    : constant Real := Low.Value;
+            Den  : constant Real := 2.0 * (Fn.Sqrt (H) * Fn.Sqrt (L));
+            D    : constant Real := H - L;
+            K    : constant Real := Real (Long_Float'(4.0 / Ada.Numerics.Pi));
+            --  Gradient of the side with sign Sg of the difference.
+            function Side (Sg : Real) return Vec is
+               Num : constant Real := Sg * D;
+               Q   : constant Real := Den * Den + Num * Num;
+            begin
+               return
+                 [K * (Den * Sg - Num * (Den / (2.0 * H))) / Q,
+                  K * (-Den * Sg - Num * (Den / (2.0 * L))) / Q,
+                  0.0,
+                  0.0];
+            end Side;
+            Pos  : constant Vec := Side (1.0);
+            Neg  : constant Vec := Side (-1.0);
+            Sdd  : constant Real :=
+              Fn.Sqrt
+                (Real'Max
+                   (U (1) * U (1) + U (2) * U (2) - 2.0 * Rho * U (1) * U (2),
+                    0.0));
+            Any  : constant Boolean := U (1) > 0.0 or else U (2) > 0.0;
+            Near : constant Boolean := abs D <= 2.0 * Sdd;
+            G    : constant Vec :=
+              (if Near
+               then
+                 (if Deviation (Neg, U, 2, Rho) > Deviation (Pos, U, 2, Rho)
+                  then Neg
+                  else Pos)
+               elsif D > 0.0 then Pos
+               else Neg);
+         begin
+            return
+              Finish
+                (Plain.Value, G, V, U, 2, Rho,
+                 [High_Name'Access, Low_Name'Access],
+                 Seam => Near and then Any);
+         end;
+      end;
+   end Bragg_Bandwidth;
+
+   function Bragg_Reflectance
+     (High, Low          : Measured;
+      Pairs              : Interfaces.Unsigned_32;
+      Ambient, Substrate : Measured;
+      Rho                : Real := 0.0) return Measured_Result
+   is
+      U : constant Vec :=
+        [High.Std_Dev, Low.Std_Dev, Ambient.Std_Dev, Substrate.Std_Dev];
+      V : constant Vec :=
+        [High.Value, Low.Value, Ambient.Value, Substrate.Value];
+      S : constant Status := Check ("", U, 4, Rho);
+   begin
+      if not S.Ok then
+         return (Ok => False, Failure => S.Failure);
+      end if;
+      declare
+         Plain : constant Result :=
+           Bragg_Reflectance
+             (High.Value, Low.Value, Pairs, Ambient.Value, Substrate.Value);
+      begin
+         if not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            Np : constant Real := Real (Pairs);
+            A  : constant Real := V (3);
+            Sb : constant Real := V (4);
+            G  : Vec;
+         begin
+            if Pairs = 0 then
+               declare
+                  Q  : constant Real := (A - Sb) / (A + Sb);
+                  Dn : constant Real := (A + Sb) * (A + Sb);
+               begin
+                  G := [0.0, 0.0, 2.0 * Q * (2.0 * Sb / Dn),
+                        2.0 * Q * (-2.0 * A / Dn)];
+               end;
+            else
+               declare
+                  Lg : constant Real :=
+                    Np * Fn.Log (V (1) / V (2)) + 0.5 * Fn.Log (Sb / A);
+                  T  : constant Real := Fn.Tanh (Lg);
+                  F  : constant Real := 2.0 * T * (1.0 - T * T);
+               begin
+                  G := [F * Np / V (1), -F * Np / V (2),
+                        -F * 0.5 / A, F * 0.5 / Sb];
+               end;
+            end if;
+            return
+              Finish
+                (Plain.Value, G, V, U, 4, Rho,
+                 [High_Name'Access, Low_Name'Access, Ambient_Name'Access,
+                  Substrate_Name'Access]);
+         end;
+      end;
+   end Bragg_Reflectance;
+
 end Ricemath_Thinfilm.Quarterwave;

@@ -768,7 +768,6 @@ is
       end;
    end Internal_Transmittance;
 
-
    ---------------------------------------------------------------------------
    --  Bare slab: the chain rule over the interface, internal and cascade forms
    ---------------------------------------------------------------------------
@@ -785,7 +784,12 @@ is
    SN7 : aliased constant String := "angle";
 
    S_Names : constant Name_List :=
-     [SN1'Access, SN2'Access, SN3'Access, SN4'Access, SN5'Access, SN6'Access,
+     [SN1'Access,
+      SN2'Access,
+      SN3'Access,
+      SN4'Access,
+      SN5'Access,
+      SN6'Access,
       SN7'Access];
 
    --  d/dx of a function of (inc re, inc im, tr re, tr im, xi); Map names the input of
@@ -861,7 +865,8 @@ is
            [Fn.Sin (V (7)), 0.0, 0.0, 0.0, 0.0, 0.0, V (1) * Fn.Cos (V (7))];
          Gone    : constant Slab_Measured_Result :=
            (Ok      => False,
-            Failure => No_Value_Error ("a slope of the slab has no direction"));
+            Failure =>
+              No_Value_Error ("a slope of the slab has no direction"));
 
          function Pm (X : Real) return P.Measured
          is (Value => X, Std_Dev => 0.0);
@@ -904,8 +909,12 @@ is
                  Z (Xi),
                  Z (V (6)));
          begin
-            if Bad (Fr) or else Bad (Ft) or else Bad (Br) or else Bad (Bt)
-              or else Bad (Er) or else Bad (Et)
+            if Bad (Fr)
+              or else Bad (Ft)
+              or else Bad (Br)
+              or else Bad (Bt)
+              or else Bad (Er)
+              or else Bad (Et)
               or else not It.Ok
               or else Ang."=" (Ang.Note_Of (It.Item).Kind, Ang.Unavailable)
             then
@@ -919,10 +928,10 @@ is
                Ger  : constant Vec7 := Pull (Er.Grad, [2, 3, 5, 0], Dxi);
                Get  : constant Vec7 := Pull (Et.Grad, [2, 3, 5, 0], Dxi);
                Gint : Vec7 :=
-                 [2 => It.Grad (1),
-                  3 => It.Grad (2),
-                  4 => It.Grad (3),
-                  6 => It.Grad (5),
+                 [2      => It.Grad (1),
+                  3      => It.Grad (2),
+                  4      => It.Grad (3),
+                  6      => It.Grad (5),
                   others => 0.0];
                Cas  : Cascade_Measured_Result;
                G    : Vec7 := [others => 0.0];
@@ -977,14 +986,14 @@ is
                end loop;
                for I in 1 .. 7 loop
                   if U (I) > 0.0
-                    and then
-                      (V (I) - 2.0 * U (I) <= 0.0
-                       or else
-                         (I = 7
-                          and then V (I) + 2.0 * U (I) >= Pi * 0.5))
+                    and then (V (I) - 2.0 * U (I) <= 0.0
+                              or else (I = 7
+                                       and then V (I) + 2.0 * U (I)
+                                                >= Pi * 0.5))
                   then
                      Nt :=
-                       (Kind => Ang.Near_Limit, Detail => To_Text (S_Names (I).all));
+                       (Kind   => Ang.Near_Limit,
+                        Detail => To_Text (S_Names (I).all));
                      exit;
                   end if;
                end loop;
@@ -993,7 +1002,10 @@ is
                      if U (I) > 0.0 and then U (J) > 0.0 then
                         Sum :=
                           Sum
-                          + G (I) * U (I) * G (J) * U (J)
+                          + G (I)
+                            * U (I)
+                            * G (J)
+                            * U (J)
                             * (if I = J then 1.0 else Rho);
                      end if;
                   end loop;

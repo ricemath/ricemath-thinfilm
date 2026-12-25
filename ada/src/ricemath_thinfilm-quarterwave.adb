@@ -601,7 +601,6 @@ is
       end;
    end Quarter_Wave_Ar_Reflectance;
 
-
    ---------------------------------------------------------------------------
    --  V coat thicknesses: forward-mode slopes over the five inputs
    ---------------------------------------------------------------------------
@@ -709,7 +708,10 @@ is
             if U (I) > 0.0 and then U (J) > 0.0 then
                Sum :=
                  Sum
-                 + G (I) * U (I) * G (J) * U (J)
+                 + G (I)
+                   * U (I)
+                   * G (J)
+                   * U (J)
                    * (if I = J then 1.0 else Rho);
             end if;
          end loop;
@@ -734,8 +736,7 @@ is
          Inner.Std_Dev,
          Substrate.Std_Dev,
          Wavelength.Std_Dev];
-      S  : constant Status :=
-        Check ("", [U (1), U (2), U (3), U (4)], 4, Rho);
+      S  : constant Status := Check ("", [U (1), U (2), U (3), U (4)], 4, Rho);
       Sw : constant Status := Check ("", [U (5), 0.0, 0.0, 0.0], 1, Rho);
    begin
       if not S.Ok then
@@ -777,8 +778,10 @@ is
 
             --  The Output of one thickness: its slopes first, then the std_dev.
             procedure Make
-              (T : Dual; Item : out Ang.Output; Grad : out V_Coat_Gradient;
-               Ok : in out Boolean)
+              (T    : Dual;
+               Item : out Ang.Output;
+               Grad : out V_Coat_Gradient;
+               Ok   : in out Boolean)
             is
                Sd : Real;
             begin
@@ -864,17 +867,17 @@ is
                   end loop;
                   if Ang."=" (Nt.Kind, Ang.Clear) then
                      if Near_Zero (A) then
-                        Nt := (Kind => Ang.Near_Limit,
-                               Detail => To_Text (A_Name));
+                        Nt :=
+                          (Kind => Ang.Near_Limit, Detail => To_Text (A_Name));
                      elsif Near_Zero (B) then
-                        Nt := (Kind => Ang.Near_Limit,
-                               Detail => To_Text (B_Name));
+                        Nt :=
+                          (Kind => Ang.Near_Limit, Detail => To_Text (B_Name));
                      elsif Near_Zero (C) then
-                        Nt := (Kind => Ang.Near_Limit,
-                               Detail => To_Text (C_Name));
+                        Nt :=
+                          (Kind => Ang.Near_Limit, Detail => To_Text (C_Name));
                      elsif Near_Zero (E) then
-                        Nt := (Kind => Ang.Near_Limit,
-                               Detail => To_Text (E_Name));
+                        Nt :=
+                          (Kind => Ang.Near_Limit, Detail => To_Text (E_Name));
                      end if;
                   end if;
                end;

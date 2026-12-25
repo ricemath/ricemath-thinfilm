@@ -1,1 +1,2 @@
 Plan: finish first-group remaining 4 (film_reflectance/reflection/transmission/transmittance) in ada/, tests, ADA_PENDING.
+- 2026-12-25T19:41:06Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-a975d35cfa024cdb9d8a9de090f2240a.md.

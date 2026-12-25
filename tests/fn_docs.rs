@@ -1,10 +1,15 @@
 //! Given public functions, when the documentation check runs, then required sections are enforced.
 
+#![cfg(unix)]
+
 #[cfg(test)]
 mod common;
 
+mod tool_present;
+
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
+use tool_present::tool_present;
 
 fn check(source: &str) -> Result<Output, Box<dyn core::error::Error>> {
     let mut child = Command::new("python3")

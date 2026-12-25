@@ -97,7 +97,7 @@ func TestUncertainReferenceReplay(t *testing.T) {
 			skipped[f[0]] = true
 			continue
 		}
-		comp, _ := strconv.Atoi(f[1])
+		comp := must(strconv.Atoi(f[1]))
 		v, u := replayFloats(t, f[3]), replayFloats(t, f[4])
 		rho := replayFloats(t, f[5])[0]
 		got, err := fn(v, u, replayCorrelation(len(v), rho), comp)

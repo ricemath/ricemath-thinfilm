@@ -87,7 +87,7 @@ func TestUncertainRangeErrorsAndWarnings(t *testing.T) {
 	if w, err = CheckRanges([]float64{1}, []float64{0.1}, rg, names); err != nil || w != nil {
 		t.Fatalf("clear: %v %v", w, err)
 	}
-	if w, _ = CheckRanges([]float64{0.1}, []float64{0}, rg, names); w != nil {
+	if w = must(CheckRanges([]float64{0.1}, []float64{0}, rg, names)); w != nil {
 		t.Fatal("exact input warned")
 	}
 }
@@ -109,12 +109,12 @@ func TestUncertainCornersLinkedInputs(t *testing.T) {
 	}
 	// Linked inputs: a full correlation changes which side wins.
 	r := [][]float64{{1, 1}, {1, 1}}
-	res, _ = Corners(7.0, [][]float64{{1, -1}, {1, 1}}, u, r, 0, "s", nil)
+	res = must(Corners(7.0, [][]float64{{1, -1}, {1, 1}}, u, r, 0, "s", nil))
 	if !near(res.StdDev, 0.2) || res.Gradient[1] != 1 {
 		t.Fatalf("linked %+v", res)
 	}
 	// Exact inputs: no division by zero.
-	res, _ = Corners(7.0, cands, []float64{0, 0}, nil, 0, "high", nil)
+	res = must(Corners(7.0, cands, []float64{0, 0}, nil, 0, "high", nil))
 	if res.Err != nil || res.StdDev != 0 || res.Gradient[0] != 1 || math.IsNaN(res.Gradient[1]) {
 		t.Fatalf("exact %+v", res)
 	}
@@ -141,15 +141,15 @@ func TestUncertainJumpUnavailable(t *testing.T) {
 	}
 	// A nonfinite slope on an uncertain input is unavailable; on an exact input only if full.
 	g := []float64{math.Inf(1), 1}
-	r, _ := Output(1.0, g, []float64{0.1, 0.1}, nil, nil, false, []string{"a", "b"})
+	r := must(Output(1.0, g, []float64{0.1, 0.1}, nil, nil, false, []string{"a", "b"}))
 	if r.Err == nil {
 		t.Fatal("inf slope accepted")
 	}
-	r, _ = Output(1.0, g, []float64{0, 0.1}, nil, nil, false, nil)
+	r = must(Output(1.0, g, []float64{0, 0.1}, nil, nil, false, nil))
 	if r.Err != nil || r.Gradient[0] != 0 {
 		t.Fatalf("exact inf slope %+v", r)
 	}
-	r, _ = Output(1.0, g, []float64{0, 0.1}, nil, nil, true, nil)
+	r = must(Output(1.0, g, []float64{0, 0.1}, nil, nil, true, nil))
 	if r.Err == nil {
 		t.Fatal("full gradient not enforced")
 	}

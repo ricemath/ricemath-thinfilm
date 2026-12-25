@@ -23,8 +23,8 @@ func TestUncertainCascade(t *testing.T) {
 		p, q := append([]float64(nil), v...), append([]float64(nil), v...)
 		p[i] += h
 		q[i] -= h
-		a, _ := CascadeReflectance(p[0], p[1], p[2], p[3], p[4], p[5])
-		b, _ := CascadeReflectance(q[0], q[1], q[2], q[3], q[4], q[5])
+		a := must(CascadeReflectance(p[0], p[1], p[2], p[3], p[4], p[5]))
+		b := must(CascadeReflectance(q[0], q[1], q[2], q[3], q[4], q[5]))
 		if fd := (a - b) / (2 * h); math.Abs(fd-got.Gradient[i]) > 1e-6*(1+math.Abs(fd)) {
 			t.Fatalf("grad[%d]: %v vs %v", i, got.Gradient[i], fd)
 		}

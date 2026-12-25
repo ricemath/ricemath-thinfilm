@@ -69,8 +69,8 @@ func TestUncertainOpticsMatchPlainAndDerivatives(t *testing.T) {
 			p, q := append([]float64(nil), c.v...), append([]float64(nil), c.v...)
 			p[i] += h
 			q[i] -= h
-			a, _ := c.plain(p)
-			b, _ := c.plain(q)
+			a := must(c.plain(p))
+			b := must(c.plain(q))
 			fd := (a - b) / (2 * h)
 			if math.Abs(fd-got.Gradient[i]) > 1e-6*(1+math.Abs(fd)) {
 				t.Fatalf("%s grad[%d]: %v vs %v", c.name, i, got.Gradient[i], fd)

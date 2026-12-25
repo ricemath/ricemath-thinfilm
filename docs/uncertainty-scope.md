@@ -492,3 +492,5 @@ slope at a multidimensional singularity.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Ada: every function with a `U` or `Propagate` form in the C header has an Ada uncertain form; the Ada exception list is empty (`tests/test_ada_uncertainty_coverage.py`).

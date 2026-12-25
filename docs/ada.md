@@ -1716,8 +1716,20 @@ The quarter-wave package has the forms of `Bragg_Reflectance`, `Ideal_Ar_Index` 
 `Film_Reflection`, `Film_Transmission`, `Film_Reflectance` and `Film_Transmittance` of the film package have uncertain forms: `Measured` ambient, `Measured_Complex` film index, `Measured` thickness, `Measured_Complex` substrate, `Measured` wavelength and angle, optional `Rho`. The amplitude forms return `Film_Complex_Measured_Result` (`Re_Item`, `Im_Item`, `Re_Grad`, `Im_Grad`); the power forms return `Film_Real_Measured_Result` (`Item`, `Grad`). The gradient has 8 places: ambient, index re, index im, thickness, substrate re, substrate im, wavelength, angle. The value has the bits of the plain result; the note is near_limit when an input is within 2 Std_Dev of its limit.
 `Interface_Transmittance` has the uncertain form of `Interface_Reflectance` (`Interface_Measured_Result`). `Rough_Reflection` and `Rough_Transmission` have the uncertain form of `Debye_Waller_Reflection` (`Rough_Complex_Measured_Result`, 7-place gradients); `Rough_Interface_Reflectance` returns `Rough_Real_Measured_Result` (one `Item`, one 7-place `Grad`). `Normal_Index` takes a `Measured_Complex` index, a `Measured` tangential index and `Rho`, and returns `Index_Measured_Result` (`Re_Item`, `Im_Item` and 3-place gradients: index re, index im, tangential index). `Pseudo_Dielectric` of the ellipsometry package takes `Measured_Complex` r_p and r_s, `Measured` ambient and angle and `Rho`, and returns `Pseudo_Measured_Result` (6-place gradients). `Slab_Reflectance` and `Slab_Transmittance` of the incoherent package take `Measured` ambient, a `Measured_Layer`, `Measured` exit index, wavelength and angle and `Rho`, and return `Slab_Measured_Result` (`Item` and a 7-place `Grad`: ambient, index re, index im, thickness, exit index, wavelength, angle). `V_Coat_Thicknesses` of the quarterwave package takes five `Measured` inputs and `Rho` and returns `V_Coat_Measured_Result` (`Outer_Item`, `Inner_Item` and 5-place gradients; one thickness can be unavailable on its own, the call is No_Value when both are, and within 2 Std_Dev of the point where the four indices are equal). The value has the bits of the plain result; the seam rule, the near_limit note and the No_Value cases follow the Rust core.
 
-The other functions have no uncertain form yet; run
-`python3 tests/test_ada_uncertainty_coverage.py --list-missing` for the list.
+Every function that has an uncertain form in the C header has one in Ada too. The list of
+exceptions is empty: no function lacks an Ada form. Run
+`python3 tests/test_ada_uncertainty_coverage.py --list-missing` to check; it prints no name.
+A function that cannot have a form goes in `ADA_EXCEPTIONS` of that script, with a technical
+reason. "Not written yet" is not a reason.
+
+A complex input is a `Measured_Complex`: a `Re` and an `Im`, each a `Measured`. Every
+uncertain call takes an optional `Rho`, the correlation of every pair of inputs (default 0).
+The call below uses a correlation of 0.4:
+
+```ada
+Rough : constant Rough_Complex_Measured_Result :=
+  Debye_Waller_Reflection (N1, N2, Tangential, Wavelength, Roughness, Rho => 0.4);
+```
 
 Each uncertain call has the same name and takes one `Measured` number (`Value`, `Std_Dev`)
 for each input, in the order of the plain function. `Std_Dev` has the unit of its input.

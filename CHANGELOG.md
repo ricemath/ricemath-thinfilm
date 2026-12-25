@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python: `wheels.yml` builds a source package (it installs with no built C library) and wheels for free-threaded Python 3.14t; both are uploaded as `extra-...` artifacts and are not published. New feature `free-threaded` in `python/pyo3`; the default build does not change.
 - C#: methods of the same name accept `Measured` inputs and give an `UncertainResult`; methods with the ending `Propagate` take spans and a correlation matrix. Plain calls do not change.
 
 - C release: new archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off and replayed against the baseline results). The normal archives do not change. See `docs/c-api.md`.

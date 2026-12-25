@@ -94,21 +94,42 @@ fn header() -> String {
 #[test]
 fn every_u_and_propagate_form_has_a_go_form() {
     let forms = c_forms(&header());
-    assert!(forms.len() >= 60, "header parse found too few forms: {}", forms.len());
+    assert!(
+        forms.len() >= 60,
+        "header parse found too few forms: {}",
+        forms.len()
+    );
     let gone = missing(&forms, &go_names());
     assert!(gone.is_empty(), "go/ lacks forms for: {gone:?}");
+}
+
+/// In-memory go/ name set that has every form: the real names plus each wanted name.
+fn complete_go(forms: &BTreeSet<(String, Kind)>) -> BTreeSet<String> {
+    let mut go = go_names();
+    for (name, kind) in forms {
+        let suffix = match kind {
+            Kind::U => "u",
+            Kind::Propagate => "propagate",
+        };
+        go.insert(format!("{}{}", name.replace('_', ""), suffix));
+    }
+    go
 }
 
 #[test]
 fn removing_one_form_fails_the_check_and_names_it() {
     let forms = c_forms(&header());
-    let mut go = go_names();
+    let mut go = complete_go(&forms);
+    assert!(missing(&forms, &go).is_empty());
     assert!(go.remove("brewsterangleu"));
     let gone = missing(&forms, &go);
     assert_eq!(gone, vec!["brewster_angle_u".to_string()]);
-    let mut go = go_names();
+    let mut go = complete_go(&forms);
     assert!(go.remove("brewsteranglepropagate"));
-    assert_eq!(missing(&forms, &go), vec!["brewster_angle_propagate".to_string()]);
+    assert_eq!(
+        missing(&forms, &go),
+        vec!["brewster_angle_propagate".to_string()]
+    );
 }
 
 #[test]
@@ -117,8 +138,11 @@ fn f32_form_counts_with_f64_form() {
         "int32_t rm_thinfilm_x_y_f32_u(a);\nint32_t rm_thinfilm_x_y_u(a);\n\
          int32_t rm_thinfilm_x_y_propagate_f32(a);\n",
     );
-    let want: BTreeSet<(String, Kind)> =
-        [("x_y".to_string(), Kind::U), ("x_y".to_string(), Kind::Propagate)].into();
+    let want: BTreeSet<(String, Kind)> = [
+        ("x_y".to_string(), Kind::U),
+        ("x_y".to_string(), Kind::Propagate),
+    ]
+    .into();
     assert_eq!(forms, want);
 }
 

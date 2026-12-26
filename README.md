@@ -1811,6 +1811,8 @@ Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch,
 
 ## Numbers with an uncertainty
 
+The `Measured` type is shared by the ricemath libraries: it is the type of `ricemath_core::measured`. `Measured::new` gives the shared error, which `?` changes into `uncertain::UncertainError`.
+
 Plain calls do not change. Use this section only when your inputs have a standard deviation. Each in-scope function has a second form with the suffix `_u` that takes a `Measured` number (value, `std_dev`) for each input, in the order of the plain function. The value of the result has the bits of the plain call. The result adds `std_dev` and a `warning` field.
 
 | Plain call | Call with uncertainty |
@@ -1852,7 +1854,3 @@ If you find a fault or have a question, open an issue at the [issues page](https
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Shared measured-value type
-
-The `uncertain::Measured` type (a value with a standard deviation) is shared by the ricemath libraries: it is the type of `ricemath_core::measured`. `Measured::new` gives the shared error, which `?` changes into `uncertain::UncertainError`.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gate: the "Ada: gnatcheck" step puts `$HOME/.local/opt/gnatcheck/gate-bin` at the front of PATH when that folder exists, and keeps the SKIPPED line when the tool is still missing. `ada/gnatcheck.rules` uses the rule `+RMetrics_Cyclomatic_Complexity:20` (the old name was unknown to the tool, so the limit was never checked). Five subprograms above 20 (`Film_Run`, `Slab_Run`, `Normal_Index`, `V_Coat_Thicknesses` twice) are split into nested helpers with the same order of calculation. No result, tolerance or public name changes.
 - Rust API (for release 0.2.0; the package version does not change): `uncertain::{Measured, Warning, WarningKind, Uncertain, Unavailable, Field}` are now the shared types of `ricemath_core::measured`, and `uncertain::Fraction` is exported so that `Measured::from_fraction` can be used. `Measured::new` now returns the shared `ricemath_core::measured::UncertainError`; it converts into `uncertain::UncertainError` with `?`, with the same texts. No numeric result, C struct or other-language package changes.
 - CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests; a push of a `task/...` branch no longer starts it. Newer runs of a branch cancel older ones, except tags and release branches.
 - Docs: the colour functions cite free works (Ohno, NIST 2000; Sharma and Trussell 1997; W3C CSS Color 4; Sharma, Wu and Dalal 2005) instead of CIE 15, and the examples use the D65 white 95.0456, 100, 108.9058. No result changes.

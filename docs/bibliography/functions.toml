@@ -59,58 +59,59 @@ note = "Switch of the kernel; exists only with the feature simd."
 kind = "published"
 method = "docs/methods/color.md#tristimulus"
 refs = [
-  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+  { work = "ohno2000", locator = "Eqs. 1 to 4 and 6", read = "direct", role = "formula" },
 ]
-note = "Named source: CIE colorimetry only, a paid standard. Result unchanged by this row."
+note = "Named source: free paper or web text (see refs); the result is unchanged."
 
 ["chromaticity"]
 kind = "published"
 method = "docs/methods/color.md#chromaticity"
 refs = [
-  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+  { work = "ohno2000", locator = "Eqs. 1 to 4 and 6", read = "direct", role = "formula" },
 ]
-note = "Named source: CIE colorimetry only, a paid standard. Result unchanged by this row."
+note = "Named source: free paper or web text (see refs); the result is unchanged."
 
 ["cielab"]
 kind = "published"
 method = "docs/methods/color.md#cielab"
 refs = [
-  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+  { work = "sharmatrussell1997", locator = "Eqs. 11, 14, 19 and 20", read = "direct", role = "formula" },
+  { work = "w3ccss4", locator = "exact fractions 216/24389 and 24389/27", read = "direct", role = "constants" },
 ]
-note = "Named source: CIE colorimetry only, a paid standard. Result unchanged by this row."
+note = "Named source: free paper or web text (see refs); the result is unchanged."
 
 ["xyz_from_cielab"]
 kind = "published"
 method = "docs/methods/color.md#xyz_from_cielab"
 refs = [
-  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+  { work = "sharmatrussell1997", locator = "Eqs. 11, 14, 19 and 20", read = "direct", role = "formula" },
+  { work = "w3ccss4", locator = "exact fractions 216/24389 and 24389/27", read = "direct", role = "constants" },
 ]
-note = "Named source: CIE colorimetry only, a paid standard. Result unchanged by this row."
+note = "Named source: free paper or web text (see refs); the result is unchanged."
 
 ["cielch"]
 kind = "published"
 method = "docs/methods/color.md#cielch"
 refs = [
-  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+  { work = "sharmatrussell1997", locator = "Eqs. 11, 14, 19 and 20", read = "direct", role = "formula" },
 ]
-note = "Named source: CIE colorimetry only, a paid standard. Result unchanged by this row."
+note = "Named source: free paper or web text (see refs); the result is unchanged."
 
 ["delta_e76"]
 kind = "published"
 method = "docs/methods/color.md#delta_e76"
 refs = [
-  { work = "cie15", locator = "missing", read = "none", role = "formula" },
+  { work = "ohno2000", locator = "Eqs. 1 to 4 and 6", read = "direct", role = "formula" },
 ]
-note = "Named source: CIE colorimetry only, a paid standard. Result unchanged by this row."
+note = "Named source: free paper or web text (see refs); the result is unchanged."
 
 ["delta_e2000"]
 kind = "published"
 method = "docs/methods/color.md#delta_e2000"
 refs = [
-  { work = "cie15", locator = "missing", read = "none", role = "formula" },
-  { work = "sharma2005", locator = "missing", read = "none", role = "see-also" },
+  { work = "sharma2005", locator = "missing", read = "none", role = "formula" },
 ]
-note = "Named source: CIE colorimetry only, a paid standard. The CIEDE2000 notes of Sharma et al. match the code constants (25^7, 0.17, 0.24, 0.32, 0.20, 63 degrees, 275, 25); nobody read them for this register."
+note = "Named source: Sharma, Wu and Dalal (2005), a free paper; the formula is published there. The result is unchanged."
 
 ["Complex::new"]
 kind = "definition"

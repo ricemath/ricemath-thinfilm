@@ -244,6 +244,11 @@ step "user pages: plain words, Languages line, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "Ada uncertainty coverage (C header against ada/)"
+python3 -I tests/test_ada_uncertainty_coverage.py --self-test
+python3 -I tests/test_ada_uncertainty_coverage.py --check
+python3 -I tests/test_ada_uncertainty_coverage.py --check-copy-removed
+
 step "cargo fmt --check"
 cargo fmt --all --check
 

@@ -40,7 +40,7 @@ func TestUncertainInternalTransmittance(t *testing.T) {
 	if err != nil || math.Abs(rc.StdDev-want) > 1e-9*want {
 		t.Fatalf("%v vs %v %v", rc.StdDev, want, err)
 	}
-	if err != nil || rc.StdDev == r.StdDev {
+	if rc.StdDev == r.StdDev {
 		t.Fatalf("%v %v", rc, err)
 	}
 	// Near zero imaginary index warns.

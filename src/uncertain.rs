@@ -10,7 +10,7 @@
 use crate::{Complex, Error, Float};
 use core::fmt;
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 mod angles;
 mod film;

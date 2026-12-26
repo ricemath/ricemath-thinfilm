@@ -622,7 +622,11 @@ else
 fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
-if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/ricemath_thinfilm_tests.gpr >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1; then
+  # Ask only for the test library; a fault in the test sources must fail the gate, not skip it.
+  if ! gprls -P aunit >/dev/null 2>&1; then
+    fail "AUnit is not found by gprls -P aunit (GPR_PROJECT_PATH=$GPR_PROJECT_PATH); install AUnit to run the Ada tests"
+  fi
   gprbuild -q -P ada/examples/example.gpr
   gprbuild -q -P ada/tests/ricemath_thinfilm_tests.gpr
   out=$(target/ada/bin/test_runner)

@@ -18,10 +18,8 @@ else
   mkdir "$work/src" "$work/wheels"
   tar -xzf "$archive" -C "$work/src"
   top=$(find "$work/src" -mindepth 1 -maxdepth 1 -type d | head -n 1)
-  # The checked copy of the shared number crate is kept out of the package; until ricemath-core 0.1.3
-  # is published, the patch lines need it next to the unpacked source.
-  mkdir -p "$top/vendor/generated"
-  cp -R "$repo/vendor/generated/num-core" "$top/vendor/generated/num-core"
+  # The package holds its own copy of the shared number crate; nothing is copied in.
+  [ -f "$top/vendor/generated/num-core/Cargo.toml" ] || { echo "sdist_install_check: the package misses vendor/generated/num-core" >&2; exit 1; }
   (cd "$top" && maturin build --release --offline -o "$work/wheels")
   "$py" -m pip install --quiet --no-deps --no-index "$work"/wheels/pyrmaththinfilm-*.whl
 fi

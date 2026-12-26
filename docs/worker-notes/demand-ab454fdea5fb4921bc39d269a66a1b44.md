@@ -1,0 +1,1 @@
+- Plan: make python/pyo3/Cargo.toml depend on ricemath-core by path, drop copy steps in gate/script/workflow, add unpacked-sdist build check to gate.

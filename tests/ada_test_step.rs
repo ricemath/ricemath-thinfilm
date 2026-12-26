@@ -43,7 +43,6 @@ fn write_exec(path: &Path, text: &str) {
 /// A temporary work folder with stub gprbuild, gprls and `test_runner`.
 fn sandbox(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("ada_test_step_{}_{}", name, std::process::id()));
-    let _ = fs::remove_dir_all(&root);
     let bin = root.join("bin");
     fs::create_dir_all(&bin).expect("mkdir bin");
     fs::create_dir_all(root.join("target/ada/bin")).expect("mkdir runner");

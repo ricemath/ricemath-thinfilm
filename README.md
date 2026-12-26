@@ -1803,7 +1803,7 @@ The table shows rounded measurements. It is not a limit for every input. We clai
 - The code is new. It uses only the maths of these methods, and it takes no code from another package.
 - The reference values come from the Python libraries mpmath and numpy (both BSD-3-Clause), used as calculators.
 - No CIE table is in the crate. The tables are your input.
-- Sources and methods: 147 public functions; 126 have a complete entry, 21 are in the list of gaps. [The page of sources](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/bibliography.md) lists each work and the functions that use it.
+- Sources and methods: 147 public functions; 118 have a complete entry, 29 are in the list of gaps. [The page of sources](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/bibliography.md) lists each work and the functions that use it.
 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-thinfilm/blob/main/PROVENANCE.md) gives the sources, the methods and the table of citations in detail.
 

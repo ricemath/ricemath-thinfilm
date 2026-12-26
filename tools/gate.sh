@@ -225,6 +225,39 @@ if size > LIMIT:
 print(f"crates.io package: {len(files)} files, archive {size} bytes")
 PYTHON
 
+step "crates.io package: cargo test in the unpacked package (no python3, node or git on PATH)"
+# The crate needs ricemath-core 0.1.3, which is not on crates.io yet, and cargo ignores [patch.crates-io]
+# of a package. So the --config below sets the patch, and the copy of vendor/generated/num-core into the
+# unpacked folder is only for this test.
+(
+  patch='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+  repo="$PWD"
+  work=$(mktemp -d /tmp/ricemath-thinfilm-package.XXXXXX)
+  trap 'find "$work" -depth -delete' EXIT
+  find "$repo/target/package" -maxdepth 1 -name 'ricemath-thinfilm-*.crate' -delete 2>/dev/null || true
+  cargo package --no-verify --allow-dirty --offline --config "$patch" >/dev/null 2>&1 \
+    || fail "package test: cargo package failed"
+  crates=("$repo"/target/package/ricemath-thinfilm-*.crate)
+  [ "${#crates[@]}" -eq 1 ] && [ -f "${crates[0]}" ] || fail "package test: expected exactly one .crate file"
+  tar -xzf "${crates[0]}" -C "$work"
+  unpacked=("$work"/ricemath-thinfilm-*/)
+  [ "${#unpacked[@]}" -eq 1 ] || fail "package test: expected one unpacked folder"
+  mkdir -p "${unpacked[0]}vendor/generated" "$work/bin"
+  cp -R "$repo/vendor/generated/num-core" "${unpacked[0]}vendor/generated/num-core"
+  for tool in cargo rustc cc gcc ld as ar; do
+    ln -s "$(command -v "$tool")" "$work/bin/$tool" || fail "package test: tool $tool not found"
+  done
+  mkdir -p "$repo/target/package-test"
+  (
+    cd "${unpacked[0]}"
+    env -u RICEMATH_REPO_TESTS PATH="$work/bin" CARGO_TARGET_DIR="$repo/target/package-test" \
+      cargo test --offline --config "$patch" 2>&1 | tee "$work/test.log"
+  ) || fail "package test: cargo test failed in the unpacked package"
+  passed=$(sed -n 's/^test result: ok\. \([0-9][0-9]*\) passed.*/\1/p' "$work/test.log" | awk '{ n += $1 } END { print n + 0 }')
+  [ "${passed:-0}" -gt 0 ] || fail "package test: no test ran in the unpacked package"
+  echo "package test: $passed tests passed in the unpacked package"
+)
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

@@ -716,6 +716,8 @@ from pathlib import Path
 archive = next(Path(sys.argv[1]).glob("pyrmaththinfilm-*.tar.gz"))
 with tarfile.open(archive) as tar:
     names = tar.getnames()
+if not any(name.endswith("/vendor/generated/num-core/Cargo.toml") for name in names):
+    sys.exit("source package misses vendor/generated/num-core/Cargo.toml")
 for name in names:
     if name.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd")):
         sys.exit(f"source package holds a built file: {name}")

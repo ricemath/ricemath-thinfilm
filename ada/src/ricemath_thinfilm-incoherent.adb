@@ -830,27 +830,39 @@ is
          Angle];
       U : Vec7;
       V : Vec7;
+
+      procedure Check_Inputs (Failure : out Error; Bad : out Boolean) is
+      begin
+         Bad := True;
+         for I in 1 .. 7 loop
+            if not Finite (U (I)) or else U (I) < 0.0 then
+               Failure :=
+                 Invalid ("std_dev", "must be finite and not negative");
+               return;
+            end if;
+         end loop;
+         if not Finite (Rho)
+           or else Rho > 1.0
+           or else Rho < -1.0
+           or else Rho * 6.0 < -1.0
+         then
+            Failure := Invalid ("correlation", "not a correlation matrix");
+            return;
+         end if;
+         Failure := No_Value_Error ("none");
+         Bad := False;
+      end Check_Inputs;
+
+      Failure : Error;
+      Bad     : Boolean;
    begin
       for I in 1 .. 7 loop
          U (I) := A (I).Std_Dev;
          V (I) := A (I).Value;
       end loop;
-      for I in 1 .. 7 loop
-         if not Finite (U (I)) or else U (I) < 0.0 then
-            return
-              (Ok      => False,
-               Failure =>
-                 Invalid ("std_dev", "must be finite and not negative"));
-         end if;
-      end loop;
-      if not Finite (Rho)
-        or else Rho > 1.0
-        or else Rho < -1.0
-        or else Rho * 6.0 < -1.0
-      then
-         return
-           (Ok      => False,
-            Failure => Invalid ("correlation", "not a correlation matrix"));
+      Check_Inputs (Failure, Bad);
+      if Bad then
+         return (Ok => False, Failure => Failure);
       end if;
       declare
          Layer_V : constant Layer :=
@@ -908,16 +920,19 @@ is
                   Thickness => Z (V (4))),
                  Z (Xi),
                  Z (V (6)));
+
+         function Unusable return Boolean is
+           (Bad (Fr)
+            or else Bad (Ft)
+            or else Bad (Br)
+            or else Bad (Bt)
+            or else Bad (Er)
+            or else Bad (Et)
+            or else not It.Ok
+            or else Ang."=" (Ang.Note_Of (It.Item).Kind, Ang.Unavailable));
+
          begin
-            if Bad (Fr)
-              or else Bad (Ft)
-              or else Bad (Br)
-              or else Bad (Bt)
-              or else Bad (Er)
-              or else Bad (Et)
-              or else not It.Ok
-              or else Ang."=" (Ang.Note_Of (It.Item).Kind, Ang.Unavailable)
-            then
+            if Unusable then
                return Gone;
             end if;
             declare
@@ -940,6 +955,24 @@ is
                Sum  : Real := 0.0;
                Gc   : array (1 .. 6) of Vec7 := [others => [others => 0.0]];
                Nc   : Positive;
+
+               procedure Find_Note is
+               begin
+                  for I in 1 .. 7 loop
+                     if U (I) > 0.0
+                       and then (V (I) - 2.0 * U (I) <= 0.0
+                                 or else (I = 7
+                                          and then V (I) + 2.0 * U (I)
+                                                   >= Pi * 0.5))
+                     then
+                        Nt :=
+                          (Kind   => Ang.Near_Limit,
+                           Detail => To_Text (S_Names (I).all));
+                        exit;
+                     end if;
+                  end loop;
+               end Find_Note;
+
             begin
                for I in 1 .. 7 loop
                   Gint (I) := Gint (I) + It.Grad (4) * Dxi (I);
@@ -984,19 +1017,7 @@ is
                         Grad => Gr);
                   end if;
                end loop;
-               for I in 1 .. 7 loop
-                  if U (I) > 0.0
-                    and then (V (I) - 2.0 * U (I) <= 0.0
-                              or else (I = 7
-                                       and then V (I) + 2.0 * U (I)
-                                                >= Pi * 0.5))
-                  then
-                     Nt :=
-                       (Kind   => Ang.Near_Limit,
-                        Detail => To_Text (S_Names (I).all));
-                     exit;
-                  end if;
-               end loop;
+               Find_Note;
                for I in 1 .. 7 loop
                   for J in 1 .. 7 loop
                      if U (I) > 0.0 and then U (J) > 0.0 then

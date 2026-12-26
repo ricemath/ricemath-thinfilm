@@ -62,9 +62,14 @@ jobs:
           unpacked="$temp/package-test"
           mkdir -p "$unpacked"
           tar -xzf "${crates[0]}" -C "$unpacked"
-          cd "$unpacked"/"$LIB_CRATE"-*/
-          mkdir -p vendor/generated
-          cp -R "$GITHUB_WORKSPACE/vendor/generated/num-core" vendor/generated/num-core
+          # crate-folder: begin
+          set -- "$unpacked"/"$LIB_CRATE"-*
+          if [ "$#" -ne 1 ] || [ ! -f "$1/Cargo.toml" ]; then echo "package test: expected one crate folder with Cargo.toml" >&2; exit 1; fi
+          crate=$1
+          mkdir -p "$crate"/vendor/generated
+          cp -R vendor/generated/num-core "$crate"/vendor/generated/num-core
+          cd "$crate"
+          # crate-folder: end
           cargo test --release --config "$patch"
       - name: Build the C library
         if: hashFiles('capi/tests/smoke.c') != ''
@@ -125,9 +130,14 @@ jobs:
               test -f "$1"
               unpacked=$(mktemp -d)
               tar -xzf "$1" -C "$unpacked"
-              mkdir -p "$unpacked"/"$LIB_CRATE"-*/vendor/generated
-              cp -R vendor/generated/num-core "$unpacked"/"$LIB_CRATE"-*/vendor/generated/num-core
-              cd "$unpacked"/"$LIB_CRATE"-*/
+              # crate-folder: begin
+              set -- "$unpacked"/"$LIB_CRATE"-*
+              if [ "$#" -ne 1 ] || [ ! -f "$1/Cargo.toml" ]; then echo "package test: expected one crate folder with Cargo.toml" >&2; exit 1; fi
+              crate=$1
+              mkdir -p "$crate"/vendor/generated
+              cp -R vendor/generated/num-core "$crate"/vendor/generated/num-core
+              cd "$crate"
+              # crate-folder: end
               cargo test --release --config "$patch"
               cd /w
               cargo build --release --locked -p "$LIB_CAPI_PACKAGE"

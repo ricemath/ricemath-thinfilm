@@ -1,4 +1,4 @@
-//! Builds the C static library into a folder of the repository and returns its path, whatever CARGO_TARGET_DIR is.
+//! Builds the C static library into a folder of the repository and returns its path, whatever `CARGO_TARGET_DIR` is.
 
 use core::error::Error;
 use std::path::{Path, PathBuf};

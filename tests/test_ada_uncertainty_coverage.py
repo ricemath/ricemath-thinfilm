@@ -52,7 +52,7 @@ def missing(header_dir: Path, ada_dir: Path) -> list[str]:
 
 
 def exception_errors(header_dir: Path, ada_dir: Path) -> list[str]:
-    """Return one message for each bad exception: no reason, not in the C header, or has an Ada form."""
+    """Return one message for each bad exception (no reason, not in header, has Ada form)."""
     errors: list[str] = []
     c = c_names(header_dir)
     ada = ada_names(ada_dir)
@@ -73,7 +73,7 @@ def check(header_dir: Path, ada_dir: Path) -> list[str]:
 
 
 def removed_form_test(root: Path) -> None:
-    """Copy ada/ to a temporary directory, remove one overload there, and check the failure names it."""
+    """Copy ada/ to a temp directory, remove one overload there, check the failure names it."""
     with tempfile.TemporaryDirectory() as d:
         copy = Path(d) / "ada"
         shutil.copytree(root / "ada", copy, ignore=shutil.ignore_patterns("obj", "lib", "bin"))

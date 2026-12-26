@@ -16,95 +16,103 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT = ROOT / "vendor" / "generated" / "num-core"
 
 
-def check(folder):
-    """Return a list of error strings for the folder."""
-    folder = Path(folder)
-    snap = folder / "SNAPSHOT"
-    if not snap.is_file() or snap.is_symlink():
-        return [f"{snap}: SNAPSHOT is missing"]
+def read_wanted(snap: Path) -> dict[str, str]:
+    """Return path -> sha256 from the `file` lines of SNAPSHOT."""
     wanted = {}
     for line in snap.read_text(encoding="utf-8").splitlines():
         parts = line.split(" ", 2)
         if len(parts) == 3 and parts[0] == "file":
             wanted[parts[2]] = parts[1]
-    errors = []
-    found = set()
+    return wanted
+
+
+def scan(folder: Path) -> tuple[set[str], list[str]]:
+    """Return the regular files below folder (except SNAPSHOT) and the linked paths."""
+    found: set[str] = set()
+    linked: list[str] = []
     for dirpath, dirnames, filenames in os.walk(folder, followlinks=False):
         for name in dirnames + filenames:
             full = Path(dirpath) / name
-            if full.is_symlink():
-                errors.append(f"{full.relative_to(folder)}: linked file")
-        for name in filenames:
-            full = Path(dirpath) / name
             rel = full.relative_to(folder).as_posix()
-            if rel != "SNAPSHOT" and not full.is_symlink():
+            if full.is_symlink():
+                linked.append(f"{rel}: linked file")
+            elif name in filenames and rel != "SNAPSHOT":
                 found.add(rel)
+    return found, linked
+
+
+def check(folder: Path) -> list[str]:
+    """Return a list of error strings for the folder."""
+    snap = folder / "SNAPSHOT"
+    if not snap.is_file() or snap.is_symlink():
+        return [f"{snap}: SNAPSHOT is missing"]
+    wanted = read_wanted(snap)
+    found, errors = scan(folder)
     for rel, digest in sorted(wanted.items()):
-        full = folder / rel
-        if rel not in found:
-            if not full.is_symlink():
-                errors.append(f"{rel}: missing")
-            continue
-        if hashlib.sha256(full.read_bytes()).hexdigest() != digest:
-            errors.append(f"{rel}: changed")
-    for rel in sorted(found - set(wanted)):
-        errors.append(f"{rel}: extra file")
+        if rel in found:
+            if hashlib.sha256((folder / rel).read_bytes()).hexdigest() != digest:
+                errors.append(f"{rel}: changed")
+        elif not (folder / rel).is_symlink():
+            errors.append(f"{rel}: missing")
+    errors.extend(f"{rel}: extra file" for rel in sorted(found - set(wanted)))
     return errors
 
 
-def self_test():
+def change(d: Path) -> None:
+    """Change one byte count of a file."""
+    f = d / "src" / "measured.rs"
+    f.write_bytes(f.read_bytes() + b" ")
+
+
+def remove(d: Path) -> None:
+    """Remove a file."""
+    (d / "src" / "measured.rs").unlink()
+
+
+def extra(d: Path) -> None:
+    """Add a file."""
+    (d / "src" / "extra.rs").write_text("x", encoding="utf-8")
+
+
+def link(d: Path) -> None:
+    """Replace a file with a link."""
+    f = d / "src" / "lib.rs"
+    f.unlink()
+    f.symlink_to(d / "src" / "float.rs")
+
+
+def self_test() -> int:
     """Run the checker on copies below target/ and return an exit code."""
     base = ROOT / "target" / "check_core_snapshot_selftest"
     if base.exists():
         shutil.rmtree(base)
     base.mkdir(parents=True)
-    ok = True
-
-    def fresh(tag):
+    cases = [
+        ("changed", change, "src/measured.rs: changed"),
+        ("missing", remove, "src/measured.rs: missing"),
+        ("extra", extra, "src/extra.rs: extra file"),
+        ("linked", link, "linked file"),
+        ("clean", None, ""),
+    ]
+    bad = 0
+    for tag, mutate, word in cases:
         dest = base / tag
         shutil.copytree(DEFAULT, dest)
-        return dest
-
-    def expect(tag, mutate, word):
-        nonlocal ok
-        dest = fresh(tag)
-        mutate(dest)
+        if mutate:
+            mutate(dest)
         errs = check(dest)
-        if not any(word in e for e in errs):
-            print(f"self-test {tag}: expected '{word}', got {errs}", file=sys.stderr)
-            ok = False
-
-    def change(d):
-        f = d / "src" / "measured.rs"
-        f.write_bytes(f.read_bytes() + b" ")
-
-    def remove(d):
-        (d / "src" / "measured.rs").unlink()
-
-    def extra(d):
-        (d / "src" / "extra.rs").write_text("x", encoding="utf-8")
-
-    def link(d):
-        f = d / "src" / "lib.rs"
-        f.unlink()
-        f.symlink_to(d / "src" / "float.rs")
-
-    expect("changed", change, "src/measured.rs: changed")
-    expect("missing", remove, "src/measured.rs: missing")
-    expect("extra", extra, "src/extra.rs: extra file")
-    expect("linked", link, "linked file")
-    if check(fresh("clean")):
-        print("self-test: clean copy failed", file=sys.stderr)
-        ok = False
+        if (word and not any(word in e for e in errs)) or (not word and errs):
+            print(f"self-test {tag}: unexpected result {errs}", file=sys.stderr)
+            bad += 1
     shutil.rmtree(base)
-    return 0 if ok else 1
+    return 1 if bad else 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Entry point."""
     if argv[1:] == ["--self-test"]:
         return self_test()
-    folder = argv[1] if len(argv) > 1 else DEFAULT
+    folder = Path(argv[1]) if len(argv) > 1 else DEFAULT
     errors = check(folder)
     for e in errors:
         print(f"check_core_snapshot: {e}", file=sys.stderr)

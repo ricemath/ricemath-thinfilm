@@ -234,8 +234,9 @@ is
          S := Check_Positive ("low", Low);
       end if;
       if not S.Ok then
-         return Failed (S);
+         goto Out_Label;
       end if;
+      <<Out_Label>>
       return
         Real_Value
           (Real (Long_Float'(4.0 / Ada.Numerics.Pi))

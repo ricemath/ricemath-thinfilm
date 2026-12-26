@@ -890,12 +890,12 @@ All calls use `ricemath.thinfilm.<name>(...)`. Lengths and the vacuum wavelength
 - **Example:**
 
   ```matlab
-  out = ricemath.thinfilm.cielab([95 100 109], [95.047 100 108.883]);
+  out = ricemath.thinfilm.cielab([95 100 109], [95.0456 100 108.9058]);
   disp(strtrim(sprintf('%.12g ', out(:))));
   ```
 
   ```text
-  100 -0.0824289547511 -0.0716108836281
+  100 -0.0799744095535 -0.0576478957398
   ```
 - **Method:** It applies the CIE cube-root formula to each value divided by the white value.
 - **Single precision:** if any input is `single`, all inputs become `single` and the result is `single`. Otherwise the result is `double`.
@@ -1630,12 +1630,12 @@ All calls use `ricemath.thinfilm.<name>(...)`. Lengths and the vacuum wavelength
 - **Example:**
 
   ```matlab
-  out = ricemath.thinfilm.xyz_from_cielab([50 20 -30], [95.047 100 108.883]);
+  out = ricemath.thinfilm.xyz_from_cielab([50 20 -30], [95.0456 100 108.9058]);
   disp(strtrim(sprintf('%.12g ', out(:))));
   ```
 
   ```text
-  21.4642895201 18.4186518512 40.4654395761
+  21.4639733607 18.4186518512 40.4739130019
   ```
 - **Method:** It inverts the CIELAB formulas for the given white point.
 - **Single precision:** if any input is `single`, all inputs become `single` and the result is `single`. Otherwise the result is `double`.

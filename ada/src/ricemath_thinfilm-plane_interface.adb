@@ -744,9 +744,9 @@ is
      (Index : Measured_Complex; Xi : Measured; Rho : Real := 0.0)
       return Index_Measured_Result
    is
-      U   : constant Index_Gradient :=
+      U : constant Index_Gradient :=
         [Index.Re.Std_Dev, Index.Im.Std_Dev, Xi.Std_Dev];
-      V   : constant Index_Gradient :=
+      V : constant Index_Gradient :=
         [Index.Re.Value, Index.Im.Value, Xi.Value];
       procedure Check_Inputs (Failure : out Error; Bad : out Boolean) is
          Neg : Boolean := False;
@@ -756,8 +756,7 @@ is
          end loop;
          Bad := True;
          if Neg then
-            Failure :=
-              Invalid ("std_dev", "must be finite and not negative");
+            Failure := Invalid ("std_dev", "must be finite and not negative");
          elsif not Finite (Rho)
            or else Rho > 1.0
            or else Rho < -1.0
@@ -850,11 +849,11 @@ is
          end loop;
          if Direction_Dependent then
             return
-               (Ok      => False,
-                Failure =>
-                  No_Value_Error
-                    ("incident/index and tangential_index have a "
-                     & "direction-dependent derivative"));
+              (Ok      => False,
+               Failure =>
+                 No_Value_Error
+                   ("incident/index and tangential_index have a "
+                    & "direction-dependent derivative"));
          end if;
          Find_Note;
          declare

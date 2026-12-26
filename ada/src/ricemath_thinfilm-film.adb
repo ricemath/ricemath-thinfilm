@@ -966,8 +966,7 @@ is
          then
             Cx :=
               (Ok      => False,
-               Failure =>
-                 Invalid ("correlation", "not a correlation matrix"));
+               Failure => Invalid ("correlation", "not a correlation matrix"));
             Rx := (Ok => False, Failure => Cx.Failure);
             return;
          end if;

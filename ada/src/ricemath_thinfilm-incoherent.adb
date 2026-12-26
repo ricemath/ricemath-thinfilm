@@ -921,15 +921,15 @@ is
                  Z (Xi),
                  Z (V (6)));
 
-         function Unusable return Boolean is
-           (Bad (Fr)
-            or else Bad (Ft)
-            or else Bad (Br)
-            or else Bad (Bt)
-            or else Bad (Er)
-            or else Bad (Et)
-            or else not It.Ok
-            or else Ang."=" (Ang.Note_Of (It.Item).Kind, Ang.Unavailable));
+            function Unusable return Boolean
+            is (Bad (Fr)
+                or else Bad (Ft)
+                or else Bad (Br)
+                or else Bad (Bt)
+                or else Bad (Er)
+                or else Bad (Et)
+                or else not It.Ok
+                or else Ang."=" (Ang.Note_Of (It.Item).Kind, Ang.Unavailable));
 
          begin
             if Unusable then

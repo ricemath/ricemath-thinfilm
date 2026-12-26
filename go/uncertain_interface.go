@@ -90,7 +90,7 @@ func ifaceNames(kind ifaceKind, n int) []string {
 }
 
 // ifaceCoefficients returns r and t with slopes.
-func ifaceCoefficients(p Polarization, ni, nt zd, qi, qt zd, n int) (r, t zd) {
+func ifaceCoefficients(p Polarization, ni, nt, qi, qt zd, n int) (r, t zd) {
 	if p == PolarizationS {
 		den := qi.add(qt)
 		return qi.sub(qt).div(den), qi.mul(zd{dualConst(2, n), dualConst(0, n)}).div(den)

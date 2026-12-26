@@ -1,6 +1,9 @@
 //! Offline check of the "Ada: `AUnit` tests" step of tools/gate.sh: the step is cut out of the gate, run in bash with stub programs, and must not hide a compile error as SKIPPED.
 #![cfg(test)]
 
+#[cfg(test)]
+mod common;
+
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};

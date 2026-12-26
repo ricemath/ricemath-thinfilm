@@ -8,8 +8,8 @@ mod nm_symbols;
 #[cfg(test)]
 mod tool_present;
 
+use capi_library::library;
 use core::error::Error;
-use capi_library::{library, nm_error_text};
 use nm_symbols::{apple_target, defined_exports, nm_text};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -57,6 +57,18 @@ fn release_ships_uncertain_header() -> Result<(), Box<dyn Error>> {
     assert!(Command::new(&exe).status()?.success());
     fs::remove_dir_all(&dir)?;
     Ok(())
+}
+
+/// The error text of `nm -g` for `lib`, for the message of a failed test.
+fn nm_error_text(lib: &Path) -> String {
+    match Command::new("nm").arg("-g").arg(lib).output() {
+        Ok(out) => format!(
+            "nm exit {}: {}",
+            out.status,
+            String::from_utf8_lossy(&out.stderr).trim()
+        ),
+        Err(e) => format!("nm could not start: {e}"),
+    }
 }
 
 #[test]

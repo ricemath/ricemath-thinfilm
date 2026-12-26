@@ -16,7 +16,9 @@ fn target_dir() -> PathBuf {
 
 /// The path of the static library in that folder.
 pub(crate) fn library_path() -> PathBuf {
-    target_dir().join("release").join("libricemath_thinfilm_capi.a")
+    target_dir()
+        .join("release")
+        .join("libricemath_thinfilm_capi.a")
 }
 
 /// Build the C library with `cargo build --offline --locked --release -p ricemath-thinfilm-capi` into
@@ -51,18 +53,6 @@ pub(crate) fn library() -> Result<PathBuf, Box<dyn Error>> {
         return Err(format!("the build did not write {}", lib.display()).into());
     }
     Ok(lib)
-}
-
-/// The error text of `nm -g` for `lib`, for a message of a failed test (empty when nm printed nothing).
-pub(crate) fn nm_error_text(lib: &Path) -> String {
-    match Command::new("nm").arg("-g").arg(lib).output() {
-        Ok(out) => format!(
-            "nm exit {}: {}",
-            out.status,
-            String::from_utf8_lossy(&out.stderr).trim()
-        ),
-        Err(e) => format!("nm could not start: {e}"),
-    }
 }
 
 #[test]

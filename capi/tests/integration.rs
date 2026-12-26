@@ -2,9 +2,12 @@
 #![cfg(unix)]
 
 #[cfg(test)]
+mod nm_symbols;
+#[cfg(test)]
 mod tool_present;
 
 use core::error::Error;
+use nm_symbols::{apple_target, defined_exports, nm_text};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -78,8 +81,8 @@ fn declarations_are_exported() -> Result<(), Box<dyn Error>> {
         return Ok(());
     }
     let lib = library()?;
-    let nm = Command::new("nm").arg("-g").arg(&lib).output()?;
-    let symbols = String::from_utf8(nm.stdout)?;
+    let exports = defined_exports(&nm_text(&lib)?, apple_target());
+    assert!(!exports.is_empty(), "nm listed no defined symbols");
     let mut checked = 0_usize;
     for name in ["ricemath_thinfilm.h", "ricemath_thinfilm_uncertain.h"] {
         let header = fs::read_to_string(root().join("capi/include").join(name))?;
@@ -92,9 +95,7 @@ fn declarations_are_exported() -> Result<(), Box<dyn Error>> {
             };
             let full = format!("rm_thinfilm_{func}");
             assert!(
-                symbols
-                    .lines()
-                    .any(|l| l.split_whitespace().last() == Some(full.as_str())),
+                exports.contains(&full),
                 "{full} is declared in {name} but not exported"
             );
             checked += 1;

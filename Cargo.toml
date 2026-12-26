@@ -27,6 +27,8 @@ include = [
     "!/tests/uncertain_r.rs", "!/tests/tool_present/**", "!/tests/features/**",
     "!/tests/test_*.py", "!/tests/bibliography/**", "!/tests/simd-gate.mjs",
     "!/tests/c-archives/**",
+    # Reads .github/workflows/release-ci.yml, which the package does not hold (tools/gate.sh runs it).
+    "!/tests/release_ci_crate_folder.rs",
 ]
 
 [lib]

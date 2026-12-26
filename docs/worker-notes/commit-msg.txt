@@ -1,0 +1,7 @@
+THINFILM-PACKAGE-IS-TESTED-AS-THE-USER-GETS-IT: gate package step runs cargo first
+
+The prerequisite test gives the gate a PATH with fake tools only. The new package step called
+mktemp before cargo, so the test saw exit 127 instead of 73. Now cargo package runs first and
+its error text and exit code reach the caller.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

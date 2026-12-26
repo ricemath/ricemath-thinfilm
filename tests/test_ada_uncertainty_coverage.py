@@ -126,7 +126,7 @@ def self_test() -> None:
             sys.exit("self-test failed: bad exception reason")
         if got != ["beta", "gamma"]:
             sys.exit("self-test failed: " + repr(got))
-        saved = dict(ADA_EXCEPTIONS)
+        saved = ADA_EXCEPTIONS.copy()
         try:
             ADA_EXCEPTIONS.update({"alpha": "reason", "nothere": "reason"})
             errs = exception_errors(h, a)

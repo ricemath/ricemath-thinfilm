@@ -77,10 +77,8 @@ fn run(root: &Path, path_var: &str, env: &[(&str, &str)], body: &str) -> Output 
 }
 
 fn gate_body() -> String {
-    let gate = fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"),
-    )
-    .expect("read tools/gate.sh");
+    let gate = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"))
+        .expect("read tools/gate.sh");
     step_body(&gate).expect("extract step")
 }
 
@@ -93,8 +91,14 @@ fn syntax_error_in_test_source_fails_and_is_not_skipped() {
     let stdout = String::from_utf8_lossy(&out.stdout);
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(!out.status.success(), "step must fail, stdout: {stdout}");
-    assert!(stderr.contains("expression expected"), "compiler message missing: {stderr}");
-    assert!(!stdout.contains("SKIPPED"), "tests must not be SKIPPED: {stdout}");
+    assert!(
+        stderr.contains("expression expected"),
+        "compiler message missing: {stderr}"
+    );
+    assert!(
+        !stdout.contains("SKIPPED"),
+        "tests must not be SKIPPED: {stdout}"
+    );
 }
 
 #[test]
@@ -104,8 +108,15 @@ fn missing_aunit_exits_one_and_names_aunit() {
     let path_var = format!("{}:/usr/bin:/bin", bin.display());
     let out = run(&root, &path_var, &[("STUB_AUNIT_RC", "4")], &gate_body());
     let stderr = String::from_utf8_lossy(&out.stderr);
-    assert_eq!(out.status.code(), Some(1), "exit code must be 1, stderr: {stderr}");
-    assert!(stderr.contains("AUnit"), "message must name AUnit: {stderr}");
+    assert_eq!(
+        out.status.code(),
+        Some(1),
+        "exit code must be 1, stderr: {stderr}"
+    );
+    assert!(
+        stderr.contains("AUnit"),
+        "message must name AUnit: {stderr}"
+    );
 }
 
 #[test]
@@ -129,5 +140,8 @@ fn tests_pass_when_built_and_run() {
     let out = run(&root, &path_var, &[], &gate_body());
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(out.status.success(), "step must pass: {stdout}");
-    assert!(stdout.contains("Failed Assertions: 0"), "runner output missing: {stdout}");
+    assert!(
+        stdout.contains("Failed Assertions: 0"),
+        "runner output missing: {stdout}"
+    );
 }

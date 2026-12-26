@@ -18,6 +18,15 @@ include = [
     # Tests of the repository, not of the crate: left out of the package.
     "!/tests/plain_api_unchanged.rs", "!/tests/plain_api/**",
     "!/vendor/**", "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
+    # Tests that read a file outside the package or start python3, node, Rscript, cobc or cargo
+    # (they run in tools/gate.sh), with the support files that only they use.
+    "!/tests/ada_uncertainty_coverage.rs", "!/tests/ada_uncertainty_gate.rs",
+    "!/tests/ada_uncertainty_remaining.rs", "!/tests/cobol_uncertain.rs",
+    "!/tests/go_uncertain_coverage.rs", "!/tests/uncertain_coverage.rs",
+    "!/tests/uncertain_docs.rs", "!/tests/uncertain_guide.rs", "!/tests/uncertain_python.rs",
+    "!/tests/uncertain_r.rs", "!/tests/tool_present/**", "!/tests/features/**",
+    "!/tests/test_*.py", "!/tests/bibliography/**", "!/tests/simd-gate.mjs",
+    "!/tests/c-archives/**",
 ]
 
 [lib]

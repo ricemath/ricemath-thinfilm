@@ -1,3 +1,4 @@
+- Gate: new step runs `tests/test_ada_uncertainty_coverage.py` (`--self-test`, `--check`, `--check-copy-removed`); a missing Ada uncertainty form, or an old exception, fails the gate.
 # Release notes
 
 ## Unreleased

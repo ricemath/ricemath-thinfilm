@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests; a push of a `task/...` branch no longer starts it. Newer runs of a branch cancel older ones, except tags and release branches.
 - Docs: the colour functions cite free works (Ohno, NIST 2000; Sharma and Trussell 1997; W3C CSS Color 4; Sharma, Wu and Dalal 2005) instead of CIE 15, and the examples use the D65 white 95.0456, 100, 108.9058. No result changes.
 - Gate: new step runs `tests/test_ada_uncertainty_coverage.py` (`--self-test`, `--check`, `--check-copy-removed`); a missing Ada uncertainty form, or an old exception, fails the gate.
 - Ada: every function with an uncertain form in the C header has one in Ada; the exception list (`ADA_EXCEPTIONS` in `tests/test_ada_uncertainty_coverage.py`) is empty. `docs/ada.md` describes the forms.

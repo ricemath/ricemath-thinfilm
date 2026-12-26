@@ -30,7 +30,7 @@ Change its package name and URL by hand.
 
 The jobs `native`, `musl` (Alpine) and `emulated` of `release-ci.yml` test the main crate from its unpacked package, as a user gets it:
 `cargo package --locked --no-verify`, one `.crate` file, unpack in a temporary folder, then `cargo test --release` there (`cross test` in `emulated`, with `CROSS_CONFIG` set to `.github/cross.toml`).
-The other crates keep `--workspace --exclude "$LIB_CRATE"`. While the shared number crate is not on crates.io, each of these steps passes `--config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'` and copies that folder into the unpacked package; the copy is only for this test.
+The other crates keep `--workspace --exclude "$LIB_CRATE"`. While the shared number crate is not on crates.io, each of these steps passes `--config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'` and copies that folder into the unpacked package; the copy is only for this test. The copy goes into the one crate folder that the unpacked package holds: the script finds that folder first, checks that it holds `Cargo.toml`, and uses only that folder name after that.
 The `include` list of `Cargo.toml` leaves out the tests that read a file outside the package or start another program.
 
 ## Fixed rules

@@ -1,7 +1,7 @@
 //! Offline check: the three package-test jobs of `release-ci.yml` copy the number crate into the one unpacked crate folder, and no folder name holds a star.
 #![cfg(test)]
 
-use std::error::Error;
+use core::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;

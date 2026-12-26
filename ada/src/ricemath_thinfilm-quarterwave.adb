@@ -784,29 +784,29 @@ is
 
             procedure Note_Near_Limit (A, B, C, E : Dual) is
             begin
-         for I in 1 .. 5 loop
-            if U (I) > 0.0 and then Vv (I) - 2.0 * U (I) <= 0.0 then
-               Nt :=
-                 (Kind   => Ang.Near_Limit,
-                  Detail => To_Text (VC_Names (I).all));
-               exit;
-            end if;
-         end loop;
-         if Ang."=" (Nt.Kind, Ang.Clear) then
-            if Near_Zero (A) then
-               Nt :=
-                 (Kind => Ang.Near_Limit, Detail => To_Text (A_Name));
-            elsif Near_Zero (B) then
-               Nt :=
-                 (Kind => Ang.Near_Limit, Detail => To_Text (B_Name));
-            elsif Near_Zero (C) then
-               Nt :=
-                 (Kind => Ang.Near_Limit, Detail => To_Text (C_Name));
-            elsif Near_Zero (E) then
-               Nt :=
-                 (Kind => Ang.Near_Limit, Detail => To_Text (E_Name));
-            end if;
-         end if;
+               for I in 1 .. 5 loop
+                  if U (I) > 0.0 and then Vv (I) - 2.0 * U (I) <= 0.0 then
+                     Nt :=
+                       (Kind   => Ang.Near_Limit,
+                        Detail => To_Text (VC_Names (I).all));
+                     exit;
+                  end if;
+               end loop;
+               if Ang."=" (Nt.Kind, Ang.Clear) then
+                  if Near_Zero (A) then
+                     Nt :=
+                       (Kind => Ang.Near_Limit, Detail => To_Text (A_Name));
+                  elsif Near_Zero (B) then
+                     Nt :=
+                       (Kind => Ang.Near_Limit, Detail => To_Text (B_Name));
+                  elsif Near_Zero (C) then
+                     Nt :=
+                       (Kind => Ang.Near_Limit, Detail => To_Text (C_Name));
+                  elsif Near_Zero (E) then
+                     Nt :=
+                       (Kind => Ang.Near_Limit, Detail => To_Text (E_Name));
+                  end if;
+               end if;
             end Note_Near_Limit;
 
             --  The Output of one thickness: its slopes first, then the std_dev.

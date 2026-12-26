@@ -133,7 +133,7 @@ fn unc<T, const N: usize>(c: ComplexPropagated<T, N>) -> ComplexUncertain<T> {
     }
 }
 fn vals<T: Float, const N: usize>(all: [Measured<T>; N]) -> ([T; N], [T; N]) {
-    (all.map(Measured::value), all.map(Measured::std_dev))
+    (all.map(|m| m.value()), all.map(|m| m.std_dev()))
 }
 
 const QWT: [&str; 3] = ["index", "wavelength", "tangential_index"];

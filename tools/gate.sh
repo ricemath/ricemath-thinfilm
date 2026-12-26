@@ -53,6 +53,8 @@ python3 -I tests/bibliography/test_bibliography.py
 python3 -I tools/bibliography.py --check
 
 step "user text: no plan row, task name or private file name in user pages and citations"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
 

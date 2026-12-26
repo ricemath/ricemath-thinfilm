@@ -31,6 +31,9 @@ free-threaded = []
 [lints]
 workspace = true
 
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
 # Its own workspace: the root workspace excludes python/pyo3. The lint tables below are a copy of
 # the root lint tables (lint standard v1); python/tests/test_pyo3_package.py checks they are equal.
 [workspace]

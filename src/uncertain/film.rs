@@ -389,7 +389,7 @@ fn film_arrays<T: Float>(
         wavelength,
         angle,
     ];
-    (all.map(Measured::value), all.map(Measured::std_dev))
+    (all.map(|m| m.value()), all.map(|m| m.std_dev()))
 }
 fn film_nominal<T: Float>(
     v: [T; 8],
@@ -637,8 +637,8 @@ pub fn film_phase_thickness_u<T: Float>(
         angle,
     ];
     Ok(unc(film_phase_thickness_propagate(
-        all.map(Measured::value),
-        all.map(Measured::std_dev),
+        all.map(|m| m.value()),
+        all.map(|m| m.std_dev()),
         None,
     )?))
 }
@@ -725,8 +725,8 @@ pub fn film_extremum_wavelength_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let all = [ambient, film_index, thickness, angle];
     Ok(film_extremum_wavelength_propagate(
-        all.map(Measured::value),
-        all.map(Measured::std_dev),
+        all.map(|m| m.value()),
+        all.map(|m| m.std_dev()),
         order,
         None,
     )?
@@ -800,8 +800,8 @@ pub fn film_thickness_from_fringes_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let all = [ambient, film_index, angle, wavelength_1, wavelength_2];
     Ok(film_thickness_from_fringes_propagate(
-        all.map(Measured::value),
-        all.map(Measured::std_dev),
+        all.map(|m| m.value()),
+        all.map(|m| m.std_dev()),
         None,
     )?
     .output)
@@ -893,12 +893,10 @@ pub fn internal_transmittance_u<T: Float>(
         tangential_index,
         wavelength,
     ];
-    Ok(internal_transmittance_propagate(
-        all.map(Measured::value),
-        all.map(Measured::std_dev),
-        None,
-    )?
-    .output)
+    Ok(
+        internal_transmittance_propagate(all.map(|m| m.value()), all.map(|m| m.std_dev()), None)?
+            .output,
+    )
 }
 /// Lower-level form of [`internal_transmittance_u`] with the full gradient.
 /// # Usage
@@ -984,7 +982,7 @@ pub fn cascade_reflectance_u<T: Float>(
         internal,
     ];
     Ok(
-        cascade_reflectance_propagate(all.map(Measured::value), all.map(Measured::std_dev), None)?
+        cascade_reflectance_propagate(all.map(|m| m.value()), all.map(|m| m.std_dev()), None)?
             .output,
     )
 }
@@ -1075,12 +1073,8 @@ pub fn cascade_transmittance_u<T: Float>(
         internal,
     ];
     Ok(
-        cascade_transmittance_propagate(
-            all.map(Measured::value),
-            all.map(Measured::std_dev),
-            None,
-        )?
-        .output,
+        cascade_transmittance_propagate(all.map(|m| m.value()), all.map(|m| m.std_dev()), None)?
+            .output,
     )
 }
 /// Lower-level form of [`cascade_transmittance_u`] with the full gradient.
@@ -1174,8 +1168,8 @@ pub fn slab_reflectance_u<T: Float>(
     ];
     Ok(slab_reflectance_propagate(
         polarization,
-        all.map(Measured::value),
-        all.map(Measured::std_dev),
+        all.map(|m| m.value()),
+        all.map(|m| m.std_dev()),
         None,
     )?
     .output)
@@ -1274,8 +1268,8 @@ pub fn slab_transmittance_u<T: Float>(
     ];
     Ok(slab_transmittance_propagate(
         polarization,
-        all.map(Measured::value),
-        all.map(Measured::std_dev),
+        all.map(|m| m.value()),
+        all.map(|m| m.std_dev()),
         None,
     )?
     .output)

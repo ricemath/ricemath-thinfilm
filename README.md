@@ -1803,13 +1803,15 @@ The table shows rounded measurements. It is not a limit for every input. We clai
 - The code is new. It uses only the maths of these methods, and it takes no code from another package.
 - The reference values come from the Python libraries mpmath and numpy (both BSD-3-Clause), used as calculators.
 - No CIE table is in the crate. The tables are your input.
-- Sources and methods: 147 public functions; 126 have a complete entry, 21 are in the list of gaps. [The page of sources](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/bibliography.md) lists each work and the functions that use it.
+- Sources and methods: 143 public functions; 122 have a complete entry, 21 are in the list of gaps. [The page of sources](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/bibliography.md) lists each work and the functions that use it.
 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-thinfilm/blob/main/PROVENANCE.md) gives the sources, the methods and the table of citations in detail.
 
 Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
 
 ## Numbers with an uncertainty
+
+The `Measured` type is shared by the ricemath libraries: it is the type of `ricemath_core::measured`. `Measured::new` gives the shared error, which `?` changes into `uncertain::UncertainError`.
 
 Plain calls do not change. Use this section only when your inputs have a standard deviation. Each in-scope function has a second form with the suffix `_u` that takes a `Measured` number (value, `std_dev`) for each input, in the order of the plain function. The value of the result has the bits of the plain call. The result adds `std_dev` and a `warning` field.
 

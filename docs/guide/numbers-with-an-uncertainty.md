@@ -121,3 +121,5 @@ The library follows the slope of the result at the nominal point. This is exact 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+The `Measured` type is shared by the ricemath libraries: it is the type of `ricemath_core::measured`, so a measured value from another ricemath library goes into a `_u` function with no conversion. `Measured::new` gives the shared error; `?` changes it into `uncertain::UncertainError`.

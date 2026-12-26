@@ -460,26 +460,6 @@ kind = "algorithm"
 method = "docs/methods/stack.md#stack_absorption_density"
 note = "Closed form recorded; identity with -dF/dz not derived."
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-note = "Constructor with one check."
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-note = "Constructor."
-
-["Measured::value"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredvalue"
-note = "Accessor."
-
-["Measured::std_dev"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredstd_dev"
-note = "Accessor."
-
 ["Complex::new_u"]
 kind = "definition"
 method = "docs/methods/uncertain.md#complexnew_u"

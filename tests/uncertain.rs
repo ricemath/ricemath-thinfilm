@@ -12,7 +12,7 @@ fn measured_contract_and_display() -> Result<(), UncertainError> {
     for u in [-1.0, f64::INFINITY, f64::NAN] {
         assert!(matches!(
             Measured::new(1.0, u),
-            Err(UncertainError::BadStdDev { input: "" })
+            Err(num_core::measured::UncertainError::BadStdDev { input: "" })
         ));
     }
     let exact = Measured::exact(2.0_f32);

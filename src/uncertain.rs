@@ -3,9 +3,14 @@
 //! Nominal values use the plain API. Derivatives, covariance factorization and uncertainty
 //! arithmetic use f64 before conversion to the requested precision. Correlations refer to
 //! real input components in signature order. No allocation or global state is used.
+//!
+//! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are
+//! shared by the ricemath libraries (`ricemath_core::measured`).
 
 use crate::{Complex, Error, Float};
 use core::fmt;
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 mod angles;
 mod film;
@@ -16,93 +21,6 @@ pub use film::*;
 pub use interface::*;
 pub use optics::*;
 
-/// A nominal value and a finite, nonnegative standard deviation.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-impl<T: Float> Measured<T> {
-    /// Construct a measured input; the receiving function validates its nominal value.
-    /// # Usage
-    /// Supply standard deviation in the input's units.
-    /// # Errors
-    /// Returns [`UncertainError::BadStdDev`] for negative or nonfinite standard deviation.
-    /// # Examples
-    /// ```
-    /// let x = ricemath_thinfilm::uncertain::Measured::new(1.5_f64, 0.01).unwrap();
-    /// assert!(x.std_dev() > 0.0);
-    /// ```
-    /// # See also
-    /// [`Self::exact`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measurednew`.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if !std_dev.is_finite() || std_dev < T::ZERO {
-            return Err(UncertainError::BadStdDev { input: "" });
-        }
-        Ok(Self { value, std_dev })
-    }
-    /// Construct an exact input.
-    /// # Usage
-    /// Use when the input has zero uncertainty.
-    /// # Examples
-    /// ```
-    /// let x = ricemath_thinfilm::uncertain::Measured::exact(1.5_f64);
-    /// assert_eq!(x.std_dev().to_bits(), 0.0_f64.to_bits());
-    /// ```
-    /// # See also
-    /// [`Self::new`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measuredexact`.
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-    /// Read the nominal value.
-    /// # Usage
-    /// Extract the same value passed to the constructor.
-    /// # Examples
-    /// ```
-    /// let x = ricemath_thinfilm::uncertain::Measured::exact(1.5_f64);
-    /// assert_eq!(x.value().to_bits(), 1.5_f64.to_bits());
-    /// ```
-    /// # See also
-    /// [`Self::std_dev`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measuredvalue`.
-    #[must_use]
-    pub const fn value(self) -> T {
-        self.value
-    }
-    /// Read the standard deviation.
-    /// # Usage
-    /// The standard deviation has the same units as the value.
-    /// # Examples
-    /// ```
-    /// let x = ricemath_thinfilm::uncertain::Measured::exact(1.5_f64);
-    /// assert_eq!(x.std_dev().to_bits(), 0.0_f64.to_bits());
-    /// ```
-    /// # See also
-    /// [`Self::value`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measuredstd_dev`.
-    #[must_use]
-    pub const fn std_dev(self) -> T {
-        self.std_dev
-    }
-}
 impl<T: Float> Complex<T> {
     /// Construct a complex input from measured real components.
     /// # Usage
@@ -124,60 +42,6 @@ impl<T: Float> Complex<T> {
         Complex { re, im }
     }
 }
-/// Classification of a nonfatal uncertainty warning.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The two-standard-deviation interval reaches a limit or seam.
-    NearLimit,
-}
-/// A warning naming the input near a limit.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// Warning classification.
-    pub kind: WarningKind,
-    /// Input or derived quantity near the limit.
-    pub input: &'static str,
-}
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-/// One available output with its propagated standard deviation.
-#[must_use]
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Uncertain<T> {
-    /// Nominal result, identical to the plain call.
-    pub value: T,
-    /// Standard deviation in output units.
-    pub std_dev: T,
-    /// Nonfatal domain or seam warning.
-    pub warning: Option<Warning>,
-}
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(w) = self.warning {
-            write!(f, " (warning: {w})")?;
-        }
-        Ok(())
-    }
-}
-/// A component for which a finite linear uncertainty cannot be given.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Explanation, including the singular input or quantity.
-    pub reason: &'static str,
-}
-impl core::error::Error for Unavailable {}
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-/// One component of a result with several outputs.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
 /// Errors specific to uncertain calls; plain errors retain their original type and text.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
@@ -214,6 +78,17 @@ impl core::error::Error for UncertainError {}
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
         Self::Plain(e)
+    }
+}
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        use num_core::measured::UncertainError as Shared;
+        match e {
+            Shared::BadStdDev { input } => Self::BadStdDev { input },
+            Shared::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            Shared::Unavailable(u) => Self::Unavailable(u),
+            _ => Self::BadStdDev { input: "" },
+        }
     }
 }
 impl From<Unavailable> for UncertainError {

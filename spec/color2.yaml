@@ -14,12 +14,17 @@ fixture: ../data/color2.tsv delta_e2000
 formula: "fy = (L + 16)/116, fx = fy + a/500, fz = fy - b/200, X = Xn finv(fx) with finv(f) = f^3 for f > 6/29, else 3 (6/29)^2 (f - 4/29); C = hypot(a, b), h = atan2(b, a) in [0, 2 pi); Delta E76 = hypot of the differences; CIEDE2000 with kL = kC = kH = 1 (the hue of chroma 0 is 0, no hue difference when C1' C2' = 0, dh moved by 2 pi when |dh| > pi)"
 range_note: "lab, lab1, lab2 finite (else InvalidInput with the name, lab1 first); white finite and > 0; NoValue for a result that is not finite"
 citations:
-  - source: "Sharma, Wu and Dalal (2005), The CIEDE2000 color-difference formula: implementation notes, supplementary test data, and mathematical observations"
+  - source: "Sharma, Wu and Dalal (2005), The CIEDE2000 Color-Difference Formula, Color Research and Application 30(1)"
     locator: "missing"
     read: none
-  - source: "CIE 142-2001, Improvement to industrial colour-difference evaluation"
+  - source: "Sharma, G., Wu, W. and Dalal, E. N., The CIEDE2000 Color-Difference Formula, Color Research and Application 30(1), 2005; https://hajim.rochester.edu/ece/sites/gsharma/papers/CIEDE2000CRNAFeb05.pdf"
+    work: sharma2005
     locator: "missing"
     read: none
+  - source: "W3C, CSS Color Module Level 4, exact fractions 216/24389 and 24389/27 and the D65 white; https://www.w3.org/TR/css-color-4/"
+    work: w3ccss4
+    locator: "exact fractions 216/24389 and 24389/27"
+    read: direct
 validation:
   - route: O
     what: "mpmath at 60 digits (route S: CIEDE2000 in degrees, the inverse as a root of cielab, the hue by a half-angle form), color2.tsv and its _f32 twin; scale and k from the float mirror of the generator; the error rows"

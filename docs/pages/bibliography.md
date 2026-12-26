@@ -2,7 +2,7 @@
 
 Made by `tools/bibliography.py --write`. Do not edit by hand.
 
-147 functions have an entry; 118 are complete; 29 are in the list of functions with a missing source or method (`docs/missing-citations.txt`).
+147 functions have an entry; 126 are complete; 21 are in the list of functions with a missing source or method (`docs/missing-citations.txt`).
 
 ## azzambashara
 
@@ -48,20 +48,6 @@ Publication data checked: no.
 - `stack_transmittance`: formula; locator missing; not read; the entry names the work only.
 - `tir_phase_shifts`: see-also; locator missing; not read; the entry names the work only.
 
-## cie15
-
-CIE, (missing), CIE 15, Colorimetry (a paid standard; the edition is not recorded)
-
-Publication data checked: no.
-
-- `chromaticity`: formula; locator missing; not read; the entry names the work only.
-- `cielab`: formula; locator missing; not read; the entry names the work only.
-- `cielch`: formula; locator missing; not read; the entry names the work only.
-- `delta_e2000`: formula; locator missing; not read; the entry names the work only.
-- `delta_e76`: formula; locator missing; not read; the entry names the work only.
-- `tristimulus`: formula; locator missing; not read; the entry names the work only.
-- `xyz_from_cielab`: formula; locator missing; not read; the entry names the work only.
-
 ## nevot1980
 
 Névot, L.; Croce, P., (1980), Caractérisation des surfaces par réflexion rasante de rayons X. Application à l'étude du polissage de quelques verres silicates, container Revue de Physique Appliquée, volume 15, issue 3, pages 761-779, doi:10.1051/rphysap:01980001503076100
@@ -71,13 +57,42 @@ Publication data checked: Crossref register, 2026-12-25 (publication data only).
 - `rough_interface_reflectance`: see-also; locator missing; not read; the entry names the work only.
 - `rough_reflection`: see-also; locator missing; not read; the entry names the work only.
 
+## ohno2000
+
+Ohno, Y., (2000), CIE Fundamentals for Color Measurements, publisher National Institute of Standards and Technology (NIST)
+
+Publication data checked: owner reading, 2026-12-25 (Eqs. 1 to 4 and 6 as given in the owner's task text).
+
+- `chromaticity`: formula; locator Eqs. 1 to 4 and 6; read by the author of the specification.
+- `delta_e76`: formula; locator Eqs. 1 to 4 and 6; read by the author of the specification.
+- `tristimulus`: formula; locator Eqs. 1 to 4 and 6; read by the author of the specification.
+
 ## sharma2005
 
 Sharma, G.; Wu, W.; Dalal, E. N., (2004), The CIEDE2000 color-difference formula: Implementation notes, supplementary test data, and mathematical observations, container Color Research & Application, volume 30, issue 1, pages 21-30, doi:10.1002/col.20070
 
 Publication data checked: Crossref register, 2026-12-25 (publication data only).
 
-- `delta_e2000`: see-also; locator missing; not read; the entry names the work only.
+- `delta_e2000`: formula; locator missing; not read; the entry names the work only.
+
+## sharmatrussell1997
+
+Sharma, G.; Trussell, H. J., (1997), Digital Color Imaging, container IEEE Transactions on Image Processing, volume 6, issue 7
+
+Publication data checked: owner reading, 2026-12-25 (Eqs. 11, 14, 19 and 20 as given in the owner's task text).
+
+- `cielab`: formula; locator Eqs. 11, 14, 19 and 20; read by the author of the specification.
+- `cielch`: formula; locator Eqs. 11, 14, 19 and 20; read by the author of the specification.
+- `xyz_from_cielab`: formula; locator Eqs. 11, 14, 19 and 20; read by the author of the specification.
+
+## w3ccss4
+
+W3C, (missing), CSS Color Module Level 4
+
+Publication data checked: owner reading, 2026-12-25 (D65 white and the exact fractions 216/24389 and 24389/27).
+
+- `cielab`: constants; locator exact fractions 216/24389 and 24389/27; read by the author of the specification.
+- `xyz_from_cielab`: constants; locator exact fractions 216/24389 and 24389/27; read by the author of the specification.
 
 ## Functions with a method but no cited work
 

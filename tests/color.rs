@@ -102,6 +102,7 @@ fn x_plus_y<T: Float>(xyz: [T; 3]) {
 fn white_point_and_chromaticity_bound() {
     for white in [
         [1.0_f64, 1.0, 1.0],
+        // input chosen for the test, not a reference value (white point of no found source)
         [95.047, 100.0, 108.883],
         [96.42, 100.0, 82.51],
     ] {
@@ -109,9 +110,11 @@ fn white_point_and_chromaticity_bound() {
         assert!((lab[0] - 100.0).abs() <= 1e-12, "L={}", lab[0]);
         assert!(lab[1].abs() <= 1e-12 && lab[2].abs() <= 1e-12, "{lab:?}");
     }
+    // input chosen for the test, not a reference value (white point of no found source)
     let black = cielab([0.0_f64, 0.0, 0.0], [95.047, 100.0, 108.883]).unwrap();
     assert!(common::close(black[0], 0.0, 0.0) && common::close(black[1], 0.0, 0.0));
     assert!(common::close(black[2], 0.0, 0.0));
+    // input chosen for the test, not a reference value (white point of no found source)
     let dark = cielab([1e-30_f64, 1e-30, 1e-30], [95.047, 100.0, 108.883]).unwrap();
     assert!(dark[0] > 1e-30 && dark[0] < 1e-28, "L={}", dark[0]);
     let base: [[f64; 3]; 10] = [
@@ -201,6 +204,7 @@ fn f32_agrees_with_f64() {
         agrees(c32[0], c64[0]);
         agrees(c32[1], c64[1]);
     }
+    // input chosen for the test, not a reference value (white point of no found source)
     let white = [95.047_f64, 100.0, 108.883];
     for xyz in [[20.0_f64, 30.0, 40.0], [0.5, 0.3, 0.1], white] {
         let lab64 = cielab(xyz, white).unwrap();

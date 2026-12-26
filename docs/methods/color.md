@@ -1,10 +1,6 @@
 # Methods: colour
 
-Every function here has one named source: CIE colorimetry, a paid standard. Owner decision of
-2026-12-25: only a paid standard; closed by the owner's decision of 2026-12-25. The functions
-stay in the gap list, the code and the results do not change in this part, and nobody extends
-them. The sections say what the code does. No table of a CIE publication is in the crate: the
-weights are inputs.
+The colour functions cite free works: Y. Ohno (NIST, 2000) for `tristimulus`, `chromaticity` and `delta_e76` (Eqs. 1 to 4 and 6); G. Sharma and H. J. Trussell (1997) for `cielab`, `xyz_from_cielab` and `cielch` (Eqs. 11, 14, 19 and 20), with the exact fractions 216/24389 and 24389/27 from W3C, CSS Color Module Level 4; and G. Sharma, W. Wu and E. N. Dalal (2005) for `delta_e2000`. The sections say what the code does. No table of a paid standard is in the crate: the weights are inputs. The white point of the examples is D65 (95.0456, 100, 108.9058) from CSS Color Module Level 4.
 
 ## tristimulus
 

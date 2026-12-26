@@ -1,11 +1,4 @@
-chromaticity	only a paid standard; closed by the owner's decision of 2026-12-25
-chromaticity_batch	only a paid standard; closed by the owner's decision of 2026-12-25
-cielab	only a paid standard; closed by the owner's decision of 2026-12-25
-cielch	only a paid standard; closed by the owner's decision of 2026-12-25
 debye_waller_reflection	named source not read (read: none) and no full derivation
-delta_e2000	only a paid standard; closed by the owner's decision of 2026-12-25
-delta_e76	only a paid standard; closed by the owner's decision of 2026-12-25
-delta_e76_batch	only a paid standard; closed by the owner's decision of 2026-12-25
 film_reflectance	named source not read (read: none) and no full derivation
 film_reflection	named source not read (read: none) and no full derivation
 film_transmission	named source not read (read: none) and no full derivation
@@ -24,6 +17,5 @@ stack_reflectance	named source not read (read: none) and no full derivation
 stack_reflection	named source not read (read: none) and no full derivation
 stack_transmission	named source not read (read: none) and no full derivation
 stack_transmittance	named source not read (read: none) and no full derivation
-tristimulus	only a paid standard; closed by the owner's decision of 2026-12-25
 v_coat_thicknesses	no named source and no full derivation written
-xyz_from_cielab	only a paid standard; closed by the owner's decision of 2026-12-25
+delta_e2000	locator of the equation not read; the free paper (Sharma, Wu and Dalal 2005) is named as source

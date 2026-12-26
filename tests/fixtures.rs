@@ -118,6 +118,7 @@ fn the_hard_cases_have_rows() {
         let small = [1e-25, 1e-26, -0.8, 0.1];
         assert!(has_value(&t, "ellipsometric_angles", "psi", &small), "{n}");
         assert!(has_value(&t, "bragg_bandwidth", "-", &[1e3, 1e-3]), "{n}");
+        // input chosen for the test, not a reference value (white point of no found source)
         let dark = [1e-30, 1e-30, 1e-30, 95.047, 100.0, 108.883];
         assert!(has_value(&t, "cielab", "l", &dark), "{n}");
         let near = [1.5, 0.0, 1.5 * (1.0 + 2f64.powi(-30)), 0.0, 1.05];

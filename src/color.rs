@@ -118,8 +118,7 @@ fn same_len<T: Float>(name: &'static str, values: &[T], n: usize) -> Result<(), 
 /// # References
 ///
 /// - Method: `docs/methods/color.md#tristimulus`.
-/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
-/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+/// - Ohno, Y., CIE Fundamentals for Color Measurements; locator: Eqs. 1 to 4 and 6; read: direct; role: formula.
 pub fn tristimulus<T: Float>(
     spectrum: &[T],
     x_weights: &[T],
@@ -192,8 +191,7 @@ pub fn tristimulus<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/color.md#chromaticity`.
-/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
-/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+/// - Ohno, Y., CIE Fundamentals for Color Measurements; locator: Eqs. 1 to 4 and 6; read: direct; role: formula.
 pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
     let [x, y, z] = xyz;
     check_finite("xyz", x)?;
@@ -230,7 +228,8 @@ pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
 ///
 /// ```
 /// use ricemath_thinfilm::cielab;
-/// let white = [95.047_f64, 100.0, 108.883];
+/// // D65 white, as in W3C CSS Color Module Level 4.
+/// let white = [95.0456_f64, 100.0, 108.9058];
 /// let lab = cielab(white, white).unwrap();
 /// assert_eq!(lab.map(f64::to_bits), [100.0_f64, 0.0, 0.0].map(f64::to_bits));
 /// ```
@@ -249,8 +248,8 @@ pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
 /// # References
 ///
 /// - Method: `docs/methods/color.md#cielab`.
-/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
-/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+/// - Sharma, G.; Trussell, H. J., Digital Color Imaging; locator: Eqs. 11, 14, 19 and 20; read: direct; role: formula.
+/// - W3C, CSS Color Module Level 4; locator: exact fractions 216/24389 and 24389/27; read: direct; role: constants.
 pub fn cielab<T: Float>(xyz: [T; 3], white: [T; 3]) -> Result<[T; 3], Error> {
     let [x, y, z] = xyz;
     check_non_negative("xyz", x)?;
@@ -306,9 +305,10 @@ fn check_lab<T: Float>(name: &'static str, lab: [T; 3]) -> Result<(), Error> {
 /// # Examples
 ///
 /// ```
-/// let white = [95.047_f64, 100.0, 108.883];
+/// // D65 white, as in W3C CSS Color Module Level 4.
+/// let white = [95.0456_f64, 100.0, 108.9058];
 /// let xyz = ricemath_thinfilm::color::xyz_from_cielab([100.0, 0.0, 0.0], white).unwrap();
-/// assert!((xyz[1] - 100.0).abs() < 1e-9 && (xyz[0] - 95.047).abs() < 1e-9);
+/// assert!((xyz[1] - 100.0).abs() < 1e-9 && (xyz[0] - 95.0456).abs() < 1e-9);
 /// ```
 ///
 /// # See also
@@ -317,8 +317,8 @@ fn check_lab<T: Float>(name: &'static str, lab: [T; 3]) -> Result<(), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/color.md#xyz_from_cielab`.
-/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
-/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+/// - Sharma, G.; Trussell, H. J., Digital Color Imaging; locator: Eqs. 11, 14, 19 and 20; read: direct; role: formula.
+/// - W3C, CSS Color Module Level 4; locator: exact fractions 216/24389 and 24389/27; read: direct; role: constants.
 pub fn xyz_from_cielab<T: Float>(lab: [T; 3], white: [T; 3]) -> Result<[T; 3], Error> {
     check_lab("lab", lab)?;
     for w in white {
@@ -370,8 +370,7 @@ fn hue<T: Float>(b: T, a: T) -> T {
 /// # References
 ///
 /// - Method: `docs/methods/color.md#cielch`.
-/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
-/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+/// - Sharma, G.; Trussell, H. J., Digital Color Imaging; locator: Eqs. 11, 14, 19 and 20; read: direct; role: formula.
 pub fn cielch<T: Float>(lab: [T; 3]) -> Result<[T; 3], Error> {
     check_lab("lab", lab)?;
     let [l, a, b] = lab;
@@ -404,8 +403,7 @@ pub fn cielch<T: Float>(lab: [T; 3]) -> Result<[T; 3], Error> {
 /// # References
 ///
 /// - Method: `docs/methods/color.md#delta_e76`.
-/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
-/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+/// - Ohno, Y., CIE Fundamentals for Color Measurements; locator: Eqs. 1 to 4 and 6; read: direct; role: formula.
 pub fn delta_e76<T: Float>(lab1: [T; 3], lab2: [T; 3]) -> Result<T, Error> {
     check_lab("lab1", lab1)?;
     check_lab("lab2", lab2)?;
@@ -449,9 +447,8 @@ fn pow7<T: Float>(x: T) -> T {
 /// # References
 ///
 /// - Method: `docs/methods/color.md#delta_e2000`.
-/// - CIE, CIE 15, Colorimetry (a paid standard; the edition is not recorded); locator: missing; read: none; role: formula.
-/// - Sharma, G.; Wu, W.; Dalal, E. N., The CIEDE2000 color-difference formula: Implementation notes, supplementary test data, and mathematical observations; locator: missing; read: none; role: see-also.
-/// - Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+/// - Sharma, G.; Wu, W.; Dalal, E. N., The CIEDE2000 color-difference formula: Implementation notes, supplementary test data, and mathematical observations; locator: missing; read: none; role: formula.
+/// - Gap: locator of the equation not read; the free paper (Sharma, Wu and Dalal 2005) is named as source.
 pub fn delta_e2000<T: Float>(lab1: [T; 3], lab2: [T; 3]) -> Result<T, Error> {
     check_lab("lab1", lab1)?;
     check_lab("lab2", lab2)?;

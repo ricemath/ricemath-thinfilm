@@ -210,7 +210,7 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 
 **How it fits:** Make the spectrum with [stack_reflectance](#stack_reflectance) or [film_reflectance](#film_reflectance) at many wavelengths. Then pass the result to [chromaticity](#chromaticity) for the colour apart from brightness, or to [cielab](#cielab) for a perceptual colour.
 
-**Sources:** method in `docs/methods/color.md#tristimulus`; CIE 15, Colorimetry (a paid standard; the edition is not recorded) (not read; the entry names the work only). Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+**Sources:** method in `docs/methods/color.md#tristimulus`; CIE Fundamentals for Color Measurements (read by the author of the specification).
 
 ### chromaticity
 
@@ -231,7 +231,7 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 
 **How it fits:** Take the XYZ values from [tristimulus](#tristimulus). Use [cielab](#cielab) when you also need lightness and a reference white. Use [chromaticity_batch](#chromaticity_batch) for a long list of colours.
 
-**Sources:** method in `docs/methods/color.md#chromaticity`; CIE 15, Colorimetry (a paid standard; the edition is not recorded) (not read; the entry names the work only). Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+**Sources:** method in `docs/methods/color.md#chromaticity`; CIE Fundamentals for Color Measurements (read by the author of the specification).
 
 ### cielab
 
@@ -253,7 +253,7 @@ These functions turn a spectrum (how much light the film reflects at each wavele
 
 **How it fits:** Take the XYZ values from [tristimulus](#tristimulus). To compare two colours, use `delta_e76` on two CIELAB results. Use [chromaticity](#chromaticity) when you do not need a reference white.
 
-**Sources:** method in `docs/methods/color.md#cielab`; CIE 15, Colorimetry (a paid standard; the edition is not recorded) (not read; the entry names the work only). Gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+**Sources:** method in `docs/methods/color.md#cielab`; Digital Color Imaging (read by the author of the specification); CSS Color Module Level 4 (read by the author of the specification).
 
 ## Batch
 

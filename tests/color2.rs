@@ -97,6 +97,7 @@ fn to32(v: [f64; 3]) -> [f32; 3] {
     v.map(<f32 as Float>::from_f64)
 }
 
+// input chosen for the test, not a reference value (white point of no found source)
 const WHITE: [f64; 3] = [95.047, 100.0, 108.883];
 const LABS: [[f64; 3]; 5] = [
     [50.0, 20.0, -30.0],

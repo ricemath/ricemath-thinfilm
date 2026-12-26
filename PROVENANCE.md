@@ -8,7 +8,10 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.5.5 | BSD-3-Clause | documentation | route X values (float64 of the textbook forms) and the float64 and float32 mirror of the methods in the generator (tolerance factors) |
 | Born and Wolf, Principles of Optics | as published | book (cite) | text | the Fresnel formulae and the optics of stratified media; not read for the seed (`read: none`) |
 | Abeles (the matrix method); Azzam and Bashara, Ellipsometry and Polarized Light; Macleod, Thin-Film Optical Filters | as published | papers and books (cite) | text | the transfer matrix, the two-phase inversion, quarter-wave stacks; not read for the seed (`read: none`) |
-| CIE colorimetry (CIE 15) | as published | standard (cite, no table copied) | text | the tristimulus sums and the CIELAB equations; not read for the seed (`read: none`); its tables are caller inputs |
+| Y. Ohno (NIST), CIE Fundamentals for Color Measurements | 2000 | public government publication (cite) | text | the tristimulus sums and chromaticity (Eqs. 1 to 4 and 6); https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=841491 ; read 2026-12-25 (owner) |
+| G. Sharma and H. J. Trussell, Digital Color Imaging | IEEE Trans. Image Processing 6(7), 1997 | paper (cite) | text | the CIELAB equations (Eqs. 11, 14, 19 and 20); https://arxiv.org/pdf/cs/0109116 ; read 2026-12-25 (owner) |
+| W3C, CSS Color Module Level 4 | web text | open standard text (cite) | text | the exact fractions 216/24389 and 24389/27 and the D65 white 95.0456, 100, 108.9058; https://www.w3.org/TR/css-color-4/ |
+| G. Sharma, W. Wu, E. N. Dalal, The CIEDE2000 Color-Difference Formula | Color Research and Application 30(1), 2005 | paper (cite) | text | the CIEDE2000 formula; https://hajim.rochester.edu/ece/sites/gsharma/papers/CIEDE2000CRNAFeb05.pdf ; read 2026-12-25 (owner) |
 | tmm (Python package, S. J. Byrnes) | not installed | MIT (plan file 20, licence check) | code may be read after the owner adds it here | prior art named by the plan row WAVE-3; not installed, not run, not read in the seed |
 
 The Rust code is written new from the mathematical relations. The stable forms of the methods (the
@@ -37,7 +40,9 @@ citation. `none` means that no source text was read. Every locator is `missing`.
 | F. Abeles, matrix method of stratified media; S. J. Byrnes, multilayer notes and `tmm` | the multilayer recursion (the package was not read, installed or run) | `spec/stack.yaml` | none | missing |
 | R. M. A. Azzam and N. M. Bashara, *Ellipsometry and Polarized Light* | two-phase inversion | `spec/ellipsometry.yaml` | none | missing |
 | H. A. Macleod, *Thin-Film Optical Filters* | quarter-wave stacks and band width | `spec/quarterwave.yaml` | none | missing |
-| CIE 15 colorimetry | tristimulus sums and CIELAB (no CIE table is included) | `spec/color.yaml` | none | missing |
+| Y. Ohno (NIST), CIE Fundamentals for Color Measurements | tristimulus and chromaticity, Eqs. 1 to 4 and 6 | `spec/color.yaml` | direct | Eqs. 1 to 4 and 6 |
+| G. Sharma and H. J. Trussell, Digital Color Imaging | CIELAB, Eqs. 11, 14, 19 and 20 | `spec/color.yaml` | direct | Eqs. 11, 14, 19 and 20 |
+| G. Sharma, W. Wu, E. N. Dalal (2005), CIEDE2000 | colour difference | `spec/color2.yaml` | none | missing |
 | mpmath 1.4.1 (BSD-3-Clause) | the oracle calculator, documentation only | the oracle routes | none | "routes O and S of the generator; documentation only" |
 
 Licence of the crate: MIT OR Apache-2.0, as declared in `Cargo.toml`. See `NOTICE`.

@@ -979,6 +979,21 @@ is
       Plain_R : Result;
       Note    : Ang.Note := (others => <>);
       X       : array (Film_Gradient'Range) of Dual;
+
+      procedure Find_Note is
+      begin
+         for I in U'Range loop
+            if U (I) > 0.0
+              and then (V (I) - 2.0 * U (I) <= 0.0
+                        or else (I = 8
+                                 and then V (I) + 2.0 * U (I) >= Pi * 0.5))
+            then
+               Note := (Kind => Ang.Near_Limit, Detail => To_Text (Name (I)));
+               exit;
+            end if;
+         end loop;
+      end Find_Note;
+
    begin
       Check_Inputs (Bad);
       if Bad then
@@ -1037,16 +1052,7 @@ is
          Nom_R : Real := 0.0;
          Nom_I : Real := 0.0;
       begin
-         for I in U'Range loop
-            if U (I) > 0.0
-              and then (V (I) - 2.0 * U (I) <= 0.0
-                        or else (I = 8
-                                 and then V (I) + 2.0 * U (I) >= Pi * 0.5))
-            then
-               Note := (Kind => Ang.Near_Limit, Detail => To_Text (Name (I)));
-               exit;
-            end if;
-         end loop;
+         Find_Note;
          case Kind is
             when 1      =>
                Gr := Rr.Re.G;

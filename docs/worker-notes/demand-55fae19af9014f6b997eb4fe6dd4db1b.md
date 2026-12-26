@@ -1,1 +1,2 @@
 Plan: fix rule name, PATH in gate.sh, abs -from path, refactor 5 high-complexity subprograms. (turn 6)
+Film_Run 30->24 via Check_Inputs nested proc; nested bodies not counted. continuing with near-limit loop. (turn 12)

@@ -744,27 +744,37 @@ is
      (Index : Measured_Complex; Xi : Measured; Rho : Real := 0.0)
       return Index_Measured_Result
    is
-      U   : constant Index_Gradient :=
+      U : constant Index_Gradient :=
         [Index.Re.Std_Dev, Index.Im.Std_Dev, Xi.Std_Dev];
-      V   : constant Index_Gradient :=
+      V : constant Index_Gradient :=
         [Index.Re.Value, Index.Im.Value, Xi.Value];
-      Bad : Boolean := False;
+      procedure Check_Inputs (Failure : out Error; Bad : out Boolean) is
+         Neg : Boolean := False;
+      begin
+         for I in U'Range loop
+            Neg := Neg or else not Finite (U (I)) or else U (I) < 0.0;
+         end loop;
+         Bad := True;
+         if Neg then
+            Failure := Invalid ("std_dev", "must be finite and not negative");
+         elsif not Finite (Rho)
+           or else Rho > 1.0
+           or else Rho < -1.0
+           or else Rho * 2.0 < -1.0
+         then
+            Failure := Invalid ("correlation", "not a correlation matrix");
+         else
+            Failure := No_Value_Error ("none");
+            Bad := False;
+         end if;
+      end Check_Inputs;
+
+      Failure : Error;
+      Bad     : Boolean;
    begin
-      for I in U'Range loop
-         Bad := Bad or else not Finite (U (I)) or else U (I) < 0.0;
-      end loop;
+      Check_Inputs (Failure, Bad);
       if Bad then
-         return
-           (Ok      => False,
-            Failure => Invalid ("std_dev", "must be finite and not negative"));
-      elsif not Finite (Rho)
-        or else Rho > 1.0
-        or else Rho < -1.0
-        or else Rho * 2.0 < -1.0
-      then
-         return
-           (Ok      => False,
-            Failure => Invalid ("correlation", "not a correlation matrix"));
+         return (Ok => False, Failure => Failure);
       end if;
       declare
          N     : constant Complex := (Re => V (1), Im => V (2));
@@ -790,6 +800,34 @@ is
             end loop;
             return Fn.Sqrt (Real'Max (Sum, 0.0));
          end Dev;
+
+         procedure Find_Note is
+         begin
+            for I in U'Range loop
+               if U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0 then
+                  Note :=
+                    (Kind   => Ang.Near_Limit,
+                     Detail =>
+                       To_Text
+                         ((case I is
+                             when 1      => "index.re",
+                             when 2      => "index.im",
+                             when others => "tangential_index")));
+                  exit;
+               end if;
+            end loop;
+         end Find_Note;
+
+         function Direction_Dependent return Boolean is
+            Gap : constant Index_Gradient := [1.0, 0.0, -1.0];
+            Sd  : constant Real := Dev (Gap);
+         begin
+            return
+              (V (3) > 0.0 or else U (3) > 0.0)
+              and then (Sd > 0.0 or else U (2) > 0.0)
+              and then abs (V (1) - V (3)) <= 2.0 * Sd
+              and then V (2) <= 2.0 * U (2);
+         end Direction_Dependent;
       begin
          if not Plain.Ok then
             return (Ok => False, Failure => Plain.Failure);
@@ -809,36 +847,15 @@ is
                Gi (I) := D.Im;
             end;
          end loop;
-         declare
-            Gap : constant Index_Gradient := [1.0, 0.0, -1.0];
-            Sd  : constant Real := Dev (Gap);
-         begin
-            if (V (3) > 0.0 or else U (3) > 0.0)
-              and then (Sd > 0.0 or else U (2) > 0.0)
-              and then abs (V (1) - V (3)) <= 2.0 * Sd
-              and then V (2) <= 2.0 * U (2)
-            then
-               return
-                 (Ok      => False,
-                  Failure =>
-                    No_Value_Error
-                      ("incident/index and tangential_index have a "
-                       & "direction-dependent derivative"));
-            end if;
-         end;
-         for I in U'Range loop
-            if U (I) > 0.0 and then V (I) - 2.0 * U (I) <= 0.0 then
-               Note :=
-                 (Kind   => Ang.Near_Limit,
-                  Detail =>
-                    To_Text
-                      ((case I is
-                          when 1      => "index.re",
-                          when 2      => "index.im",
-                          when others => "tangential_index")));
-               exit;
-            end if;
-         end loop;
+         if Direction_Dependent then
+            return
+              (Ok      => False,
+               Failure =>
+                 No_Value_Error
+                   ("incident/index and tangential_index have a "
+                    & "direction-dependent derivative"));
+         end if;
+         Find_Note;
          declare
             Sr   : constant Real := Dev (Gr);
             Si   : constant Real := Dev (Gi);

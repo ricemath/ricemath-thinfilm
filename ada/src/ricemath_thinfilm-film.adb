@@ -946,30 +946,56 @@ is
          return Fn.Sqrt (Real'Max (Sum, 0.0));
       end Deviation;
 
+      procedure Check_Inputs (Bad : out Boolean) is
+      begin
+         Bad := True;
+         for I in U'Range loop
+            if not Is_Finite (U (I)) or else U (I) < 0.0 then
+               Cx :=
+                 (Ok      => False,
+                  Failure =>
+                    Invalid ("std_dev", "must be finite and not negative"));
+               Rx := (Ok => False, Failure => Cx.Failure);
+               return;
+            end if;
+         end loop;
+         if not Is_Finite (Rho)
+           or else Rho > 1.0
+           or else Rho < -1.0
+           or else Rho * 7.0 < -1.0
+         then
+            Cx :=
+              (Ok      => False,
+               Failure => Invalid ("correlation", "not a correlation matrix"));
+            Rx := (Ok => False, Failure => Cx.Failure);
+            return;
+         end if;
+         Bad := False;
+      end Check_Inputs;
+
+      Bad     : Boolean;
       Plain_C : Complex_Result;
       Plain_R : Result;
       Note    : Ang.Note := (others => <>);
       X       : array (Film_Gradient'Range) of Dual;
+
+      procedure Find_Note is
+      begin
+         for I in U'Range loop
+            if U (I) > 0.0
+              and then (V (I) - 2.0 * U (I) <= 0.0
+                        or else (I = 8
+                                 and then V (I) + 2.0 * U (I) >= Pi * 0.5))
+            then
+               Note := (Kind => Ang.Near_Limit, Detail => To_Text (Name (I)));
+               exit;
+            end if;
+         end loop;
+      end Find_Note;
+
    begin
-      for I in U'Range loop
-         if not Is_Finite (U (I)) or else U (I) < 0.0 then
-            Cx :=
-              (Ok      => False,
-               Failure =>
-                 Invalid ("std_dev", "must be finite and not negative"));
-            Rx := (Ok => False, Failure => Cx.Failure);
-            return False;
-         end if;
-      end loop;
-      if not Is_Finite (Rho)
-        or else Rho > 1.0
-        or else Rho < -1.0
-        or else Rho * 7.0 < -1.0
-      then
-         Cx :=
-           (Ok      => False,
-            Failure => Invalid ("correlation", "not a correlation matrix"));
-         Rx := (Ok => False, Failure => Cx.Failure);
+      Check_Inputs (Bad);
+      if Bad then
          return False;
       end if;
       declare
@@ -1025,16 +1051,7 @@ is
          Nom_R : Real := 0.0;
          Nom_I : Real := 0.0;
       begin
-         for I in U'Range loop
-            if U (I) > 0.0
-              and then (V (I) - 2.0 * U (I) <= 0.0
-                        or else (I = 8
-                                 and then V (I) + 2.0 * U (I) >= Pi * 0.5))
-            then
-               Note := (Kind => Ang.Near_Limit, Detail => To_Text (Name (I)));
-               exit;
-            end if;
-         end loop;
+         Find_Note;
          case Kind is
             when 1      =>
                Gr := Rr.Re.G;

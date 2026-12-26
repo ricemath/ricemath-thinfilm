@@ -559,12 +559,16 @@ else
 fi
 
 step "Ada: gnatcheck"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
 if command -v gnatcheck >/dev/null 2>&1; then
   # gnatcheck -q prints nothing on a finding; its report is gnatcheck.out in the object folder.
   gnat_out="target/ada/lib/gnatcheck.out"
   rm -f "$gnat_out"
   gnat_rc=0
-  gnat_log=$(gnatcheck -q -P ada/ricemath_thinfilm.gpr -rules -from=ada/gnatcheck.rules 2>&1) || gnat_rc=$?
+  gnat_log=$(gnatcheck -q -P ada/ricemath_thinfilm.gpr -rules -from="$PWD/ada/gnatcheck.rules" 2>&1) || gnat_rc=$?
   if [ "$gnat_rc" -ne 0 ]; then
     if [ -f "$gnat_out" ] && grep -E -q '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnat_out"; then
       grep -E '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnat_out"

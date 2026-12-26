@@ -147,23 +147,29 @@ is
    function V_Coat_Thicknesses
      (Ambient, Outer, Inner, Substrate, Wavelength : Real) return Pair_Result
    is
-      S : Status := Check_Positive ("ambient", Ambient);
+      function Check_Inputs return Status is
+         R : Status := Check_Positive ("ambient", Ambient);
+      begin
+         if R.Ok then
+            R := Check_Positive ("outer", Outer);
+         end if;
+         if R.Ok then
+            R := Check_Positive ("inner", Inner);
+         end if;
+         if R.Ok then
+            R := Check_Positive ("substrate", Substrate);
+         end if;
+         if R.Ok then
+            R := Check_Positive ("wavelength", Wavelength);
+         end if;
+         return R;
+      end Check_Inputs;
+
+      S : constant Status := Check_Inputs;
 
       function Bad (E : Error) return Pair_Result
       is ((Ok => False, Failure => E));
    begin
-      if S.Ok then
-         S := Check_Positive ("outer", Outer);
-      end if;
-      if S.Ok then
-         S := Check_Positive ("inner", Inner);
-      end if;
-      if S.Ok then
-         S := Check_Positive ("substrate", Substrate);
-      end if;
-      if S.Ok then
-         S := Check_Positive ("wavelength", Wavelength);
-      end if;
       if not S.Ok then
          return Bad (S.Failure);
       end if;
@@ -776,6 +782,33 @@ is
             function Near_Zero (D : Dual) return Boolean
             is (Any_U and then abs D.V <= 2.0 * VC_Deviation (D.G, U, Rho));
 
+            procedure Note_Near_Limit (A, B, C, E : Dual) is
+            begin
+               for I in 1 .. 5 loop
+                  if U (I) > 0.0 and then Vv (I) - 2.0 * U (I) <= 0.0 then
+                     Nt :=
+                       (Kind   => Ang.Near_Limit,
+                        Detail => To_Text (VC_Names (I).all));
+                     exit;
+                  end if;
+               end loop;
+               if Ang."=" (Nt.Kind, Ang.Clear) then
+                  if Near_Zero (A) then
+                     Nt :=
+                       (Kind => Ang.Near_Limit, Detail => To_Text (A_Name));
+                  elsif Near_Zero (B) then
+                     Nt :=
+                       (Kind => Ang.Near_Limit, Detail => To_Text (B_Name));
+                  elsif Near_Zero (C) then
+                     Nt :=
+                       (Kind => Ang.Near_Limit, Detail => To_Text (C_Name));
+                  elsif Near_Zero (E) then
+                     Nt :=
+                       (Kind => Ang.Near_Limit, Detail => To_Text (E_Name));
+                  end if;
+               end if;
+            end Note_Near_Limit;
+
             --  The Output of one thickness: its slopes first, then the std_dev.
             procedure Make
               (T    : Dual;
@@ -857,29 +890,7 @@ is
                   T2 := P2 / (Tp * X (3)) * X (5);
                   T1.V := Plain.Outer;
                   T2.V := Plain.Inner;
-                  for I in 1 .. 5 loop
-                     if U (I) > 0.0 and then Vv (I) - 2.0 * U (I) <= 0.0 then
-                        Nt :=
-                          (Kind   => Ang.Near_Limit,
-                           Detail => To_Text (VC_Names (I).all));
-                        exit;
-                     end if;
-                  end loop;
-                  if Ang."=" (Nt.Kind, Ang.Clear) then
-                     if Near_Zero (A) then
-                        Nt :=
-                          (Kind => Ang.Near_Limit, Detail => To_Text (A_Name));
-                     elsif Near_Zero (B) then
-                        Nt :=
-                          (Kind => Ang.Near_Limit, Detail => To_Text (B_Name));
-                     elsif Near_Zero (C) then
-                        Nt :=
-                          (Kind => Ang.Near_Limit, Detail => To_Text (C_Name));
-                     elsif Near_Zero (E) then
-                        Nt :=
-                          (Kind => Ang.Near_Limit, Detail => To_Text (E_Name));
-                     end if;
-                  end if;
+                  Note_Near_Limit (A, B, C, E);
                end;
             end if;
             R := (Ok => True, others => <>);

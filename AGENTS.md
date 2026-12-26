@@ -14,7 +14,7 @@
    The Python package `tmm` (S. J. Byrnes, MIT licence by the plan's licence check) was not installed,
    not run and not read; a row does not write `tmm` code from memory.
 4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
-   dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`.
+   dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`. Owner exception 2026-12-25: the library may also depend on the shared number crate (alias `num_core`): the checked copy in `vendor/generated/num-core/`, written only by the factory import step, with `[patch.crates-io]` until version 0.1.3 is published, then its registry version. No other dependency.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
 6. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard, a draft or a copy of one. A number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures. A paid standard may still be named as background ("the same subject is in ..."), never as the source.

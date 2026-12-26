@@ -89,7 +89,10 @@ fn gate_body() -> Option<String> {
 
 #[test]
 fn syntax_error_in_test_source_fails_and_is_not_skipped() {
-    let Some(body) = gate_body() else { return };
+    let Some(body) = gate_body() else {
+        println!("SKIPPED: tools/gate.sh is absent from the unpacked crate package");
+        return;
+    };
     let root = sandbox("syntax");
     let bin = root.join("bin");
     let path_var = format!("{}:/usr/bin:/bin", bin.display());
@@ -109,7 +112,10 @@ fn syntax_error_in_test_source_fails_and_is_not_skipped() {
 
 #[test]
 fn missing_aunit_exits_one_and_names_aunit() {
-    let Some(body) = gate_body() else { return };
+    let Some(body) = gate_body() else {
+        println!("SKIPPED: tools/gate.sh is absent from the unpacked crate package");
+        return;
+    };
     let root = sandbox("noaunit");
     let bin = root.join("bin");
     let path_var = format!("{}:/usr/bin:/bin", bin.display());
@@ -128,7 +134,10 @@ fn missing_aunit_exits_one_and_names_aunit() {
 
 #[test]
 fn no_gprbuild_prints_skipped_and_continues() {
-    let Some(body) = gate_body() else { return };
+    let Some(body) = gate_body() else {
+        println!("SKIPPED: tools/gate.sh is absent from the unpacked crate package");
+        return;
+    };
     let root = sandbox("nogpr");
     let empty = root.join("empty");
     fs::create_dir_all(&empty).expect("mkdir empty");
@@ -143,7 +152,10 @@ fn no_gprbuild_prints_skipped_and_continues() {
 
 #[test]
 fn tests_pass_when_built_and_run() {
-    let Some(body) = gate_body() else { return };
+    let Some(body) = gate_body() else {
+        println!("SKIPPED: tools/gate.sh is absent from the unpacked crate package");
+        return;
+    };
     let root = sandbox("pass");
     let path_var = format!("{}:/usr/bin:/bin", root.join("bin").display());
     let out = run(&root, &path_var, &[], &body);

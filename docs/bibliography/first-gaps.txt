@@ -1,10 +1,6 @@
 Complex::new_u
 Layer::new
 Layer::new_u
-Measured::exact
-Measured::new
-Measured::std_dev
-Measured::value
 bragg_bandwidth
 bragg_bandwidth_propagate
 bragg_bandwidth_u

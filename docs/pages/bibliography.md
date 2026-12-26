@@ -2,7 +2,7 @@
 
 Made by `tools/bibliography.py --write`. Do not edit by hand.
 
-147 functions have an entry; 126 are complete; 21 are in the list of functions with a missing source or method (`docs/missing-citations.txt`).
+143 functions have an entry; 122 are complete; 21 are in the list of functions with a missing source or method (`docs/missing-citations.txt`).
 
 ## azzambashara
 
@@ -108,10 +108,6 @@ Publication data checked: owner reading, 2026-12-25 (D65 white and the exact fra
 - `Complex::sqrt` (derived): see `docs/methods/complex.md#complexsqrt`.
 - `Layer::new` (definition): see `docs/methods/types.md#layernew`.
 - `Layer::new_u` (definition): see `docs/methods/uncertain.md#layernew_u`.
-- `Measured::exact` (definition): see `docs/methods/uncertain.md#measuredexact`.
-- `Measured::new` (definition): see `docs/methods/uncertain.md#measurednew`.
-- `Measured::std_dev` (definition): see `docs/methods/uncertain.md#measuredstd_dev`.
-- `Measured::value` (definition): see `docs/methods/uncertain.md#measuredvalue`.
 - `batch_kernel` (definition): see `docs/methods/batch_kernel.md#batch_kernel`.
 - `bragg_bandwidth` (derived): see `docs/methods/quarterwave.md#bragg_bandwidth`.
 - `bragg_bandwidth_propagate` (derived): see `docs/methods/uncertain.md#bragg_bandwidth_propagate`.

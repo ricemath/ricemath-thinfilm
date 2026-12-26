@@ -1,6 +1,0 @@
-THINFILM-FREE-SOURCES-FOR-THE-COLOUR-FUNCTIONS: fix clippy long literals in colour examples
-
-Add digit separators to the long float literals in tests/color_examples.rs
-so cargo clippy -D warnings passes. Values are unchanged.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

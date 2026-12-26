@@ -486,6 +486,8 @@ finite estimates. Slopes are with respect to the crossing variable stated in the
 all other inputs and discrete polarization are held fixed. There is no claim of a single
 slope at a multidimensional singularity.
 
+Ada: every function with a `U` or `Propagate` form in the C header has an Ada uncertain form; the Ada exception list is empty (`tests/test_ada_uncertainty_coverage.py`).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

@@ -1852,3 +1852,7 @@ If you find a fault or have a question, open an issue at the [issues page](https
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Shared measured-value type
+
+The `uncertain::Measured` type (a value with a standard deviation) is shared by the ricemath libraries: it is the type of `ricemath_core::measured`. `Measured::new` gives the shared error, which `?` changes into `uncertain::UncertainError`.

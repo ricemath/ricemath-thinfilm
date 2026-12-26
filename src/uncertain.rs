@@ -3,6 +3,9 @@
 //! Nominal values use the plain API. Derivatives, covariance factorization and uncertainty
 //! arithmetic use f64 before conversion to the requested precision. Correlations refer to
 //! real input components in signature order. No allocation or global state is used.
+//!
+//! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are
+//! shared by the ricemath libraries (`ricemath_core::measured`).
 
 use crate::{Complex, Error, Float};
 use core::fmt;

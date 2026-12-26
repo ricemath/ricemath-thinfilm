@@ -1060,3 +1060,5 @@ The [Fortran page](https://github.com/ricemath/ricemath-thinfilm/blob/main/fortr
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+The `Measured` type of the `_u` functions is shared by the ricemath libraries (`ricemath_core::measured`). `Measured::new` returns the shared error type, which `?` changes into `uncertain::UncertainError` with the same text.

@@ -232,11 +232,10 @@ step "crates.io package: cargo test in the unpacked package (no python3, node or
 (
   patch='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
   repo="$PWD"
+  # cargo runs first, so a failure of cargo ends this step with the exit code of cargo.
+  cargo package --no-verify --allow-dirty --offline --config "$patch" >/dev/null
   work=$(mktemp -d /tmp/ricemath-thinfilm-package.XXXXXX)
   trap 'find "$work" -depth -delete' EXIT
-  find "$repo/target/package" -maxdepth 1 -name 'ricemath-thinfilm-*.crate' -delete 2>/dev/null || true
-  cargo package --no-verify --allow-dirty --offline --config "$patch" >/dev/null 2>&1 \
-    || fail "package test: cargo package failed"
   crates=("$repo"/target/package/ricemath-thinfilm-*.crate)
   [ "${#crates[@]}" -eq 1 ] && [ -f "${crates[0]}" ] || fail "package test: expected exactly one .crate file"
   tar -xzf "${crates[0]}" -C "$work"

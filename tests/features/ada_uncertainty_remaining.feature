@@ -18,3 +18,8 @@ Feature: Ada uncertainty forms, remaining functions
     Given a correlated case and a near-limit case
     When the new overloads run
     Then the standard deviation uses the correlation matrix (rows with correlation 0.4 in Test_Ellipsometry_Reference)
+
+  Scenario: The user page describes the Ada uncertainty forms
+    Given the finished user page
+    When the test reads docs/ada.md
+    Then the page names the Measured type, the complex Measured type, the correlations, the note and the unavailable output, and says the exception list is empty (tests/ada_uncertainty_remaining.rs, user_page_describes_the_forms)

@@ -19,6 +19,11 @@ ADA_FUNC = re.compile(
 )
 
 
+# Functions that cannot have an Ada uncertainty form: base name -> technical reason.
+# The list is empty: every function with a C form has an Ada form.
+ADA_EXCEPTIONS: dict[str, str] = {}
+
+
 def c_names(header_dir: Path) -> set[str]:
     """Return the base names with a _u or _propagate form (an _f32 form counts with its f64)."""
     names: set[str] = set()
@@ -40,7 +45,7 @@ def ada_names(ada_dir: Path) -> set[str]:
 
 def missing(header_dir: Path, ada_dir: Path) -> list[str]:
     """Return the sorted base names that the C header has and the Ada directory has not."""
-    return sorted(c_names(header_dir) - ada_names(ada_dir))
+    return sorted(c_names(header_dir) - ada_names(ada_dir) - set(ADA_EXCEPTIONS))
 
 
 def self_test() -> None:
@@ -61,6 +66,10 @@ def self_test() -> None:
             "--  function Beta (X : Measured) return Measured_Result;\n",
         )
         got = missing(h, a)
+        reasons = [r.strip().lower() for r in ADA_EXCEPTIONS.values()]
+        bad = [r for r in reasons if not r or r == "not written yet"]
+        if bad:
+            sys.exit("self-test failed: bad exception reason")
         if got != ["beta", "gamma"]:
             sys.exit("self-test failed: " + repr(got))
     print("self-test ok")

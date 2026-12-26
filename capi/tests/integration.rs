@@ -2,11 +2,14 @@
 #![cfg(unix)]
 
 #[cfg(test)]
+mod capi_library;
+#[cfg(test)]
 mod nm_symbols;
 #[cfg(test)]
 mod tool_present;
 
 use core::error::Error;
+use capi_library::{library, nm_error_text};
 use nm_symbols::{apple_target, defined_exports, nm_text};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -15,24 +18,6 @@ use tool_present::tool_present;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
-}
-
-fn library() -> Result<PathBuf, Box<dyn Error>> {
-    let lib = root().join("target/release/libricemath_thinfilm_capi.a");
-    if !lib.is_file() {
-        let status = Command::new("cargo")
-            .args([
-                "build",
-                "--offline",
-                "--release",
-                "-p",
-                "ricemath-thinfilm-capi",
-            ])
-            .current_dir(root())
-            .status()?;
-        assert!(status.success(), "the C library did not build");
-    }
-    Ok(lib)
 }
 
 #[test]
@@ -82,7 +67,12 @@ fn declarations_are_exported() -> Result<(), Box<dyn Error>> {
     }
     let lib = library()?;
     let exports = defined_exports(&nm_text(&lib)?, apple_target());
-    assert!(!exports.is_empty(), "nm listed no defined symbols");
+    assert!(
+        !exports.is_empty(),
+        "nm listed no defined symbols in {}: {}",
+        lib.display(),
+        nm_error_text(&lib)
+    );
     let mut checked = 0_usize;
     for name in ["ricemath_thinfilm.h", "ricemath_thinfilm_uncertain.h"] {
         let header = fs::read_to_string(root().join("capi/include").join(name))?;

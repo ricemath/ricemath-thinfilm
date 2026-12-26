@@ -1,11 +1,15 @@
 //! The C examples of docs/c-api.md: each C block with a `printf` is compiled, run, and its output compared with the text block after it.
 #[cfg(all(test, unix, not(target_env = "musl")))]
 #[cfg(test)]
+mod capi_library;
+#[cfg(all(test, unix, not(target_env = "musl")))]
+#[cfg(test)]
 mod tool_present;
 
 #[cfg(all(test, unix, not(target_env = "musl")))]
 mod tests {
 
+    use super::capi_library::library;
     use super::tool_present::tool_present;
     use core::error::Error;
     use std::fs;
@@ -49,24 +53,6 @@ mod tests {
 
     fn root() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
-    }
-
-    fn library() -> Result<PathBuf, Box<dyn Error>> {
-        let lib = root().join("target/release/libricemath_thinfilm_capi.a");
-        if !lib.is_file() {
-            let status = Command::new("cargo")
-                .args([
-                    "build",
-                    "--offline",
-                    "--release",
-                    "-p",
-                    "ricemath-thinfilm-capi",
-                ])
-                .current_dir(root())
-                .status()?;
-            assert!(status.success(), "the C library did not build");
-        }
-        Ok(lib)
     }
 
     fn run_block(

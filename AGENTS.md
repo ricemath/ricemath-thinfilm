@@ -17,6 +17,7 @@
    dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
+6. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard, a draft or a copy of one. A number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures. A paid standard may still be named as background ("the same subject is in ..."), never as the source.
 
 ## 2. Fixture rule
 

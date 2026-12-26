@@ -1,6 +1,6 @@
 # Compute CIE tristimulus values, chromaticity and CIELAB
 
-Compute CIE XYZ tristimulus values (relative units), xy chromaticity and CIELAB L*, a*, b* (dimensionless) from a reflectance or transmittance spectrum with caller weights, using the CIE 15 colour equations.
+Compute CIE XYZ tristimulus values (relative units), xy chromaticity and CIELAB L*, a*, b* (dimensionless) from a reflectance or transmittance spectrum with caller weights, using the colour equations of Ohno (NIST, 2000) and of Sharma and Trussell (1997).
 
 ## Convert a spectrum to XYZ, xy and L*, a*, b*
 
@@ -62,4 +62,4 @@ Largest fixture error / bound k, in units of eps * scale ([validation report](..
 
 - [Film and multilayer reflectance](film-and-multilayer-reflectance.md)
 - [Guide index and function map](index.md)
-- The [colour spec](../../spec/color.yaml) cites CIE 15 colorimetry (not read; no locator). No standard table is reproduced here.
+- The [colour spec](../../spec/color.yaml) cites Ohno (NIST, 2000) and Sharma and Trussell (1997), both free works. No standard table is reproduced here.

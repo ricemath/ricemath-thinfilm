@@ -228,7 +228,8 @@ pub fn chromaticity<T: Float>(xyz: [T; 3]) -> Result<[T; 2], Error> {
 ///
 /// ```
 /// use ricemath_thinfilm::cielab;
-/// let white = [95.047_f64, 100.0, 108.883];
+/// // D65 white, as in W3C CSS Color Module Level 4.
+/// let white = [95.0456_f64, 100.0, 108.9058];
 /// let lab = cielab(white, white).unwrap();
 /// assert_eq!(lab.map(f64::to_bits), [100.0_f64, 0.0, 0.0].map(f64::to_bits));
 /// ```
@@ -304,9 +305,10 @@ fn check_lab<T: Float>(name: &'static str, lab: [T; 3]) -> Result<(), Error> {
 /// # Examples
 ///
 /// ```
-/// let white = [95.047_f64, 100.0, 108.883];
+/// // D65 white, as in W3C CSS Color Module Level 4.
+/// let white = [95.0456_f64, 100.0, 108.9058];
 /// let xyz = ricemath_thinfilm::color::xyz_from_cielab([100.0, 0.0, 0.0], white).unwrap();
-/// assert!((xyz[1] - 100.0).abs() < 1e-9 && (xyz[0] - 95.047).abs() < 1e-9);
+/// assert!((xyz[1] - 100.0).abs() < 1e-9 && (xyz[0] - 95.0456).abs() < 1e-9);
 /// ```
 ///
 /// # See also

@@ -1,14 +1,15 @@
-//! Offline check of the "Ada: AUnit tests" step of tools/gate.sh: the step is cut out of the gate, run in bash with stub programs, and must not hide a compile error as SKIPPED.
+//! Offline check of the "Ada: `AUnit` tests" step of tools/gate.sh: the step is cut out of the gate, run in bash with stub programs, and must not hide a compile error as SKIPPED.
 #![cfg(test)]
 
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 const STEP_START: &str = "step \"Ada: AUnit tests";
 const STEP_END: &str = "test -z \"$(git ls-files --others";
 
-/// The gate lines from the AUnit step up to, not including, the untracked-files check.
+/// The gate lines from the `AUnit` step up to, not including, the untracked-files check.
 fn step_body(gate: &str) -> Result<String, String> {
     let lines: Vec<&str> = gate.lines().collect();
     let start = lines
@@ -35,12 +36,11 @@ fn script(body: &str) -> String {
 fn write_exec(path: &Path, text: &str) {
     fs::write(path, text).expect("write stub");
     let mut perm = fs::metadata(path).expect("stat stub").permissions();
-    use std::os::unix::fs::PermissionsExt;
     perm.set_mode(0o755);
     fs::set_permissions(path, perm).expect("chmod stub");
 }
 
-/// A temporary work folder with stub gprbuild, gprls and test_runner.
+/// A temporary work folder with stub gprbuild, gprls and `test_runner`.
 fn sandbox(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("ada_test_step_{}_{}", name, std::process::id()));
     let _ = fs::remove_dir_all(&root);

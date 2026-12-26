@@ -1,3 +1,4 @@
 - Plan: make python/pyo3/Cargo.toml depend on ricemath-core by path, drop copy steps in gate/script/workflow, add unpacked-sdist build check to gate.
 - sdist now contains num-core Cargo.toml. Next: run install check script (offline).
 - 2026-12-26T13:35:21Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-ab454fdea5fb4921bc39d269a66a1b44.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, tools/gate.sh, tools/python/sdist_install_check.sh.
+- Install check passes (18 replay tests) with no copy; base sdist lacked num-core so new tar check fails on base. Committing.

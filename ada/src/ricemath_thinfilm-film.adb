@@ -946,30 +946,42 @@ is
          return Fn.Sqrt (Real'Max (Sum, 0.0));
       end Deviation;
 
+      procedure Check_Inputs (Bad : out Boolean) is
+      begin
+         Bad := True;
+         for I in U'Range loop
+            if not Is_Finite (U (I)) or else U (I) < 0.0 then
+               Cx :=
+                 (Ok      => False,
+                  Failure =>
+                    Invalid ("std_dev", "must be finite and not negative"));
+               Rx := (Ok => False, Failure => Cx.Failure);
+               return;
+            end if;
+         end loop;
+         if not Is_Finite (Rho)
+           or else Rho > 1.0
+           or else Rho < -1.0
+           or else Rho * 7.0 < -1.0
+         then
+            Cx :=
+              (Ok      => False,
+               Failure =>
+                 Invalid ("correlation", "not a correlation matrix"));
+            Rx := (Ok => False, Failure => Cx.Failure);
+            return;
+         end if;
+         Bad := False;
+      end Check_Inputs;
+
+      Bad     : Boolean;
       Plain_C : Complex_Result;
       Plain_R : Result;
       Note    : Ang.Note := (others => <>);
       X       : array (Film_Gradient'Range) of Dual;
    begin
-      for I in U'Range loop
-         if not Is_Finite (U (I)) or else U (I) < 0.0 then
-            Cx :=
-              (Ok      => False,
-               Failure =>
-                 Invalid ("std_dev", "must be finite and not negative"));
-            Rx := (Ok => False, Failure => Cx.Failure);
-            return False;
-         end if;
-      end loop;
-      if not Is_Finite (Rho)
-        or else Rho > 1.0
-        or else Rho < -1.0
-        or else Rho * 7.0 < -1.0
-      then
-         Cx :=
-           (Ok      => False,
-            Failure => Invalid ("correlation", "not a correlation matrix"));
-         Rx := (Ok => False, Failure => Cx.Failure);
+      Check_Inputs (Bad);
+      if Bad then
          return False;
       end if;
       declare

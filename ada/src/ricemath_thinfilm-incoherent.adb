@@ -956,6 +956,16 @@ is
                Gc   : array (1 .. 6) of Vec7 := [others => [others => 0.0]];
                Nc   : Positive;
 
+               function First_Nonfinite return Natural is
+               begin
+                  for I in 1 .. 7 loop
+                     if not Finite (G (I)) then
+                        return I;
+                     end if;
+                  end loop;
+                  return 0;
+               end First_Nonfinite;
+
                procedure Find_Note is
                begin
                   for I in 1 .. 7 loop
@@ -1009,14 +1019,16 @@ is
                      G (I) := G (I) + Cas.Grad (K) * Gc (K) (I);
                   end loop;
                end loop;
-               for I in 1 .. 7 loop
-                  if not Finite (G (I)) then
+               declare
+                  Bad_I : constant Natural := First_Nonfinite;
+               begin
+                  if Bad_I /= 0 then
                      return
                        (Ok   => True,
-                        Item => Ang.Make_Unavailable (S_Names (I).all),
+                        Item => Ang.Make_Unavailable (S_Names (Bad_I).all),
                         Grad => Gr);
                   end if;
-               end loop;
+               end;
                Find_Note;
                for I in 1 .. 7 loop
                   for J in 1 .. 7 loop

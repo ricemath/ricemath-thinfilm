@@ -21,36 +21,32 @@ Steps: both normal indices, then the division of complex numbers (`Complex::div`
 Derivation. Starting equations: (1) a plane wave in a medium of index n has the phase
 exp(i 2 pi (xi x + q z) / lambda) with q^2 = n^2 - xi^2 (the wave equation); (2) at the plane
 z = 0 the tangential parts of E and of H are continuous (Maxwell, no surface current); (3) both
-sides have the same tangential factor exp(i 2 pi xi x / lambda), which is why xi is common
-(Snell's law) and drops out of every equation below. Time factor exp(-i omega t), so the branch
-of q with Im q >= 0 is the decaying one (`normal_index`).
-S (E along y, in no plane of incidence): E_y = Ei (1 + r) on the incident side, E_y = Et t on
-the other side; from the equation curl E = i omega mu H the tangential H_x is proportional to
--q E_y (up to the same factor c1 on both sides, taken as 1 because mu is the same). Then
-(2) gives 1 + r = t and qi (1 - r) = qt t. Put t = 1 + r into the second equation:
-qi - qi r = qt + qt r, so r = (qi - qt)/(qi + qt) and t = 2 qi/(qi + qt).
-P (H along y): H_y is continuous: 1 + r = t for the amplitudes of H. The tangential E_x is
-proportional to q H_y / eps with eps = n^2, so (2) gives (qi/ni^2)(1 - r) = (qt/nt^2) t. With
-t = 1 + r: qi nt^2 (1 - r) = qt ni^2 (1 + r), so r_H = (nt^2 qi - ni^2 qt)/(nt^2 qi + ni^2 qt)
-for the H amplitude. The code uses the sign rule in which r is positive for the E parts that
-the module doc defines; for the E amplitude the coefficient of the reflected wave changes its
-sign twice in that rule (once by the direction of the E_x part of the reflected wave and once by
-the choice of the positive x axis), and the code result is r_H as written above. For the
-amplitude of t the factor between the H and E amplitude is ni/nt (E = H /(n) in the units of
-the code), so t = 2 ni nt qi/(nt^2 qi + ni^2 qt) = (1 + r_H) ni/nt.
-Check for normal incidence (xi = 0, q = n): S and P give r = (ni - nt)/(ni + nt) and the
-two cases agree, as they must. The test `tests/citation_values.rs` compares both formulas
-with the values from the printed equations.
+sides have the same tangential factor exp(i 2 pi xi x / lambda) (Snell's law), so it drops out of
+every equation below. The time factor is exp(-i omega t); the branch of q with Im q >= 0 is the
+decaying one (`normal_index`). From curl E = i omega mu H, the tangential part of the second
+field of a wave that goes in +z is proportional to q, and to -q for a wave that goes in -z.
+S (E along y): the amplitudes are 1 (incident), r (reflected), t (transmitted). The tangential
+H is proportional to q E. Then (2) gives 1 + r = t for E and qi (1 - r) = qt t for H. Put
+t = 1 + r into the second equation: qi - qi r = qt + qt r, so r = (qi - qt)/(qi + qt) and
+t = 1 + r = 2 qi/(qi + qt).
+P (H along y): the amplitudes of H are 1, h_r, h_t. The tangential E_x is proportional to
+q H_y / n^2 (eps = n^2). Then (2) gives 1 + h_r = h_t and (qi/ni^2)(1 - h_r) = (qt/nt^2) h_t.
+Put h_t = 1 + h_r: qi nt^2 (1 - h_r) = qt ni^2 (1 + h_r), so
+h_r = (nt^2 qi - ni^2 qt)/(nt^2 qi + ni^2 qt), which is the `r` of the code (the ratio of the H
+amplitudes; this is the sign rule of the code), and h_t = 1 + h_r = 2 nt^2 qi/(nt^2 qi + ni^2 qt).
+The code `t` for P is the ratio of the E amplitudes, E = H (1/n) in the units where the wave
+impedance of vacuum is 1: t = h_t ni/nt = 2 ni nt qi/(nt^2 qi + ni^2 qt).
+Check: for xi = 0 (q = n) S and P both give (ni - nt)/(ni + nt), as they must. The test
+`tests/citation_values.rs` compares the code with these printed equations.
 
 ## fresnel_transmission
 
 Calculates the amplitude transmission coefficient. S: t = 2 qi / (qi + qt).
 P: t = 2 ni nt qi / (nt^2 qi + ni^2 qt).
 
-Derivation. The starting equations and the steps are those of `fresnel_reflection`. For S the
-continuity 1 + r = t together with qi (1 - r) = qt t gives, after the sum of the two equations
-(qi (1 + r) + qi (1 - r) = qi t + qt t), t = 2 qi/(qi + qt). For P: t = (1 + r_H) ni/nt with
-1 + r_H = 2 nt^2 qi/(nt^2 qi + ni^2 qt), which gives t = 2 ni nt qi/(nt^2 qi + ni^2 qt).
+Derivation. The starting equations and the steps are those of `fresnel_reflection`: for S,
+t = 1 + r = 2 qi/(qi + qt); for P, t = h_t ni/nt with h_t = 2 nt^2 qi/(nt^2 qi + ni^2 qt), so
+t = 2 ni nt qi/(nt^2 qi + ni^2 qt).
 
 ## interface_reflectance
 
@@ -66,17 +62,18 @@ the square of its amplitude, with the same factor for the incident and the refle
 Calculates T = |t|^2 F(t)/F(i), the flux ratio: F = Re q for S and F = Re(n conj(q)/conj(n))
 for P. `NoValue` when the incident flux is not above 0.
 
-Derivation. The normal part of the time-averaged Poynting vector, S_z = (1/2) Re(E_x conj(H_y))
-(or the same with E_y, H_x), of one plane wave is proportional to |amplitude|^2 times Re q for S.
-For P, E_x = (q/n^2) H_y gives S_z proportional to |H|^2 Re(q/n^2) up to the positive factor;
-the code writes this as Re(n conj(q)/conj(n)) times |E|^2 / |n|^2 with the amplitudes taken in
-the units of `fresnel_transmission`, which is the same quantity because the amplitudes of t
-are E amplitudes ratio ni/nt away from the H amplitudes (see `fresnel_reflection`). The flux of
-the transmitted wave over the flux of the incident wave is then |t|^2 F(t)/F(i). With a real
-incident index the flux of the incident and reflected wave is the same function, so
-R + T = |r|^2 + |t|^2 F(t)/F(i) = 1 follows from the continuity of the net normal flux
-(the cross terms between the incident and reflected waves are 0 for real qi). The test in
-`tests/citation_values.rs` checks R + T = 1 for one lossless case and the printed formulas.
+Derivation. The normal part of the time-averaged Poynting vector of a plane wave is
+(1/2) Re(E_tangential conj(H_tangential)) (the two fields that are tangential in the plane z = 0).
+For S, H is proportional to q E, so the flux is proportional to Re(q) |E|^2. For P, E_x is
+proportional to (q/n^2) H_y, so the flux is proportional to Re(q/n^2) |h|^2 with the H
+amplitude h. Since Re(q/n^2) = Re(n conj(q)/conj(n)) / |n|^2 (the real part of a number and of its
+conjugate are equal, and 1/n^2 = conj(n)^2/|n|^4), and |t|^2 = |h_t|^2 |ni|^2/|nt|^2 (see
+`fresnel_reflection`), the flux of the transmitted wave over the flux of the incident wave is
+|t|^2 F(t)/F(i) for both polarizations. For a real incident index the net flux on the incident
+side is F(i)(1 - |r|^2) (the cross terms of incident and reflected wave are imaginary for real
+qi and do not carry power), and the continuity of the tangential fields makes it equal to the
+flux that leaves, so R + T = 1. The test in `tests/citation_values.rs` checks R + T = 1 for a
+lossless S and P case.
 
 ## rough_reflection
 

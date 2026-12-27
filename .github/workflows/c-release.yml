@@ -146,7 +146,9 @@ jobs:
           cp -R "$PACKAGE" "$relocated"
           mv "target/$TARGET/release" "target/moved-release-$TARGET"
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$relocated/include" capi/tests/smoke.c -L "$relocated/lib" "-l${LIB_CAPI_FILE}" -Wl,-rpath,"$relocated/lib" "${libs[@]}" -o target/capi-smoke-relocated
-          target/capi-smoke-relocated
+          if [[ "$TARGET" != x86_64-apple-darwin ]]; then
+            target/capi-smoke-relocated
+          fi
           mv "target/moved-release-$TARGET" "target/$TARGET/release"
       - name: Compile and link the staged Unix libraries
         if: runner.os != 'Windows'

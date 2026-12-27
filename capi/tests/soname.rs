@@ -15,7 +15,11 @@ fn shared_library() -> Result<PathBuf, Box<dyn Error>> {
         .map(|folder| folder.join(SHORT_NAME))
         .find(|path| path.exists())
         .ok_or_else(|| {
-            format!("{SHORT_NAME} not found above {}; run cargo build -p ricemath-thinfilm-capi first", exe.display()).into()
+            format!(
+                "{SHORT_NAME} not found above {}; run cargo build -p ricemath-thinfilm-capi first",
+                exe.display()
+            )
+            .into()
         })
 }
 
@@ -48,7 +52,12 @@ fn needed(text: &str) -> Vec<String> {
 fn shared_library_has_short_soname() -> Result<(), Box<dyn Error>> {
     let library = shared_library()?;
     let text = readelf(&["-d", library.to_str().ok_or("path is not UTF-8")?])?;
-    assert_eq!(soname(&text).as_deref(), Some(SHORT_NAME), "SONAME of {}", library.display());
+    assert_eq!(
+        soname(&text).as_deref(),
+        Some(SHORT_NAME),
+        "SONAME of {}",
+        library.display()
+    );
     Ok(())
 }
 
@@ -68,7 +77,11 @@ fn program_linked_by_full_path_needs_only_short_name() -> Result<(), Box<dyn Err
         .arg("-o")
         .arg(&program)
         .status()?;
-    assert!(status.success(), "cc failed to link with {}", library.display());
+    assert!(
+        status.success(),
+        "cc failed to link with {}",
+        library.display()
+    );
     let text = readelf(&["-d", program.to_str().ok_or("path is not UTF-8")?])?;
     let names = needed(&text);
     assert!(

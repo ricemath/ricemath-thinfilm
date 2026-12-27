@@ -1,0 +1,2 @@
+- Plan: gate red only on cargo fmt in tests/sdist_licence_copies.rs. Run rustfmt on that file, check script/workflow already meet rules 1-3, run its test.
+- fmt fixed (rustfmt on tests/sdist_licence_copies.rs). cargo test sdist_licence_copies: 2 passed. Script+workflow already OK. Committing.

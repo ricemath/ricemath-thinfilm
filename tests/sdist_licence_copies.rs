@@ -33,15 +33,21 @@ fn build_with_copies() -> Result<(PathBuf, Vec<bool>), String> {
         .status()
         .map_err(|e| format!("start build_sdist.sh: {e}"))?;
     if !status.success() {
-        return Err(format!("build_sdist.sh exited {status} with the copies in python/"));
+        return Err(format!(
+            "build_sdist.sh exited {status} with the copies in python/"
+        ));
     }
     for name in LICENCES {
         let copy = root.join("python").join(name);
         if !copy.exists() {
             return Err(format!("python/{name} is not back after the script"));
         }
-        if fs::read(&copy).map_err(|e| e.to_string())? != fs::read(root.join(name)).map_err(|e| e.to_string())? {
-            return Err(format!("python/{name} differs from the root file after the script"));
+        if fs::read(&copy).map_err(|e| e.to_string())?
+            != fs::read(root.join(name)).map_err(|e| e.to_string())?
+        {
+            return Err(format!(
+                "python/{name} differs from the root file after the script"
+            ));
         }
     }
     Ok((out, existed))
@@ -91,7 +97,9 @@ fn script_builds_sdist_with_copies_and_restores_them() {
                 })
                 .count();
             if count != 1 {
-                return Err(format!("archive holds {count} copies of {name} at its root, want 1"));
+                return Err(format!(
+                    "archive holds {count} copies of {name} at its root, want 1"
+                ));
             }
         }
         Ok(())
@@ -130,5 +138,8 @@ fn no_workflow_runs_maturin_sdist_directly() {
             }
         }
     }
-    assert!(bad.is_empty(), "workflow runs maturin sdist directly (use tools/python/build_sdist.sh): {bad:?}");
+    assert!(
+        bad.is_empty(),
+        "workflow runs maturin sdist directly (use tools/python/build_sdist.sh): {bad:?}"
+    );
 }

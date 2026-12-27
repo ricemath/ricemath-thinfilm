@@ -1,10 +1,41 @@
 # Excel XLL
 
-## Status
+The XLL calls the C static library from Excel.
 
-The XLL supports **64-bit Excel for Windows desktop only**. It is private,
-not published and not signed. Under owner decision D55, the add-in is never
-code-signed. The build has no signing step or certificate placeholder.
+## Install
+
+The XLL supports **64-bit Excel for Windows desktop only**. It is private
+and not published. The add-in is never code-signed. The build has no signing
+step or certificate placeholder.
+
+### Build
+
+Build the C static library from the repository root with:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-thinfilm-capi
+```
+
+### Install and unblock
+
+Do these steps by hand on your computer in Windows after building or receiving
+the XLL. You decide whether to trust the file.
+
+1. Copy `ricemath_thinfilm.xll` to a trusted folder that will remain available.
+2. For a downloaded file, right-click the XLL, choose **Properties**, tick
+   **Unblock**, and select **Apply**, then **OK**. Do this before adding it
+   to Excel. If Unblock is absent, the file may already be unblocked.
+3. In 64-bit Excel for Windows, open **File > Options > Add-ins**.
+   Select **Excel Add-ins** in Manage, choose **Go**, then **Browse**.
+4. Select the XLL in the trusted folder and enable its checkbox. Keep the
+   Office.js THINFILM add-in unloaded when using the XLL.
+5. Enter a formula from the example below. Use the argument separators
+   required by the Excel locale.
+
+Windows SmartScreen or Excel may warn about an unsigned add-in. This XLL is
+never signed; there is no certificate to install and no signing step
+to perform. Follow the organization's trust policy; unblocking does not
+supply a signature or bypass an administrator's add-in restrictions.
 
 ## Which route
 
@@ -183,7 +214,26 @@ before calling a UDF. The XLL returns Excel error cells; it does not attach
 the Office.js hover messages. Correct the input domain using the function
 specification linked from the C API guide.
 
-## Build
+## Example
+
+The harness prints three successful UDF results from the angles,
+quarter-wave and colour modules, then a `#NUM!` case. Numeric output uses
+12 significant digits (`%.12g`, omitting trailing zeros). Lengths are
+nanometres in the quarter-wave example; the first result is radians.
+The chromaticity result occupies two adjacent cells. These are English
+Excel formula separators.
+
+<!-- expected output of the XLL harness example -->
+```text
+=THINFILM.BREWSTER_ANGLE(1,1.5) | 0.982793723247
+=THINFILM.QUARTER_WAVE_THICKNESS(1.38,550,0) | 99.6376811594
+=THINFILM.CHROMATICITY({20,30,50}) | 0.2, 0.3
+=THINFILM.BREWSTER_ANGLE(-1,1.5) | #NUM!
+```
+
+## Technical notes
+
+### Build checks
 
 From the repository root, run the declared gate:
 
@@ -193,11 +243,7 @@ nice -n 10 tools/gate.sh
 
 The gate uses offline, locked Cargo builds with two jobs. Its XLL steps use
 mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
-`x86_64-pc-windows-gnu` target and wine. It builds the C static library with:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-thinfilm-capi
-```
+`x86_64-pc-windows-gnu` target and wine.
 
 The gate links `excel-xll/src/xll.c` with that static library and its native
 Windows libraries as a shared library with `-static-libgcc -shared`.
@@ -206,28 +252,7 @@ is `target/xll/harness.exe`. The native libraries are obtained with
 `cargo rustc -- --print native-static-libs` as specified in the gate.
 No SDK download or signing tool is part of the build.
 
-## Install and unblock
-
-These are **owner steps**, performed in Windows after building or receiving
-the XLL. The owner controls whether to trust the file.
-
-1. Copy `ricemath_thinfilm.xll` to a trusted folder that will remain available.
-2. For a downloaded file, right-click the XLL, choose **Properties**, tick
-   **Unblock**, and select **Apply**, then **OK**. Do this before adding it
-   to Excel. If Unblock is absent, the file may already be unblocked.
-3. In 64-bit Excel for Windows, open **File > Options > Add-ins**.
-   Select **Excel Add-ins** in Manage, choose **Go**, then **Browse**.
-4. Select the XLL in the trusted folder and enable its checkbox. Keep the
-   Office.js THINFILM add-in unloaded when using the XLL.
-5. Enter a formula from the example below. Use the argument separators
-   required by the Excel locale.
-
-Windows SmartScreen or Excel may warn about an unsigned add-in. This XLL is
-never signed (D55); there is no certificate to install and no signing step
-to perform. Follow the organization's trust policy; unblocking does not
-supply a signature or bypass an administrator's add-in restrictions.
-
-## The declarations
+### The declarations
 
 `excel-xll/src/xll_abi.h` contains the project's own interface declarations
 for the public Excel C API reference, under the repository's MIT OR Apache-2.0
@@ -241,7 +266,7 @@ They prevent a build with a different layout. Registration uses
 length-prefixed UTF-16 strings and the thread-safe type suffix; the harness
 checks registration text, arity and lifecycle calls.
 
-## Lint and tests
+### Lint and tests
 
 The gate's gcc flags are:
 
@@ -281,19 +306,7 @@ The isolated wine prefix is `target/xll/wine`; DLL overrides disable
 `mscoree` and `mshtml`. No installed Excel is needed for the harness.
 The gate's last line on success is `GATE GREEN`.
 
-## Example
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-The harness prints three successful UDF results from the angles,
-quarter-wave and colour modules, then a `#NUM!` case. Numeric output uses
-12 significant digits (`%.12g`, omitting trailing zeros). Lengths are
-nanometres in the quarter-wave example; the first result is radians.
-The chromaticity result occupies two adjacent cells. These are English
-Excel formula separators.
-
-<!-- expected output of the XLL harness example -->
-```text
-=THINFILM.BREWSTER_ANGLE(1,1.5) | 0.982793723247
-=THINFILM.QUARTER_WAVE_THICKNESS(1.38,550,0) | 99.6376811594
-=THINFILM.CHROMATICITY({20,30,50}) | 0.2, 0.3
-=THINFILM.BREWSTER_ANGLE(-1,1.5) | #NUM!
-```
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-APACHE), at your option.

@@ -16,7 +16,7 @@ The package is in this repository. It is in no package registry and has no File 
 
 ### Build and install with Octave
 
-Octave 8 or later, `mkoctfile`, Cargo, a C compiler and Python 3 for the generated function list are required to build the package. From the repository root, the Linux build commands used by the gate are:
+Octave 8 or later, `mkoctfile`, Cargo, a C compiler and Python 3 for the generated function list are required to build the package. From the repository root, use these Linux build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-thinfilm-capi
@@ -53,7 +53,7 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-The gate does not run MATLAB: no MATLAB licence is available to it. MATLAB compilation and `checkcode` are owner validation steps (decision D54). The Octave package builder uses Octave packaging functions; MATLAB users add the helper, generated and MEX directories directly.
+Run MATLAB compilation and `checkcode` on your computer. The Octave package builder uses Octave packaging functions; MATLAB users add the helper, generated and MEX directories directly.
 
 
 ## Quick start
@@ -2052,7 +2052,7 @@ This part is for maintainers.
 The wrappers perform input conversion and shape handling, with no optical formulas. For the same input bits and precision, results have the Rust core's bits, including signed zero. The Rust core routes transcendental operations through `libm`. `matlab/tests/test_replay.m` compares every fixture-stream row in both
 precisions against a native Rust run, checking result bits, status and error detail fields. This checks binding fidelity; independent accuracy is covered by the core's [validation routes](../README.md#check-accuracy-and-validation).
 
-## Lint and tests
+### Lint and tests
 
 Run `tools/gate.sh`. Its MATLAB steps check generated files with `python3 -I tools/matlab/gen_mex.py --check`, then run miss_hit `mh_style`, `mh_lint` and `mh_metric --ci` when installed, C gateway lint, MEX compilation and fixture replay. Lint exceptions require a reason and use only `%| pragma Justify(mh_metric,
 "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.

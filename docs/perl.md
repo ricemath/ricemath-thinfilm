@@ -1380,12 +1380,6 @@ Output:
 
 - **Method:** It takes four over pi times the arcsine of the index difference over the index sum.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ## Errors
 
@@ -1454,46 +1448,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-thinfilm/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-
-## Technical notes
-
-For people who maintain the module.
-
-### Why this route
-
-FFI::Platypus 2.00 or later is the only runtime dependency. It calls the C library
-that wraps the Rust core, adding no optical formulas or Perl extension. Both
-precisions retain the core result bits after conversion to Perl numbers.
-
-### Lint and tests
-
-Run `tools/gate.sh` from the repository root. Its Perl steps are:
-
-1. `perl -c` for every Perl source and `podchecker` for modules.
-2. `perlcritic --profile perl/.perlcriticrc` at severity 3, when installed.
-3. `perltidy --profile=perl/.perltidyrc -st` compared with each source, when installed.
-4. If FFI::Platypus and Test2::V0 are installed, build the release C library,
-   generate Rust reference results into `target/perl/fixture_results.tsv`, and run
-   `prove -I perl/lib -r perl/t` with `RICEMATH_THINFILM_LIB` and
-   `RICEMATH_THINFILM_RESULTS` pointing at those outputs.
-
-Lint exceptions use only `## no critic (Policy::Name) -- reason`, scoped as
-narrowly as possible. No unrestricted suppression is permitted.
-`20-docs.t` compares the script with this document and reports each differing
-output line by number; it also checks every export has an API table row.
-`21-dist.t` copies `perl/` to a temporary directory outside the checkout and
-runs `perl Makefile.PL`, `make distcheck`, and `make dist`. It checks the tarball
-and verifies the source file list is unchanged. Only this distribution test
-skips when `make` is missing; no distribution artifact is left in the checkout.
-
-
 ## Uncertainty
 
 Plain calls do not change. A call with plain numbers has the same signature, the same return type, the same bits and the same error messages as before. This section is for the case where your inputs come from measurements and you want to know how far the result can be off.
@@ -1534,3 +1488,40 @@ The calculation is the one of the core, through the `_propagate` exports of the 
 
 For a worked example, warnings, unavailable outputs and correlated inputs, read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
+## Technical notes
+
+For people who maintain the module.
+
+### Why this route
+
+FFI::Platypus 2.00 or later is the only runtime dependency. It calls the C library
+that wraps the Rust core, adding no optical formulas or Perl extension. Both
+precisions retain the core result bits after conversion to Perl numbers.
+
+### Lint and tests
+
+Run `tools/gate.sh` from the repository root. Its Perl steps are:
+
+1. `perl -c` for every Perl source and `podchecker` for modules.
+2. `perlcritic --profile perl/.perlcriticrc` at severity 3, when installed.
+3. `perltidy --profile=perl/.perltidyrc -st` compared with each source, when installed.
+4. If FFI::Platypus and Test2::V0 are installed, build the release C library,
+   generate Rust reference results into `target/perl/fixture_results.tsv`, and run
+   `prove -I perl/lib -r perl/t` with `RICEMATH_THINFILM_LIB` and
+   `RICEMATH_THINFILM_RESULTS` pointing at those outputs.
+
+Lint exceptions use only `## no critic (Policy::Name) -- reason`, scoped as
+narrowly as possible. No unrestricted suppression is permitted.
+`20-docs.t` compares the script with this document and reports each differing
+output line by number; it also checks every export has an API table row.
+`21-dist.t` copies `perl/` to a temporary directory outside the checkout and
+runs `perl Makefile.PL`, `make distcheck`, and `make dist`. It checks the tarball
+and verifies the source file list is unchanged. Only this distribution test
+skips when `make` is missing; no distribution artifact is left in the checkout.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

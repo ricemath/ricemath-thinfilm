@@ -14,11 +14,16 @@ def normalized(data: bytes) -> bytes:
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
+def fail(message: str) -> None:
+    """Raise a licence check error with the supplied detail."""
+    raise ValueError(message)
+
+
 def check(folder: Path, root: Path) -> None:
     """Raise ValueError when a wheel lacks or changes a licence file."""
     wheels = sorted(folder.glob("*.whl"))
     if not wheels:
-        raise ValueError(f"no wheel files found in {folder}")
+        fail(f"no wheel files found in {folder}")
     expected = {name: normalized((root / name).read_bytes()) for name in NAMES}
     for wheel_path in wheels:
         with zipfile.ZipFile(wheel_path) as wheel:
@@ -26,12 +31,13 @@ def check(folder: Path, root: Path) -> None:
                 suffix = f".dist-info/licenses/{name}"
                 inside = [path for path in wheel.namelist() if path.endswith(suffix)]
                 if len(inside) != 1:
-                    raise ValueError(f"{wheel_path}: expected one {suffix}, found {inside}")
+                    fail(f"{wheel_path}: expected one {suffix}, found {inside}")
                 if normalized(wheel.read(inside[0])) != expected[name]:
-                    raise ValueError(f"{wheel_path}: {name} differs from the repository file")
+                    fail(f"{wheel_path}: {name} differs from the repository file")
 
 
 def main() -> int:
+    """Run the command line wheel check."""
     if len(sys.argv) != 2:
         print(f"usage: {Path(sys.argv[0]).name} FOLDER", file=sys.stderr)
         return 2

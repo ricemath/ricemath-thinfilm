@@ -2,7 +2,7 @@
 
 Made by `tools/bibliography.py --write`. Do not edit by hand.
 
-143 functions have an entry; 122 are complete; 21 are in the list of functions with a missing source or method (`docs/missing-citations.txt`).
+143 functions have an entry; 139 are complete; 4 are in the list of functions with a missing source or method (`docs/missing-citations.txt`).
 
 ## azzambashara
 
@@ -11,8 +11,8 @@ Azzam, R. M. A.; Bashara, N. M., (missing), Ellipsometry and Polarized Light
 Publication data checked: no.
 
 - `ellipsometric_angles`: see-also; locator missing; not read; the entry names the work only.
-- `pseudo_dielectric`: formula; locator missing; not read; the entry names the work only.
-- `pseudo_dielectric_from_angles`: formula; locator missing; not read; the entry names the work only.
+- `pseudo_dielectric`: see-also; locator missing; not read; the entry names the work only.
+- `pseudo_dielectric_from_angles`: see-also; locator missing; not read; the entry names the work only.
 - `rho_from_angles`: see-also; locator missing; not read; the entry names the work only.
 
 ## bornwolf
@@ -23,18 +23,17 @@ Publication data checked: no.
 
 - `brewster_angle`: see-also; locator missing; not read; the entry names the work only.
 - `critical_angle`: see-also; locator missing; not read; the entry names the work only.
-- `debye_waller_reflection`: formula; locator missing; not read; the entry names the work only.
 - `film_extremum_wavelength`: see-also; locator missing; not read; the entry names the work only.
 - `film_phase_thickness`: see-also; locator missing; not read; the entry names the work only.
-- `film_reflectance`: formula; locator missing; not read; the entry names the work only.
-- `film_reflection`: formula; locator missing; not read; the entry names the work only.
+- `film_reflectance`: see-also; locator missing; not read; the entry names the work only.
+- `film_reflection`: see-also; locator missing; not read; the entry names the work only.
 - `film_thickness_from_fringes`: see-also; locator missing; not read; the entry names the work only.
-- `film_transmission`: formula; locator missing; not read; the entry names the work only.
-- `film_transmittance`: formula; locator missing; not read; the entry names the work only.
-- `fresnel_reflection`: formula; locator missing; not read; the entry names the work only.
-- `fresnel_transmission`: formula; locator missing; not read; the entry names the work only.
-- `interface_reflectance`: formula; locator missing; not read; the entry names the work only.
-- `interface_transmittance`: formula; locator missing; not read; the entry names the work only.
+- `film_transmission`: see-also; locator missing; not read; the entry names the work only.
+- `film_transmittance`: see-also; locator missing; not read; the entry names the work only.
+- `fresnel_reflection`: see-also; locator missing; not read; the entry names the work only.
+- `fresnel_transmission`: see-also; locator missing; not read; the entry names the work only.
+- `interface_reflectance`: see-also; locator missing; not read; the entry names the work only.
+- `interface_transmittance`: see-also; locator missing; not read; the entry names the work only.
 - `internal_transmittance`: see-also; locator missing; not read; the entry names the work only.
 - `normal_index`: see-also; locator missing; not read; the entry names the work only.
 - `penetration_depth`: see-also; locator missing; not read; the entry names the work only.
@@ -42,10 +41,10 @@ Publication data checked: no.
 - `rough_interface_reflectance`: formula; locator missing; not read; the entry names the work only.
 - `rough_reflection`: formula; locator missing; not read; the entry names the work only.
 - `rough_transmission`: formula; locator missing; not read; the entry names the work only.
-- `stack_reflectance`: formula; locator missing; not read; the entry names the work only.
-- `stack_reflection`: formula; locator missing; not read; the entry names the work only.
-- `stack_transmission`: formula; locator missing; not read; the entry names the work only.
-- `stack_transmittance`: formula; locator missing; not read; the entry names the work only.
+- `stack_reflectance`: see-also; locator missing; not read; the entry names the work only.
+- `stack_reflection`: see-also; locator missing; not read; the entry names the work only.
+- `stack_transmission`: see-also; locator missing; not read; the entry names the work only.
+- `stack_transmittance`: see-also; locator missing; not read; the entry names the work only.
 - `tir_phase_shifts`: see-also; locator missing; not read; the entry names the work only.
 
 ## nevot1980
@@ -121,6 +120,7 @@ Publication data checked: owner reading, 2026-12-25 (D65 white and the exact fra
 - `cascade_transmittance_propagate` (derived): see `docs/methods/uncertain.md#cascade_transmittance_propagate`.
 - `critical_angle_propagate` (derived): see `docs/methods/uncertain.md#critical_angle_propagate`.
 - `critical_angle_u` (definition): see `docs/methods/uncertain.md#critical_angle_u`.
+- `debye_waller_reflection` (derived): see `docs/methods/interface.md#debye_waller_reflection`.
 - `debye_waller_reflection_propagate` (derived): see `docs/methods/uncertain.md#debye_waller_reflection_propagate`.
 - `debye_waller_reflection_u` (definition): see `docs/methods/uncertain.md#debye_waller_reflection_u`.
 - `ellipsometric_angles_propagate` (derived): see `docs/methods/uncertain.md#ellipsometric_angles_propagate`.
@@ -166,7 +166,7 @@ Publication data checked: owner reading, 2026-12-25 (D65 white and the exact fra
 - `slab_transmittance` (derived): see `docs/methods/incoherent.md#slab_transmittance`.
 - `slab_transmittance_propagate` (derived): see `docs/methods/uncertain.md#slab_transmittance_propagate`.
 - `stack_absorptance` (definition): see `docs/methods/stack.md#stack_absorptance`.
-- `stack_absorption_density` (algorithm): see `docs/methods/stack.md#stack_absorption_density`.
+- `stack_absorption_density` (derived): see `docs/methods/stack.md#stack_absorption_density`.
 - `stack_ellipsometric_angles` (definition): see `docs/methods/ellipsometry.md#stack_ellipsometric_angles`.
 - `stack_flux_at` (definition): see `docs/methods/stack.md#stack_flux_at`.
 - `stack_layer_absorptance` (definition): see `docs/methods/stack.md#stack_layer_absorptance`.
@@ -176,6 +176,6 @@ Publication data checked: owner reading, 2026-12-25 (D65 white and the exact fra
 - `tir_phase_difference_u` (definition): see `docs/methods/uncertain.md#tir_phase_difference_u`.
 - `tir_phase_shifts_propagate` (derived): see `docs/methods/uncertain.md#tir_phase_shifts_propagate`.
 - `tir_phase_shifts_u` (definition): see `docs/methods/uncertain.md#tir_phase_shifts_u`.
-- `v_coat_thicknesses` (algorithm): see `docs/methods/quarterwave.md#v_coat_thicknesses`.
+- `v_coat_thicknesses` (derived): see `docs/methods/quarterwave.md#v_coat_thicknesses`.
 - `v_coat_thicknesses_propagate` (derived): see `docs/methods/uncertain.md#v_coat_thicknesses_propagate`.
 - `v_coat_thicknesses_u` (definition): see `docs/methods/uncertain.md#v_coat_thicknesses_u`.

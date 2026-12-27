@@ -1,21 +1,4 @@
-debye_waller_reflection	named source not read (read: none) and no full derivation
-film_reflectance	named source not read (read: none) and no full derivation
-film_reflection	named source not read (read: none) and no full derivation
-film_transmission	named source not read (read: none) and no full derivation
-film_transmittance	named source not read (read: none) and no full derivation
-fresnel_reflection	named source not read (read: none) and no full derivation
-fresnel_transmission	named source not read (read: none) and no full derivation
-interface_reflectance	named source not read (read: none) and no full derivation
-interface_transmittance	named source not read (read: none) and no full derivation
-pseudo_dielectric	named source not read (read: none) and no full derivation
-pseudo_dielectric_from_angles	named source not read (read: none) and no full derivation
 rough_interface_reflectance	named source not read (read: none) and no full derivation
 rough_reflection	named source not read (read: none) and no full derivation
 rough_transmission	named source not read (read: none) and no full derivation
-stack_absorption_density	closed form not derived from the flux; no source
-stack_reflectance	named source not read (read: none) and no full derivation
-stack_reflection	named source not read (read: none) and no full derivation
-stack_transmission	named source not read (read: none) and no full derivation
-stack_transmittance	named source not read (read: none) and no full derivation
-v_coat_thicknesses	no named source and no full derivation written
 delta_e2000	locator of the equation not read; the free paper (Sharma, Wu and Dalal 2005) is named as source

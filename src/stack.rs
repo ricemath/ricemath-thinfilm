@@ -181,8 +181,7 @@ fn recursion<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/stack.md#stack_reflection`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn stack_reflection<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -246,8 +245,7 @@ pub fn stack_reflection<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/stack.md#stack_transmission`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn stack_transmission<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -311,8 +309,7 @@ pub fn stack_transmission<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/stack.md#stack_reflectance`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn stack_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -376,8 +373,7 @@ pub fn stack_reflectance<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/stack.md#stack_transmittance`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn stack_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -733,7 +729,6 @@ pub fn stack_flux_at<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/stack.md#stack_absorption_density`.
-/// - Gap: closed form not derived from the flux; no source.
 pub fn stack_absorption_density<T: Float>(
     polarization: Polarization,
     ambient: T,

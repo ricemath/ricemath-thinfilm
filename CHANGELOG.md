@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- C library: the shared library names itself (SONAME `libricemath_thinfilm_capi.so` on Linux, install name `@rpath/libricemath_thinfilm_capi.dylib` on macOS), so a program finds it where it is installed, not in the build folder. The C archives are checked for this name and run from a folder with no build folder.
+
 - Source package: `tools/python/build_sdist.sh OUT_FOLDER` builds the Python source package (gate and `wheels.yml` source job). It moves the `python/` copies of `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` out before `maturin sdist` and puts them back at exit, because maturin stops when they are there. `tests/sdist_licence_copies.rs` checks the script and that no workflow runs `maturin sdist` directly.
 
 - Licence: `NOTICE` now has the licence texts of the crates that compiled packages contain (libm, libc, once_cell, pyo3, pyo3-ffi, and the Rust standard library notice). `tools/third_party_notices.py --write` writes that section and the gate runs `--check`. libm is listed as MIT only. The wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` (`license-files` in `python/pyproject.toml`); the npm package and the C archive copy the same `NOTICE`, checked with `cmp` in their build steps.

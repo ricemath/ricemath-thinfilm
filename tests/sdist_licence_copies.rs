@@ -1,4 +1,4 @@
-//! The source package is built by tools/python/build_sdist.sh, which moves the licence copies out of python/
+//! The source package is built by `tools/python/build_sdist.sh`, which moves the licence copies out of python/
 //! before maturin runs. Proves: the script builds the package while python/ holds the copies, the archive has
 //! each licence file once at its root, the copies are back afterwards, and no workflow runs `maturin sdist`.
 

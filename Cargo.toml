@@ -29,6 +29,8 @@ include = [
     "!/tests/c-archives/**",
     # Reads .github/workflows/release-ci.yml, which the package does not hold (tools/gate.sh runs it).
     "!/tests/release_ci_crate_folder.rs",
+    # Reads python/ and .github/workflows/, which the package does not hold (tools/gate.sh runs the script).
+    "!/tests/sdist_licence_copies.rs",
 ]
 
 [lib]

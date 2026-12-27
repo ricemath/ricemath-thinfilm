@@ -1,1 +1,2 @@
 Plan: find why the 19 gate-fact tests fail (Basics, Fixture reader, Angles, Plane, Incoherent, Stack, Ellipsometry); fix the source/test that breaks them; run only those tests.
+- 2026-12-27T20:59:48Z launcher: no commit for 57 s; 88 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-e051abce935d4b7985bca7b4931a89ac.md.

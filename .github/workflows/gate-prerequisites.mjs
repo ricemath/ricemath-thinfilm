@@ -268,10 +268,6 @@ test('CI runs setup, prerequisite tests, and the gate in order with pinned actio
   assert.match(workflow, /^on:\n {2}push:\n {4}branches: \[main, 'dev-\*', 'release\/\*\*'\]\n {4}tags: \['\*\*'\]\n {2}pull_request:\n/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  assert.match(workflow, /node-version: 22/);
-  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
   const commands = [
     'bash .github/workflows/gate-setup.sh',
     'node --test .github/workflows/gate-prerequisites.mjs',
@@ -330,30 +326,36 @@ for (const [name, mutate, message] of [
   });
 }
 
-// Each tool that the gate uses must be installed by the setup script or be part of the runner image.
+// The tools come from the shared gate image, so the setup script must install none.
 const setupText = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
-const setupMarks = {
-  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@v',
-  goimports: 'cmd/goimports@v', 'golangci-lint': 'golangci-lint@v', staticcheck: 'cmd/staticcheck@v',
-  mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==', mkoctfile: 'octave-dev',
-  octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', ruff: 'ruff==',
-  tsc: 'typescript@', eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==',
-  pytest: 'pytest==',
-};
-const runnerImage = new Set(['c++', 'cargo', 'cc', 'g++', 'gcc', 'go', 'node', 'perl', 'prove',
-  'python3', 'rustup']);
-for (const tool of [...tools, 'maturin', 'pytest']) {
-  test(`setup installs ${tool} or the runner image has it`, () => {
-    if (runnerImage.has(tool)) return;
-    assert.ok(setupMarks[tool], `no setup rule for tool ${tool}`);
-    assert.ok(setupText.includes(setupMarks[tool]), `setup does not install tool ${tool}`);
-  });
-}
-test('setup fetches the Cargo.lock of python/pyo3', () => {
-  assert.ok(setupText.includes('--manifest-path python/pyo3/Cargo.toml'), 'setup does not fetch python/pyo3');
+const installers = /\b(?:apt-get|apt|sudo|npm install|npm i |pip3? install|go install|rustup (?:toolchain|target|component) (?:install|add)|cargo install|gem install|cpanm|brew install)\b/;
+test('setup script installs no tool', () => {
+  for (const line of setupText.split('\n')) {
+    assert.doesNotMatch(line, installers, `setup must not install a tool: ${line}`);
+  }
+});
+test('setup script fetches every tracked Cargo.lock with cargo fetch --locked', () => {
+  assert.match(setupText, /git ls-files '\*Cargo\.lock'/);
+  assert.match(setupText, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
 test('gate requires maturin', () => {
   assert.match(source, /command -v maturin/);
+});
+test('gate job runs in the shared image by sha256 digest', (t) => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^ {4}container:\n {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m);
+  assert.doesNotMatch(workflow, /ghcr\.io\/ricemath\/ricemath-gate:/);
+  const result = checkWorkflow(t, workflow);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+test('gate checkout has full history', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n {8}with:\n {10}fetch-depth: 0\n/);
+});
+test('gate job marks the workspace as a safe directory', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^ {6}- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
 });
 
 function assertWheelLicenceWorkflow(text) {

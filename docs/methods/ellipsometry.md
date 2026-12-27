@@ -17,8 +17,21 @@ Calculates the pseudo dielectric function of the two-phase model (one bare surfa
 layer) from r_p, r_s, the ambient index n0 and the angle phi.
 Equation: eps = n0^2 sin^2(phi) (1 + tan^2(phi) ((1 - rho)/(1 + rho))^2).
 Steps: finite amplitudes, n0 > 0, 0 < phi < pi/2; rho = r_p/r_s; g = (1 - rho)/(1 + rho);
-eps = (1 + g^2 tan^2(phi)) (n0 sin(phi))^2; result checked finite. The equation is that of the
-named source, which was not read.
+eps = (1 + g^2 tan^2(phi)) (n0 sin(phi))^2; result checked finite. 
+
+Derivation. For one interface with the ambient index n0, the angle phi and the sample index
+eps^(1/2): qi = n0 cos(phi), qt = n0 q' with q' = sqrt(eps/n0^2 - sin^2 phi) (the normal index
+over n0). Write c = cos phi, s = sin phi, eta = eps/n0^2 = q'^2 + s^2. From `fresnel_reflection`:
+r_s = (c - q')/(c + q') and r_p = (eta c - q')/(eta c + q') (divide numerator and denominator
+of the P formula by n0^3). With eta = q'^2 + s^2:
+(eta c - q')(c + q') = (c^2 - q'^2)(s^2 - c q') and (eta c + q')(c - q') = (c^2 - q'^2)(s^2 + c q')
+(expand and use c^2 + s^2 = 1), so for c^2 != q'^2
+rho = r_p/r_s = (s^2 - c q')/(s^2 + c q') = (s tan(phi) - q')/(s tan(phi) + q').
+Solve for q': rho (s tan(phi) + q') = s tan(phi) - q', so q' = s tan(phi) (1 - rho)/(1 + rho).
+Then eps = n0^2 (q'^2 + s^2) = n0^2 sin^2(phi) (1 + tan^2(phi) ((1 - rho)/(1 + rho))^2), the
+equation of the code. The result does not depend on the sign (the branch) of q' because only q'^2
+enters. For rho = -1 the division is not finite and the code reports the error. The test in
+`tests/citation_values.rs` forms rho from a chosen eps and checks that eps comes back.
 
 ## stack_ellipsometric_angles
 
@@ -41,3 +54,8 @@ Calculates [N, S, C] = [cos(2 psi), sin(2 psi) cos(delta), sin(2 psi) sin(delta)
 
 Calculates `pseudo_dielectric` for rho = `rho_from_angles` (psi, delta) and r_s = 1, so that
 r_p = rho. Errors: those of the two functions.
+
+Derivation. `rho_from_angles` gives rho = tan(psi) exp(i delta) (the definition of psi and
+delta). With r_s = 1 the ratio r_p/r_s is r_p = rho, and the equation of `pseudo_dielectric`
+uses only this ratio (see its derivation), so the result is
+eps = n0^2 sin^2(phi) (1 + tan^2(phi) ((1 - rho)/(1 + rho))^2) with that rho.

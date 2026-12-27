@@ -78,5 +78,46 @@ same sign, a is not 0, and a and e do not have opposite signs. Then sa, sb, sc, 
 square roots of |a|, |b| (inner + m), |c| (m + outer), |e| (outer sqrt(substrate) + inner
 sqrt(ambient)); phase p1 = atan2(outer sa sb, se sc), p2 = atan2(inner sa sc, se sb);
 thickness = p / (2 pi n) lambda for each layer, checked finite.
-No source is named and no derivation of these closed forms from the zero-reflectance condition
-is written here, so the function stays in the gap list.
+
+Derivation. Symbols: P = ambient, O = outer, I = inner, S = substrate (indices), x = T1^2 and
+y = T2^2 with T1 = tan(phase of the outer layer) and T2 = tan(phase of the inner layer); the
+phase of a layer is 2 pi n d/lambda (normal incidence). The code symbols are
+a = S - P, b = I - m, c = m - O, e = O sqrt(S) - I sqrt(P), m = sqrt(P S). Put
+alpha = O^2 - P S = -c (m + O), beta = I^2 - P S = b (I + m), gamma = O^2 S - I^2 P =
+e (O sqrt(S) + I sqrt(P)), delta = S - P = a.
+Starting equation (the characteristic matrix of a lossless layer, normal incidence): the
+admittance seen at the top of a layer of index n and tan-phase T over a medium of admittance Y
+is n (Y + i n T)/(n + i Y T). The reflectance is 0 exactly when the admittance of the whole
+stack equals P. The inner layer on the substrate gives Y = I (S + i I T2)/(I + i S T2). The outer
+layer must give P: O (Y + i O T1)/(O + i Y T1) = P, thus Y = O (P - i O T1)/(O - i P T1).
+Real and imaginary part of both forms of Y (multiply by the conjugate of the denominator):
+Re Y = O^2 P (1 + x)/(O^2 + P^2 x) = I^2 S (1 + y)/(I^2 + S^2 y),
+|Y|^2 = O^2 (P^2 + O^2 x)/(O^2 + P^2 x) = I^2 (S^2 + I^2 y)/(I^2 + S^2 y).
+Divide |Y|^2 by Re Y to remove the denominators: (P^2 + O^2 x)/(P (1 + x)) = (S^2 + I^2 y)/(S (1 + y)).
+Cross-multiplied, the two equations are bilinear in x and y:
+(A) gamma x y + S alpha x - P beta y - S P delta = 0,
+(B) P S gamma x y + I^2 P alpha x - O^2 S beta y - O^2 I^2 delta = 0.
+The pair x = y = -1 (T = +-i, no layer) solves both and is excluded (a real phase has real T).
+Eliminate y (both equations are linear in y; the resultant of A and B) and get
+P alpha gamma (I^2 - S^2) x^2 - [gamma delta (I^2 O^2 - S^2 P^2) + alpha beta (I^2 P^2 - S^2 O^2)] x
++ P O^2 beta delta (I^2 - S^2) = 0. The root x = -1 is that excluded pair, and the product of the
+roots is O^2 beta delta/(alpha gamma), so the other root is
+x = -O^2 beta delta/(alpha gamma) = O^2 |a| |b| (I + m)/(|e| (O sqrt(S) + I sqrt(P)) |c| (m + O))
+after the signs below. The problem is symmetric when light goes the other way (P <-> S,
+O <-> I, x <-> y; A and B change only their sign), which gives y = -I^2 alpha delta/(beta gamma).
+So T1 = O sa sb/(se sc) and T2 = I sa sc/(se sb) with the sa, sb, sc, se of the code, and
+the phases are p1 = atan2(O sa sb, se sc) and p2 = atan2(I sa sc, se sb), both in (0, pi/2]
+(se = 0 gives pi/2).
+Conditions: x > 0 and y > 0 need beta/alpha < 0 (so b and c have the same sign, since
+alpha = -c (m + O) and beta = b (I + m)) and delta/gamma > 0 (so a and e do not have opposite
+signs); delta = 0 (a = 0) gives x = y = 0 (no layer is needed, and the code reports
+`NoValue`). In every other case there is no real solution: the code returns `NoValue`.
+Signs of T: the imaginary parts give O T1 (P^2 - O^2)/(O^2 + P^2 x) = I T2 (I^2 - S^2)/(I^2 + S^2 y),
+so T1 and T2 have the same sign when (P - O)(I - S) > 0. For P < S and delta/gamma > 0, beta/alpha < 0 one
+finds O > P and I < S in both branches (alpha < 0 < beta: O^2 > I^2 P/S > P^2 and I^2 < O^2 S/P < S^2;
+alpha > 0 > beta: O^2 > P S > P^2 and I^2 < P S < S^2), so (P - O)(I - S) > 0; P > S follows by the
+symmetry. The overall sign of (T1, T2) is the second solution (phases pi minus p, that is the thickness
+lambda/(2 n) minus d in each layer); the function returns the one in (0, pi/2].
+The case of four equal indices has no layer effect at all, and the code returns the quarter
+wave (wavelength/2)/outer/2 for both. The test in `tests/citation_values.rs` inserts the thicknesses
+into the admittance recursion and checks that the reflectance is 0.

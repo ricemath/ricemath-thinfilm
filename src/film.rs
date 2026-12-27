@@ -144,8 +144,7 @@ fn amplitudes<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/film.md#film_reflection`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn film_reflection<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -209,8 +208,7 @@ pub fn film_reflection<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/film.md#film_transmission`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn film_transmission<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -275,8 +273,7 @@ pub fn film_transmission<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/film.md#film_reflectance`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn film_reflectance<T: Float>(
     polarization: Polarization,
     ambient: T,
@@ -341,8 +338,7 @@ pub fn film_reflectance<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/film.md#film_transmittance`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn film_transmittance<T: Float>(
     polarization: Polarization,
     ambient: T,

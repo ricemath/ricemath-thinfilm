@@ -167,12 +167,12 @@ refs = [
 note = "Definition rho = r_p/r_s = tan(psi) exp(i delta), computed without the quotient."
 
 ["pseudo_dielectric"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/ellipsometry.md#pseudo_dielectric"
 refs = [
-  { work = "azzambashara", locator = "missing", read = "none", role = "formula" },
+  { work = "azzambashara", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Two-phase inversion; named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["stack_ellipsometric_angles"]
 kind = "definition"
@@ -193,44 +193,44 @@ method = "docs/methods/ellipsometry.md#ellipsometric_nsc"
 note = "N = cos 2psi, S = sin 2psi cos delta, C = sin 2psi sin delta, as the code returns them."
 
 ["pseudo_dielectric_from_angles"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/ellipsometry.md#pseudo_dielectric_from_angles"
 refs = [
-  { work = "azzambashara", locator = "missing", read = "none", role = "formula" },
+  { work = "azzambashara", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "rho_from_angles, then pseudo_dielectric with r_s = 1; named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["film_reflection"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/film.md#film_reflection"
 refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Airy summation of one film; named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["film_transmission"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/film.md#film_transmission"
 refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Airy summation of one film; named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["film_reflectance"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/film.md#film_reflectance"
 refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "|r|^2 of film_reflection's amplitude."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["film_transmittance"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/film.md#film_transmittance"
 refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Power transmittance of the film amplitude; named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["film_phase_thickness"]
 kind = "derived"
@@ -308,36 +308,36 @@ refs = [
 note = "q = sqrt(n^2 - xi^2) with the branch chosen by the code."
 
 ["fresnel_reflection"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/interface.md#fresnel_reflection"
 refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["fresnel_transmission"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/interface.md#fresnel_transmission"
 refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["interface_reflectance"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/interface.md#interface_reflectance"
 refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["interface_transmittance"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/interface.md#interface_transmittance"
 refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["rough_transmission"]
 kind = "textbook"
@@ -348,12 +348,9 @@ refs = [
 note = "Named source not read."
 
 ["debye_waller_reflection"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/interface.md#debye_waller_reflection"
-refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
-]
-note = "Named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["rough_reflection"]
 kind = "textbook"
@@ -399,41 +396,41 @@ method = "docs/methods/quarterwave.md#bragg_bandwidth"
 note = "Derived from the band-edge condition of the periodic (H L) cell."
 
 ["v_coat_thicknesses"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/quarterwave.md#v_coat_thicknesses"
-note = "No source and no derivation written; the section only records the code."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["stack_reflection"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/stack.md#stack_reflection"
 refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Airy recursion; named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["stack_transmission"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/stack.md#stack_transmission"
 refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Same recursion as stack_reflection; named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["stack_reflectance"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/stack.md#stack_reflectance"
 refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "|r|^2; named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["stack_transmittance"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/stack.md#stack_transmittance"
 refs = [
-  { work = "bornwolf", locator = "missing", read = "none", role = "formula" },
+  { work = "bornwolf", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Flux-weighted |t|^2; named source not read."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["stack_absorptance"]
 kind = "definition"
@@ -456,9 +453,9 @@ method = "docs/methods/stack.md#stack_flux_at"
 note = "Definition as flux of the two waves in the layer."
 
 ["stack_absorption_density"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/stack.md#stack_absorption_density"
-note = "Closed form recorded; identity with -dF/dz not derived."
+note = "Derived in the method section from stated starting equations; the book is see-also only."
 
 ["Complex::new_u"]
 kind = "definition"

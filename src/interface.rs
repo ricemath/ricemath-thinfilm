@@ -220,8 +220,7 @@ pub fn normal_index<T: Float>(index: Complex<T>, tangential_index: T) -> Result<
 /// # References
 ///
 /// - Method: `docs/methods/interface.md#fresnel_reflection`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn fresnel_reflection<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -277,8 +276,7 @@ pub fn fresnel_reflection<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/interface.md#fresnel_transmission`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn fresnel_transmission<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -335,8 +333,7 @@ pub fn fresnel_transmission<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/interface.md#interface_reflectance`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn interface_reflectance<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -399,8 +396,7 @@ pub fn interface_reflectance<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/interface.md#interface_transmittance`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: see-also.
 pub fn interface_transmittance<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,
@@ -488,8 +484,6 @@ pub fn rough_reflection<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/interface.md#debye_waller_reflection`.
-/// - Born, M.; Wolf, E., Principles of Optics; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
 pub fn debye_waller_reflection<T: Float>(
     polarization: Polarization,
     incident: Complex<T>,

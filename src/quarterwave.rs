@@ -295,7 +295,6 @@ pub fn quarter_wave_ar_reflectance<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/quarterwave.md#v_coat_thicknesses`.
-/// - Gap: no named source and no full derivation written.
 pub fn v_coat_thicknesses<T: Float>(
     ambient: T,
     outer: T,

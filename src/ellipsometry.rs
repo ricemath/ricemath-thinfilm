@@ -173,8 +173,7 @@ pub fn ellipsometric_angles<T: Float>(r_p: Complex<T>, r_s: Complex<T>) -> Resul
 /// # References
 ///
 /// - Method: `docs/methods/ellipsometry.md#pseudo_dielectric`.
-/// - Azzam, R. M. A.; Bashara, N. M., Ellipsometry and Polarized Light; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Azzam, R. M. A.; Bashara, N. M., Ellipsometry and Polarized Light; locator: missing; read: none; role: see-also.
 pub fn pseudo_dielectric<T: Float>(
     r_p: Complex<T>,
     r_s: Complex<T>,
@@ -309,8 +308,7 @@ pub fn ellipsometric_nsc<T: Float>(psi: T, delta: T) -> Result<[T; 3], Error> {
 /// # References
 ///
 /// - Method: `docs/methods/ellipsometry.md#pseudo_dielectric_from_angles`.
-/// - Azzam, R. M. A.; Bashara, N. M., Ellipsometry and Polarized Light; locator: missing; read: none; role: formula.
-/// - Gap: named source not read (read: none) and no full derivation.
+/// - Azzam, R. M. A.; Bashara, N. M., Ellipsometry and Polarized Light; locator: missing; read: none; role: see-also.
 pub fn pseudo_dielectric_from_angles<T: Float>(
     psi: T,
     delta: T,

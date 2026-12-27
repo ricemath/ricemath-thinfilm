@@ -8,18 +8,15 @@ use std::process::Command;
 const SHORT_NAME: &str = "libricemath_thinfilm_capi.so";
 
 fn shared_library() -> Result<PathBuf, Box<dyn Error>> {
-    // The test binary lives in target/<profile>/deps/, the cdylib in target/<profile>/.
+    // The cdylib is written to target/<profile>/ by `cargo build -p ricemath-thinfilm-capi`.
+    // Walk up from the test binary to the first folder that holds it.
     let exe = std::env::current_exe()?;
-    let profile = exe
-        .parent()
-        .and_then(Path::parent)
-        .ok_or("no profile folder above the test binary")?;
-    let path = profile.join(SHORT_NAME);
-    if path.exists() {
-        Ok(path)
-    } else {
-        Err(format!("shared library not found at {}", path.display()).into())
-    }
+    exe.ancestors()
+        .map(|folder| folder.join(SHORT_NAME))
+        .find(|path| path.exists())
+        .ok_or_else(|| {
+            format!("{SHORT_NAME} not found above {}; run cargo build -p ricemath-thinfilm-capi first", exe.display()).into()
+        })
 }
 
 fn readelf(args: &[&str]) -> Result<String, Box<dyn Error>> {
@@ -65,9 +62,9 @@ fn program_linked_by_full_path_needs_only_short_name() -> Result<(), Box<dyn Err
     let program = dir.join("linked_by_full_path");
     let status = Command::new("cc")
         .arg("-std=c99")
+        .arg("-Wl,--no-as-needed")
         .arg(&source)
         .arg(&library)
-        .arg("-Wl,--no-as-needed")
         .arg("-o")
         .arg(&program)
         .status()?;

@@ -6,7 +6,7 @@ ricemaththinfilm is the R package of this library. It gives you the thin-film fu
 
 ## What it does and how to install it
 
-The package calls the compiled C library of this project. Build the C library first with `cargo build --release -p ricemath-thinfilm-capi`. Then install the package from the folder `r/` with `R CMD INSTALL r`, and make sure that the C library in `target/release` is on `LD_LIBRARY_PATH` when you run R.
+The package calls the compiled C library of this project. Build the C library first with `cargo build --release -p ricemath-thinfilm-capi`. Then install the package from the folder `r/` with `R CMD INSTALL r`. The package links the static library (`libricemath_thinfilm_capi.a`) into itself, so the installed package loads without the build folder and without `LD_LIBRARY_PATH`.
 
 ## Quick start
 
@@ -46,6 +46,7 @@ The functions above are unchanged. If you want the uncertainty of a result, pass
 
 Plain call and uncertain call side by side (`x` is an object of the class `uncertain` with the nominal value 1.5 and the standard deviation 0.01, made by the package that you use for uncertain numbers):
 
+<!-- example: call shape only, not run by the tests -->
 ```r
 brewster_angle(1.0, 1.5)   # plain call: a number
 brewster_angle(1.0, x)     # uncertain call: value, std_dev and the correlations of x

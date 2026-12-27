@@ -2009,7 +2009,7 @@ For a worked example, warnings, unavailable outputs and correlated inputs, read 
 | `expected_value`, `found_value` | Optional double details, present only when set by C |
 
 Shape, type, integer-conversion and argument failures before the core call can still throw in either form. Wrapper argument errors use `ricemath:thinfilm:arguments`; integer and polarization checks use `ricemath:thinfilm:invalid_input`. For an array failure no partial numerical result is returned. Error details belong
-to each call; the C library stores no error state. `version()` has just one output and no error form. The C-only `rm_thinfilm_error_kind` and `rm_thinfilm_error_kind_name` helpers have no separate MATLAB function; the gateway places their decoded kind in `err`.
+to each call; the C library stores no error state. `version()` has just one output and no error form. The C-only `rm_thinfilm_error_kind` and `rm_thinfilm_error_kind_name` helpers have no separate MATLAB function; its gateway places their decoded kind in `err`.
 
 
 ## Number types

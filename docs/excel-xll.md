@@ -216,7 +216,7 @@ specification linked from the C API guide.
 
 ## Example
 
-The harness prints three successful UDF results from the angles,
+These examples show three successful UDF results from the angles,
 quarter-wave and colour modules, then a `#NUM!` case. Numeric output uses
 12 significant digits (`%.12g`, omitting trailing zeros). Lengths are
 nanometres in the quarter-wave example; the first result is radians.

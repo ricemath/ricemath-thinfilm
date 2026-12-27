@@ -3409,6 +3409,8 @@ library into the firmware. Panic capture requires `std`.
 
 ### Example checks
 
+The example is `capi/examples/example.c`. Its expected output is in [Quick start](#quick-start).
+
 The gate compiles it against the static and the shared library and compares each output with this block.
 
 ### The header and the gate checks

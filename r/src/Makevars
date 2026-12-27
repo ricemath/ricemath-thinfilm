@@ -1,5 +1,7 @@
 # The ricemath-thinfilm C library. The gate sets both folders; the defaults serve a checkout.
+# The static library is linked into the package, so the installed package does not need the
+# build folder of the C library at run time (no -rpath to it, no shared library to find).
 RICEMATH_THINFILM_INCLUDE_DIR ?= ../../capi/include
 RICEMATH_THINFILM_LIB_DIR ?= ../../target/release
 PKG_CPPFLAGS = -I"$(RICEMATH_THINFILM_INCLUDE_DIR)"
-PKG_LIBS = -L"$(RICEMATH_THINFILM_LIB_DIR)" -Wl,-rpath,"$(RICEMATH_THINFILM_LIB_DIR)" -lricemath_thinfilm_capi
+PKG_LIBS = "$(RICEMATH_THINFILM_LIB_DIR)/libricemath_thinfilm_capi.a" -ldl -lpthread -lm

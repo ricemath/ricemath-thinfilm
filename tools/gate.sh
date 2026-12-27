@@ -263,6 +263,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "NOTICE has the licence texts of the compiled crates (third_party_notices --check)"
+python3 -I tools/third_party_notices.py --check || fail "NOTICE is old; run python3 -I tools/third_party_notices.py --write"
+
 step "GitHub Actions pins are 40-hex shas, no nonexistent publish pin (standard-library check)"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test

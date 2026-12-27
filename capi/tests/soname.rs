@@ -13,7 +13,12 @@ fn shared_library() -> Result<PathBuf, Box<dyn Error>> {
     // target/debug and target/release of the target folder above the test binary.
     let exe = std::env::current_exe()?;
     exe.ancestors()
-        .flat_map(|folder| [folder.join(SHORT_NAME), folder.join("release").join(SHORT_NAME)])
+        .flat_map(|folder| {
+            [
+                folder.join(SHORT_NAME),
+                folder.join("release").join(SHORT_NAME),
+            ]
+        })
         .find(|path| path.exists())
         .ok_or_else(|| {
             format!(

@@ -1,6 +1,6 @@
 //! Linux check: the shared library has the SONAME lib<name>.so, and a program linked with its full path needs only the short name.
 #![cfg(target_os = "linux")]
-use std::error::Error;
+use core::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;

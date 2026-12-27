@@ -227,7 +227,7 @@ def self_test() -> None:
     ok = page + "\n## Technical notes\n\nSee PLAN.md\n"
     assert check_user_page("go/README.md", ok, funcs, plain) == [], "technical notes"
     prep = page.split("### NewRafterLength")[0] + PREP + "\n\n" + FOOTER + "\n"
-    assert check_user_page("kotlin/README.md", prep, funcs, plain) == [], "in preparation"
+    assert not check_user_page("kotlin/README.md", prep, funcs, plain), "in preparation"
     assert check_user_page("kotlin/README.md", prep.replace(PREP, ""), funcs, plain), "ready"
     assert check_user_page("x.md", "no marker, PLAN.md", funcs, plain) == []
     print("self-test ok")

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Source package: `tools/python/build_sdist.sh OUT_FOLDER` builds the Python source package (gate and `wheels.yml` source job). It moves the `python/` copies of `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` out before `maturin sdist` and puts them back at exit, because maturin stops when they are there. `tests/sdist_licence_copies.rs` checks the script and that no workflow runs `maturin sdist` directly.
+
 - Licence: `NOTICE` now has the licence texts of the crates that compiled packages contain (libm, libc, once_cell, pyo3, pyo3-ffi, and the Rust standard library notice). `tools/third_party_notices.py --write` writes that section and the gate runs `--check`. libm is listed as MIT only. The wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` (`license-files` in `python/pyproject.toml`); the npm package and the C archive copy the same `NOTICE`, checked with `cmp` in their build steps.
 
 - Tests: the C tests of `capi/tests/integration.rs` and `capi/tests/page_examples.rs` share one helper (`capi/tests/capi_library/mod.rs`). It builds the static library with `cargo build --offline --locked --release -p ricemath-thinfilm-capi` into `<repository>/target/capi-tests` and reads it from there, so the tests pass when `CARGO_TARGET_DIR` is set (Alpine and emulated CI jobs) and when it is not. `CARGO_BUILD_TARGET` is removed for that build. A failed build or nm error now shows its error text and the path. No test is deleted or skipped; no result changes.

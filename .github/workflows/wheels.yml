@@ -67,7 +67,6 @@ jobs:
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
           "$py/python" -I tools/python/check_wheel_licences.py wheelhouse
-          cd ..
           "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           cargo run --locked --quiet --release -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv

@@ -378,7 +378,7 @@ test('wheel licence workflow: builds stage and check licences, changed copy is r
   assertWheelLicenceWorkflow(wheelsText);
   const mutations = [
     [wheelsText.replace('bash tools/python/stage_licences.sh\n          cd python', 'cd python'), /stage licence files first/],
-    [wheelsText.replace('python3 -I tools/python/check_wheel_licences.py wheelhouse\n', ''), /each wheel job must check/],
+    [wheelsText.replace(/^.*tools\/python\/check_wheel_licences\.py.*\n/gm, ''), /each wheel job must check/],
   ];
   for (const [changed, message] of mutations) {
     assert.notEqual(changed, wheelsText, 'mutation must change the workflow text');

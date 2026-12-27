@@ -135,3 +135,7 @@ Each call in progress uses its own detail struct; the library stores no error st
 
 1. An Ada row edits only `ada/` (sources in `ada/src/`, tests in `ada/tests/`), and its own spec, body and test files. It does not edit `tools/gate.sh`: the Ada steps are in the gate since part 1. Every new file is in a folder.
 2. A lint exception is `pragma Warnings (Off, "<text>")` or `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>")` on the smallest span, with a one-line reason, and a `pragma Warnings (On, ...)` or `Exempt_Off` after it. A row never weakens `ada/ricemath_thinfilm.gpr` or `ada/gnatcheck.rules`. A unit with float arithmetic has `SPARK_Mode => Off` and a one-line reason; the other units have `On`.
+
+## 8. Kotlin, PHP, Swift and Visual Basic folders (`kotlin/`, `php/`, `swift/`, `vb/`)
+
+1. Each folder has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.

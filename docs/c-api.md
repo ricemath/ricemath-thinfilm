@@ -36,6 +36,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_thinfilm_capi -l
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library names itself, not its build folder: on Linux it has the SONAME `libricemath_thinfilm_capi.so`, and on macOS its install name is `@rpath/libricemath_thinfilm_capi.dylib`. A program finds it through the library path or an rpath set at link time, or in a standard folder where it is installed.
+
 ## Prebuilt archives
 
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-thinfilm/releases).

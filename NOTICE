@@ -24,5 +24,5 @@ repository: the Rust code is written new from the mathematical relations.
    Used only by the generator, for route X values and for the float64 and float32 mirror of the
    methods that sets the tolerance factors of the fixtures. No code of it is in this repository.
 
-5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
-   the crate).
+5. libm (Rust crate), the only dependency, MIT (its Cargo.toml says so; its licence text is in
+   the section "Licence texts of the code that compiled packages contain" below).

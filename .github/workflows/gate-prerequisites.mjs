@@ -376,7 +376,12 @@ function assertWheelLicenceWorkflow(text) {
 
 test('wheel licence workflow: builds stage and check licences, changed copy is refused', () => {
   assertWheelLicenceWorkflow(wheelsText);
-  const changed = wheelsText.replace('bash tools/python/stage_licences.sh\n          cd python', 'cd python');
-  assert.notEqual(changed, wheelsText, 'mutation must change the workflow text');
-  assert.throws(() => assertWheelLicenceWorkflow(changed), /stage licence files first/);
+  const mutations = [
+    [wheelsText.replace('bash tools/python/stage_licences.sh\n          cd python', 'cd python'), /stage licence files first/],
+    [wheelsText.replace('python3 -I tools/python/check_wheel_licences.py wheelhouse\n', ''), /each wheel job must check/],
+  ];
+  for (const [changed, message] of mutations) {
+    assert.notEqual(changed, wheelsText, 'mutation must change the workflow text');
+    assert.throws(() => assertWheelLicenceWorkflow(changed), message);
+  }
 });

@@ -66,7 +66,7 @@ jobs:
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
-          python3 -I tools/python/check_wheel_licences.py wheelhouse
+          "$py/python" -I tools/python/check_wheel_licences.py wheelhouse
           cd ..
           "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"

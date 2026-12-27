@@ -687,6 +687,10 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 
+step "Python: licence files and NOTICE copied from the root into python/ (kept out of git)"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+cmp -s NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE after the copy"
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/python/fixture_results.tsv

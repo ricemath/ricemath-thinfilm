@@ -355,3 +355,33 @@ test('setup fetches the Cargo.lock of python/pyo3', () => {
 test('gate requires maturin', () => {
   assert.match(source, /command -v maturin/);
 });
+
+function assertWheelLicenceWorkflow(text) {
+  const steps = text.split(/^      - /m).filter((step) => step.includes('run:'));
+  const builds = steps.filter((step) => /maturin build/.test(step));
+  assert.ok(builds.length > 0, 'wheel workflow must contain maturin builds');
+  for (const step of builds) {
+    const buildAt = step.indexOf('maturin build');
+    const stageAt = step.indexOf('tools/python/stage_licences.sh');
+    assert.ok(stageAt >= 0 && stageAt < buildAt, 'each maturin build must stage licence files first');
+  }
+  const wheelJobs = text.split(/^  [a-zA-Z0-9_-]+:\n/m).filter((job) => /maturin build/.test(job));
+  for (const job of wheelJobs) {
+    const uploadAt = job.indexOf('actions/upload-artifact@');
+    const checkAt = job.indexOf('tools/python/check_wheel_licences.py');
+    assert.ok(checkAt >= 0, 'each wheel job must check its built wheels');
+    assert.ok(uploadAt < 0 || checkAt < uploadAt, 'wheel licence check must precede artifact upload');
+  }
+}
+
+test('wheel licence workflow: builds stage and check licences, changed copy is refused', () => {
+  assertWheelLicenceWorkflow(wheelsText);
+  const mutations = [
+    [wheelsText.replace('bash tools/python/stage_licences.sh\n          cd python', 'cd python'), /stage licence files first/],
+    [wheelsText.replace(/^.*tools\/python\/check_wheel_licences\.py.*\n/gm, ''), /each wheel job must check/],
+  ];
+  for (const [changed, message] of mutations) {
+    assert.notEqual(changed, wheelsText, 'mutation must change the workflow text');
+    assert.throws(() => assertWheelLicenceWorkflow(changed), message);
+  }
+});

@@ -263,6 +263,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "NOTICE has the licence texts of the compiled crates (third_party_notices --check)"
+python3 -I tools/third_party_notices.py --check || fail "NOTICE is old; run python3 -I tools/third_party_notices.py --write"
+
 step "GitHub Actions pins are 40-hex shas, no nonexistent publish pin (standard-library check)"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
@@ -684,6 +687,10 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 
+step "Python: licence files and NOTICE copied from the root into python/ (kept out of git)"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+cmp -s NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE after the copy"
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-thinfilm-wasm --example fixture_results > target/python/fixture_results.tsv
@@ -708,6 +715,20 @@ find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmaththinfilm-*.whl' -delete
 (cd python && CARGO_NET_OFFLINE=true maturin build --release --locked --quiet -o "$WHEEL_DIR")
 WHEELS=$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmaththinfilm-0.1.2-cp311-abi3-*.whl')
 test "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 || fail "expected exactly one pyrmaththinfilm-0.1.2-cp311-abi3-*.whl, found: $WHEELS"
+python3 -I - "$WHEELS" <<'PYTHON' || fail "wheel licence files differ from the root LICENSE-MIT, LICENSE-APACHE and NOTICE"
+import sys
+import zipfile
+from pathlib import Path
+
+root = Path.cwd()
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        inside = [n for n in wheel.namelist() if n.endswith(".dist-info/licenses/" + name)]
+        if len(inside) != 1:
+            sys.exit(f"wheel has no single {name} in its dist-info: {inside}")
+        if wheel.read(inside[0]) != (root / name).read_bytes():
+            sys.exit(f"wheel {name} differs from the root file")
+PYTHON
 test ! -e target/wheel-venv || find target/wheel-venv -mindepth 1 -delete
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"

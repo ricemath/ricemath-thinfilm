@@ -9,10 +9,11 @@ const SHORT_NAME: &str = "libricemath_thinfilm_capi.so";
 
 fn shared_library() -> Result<PathBuf, Box<dyn Error>> {
     // The cdylib is written to target/<profile>/ by `cargo build -p ricemath-thinfilm-capi`.
-    // Walk up from the test binary to the first folder that holds it.
+    // `cargo test` does not build it, so the gate builds target/release first; look in
+    // target/debug and target/release of the target folder above the test binary.
     let exe = std::env::current_exe()?;
     exe.ancestors()
-        .map(|folder| folder.join(SHORT_NAME))
+        .flat_map(|folder| [folder.join(SHORT_NAME), folder.join("release").join(SHORT_NAME)])
         .find(|path| path.exists())
         .ok_or_else(|| {
             format!(

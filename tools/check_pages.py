@@ -9,7 +9,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-thinfilm/blob/main/"
-_UC = BASE + "docs/pages/under-construction.md#"
 _LINKS = [
     ("Rust", BASE + "README.md"),
     ("Go", BASE + "go/README.md"),
@@ -20,14 +19,14 @@ _LINKS = [
     ("Perl", BASE + "docs/perl.md"),
     ("Java", BASE + "java/README.md"),
     ("Ada", BASE + "docs/ada.md"),
-    ("Kotlin (under construction)", _UC + "kotlin"),
+    ("Kotlin", BASE + "kotlin/README.md"),
     ("Fortran", BASE + "fortran/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"),
     ("Excel", BASE + "docs/excel.md"),
-    ("PHP (under construction)", _UC + "php"),
-    ("Swift (under construction)", _UC + "swift"),
-    ("Visual Basic (under construction)", _UC + "vb"),
+    ("PHP", BASE + "php/README.md"),
+    ("Swift", BASE + "swift/README.md"),
+    ("Visual Basic", BASE + "vb/README.md"),
     ("COBOL", BASE + "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LINKS)
@@ -40,6 +39,7 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
+PREP = "<!-- package: in preparation -->"
 BANNED = [
     "factory-progress",
     "dev-0",
@@ -62,6 +62,10 @@ PAGES = [
     "fortran/README.md",
     "r/README.md",
     "cobol/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 ]
 PLAIN = "**In plain words:**"
@@ -152,7 +156,7 @@ def check_user_page(name: str, text: str, funcs: list[str], plain: dict[str, str
         faults.append("## Release notes is missing")
     body = split_technical(text)
     faults += [f"banned text: {b}" for b in BANNED if b in body]
-    if not special:
+    if not special and PREP not in text:
         faults += check_coverage(text, funcs, plain)
     return [f"{name}: {f}" for f in faults]
 
@@ -222,6 +226,9 @@ def self_test() -> None:
         assert check_user_page("go/README.md", text, funcs, plain), label
     ok = page + "\n## Technical notes\n\nSee PLAN.md\n"
     assert check_user_page("go/README.md", ok, funcs, plain) == [], "technical notes"
+    prep = page.split("### NewRafterLength")[0] + PREP + "\n\n" + FOOTER + "\n"
+    assert check_user_page("kotlin/README.md", prep, funcs, plain) == [], "in preparation"
+    assert check_user_page("kotlin/README.md", prep.replace(PREP, ""), funcs, plain), "ready"
     assert check_user_page("x.md", "no marker, PLAN.md", funcs, plain) == []
     print("self-test ok")
 

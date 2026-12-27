@@ -764,7 +764,7 @@ PYTHON
 SDIST_DIR="$PWD/target/sdist-out"
 mkdir -p "$SDIST_DIR"
 find "$SDIST_DIR" -maxdepth 1 -name 'pyrmaththinfilm-*.tar.gz' -delete
-(cd python && CARGO_NET_OFFLINE=true maturin sdist --out "$SDIST_DIR")
+CARGO_NET_OFFLINE=true bash tools/python/build_sdist.sh "$SDIST_DIR"
 python3 -I - "$SDIST_DIR" <<'PYTHON'
 import sys
 import tarfile

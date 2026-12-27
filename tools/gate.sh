@@ -715,6 +715,20 @@ find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmaththinfilm-*.whl' -delete
 (cd python && CARGO_NET_OFFLINE=true maturin build --release --locked --quiet -o "$WHEEL_DIR")
 WHEELS=$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmaththinfilm-0.1.2-cp311-abi3-*.whl')
 test "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 || fail "expected exactly one pyrmaththinfilm-0.1.2-cp311-abi3-*.whl, found: $WHEELS"
+python3 -I - "$WHEELS" <<'PYTHON' || fail "wheel licence files differ from the root LICENSE-MIT, LICENSE-APACHE and NOTICE"
+import sys
+import zipfile
+from pathlib import Path
+
+root = Path.cwd()
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        inside = [n for n in wheel.namelist() if n.endswith(".dist-info/licenses/" + name)]
+        if len(inside) != 1:
+            sys.exit(f"wheel has no single {name} in its dist-info: {inside}")
+        if wheel.read(inside[0]) != (root / name).read_bytes():
+            sys.exit(f"wheel {name} differs from the root file")
+PYTHON
 test ! -e target/wheel-venv || find target/wheel-venv -mindepth 1 -delete
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"

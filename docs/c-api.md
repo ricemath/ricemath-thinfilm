@@ -140,7 +140,7 @@ int main(void) {
 no_value (kind 2, argument 0): no total internal reflection
 ```
 
-The complete program [capi/examples/example.c](https://github.com/ricemath/ricemath-thinfilm/blob/main/capi/examples/example.c) shows more calls. All lengths in it are nanometres. The gate compiles it against the static and the shared library and compares each output with this block.
+The complete program [capi/examples/example.c](https://github.com/ricemath/ricemath-thinfilm/blob/main/capi/examples/example.c) shows more calls. All lengths in it are nanometres.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -3406,6 +3406,12 @@ cargo rustc --release -p ricemath-thinfilm-capi --lib --crate-type staticlib --n
 The output is `target/thumbv7em-none-eabihf/release/libricemath_thinfilm_capi.a`.
 The bare-metal library provides a panic handler that spins; link one Rust static
 library into the firmware. Panic capture requires `std`.
+
+### Example checks
+
+The example is `capi/examples/example.c`. Its expected output is in [Quick start](#quick-start).
+
+The gate compiles it against the static and the shared library and compares each output with this block.
 
 ### The header and the gate checks
 

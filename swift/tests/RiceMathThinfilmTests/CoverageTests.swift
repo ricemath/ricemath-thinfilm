@@ -49,7 +49,7 @@ final class CoverageTests: XCTestCase {
         let names = Set(try Self.headerNames())
         for name in names where !name.hasSuffix("_f32") && !name.hasSuffix("_f32_u")
             && !name.contains("_propagate") && !name.hasSuffix("_u")
-            && !["error_kind", "error_kind_name", "version"].contains(name) {
+            && !["error_kind", "error_kind_name", "version", "uncertain_note_text"].contains(name) {
             XCTAssertTrue(names.contains(name + "_f32"), "no float form of \(name)")
         }
     }

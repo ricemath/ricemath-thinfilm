@@ -12,6 +12,10 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "excel"))
+
+from gen_uncertain import camel
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ["capi/include/ricemath_thinfilm.h", "capi/include/ricemath_thinfilm_uncertain.h"]
 PREFIX = "rm_thinfilm_"
@@ -47,12 +51,6 @@ class Func:
     f32: bool = False
     base: str = ""
     extra: dict[str, int] = field(default_factory=dict)
-
-
-def camel(name: str) -> str:
-    """Return the lower camel case form of a snake case name."""
-    head, *rest = name.split("_")
-    return head + "".join(w.capitalize() for w in rest)
 
 
 def parse_param(text: str) -> Param:
@@ -337,8 +335,7 @@ def method(func: Func) -> list[str]:
         body, ret = plain_body(func), php_return(func)
     doc = func.doc or f"Call {func.cname}."
     lines = [f"    /** {doc.rstrip('.')}. */"]
-    lines.append(f"    public static function {name}(" + ", ".join(sig) + f"): {ret}")
-    lines.append("    {")
+    lines.extend((f"    public static function {name}(" + ", ".join(sig) + f"): {ret}", "    {"))
     lines += [("        " + b) for b in body]
     lines.append("    }")
     return lines

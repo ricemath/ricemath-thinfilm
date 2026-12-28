@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/thinfilm",
+    "description": "Thin-film optics over the ricemath-thinfilm C library, with PHP FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\Thinfilm\\": "src/"
+        }
+    }
+}

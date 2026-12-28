@@ -1,0 +1,2 @@
+- Plan: csproj gets NativeDir, new csharp/pack.sh, nuget.yml replaced by the given text (no publish), gate calls pack.sh.
+- Done: all four edits plus a README note. Not run: full pack (needs target/release C library, not built here).

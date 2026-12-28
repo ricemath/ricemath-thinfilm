@@ -199,7 +199,7 @@ def build(func: Func, kit: Kit, *, meas: bool) -> str:
              "        if code != 0 { throw ThinfilmError(code: code, detail: detail) }",
              f"        return {ret}"]
     head = f"public func {camel(func.name)}({', '.join(decls)}) throws -> {rtype} {{"
-    return "\n".join(["    " + head, *body, "    }"]).replace("\n    ", "\n", 0)
+    return "\n".join([head, *[b[4:] for b in body], "}"])
 
 
 def swift_file(funcs: list[Func], kit: Kit, *, meas: bool) -> str:

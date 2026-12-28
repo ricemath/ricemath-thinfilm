@@ -113,6 +113,9 @@ function. The same functions are on the [C# and .NET page](https://github.com/ri
 
 | Function | What it does |
 | --- | --- |
+| `NormalIndex` | Tells you how fast a light wave moves toward a boundary in a material, at a given angle. |
+| `FresnelReflection` | Tells you the size and phase of the reflected wave at one boundary. |
+| `FresnelTransmission` | Tells you the size and phase of the wave that crosses one boundary. |
 | `InterfaceReflectance` | Tells you how much of the light one boundary reflects. |
 | `InterfaceTransmittance` | Tells you how much of the light goes through one boundary. |
 | `BrewsterAngle` | Tells you at which angle the light of one polarization (P) does not reflect at all from a boundary. |
@@ -171,6 +174,52 @@ function. The same functions are on the [C# and .NET page](https://github.com/ri
 | `Version` | Gives the version of the C library. |
 | `ErrorKind` | Code 0 gives `OK`. |
 | `ErrorKindName` | The input has no unit. |
+
+### NormalIndex
+
+`Function NormalIndex(index As Complex, tangentialIndex As Double) As Complex`
+
+**In plain words:** Tells you how fast a light wave moves toward a boundary in a material, at a given angle. You need it as a step to other boundary results.
+
+**Inputs:**
+- `index`: complex refractive index (n + i k). n is finite and above 0. k is finite and 0 or more.
+- `tangentialIndex`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
+
+**Result:** A complex number: the index of the wave along the normal.
+
+**It fails when:** An input is outside the limits above. The result is not finite.
+
+### FresnelReflection
+
+`Function FresnelReflection(polarization As Polarization, incident As Complex, transmitted As Complex, tangentialIndex As Double) As Complex`
+
+**In plain words:** Tells you the size and phase of the reflected wave at one boundary. You need it when you build a stack by hand.
+
+**Inputs:**
+- `polarization`: the way the light wave swings. `S` or `P`.
+- `incident`: complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more.
+- `transmitted`: complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more.
+- `tangentialIndex`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
+
+**Result:** A complex number: the Fresnel amplitude reflection coefficient.
+
+**It fails when:** An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number.
+
+### FresnelTransmission
+
+`Function FresnelTransmission(polarization As Polarization, incident As Complex, transmitted As Complex, tangentialIndex As Double) As Complex`
+
+**In plain words:** Tells you the size and phase of the wave that crosses one boundary. You need it when you build a stack by hand.
+
+**Inputs:**
+- `polarization`: the way the light wave swings. `S` or `P`.
+- `incident`: complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more.
+- `transmitted`: complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more.
+- `tangentialIndex`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more.
+
+**Result:** A complex number: the Fresnel amplitude transmission coefficient.
+
+**It fails when:** An input is outside the limits above. The Fresnel denominator is 0. A result that is not a finite number.
 
 ### InterfaceReflectance
 

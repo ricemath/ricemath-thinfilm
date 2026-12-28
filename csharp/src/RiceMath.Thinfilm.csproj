@@ -21,8 +21,8 @@
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>optics;thin-film;ellipsometry;reflectance;colour</PackageTags>
-    <!-- Folder that holds runtimes/RID/native/FILE. The gate and nuget.yml fill it. -->
-    <NativeStaging Condition="'$(NativeStaging)' == ''"></NativeStaging>
+    <!-- Folder that holds RID/native/FILE for each platform. csharp/pack.sh and nuget.yml fill it. -->
+    <NativeDir Condition="'$(NativeDir)' == ''"></NativeDir>
   </PropertyGroup>
 
   <ItemGroup>
@@ -30,8 +30,8 @@
     <None Include="../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(NativeStaging)' != ''">
-    <None Include="$(NativeStaging)/runtimes/**/*" Pack="true" PackagePath="runtimes/" Visible="false" />
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
   </ItemGroup>
 
 </Project>

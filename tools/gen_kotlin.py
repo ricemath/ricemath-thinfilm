@@ -8,6 +8,7 @@ package, the C headers and docs/pages/functions.md.
 import argparse
 import re
 import sys
+from itertools import starmap
 from pathlib import Path
 from typing import NamedTuple
 
@@ -190,9 +191,14 @@ def emit_kotlin(methods: list[Method], fields: dict[str, list[str]]) -> str:
         "",
     ]
     out += [f"/** {doc} */\ntypealias {name} = {target}\n" for name, target, doc in ALIASES]
-    out.append("/** Polarization perpendicular to the incidence plane. */\nconst val S: Int = 0\n")
-    out.append("/** Polarization parallel to the incidence plane. */\nconst val P: Int = 1\n")
-    out += [emit_class(n, f) for n, f in sorted(fields.items()) if has_double_array(methods, n)]
+    out.extend(
+        (
+            "/** Polarization perpendicular to the incidence plane. */\nconst val S: Int = 0\n",
+            "/** Polarization parallel to the incidence plane. */\nconst val P: Int = 1\n",
+        )
+    )
+    wanted = [(n, f) for n, f in sorted(fields.items()) if has_double_array(methods, n)]
+    out.extend(starmap(emit_class, wanted))
     out += [emit_method(m, fields) for m in methods]
     return "\n".join(out)
 
@@ -297,7 +303,7 @@ def page_block(
 def extra_rows(methods: list[Method], documented: set[str]) -> list[str]:
     """Return table rows for the calls that the function page does not describe."""
     rows = []
-    seen = set(documented)
+    seen = documented.copy()
     for method in methods:
         if method.name in seen or method.name.endswith("Propagate"):
             continue

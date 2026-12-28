@@ -37,6 +37,7 @@ import sys
 from pathlib import Path
 
 page = Path("swift/README.md").read_text()
+page = page[page.index("\n## Example\n"):]
 source = Path("swift/Sources/RiceMathThinfilmExample/main.swift").read_text()
 code = re.search(r"```swift\n(.*?)```", page, re.DOTALL)
 shown = re.search(r"\nOutput:\n\n```text\n(.*?)```", page, re.DOTALL)

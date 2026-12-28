@@ -104,8 +104,8 @@ def declarations(root: Path) -> str:
     types, protos = [], []
     for header in HEADERS:
         text = re.sub(r"/\*.*?\*/", "", (root / header).read_text(), flags=re.DOTALL)
-        for line in text.splitlines():
-            line = line.strip()  # noqa: PLW2901
+        for raw in text.splitlines():
+            line = raw.strip()
             if line.startswith("typedef struct") and line not in types:
                 types.append(line)
             elif line.startswith(("int32_t ", "const char ")):

@@ -40,16 +40,17 @@ KEYWORDS = {"in", "is", "object", "val", "var", "fun", "when", "as", "typeof", "
 NO_ANGLE_DEFAULT = ("tir", "penetration")
 UTILITIES = {"version": "version", "error_kind": "errorKind", "error_kind_name": "errorKindName"}
 NOT_IN_REASON = "The C library has no export for this Rust function, so no Kotlin call exists."
+PKG = "com.ricemath.thinfilm."
 ALIASES = [
-    ("Complex", "com.ricemath.thinfilm.Thinfilm.Complex", "A complex value with the parts `re` and `im`."),
-    ("ComplexF32", "com.ricemath.thinfilm.Thinfilm.ComplexF32", "A single-precision complex value."),
-    ("Layer", "com.ricemath.thinfilm.Thinfilm.Layer", "One layer: `index` and `thickness`."),
-    ("LayerF32", "com.ricemath.thinfilm.Thinfilm.LayerF32", "One single-precision layer."),
-    ("Measured", "com.ricemath.thinfilm.Measured", "A value with a standard deviation."),
-    ("MeasuredComplex", "com.ricemath.thinfilm.MeasuredComplex", "A measured complex value."),
-    ("MeasuredLayer", "com.ricemath.thinfilm.MeasuredLayer", "A layer with measured parts."),
-    ("UncertainResult", "com.ricemath.thinfilm.UncertainResult", "A result with a deviation."),
-    ("ThinfilmException", "com.ricemath.thinfilm.ThinfilmException", "The error of a call."),
+    ("Complex", PKG + "Thinfilm.Complex", "A complex value with the parts `re` and `im`."),
+    ("ComplexF32", PKG + "Thinfilm.ComplexF32", "A single-precision complex value."),
+    ("Layer", PKG + "Thinfilm.Layer", "One layer: `index` and `thickness`."),
+    ("LayerF32", PKG + "Thinfilm.LayerF32", "One single-precision layer."),
+    ("Measured", PKG + "Measured", "A value with a standard deviation."),
+    ("MeasuredComplex", PKG + "MeasuredComplex", "A measured complex value."),
+    ("MeasuredLayer", PKG + "MeasuredLayer", "A layer with measured parts."),
+    ("UncertainResult", PKG + "UncertainResult", "A result with a deviation."),
+    ("ThinfilmException", PKG + "ThinfilmException", "The error of a call."),
 ]
 METHOD = re.compile(
     r"/\*\*((?:(?!\*/).)*)\*/\s*public static (\S+) (\w+)\(([^)]*)\)",

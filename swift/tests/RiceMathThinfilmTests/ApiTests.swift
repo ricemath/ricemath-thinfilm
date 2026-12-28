@@ -23,8 +23,9 @@ final class ApiTests: XCTestCase {
             polarization: .p, ambient: 1.0, layers: layers, substrate: glass,
             wavelength: 550.0, angle: 0.3)
         XCTAssertTrue(r > 0 && r < 1)
-        let sums = try tristimulus(
-            spectrum: [1, 1, 1], xWeights: [1, 2, 3], yWeights: [1, 2, 3], zWeights: [1, 2, 3])
+        let w: [Double] = [1, 2, 3]
+        let sums = try tristimulus(spectrum: [Double](repeating: 1, count: 3),
+                                   xWeights: w, yWeights: w, zWeights: w)
         XCTAssertEqual(sums.count, 3)
     }
 
@@ -39,11 +40,12 @@ final class ApiTests: XCTestCase {
     }
 
     func testLengthErrorsBeforeTheCall() {
-        XCTAssertThrowsError(try chromaticity(xyz: [1, 2])) { error in
+        XCTAssertThrowsError(try chromaticity(xyz: [Double]([1, 2]))) { error in
             XCTAssertEqual((error as? ThinfilmError)?.field, "xyz")
         }
         XCTAssertThrowsError(try tristimulus(
-            spectrum: [1], xWeights: [1, 2], yWeights: [1], zWeights: [1])) { error in
+            spectrum: [Double]([1]), xWeights: [Double]([1, 2]), yWeights: [Double]([1]),
+            zWeights: [Double]([1]))) { error in
             XCTAssertEqual((error as? ThinfilmError)?.kind, .invalidInput)
         }
     }

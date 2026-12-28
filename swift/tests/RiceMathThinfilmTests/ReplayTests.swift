@@ -1,4 +1,5 @@
 import Foundation
+import RiceMathThinfilm
 import XCTest
 
 final class ReplayTests: XCTestCase {

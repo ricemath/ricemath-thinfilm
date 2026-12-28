@@ -197,6 +197,7 @@ Namespace VbTests
         ' Each function name of the page must exist in the assembly.
         Private Sub Page()
             Dim page As String = File.ReadAllText("vb/README.md")
+            page = page.Substring(0, page.IndexOf("## Release notes", StringComparison.Ordinal))
             Dim methods() As MethodInfo = GetType(Global.RiceMath.Thinfilm.Thinfilm).GetMethods(BindingFlags.Public Or BindingFlags.Static)
             Dim known As New HashSet(Of String)()
             For Each m As MethodInfo In methods

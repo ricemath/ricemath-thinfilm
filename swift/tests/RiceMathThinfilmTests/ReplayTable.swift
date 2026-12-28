@@ -48,7 +48,9 @@ struct Cursor {
 func plainList(_ x: Double) -> [Double] { [Double(x)] }
 func plainList(_ x: Complex) -> [Double] { [Double(x.re), Double(x.im)] }
 func plainList(_ x: [Double]) -> [Double] { x.map { Double($0) } }
-func pair(_ x: UncertainResult) -> [Pair] { [Pair(value: Double(x.value), std: Double(x.stdDev))] }
+func pair(_ x: UncertainResult) -> [Pair] {
+    [Pair(value: Double(x.value), std: Double(x.stdDev))]
+}
 func pair(_ x: UncertainComplex) -> [Pair] { pair(x.re) + pair(x.im) }
 func pair(_ x: [UncertainResult]) -> [Pair] { x.flatMap { pair($0) } }
 
@@ -86,7 +88,9 @@ struct CursorF32 {
 func plainList(_ x: Float) -> [Double] { [Double(x)] }
 func plainList(_ x: ComplexF32) -> [Double] { [Double(x.re), Double(x.im)] }
 func plainList(_ x: [Float]) -> [Double] { x.map { Double($0) } }
-func pair(_ x: UncertainResultF32) -> [Pair] { [Pair(value: Double(x.value), std: Double(x.stdDev))] }
+func pair(_ x: UncertainResultF32) -> [Pair] {
+    [Pair(value: Double(x.value), std: Double(x.stdDev))]
+}
 func pair(_ x: UncertainComplexF32) -> [Pair] { pair(x.re) + pair(x.im) }
 func pair(_ x: [UncertainResultF32]) -> [Pair] { x.flatMap { pair($0) } }
 

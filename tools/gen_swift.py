@@ -56,13 +56,19 @@ def parse_param(text: str) -> Param:
     return Param(base, found.group(2), "*" in ctype, int(found.group(3) or 0))
 
 
-def parse_headers() -> tuple[list[Func], list[str]]:
-    """Read the headers. Return the functions and every C function name."""
+def read_decls() -> dict[str, list[Param]]:
+    """Read the parameters of every C function of the headers."""
     decls: dict[str, list[Param]] = {}
     for header in HEADERS:
         for found in DECL.finditer(header.read_text()):
             args = [a for a in found.group(2).split(",") if a.strip() not in ("", "void")]
             decls[found.group(1)] = [parse_param(a) for a in args]
+    return decls
+
+
+def parse_headers() -> tuple[list[Func], list[str]]:
+    """Read the headers. Return the functions and every C function name."""
+    decls = read_decls()
     funcs: dict[str, Func] = {}
     for name, params in decls.items():
         if name.endswith(("_f32", "_f32_u", "_propagate", "_propagate_f32")) or name in HAND:
@@ -72,13 +78,11 @@ def parse_headers() -> tuple[list[Func], list[str]]:
         else:
             funcs.setdefault(name, Func(name)).plain = params
     for func in funcs.values():
-        need = [func.name + "_f32"]
-        if func.measured:
-            need.append(func.name + "_f32_u")
-        for form in need:
-            if form not in decls:
-                message = "missing form " + form
-                raise ValueError(message)
+        need = [func.name + "_f32"] + ([func.name + "_f32_u"] if func.measured else [])
+        missing = [form for form in need if form not in decls]
+        if missing:
+            message = "missing form " + ", ".join(missing)
+            raise ValueError(message)
     for param in funcs["tristimulus"].plain:
         param.count = 3 if param.name == "out" else param.count
     return list(funcs.values()), sorted(decls)
@@ -122,27 +126,36 @@ class Piece:
     call: str = ""
 
 
-def piece(param: Param, kit: Kit, later: list[Param]) -> Piece:
-    """Return the Swift text of one input parameter."""
+def scalar_piece(param: Param) -> Piece | None:
+    """Return the Swift text of a count, code or size parameter, or None."""
     n, base = camel(param.name), param.base
-    local = "c_" + param.name
     if base == "int32_t":
         return Piece(f"{n}: Polarization", [], f"{n}.rawValue")
     if base == "uint32_t":
         return Piece(f"{n}: UInt32", [], n)
+    if base == "size_t" and param.name.endswith("len"):
+        return Piece()
     if base == "size_t":
-        if param.name.endswith("len"):
-            return Piece("", [], "")
         return Piece(f"{n}: Int", [], f"size_t(truncatingIfNeeded: {n})")
+    return None
+
+
+def piece(param: Param, kit: Kit, later: list[Param]) -> Piece:
+    """Return the Swift text of one input parameter."""
+    n, base = camel(param.name), param.base
+    local = "c_" + param.name
+    simple = scalar_piece(param)
+    if simple is not None:
+        return simple
     if base in ("double", "float"):
         return real_piece(param, kit, later)
-    if param.ptr:
-        swift = kit.swift(base)
-        if base.endswith("layer") and later and later[0].name.endswith("len"):
-            return Piece(f"{n}: [{swift}]", [f"let {local} = {n}.map {{ $0.c }}"],
-                         f"{local}, {local}.count")
-        return Piece(f"{n}: {swift}", [f"var {local} = {n}.c"], "&" + local)
-    return Piece(f"{n}: {kit.swift(base)}", [], n + ".c")
+    if not param.ptr:
+        return Piece(f"{n}: {kit.swift(base)}", [], n + ".c")
+    swift = kit.swift(base)
+    if base.endswith("layer") and later and later[0].name.endswith("len"):
+        return Piece(f"{n}: [{swift}]", [f"let {local} = {n}.map {{ $0.c }}"],
+                     f"{local}, {local}.count")
+    return Piece(f"{n}: {swift}", [f"var {local} = {n}.c"], "&" + local)
 
 
 def real_piece(param: Param, kit: Kit, later: list[Param]) -> Piece:
@@ -165,7 +178,8 @@ def output(param: Param, kit: Kit, *, meas: bool) -> tuple[str, list[str], str]:
         ctype = kit.ctype("measured")
         if base == "measured_complex":
             return ("UncertainComplex" + kit.s,
-                    [f"var out = {kit.ctype('measured_complex')}()", "var note = [Int32](repeating: 0, count: 2)"],
+                    [f"var out = {kit.ctype('measured_complex')}()",
+                     "var note = [Int32](repeating: 0, count: 2)"],
                     f"UncertainComplex{kit.s}(out, note)")
         if param.count:
             lines = [f"var out = [{ctype}](repeating: {ctype}(), count: {param.count})",
@@ -215,12 +229,11 @@ def swift_file(funcs: list[Func], kit: Kit, *, meas: bool) -> str:
     """Return one generated file of wrappers."""
     items = [f for f in funcs if (f.measured if meas else True)]
     text = [BANNER + "import CRiceMathThinfilm\n"]
-    for func in items:
-        text.append(build(func, kit, meas=meas))
+    text.extend(build(func, kit, meas=meas) for func in items)
     return "\n".join(text) + "\n"
 
 
-COMMON = '''import CRiceMathThinfilm
+COMMON = """import CRiceMathThinfilm
 
 /// The kind of a failed call.
 public enum ErrorKind: Int32, Sendable {
@@ -325,9 +338,9 @@ public struct Note: Sendable, Equatable {
         text = String(cString: rm_thinfilm_uncertain_note_text(code))
     }
 }
-'''
+"""
 
-PRECISION = '''
+PRECISION = """
 public struct Complex@S@: Sendable, Equatable {
     public var re: @R@
     public var im: @R@
@@ -410,9 +423,9 @@ public struct UncertainComplex@S@: Sendable {
         im = UncertainResult@S@(m.im, notes[1])
     }
 }
-'''
+"""
 
-CURSOR = '''
+CURSOR = """
 struct Cursor@S@ {
     let values: [Double]
     let spread: [Double]
@@ -446,12 +459,14 @@ struct Cursor@S@ {
 func plainList(_ x: @R@) -> [Double] { [Double(x)] }
 func plainList(_ x: Complex@S@) -> [Double] { [Double(x.re), Double(x.im)] }
 func plainList(_ x: [@R@]) -> [Double] { x.map { Double($0) } }
-func pair(_ x: UncertainResult@S@) -> [Pair] { [Pair(value: Double(x.value), std: Double(x.stdDev))] }
+func pair(_ x: UncertainResult@S@) -> [Pair] {
+    [Pair(value: Double(x.value), std: Double(x.stdDev))]
+}
 func pair(_ x: UncertainComplex@S@) -> [Pair] { pair(x.re) + pair(x.im) }
 func pair(_ x: [UncertainResult@S@]) -> [Pair] { x.flatMap { pair($0) } }
-'''
+"""
 
-REPLAY_HEAD = BANNER + '''@testable import RiceMathThinfilm
+REPLAY_HEAD = BANNER + """@testable import RiceMathThinfilm
 
 struct Pair {
     let value: Double
@@ -465,7 +480,7 @@ struct Replayed {
 }
 
 typealias ReplayCall = @Sendable (Polarization, [Double], [Double]) throws -> Replayed
-'''
+"""
 
 
 def fill(template: str, kit: Kit) -> str:

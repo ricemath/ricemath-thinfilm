@@ -132,7 +132,7 @@ def kinds(func: Func) -> list[tuple[str, Param]]:
     """Return the input kind letters of a plain or measured function, with their parameter."""
     out, plist = [], func.params
     for i, p in enumerate(plist):
-        if p.name in {"detail", "note"} or p.name.endswith("len") and p.base == "size_t":
+        if p.name in {"detail", "note"} or (p.name.endswith("len") and p.base == "size_t"):
             continue
         nxt = plist[i + 1] if i + 1 < len(plist) else None
         out.append((kind_of(p, nxt), p))
@@ -197,34 +197,26 @@ def prep_line(kind: str, name: str, f32: str) -> tuple[str, str]:
 def call_args(func: Func) -> tuple[list[str], list[str]]:
     """Return the preparation lines and the C arguments of the inputs of a call."""
     f32 = "true" if func.f32 else "false"
-    preps, args, lens, arrays = [], [], [], []
-    for p in func.params:
+    preps, args, arrays = [], [], []
+    plist = func.params
+    for i, p in enumerate(plist):
         if p.name in {"detail", "note"} or is_output(p):
             continue
         if p.base == "size_t" and p.name.endswith("len"):
-            args.append("$len_" + "_".join(lens[:1]) if False else f"count(${lens[-1]})")
+            args.append(f"count(${arrays[-1]})")
             continue
-        kind = kind_of(p, None) if not p.name.endswith("len") else "N"
-        if p.base.startswith("rm_thinfilm_layer") and not p.arr:
-            kind = "M" if layer_listed(func, p) else "L"
+        nxt = plist[i + 1] if i + 1 < len(plist) else None
+        kind = kind_of(p, nxt)
         n = camel(p.name)
         line, arg = prep_line(kind, n, f32)
         if line:
             preps.append(line)
         if kind in {"M", "A"}:
-            lens.append(n)
             arrays.append(n)
         args.append(arg)
     if len(arrays) > 1:
         preps.append("Native::sameLength(" + ", ".join(f"${a}" for a in arrays) + ");")
     return preps, args
-
-
-def layer_listed(func: Func, p: Param) -> bool:
-    """Return True when a layer pointer is followed by a length parameter."""
-    names = [q.name for q in func.params]
-    i = names.index(p.name)
-    return i + 1 < len(names) and names[i + 1].endswith("len")
 
 
 def out_spec(func: Func) -> tuple[str, str, str]:
@@ -277,8 +269,7 @@ def measured_body(func: Func) -> list[str]:
     shape = "complex" if "complex" in mt else ("array" if p.arr else "single")
     count = {"complex": 2, "array": p.arr, "single": 1}[shape]
     prep_out = f"$out = $ffi->new('{mt}[{max(count, 1)}]');"
-    arg_out = "$out" if shape != "complex" else "$out"
-    all_args = [*args, arg_out, "$note", "FFI::addr($detail)"]
+    all_args = [*args, "$out", "$note", "FFI::addr($detail)"]
     return [
         "$ffi = Native::ffi();",
         *preps,
@@ -305,9 +296,9 @@ def propagate_body(func: Func) -> list[str]:
     t = "float" if func.f32 else "double"
     lead = lead_of(func)[1]
     f32 = "true" if func.f32 else "false"
-    head = [f"${lead}, "] if lead else [""]
+    head = f"${lead}, " if lead else ""
     call = (
-        f"$code = $ffi->{func.cname}({head[0]}$v, $s, $c, $outV, $outS, $note, $grad, "
+        f"$code = $ffi->{func.cname}({head}$v, $s, $c, $outV, $outS, $note, $grad, "
         "FFI::addr($detail));"
     )
     return [
@@ -411,7 +402,7 @@ def php_file(klass: str, forms: set[str], funcs: list[Func]) -> str:
     ]
     for f in funcs:
         if f.form in forms:
-            out += method(f) + [""]
+            out += [*method(f), ""]
     out[-1:] = ["}"]
     return "\n".join(out) + "\n"
 
@@ -487,7 +478,7 @@ def page_block(funcs: list[Func], root: Path) -> str:
             ins, res = units(plain)
         others = ", ".join(forms_of(funcs, f.base))
         lines.append(f"| `{php_name(f)}` | {ins} | {res} | {others} |")
-    return "\n".join(lines + ["", *sections(funcs, root)])
+    return "\n".join([*lines, "", *sections(funcs, root)])
 
 
 def sections(funcs: list[Func], root: Path) -> list[str]:
@@ -508,7 +499,7 @@ def sections(funcs: list[Func], root: Path) -> list[str]:
     return out
 
 
-def write_or_check(path: Path, text: str, check: bool) -> bool:
+def write_or_check(path: Path, text: str, *, check: bool) -> bool:
     """Write the file, or return False when --check finds a difference."""
     if check:
         return path.exists() and path.read_text() == text
@@ -539,7 +530,7 @@ def main() -> None:
         "php/src/Uncertain.php": php_file("Uncertain", {"propagate", "measured"}, funcs),
         "php/README.md": page_text(ROOT, page_block(funcs, ROOT)),
     }
-    bad = [p for p, t in files.items() if not write_or_check(ROOT / p, t, check)]
+    bad = [p for p, t in files.items() if not write_or_check(ROOT / p, t, check=check)]
     if bad:
         message = "gen_php: out of date: " + ", ".join(bad)
         raise SystemExit(message)

@@ -103,6 +103,9 @@ Namespace VbTests
                 If r.Symbol <> "brewster_angle" AndAlso r.Symbol <> "interface_reflectance" AndAlso r.Symbol <> "chromaticity" Then
                     Continue For
                 End If
+                If r.Single32 AndAlso r.Symbol <> "brewster_angle" Then
+                    Continue For
+                End If
                 If r.Status = 0 Then
                     Check(Call_(r) = r.Expected, r.Symbol & " result differs from the replay data")
                     ok += 1

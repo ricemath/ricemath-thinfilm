@@ -91,7 +91,7 @@ def parse_headers(root: Path) -> list[Func]:
         for m in DECL.finditer(text):
             ret, cname, args = m.groups()
             before = text[: m.start()].rstrip().rsplit("\n", 1)[-1]
-            doc = before.strip("/* ") if before.startswith("/*") else ""
+            doc = before.strip("/* ") if "n_in=" in before else ""
             params = [] if args.strip() == "void" else [parse_param(a) for a in args.split(",")]
             func = Func(cname, ret, params, doc)
             classify(func)

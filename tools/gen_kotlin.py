@@ -41,10 +41,10 @@ NO_ANGLE_DEFAULT = ("tir", "penetration")
 UTILITIES = {"version": "version", "error_kind": "errorKind", "error_kind_name": "errorKindName"}
 NOT_IN_REASON = "The C library has no export for this Rust function, so no Kotlin call exists."
 ALIASES = [
-    ("Complex", "Thinfilm.Complex", "A complex value with the parts `re` and `im`."),
-    ("ComplexF32", "Thinfilm.ComplexF32", "A single-precision complex value."),
-    ("Layer", "Thinfilm.Layer", "One layer: `index` and `thickness`."),
-    ("LayerF32", "Thinfilm.LayerF32", "One single-precision layer."),
+    ("Complex", "com.ricemath.thinfilm.Thinfilm.Complex", "A complex value with the parts `re` and `im`."),
+    ("ComplexF32", "com.ricemath.thinfilm.Thinfilm.ComplexF32", "A single-precision complex value."),
+    ("Layer", "com.ricemath.thinfilm.Thinfilm.Layer", "One layer: `index` and `thickness`."),
+    ("LayerF32", "com.ricemath.thinfilm.Thinfilm.LayerF32", "One single-precision layer."),
     ("Measured", "com.ricemath.thinfilm.Measured", "A value with a standard deviation."),
     ("MeasuredComplex", "com.ricemath.thinfilm.MeasuredComplex", "A measured complex value."),
     ("MeasuredLayer", "com.ricemath.thinfilm.MeasuredLayer", "A layer with measured parts."),
@@ -181,7 +181,7 @@ def emit_kotlin(methods: list[Method], fields: dict[str, list[str]]) -> str:
     out = [
         "// DO NOT EDIT: written by tools/gen_kotlin.py from the Java sources.",
         "// Change the Java classes or the generator, then run the generator again.",
-        "@file:JvmName(\"ThinfilmApi\")",
+        '@file:JvmName("ThinfilmApi")',
         "",
         "package com.ricemath.thinfilm.kotlin",
         "",
@@ -189,8 +189,8 @@ def emit_kotlin(methods: list[Method], fields: dict[str, list[str]]) -> str:
         "",
     ]
     out += [f"/** {doc} */\ntypealias {name} = {target}\n" for name, target, doc in ALIASES]
-    out.append("/** Polarization perpendicular to the plane of incidence. */\nconst val S: Int = 0\n")
-    out.append("/** Polarization parallel to the plane of incidence. */\nconst val P: Int = 1\n")
+    out.append("/** Polarization perpendicular to the incidence plane. */\nconst val S: Int = 0\n")
+    out.append("/** Polarization parallel to the incidence plane. */\nconst val P: Int = 1\n")
     out += [emit_class(n, f) for n, f in sorted(fields.items()) if has_double_array(methods, n)]
     out += [emit_method(m, fields) for m in methods]
     return "\n".join(out)
@@ -256,7 +256,11 @@ def forms(methods: list[Method], name: str) -> str:
     return ", ".join(kinds)
 
 
-def page_block(methods: list[Method], sections: dict[str, str], fields: dict[str, list[str]]) -> str:
+def page_block(
+    methods: list[Method],
+    sections: dict[str, str],
+    fields: dict[str, list[str]],
+) -> str:
     """Return the generated text between the markers of the page."""
     have = {m.name for m in methods}
     table = [

@@ -7,16 +7,16 @@ package com.ricemath.thinfilm.kotlin
 import com.ricemath.thinfilm.Thinfilm as J
 
 /** A complex value with the parts `re` and `im`. */
-typealias Complex = Thinfilm.Complex
+typealias Complex = com.ricemath.thinfilm.Thinfilm.Complex
 
 /** A single-precision complex value. */
-typealias ComplexF32 = Thinfilm.ComplexF32
+typealias ComplexF32 = com.ricemath.thinfilm.Thinfilm.ComplexF32
 
 /** One layer: `index` and `thickness`. */
-typealias Layer = Thinfilm.Layer
+typealias Layer = com.ricemath.thinfilm.Thinfilm.Layer
 
 /** One single-precision layer. */
-typealias LayerF32 = Thinfilm.LayerF32
+typealias LayerF32 = com.ricemath.thinfilm.Thinfilm.LayerF32
 
 /** A value with a standard deviation. */
 typealias Measured = com.ricemath.thinfilm.Measured
@@ -33,10 +33,10 @@ typealias UncertainResult = com.ricemath.thinfilm.UncertainResult
 /** The error of a call. */
 typealias ThinfilmException = com.ricemath.thinfilm.ThinfilmException
 
-/** Polarization perpendicular to the plane of incidence. */
+/** Polarization perpendicular to the incidence plane. */
 const val S: Int = 0
 
-/** Polarization parallel to the plane of incidence. */
+/** Polarization parallel to the incidence plane. */
 const val P: Int = 1
 
 /** The result of [chromaticity] with the fields x, y. */

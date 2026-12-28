@@ -34,7 +34,7 @@ If none works, the error message names the variable `RICEMATH_THINFILM_LIB` and 
 expected file name.
 
 The script `csharp/pack.sh` builds the package into `target/csharp/pkg`, checks it and runs
-the fixture replay against it from that local folder. The workflow `nuget.yml` builds the
+the replay of the test data against it from that local folder. The workflow `nuget.yml` builds the
 files of all platforms and keeps the package as an artifact; it publishes nothing.
 When the package is on NuGet, this command installs it:
 

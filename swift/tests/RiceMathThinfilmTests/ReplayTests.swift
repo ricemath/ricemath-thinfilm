@@ -63,7 +63,7 @@ final class ReplayTests: XCTestCase {
             replayed += 1
         }
         let without = table.keys.filter { !seen.contains($0) }.sorted()
-        print("replay: \(replayed) rows, \(skipped) correlated rows skipped (the Swift calls take"
+        print("replay: \(replayed) rows, \(skipped) correlated rows left out (the Swift calls take"
             + " independent inputs); no reference data for: \(without)")
         XCTAssertEqual(replayed + skipped, rows.count)
         return replayed

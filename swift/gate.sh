@@ -23,7 +23,7 @@ flags=(--package-path swift --scratch-path "$PWD/target/swift"
 
 output=$(swift test "${flags[@]}" 2>&1) || { echo "$output"; fail "swift test failed"; }
 echo "$output"
-count=$(printf '%s\n' "$output" | sed -n 's/^.*Test Suite .All tests. passed.*$//p; s/^[[:space:]]*Executed \([0-9][0-9]*\) tests\{0,1\}, with 0 failures.*$/\1/p' | tail -n 1)
+count=$(printf "%s\n" "$output" | sed -n "s/^[[:space:]]*Executed \([0-9][0-9]*\) tests\{0,1\}, with 0 failures.*/\1/p" | tail -n 1)
 [ -n "$count" ] && [ "$count" -gt 0 ] || fail "no XCTest test was executed"
 if printf '%s\n' "$output" | grep -qi "skipped"; then fail "a test was skipped"; fi
 echo "swift gate: $count XCTest tests executed"

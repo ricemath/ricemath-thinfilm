@@ -2,10 +2,143 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-thinfilm/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-thinfilm/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-thinfilm/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-thinfilm/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-thinfilm/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-thinfilm/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-thinfilm/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-thinfilm/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-thinfilm/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-thinfilm/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-thinfilm/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-thinfilm/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-thinfilm/blob/main/cobol/README.md)
 
-<!-- package: in preparation -->
-The Swift package is in preparation. A Swift program on Linux can call the C library of this project now.
+Calculate how thin coatings reflect, transmit and absorb light. Find Brewster and critical angles,
+calculate ellipsometry angles, coating thicknesses and colour values. This package calls the C
+library of this project. Use Swift 6 on Linux. The package has no other dependency.
 
-Use the page for C now: [C](../docs/c-api.md).
+The parts for iPhone and Mac are not in this release.
+
+## Install
+
+Build the C library with Cargo. Then add the `swift/` folder as a path dependency. From the
+source directory:
+
+```sh
+cargo build --release -p ricemath-thinfilm-capi
+```
+
+In the `Package.swift` of your program:
+
+```swift
+dependencies: [
+    .package(path: "../ricemath-thinfilm/swift"),
+],
+targets: [
+    .executableTarget(
+        name: "MyProgram",
+        dependencies: [.product(name: "RiceMathThinfilm", package: "swift")]),
+]
+```
+
+When you build your program, tell the linker where the C library is. Use the folder
+`target/release` of the source directory:
+
+```sh
+swift build -Xlinker -L/path/to/ricemath-thinfilm/target/release \
+            -Xlinker -rpath -Xlinker /path/to/ricemath-thinfilm/target/release
+```
+
+Run the tests of the package from the source directory with `bash swift/gate.sh`.
+
+## Example
+
+Run the example of the package from the source directory:
+
+```sh
+swift run --package-path swift RiceMathThinfilmExample \
+    -Xlinker -Ltarget/release -Xlinker -rpath -Xlinker "$PWD/target/release"
+```
+
+The example program:
+
+```swift
+import Foundation
+import RiceMathThinfilm
+
+func short(_ x: Double) -> Double {
+    (x * 1_000_000).rounded() / 1_000_000
+}
+
+let reflected = try interfaceReflectance(
+    polarization: .s,
+    incident: Complex(re: 1.0, im: 0.0),
+    transmitted: Complex(re: 1.5, im: 0.0),
+    tangentialIndex: 0.0)
+print("Reflectance: \(short(reflected))")
+
+let angle = try brewsterAngle(
+    incident: Measured(value: 1.0, stdDev: 0.01),
+    transmitted: Measured(value: 1.5, stdDev: 0.02))
+print("Brewster angle: \(short(angle.value)) +- \(short(angle.stdDev)) rad")
+print("Note: \(angle.note?.text ?? "none")")
+
+do {
+    _ = try brewsterAngle(incident: -1.0, transmitted: 1.5)
+} catch let error as ThinfilmError {
+    print("\(error.kind): \(error.field)")
+}
+```
+
+Output:
+
+```text
+Reflectance: 0.04
+Brewster angle: 0.982794 +- 0.007692 rad
+Note: none
+invalidInput: incident
+```
+
+## Inputs and errors
+
+Write `import RiceMathThinfilm`. Each function is a top-level function. Each argument has a label.
+Use `.s` or `.p` for the polarization. Use `Complex(re:im:)` for a complex index and
+`Layer(index:thickness:)` for one layer. Indices have no unit. Passive media have a positive real
+part and a nonnegative imaginary part. The ambient is lossless. All angles are radians from the
+normal. Thickness, depth, roughness and wavelength share one length unit of your choice.
+
+Each function has a `Double` form and a `Float` form. The `Float` form takes `ComplexF32`,
+`LayerF32` and `[Float]`. Results are `Double`, `Float`, `Complex`, `ComplexF32` or arrays.
+All result types are `Sendable`. Calls keep no state, so you can call them from many threads.
+A stack has at most 64 layers, ambient side first. The three weight arrays and the spectrum
+of `tristimulus` must have the same length. A colour vector has exactly three values.
+
+A function that fails throws `ThinfilmError`. The example shows how to catch one.
+`kind` is `.invalidInput`, `.noValue`, `.nullPointer`, `.panic`, `.unknownError`, `.badStdDev`,
+`.badCorrelation` or `.unavailable`. `field` names the argument and `reason` says why.
+`position` is the zero-based argument position, or `nil`. `code` is the code of the C library.
+`set`, `expected`, `found`, `index`, `expectedValue` and `foundValue` hold the numbers of the
+C detail. A function never returns a status code.
+
+## Numbers with an uncertainty
+
+A function that has a standard deviation form takes `Measured(value:stdDev:)` for each real input,
+`MeasuredComplex` for a complex input and `MeasuredLayer` for a layer. Use `Measured.exact(x)` for a
+value with standard deviation 0. The `Float` forms use `MeasuredF32`. Inputs are independent.
+
+| Plain call | Call with uncertainty |
+| --- | --- |
+| `let a = try brewsterAngle(incident: 1.0, transmitted: 1.5)` | `let a = try brewsterAngle(incident: Measured(value: 1.0, stdDev: 0.01), transmitted: Measured(value: 1.5, stdDev: 0.02))` |
+
+The result is `UncertainResult`, or `UncertainComplex` for a complex result, or an array of
+`UncertainResult`. `value` is the same number as the plain call gives. `stdDev` is the standard
+deviation of the result. `note` is `nil` or a `Note`. A note has a `kind` (`.nearLimit` or
+`.unavailable`), the `inputPosition` that causes it and a `text`. A call near a corner or a limit
+of an input still gives the result, with a `.nearLimit` note. An output that has no value at a jump
+has the kind `.unavailable`, and its value and `stdDev` are not numbers (NaN). A bad standard
+deviation throws `ThinfilmError` with the kind `.badStdDev`. This package has no gradient and no
+correlation: use the Measured calls with independent inputs.
+
+For a worked example, notes, unavailable outputs and correlated inputs, read the
+[guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+## Functions
+
+Each line of the table is one function. The `Double`, `Float` and `Measured` forms share the line.
+Units: "no unit" means a plain number, "length unit" is the unit you use for wavelength and
+thickness, and angles are radians. Ellipsometry returns `[psi, delta]`; phase shifts return
+`[s, p]`. Layer indices start at 0. Every function of the C library that has no
+standard deviation form has the `Double` and `Float` forms. The C library has no bulk or batch
+call.
 
 <!-- functions:begin (written by tools/gen_swift.py) -->
 
@@ -252,9 +385,15 @@ Use the page for C now: [C](../docs/c-api.md).
 
 <!-- functions:end -->
 
+Not in this language: batch_kernel, chromaticity_batch, delta_e76_batch, ideal_ar_index_batch. These Rust batch helpers have no C export; use a Swift loop over the scalar functions.
+
 ## Release notes
 
-No release yet.
+### 0.1.2
+
+Swift 6 package for Linux over the C library. It has `Double` and `Float` forms, `Complex` and
+`Layer` structs, a `ThinfilmError` with the kind, the argument and the reason, and calls with a
+standard deviation. The parts for iPhone and Mac are not in this release.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

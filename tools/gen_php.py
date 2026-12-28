@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "excel"))
 
-from gen_uncertain import camel
+from gen_uncertain import camel  # pyright: ignore[reportMissingImports]
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ["capi/include/ricemath_thinfilm.h", "capi/include/ricemath_thinfilm_uncertain.h"]

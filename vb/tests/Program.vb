@@ -32,7 +32,8 @@ Namespace VbTests
             Dim result As New List(Of Double)()
             If text <> "-" Then
                 For Each w As String In text.Split(";"c)
-                    result.Add(BitConverter.Int64BitsToDouble(CLng(ULong.Parse(w, NumberStyles.HexNumber, Inv) And &H7FFFFFFFFFFFFFFFUL) Or If(ULong.Parse(w, NumberStyles.HexNumber, Inv) >= &H8000000000000000UL, Long.MinValue, 0L)))
+                    Dim bits As ULong = ULong.Parse(w, NumberStyles.HexNumber, Inv)
+                    result.Add(BitConverter.UInt64BitsToDouble(bits))
                 Next
             End If
             Return result.ToArray()
@@ -61,7 +62,7 @@ Namespace VbTests
                     Check(Integer.Parse(line.Substring(4), Inv) = rows.Count, "END count differs")
                     Continue For
                 End If
-                Dim c() As String = line.Split(vbTab(0))
+                Dim c() As String = line.Split(ControlChars.Tab)
                 Check(c.Length = 8 AndAlso c(0) = "R", "bad replay row")
                 Dim r As New Row()
                 r.Single32 = (c(1) = "f32")
@@ -153,7 +154,7 @@ Namespace VbTests
                 If line.StartsWith("#", StringComparison.Ordinal) OrElse line.Length = 0 Then
                     Continue For
                 End If
-                Dim f() As String = line.Split(vbTab(0))
+                Dim f() As String = line.Split(ControlChars.Tab)
                 If f(0) <> "brewster_angle" OrElse Double.Parse(f(5), Inv) <> 0.0 Then
                     Continue For
                 End If

@@ -1,0 +1,5 @@
+module CRiceMathThinfilm [system] {
+    header "../../../capi/include/ricemath_thinfilm_uncertain.h"
+    link "ricemath_thinfilm_capi"
+    export *
+}

@@ -142,6 +142,37 @@ lengths in one unit that you choose, indices and ratios without unit.
 | `quarterWaveThickness` | `index`: refractive index of the layer. No unit. A finite number above 0.; `wavelength`: wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0.; `tangential_index`: the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`. | The thickness, in the same length unit as the wavelength. | Double, Float, Measured, Propagate |
 | `braggReflectance` | `high`: index of the high-index layer, next to the ambient. A finite number above 0.; `low`: index of the low-index layer. A finite number above 0.; `pairs`: number of high and low layer pairs. A whole number, 0 or more.; `ambient`: refractive index of the medium that the light comes from. No unit. A finite number above 0.; `substrate`: real refractive index of the substrate. A finite number above 0. | A number from 0 to 1. | Double, Float, Measured, Propagate |
 | `braggBandwidth` | `high`: index of the high-index layer. A finite number above 0.; `low`: index of the low-index layer. A finite number above 0. | The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength). | Double, Float, Measured, Propagate |
+| `version` | none | version string | none |
+| `errorKind` | code | error kind | none |
+| `errorKindName` | code | C error kind name | none |
+| `idealArIndex` | ambient, substrate | calculated value | Double, Float, Measured, Propagate |
+| `quarterWaveArReflectance` | ambient, film, substrate | calculated value | Double, Float, Measured, Propagate |
+| `vCoatThicknesses` | ambient, outer, inner, substrate, wavelength | calculated components in documented order | Double, Float, Measured, Propagate |
+| `rhoFromAngles` | psi, delta | calculated complex value | Double, Float, Measured, Propagate |
+| `ellipsometricNsc` | psi, delta | calculated components in documented order | Double, Float, Measured, Propagate |
+| `pseudoDielectricFromAngles` | psi, delta, ambient, angle | calculated complex value | Double, Float, Measured, Propagate |
+| `incoherentStackReflectance` | polarization, ambient, layers, exit, wavelength, angle | calculated value | Double, Float |
+| `incoherentStackTransmittance` | polarization, ambient, layers, exit, wavelength, angle | calculated value | Double, Float |
+| `incoherentStackAbsorptance` | polarization, ambient, layers, exit, wavelength, angle | calculated value | Double, Float |
+| `stackLayerAbsorptance` | polarization, ambient, layers, substrate, wavelength, angle, layer | calculated value | Double, Float |
+| `stackFluxAt` | polarization, ambient, layers, substrate, wavelength, angle, layer, depth | calculated value | Double, Float |
+| `stackAbsorptionDensity` | polarization, ambient, layers, substrate, wavelength, angle, layer, depth | calculated value | Double, Float |
+| `stackLayerAbsorptances` | polarization, ambient, layers, substrate, wavelength, angle | calculated components in documented order | Double, Float |
+| `stackEllipsometricAngles` | ambient, layers, substrate, wavelength, angle | calculated components in documented order | Double, Float |
+| `tirPhaseShifts` | incident, transmitted, angle | calculated components in documented order | Double, Float, Measured, Propagate |
+| `tirPhaseDifference` | incident, transmitted, angle | calculated value | Double, Float, Measured, Propagate |
+| `penetrationDepth` | incident, transmitted, angle, wavelength | calculated value | Double, Float, Measured, Propagate |
+| `xyzFromCielab` | lab, white | calculated components in documented order | Double, Float |
+| `cielch` | lab | calculated components in documented order | Double, Float |
+| `deltaE76` | lab1, lab2 | calculated value | Double, Float |
+| `deltaE2000` | lab1, lab2 | calculated value | Double, Float |
+| `roughReflection` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | calculated complex value | Double, Float, Measured, Propagate |
+| `debyeWallerReflection` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | calculated complex value | Double, Float, Measured, Propagate |
+| `roughTransmission` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | calculated complex value | Double, Float, Measured, Propagate |
+| `roughInterfaceReflectance` | polarization, incident, transmitted, tangentialIndex, wavelength, roughness | calculated value | Double, Float, Measured, Propagate |
+| `filmPhaseThickness` | ambient, film, wavelength, angle | calculated complex value | Double, Float, Measured, Propagate |
+| `filmExtremumWavelength` | ambient, filmIndex, thickness, angle, order | calculated value | Double, Float, Measured, Propagate |
+| `filmThicknessFromFringes` | ambient, filmIndex, angle, wavelength1, wavelength2 | calculated value | Double, Float, Measured, Propagate |
 
 ### brewsterAngle
 
@@ -324,7 +355,7 @@ lengths in one unit that you choose, indices and ratios without unit.
 **In plain words:** Tells you how wide the band of high reflection of a quarter-wave mirror is. You need it to choose the two materials for a mirror of a given width.
 
 
-Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The C library has no export for this Rust function, so no Kotlin call exists. Use a Kotlin loop over the calls above.
+Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The C library has no export for these Rust functions, so no Kotlin call exists. Use a Kotlin loop over the calls above.
 
 <!-- functions:end -->
 

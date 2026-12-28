@@ -39,7 +39,7 @@ SIMPLE = {
 KEYWORDS = {"in", "is", "object", "val", "var", "fun", "when", "as", "typeof", "interface"}
 NO_ANGLE_DEFAULT = ("tir", "penetration")
 UTILITIES = {"version": "version", "error_kind": "errorKind", "error_kind_name": "errorKindName"}
-NOT_IN_REASON = "The C library has no export for this Rust function, so no Kotlin call exists."
+NOT_IN_REASON = "The C library has no export for these Rust functions, so no Kotlin call exists."
 PKG = "com.ricemath.thinfilm."
 ALIASES = [
     ("Complex", PKG + "Thinfilm.Complex", "A complex value with the parts `re` and `im`."),
@@ -249,6 +249,8 @@ def result_fields(sections: dict[str, str]) -> dict[str, list[str]]:
 
 def forms(methods: list[Method], name: str) -> str:
     """Return the forms of one function that the package has."""
+    if name in UTILITIES.values():
+        return "none"
     kinds = ["Double", "Float"]
     if any(m.name == name and m.ret.startswith("UncertainResult") for m in methods):
         kinds.append("Measured")
@@ -281,6 +283,7 @@ def page_block(
             f"{forms(methods, name)} |",
         )
         body.append(f"### {name}\n\n`{signature(first, fields)}`\n\n{plain_words(section)}\n")
+    table += extra_rows(methods, {camel(s) for s in sections})
     note = (
         f"Not in this language: {', '.join(missing)}. {NOT_IN_REASON} "
         "Use a Kotlin loop over the calls above."
@@ -289,6 +292,23 @@ def page_block(
     if missing:
         parts.append(note + "\n")
     return "\n\n".join(parts)
+
+
+def extra_rows(methods: list[Method], documented: set[str]) -> list[str]:
+    """Return table rows for the calls that the function page does not describe."""
+    rows = []
+    seen = set(documented)
+    for method in methods:
+        if method.name in seen or method.name.endswith("Propagate"):
+            continue
+        seen.add(method.name)
+        match = re.search(r"@return (.*)", method.doc)
+        result = match.group(1).strip() if match else ""
+        params = ", ".join(p.name for p in method.params) or "none"
+        rows.append(
+            f"| `{method.name}` | {params} | {result} | {forms(methods, method.name)} |",
+        )
+    return rows
 
 
 def header_functions() -> list[str]:

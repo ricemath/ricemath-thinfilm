@@ -65,7 +65,10 @@ fun main() {
 Output:
 
 ```text
-OUTPUT_PLACEHOLDER
+Reflectance: 0.040000
+INVALID_INPUT: incident
+Brewster angle: 0.982794 +/- 0.000555
+Notes: 0
 ```
 
 ## Inputs and errors

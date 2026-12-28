@@ -149,7 +149,7 @@ def kind_of(p: Param, nxt: Param | None) -> str:
     key = (p.base.removesuffix("_f32"), p.ptr)
     if p.name == "polarization":
         return "P"
-    if key in table and not p.name.startswith("out"):
+    if key in table and not is_output(p):
         return table[key]
     if p.base.startswith(("rm_thinfilm_layer", "rm_thinfilm_measured_layer")):
         listed = nxt is not None and nxt.name.endswith("len")
@@ -351,7 +351,7 @@ def misc_method(func: Func) -> list[str]:
     string = func.ret != "int32_t"
     ret = "string" if string else "int"
     call = f"$ffi->{func.cname}(" + ", ".join(args) + ")"
-    value = f"\\FFI::string({call})" if string else call
+    value = f"(string) {call}" if string else call
     return [
         f"    /** Call {func.cname}. */",
         f"    public static function {php_name(func)}(" + ", ".join(sig) + f"): {ret}",

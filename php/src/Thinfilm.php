@@ -1438,20 +1438,20 @@ final class Thinfilm
     public static function errorKindName(int $code): string
     {
         $ffi = Native::ffi();
-        return \FFI::string($ffi->rm_thinfilm_error_kind_name($code));
+        return (string) $ffi->rm_thinfilm_error_kind_name($code);
     }
 
     /** Call rm_thinfilm_version. */
     public static function version(): string
     {
         $ffi = Native::ffi();
-        return \FFI::string($ffi->rm_thinfilm_version());
+        return (string) $ffi->rm_thinfilm_version();
     }
 
     /** Call rm_thinfilm_uncertain_note_text. */
     public static function uncertainNoteText(int $note): string
     {
         $ffi = Native::ffi();
-        return \FFI::string($ffi->rm_thinfilm_uncertain_note_text($note));
+        return (string) $ffi->rm_thinfilm_uncertain_note_text($note);
     }
 }

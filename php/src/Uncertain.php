@@ -2358,33 +2358,35 @@ final class Uncertain
     }
 
     /** Call rm_thinfilm_v_coat_thicknesses_u. */
-    public static function vCoatThicknessesMeasured(Measured $ambient, float $outer, Measured $inner, Measured $substrate, Measured $wavelength): array
+    public static function vCoatThicknessesMeasured(Measured $ambient, Measured $outer, Measured $inner, Measured $substrate, Measured $wavelength): array
     {
         $ffi = Native::ffi();
         $c_ambient = Native::measured($ffi, $ambient, false);
+        $c_outer = Native::measured($ffi, $outer, false);
         $c_inner = Native::measured($ffi, $inner, false);
         $c_substrate = Native::measured($ffi, $substrate, false);
         $c_wavelength = Native::measured($ffi, $wavelength, false);
         $out = $ffi->new('rm_thinfilm_measured[2]');
         $note = $ffi->new('int32_t[3]');
         $detail = $ffi->new('rm_thinfilm_error_detail');
-        $code = $ffi->rm_thinfilm_v_coat_thicknesses_u($c_ambient, $outer, $c_inner, $c_substrate, $c_wavelength, $out, $note, FFI::addr($detail));
+        $code = $ffi->rm_thinfilm_v_coat_thicknesses_u($c_ambient, $c_outer, $c_inner, $c_substrate, $c_wavelength, $out, $note, FFI::addr($detail));
         Native::check($code, $detail);
         return Native::measuredResults($out, 'array', $note);
     }
 
     /** Call rm_thinfilm_v_coat_thicknesses_f32_u. */
-    public static function vCoatThicknessesMeasuredF32(Measured $ambient, float $outer, Measured $inner, Measured $substrate, Measured $wavelength): array
+    public static function vCoatThicknessesMeasuredF32(Measured $ambient, Measured $outer, Measured $inner, Measured $substrate, Measured $wavelength): array
     {
         $ffi = Native::ffi();
         $c_ambient = Native::measured($ffi, $ambient, true);
+        $c_outer = Native::measured($ffi, $outer, true);
         $c_inner = Native::measured($ffi, $inner, true);
         $c_substrate = Native::measured($ffi, $substrate, true);
         $c_wavelength = Native::measured($ffi, $wavelength, true);
         $out = $ffi->new('rm_thinfilm_measured_f32[2]');
         $note = $ffi->new('int32_t[3]');
         $detail = $ffi->new('rm_thinfilm_error_detail');
-        $code = $ffi->rm_thinfilm_v_coat_thicknesses_f32_u($c_ambient, $outer, $c_inner, $c_substrate, $c_wavelength, $out, $note, FFI::addr($detail));
+        $code = $ffi->rm_thinfilm_v_coat_thicknesses_f32_u($c_ambient, $c_outer, $c_inner, $c_substrate, $c_wavelength, $out, $note, FFI::addr($detail));
         Native::check($code, $detail);
         return Native::measuredResults($out, 'array', $note);
     }

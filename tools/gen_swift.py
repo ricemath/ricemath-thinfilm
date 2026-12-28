@@ -535,8 +535,10 @@ def replay_file(funcs: list[Func]) -> str:
     """Return the text of the generated replay table."""
     parts = [REPLAY_HEAD, fill(CURSOR, DOUBLE), fill(CURSOR, SINGLE)]
     for kit, label in ((DOUBLE, "replayTable"), (SINGLE, "replayTableF32")):
-        parts.append(f"\nfunc {label}() -> [String: ReplayCall] {{")
-        parts.append("    var table: [String: ReplayCall] = [:]")
+        parts.extend((
+            f"\nfunc {label}() -> [String: ReplayCall] {{",
+            "    var table: [String: ReplayCall] = [:]",
+        ))
         parts += [replay_entry(f, kit) for f in funcs if f.measured]
         parts.append("    return table\n}")
     return "\n".join(parts) + "\n"

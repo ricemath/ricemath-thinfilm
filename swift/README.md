@@ -7,6 +7,251 @@ The Swift package is in preparation. A Swift program on Linux can call the C lib
 
 Use the page for C now: [C](../docs/c-api.md).
 
+<!-- functions:begin (written by tools/gen_swift.py) -->
+
+| Call | Inputs | Result | Forms |
+| --- | --- | --- | --- |
+| `normalIndex(index:tangentialIndex:)` | index (no unit), tangentialIndex (no unit) | Complex (no unit) | Double, Float, Measured, MeasuredF32 |
+| `fresnelReflection(polarization:incident:transmitted:tangentialIndex:)` | polarization (S or P), incident (no unit), transmitted (no unit), tangentialIndex (no unit) | Complex (no unit) | Double, Float, Measured, MeasuredF32 |
+| `fresnelTransmission(polarization:incident:transmitted:tangentialIndex:)` | polarization (S or P), incident (no unit), transmitted (no unit), tangentialIndex (no unit) | Complex (no unit) | Double, Float, Measured, MeasuredF32 |
+| `interfaceReflectance(polarization:incident:transmitted:tangentialIndex:)` | polarization (S or P), incident (no unit), transmitted (no unit), tangentialIndex (no unit) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `interfaceTransmittance(polarization:incident:transmitted:tangentialIndex:)` | polarization (S or P), incident (no unit), transmitted (no unit), tangentialIndex (no unit) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `brewsterAngle(incident:transmitted:)` | incident (no unit), transmitted (no unit) | Double (radians) | Double, Float, Measured, MeasuredF32 |
+| `criticalAngle(incident:transmitted:)` | incident (no unit), transmitted (no unit) | Double (radians) | Double, Float, Measured, MeasuredF32 |
+| `refractionAngle(incident:transmitted:angle:)` | incident (no unit), transmitted (no unit), angle (radians) | Double (radians) | Double, Float, Measured, MeasuredF32 |
+| `filmReflection(polarization:ambient:film:substrate:wavelength:angle:)` | polarization (S or P), ambient (no unit), film (no unit), substrate (no unit), wavelength (length unit), angle (radians) | Complex (no unit) | Double, Float, Measured, MeasuredF32 |
+| `filmTransmission(polarization:ambient:film:substrate:wavelength:angle:)` | polarization (S or P), ambient (no unit), film (no unit), substrate (no unit), wavelength (length unit), angle (radians) | Complex (no unit) | Double, Float, Measured, MeasuredF32 |
+| `filmReflectance(polarization:ambient:film:substrate:wavelength:angle:)` | polarization (S or P), ambient (no unit), film (no unit), substrate (no unit), wavelength (length unit), angle (radians) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `filmTransmittance(polarization:ambient:film:substrate:wavelength:angle:)` | polarization (S or P), ambient (no unit), film (no unit), substrate (no unit), wavelength (length unit), angle (radians) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `internalTransmittance(layer:tangentialIndex:wavelength:)` | layer (no unit), tangentialIndex (no unit), wavelength (length unit) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `cascadeReflectance(frontReflectance:frontTransmittance:frontReflectanceBack:frontTransmittanceBack:backReflectance:internalValue:)` | frontReflectance (no unit), frontTransmittance (no unit), frontReflectanceBack (no unit), frontTransmittanceBack (no unit), backReflectance (no unit), internalValue (no unit) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `cascadeTransmittance(frontTransmittance:frontReflectanceBack:backReflectance:backTransmittance:internalValue:)` | frontTransmittance (no unit), frontReflectanceBack (no unit), backReflectance (no unit), backTransmittance (no unit), internalValue (no unit) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `slabReflectance(polarization:ambient:slab:exit:wavelength:angle:)` | polarization (S or P), ambient (no unit), slab (no unit), exit (no unit), wavelength (length unit), angle (radians) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `slabTransmittance(polarization:ambient:slab:exit:wavelength:angle:)` | polarization (S or P), ambient (no unit), slab (no unit), exit (no unit), wavelength (length unit), angle (radians) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `pseudoDielectric(rP:rS:ambient:angle:)` | rP (no unit), rS (no unit), ambient (no unit), angle (radians) | Complex (no unit) | Double, Float, Measured, MeasuredF32 |
+| `quarterWaveThickness(index:wavelength:tangentialIndex:)` | index (no unit), wavelength (length unit), tangentialIndex (no unit) | Double (length unit) | Double, Float, Measured, MeasuredF32 |
+| `braggReflectance(high:low:pairs:ambient:substrate:)` | high (no unit), low (no unit), pairs (no unit), ambient (no unit), substrate (no unit) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `braggBandwidth(high:low:)` | high (no unit), low (no unit) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `ellipsometricAngles(rP:rS:)` | rP (no unit), rS (no unit) | [Double] of 2 (radians) | Double, Float, Measured, MeasuredF32 |
+| `chromaticity(xyz:)` | xyz (no unit) | [Double] of 2 (no unit) | Double, Float |
+| `cielab(xyz:white:)` | xyz (no unit), white (no unit) | [Double] of 3 (no unit) | Double, Float |
+| `stackReflection(polarization:ambient:layers:substrate:wavelength:angle:)` | polarization (S or P), ambient (no unit), layers (no unit), substrate (no unit), wavelength (length unit), angle (radians) | Complex (no unit) | Double, Float |
+| `stackTransmission(polarization:ambient:layers:substrate:wavelength:angle:)` | polarization (S or P), ambient (no unit), layers (no unit), substrate (no unit), wavelength (length unit), angle (radians) | Complex (no unit) | Double, Float |
+| `stackReflectance(polarization:ambient:layers:substrate:wavelength:angle:)` | polarization (S or P), ambient (no unit), layers (no unit), substrate (no unit), wavelength (length unit), angle (radians) | Double (no unit) | Double, Float |
+| `stackTransmittance(polarization:ambient:layers:substrate:wavelength:angle:)` | polarization (S or P), ambient (no unit), layers (no unit), substrate (no unit), wavelength (length unit), angle (radians) | Double (no unit) | Double, Float |
+| `stackAbsorptance(polarization:ambient:layers:substrate:wavelength:angle:)` | polarization (S or P), ambient (no unit), layers (no unit), substrate (no unit), wavelength (length unit), angle (radians) | Double (no unit) | Double, Float |
+| `tristimulus(spectrum:xWeights:yWeights:zWeights:)` | spectrum (no unit), xWeights (no unit), yWeights (no unit), zWeights (no unit) | [Double] of 3 (no unit) | Double, Float |
+| `idealArIndex(ambient:substrate:)` | ambient (no unit), substrate (no unit) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `quarterWaveArReflectance(ambient:film:substrate:)` | ambient (no unit), film (no unit), substrate (no unit) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `vCoatThicknesses(ambient:outer:inner:substrate:wavelength:)` | ambient (no unit), outer (no unit), inner (no unit), substrate (no unit), wavelength (length unit) | [Double] of 2 (length unit) | Double, Float, Measured, MeasuredF32 |
+| `rhoFromAngles(psi:delta:)` | psi (radians), delta (radians) | Complex (radians) | Double, Float, Measured, MeasuredF32 |
+| `ellipsometricNsc(psi:delta:)` | psi (radians), delta (radians) | [Double] of 3 (no unit) | Double, Float, Measured, MeasuredF32 |
+| `pseudoDielectricFromAngles(psi:delta:ambient:angle:)` | psi (radians), delta (radians), ambient (no unit), angle (radians) | Complex (radians) | Double, Float, Measured, MeasuredF32 |
+| `incoherentStackReflectance(polarization:ambient:layers:exit:wavelength:angle:)` | polarization (S or P), ambient (no unit), layers (no unit), exit (no unit), wavelength (length unit), angle (radians) | Double (no unit) | Double, Float |
+| `incoherentStackTransmittance(polarization:ambient:layers:exit:wavelength:angle:)` | polarization (S or P), ambient (no unit), layers (no unit), exit (no unit), wavelength (length unit), angle (radians) | Double (no unit) | Double, Float |
+| `incoherentStackAbsorptance(polarization:ambient:layers:exit:wavelength:angle:)` | polarization (S or P), ambient (no unit), layers (no unit), exit (no unit), wavelength (length unit), angle (radians) | Double (no unit) | Double, Float |
+| `stackLayerAbsorptance(polarization:ambient:layers:substrate:wavelength:angle:layer:)` | polarization (S or P), ambient (no unit), layers (no unit), substrate (no unit), wavelength (length unit), angle (radians), layer (no unit) | Double (no unit) | Double, Float |
+| `stackFluxAt(polarization:ambient:layers:substrate:wavelength:angle:layer:depth:)` | polarization (S or P), ambient (no unit), layers (no unit), substrate (no unit), wavelength (length unit), angle (radians), layer (no unit), depth (length unit) | Double (no unit) | Double, Float |
+| `stackAbsorptionDensity(polarization:ambient:layers:substrate:wavelength:angle:layer:depth:)` | polarization (S or P), ambient (no unit), layers (no unit), substrate (no unit), wavelength (length unit), angle (radians), layer (no unit), depth (length unit) | Double (no unit) | Double, Float |
+| `stackLayerAbsorptances(polarization:ambient:layers:substrate:wavelength:angle:)` | polarization (S or P), ambient (no unit), layers (no unit), substrate (no unit), wavelength (length unit), angle (radians) | Double (no unit) | Double, Float |
+| `stackEllipsometricAngles(ambient:layers:substrate:wavelength:angle:)` | ambient (no unit), layers (no unit), substrate (no unit), wavelength (length unit), angle (radians) | Double (radians) | Double, Float |
+| `tirPhaseShifts(incident:transmitted:angle:)` | incident (no unit), transmitted (no unit), angle (radians) | [Double] of 2 (radians) | Double, Float, Measured, MeasuredF32 |
+| `tirPhaseDifference(incident:transmitted:angle:)` | incident (no unit), transmitted (no unit), angle (radians) | Double (radians) | Double, Float, Measured, MeasuredF32 |
+| `penetrationDepth(incident:transmitted:angle:wavelength:)` | incident (no unit), transmitted (no unit), angle (radians), wavelength (length unit) | Double (length unit) | Double, Float, Measured, MeasuredF32 |
+| `xyzFromCielab(lab:white:)` | lab (no unit), white (no unit) | [Double] of 3 (no unit) | Double, Float |
+| `cielch(lab:)` | lab (no unit) | [Double] of 3 (no unit) | Double, Float |
+| `deltaE76(lab1:lab2:)` | lab1 (no unit), lab2 (no unit) | Double (radians) | Double, Float |
+| `deltaE2000(lab1:lab2:)` | lab1 (no unit), lab2 (no unit) | Double (radians) | Double, Float |
+| `roughReflection(polarization:incident:transmitted:tangentialIndex:wavelength:roughness:)` | polarization (S or P), incident (no unit), transmitted (no unit), tangentialIndex (no unit), wavelength (length unit), roughness (length unit) | Complex (no unit) | Double, Float, Measured, MeasuredF32 |
+| `debyeWallerReflection(polarization:incident:transmitted:tangentialIndex:wavelength:roughness:)` | polarization (S or P), incident (no unit), transmitted (no unit), tangentialIndex (no unit), wavelength (length unit), roughness (length unit) | Complex (no unit) | Double, Float, Measured, MeasuredF32 |
+| `roughTransmission(polarization:incident:transmitted:tangentialIndex:wavelength:roughness:)` | polarization (S or P), incident (no unit), transmitted (no unit), tangentialIndex (no unit), wavelength (length unit), roughness (length unit) | Complex (no unit) | Double, Float, Measured, MeasuredF32 |
+| `roughInterfaceReflectance(polarization:incident:transmitted:tangentialIndex:wavelength:roughness:)` | polarization (S or P), incident (no unit), transmitted (no unit), tangentialIndex (no unit), wavelength (length unit), roughness (length unit) | Double (no unit) | Double, Float, Measured, MeasuredF32 |
+| `filmPhaseThickness(ambient:film:wavelength:angle:)` | ambient (no unit), film (no unit), wavelength (length unit), angle (radians) | Complex (radians) | Double, Float, Measured, MeasuredF32 |
+| `filmExtremumWavelength(ambient:filmIndex:thickness:angle:order:)` | ambient (no unit), filmIndex (no unit), thickness (length unit), angle (radians), order (no unit) | Double (length unit) | Double, Float, Measured, MeasuredF32 |
+| `filmThicknessFromFringes(ambient:filmIndex:angle:wavelength1:wavelength2:)` | ambient (no unit), filmIndex (no unit), angle (radians), wavelength1 (length unit), wavelength2 (length unit) | Double (length unit) | Double, Float, Measured, MeasuredF32 |
+
+### normalIndex
+
+`normalIndex(index:tangentialIndex:)`
+
+**In plain words:** Tells you how fast a light wave moves toward a boundary in a material, at a given angle. You need it as a step to other boundary results.
+
+### fresnelReflection
+
+`fresnelReflection(polarization:incident:transmitted:tangentialIndex:)`
+
+**In plain words:** Tells you the size and phase of the reflected wave at one boundary. You need it when you build a stack by hand.
+
+### fresnelTransmission
+
+`fresnelTransmission(polarization:incident:transmitted:tangentialIndex:)`
+
+**In plain words:** Tells you the size and phase of the wave that crosses one boundary. You need it when you build a stack by hand.
+
+### interfaceReflectance
+
+`interfaceReflectance(polarization:incident:transmitted:tangentialIndex:)`
+
+**In plain words:** Tells you how much of the light one boundary reflects. You need it to find the loss at a glass surface.
+
+### interfaceTransmittance
+
+`interfaceTransmittance(polarization:incident:transmitted:tangentialIndex:)`
+
+**In plain words:** Tells you how much of the light goes through one boundary. You need it to find how much light a surface lets in.
+
+### brewsterAngle
+
+`brewsterAngle(incident:transmitted:)`
+
+**In plain words:** Tells you at which angle the light of one polarization (P) does not reflect at all from a boundary. You need it to design a glass surface or a filter that passes one polarization.
+
+### criticalAngle
+
+`criticalAngle(incident:transmitted:)`
+
+**In plain words:** Tells you at which angle the light stays fully inside a dense material and does not come out. You need it for prisms, fibres and light guides.
+
+### refractionAngle
+
+`refractionAngle(incident:transmitted:angle:)`
+
+**In plain words:** Tells you in which direction the light goes after it crosses a boundary. You need it to follow a ray through glass or water.
+
+### filmReflection
+
+`filmReflection(polarization:ambient:film:substrate:wavelength:angle:)`
+
+**In plain words:** Tells you the size and phase of the reflected light wave from one film on a substrate. You need it when you combine the phase with other results.
+
+### filmTransmission
+
+`filmTransmission(polarization:ambient:film:substrate:wavelength:angle:)`
+
+**In plain words:** Tells you the size and phase of the light wave that goes through one film into the substrate. You need it when you combine the phase with other results.
+
+### filmReflectance
+
+`filmReflectance(polarization:ambient:film:substrate:wavelength:angle:)`
+
+**In plain words:** Tells you how much of the light one film reflects. You need it to design a mirror or an anti-reflection coating.
+
+### filmTransmittance
+
+`filmTransmittance(polarization:ambient:film:substrate:wavelength:angle:)`
+
+**In plain words:** Tells you how much of the light goes through one film into the substrate. You need it to design a filter or a window coating.
+
+### internalTransmittance
+
+`internalTransmittance(layer:tangentialIndex:wavelength:)`
+
+**In plain words:** Tells you what share of the light power crosses a layer once, with no boundary loss. You need it to find how much a thick absorbing plate dims the light.
+
+### cascadeReflectance
+
+`cascadeReflectance(frontReflectance:frontTransmittance:frontReflectanceBack:frontTransmittanceBack:backReflectance:internalValue:)`
+
+**In plain words:** Tells you the total reflection of a thick layer when you know the values of its two surfaces. You need it when you work with surface values that you measured.
+
+### cascadeTransmittance
+
+`cascadeTransmittance(frontTransmittance:frontReflectanceBack:backReflectance:backTransmittance:internalValue:)`
+
+**In plain words:** Tells you the total light that goes through a thick layer when you know the values of its two surfaces. You need it when you work with surface values that you measured.
+
+### slabReflectance
+
+`slabReflectance(polarization:ambient:slab:exit:wavelength:angle:)`
+
+**In plain words:** Tells you how much light a thick plate reflects, with no fringes. You need it for a window, a lens or a wafer under broad-band light.
+
+### slabTransmittance
+
+`slabTransmittance(polarization:ambient:slab:exit:wavelength:angle:)`
+
+**In plain words:** Tells you how much light goes through a thick plate, with no fringes. You need it for a window, a filter glass or a wafer under broad-band light.
+
+### pseudoDielectric
+
+`pseudoDielectric(rP:rS:ambient:angle:)`
+
+**In plain words:** Tells you the one material property that would give the measured reflection if the sample was one bare, flat material. You need it for a quick check of a measurement.
+
+### quarterWaveThickness
+
+`quarterWaveThickness(index:wavelength:tangentialIndex:)`
+
+**In plain words:** Tells you how thick a layer must be for a quarter-wave coating at your wavelength. You need it when you start a coating design.
+
+### braggReflectance
+
+`braggReflectance(high:low:pairs:ambient:substrate:)`
+
+**In plain words:** Tells you how much light a quarter-wave mirror reflects at its design wavelength. You need it to decide how many layer pairs a mirror needs.
+
+### braggBandwidth
+
+`braggBandwidth(high:low:)`
+
+**In plain words:** Tells you how wide the band of high reflection of a quarter-wave mirror is. You need it to choose the two materials for a mirror of a given width.
+
+### ellipsometricAngles
+
+`ellipsometricAngles(rP:rS:)`
+
+**In plain words:** Tells you the two ellipsometer angles, psi and delta, from the reflection of the two polarizations. You need it to compare a calculation with an ellipsometer measurement.
+
+### chromaticity
+
+`chromaticity(xyz:)`
+
+**In plain words:** Tells you the colour of a light apart from its brightness. You need it to place a colour on a colour chart.
+
+### cielab
+
+`cielab(xyz:white:)`
+
+**In plain words:** Tells you a colour in the CIELAB system, where the distance between two colours is close to what the eye sees. You need it to say how much two coatings differ in colour.
+
+### stackReflection
+
+`stackReflection(polarization:ambient:layers:substrate:wavelength:angle:)`
+
+**In plain words:** Tells you the size and phase of the reflected light wave from a stack of layers. You need it to combine the phase with other results.
+
+### stackTransmission
+
+`stackTransmission(polarization:ambient:layers:substrate:wavelength:angle:)`
+
+**In plain words:** Tells you the size and phase of the light wave that goes through a stack of layers. You need it to combine the phase with other results.
+
+### stackReflectance
+
+`stackReflectance(polarization:ambient:layers:substrate:wavelength:angle:)`
+
+**In plain words:** Tells you how much of the light a stack of layers reflects. You need it to design mirrors, filters and anti-reflection coatings.
+
+### stackTransmittance
+
+`stackTransmittance(polarization:ambient:layers:substrate:wavelength:angle:)`
+
+**In plain words:** Tells you how much of the light goes through a stack of layers. You need it to design filters and windows.
+
+### stackAbsorptance
+
+`stackAbsorptance(polarization:ambient:layers:substrate:wavelength:angle:)`
+
+**In plain words:** Tells you how much of the light the layers absorb. You need it to find the heat in a coating or the loss in a mirror.
+
+### tristimulus
+
+`tristimulus(spectrum:xWeights:yWeights:zWeights:)`
+
+**In plain words:** Tells you the three colour values (X, Y and Z) of a film from its spectrum. You need it to know what colour a coating has to the eye.
+
+<!-- functions:end -->
+
 ## Release notes
 
 No release yet.

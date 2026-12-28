@@ -65,17 +65,22 @@ def parse_headers() -> tuple[list[Func], list[str]]:
             decls[found.group(1)] = [parse_param(a) for a in args]
     funcs: dict[str, Func] = {}
     for name, params in decls.items():
-        if name.endswith(("_f32", "_propagate")) or name in HAND:
+        if name.endswith(("_f32", "_f32_u", "_propagate", "_propagate_f32")) or name in HAND:
             continue
         if name.endswith("_u"):
             funcs.setdefault(name[:-2], Func(name[:-2])).measured = params
         else:
             funcs.setdefault(name, Func(name)).plain = params
     for func in funcs.values():
-        for suffix in ("_f32", "_f32_u" if func.measured else "_f32"):
-            if func.name + suffix not in decls:
-                message = "missing form " + func.name + suffix
+        need = [func.name + "_f32"]
+        if func.measured:
+            need.append(func.name + "_f32_u")
+        for form in need:
+            if form not in decls:
+                message = "missing form " + form
                 raise ValueError(message)
+    for param in funcs["tristimulus"].plain:
+        param.count = 3 if param.name == "out" else param.count
     return list(funcs.values()), sorted(decls)
 
 
@@ -190,6 +195,10 @@ def build(func: Func, kit: Kit, *, meas: bool) -> str:
         decls += [part.decl] if part.decl else []
         setup += part.setup
         calls += [part.call] if part.call else []
+    reals = [camel(p.name) for p in ins if p.ptr and p.base in ("double", "float") and not p.count]
+    if len(reals) > 1:
+        counts = ", ".join(r + ".count" for r in reals)
+        setup.append(f'try requireSame([{counts}], "{reals[0]}")')
     out = next(p for p in params if p.name == "out")
     rtype, out_setup, ret = output(out, kit, meas=meas)
     args = calls + ["&out"] + (["&note"] if meas else []) + ["&detail"]
@@ -521,8 +530,8 @@ def replay_file(funcs: list[Func]) -> str:
 def not_in_file(names: list[str]) -> str:
     """Return the text of the table of the C functions that have no Swift call."""
     reason = "the gradient form; use the call with Measured values, which gives the same result"
-    rows = [f"{n}\\t{reason}" for n in names if "_propagate" in n]
-    return "\\n".join(rows) + "\\n"
+    rows = [f"{n}\t{reason}" for n in names if "_propagate" in n]
+    return "\n".join(rows) + "\n"
 
 
 def unit_of(name: str) -> str:
@@ -566,8 +575,8 @@ def plain_words(text: str) -> dict[str, str]:
     """Return the In plain words paragraph of each function of functions.md."""
     out: dict[str, str] = {}
     name = None
-    for para in re.split(r"\\n\\s*\\n", text):
-        head = re.match(r"### `?(\\w+)", para)
+    for para in re.split(r"\n\s*\n", text):
+        head = re.match(r"### `?(\w+)", para)
         if head:
             name = head.group(1)
         at = para.find("**In plain words:**")
@@ -586,8 +595,8 @@ def page_block(funcs: list[Func]) -> str:
         forms = "Double, Float" + (", Measured, MeasuredF32" if f.measured else "")
         rows.append(f"| `{labels(f)}` | {input_text(f)} | {result_text(f)} | {forms} |")
         if f.name in words:
-            sections.append(f"### {camel(f.name)}\\n\\n`{labels(f)}`\\n\\n{words[f.name]}\\n")
-    return "\\n".join([*rows, "", *sections])
+            sections.append(f"### {camel(f.name)}\n\n`{labels(f)}`\n\n{words[f.name]}\n")
+    return "\n".join([*rows, "", *sections])
 
 
 def page_text(funcs: list[Func]) -> str:
@@ -597,7 +606,7 @@ def page_text(funcs: list[Func]) -> str:
     if start < 0 or stop < start:
         message = "the page has no marker lines"
         raise ValueError(message)
-    return text[: start + len(BEGIN)] + "\\n\\n" + page_block(funcs) + "\\n" + text[stop:]
+    return text[: start + len(BEGIN)] + "\n\n" + page_block(funcs) + "\n" + text[stop:]
 
 
 def outputs() -> dict[Path, str]:
@@ -621,7 +630,7 @@ def main(argv: list[str]) -> int:
     for path, text in outputs().items():
         if "--check" in argv:
             if not path.is_file() or path.read_text() != text:
-                sys.stderr.write(f"gen_swift: {path.relative_to(ROOT)} differs\\n")
+                sys.stderr.write(f"gen_swift: {path.relative_to(ROOT)} differs\n")
                 bad = 1
         else:
             path.write_text(text)

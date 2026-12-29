@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI: the GitHub gate runs with corrected tool versions in the updated shared image.
+
 - Pages: the pages for Kotlin, PHP, Swift and Visual Basic are in preparation. The Languages line links them, and `tools/gate.sh` runs the `gate.sh` of each folder when it exists.
 
 - C library: the shared library names itself (SONAME `libricemath_thinfilm_capi.so` on Linux, install name `@rpath/libricemath_thinfilm_capi.dylib` on macOS), so a program finds it where it is installed, not in the build folder. The C archives are checked for this name and run from a folder with no build folder.

@@ -10,7 +10,7 @@ def state() -> bool:
     return True if check is None else bool(check())
 
 
-def compare(before: bool, after: bool, free_threaded: bool) -> bool:
+def compare(*, before: bool, after: bool, free_threaded: bool) -> bool:
     """Return True when the import left the GIL as it must be."""
     return (not before and not after) if free_threaded else before == after
 

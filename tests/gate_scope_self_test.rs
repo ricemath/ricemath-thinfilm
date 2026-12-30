@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py. Passes with a message when python3 or the file is absent
+//! Runs the self-test of `tools/gate_scope.py`. Passes with a message when python3 or the file is absent
 //! (the crate package has no tools/).
 use std::path::Path;
 use std::process::Command;

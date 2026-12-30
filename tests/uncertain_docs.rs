@@ -124,9 +124,17 @@ fn page_check_passes() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn changelog_entry() {
-    let text = read("CHANGELOG.md");
+    // CHANGELOG.md is joined from CHANGELOG.d/; a fresh clone does not have it.
+    let out = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "CHANGELOG.md"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs");
+    assert!(out.status.success(), "{out:?}");
+    let text = String::from_utf8(out.stdout).expect("text");
     let unreleased = text.split("\n## 0.").next().unwrap_or("");
     let line = unreleased
         .lines()

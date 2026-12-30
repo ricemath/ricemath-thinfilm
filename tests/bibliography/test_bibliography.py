@@ -137,7 +137,8 @@ def test_written_file_that_differs_fails() -> None:
         root = Path(d)
         sample(root)
         path = root / "src/m.rs"
-        path.write_text(path.read_text(encoding="utf-8").replace("- Method:", "- Edit:"), encoding="utf-8")
+        text = path.read_text(encoding="utf-8").replace("- Method:", "- Edit:")
+        path.write_text(text, encoding="utf-8")
         assert has(bib.check(root), "m.rs", "differs")
 
 

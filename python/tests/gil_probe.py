@@ -1,5 +1,6 @@
 """Print the state of the GIL before and after the import of the package, in a fresh process."""
 
+import importlib
 import json
 import sys
 
@@ -18,7 +19,7 @@ def compare(*, before: bool, after: bool, free_threaded: bool) -> bool:
 def main() -> None:
     """Print the two values as JSON."""
     before = state()
-    import pyrmaththinfilm  # noqa: F401, PLC0415 - the import is the thing that is measured
+    importlib.import_module("pyrmaththinfilm")  # the import is the thing that is measured
 
     print(json.dumps({"before": before, "after": state()}))
 

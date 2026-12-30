@@ -1,0 +1,1 @@
+- Gate: a review that names its base commit (SKYBUILD_REVIEW_BASE) runs only the gate steps of the languages that changed; a failing step of that shorter gate runs the whole gate. The merge gate runs every step.

@@ -312,7 +312,6 @@ fn wrong_lengths_and_integers_give_no_panic() {
 
 #[test]
 fn wrong_list_lengths_give_no_panic() {
-    let one = Layer::new(Complex::new(2.0_f64, 0.05), 100.0);
     let substrate = Complex::new(1.5, 0.1);
     for length in [0, 1, 2, 3, 4] {
         let list = vec![0.5_f64; length];

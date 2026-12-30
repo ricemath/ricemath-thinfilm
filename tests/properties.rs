@@ -271,7 +271,7 @@ fn colour_differences_are_symmetric_and_zero_on_equal_colours() {
             let (p, q) = ([l1, a1, b1], [l2, a2, b2]);
             let d = color::delta_e76(p, q).unwrap();
             close("dE76 symmetry", d, color::delta_e76(q, p).unwrap(), 1e-12);
-            assert!(color::delta_e76(p, p).unwrap() == 0.0);
+            assert_eq!(color::delta_e76(p, p).unwrap(), 0.0);
             let d2 = color::delta_e2000(p, q).unwrap();
             close(
                 "dE2000 symmetry",

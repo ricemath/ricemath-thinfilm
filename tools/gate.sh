@@ -54,6 +54,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
+step "basics: files, versions, workflows, links, words, crate file"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
 step "retired macOS runners: no workflow file names macos-13 or macos-14"
 python3 -I tools/check_wheels_runners.py
 python3 -I tools/test_check_wheels_runners.py
@@ -393,6 +397,21 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-thinfilm-capi
 mkdir -p target/capi
+
+step "C library: parts list, pkg-config file, example built with the flags of pkg-config"
+sbom_dir=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-thinfilm-capi "$sbom_dir/capi.cdx.json"
+test -s "$sbom_dir/capi.cdx.json"
+pc_dir=$(mktemp -d)
+mkdir -p "$pc_dir/include" "$pc_dir/lib"
+cp capi/include/*.h "$pc_dir/include/"
+cp target/release/libricemath_thinfilm_capi.so "$pc_dir/lib/"
+python3 -I tools/c_pkg_config.py "$pc_dir" ricemath_thinfilm_capi
+PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --exists ricemath_thinfilm_capi
+# shellcheck disable=SC2046
+cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c \
+  $(PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_thinfilm_capi) -o "$pc_dir/example"
+LD_LIBRARY_PATH="$pc_dir/lib" "$pc_dir/example" > /dev/null
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_thinfilm_capi.a -ldl -lpthread -lm -o target/capi/smoke

@@ -1,0 +1,5 @@
+- The Maven workflow sets up Temurin Java 25 with `actions/setup-java` in the jar and publish jobs. No job searches for a Java of the machine.
+- The C archives workflow defines `LIB_WASM_PACKAGE` and `LIB_REPLAY_EXAMPLE` in its `env:` block.
+- `tests/uncertain_r.rs` checks that `Rscript` starts: a missing program prints `SKIP: Rscript is not installed` and ends, and an error with `RICEMATH_REPO_TESTS=1`.
+- New `tests/workflow_programs.rs` checks the release workflows: each used `LIB_` name is defined, each job with `pytest`, `cpanm`, `javac`, `java` or `mvn` has its setup. It passes with a message when `.github/workflows` is absent.
+- Checked `release.yml`, `npm.yml`, `wheels.yml`, `nuget.yml`: no other fault found.

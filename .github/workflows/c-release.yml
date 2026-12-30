@@ -12,6 +12,8 @@ permissions:
 env:
   LIB_CAPI_PACKAGE: ricemath-thinfilm-capi
   LIB_CAPI_FILE: ricemath_thinfilm_capi
+  LIB_WASM_PACKAGE: ricemath-thinfilm-wasm
+  LIB_REPLAY_EXAMPLE: fixture_results
   LIB_HEADER: ricemath_thinfilm.h
   LIB_HEADER_UNCERTAIN: ricemath_thinfilm_uncertain.h
   CARGO_BUILD_JOBS: '2'

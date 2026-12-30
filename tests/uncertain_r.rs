@@ -1,7 +1,10 @@
 //! Run `r/tests/testthat/test-uncertain.R` for the scenarios of the `uncertain_r_*` feature files under `tests/features/`.
 //! Offline. Builds the C library with cargo when `RICEMATH_THINFILM_LIB_DIR` is not set; skips when R or testthat is missing.
 
+mod tool_present;
+
 use std::path::Path;
+use tool_present::tool_present;
 use std::process::Command;
 
 fn have_r() -> bool {
@@ -13,7 +16,7 @@ fn have_r() -> bool {
 
 #[test]
 fn r_uncertain_scenarios() {
-    if !have_r() {
+    if !tool_present("Rscript", "--version") || !have_r() {
         eprintln!("skipped: Rscript with testthat is not available");
         return;
     }

@@ -17,7 +17,7 @@ FREE = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 def test_import_keeps_the_gil_state() -> None:
     """A fresh process reads the same value before and after the import."""
     package_dir = str(Path(pyrmaththinfilm.__file__).resolve().parent.parent)
-    env = dict(os.environ)
+    env = os.environ.copy()
     env["PYTHONPATH"] = os.pathsep.join(filter(None, [package_dir, env.get("PYTHONPATH", "")]))
     done = subprocess.run(
         [sys.executable, "gil_probe.py"],

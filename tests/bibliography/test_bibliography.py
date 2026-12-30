@@ -132,12 +132,25 @@ def test_direct_ref_without_locator_fails() -> None:
 
 
 def test_written_file_that_differs_fails() -> None:
-    """Given a written file that was edited by hand, then the check fails."""
+    """Given a rustdoc that was edited by hand, then the check fails."""
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        sample(root)
+        path = root / "src/m.rs"
+        path.write_text(path.read_text(encoding="utf-8").replace("- Method:", "- Edit:"), encoding="utf-8")
+        assert has(bib.check(root), "m.rs", "differs")
+
+
+def test_check_writes_the_files_that_are_not_in_git() -> None:
+    """Given a changed works.bib, then --check writes it again and does not compare it."""
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         sample(root)
         (root / "docs/bibliography/works.bib").write_text("changed\n", encoding="utf-8")
-        assert has(bib.check(root), "works.bib", "differs")
+        (root / "docs/pages/bibliography.md").unlink(missing_ok=True)
+        assert not bib.check(root)
+        assert "@" in (root / "docs/bibliography/works.bib").read_text(encoding="utf-8")
+        assert (root / "docs/pages/bibliography.md").is_file()
 
 
 def test_rustdoc_has_references_and_write_is_stable() -> None:

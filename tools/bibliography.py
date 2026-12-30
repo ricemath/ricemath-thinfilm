@@ -5,9 +5,9 @@ Usage: python3 -I tools/bibliography.py --check [--root DIR]
 
 The files are described in docs/bibliography/README.md. `--check` prints each fault with the
 name and what to write, and exits 1 when there is one. `--write` makes the files that are
-made from the register: docs/bibliography/works.bib, docs/pages/bibliography.md, the
-`# References` part of the rustdoc of each registered function, and one `**Sources:**` line
-for each function in docs/pages/functions.md.
+made from the register: docs/bibliography/works.bib and docs/pages/bibliography.md (not in git:
+`--check` writes them and does not compare them), the `# References` part of the rustdoc of each
+registered function, and one `**Sources:**` line for each function in docs/pages/functions.md.
 """
 
 import re
@@ -34,7 +34,6 @@ READ_WORDS = {
     "via": "taken from another source that was read",
     "none": "not read; the entry names the work only",
 }
-PAGE_LINK = "https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/bibliography.md"
 
 
 def slug(heading: str) -> str:
@@ -218,33 +217,27 @@ def outputs(root: Path) -> dict[Path, str]:
     """Return the text of each written file, by path."""
     works, funcs, gaps, _ = load(root)
     out: dict[Path, str] = {}
-    out[root / "docs/bibliography/works.bib"] = make_bib(works)
-    out[root / "docs/pages/bibliography.md"] = make_page(works, funcs, gaps, root)
     out.update(rustdoc_outputs(root, works, funcs, gaps))
     fpath = root / "docs/pages/functions.md"
     if fpath.is_file():
         out[fpath] = functions_page(fpath.read_text(encoding="utf-8"), works, funcs, gaps)
-    readme = root / "README.md"
-    if readme.is_file():
-        out[readme] = readme_text(readme.read_text(encoding="utf-8"), funcs, gaps, root)
     return out
 
 
-def readme_text(text: str, funcs: dict, gaps: dict, root: Path) -> str:
-    """Return the README with the one line of true counts and the link to the page."""
-    complete = sum(1 for n in funcs if is_complete(n, funcs, root))
-    line = (
-        f"- Sources and methods: {len(public_functions(root))} public functions; "
-        f"{complete} have a complete entry, {len(gaps)} are in the list of gaps. "
-        f"[The page of sources]({PAGE_LINK}) lists each work and the functions that use it."
-    )
-    return re.sub(r"(?m)^- Sources and methods: .*$", lambda _: line, text)
+def made_outputs(root: Path) -> dict[Path, str]:
+    """Return the text of the two files that are not in git: they are written, never compared."""
+    works, funcs, gaps, _ = load(root)
+    return {
+        root / "docs/bibliography/works.bib": make_bib(works),
+        root / "docs/pages/bibliography.md": make_page(works, funcs, gaps, root),
+    }
 
 
 def check_written(root: Path) -> list[str]:
     """Check that each written file equals what --write gives."""
     faults: list[str] = []
     try:
+        write_files(made_outputs(root))
         wanted = outputs(root)
     except (OSError, KeyError, ValueError) as err:
         return [f"cannot make the written files: {err}"]
@@ -483,11 +476,17 @@ def sources_line(name: str, e: dict, works: dict, gaps: dict) -> str:
     return base + "."
 
 
-def write(root: Path) -> None:
-    """Write every generated file."""
-    for path, text in outputs(root).items():
+def write_files(files: dict[Path, str]) -> None:
+    """Write each file of a map."""
+    for path, text in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
+
+
+def write(root: Path) -> None:
+    """Write every generated file."""
+    write_files(made_outputs(root))
+    write_files(outputs(root))
 
 
 def main(argv: list[str]) -> int:

@@ -15,7 +15,11 @@ fn jobs(text: &str) -> Vec<(String, String)> {
             in_jobs = true;
         } else if in_jobs && !line.starts_with(' ') && !line.is_empty() && !line.starts_with('#') {
             in_jobs = false;
-        } else if in_jobs && line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':') {
+        } else if in_jobs
+            && line.starts_with("  ")
+            && !line.starts_with("   ")
+            && line.trim_end().ends_with(':')
+        {
             out.push((line.trim().trim_end_matches(':').to_string(), String::new()));
             continue;
         }
@@ -74,25 +78,39 @@ fn problems(file: &str, text: &str) -> Vec<String> {
         let calls = |program: &str| {
             body.lines().any(|l| {
                 let t = l.trim_start();
-                !t.starts_with('#') && l.split(|c: char| !(c.is_alphanumeric() || c == '-')).any(|w| w == program)
+                !t.starts_with('#')
+                    && l.split(|c: char| !(c.is_alphanumeric() || c == '-'))
+                        .any(|w| w == program)
                     && !t.starts_with("- name:")
             })
         };
-        if calls("pytest") && !(has("install") && has("pytest") && body.find("pip install").is_some()) {
-            found.push(format!("{file}: job {job} calls pytest and installs no pytest"));
+        if calls("pytest")
+            && !(has("install") && has("pytest") && body.find("pip install").is_some())
+        {
+            found.push(format!(
+                "{file}: job {job} calls pytest and installs no pytest"
+            ));
         }
         if calls("cpanm") && !(has("runs-on: ubuntu") || has("install cpanminus")) {
-            found.push(format!("{file}: job {job} calls cpanm and the image may not have it"));
+            found.push(format!(
+                "{file}: job {job} calls cpanm and the image may not have it"
+            ));
         }
         if calls("cpanm") && has("local::lib") && !has("PERL5LIB") {
-            found.push(format!("{file}: job {job} calls cpanm and sets no PERL5LIB"));
+            found.push(format!(
+                "{file}: job {job} calls cpanm and sets no PERL5LIB"
+            ));
         }
         let java = ["javac", "java", "mvn"].iter().any(|p| calls(p));
         if java && !has("actions/setup-java@") {
-            found.push(format!("{file}: job {job} uses Java and has no setup-java step"));
+            found.push(format!(
+                "{file}: job {job} uses Java and has no setup-java step"
+            ));
         }
         if has("JAVA_HOME_") {
-            found.push(format!("{file}: job {job} searches for a Java of the machine"));
+            found.push(format!(
+                "{file}: job {job} searches for a Java of the machine"
+            ));
         }
     }
     found
@@ -102,7 +120,10 @@ fn problems(file: &str, text: &str) -> Vec<String> {
 fn checker_names_an_undefined_lib_name() {
     let text = "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_B\"\n";
     let found = problems("t.yml", text);
-    assert_eq!(found, vec!["t.yml: LIB_B is used and not defined".to_string()]);
+    assert_eq!(
+        found,
+        vec!["t.yml: LIB_B is used and not defined".to_string()]
+    );
 }
 
 #[test]
@@ -110,7 +131,8 @@ fn checker_finds_java_without_setup() {
     let text = "jobs:\n  j:\n    runs-on: x\n    steps:\n      - run: mvn -B package\n";
     assert_eq!(problems("t.yml", text).len(), 1);
     let ok = format!("{text}      - uses: actions/setup-java@abc # v5\n");
-    assert!(problems("t.yml", &ok).is_empty());
+    let found = problems("t.yml", &ok);
+    assert_eq!(found.len(), 0, "{found:?}");
 }
 
 #[test]
@@ -121,7 +143,16 @@ fn release_workflows_have_their_programs_and_names() {
         return;
     }
     let mut all = Vec::new();
-    for file in ["c-release", "maven", "npm", "nuget", "release", "release-ci", "wheels", "cpan"] {
+    for file in [
+        "c-release",
+        "maven",
+        "npm",
+        "nuget",
+        "release",
+        "release-ci",
+        "wheels",
+        "cpan",
+    ] {
         let path = dir.join(format!("{file}.yml"));
         let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         all.extend(problems(file, &text));

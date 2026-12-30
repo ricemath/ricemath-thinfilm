@@ -4,8 +4,8 @@
 mod tool_present;
 
 use std::path::Path;
-use tool_present::tool_present;
 use std::process::Command;
+use tool_present::tool_present;
 
 fn have_r() -> bool {
     Command::new("Rscript")

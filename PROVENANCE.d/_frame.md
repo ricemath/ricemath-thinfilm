@@ -13,6 +13,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | W3C, CSS Color Module Level 4 | web text | open standard text (cite) | text | the exact fractions 216/24389 and 24389/27 and the D65 white 95.0456, 100, 108.9058; https://www.w3.org/TR/css-color-4/ |
 | G. Sharma, W. Wu, E. N. Dalal, The CIEDE2000 Color-Difference Formula | Color Research and Application 30(1), 2005 | paper (cite) | text | the CIEDE2000 formula; https://hajim.rochester.edu/ece/sites/gsharma/papers/CIEDE2000CRNAFeb05.pdf ; read 2026-12-25 (owner) |
 | tmm (Python package, S. J. Byrnes) | not installed | MIT (plan file 20, licence check) | code may be read after the owner adds it here | prior art named by the plan row WAVE-3; not installed, not run, not read in the seed |
+<!-- parts -->
 
 The Rust code is written new from the mathematical relations. The stable forms of the methods (the
 factored normal index `sqrt((N - xi)(N + xi))` with the forward-wave branch rule, the Airy recursion

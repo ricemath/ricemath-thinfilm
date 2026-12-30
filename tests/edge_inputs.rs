@@ -76,20 +76,20 @@ fn angles_and_ellipsometry() {
         brewster_angle(a = 1.8, b = 1.0) => brewster_angle(a, b);
         critical_angle(a = 1.8, b = 1.0) => critical_angle(a, b);
         refraction_angle(a = 1.2, b = 1.0, c = 0.2) => refraction_angle(a, b, c);
-        tir_phase_shifts(a = 1.8, b = 1.0, c = 1.0) => tir_phase_shifts(a, b, c);
-        tir_phase_difference(a = 1.8, b = 1.0, c = 1.0) => tir_phase_difference(a, b, c);
-        penetration_depth(a = 1.8, b = 1.0, c = 1.0, d = 550.0) => penetration_depth(a, b, c, d);
+        tir_phase_shifts(a = 1.8, b = 1.0, c = 1.0) => angles::tir_phase_shifts(a, b, c);
+        tir_phase_difference(a = 1.8, b = 1.0, c = 1.0) => angles::tir_phase_difference(a, b, c);
+        penetration_depth(a = 1.8, b = 1.0, c = 1.0, d = 550.0) => angles::penetration_depth(a, b, c, d);
         ellipsometric_angles(a = 0.2, b = 0.1, c = -0.3, d = 0.05) =>
             ellipsometric_angles(Complex::new(a, b), Complex::new(c, d));
         pseudo_dielectric(a = 0.2, b = 0.1, c = -0.3, d = 0.05, e = 1.0, f = 0.2) =>
             pseudo_dielectric(Complex::new(a, b), Complex::new(c, d), e, f);
         stack_ellipsometric_angles(a = 1.0, n = 2.0, k = 0.05, d = 100.0, s = 1.5, t = 0.1, w = 550.0, g = 0.2) =>
-            stack_ellipsometric_angles(
+            ellipsometry::stack_ellipsometric_angles(
                 a, &[Layer::new(Complex::new(n, k), d)], Complex::new(s, t), w, g);
-        rho_from_angles(a = 0.4, b = 0.6) => rho_from_angles(a, b);
-        ellipsometric_nsc(a = 0.4, b = 0.6) => ellipsometric_nsc(a, b);
+        rho_from_angles(a = 0.4, b = 0.6) => ellipsometry::rho_from_angles(a, b);
+        ellipsometric_nsc(a = 0.4, b = 0.6) => ellipsometry::ellipsometric_nsc(a, b);
         pseudo_dielectric_from_angles(a = 0.4, b = 0.6, c = 1.0, d = 0.2) =>
-            pseudo_dielectric_from_angles(a, b, c, d);
+            ellipsometry::pseudo_dielectric_from_angles(a, b, c, d);
     }
 }
 
@@ -102,12 +102,12 @@ fn color_functions() {
         cielab(a = 0.3, b = 0.4, c = 0.2, d = 0.95, e = 1.0, f = 1.09) =>
             cielab([a, b, c], [d, e, f]);
         xyz_from_cielab(a = 50.0, b = 10.0, c = -5.0, d = 0.95, e = 1.0, f = 1.09) =>
-            xyz_from_cielab([a, b, c], [d, e, f]);
-        cielch(a = 50.0, b = 10.0, c = -5.0) => cielch([a, b, c]);
+            color::xyz_from_cielab([a, b, c], [d, e, f]);
+        cielch(a = 50.0, b = 10.0, c = -5.0) => color::cielch([a, b, c]);
         delta_e76(a = 50.0, b = 10.0, c = -5.0, d = 55.0, e = 5.0, f = 3.0) =>
-            delta_e76([a, b, c], [d, e, f]);
+            color::delta_e76([a, b, c], [d, e, f]);
         delta_e2000(a = 50.0, b = 10.0, c = -5.0, d = 55.0, e = 5.0, f = 3.0) =>
-            delta_e2000([a, b, c], [d, e, f]);
+            color::delta_e2000([a, b, c], [d, e, f]);
     }
 }
 
@@ -127,11 +127,11 @@ fn film_functions() {
     }
     sweeps! {
         film_phase_thickness(a = 1.0, n = 2.0, k = 0.05, d = 100.0, w = 550.0, g = 0.2) =>
-            film_phase_thickness(a, Layer::new(Complex::new(n, k), d), w, g);
+            film::film_phase_thickness(a, Layer::new(Complex::new(n, k), d), w, g);
         film_extremum_wavelength(a = 1.0, b = 2.0, c = 100.0, d = 0.2, e = 2.0) =>
-            film_extremum_wavelength(a, b, c, d, e);
+            film::film_extremum_wavelength(a, b, c, d, e);
         film_thickness_from_fringes(a = 1.0, b = 2.0, c = 0.2, d = 450.0, e = 650.0) =>
-            film_thickness_from_fringes(a, b, c, d, e);
+            film::film_thickness_from_fringes(a, b, c, d, e);
     }
 }
 
@@ -144,11 +144,11 @@ fn incoherent_functions() {
             slab_transmittance(a = 1.0, n = 2.0, k = 0.05, d = 100.0, e = 1.0, w = 550.0, g = 0.2) =>
                 slab_transmittance(polarization, a, Layer::new(Complex::new(n, k), d), e, w, g);
             incoherent_stack_reflectance(a = 1.0, n = 2.0, k = 0.05, d = 100.0, e = 1.0, w = 550.0, g = 0.2) =>
-                incoherent_stack_reflectance(polarization, a, &[Layer::new(Complex::new(n, k), d)], e, w, g);
+                incoherent::incoherent_stack_reflectance(polarization, a, &[Layer::new(Complex::new(n, k), d)], e, w, g);
             incoherent_stack_transmittance(a = 1.0, n = 2.0, k = 0.05, d = 100.0, e = 1.0, w = 550.0, g = 0.2) =>
-                incoherent_stack_transmittance(polarization, a, &[Layer::new(Complex::new(n, k), d)], e, w, g);
+                incoherent::incoherent_stack_transmittance(polarization, a, &[Layer::new(Complex::new(n, k), d)], e, w, g);
             incoherent_stack_absorptance(a = 1.0, n = 2.0, k = 0.05, d = 100.0, e = 1.0, w = 550.0, g = 0.2) =>
-                incoherent_stack_absorptance(polarization, a, &[Layer::new(Complex::new(n, k), d)], e, w, g);
+                incoherent::incoherent_stack_absorptance(polarization, a, &[Layer::new(Complex::new(n, k), d)], e, w, g);
         }
     }
     sweeps! {
@@ -174,13 +174,13 @@ fn interface_functions() {
             interface_transmittance(a = 1.8, b = 0.0, c = 1.4, d = 0.1, e = 0.3) =>
                 interface_transmittance(polarization, Complex::new(a, b), Complex::new(c, d), e);
             rough_reflection(a = 1.8, b = 0.0, c = 1.4, d = 0.1, e = 0.3, w = 550.0, r = 5.0) =>
-                rough_reflection(polarization, Complex::new(a, b), Complex::new(c, d), e, w, r);
+                interface::rough_reflection(polarization, Complex::new(a, b), Complex::new(c, d), e, w, r);
             debye_waller_reflection(a = 1.8, b = 0.0, c = 1.4, d = 0.1, e = 0.3, w = 550.0, r = 5.0) =>
-                debye_waller_reflection(polarization, Complex::new(a, b), Complex::new(c, d), e, w, r);
+                interface::debye_waller_reflection(polarization, Complex::new(a, b), Complex::new(c, d), e, w, r);
             rough_transmission(a = 1.8, b = 0.0, c = 1.4, d = 0.1, e = 0.3, w = 550.0, r = 5.0) =>
-                rough_transmission(polarization, Complex::new(a, b), Complex::new(c, d), e, w, r);
+                interface::rough_transmission(polarization, Complex::new(a, b), Complex::new(c, d), e, w, r);
             rough_interface_reflectance(a = 1.8, b = 0.0, c = 1.4, d = 0.1, e = 0.3, w = 550.0, r = 5.0) =>
-                rough_interface_reflectance(polarization, Complex::new(a, b), Complex::new(c, d), e, w, r);
+                interface::rough_interface_reflectance(polarization, Complex::new(a, b), Complex::new(c, d), e, w, r);
         }
     }
     sweeps! {
@@ -198,10 +198,10 @@ fn quarterwave_functions() {
     }
     sweeps! {
         quarter_wave_thickness(a = 2.0, b = 550.0, c = 0.3) => quarter_wave_thickness(a, b, c);
-        ideal_ar_index(a = 1.0, b = 1.5) => ideal_ar_index(a, b);
-        quarter_wave_ar_reflectance(a = 1.0, b = 2.0, c = 1.5) => quarter_wave_ar_reflectance(a, b, c);
+        ideal_ar_index(a = 1.0, b = 1.5) => quarterwave::ideal_ar_index(a, b);
+        quarter_wave_ar_reflectance(a = 1.0, b = 2.0, c = 1.5) => quarterwave::quarter_wave_ar_reflectance(a, b, c);
         v_coat_thicknesses(a = 1.0, b = 2.2, c = 1.38, d = 4.0, e = 550.0) =>
-            v_coat_thicknesses(a, b, c, d, e);
+            quarterwave::v_coat_thicknesses(a, b, c, d, e);
         bragg_bandwidth(a = 2.1, b = 1.4) => bragg_bandwidth(a, b);
     }
 }
@@ -221,16 +221,16 @@ fn stack_functions() {
             stack_absorptance(a = 1.0, n = 2.0, k = 0.05, d = 100.0, s = 1.5, t = 0.1, w = 550.0, g = 0.2) =>
                 stack_absorptance(polarization, a, &[Layer::new(Complex::new(n, k), d)], Complex::new(s, t), w, g);
             stack_layer_absorptance(a = 1.0, n = 2.0, k = 0.05, d = 100.0, s = 1.5, t = 0.1, w = 550.0, g = 0.2) =>
-                stack_layer_absorptance(polarization, a, &[Layer::new(Complex::new(n, k), d)], Complex::new(s, t), w, g, 0);
+                stack::stack_layer_absorptance(polarization, a, &[Layer::new(Complex::new(n, k), d)], Complex::new(s, t), w, g, 0);
             stack_layer_absorptances(a = 1.0, n = 2.0, k = 0.05, d = 100.0, s = 1.5, t = 0.1, w = 550.0, g = 0.2) => {
                 let mut out = [0.0];
-                stack_layer_absorptances(polarization, a, &[Layer::new(Complex::new(n, k), d)], Complex::new(s, t), w, g, &mut out)
+                stack::stack_layer_absorptances(polarization, a, &[Layer::new(Complex::new(n, k), d)], Complex::new(s, t), w, g, &mut out)
                     .map(|()| out)
             };
             stack_flux_at(a = 1.0, n = 2.0, k = 0.05, d = 100.0, s = 1.5, t = 0.1, w = 550.0, g = 0.2, z = 20.0) =>
-                stack_flux_at(polarization, a, &[Layer::new(Complex::new(n, k), d)], Complex::new(s, t), w, g, 0, z);
+                stack::stack_flux_at(polarization, a, &[Layer::new(Complex::new(n, k), d)], Complex::new(s, t), w, g, 0, z);
             stack_absorption_density(a = 1.0, n = 2.0, k = 0.05, d = 100.0, s = 1.5, t = 0.1, w = 550.0, g = 0.2, z = 20.0) =>
-                stack_absorption_density(polarization, a, &[Layer::new(Complex::new(n, k), d)], Complex::new(s, t), w, g, 0, z);
+                stack::stack_absorption_density(polarization, a, &[Layer::new(Complex::new(n, k), d)], Complex::new(s, t), w, g, 0, z);
         }
     }
 }
@@ -241,22 +241,22 @@ fn wrong_lengths_and_integers_give_no_panic() {
     let substrate = Complex::new(1.5, 0.1);
     for layer in [0, 1, 2, usize::MAX] {
         run("stack_layer_absorptance", &[], || {
-            stack_layer_absorptance(Polarization::S, 1.0, &[one], substrate, 550.0, 0.2, layer)
+            stack::stack_layer_absorptance(Polarization::S, 1.0, &[one], substrate, 550.0, 0.2, layer)
         });
         run("stack_flux_at", &[], || {
-            stack_flux_at(Polarization::S, 1.0, &[one], substrate, 550.0, 0.2, layer, 20.0)
+            stack::stack_flux_at(Polarization::S, 1.0, &[one], substrate, 550.0, 0.2, layer, 20.0)
         });
         run("stack_absorption_density", &[], || {
-            stack_absorption_density(Polarization::P, 1.0, &[one], substrate, 550.0, 0.2, layer, 20.0)
+            stack::stack_absorption_density(Polarization::P, 1.0, &[one], substrate, 550.0, 0.2, layer, 20.0)
         });
     }
     for length in [0, 1, 2, 3, 5] {
         let mut out = vec![0.0_f64; length];
         run("stack_layer_absorptances", &[], || {
-            stack_layer_absorptances(Polarization::S, 1.0, &[one], substrate, 550.0, 0.2, &mut out)
+            stack::stack_layer_absorptances(Polarization::S, 1.0, &[one], substrate, 550.0, 0.2, &mut out)
         });
         run("stack_layer_absorptances", &[], || {
-            stack_layer_absorptances(Polarization::S, 1.0, &[], substrate, 550.0, 0.2, &mut out)
+            stack::stack_layer_absorptances(Polarization::S, 1.0, &[], substrate, 550.0, 0.2, &mut out)
         });
     }
     for length in [0, 1, 2, 3, 4] {
@@ -271,10 +271,10 @@ fn wrong_lengths_and_integers_give_no_panic() {
             stack_reflectance(polarization, 1.0, &empty, substrate, 550.0, 0.2)
         });
         run("incoherent_stack_reflectance", &[], || {
-            incoherent_stack_reflectance(polarization, 1.0, &empty, 1.5, 550.0, 0.2)
+            incoherent::incoherent_stack_reflectance(polarization, 1.0, &empty, 1.5, 550.0, 0.2)
         });
         run("stack_ellipsometric_angles", &[], || {
-            stack_ellipsometric_angles(1.0, &empty, substrate, 550.0, 0.2)
+            ellipsometry::stack_ellipsometric_angles(1.0, &empty, substrate, 550.0, 0.2)
         });
     }
 }

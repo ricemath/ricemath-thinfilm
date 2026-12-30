@@ -3,6 +3,14 @@
 //! Regenerate explicitly: `python3 -I tools/oracle/gen_plain_api.py`
 //! The tests only read the data. The ignored emitter writes to stdout for that command.
 
+// not here: batch_kernel: gives the name of the kernel, no number to pin
+// not here: force_scalar_kernel: switches the kernel, takes a flag only
+// not here: error_kind: C API helper for an error code, no number result
+// not here: error_kind_name: C API helper that gives a text
+// not here: is_finite: C API helper that answers a flag
+// not here: uncertain_note_text: C API helper that gives a text
+// not here: version: C API helper that gives a text
+
 #[path = "plain_api/calls.rs"]
 mod calls;
 #[cfg(test)]
@@ -205,4 +213,19 @@ fn emit_plain_api() -> std::io::Result<()> {
         writeln!(out, "{name}\t{value}")?;
     }
     writeln!(out, "END PLAIN API")
+}
+
+#[test]
+fn libm_version_is_exact_in_each_manifest() {
+    // Given each Cargo.toml that names libm, when it is read, then the version is `=0.2.16`.
+    let text = fs::read_to_string("Cargo.toml").unwrap();
+    let lines: Vec<&str> = text
+        .lines()
+        .map(str::trim)
+        .filter(|line| line.starts_with("libm"))
+        .collect();
+    assert!(!lines.is_empty(), "Cargo.toml does not name libm");
+    for line in lines {
+        assert!(line.contains("\"=0.2.16\""), "libm is not exact: {line}");
+    }
 }

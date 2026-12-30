@@ -13,6 +13,13 @@ use std::panic::catch_unwind;
 // not here: is_finite: C API helper that answers a flag for a number
 // not here: uncertain_note_text: C API helper that gives a text
 // not here: version: C API helper that gives a text
+// not here: abs: infallible Complex or Float helper with no Result; a non-finite input gives a non-finite value by IEEE rules, and every checked function rejects it first
+// not here: cis: infallible Complex or Float helper with no Result; a non-finite input gives a non-finite value by IEEE rules, and every checked function rejects it first
+// not here: conj: infallible Complex or Float helper with no Result; a non-finite input gives a non-finite value by IEEE rules, and every checked function rejects it first
+// not here: norm_sqr: infallible Complex or Float helper with no Result; a non-finite input gives a non-finite value by IEEE rules, and every checked function rejects it first
+// not here: real: infallible Complex or Float helper with no Result; a non-finite input gives a non-finite value by IEEE rules, and every checked function rejects it first
+// not here: scale: infallible Complex or Float helper with no Result; a non-finite input gives a non-finite value by IEEE rules, and every checked function rejects it first
+// not here: sqrt: infallible Complex or Float helper with no Result; a non-finite input gives a non-finite value by IEEE rules, and every checked function rejects it first
 
 const SPECIAL: [f64; 12] = [
     f64::NAN,

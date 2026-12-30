@@ -1,0 +1,44 @@
+# function	reason (functions that the generator of docs/validation-report.json does not take yet)
+abs	Complex helper: exact or closed form, bits pinned in tests/data/plain_api.txt
+batch_kernel	gives a text
+cielch	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+cis	Complex helper: exact or closed form, bits pinned in tests/data/plain_api.txt
+conj	Complex helper: exact or closed form, bits pinned in tests/data/plain_api.txt
+debye_waller_reflection	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+delta_e2000	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+delta_e76	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+ellipsometric_nsc	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+error_kind	maps an error to a code; no numeric result
+error_kind_name	gives a text
+film_extremum_wavelength	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+film_phase_thickness	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+film_thickness_from_fringes	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+force_scalar_kernel	switches the kernel; no numeric result
+ideal_ar_index	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+incoherent_stack_absorptance	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+incoherent_stack_reflectance	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+incoherent_stack_transmittance	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+is_finite	answers a flag for a number
+new	constructor: exact copy of its arguments, bits pinned in tests/data/plain_api.txt
+norm_sqr	Complex helper: exact or closed form, bits pinned in tests/data/plain_api.txt
+penetration_depth	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+pseudo_dielectric_from_angles	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+quarter_wave_ar_reflectance	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+real	Complex helper: exact or closed form, bits pinned in tests/data/plain_api.txt
+rho_from_angles	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+rough_interface_reflectance	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+rough_reflection	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+rough_transmission	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+scale	Complex helper: exact or closed form, bits pinned in tests/data/plain_api.txt
+sqrt	Complex helper: exact or closed form, bits pinned in tests/data/plain_api.txt
+stack_absorption_density	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+stack_ellipsometric_angles	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+stack_flux_at	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+stack_layer_absorptance	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+stack_layer_absorptances	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+tir_phase_difference	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+tir_phase_shifts	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+uncertain_note_text	gives a text
+v_coat_thicknesses	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet
+version	gives a text
+xyz_from_cielab	bits pinned in tests/data/plain_api.txt; laws in tests/properties.rs; the report generator does not take it yet

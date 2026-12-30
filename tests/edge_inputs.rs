@@ -241,29 +241,77 @@ fn wrong_lengths_and_integers_give_no_panic() {
     let substrate = Complex::new(1.5, 0.1);
     for layer in [0, 1, 2, usize::MAX] {
         run("stack_layer_absorptance", &[], || {
-            stack::stack_layer_absorptance(Polarization::S, 1.0, &[one], substrate, 550.0, 0.2, layer)
+            stack::stack_layer_absorptance(
+                Polarization::S,
+                1.0,
+                &[one],
+                substrate,
+                550.0,
+                0.2,
+                layer,
+            )
         });
         run("stack_flux_at", &[], || {
-            stack::stack_flux_at(Polarization::S, 1.0, &[one], substrate, 550.0, 0.2, layer, 20.0)
+            stack::stack_flux_at(
+                Polarization::S,
+                1.0,
+                &[one],
+                substrate,
+                550.0,
+                0.2,
+                layer,
+                20.0,
+            )
         });
         run("stack_absorption_density", &[], || {
-            stack::stack_absorption_density(Polarization::P, 1.0, &[one], substrate, 550.0, 0.2, layer, 20.0)
+            stack::stack_absorption_density(
+                Polarization::P,
+                1.0,
+                &[one],
+                substrate,
+                550.0,
+                0.2,
+                layer,
+                20.0,
+            )
         });
     }
     for length in [0, 1, 2, 3, 5] {
         let mut out = vec![0.0_f64; length];
         run("stack_layer_absorptances", &[], || {
-            stack::stack_layer_absorptances(Polarization::S, 1.0, &[one], substrate, 550.0, 0.2, &mut out)
+            stack::stack_layer_absorptances(
+                Polarization::S,
+                1.0,
+                &[one],
+                substrate,
+                550.0,
+                0.2,
+                &mut out,
+            )
         });
         run("stack_layer_absorptances", &[], || {
-            stack::stack_layer_absorptances(Polarization::S, 1.0, &[], substrate, 550.0, 0.2, &mut out)
+            stack::stack_layer_absorptances(
+                Polarization::S,
+                1.0,
+                &[],
+                substrate,
+                550.0,
+                0.2,
+                &mut out,
+            )
         });
     }
     for length in [0, 1, 2, 3, 4] {
         let list = vec![0.5_f64; length];
-        run("tristimulus", &[], || tristimulus(&list, &[0.3; 3], &[0.3; 3], &[0.3; 3]));
-        run("tristimulus", &[], || tristimulus(&[0.5; 3], &list, &[0.3; 3], &[0.3; 3]));
-        run("tristimulus", &[], || tristimulus(&[0.5; 3], &[0.3; 3], &list, &list));
+        run("tristimulus", &[], || {
+            tristimulus(&list, &[0.3; 3], &[0.3; 3], &[0.3; 3])
+        });
+        run("tristimulus", &[], || {
+            tristimulus(&[0.5; 3], &list, &[0.3; 3], &[0.3; 3])
+        });
+        run("tristimulus", &[], || {
+            tristimulus(&[0.5; 3], &[0.3; 3], &list, &list)
+        });
     }
     let empty: [Layer<f64>; 0] = [];
     for polarization in [Polarization::S, Polarization::P] {

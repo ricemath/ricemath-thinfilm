@@ -1,6 +1,7 @@
 """Test the gap files of tools/check_language_functions.py in a temporary tree."""
 
 import importlib.util
+import os
 import shutil
 import subprocess
 import tempfile
@@ -17,11 +18,48 @@ HEAD = cl.HEAD
 
 
 def put(folder: Path, language: str, names: list[str]) -> None:
+    """Write the gap file of a language."""
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{language}.txt").write_text(HEAD + "".join(n + "\n" for n in names))
 
 
+def git(repo: Path, *args: str) -> None:
+    """Run git in repo with a fixed identity."""
+    env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_COMMITTER_NAME": "t"}
+    env |= {"GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_EMAIL": "t@example.com"}
+    env["GAP_TEST_GIT_ARGS"] = " ".join(args)
+    subprocess.run(
+        ["/usr/bin/env", "bash", "-c", "git $GAP_TEST_GIT_ARGS"],
+        cwd=repo,
+        env=env,
+        capture_output=True,
+        check=True,
+    )
+
+
+def merge_test(root: Path) -> None:
+    """Two branches that take the same function out of different languages merge cleanly."""
+    if shutil.which("git") is None:
+        print("git absent: merge test skipped")
+        return
+    repo = root / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "base")
+    put(repo / "gaps", "go", ["alpha", "beta"])
+    put(repo / "gaps", "java", ["alpha", "beta"])
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "base")
+    for branch, language in (("one", "go"), ("two", "java")):
+        git(repo, "checkout", "-q", "-b", branch, "base")
+        put(repo / "gaps", language, ["beta"])
+        git(repo, "commit", "-q", "-am", branch)
+    git(repo, "checkout", "-q", "one")
+    git(repo, "merge", "-q", "-m", "m", "two")
+    assert cl.read_gaps(repo / "gaps") == {("go", "beta"), ("java", "beta")}
+
+
 def main() -> None:
+    """Run all gap tests."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         folder = root / "tools" / "language_gaps"
@@ -48,32 +86,16 @@ def main() -> None:
         # a wrong file name and the old file are errors
         put(folder, "klingon", ["x"])
         errors = cl.gaps_of(folder)[1]
-        assert errors and "--write" in errors[0], errors
+        assert errors, errors
+        assert "--write" in errors[0], errors
         (folder / "klingon.txt").unlink()
         (root / "tools" / "language_gaps.txt").write_text("x: go\n")
         errors = cl.gaps_of(folder)[1]
-        assert errors and "language_gaps.txt" in errors[0] and "git rm" in errors[0], errors
+        assert errors, errors
+        assert "language_gaps.txt" in errors[0], errors
+        assert "git rm" in errors[0], errors
         (root / "tools" / "language_gaps.txt").unlink()
-        # two branches that take the same function out of different languages merge cleanly
-        if subprocess.run(["git", "--version"], capture_output=True, check=False).returncode != 0:
-            print("git absent: merge test skipped")
-            return
-        repo = root / "repo"
-        g = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-C", str(repo)]
-        repo.mkdir()
-        subprocess.run([*g, "init", "-q", "-b", "base"], check=True)
-        put(repo / "gaps", "go", ["alpha", "beta"])
-        put(repo / "gaps", "java", ["alpha", "beta"])
-        subprocess.run([*g, "add", "-A"], check=True)
-        subprocess.run([*g, "commit", "-q", "-m", "base"], check=True)
-        for branch, language in (("one", "go"), ("two", "java")):
-            subprocess.run([*g, "checkout", "-q", "-b", branch, "base"], check=True)
-            put(repo / "gaps", language, ["beta"])
-            subprocess.run([*g, "commit", "-q", "-am", branch], check=True)
-        subprocess.run([*g, "checkout", "-q", "one"], check=True)
-        done = subprocess.run([*g, "merge", "-q", "-m", "m", "two"], capture_output=True, check=False)
-        assert done.returncode == 0, done.stdout + done.stderr
-        assert cl.read_gaps(repo / "gaps") == {("go", "beta"), ("java", "beta")}
+        merge_test(root)
     print("language gap tests: good")
 
 

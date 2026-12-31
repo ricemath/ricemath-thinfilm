@@ -1,0 +1,225 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+bragg_bandwidth_f32: ada cobol excel excel-xll fortran java matlab wasm
+bragg_bandwidth_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bragg_bandwidth_propagate: ada excel matlab perl
+bragg_bandwidth_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+bragg_bandwidth_u: ada cobol csharp java matlab perl r wasm
+bragg_reflectance_f32: ada cobol excel excel-xll fortran java matlab wasm
+bragg_reflectance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bragg_reflectance_propagate: ada excel matlab perl
+bragg_reflectance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+bragg_reflectance_u: ada cobol csharp java matlab perl r wasm
+brewster_angle_f32: ada cobol excel excel-xll fortran java matlab wasm
+brewster_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+brewster_angle_propagate: ada excel matlab perl
+brewster_angle_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+brewster_angle_u: ada cobol csharp java matlab perl r wasm
+cascade_reflectance_f32: ada cobol excel excel-xll fortran java matlab wasm
+cascade_reflectance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cascade_reflectance_propagate: ada excel matlab perl
+cascade_reflectance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+cascade_reflectance_u: ada cobol csharp java matlab perl r wasm
+cascade_transmittance_f32: ada cobol excel excel-xll fortran java matlab wasm
+cascade_transmittance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cascade_transmittance_propagate: ada excel matlab perl
+cascade_transmittance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+cascade_transmittance_u: ada cobol csharp java matlab perl r wasm
+chromaticity_f32: ada cobol excel excel-xll fortran java matlab wasm
+cielab_f32: ada cobol excel excel-xll fortran java matlab wasm
+cielch: cobol
+cielch_f32: ada cobol excel excel-xll fortran go java matlab wasm
+critical_angle_f32: ada cobol excel excel-xll fortran java matlab wasm
+critical_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+critical_angle_propagate: ada excel matlab perl
+critical_angle_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+critical_angle_u: ada cobol csharp java matlab perl r wasm
+debye_waller_reflection_f32: ada cobol excel excel-xll fortran go java matlab wasm
+debye_waller_reflection_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+debye_waller_reflection_propagate: ada excel matlab perl
+debye_waller_reflection_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+debye_waller_reflection_u: ada cobol csharp java matlab perl r wasm
+delta_e2000: cobol
+delta_e2000_f32: ada cobol excel excel-xll fortran go java matlab wasm
+delta_e76: cobol
+delta_e76_f32: ada cobol excel excel-xll fortran go java matlab wasm
+ellipsometric_angles_f32: ada cobol excel excel-xll fortran java matlab wasm
+ellipsometric_angles_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ellipsometric_angles_propagate: ada excel go matlab perl
+ellipsometric_angles_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+ellipsometric_angles_u: ada cobol csharp go java matlab perl r wasm
+ellipsometric_nsc_f32: ada cobol excel excel-xll fortran go java matlab wasm
+ellipsometric_nsc_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ellipsometric_nsc_propagate: ada excel matlab perl
+ellipsometric_nsc_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+ellipsometric_nsc_u: ada cobol csharp java matlab perl r wasm
+film_extremum_wavelength_f32: ada cobol excel excel-xll fortran go java matlab wasm
+film_extremum_wavelength_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+film_extremum_wavelength_propagate: ada excel matlab perl
+film_extremum_wavelength_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+film_extremum_wavelength_u: ada cobol csharp java matlab perl r wasm
+film_phase_thickness_f32: ada cobol excel excel-xll fortran go java matlab wasm
+film_phase_thickness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+film_phase_thickness_propagate: ada excel matlab perl
+film_phase_thickness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+film_phase_thickness_u: ada cobol csharp java matlab perl r wasm
+film_reflectance_f32: ada cobol excel excel-xll fortran java matlab wasm
+film_reflectance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+film_reflectance_propagate: ada excel go matlab perl
+film_reflectance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+film_reflectance_u: ada cobol csharp go java matlab perl r wasm
+film_reflection_f32: ada cobol excel excel-xll fortran java matlab wasm
+film_reflection_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+film_reflection_propagate: ada excel matlab perl
+film_reflection_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+film_reflection_u: ada cobol csharp java matlab perl r wasm
+film_thickness_from_fringes_f32: ada cobol excel excel-xll fortran go java matlab wasm
+film_thickness_from_fringes_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+film_thickness_from_fringes_propagate: ada excel matlab perl
+film_thickness_from_fringes_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+film_thickness_from_fringes_u: ada cobol csharp java matlab perl r wasm
+film_transmission_f32: ada cobol excel excel-xll fortran java matlab wasm
+film_transmission_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+film_transmission_propagate: ada excel matlab perl
+film_transmission_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+film_transmission_u: ada cobol csharp java matlab perl r wasm
+film_transmittance_f32: ada cobol excel excel-xll fortran java matlab wasm
+film_transmittance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+film_transmittance_propagate: ada excel go matlab perl
+film_transmittance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+film_transmittance_u: ada cobol csharp go java matlab perl r wasm
+fresnel_reflection_f32: ada cobol excel excel-xll fortran java matlab wasm
+fresnel_reflection_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+fresnel_reflection_propagate: ada excel matlab perl
+fresnel_reflection_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+fresnel_reflection_u: ada cobol csharp java matlab perl r wasm
+fresnel_transmission_f32: ada cobol excel excel-xll fortran java matlab wasm
+fresnel_transmission_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+fresnel_transmission_propagate: ada excel matlab perl
+fresnel_transmission_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+fresnel_transmission_u: ada cobol csharp java matlab perl r wasm
+ideal_ar_index_f32: ada cobol excel excel-xll fortran go java matlab wasm
+ideal_ar_index_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ideal_ar_index_propagate: ada excel matlab perl
+ideal_ar_index_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+ideal_ar_index_u: ada cobol csharp java matlab perl r wasm
+incoherent_stack_absorptance: cobol
+incoherent_stack_absorptance_f32: ada cobol excel excel-xll fortran go java matlab wasm
+incoherent_stack_reflectance: cobol
+incoherent_stack_reflectance_f32: ada cobol excel excel-xll fortran go java matlab wasm
+incoherent_stack_transmittance: cobol
+incoherent_stack_transmittance_f32: ada cobol excel excel-xll fortran go java matlab wasm
+interface_reflectance_f32: ada cobol excel excel-xll fortran java matlab wasm
+interface_reflectance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+interface_reflectance_propagate: ada excel matlab perl
+interface_reflectance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+interface_reflectance_u: ada cobol csharp java matlab perl r wasm
+interface_transmittance_f32: ada cobol excel excel-xll fortran java matlab wasm
+interface_transmittance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+interface_transmittance_propagate: ada excel go matlab perl
+interface_transmittance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+interface_transmittance_u: ada cobol csharp go java matlab perl r wasm
+internal_transmittance_f32: ada cobol excel excel-xll fortran java matlab wasm
+internal_transmittance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+internal_transmittance_propagate: ada excel matlab perl
+internal_transmittance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+internal_transmittance_u: ada cobol csharp java matlab perl r wasm
+normal_index_f32: ada cobol excel excel-xll fortran java matlab wasm
+normal_index_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+normal_index_propagate: ada excel matlab perl
+normal_index_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+normal_index_u: ada cobol csharp java matlab perl r wasm
+penetration_depth_f32: ada cobol excel excel-xll fortran go java matlab wasm
+penetration_depth_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+penetration_depth_propagate: ada excel matlab perl
+penetration_depth_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+penetration_depth_u: ada cobol csharp java matlab perl r wasm
+pseudo_dielectric_f32: ada cobol excel excel-xll fortran java matlab wasm
+pseudo_dielectric_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+pseudo_dielectric_from_angles_f32: ada cobol excel excel-xll fortran go java matlab wasm
+pseudo_dielectric_from_angles_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+pseudo_dielectric_from_angles_propagate: ada excel go matlab perl
+pseudo_dielectric_from_angles_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+pseudo_dielectric_from_angles_u: ada cobol csharp go java matlab perl r wasm
+pseudo_dielectric_propagate: ada excel go matlab perl
+pseudo_dielectric_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+pseudo_dielectric_u: ada cobol csharp go java matlab perl r wasm
+quarter_wave_ar_reflectance_f32: ada cobol excel excel-xll fortran go java matlab wasm
+quarter_wave_ar_reflectance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+quarter_wave_ar_reflectance_propagate: ada excel matlab perl
+quarter_wave_ar_reflectance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+quarter_wave_ar_reflectance_u: ada cobol csharp java matlab perl r wasm
+quarter_wave_thickness_f32: ada cobol excel excel-xll fortran java matlab wasm
+quarter_wave_thickness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+quarter_wave_thickness_propagate: ada excel matlab perl
+quarter_wave_thickness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+quarter_wave_thickness_u: ada cobol csharp java matlab perl r wasm
+refraction_angle_f32: ada cobol excel excel-xll fortran java matlab wasm
+refraction_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+refraction_angle_propagate: ada excel matlab perl
+refraction_angle_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+refraction_angle_u: ada cobol csharp java matlab perl r wasm
+rho_from_angles_f32: ada cobol excel excel-xll fortran go java matlab wasm
+rho_from_angles_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rho_from_angles_propagate: ada excel go matlab perl
+rho_from_angles_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+rho_from_angles_u: ada cobol csharp go java matlab perl r wasm
+rough_interface_reflectance_f32: ada cobol excel excel-xll fortran go java matlab wasm
+rough_interface_reflectance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rough_interface_reflectance_propagate: ada excel matlab perl
+rough_interface_reflectance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+rough_interface_reflectance_u: ada cobol csharp java matlab perl r wasm
+rough_reflection_f32: ada cobol excel excel-xll fortran go java matlab wasm
+rough_reflection_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rough_reflection_propagate: ada excel matlab perl
+rough_reflection_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+rough_reflection_u: ada cobol csharp java matlab perl r wasm
+rough_transmission_f32: ada cobol excel excel-xll fortran go java matlab wasm
+rough_transmission_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rough_transmission_propagate: ada excel matlab perl
+rough_transmission_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+rough_transmission_u: ada cobol csharp java matlab perl r wasm
+slab_reflectance_f32: ada cobol excel excel-xll fortran java matlab wasm
+slab_reflectance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+slab_reflectance_propagate: ada excel matlab perl
+slab_reflectance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+slab_reflectance_u: ada cobol csharp java matlab perl r wasm
+slab_transmittance_f32: ada cobol excel excel-xll fortran java matlab wasm
+slab_transmittance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+slab_transmittance_propagate: ada excel matlab perl
+slab_transmittance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+slab_transmittance_u: ada cobol csharp java matlab perl r wasm
+stack_absorptance_f32: ada cobol excel excel-xll fortran java matlab wasm
+stack_absorption_density: cobol
+stack_absorption_density_f32: ada cobol excel excel-xll fortran go java matlab wasm
+stack_ellipsometric_angles: cobol
+stack_ellipsometric_angles_f32: ada cobol excel excel-xll fortran go java matlab wasm
+stack_flux_at: cobol
+stack_flux_at_f32: ada cobol excel excel-xll fortran go java matlab wasm
+stack_layer_absorptance: cobol
+stack_layer_absorptance_f32: ada cobol excel excel-xll fortran go java matlab wasm
+stack_layer_absorptances: cobol
+stack_layer_absorptances_f32: ada cobol excel excel-xll fortran go java matlab wasm
+stack_reflectance_f32: ada cobol excel excel-xll fortran java matlab wasm
+stack_reflection_f32: ada cobol excel excel-xll fortran java matlab wasm
+stack_transmission_f32: ada cobol excel excel-xll fortran java matlab wasm
+stack_transmittance_f32: ada cobol excel excel-xll fortran java matlab wasm
+tir_phase_difference_f32: ada cobol excel excel-xll fortran go java matlab wasm
+tir_phase_difference_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+tir_phase_difference_propagate: ada excel matlab perl
+tir_phase_difference_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+tir_phase_difference_u: ada cobol csharp java matlab perl r wasm
+tir_phase_shifts_f32: ada cobol excel excel-xll fortran go java matlab wasm
+tir_phase_shifts_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+tir_phase_shifts_propagate: ada excel matlab perl
+tir_phase_shifts_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+tir_phase_shifts_u: ada cobol csharp java matlab perl r wasm
+tristimulus_f32: ada cobol excel excel-xll fortran java matlab wasm
+uncertain_note_text: ada excel go matlab perl
+v_coat_thicknesses_f32: ada cobol excel excel-xll fortran go java matlab wasm
+v_coat_thicknesses_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+v_coat_thicknesses_propagate: ada excel matlab perl
+v_coat_thicknesses_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+v_coat_thicknesses_u: ada cobol csharp java matlab perl r wasm
+version: cobol excel-xll fortran
+xyz_from_cielab: cobol
+xyz_from_cielab_f32: ada cobol excel excel-xll fortran go java matlab wasm

@@ -1,7 +1,7 @@
 // Exercise the gate with isolated prerequisites before any build can run.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, symlinkSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -135,6 +135,28 @@ for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', '
     failsEarly(result, tool);
   });
 }
+
+test('fresh-points script names missing mpmath and stops', () => {
+  const result = spawnSync('python3', ['-I', '-c', `
+import builtins
+import runpy
+from unittest.mock import patch
+original = builtins.__import__
+def without_mpmath(name, *args, **kwargs):
+    if name == 'mpmath':
+        raise ImportError('missing test dependency')
+    return original(name, *args, **kwargs)
+with patch('builtins.__import__', side_effect=without_mpmath):
+    try:
+        runpy.run_path('tools/sverif/fresh_points.py', run_name='__main__')
+    except SystemExit as error:
+        assert str(error) == 'MISSING TOOL: mpmath', str(error)
+    else:
+        raise AssertionError('missing dependency must stop the script')
+`], { cwd: resolve(gate, '../..'), encoding: 'utf8', timeout: 5000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
 
 const pinStep = 'step "workflow actions are pinned by full commit hash"';
 function checkWorkflow(t, text) {

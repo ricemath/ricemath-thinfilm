@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+chromaticity_batch	yes	native	-	-	-			?
+delta_e76_batch	yes	native	-	-	-			?
+ideal_ar_index_batch	yes	native	-	rounded	yes		&[1.0], &[2.25], &mut out	?

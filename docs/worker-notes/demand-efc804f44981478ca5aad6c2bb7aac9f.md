@@ -4,3 +4,5 @@
 - 23:39 packaged test number_forms_index: 2 passed
 - 23:39 reverted Cargo.toml to base (no tool_present in tests now), removed leftover tests/zz_probe.rs, dropped unused ExactNumber import
 - 23:41 doc_examples readme_and_guide_links_resolve fails only on generated CHANGELOG.md/PROVENANCE.md/bibliography.md missing from worktree (checking base)
+- 23:41 generated CHANGELOG.md, PROVENANCE.md, bibliography.md (gitignored) via parts.py/bibliography.py --write for local link test
+- 23:41 fmt/clippy clean on changed tests; packaged test passes; committing

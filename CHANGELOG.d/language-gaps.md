@@ -1,0 +1,1 @@
+- Language gaps: the list of functions that a language does not have yet is one file for each language in tools/language_gaps/, so two languages never change the same line.

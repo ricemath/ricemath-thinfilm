@@ -73,6 +73,15 @@ test('all prerequisites present allow the gate to reach cargo checks', (t) => {
   assert.doesNotMatch(result.stdout + result.stderr, /gate: ERROR:|SKIPPED|GATE GREEN/);
 });
 
+test('standalone maturin executable needs no Python module', (t) => {
+  // Given the executable, when its Python import fails, then builds remain reachable.
+  const result = runGate(t, { module: 'maturin' });
+  assert.ifError(result.error);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.stderr, /MISSING TOOL:/);
+});
+
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, (t) => {
     failsEarly(runGate(t, { missing: tool }), tool);
@@ -87,7 +96,7 @@ for (const target of targets) {
 test('rustup failure is reported before cargo', (t) => {
   failsEarly(runGate(t, { rustupFails: true }), 'rustup target list --installed');
 });
-for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'pip', 'venv', 'maturin', 'testthat', 'codetools', 'aunit', 'ffi', '@types/node', 'typescript-eslint']) {
+for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'pip', 'venv', 'testthat', 'codetools', 'aunit', 'ffi', '@types/node', 'typescript-eslint']) {
   test(`missing module ${module} fails before builds`, (t) => {
     failsEarly(runGate(t, { module }), module === 'aunit' ? 'AUnit' : module === 'ffi' ? 'PHP ffi' : module);
   });

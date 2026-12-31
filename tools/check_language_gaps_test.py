@@ -2,13 +2,14 @@
 
 import importlib.util
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location(
     "cl", Path(__file__).resolve().parent / "check_language_functions.py"
 )
+assert spec is not None
+assert spec.loader is not None
 cl = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cl)
 HEAD = cl.HEAD
@@ -33,7 +34,7 @@ def main() -> None:
         cl.write_gaps(folder, lost, [])
         assert cl.read_gaps(folder) == {("go", "beta"), ("java", "alpha")}
         assert (folder / "java.txt").read_bytes() == before_java
-        assert ("go", "alpha") in {("go", "alpha")} and "alpha" not in (folder / "go.txt").read_text()
+        assert "alpha" not in (folder / "go.txt").read_text()
         # --write adds no line
         cl.write_gaps(folder, lost | {("go", "gamma")}, [])
         assert ("go", "gamma") not in cl.read_gaps(folder)
@@ -53,7 +54,7 @@ def main() -> None:
         assert errors and "language_gaps.txt" in errors[0] and "git rm" in errors[0], errors
         (root / "tools" / "language_gaps.txt").unlink()
         # two branches that take the same function out of different languages merge cleanly
-        if subprocess.run(["git", "--version"], capture_output=True).returncode != 0:
+        if subprocess.run(["git", "--version"], capture_output=True, check=False).returncode != 0:
             print("git absent: merge test skipped")
             return
         repo = root / "repo"
@@ -69,7 +70,7 @@ def main() -> None:
             put(repo / "gaps", language, ["beta"])
             subprocess.run([*g, "commit", "-q", "-am", branch], check=True)
         subprocess.run([*g, "checkout", "-q", "one"], check=True)
-        done = subprocess.run([*g, "merge", "-q", "-m", "m", "two"], capture_output=True)
+        done = subprocess.run([*g, "merge", "-q", "-m", "m", "two"], capture_output=True, check=False)
         assert done.returncode == 0, done.stdout + done.stderr
         assert cl.read_gaps(repo / "gaps") == {("go", "beta"), ("java", "beta")}
     print("language gap tests: good")

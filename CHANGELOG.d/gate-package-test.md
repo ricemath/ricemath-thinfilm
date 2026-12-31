@@ -1,0 +1,1 @@
+- Keep the missing-tool regression mandatory in repository tests while allowing packaged-crate tests without repository scripts or external tools.

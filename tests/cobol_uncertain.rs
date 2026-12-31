@@ -9,6 +9,11 @@ fn available() -> bool {
     let lib = root.join("target/release/libricemath_thinfilm_capi.so");
     let cobc = Command::new("cobc").arg("--version").output().is_ok();
     if !cobc || !lib.exists() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: cobc or the C library"
+        );
         eprintln!("SKIPPED: cobc or the C library is missing");
     }
     cobc && lib.exists()

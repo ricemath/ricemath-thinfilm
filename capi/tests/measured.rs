@@ -413,7 +413,14 @@ mod tests {
             .arg(format!("-I{dir}/tests"))
             .output();
         match result {
-            Err(_) => eprintln!("{compiler} not found; skipped"),
+            Err(_) => {
+                assert_ne!(
+                    std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+                    Ok("1"),
+                    "MISSING TOOL: {compiler}"
+                );
+                eprintln!("{compiler} not found; skipped");
+            }
             Ok(o) => assert!(
                 o.status.success(),
                 "{compiler} {order}: {}",

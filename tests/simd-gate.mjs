@@ -1,4 +1,4 @@
-// Given optional ARM64 tools, the gate runs available checks or prints one skip.
+// Given missing ARM64 tools, the gate step fails and names the prerequisite.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -14,6 +14,7 @@ for (const missing of ['', 'target', 'qemu-aarch64', 'aarch64-linux-gnu-gcc']) {
     const script = `
 set -euo pipefail
 J='-j 2'
+require_tool() { command -v \"$1\" >/dev/null || { printf 'MISSING TOOL: %s\\n' \"$1\" >&2; exit 1; }; }
 rustup() { ${missing === 'target' ? ':' : 'echo aarch64-unknown-linux-gnu'}; }
 command() {
   if [ "\$2" = '${missing}' ]; then return 1; fi
@@ -25,9 +26,10 @@ echo 'GATE GREEN'
 `;
     const result = spawnSync('bash', ['-c', script], { encoding: 'utf8', timeout: 5000 });
     assert.ifError(result.error);
-    assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout.trim().split('\n').at(-1), 'GATE GREEN');
-    assert.equal((result.stdout.match(/^SKIPPED:/gm) || []).length, missing ? 1 : 0);
+    assert.equal(result.status, missing ? 1 : 0, result.stderr);
+    if (missing) assert.match(result.stderr, new RegExp(`MISSING TOOL: ${missing === 'target' ? 'aarch64-unknown-linux-gnu' : missing}`));
+    assert.equal(result.stdout.includes('GATE GREEN'), !missing);
+    assert.equal((result.stdout.match(/^SKIPPED:/gm) || []).length, 0);
     assert.equal(result.stdout.includes('cargo clippy'), missing !== 'target');
     assert.equal(result.stdout.includes('cargo test'), missing === '');
     if (!missing) assert.match(result.stdout, /--features simd --test batch/);

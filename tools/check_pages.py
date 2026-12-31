@@ -5,6 +5,7 @@ Run `python3 tools/check_pages.py` from the repository root, or with `--self-tes
 
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -164,6 +165,13 @@ def check_user_page(name: str, text: str, funcs: list[str], plain: dict[str, str
 def run(root: Path) -> list[str]:
     """Check all pages under root. Return the faults."""
     funcs = crate_functions((root / "src/lib.rs").read_text())
+    # Generated number forms share their plain function's documentation.
+    generated = {
+        name
+        for path in (root / "src/generated").rglob("*.rs")
+        for name in re.findall(r"^pub (?:const )?fn (\w+)", path.read_text(), re.MULTILINE)
+    }
+    funcs = [name for name in funcs if name not in generated]
     fpath = root / "docs/pages/functions.md"
     ftext = fpath.read_text()
     faults = [f"docs/pages/functions.md: {f}" for f in check_functions_page(ftext, funcs)]
@@ -230,6 +238,22 @@ def self_test() -> None:
     assert not check_user_page("kotlin/README.md", prep, funcs, plain), "in preparation"
     assert check_user_page("kotlin/README.md", prep.replace(PREP, ""), funcs, plain), "ready"
     assert check_user_page("x.md", "no marker, PLAN.md", funcs, plain) == []
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        (root / "src/generated").mkdir(parents=True)
+        (root / "docs/pages").mkdir(parents=True)
+        (root / "docs/pages/functions.md").write_text(base, encoding="utf-8")
+        lib = "pub use roof::{rafter_length, roof_pitch, rafter_length_ratio, roof_pitch_f32};"
+        (root / "src/lib.rs").write_text(lib, encoding="utf-8")
+        (root / "src/generated/roof.rs").write_text(
+            "pub fn rafter_length_ratio() {}\npub fn roof_pitch_f32() {}\n", encoding="utf-8"
+        )
+        assert not run(root), "generated forms share the plain function's page"
+        handwritten = lib.replace("roof_pitch_f32", "roof_pitch_f32, handmade_ratio, handmade_f32")
+        (root / "src/lib.rs").write_text(handwritten, encoding="utf-8")
+        faults = run(root)
+        for name in ("handmade_ratio", "handmade_f32"):
+            assert f"docs/pages/functions.md: no single section for {name}" in faults
     print("self-test ok")
 
 

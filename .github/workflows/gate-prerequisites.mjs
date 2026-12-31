@@ -82,6 +82,67 @@ test('standalone maturin executable needs no Python module', (t) => {
   assert.doesNotMatch(result.stderr, /MISSING TOOL:/);
 });
 
+for (const outcome of ['success', 'missing', 'build failure', 'install failure']) {
+  test(`source archive with standalone maturin: ${outcome}`, (t) => {
+    // Exercise archive extraction, builder selection and failure propagation without compiling Rust.
+    const dir = sandbox(t);
+    const bin = join(dir, 'bin');
+    const packageDir = join(dir, 'package');
+    const trace = join(dir, 'trace');
+    mkdirSync(bin);
+    mkdirSync(join(packageDir, 'vendor/generated/num-core'), { recursive: true });
+    writeFileSync(join(packageDir, 'vendor/generated/num-core/Cargo.toml'), '# source marker\n');
+    writeFileSync(join(packageDir, 'pyproject.toml'), '# source marker\n');
+    writeFileSync(join(dir, 'results.tsv'), '');
+    const archived = spawnSync('/bin/tar', ['-czf', join(dir, 'pyrmaththinfilm-test.tar.gz'), '-C', dir, 'package']);
+    assert.equal(archived.status, 0, String(archived.stderr));
+    for (const utility of ['dirname', 'basename', 'mktemp', 'find', 'head', 'mkdir', 'tar']) {
+      symlinkSync(`/usr/bin/${utility}`, join(bin, utility));
+    }
+    writeFileSync(join(bin, 'python3'), `#!/bin/bash
+if [ "$1" = -m ] && [ "$2" = venv ]; then
+  /bin/mkdir -p "$4/bin"
+  /bin/cp "$0" "$4/bin/python"
+elif [ "$1" = -c ]; then
+  case "$2" in
+    *'import maturin'*) exit 9;;
+    *'find_spec'*) printf '%s\\n' '${dir}/site';;
+  esac
+elif [ "$2" = pip ]; then
+  case "$*" in
+    *--no-index*--no-deps*|*--no-deps*--no-index*) ;;
+    *) exit 8;;
+  esac
+  [ -f "\${@: -1}" ] || exit 8
+  printf 'install\\n' >> '${trace}'
+  exit ${outcome === 'install failure' ? 7 : 0}
+elif [ "$2" = pytest ]; then
+  printf 'replay\\n' >> '${trace}'
+fi
+`, { mode: 0o755 });
+    if (outcome !== 'missing') writeFileSync(join(bin, 'maturin'), `#!/bin/bash
+[ -f pyproject.toml ] && [ -f vendor/generated/num-core/Cargo.toml ] || exit 8
+[ "$PWD" != '${packageDir}' ] && [ "$CARGO_NET_OFFLINE" = true ] || exit 8
+[ "$1" = build ] && [ -x "$5" ] || exit 8
+printf 'build\\n' >> '${trace}'
+${outcome === 'build failure' ? 'exit 6' : '/bin/mkdir -p "$7"\nprintf wheel > "$7/package.whl"'}
+`, { mode: 0o755 });
+    const script = join(root, 'tools/python/sdist_install_check.sh');
+    const result = spawnSync('/bin/bash', [script, dir, join(dir, 'results.tsv')], {
+      env: { HOME: dir, PATH: bin, TMPDIR: dir }, encoding: 'utf8', timeout: 5000,
+    });
+    assert.ifError(result.error);
+    if (outcome === 'missing') {
+      failsEarly(result, 'maturin');
+    } else {
+      assert.equal(result.status, outcome === 'success' ? 0 : outcome === 'build failure' ? 6 : 7,
+        result.stdout + result.stderr);
+      assert.equal(readFileSync(trace, 'utf8'), outcome === 'success' ? 'build\ninstall\nreplay\n' :
+        outcome === 'build failure' ? 'build\n' : 'build\ninstall\n');
+    }
+  });
+}
+
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, (t) => {
     failsEarly(runGate(t, { missing: tool }), tool);

@@ -6,3 +6,4 @@
 - 23:41 doc_examples readme_and_guide_links_resolve fails only on generated CHANGELOG.md/PROVENANCE.md/bibliography.md missing from worktree (checking base)
 - 23:41 generated CHANGELOG.md, PROVENANCE.md, bibliography.md (gitignored) via parts.py/bibliography.py --write for local link test
 - 23:41 fmt/clippy clean on changed tests; packaged test passes; committing
+- 23:41 last: commit 95e29bc9 done; whole gate not run here (factory runs it)

@@ -1,0 +1,1 @@
+- Added `tools/lint.sh`: one lint script for the languages other than Rust and Python. It lints the changed languages, or all with `--all`, and the gate runs it with `--all`. A missing tool is an error.

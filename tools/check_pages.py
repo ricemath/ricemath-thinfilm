@@ -243,6 +243,9 @@ def self_test() -> None:
         (root / "src/generated").mkdir(parents=True)
         (root / "docs/pages").mkdir(parents=True)
         (root / "docs/pages/functions.md").write_text(base, encoding="utf-8")
+        (root / "docs/uncertainty-scope.md").write_text(
+            base.replace("## Group", "## Release notes"), encoding="utf-8"
+        )
         lib = "pub use roof::{rafter_length, roof_pitch, rafter_length_ratio, roof_pitch_f32};"
         (root / "src/lib.rs").write_text(lib, encoding="utf-8")
         (root / "src/generated/roof.rs").write_text(
@@ -254,6 +257,7 @@ def self_test() -> None:
         faults = run(root)
         for name in ("handmade_ratio", "handmade_f32"):
             assert f"docs/pages/functions.md: no single section for {name}" in faults
+            assert any(f"docs/uncertainty-scope.md: {name} is neither documented" in f for f in faults)
     print("self-test ok")
 
 

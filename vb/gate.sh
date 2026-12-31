@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { printf 'MISSING TOOL: dotnet\n' >&2; exit 1; }
 fail() { echo "vb/gate.sh: ERROR: $*" >&2; exit 1; }
 
 OUT=target/vb

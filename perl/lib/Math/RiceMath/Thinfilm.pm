@@ -282,6 +282,20 @@ sub _install {
     return;
 }
 
+# Return the C library's static description; the low byte holds the note kind.
+sub uncertain_note_text {
+    my ($note) = @_;
+    croak 'uncertain_note_text takes 1 argument (note)' if @_ != 1;
+    croak 'note must be an int32' if !defined $note || ref $note
+        || $note !~ m{\A[+-]?[0-9]+\z}xms || $note < -2_147_483_648 || $note > 2_147_483_647;
+    my $function = Math::RiceMath::Thinfilm::FFI->function(
+        'rm_thinfilm_uncertain_note_text', ['sint32'], 'string'
+    );
+    return $function->call($note);
+}
+
+push @EXPORT_OK, 'uncertain_note_text';
+
 for my $row (@TABLE) {
     my ( $names, $codes, $out, @functions ) = @{$row};
     for my $name (@functions) {
@@ -359,6 +373,21 @@ Every public function is in C<@EXPORT_OK>:
 Each function has an f64 form and an f32 form with the suffix C<_f32>.
 
 =head1 FUNCTIONS
+
+=head2 uncertain_note_text
+
+Inputs: one signed 32-bit integer note code. The low byte selects the kind;
+the encoded input position does not change the returned text.
+
+Returns the C library text: C<ok>, a C<near_limit> or C<unavailable> description,
+or C<unknown note> for an unknown kind.
+
+Errors: an invalid code dies before the C call. Library discovery can also fail.
+
+Example:
+
+    use Math::RiceMath::Thinfilm qw(uncertain_note_text);
+    print uncertain_note_text(0), "\n"; # ok
 
 Lengths and vacuum wavelength use one caller unit, such as nanometres.
 All angles are in radians. Indices and power fractions have no unit.

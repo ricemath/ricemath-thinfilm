@@ -116,14 +116,15 @@ fn problems(file: &str, text: &str) -> Vec<String> {
             let t = l.trim_start();
             !t.starts_with('#')
                 && !t.starts_with("- name:")
-                && ((t.contains("cargo ") && t.contains("--offline")) || t.contains("csharp/pack.sh"))
+                && ((t.contains("cargo ") && t.contains("--offline"))
+                    || t.contains("csharp/pack.sh"))
         });
         if let Some(offline_idx) = offline_line {
             let fetch_idx = body.lines().position(|l| {
                 let t = l.trim_start();
                 !t.starts_with('#') && !t.starts_with("- name:") && t.contains("cargo fetch")
             });
-            if !fetch_idx.is_some_and(|i| i < offline_idx) {
+            if fetch_idx.is_none_or(|i| i >= offline_idx) {
                 found.push(format!(
                     "{file}: job {job} runs cargo --offline without a preceding cargo fetch step"
                 ));

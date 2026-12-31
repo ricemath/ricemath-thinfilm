@@ -46,6 +46,10 @@ Entry = dict[str, typing.Any]
 Function = Callable[..., object]
 
 
+class _NamedRecord(typing.Protocol):
+    def _asdict(self) -> dict[str, object]: ...
+
+
 def words(value: object) -> list[str]:
     """Return the words of a text or of a list of texts in lower case."""
     text = " ".join(map(str, value)) if isinstance(value, list) else str(value)
@@ -80,7 +84,8 @@ def simple(value: object) -> object:
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
     if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in getattr(value, "_asdict")().items()}
+        record = typing.cast("_NamedRecord", value)
+        return {k: simple(v) for k, v in record._asdict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)

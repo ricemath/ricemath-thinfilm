@@ -11,7 +11,7 @@ fn php_documentation_reader_excludes_only_generated_declarations() {
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import runpy
 import tempfile
 from pathlib import Path
@@ -27,7 +27,7 @@ handmade_ratio, handmade_f32};''')
     assert reader(root) == ['plain', 'handmade_ratio', 'handmade_f32'], reader(root)
     (root / 'src/generated/forms.rs').unlink()
     assert 'plain_ratio' in reader(root), 'a suffix alone must not exclude a function'
-"#,
+",
         ])
         .output()
         .expect("run the PHP documentation reader regression test");

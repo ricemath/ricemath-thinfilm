@@ -1,0 +1,1 @@
+- Add assistant descriptions, units, examples and search aliases for all 58 plain Python functions, 50 natural questions, and a checked catalogue packaged in Python wheels.

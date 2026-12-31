@@ -10,7 +10,17 @@ Source and releases: https://github.com/ricemath/ricemath-thinfilm/tree/main/csh
 
 ## Install
 
-The package is not on NuGet yet. Until then, build it from the source. Build the C library
+```sh
+dotnet add package RiceMath.Thinfilm --version 0.1.2
+```
+
+The package has no dependency and holds the C library `ricemath_thinfilm_capi` in
+`runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64,
+osx-arm64 and win-x64. It has no library for win-arm64, because no release
+workflow builds that platform. On win-arm64, build the C library yourself and set
+`RICEMATH_THINFILM_LIB`.
+
+If the registry does not have this version, build it from the source: build the C library
 for your platform with Cargo, then the assembly. The file name of the C library is
 `libricemath_thinfilm_capi.so` on Linux, `libricemath_thinfilm_capi.dylib` on macOS or
 `ricemath_thinfilm_capi.dll` on Windows. From the source directory:
@@ -36,17 +46,6 @@ expected file name.
 The script `csharp/pack.sh` builds the package into `target/csharp/pkg`, checks it and runs
 the replay of the test data against it from that local folder. The workflow `nuget.yml` builds the
 files of all platforms and keeps the package as an artifact; it publishes nothing.
-When the package is on NuGet, this command installs it:
-
-```sh
-dotnet add package RiceMath.Thinfilm
-```
-
-The package will have no dependency and will hold the C library `ricemath_thinfilm_capi` in
-`runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64,
-osx-arm64 and win-x64. It will have no library for win-arm64, because no release
-workflow builds that platform. On win-arm64, build the C library yourself and set
-`RICEMATH_THINFILM_LIB`.
 
 ## Example
 

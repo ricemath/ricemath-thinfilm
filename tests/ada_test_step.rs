@@ -83,7 +83,11 @@ fn run(root: &Path, path_var: &str, env: &[(&str, &str)], body: &str) -> Output 
 fn gate_body() -> Option<String> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh");
     if !path.exists() {
-        assert_ne!(std::env::var("RICEMATH_REPO_TESTS").as_deref(), Ok("1"), "gate script is required in repository tests");
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "gate script is required in repository tests"
+        );
         return None;
     }
     let gate = fs::read_to_string(path).expect("read tools/gate.sh");

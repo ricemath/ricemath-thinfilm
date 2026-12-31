@@ -1,3 +1,5 @@
 - Plan: fix the failing items: CHANGELOG.md task-name line (user text gate), tests/number_forms.rs package failure (tests/tool_present module not in crate; use a local helper instead of mod tool_present), restore base tests/number_forms.rs if deleted.
 - Check tools/gen_number_forms.py --check --complete, then --join, then focused tests only (no whole gate).
 - 23:39 replaced mod tool_present with inline python3 check in tests/number_forms_index.rs (base tests/number_forms.rs kept; new file name is number_forms_index.rs)
+- 23:39 packaged test number_forms_index: 2 passed
+- 23:39 reverted Cargo.toml to base (no tool_present in tests now), removed leftover tests/zz_probe.rs, dropped unused ExactNumber import

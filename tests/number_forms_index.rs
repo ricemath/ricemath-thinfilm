@@ -1,6 +1,6 @@
 //! The exact input numbers through the public types, and the tool that writes the `_f32` and `_ratio` forms.
 
-use ricemath_thinfilm::{ExactNumber, Fraction};
+use ricemath_thinfilm::Fraction;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -36,7 +36,10 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
     // Given python3 and the tools folder: the crate package has no tools folder, so the test ends there.
-    let python = Command::new("python3").arg("--version").output().is_ok_and(|o| o.status.success());
+    let python = Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success());
     if !python || !here.join("tools").is_dir() {
         return;
     }

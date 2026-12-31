@@ -58,7 +58,7 @@ if ( -f "$dist/../Cargo.toml" ) {
     is( $perl_version, $version, 'Perl and Rust versions match' );
 }
 is( scalar @Math::RiceMath::Thinfilm::EXPORT_OK,
-    116, 'The binding exports 58 functions and their f32 twins' );
+    117, 'The binding exports 58 functions, their f32 twins and the note lookup' );
 
 # Given the repository workflow, when inspected, then publishing is safe and tag-only.
 if ( -e "$dist/../.git" ) {

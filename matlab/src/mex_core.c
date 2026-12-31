@@ -189,23 +189,24 @@ static void propagate_command(int nlhs, mxArray *plhs[], int nrhs, const mxArray
     }
     mxDestroyArray(error);
 }
+static void note_text_command(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+{
+    if (nrhs != 2 || nlhs > 1 || (!mxIsDouble(prhs[1]) && !mxIsSingle(prhs[1])) || mxIsComplex(prhs[1]) || mxIsSparse(prhs[1]) || mxGetNumberOfElements(prhs[1]) != 1) {
+        mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected one int32 note code");
+    }
+    double note = mxGetScalar(prhs[1]);
+    if (!isfinite(note) || note < INT32_MIN || note > INT32_MAX || floor(note) != note) {
+        mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected one int32 note code");
+    }
+    plhs[0] = mxCreateString(rm_thinfilm_uncertain_note_text((int32_t)note));
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
     if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name)) != 0) {
         mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected a function name and at most two outputs");
     }
-    if (strcmp(name, "uncertain_note_text") == 0) {
-        if (nrhs != 2 || nlhs > 1 || (!mxIsDouble(prhs[1]) && !mxIsSingle(prhs[1])) || mxIsComplex(prhs[1]) || mxIsSparse(prhs[1]) || mxGetNumberOfElements(prhs[1]) != 1) {
-            mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected one int32 note code");
-        }
-        double note = mxGetScalar(prhs[1]);
-        if (!isfinite(note) || note < INT32_MIN || note > INT32_MAX || floor(note) != note) {
-            mexErrMsgIdAndTxt("ricemath:thinfilm:arguments", "Expected one int32 note code");
-        }
-        plhs[0] = mxCreateString(rm_thinfilm_uncertain_note_text((int32_t)note));
-        return;
-    }
+    if (strcmp(name, "uncertain_note_text") == 0) { note_text_command(nlhs, plhs, nrhs, prhs); return; }
     if (strcmp(name, "version") == 0 && nrhs == 1) { plhs[0] = mxCreateString(rm_thinfilm_version()); return; }
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
         plhs[0] = mxCreateCellMatrix(1, (mwSize)(sizeof(entries) / sizeof(entries[0]) + 1));

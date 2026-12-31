@@ -435,7 +435,13 @@ def crate_functions(root: Path) -> list[str]:
             n = raw.strip()
             if n and n[0].islower():
                 names.append(n)
-    return names
+    # Generated number forms share their plain function's documentation.
+    generated = {
+        name
+        for path in (root / "src/generated").rglob("*.rs")
+        for name in re.findall(r"^pub (?:const )?fn (\w+)", path.read_text(), re.MULTILINE)
+    }
+    return [name for name in names if name not in generated]
 
 
 def plain_words(root: Path) -> dict[str, str]:

@@ -1,0 +1,3525 @@
+{
+ "library": "pyrmaththinfilm",
+ "groups": [
+  {
+   "id": "angles",
+   "title": "Ray angles and total reflection"
+  },
+  {
+   "id": "boundary",
+   "title": "One smooth surface"
+  },
+  {
+   "id": "roughness",
+   "title": "Rough surfaces"
+  },
+  {
+   "id": "film",
+   "title": "One thin coating and fringes"
+  },
+  {
+   "id": "stack",
+   "title": "Coherent multilayer coatings"
+  },
+  {
+   "id": "profile",
+   "title": "Absorption inside layers"
+  },
+  {
+   "id": "incoherent",
+   "title": "Thick plates and incoherent layers"
+  },
+  {
+   "id": "design",
+   "title": "Antireflection and mirror design"
+  },
+  {
+   "id": "colour",
+   "title": "Colour values and differences"
+  },
+  {
+   "id": "ellipsometry",
+   "title": "Polarization measurements"
+  }
+ ],
+ "functions": [
+  {
+   "function": "bragg_bandwidth",
+   "summary": "Width of the high reflection band of a quarter wave mirror",
+   "other_names": [
+    "Bragg stopband width",
+    "mirror fractional bandwidth"
+   ],
+   "group": "design",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "high",
+     "unit": "1",
+     "meaning": "index of the high-index layer. A finite number above 0."
+    },
+    {
+     "name": "low",
+     "unit": "1",
+     "meaning": "index of the low-index layer. A finite number above 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Full stopband width in design wavelength / wavelength coordinates; dimensionless."
+    }
+   ],
+   "forms": [
+    "bragg_bandwidth_f32"
+   ],
+   "example": {
+    "arguments": {
+     "high": 2.0,
+     "low": 1.5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "bragg_reflectance",
+   "summary": "Share of light reflected by a layer pair mirror at its design wavelength",
+   "other_names": [
+    "Bragg mirror reflectivity",
+    "quarter wave mirror strength"
+   ],
+   "group": "design",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "high",
+     "unit": "1",
+     "meaning": "index of the high-index layer, next to the ambient. A finite number above 0."
+    },
+    {
+     "name": "low",
+     "unit": "1",
+     "meaning": "index of the low-index layer. A finite number above 0."
+    },
+    {
+     "name": "pairs",
+     "unit": "1",
+     "meaning": "number of high and low layer pairs. A whole number, 0 or more."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "real refractive index of the substrate. A finite number above 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light reflected by a layer pair mirror at its design wavelength."
+    }
+   ],
+   "forms": [
+    "bragg_reflectance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "high": 2.0,
+     "low": 1.5,
+     "pairs": 5,
+     "ambient": 1.0,
+     "substrate": 1.52
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "brewster_angle",
+   "summary": "Angle where polarized light stops reflecting from a clear surface",
+   "other_names": [
+    "polarizing angle",
+    "zero p reflection"
+   ],
+   "group": "angles",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "real refractive index of the first medium. No unit. A finite number above 0."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "real refractive index of the second medium. No unit. A finite number above 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Angle where polarized light stops reflecting from a clear surface."
+    }
+   ],
+   "forms": [
+    "brewster_angle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "incident": 1.0,
+     "transmitted": 1.5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cascade_reflectance",
+   "summary": "Reflected power from two surfaces with repeated incoherent internal bounces",
+   "other_names": [
+    "two surface power cascade",
+    "multiple bounce reflection"
+   ],
+   "group": "incoherent",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "front_reflectance",
+     "unit": "1",
+     "meaning": "reflectance of the front surface from outside. A finite number from 0 to 1."
+    },
+    {
+     "name": "front_transmittance",
+     "unit": "1",
+     "meaning": "transmittance of the front surface from outside. A finite number from 0 to 1."
+    },
+    {
+     "name": "front_reflectance_back",
+     "unit": "1",
+     "meaning": "reflectance of the front surface from inside. A finite number from 0 to 1."
+    },
+    {
+     "name": "front_transmittance_back",
+     "unit": "1",
+     "meaning": "transmittance of the front surface from inside. A finite number from 0 to 1."
+    },
+    {
+     "name": "back_reflectance",
+     "unit": "1",
+     "meaning": "reflectance of the back surface from inside. A finite number from 0 to 1."
+    },
+    {
+     "name": "internal",
+     "unit": "1",
+     "meaning": "internal transmittance of the layer. A finite number from 0 to 1."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Reflected power from two surfaces with repeated incoherent internal bounces."
+    }
+   ],
+   "forms": [
+    "cascade_reflectance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "front_reflectance": 0.04,
+     "front_transmittance": 0.96,
+     "front_reflectance_back": 0.04,
+     "front_transmittance_back": 0.96,
+     "back_reflectance": 0.04,
+     "internal": 0.9
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cascade_transmittance",
+   "summary": "Transmitted power from two surfaces with repeated incoherent internal bounces",
+   "other_names": [
+    "two surface throughput cascade",
+    "multiple bounce transmission"
+   ],
+   "group": "incoherent",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "front_transmittance",
+     "unit": "1",
+     "meaning": "transmittance of the front surface from outside. A finite number from 0 to 1."
+    },
+    {
+     "name": "front_reflectance_back",
+     "unit": "1",
+     "meaning": "reflectance of the front surface from inside. A finite number from 0 to 1."
+    },
+    {
+     "name": "back_reflectance",
+     "unit": "1",
+     "meaning": "reflectance of the back surface from inside. A finite number from 0 to 1."
+    },
+    {
+     "name": "back_transmittance",
+     "unit": "1",
+     "meaning": "transmittance of the back surface from inside. A finite number from 0 to 1."
+    },
+    {
+     "name": "internal",
+     "unit": "1",
+     "meaning": "internal transmittance of the layer. A finite number from 0 to 1."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Transmitted power from two surfaces with repeated incoherent internal bounces."
+    }
+   ],
+   "forms": [
+    "cascade_transmittance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "front_transmittance": 0.96,
+     "front_reflectance_back": 0.04,
+     "back_reflectance": 0.04,
+     "back_transmittance": 0.96,
+     "internal": 0.9
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "chromaticity",
+   "summary": "Colour coordinates apart from brightness from three colour values",
+   "other_names": [
+    "CIE xy coordinates",
+    "colour chart position"
+   ],
+   "group": "colour",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "xyz",
+     "unit": "1",
+     "meaning": "the three colour values `[X, Y, Z]`. Finite numbers."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "X divided by X + Y + Z."
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "Y divided by X + Y + Z."
+    }
+   ],
+   "forms": [
+    "chromaticity_f32"
+   ],
+   "example": {
+    "arguments": {
+     "xyz": [
+      25.0,
+      25.0,
+      25.0
+     ]
+    },
+    "result": null
+   },
+   "source": "ohno2000"
+  },
+  {
+   "function": "cielab",
+   "summary": "Lightness and colour axes relative to a reference white",
+   "other_names": [
+    "XYZ to Lab",
+    "perceptual colour coordinates"
+   ],
+   "group": "colour",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "xyz",
+     "unit": "1",
+     "meaning": "the colour values `[X, Y, Z]` of the sample. Finite numbers, 0 or more."
+    },
+    {
+     "name": "white",
+     "unit": "1",
+     "meaning": "the colour values of the white light. Finite numbers above 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "lightness",
+     "unit": "1",
+     "meaning": "L* lightness."
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "a* green to red coordinate."
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "b* blue to yellow coordinate."
+    }
+   ],
+   "forms": [
+    "cielab_f32"
+   ],
+   "example": {
+    "arguments": {
+     "xyz": [
+      25.0,
+      25.0,
+      25.0
+     ],
+     "white": [
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    "result": null
+   },
+   "source": "sharmatrussell1997"
+  },
+  {
+   "function": "cielch",
+   "summary": "Lightness, colour strength and hue from colour axes",
+   "other_names": [
+    "Lab to LCh",
+    "polar colour coordinates"
+   ],
+   "group": "colour",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "lab",
+     "unit": "1",
+     "meaning": "Three CIELAB coordinates L*, a*, b*, all finite."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "lightness",
+     "unit": "1",
+     "meaning": "L* lightness."
+    },
+    {
+     "name": "chroma",
+     "unit": "1",
+     "meaning": "Colour strength, hypot(a*, b*)."
+    },
+    {
+     "name": "hue",
+     "unit": "rad",
+     "meaning": "Hue angle in [0, 2 pi)."
+    }
+   ],
+   "forms": [
+    "cielch_f32"
+   ],
+   "example": {
+    "arguments": {
+     "lab": [
+      50.0,
+      10.0,
+      20.0
+     ]
+    },
+    "result": null
+   },
+   "source": "sharmatrussell1997"
+  },
+  {
+   "function": "critical_angle",
+   "summary": "Angle where light starts staying entirely inside glass or a prism",
+   "other_names": [
+    "total internal reflection threshold",
+    "light guide limiting angle"
+   ],
+   "group": "angles",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "real refractive index of the first medium. No unit. A finite number above 0."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "real refractive index of the second medium. No unit. A finite number above 0. It must be less than `incident`."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Angle where light starts staying entirely inside glass or a prism."
+    }
+   ],
+   "forms": [
+    "critical_angle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "incident": 1.5,
+     "transmitted": 1.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "debye_waller_reflection",
+   "summary": "Reflected wave size and phase reduced by Gaussian surface height variation",
+   "other_names": [
+    "Debye Waller amplitude",
+    "Gaussian height reflection"
+   ],
+   "group": "roughness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "Polarization code: 0 for S, 1 for P."
+    },
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "Refractive index of the incident medium; passive complex index where accepted."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "Refractive index of the transmitted medium; passive complex index where accepted."
+    },
+    {
+     "name": "tangential_index",
+     "unit": "1",
+     "meaning": "Nonnegative conserved index component along the surface: ambient index times sine of incidence angle."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "roughness",
+     "unit": "caller length unit",
+     "meaning": "Nonnegative rms surface height, in the same unit as wavelength."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Reflected wave size and phase reduced by Gaussian surface height variation."
+    }
+   ],
+   "forms": [
+    "debye_waller_reflection_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "incident": 1.0,
+     "transmitted": 1.5,
+     "tangential_index": 0.0,
+     "wavelength": 600.0,
+     "roughness": 2.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "delta_e2000",
+   "summary": "Difference between two colours using the 2000 perceptual correction",
+   "other_names": [
+    "CIEDE2000",
+    "Delta E 2000"
+   ],
+   "group": "colour",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "lab1",
+     "unit": "1",
+     "meaning": "First colour as finite CIELAB coordinates L*, a*, b*."
+    },
+    {
+     "name": "lab2",
+     "unit": "1",
+     "meaning": "Second colour as finite CIELAB coordinates L*, a*, b*."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Difference between two colours using the 2000 perceptual correction."
+    }
+   ],
+   "forms": [
+    "delta_e2000_f32"
+   ],
+   "example": {
+    "arguments": {
+     "lab1": [
+      50.0,
+      10.0,
+      20.0
+     ],
+     "lab2": [
+      50.0,
+      12.0,
+      20.0
+     ]
+    },
+    "result": null
+   },
+   "source": "sharma2005"
+  },
+  {
+   "function": "delta_e76",
+   "summary": "Distance between two colours using the 1976 colour difference",
+   "other_names": [
+    "Delta E 1976",
+    "Euclidean Lab distance"
+   ],
+   "group": "colour",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "lab1",
+     "unit": "1",
+     "meaning": "First colour as finite CIELAB coordinates L*, a*, b*."
+    },
+    {
+     "name": "lab2",
+     "unit": "1",
+     "meaning": "Second colour as finite CIELAB coordinates L*, a*, b*."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Distance between two colours using the 1976 colour difference."
+    }
+   ],
+   "forms": [
+    "delta_e76_f32"
+   ],
+   "example": {
+    "arguments": {
+     "lab1": [
+      50.0,
+      10.0,
+      20.0
+     ],
+     "lab2": [
+      50.0,
+      12.0,
+      20.0
+     ]
+    },
+    "result": null
+   },
+   "source": "ohno2000"
+  },
+  {
+   "function": "ellipsometric_angles",
+   "summary": "Polarization amplitude and phase angles from two reflected waves",
+   "other_names": [
+    "psi and delta from reflection",
+    "ellipsometer angles from coefficients"
+   ],
+   "group": "ellipsometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r_p",
+     "unit": "1",
+     "meaning": "complex reflection coefficient for P light. Finite parts. It is not 0."
+    },
+    {
+     "name": "r_s",
+     "unit": "1",
+     "meaning": "complex reflection coefficient for S light. Finite parts. It is not 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "psi",
+     "unit": "rad",
+     "meaning": "Amplitude angle, atan of the magnitude ratio."
+    },
+    {
+     "name": "delta",
+     "unit": "rad",
+     "meaning": "Phase of r_p relative to r_s."
+    }
+   ],
+   "forms": [
+    "ellipsometric_angles_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r_p": {
+      "re": 0.2,
+      "im": 0
+     },
+     "r_s": {
+      "re": -0.2,
+      "im": 0
+     }
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "ellipsometric_nsc",
+   "summary": "Normalized polarization components from amplitude and phase angles",
+   "other_names": [
+    "ellipsometry N S C",
+    "normalized polarization coordinates"
+   ],
+   "group": "ellipsometry",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "psi",
+     "unit": "rad",
+     "meaning": "Polarization amplitude angle in [0, pi/2)."
+    },
+    {
+     "name": "delta",
+     "unit": "rad",
+     "meaning": "Polarization phase difference, finite."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "N",
+     "unit": "1",
+     "meaning": "cos(2 psi)."
+    },
+    {
+     "name": "S",
+     "unit": "1",
+     "meaning": "sin(2 psi) cos(delta), second returned component."
+    },
+    {
+     "name": "C",
+     "unit": "1",
+     "meaning": "sin(2 psi) sin(delta), third returned component."
+    }
+   ],
+   "forms": [
+    "ellipsometric_nsc_f32"
+   ],
+   "example": {
+    "arguments": {
+     "psi": 0.5,
+     "delta": 1.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "film_extremum_wavelength",
+   "summary": "Wavelength of an interference peak or dip of a clear film at a chosen order",
+   "other_names": [
+    "fringe extremum wavelength",
+    "interference order wavelength"
+   ],
+   "group": "film",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "film_index",
+     "unit": "1",
+     "meaning": "Positive real refractive index of the clear film; dispersion is neglected."
+    },
+    {
+     "name": "thickness",
+     "unit": "caller length unit",
+     "meaning": "Positive film thickness, in the same unit as the wavelengths."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    },
+    {
+     "name": "order",
+     "unit": "1",
+     "meaning": "Positive whole interference order; wavelength = 4 thickness normal_index / order."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "caller length unit",
+     "meaning": "Wavelength of an interference peak or dip of a clear film at a chosen order."
+    }
+   ],
+   "forms": [
+    "film_extremum_wavelength_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ambient": 1.0,
+     "film_index": 1.5,
+     "thickness": 100.0,
+     "angle": 0.0,
+     "order": 1
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "film_phase_thickness",
+   "summary": "Optical phase accumulated across a thin coating",
+   "other_names": [
+    "film phase delay",
+    "complex phase thickness"
+   ],
+   "group": "film",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "film",
+     "unit": "mixed",
+     "meaning": "Layer with index (unit 1) and thickness (caller length unit)."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Optical phase accumulated across a thin coating."
+    }
+   ],
+   "forms": [
+    "film_phase_thickness_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ambient": 1.0,
+     "film": {
+      "index": {
+       "re": 1.5,
+       "im": 0
+      },
+      "thickness": 100.0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "film_reflectance",
+   "summary": "Share of light reflected by one thin coating on a substrate",
+   "other_names": [
+    "single coating power reflection",
+    "thin film reflectivity"
+   ],
+   "group": "film",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "film",
+     "unit": "mixed",
+     "meaning": "one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. The thickness is finite and 0 or more, in the same length unit as the wavelength."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light reflected by one thin coating on a substrate."
+    }
+   ],
+   "forms": [
+    "film_reflectance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "film": {
+      "index": {
+       "re": 1.5,
+       "im": 0
+      },
+      "thickness": 100.0
+     },
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "film_reflection",
+   "summary": "Reflected wave size and phase from one thin coating",
+   "other_names": [
+    "Airy reflection amplitude",
+    "single film complex reflection"
+   ],
+   "group": "film",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "film",
+     "unit": "mixed",
+     "meaning": "one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. The thickness is finite and 0 or more, in the same length unit as the wavelength."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Reflected wave size and phase from one thin coating."
+    }
+   ],
+   "forms": [
+    "film_reflection_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "film": {
+      "index": {
+       "re": 1.5,
+       "im": 0
+      },
+      "thickness": 100.0
+     },
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "film_thickness_from_fringes",
+   "summary": "Coating thickness from two adjacent peaks or two adjacent dips in its spectrum",
+   "other_names": [
+    "fringe spacing thickness",
+    "interference thickness measurement"
+   ],
+   "group": "film",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "film_index",
+     "unit": "1",
+     "meaning": "Positive real refractive index of the clear film; dispersion is neglected."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    },
+    {
+     "name": "wavelength_1",
+     "unit": "caller length unit",
+     "meaning": "Vacuum wavelength of one fringe extremum."
+    },
+    {
+     "name": "wavelength_2",
+     "unit": "caller length unit",
+     "meaning": "Vacuum wavelength of the adjacent extremum of the same kind; distinct from wavelength_1."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "caller length unit",
+     "meaning": "Coating thickness from two adjacent peaks or two adjacent dips in its spectrum."
+    }
+   ],
+   "forms": [
+    "film_thickness_from_fringes_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ambient": 1.0,
+     "film_index": 1.5,
+     "angle": 0.0,
+     "wavelength_1": 600.0,
+     "wavelength_2": 300.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "film_transmission",
+   "summary": "Transmitted wave size and phase through one thin coating",
+   "other_names": [
+    "Airy transmission amplitude",
+    "single film complex transmission"
+   ],
+   "group": "film",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "film",
+     "unit": "mixed",
+     "meaning": "one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. The thickness is finite and 0 or more, in the same length unit as the wavelength."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Transmitted wave size and phase through one thin coating."
+    }
+   ],
+   "forms": [
+    "film_transmission_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "film": {
+      "index": {
+       "re": 1.5,
+       "im": 0
+      },
+      "thickness": 100.0
+     },
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "film_transmittance",
+   "summary": "Share of light passing through one thin coating on a substrate",
+   "other_names": [
+    "single coating throughput",
+    "thin film power transmission"
+   ],
+   "group": "film",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "film",
+     "unit": "mixed",
+     "meaning": "one layer, with a complex refractive index (n + i k) and a thickness. n is finite and above 0. k is finite and 0 or more. The thickness is finite and 0 or more, in the same length unit as the wavelength."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light passing through one thin coating on a substrate."
+    }
+   ],
+   "forms": [
+    "film_transmittance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "film": {
+      "index": {
+       "re": 1.5,
+       "im": 0
+      },
+      "thickness": 100.0
+     },
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "fresnel_reflection",
+   "summary": "Reflected wave size and phase at one smooth boundary",
+   "other_names": [
+    "Fresnel r",
+    "boundary reflection amplitude"
+   ],
+   "group": "boundary",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "tangential_index",
+     "unit": "1",
+     "meaning": "the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Reflected wave size and phase at one smooth boundary."
+    }
+   ],
+   "forms": [
+    "fresnel_reflection_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "incident": 1.0,
+     "transmitted": 1.5,
+     "tangential_index": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "fresnel_transmission",
+   "summary": "Transmitted wave size and phase at one smooth boundary",
+   "other_names": [
+    "Fresnel t",
+    "boundary transmission amplitude"
+   ],
+   "group": "boundary",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "tangential_index",
+     "unit": "1",
+     "meaning": "the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Transmitted wave size and phase at one smooth boundary."
+    }
+   ],
+   "forms": [
+    "fresnel_transmission_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "incident": 1.0,
+     "transmitted": 1.5,
+     "tangential_index": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ideal_ar_index",
+   "summary": "Refractive index needed for a single coating with zero reflection",
+   "other_names": [
+    "ideal antireflection material",
+    "geometric mean matching index"
+   ],
+   "group": "design",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "Refractive index of the material beneath the coating; passive complex index where accepted."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Refractive index needed for a single coating with zero reflection."
+    }
+   ],
+   "forms": [
+    "ideal_ar_index_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ambient": 1.0,
+     "substrate": 1.52
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "incoherent_stack_absorptance",
+   "summary": "Share of light absorbed in many thick layers without interference fringes",
+   "other_names": [
+    "incoherent multilayer absorption",
+    "thick layers heating loss"
+   ],
+   "group": "incoherent",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "Polarization code: 0 for S, 1 for P."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "Layers from ambient to substrate: index (unit 1), thickness (caller length unit)."
+    },
+    {
+     "name": "exit",
+     "unit": "1",
+     "meaning": "Positive real refractive index of the medium after the thick layers."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light absorbed in many thick layers without interference fringes."
+    }
+   ],
+   "forms": [
+    "incoherent_stack_absorptance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0
+       },
+       "thickness": 100.0
+      }
+     ],
+     "exit": 1.0,
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "incoherent_stack_reflectance",
+   "summary": "Share of light reflected by many thick layers without interference fringes",
+   "other_names": [
+    "incoherent multilayer reflection",
+    "thick layers power reflectance"
+   ],
+   "group": "incoherent",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "Polarization code: 0 for S, 1 for P."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "Layers from ambient to substrate: index (unit 1), thickness (caller length unit)."
+    },
+    {
+     "name": "exit",
+     "unit": "1",
+     "meaning": "Positive real refractive index of the medium after the thick layers."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light reflected by many thick layers without interference fringes."
+    }
+   ],
+   "forms": [
+    "incoherent_stack_reflectance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0
+       },
+       "thickness": 100.0
+      }
+     ],
+     "exit": 1.0,
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "incoherent_stack_transmittance",
+   "summary": "Share of light passing through many thick layers without interference fringes",
+   "other_names": [
+    "incoherent multilayer throughput",
+    "thick layers power transmission"
+   ],
+   "group": "incoherent",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "Polarization code: 0 for S, 1 for P."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "Layers from ambient to substrate: index (unit 1), thickness (caller length unit)."
+    },
+    {
+     "name": "exit",
+     "unit": "1",
+     "meaning": "Positive real refractive index of the medium after the thick layers."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light passing through many thick layers without interference fringes."
+    }
+   ],
+   "forms": [
+    "incoherent_stack_transmittance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0
+       },
+       "thickness": 100.0
+      }
+     ],
+     "exit": 1.0,
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "interface_reflectance",
+   "summary": "Share of light power reflected at one smooth surface",
+   "other_names": [
+    "surface power reflectance",
+    "bare glass reflection loss"
+   ],
+   "group": "boundary",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "tangential_index",
+     "unit": "1",
+     "meaning": "the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light power reflected at one smooth surface."
+    }
+   ],
+   "forms": [
+    "interface_reflectance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "incident": 1.0,
+     "transmitted": 1.5,
+     "tangential_index": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "interface_transmittance",
+   "summary": "Share of light power passing through one smooth surface",
+   "other_names": [
+    "surface power transmittance",
+    "bare glass throughput"
+   ],
+   "group": "boundary",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the medium that the light comes from. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the medium that the light enters. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "tangential_index",
+     "unit": "1",
+     "meaning": "the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light power passing through one smooth surface."
+    }
+   ],
+   "forms": [
+    "interface_transmittance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "incident": 1.0,
+     "transmitted": 1.5,
+     "tangential_index": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "internal_transmittance",
+   "summary": "Share of light surviving one pass inside an absorbing layer",
+   "other_names": [
+    "Beer attenuation",
+    "internal single pass transmission"
+   ],
+   "group": "incoherent",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "layer",
+     "unit": "mixed",
+     "meaning": "a layer with a complex index and a thickness (limits as for a film)."
+    },
+    {
+     "name": "tangential_index",
+     "unit": "1",
+     "meaning": "the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light surviving one pass inside an absorbing layer."
+    }
+   ],
+   "forms": [
+    "internal_transmittance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "layer": {
+      "index": {
+       "re": 1.5,
+       "im": 0
+      },
+      "thickness": 100.0
+     },
+     "tangential_index": 0.0,
+     "wavelength": 600.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "normal_index",
+   "summary": "Refractive index component along the direction normal to a surface",
+   "other_names": [
+    "normal wave index",
+    "forward normal propagation constant"
+   ],
+   "group": "boundary",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "index",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k). n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "tangential_index",
+     "unit": "1",
+     "meaning": "the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Refractive index component along the direction normal to a surface."
+    }
+   ],
+   "forms": [
+    "normal_index_f32"
+   ],
+   "example": {
+    "arguments": {
+     "index": {
+      "re": 1.5,
+      "im": 0.1
+     },
+     "tangential_index": 0.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "penetration_depth",
+   "summary": "Distance an evanescent field reaches beyond a totally reflecting surface",
+   "other_names": [
+    "evanescent decay length",
+    "field amplitude 1/e depth"
+   ],
+   "group": "angles",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "Refractive index of the incident medium; passive complex index where accepted."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "Refractive index of the transmitted medium; passive complex index where accepted."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "caller length unit",
+     "meaning": "Distance an evanescent field reaches beyond a totally reflecting surface."
+    }
+   ],
+   "forms": [
+    "penetration_depth_f32"
+   ],
+   "example": {
+    "arguments": {
+     "incident": 1.5,
+     "transmitted": 1.0,
+     "angle": 1.0,
+     "wavelength": 600.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pseudo_dielectric",
+   "summary": "Apparent dielectric response from two reflected polarization waves",
+   "other_names": [
+    "two phase dielectric inversion",
+    "pseudo permittivity from reflection"
+   ],
+   "group": "ellipsometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r_p",
+     "unit": "1",
+     "meaning": "complex reflection coefficient for P light. Finite parts."
+    },
+    {
+     "name": "r_s",
+     "unit": "1",
+     "meaning": "complex reflection coefficient for S light. Finite parts. It is not 0."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of incidence in radians. Above 0 and less than pi/2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Apparent dielectric response from two reflected polarization waves."
+    }
+   ],
+   "forms": [
+    "pseudo_dielectric_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r_p": {
+      "re": 0.2,
+      "im": 0
+     },
+     "r_s": {
+      "re": -0.2,
+      "im": 0
+     },
+     "ambient": 1.0,
+     "angle": 0.7
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pseudo_dielectric_from_angles",
+   "summary": "Apparent dielectric response from measured polarization angles",
+   "other_names": [
+    "psi delta dielectric inversion",
+    "pseudo permittivity from angles"
+   ],
+   "group": "ellipsometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "psi",
+     "unit": "rad",
+     "meaning": "Polarization amplitude angle in [0, pi/2)."
+    },
+    {
+     "name": "delta",
+     "unit": "rad",
+     "meaning": "Polarization phase difference, finite."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Apparent dielectric response from measured polarization angles."
+    }
+   ],
+   "forms": [
+    "pseudo_dielectric_from_angles_f32"
+   ],
+   "example": {
+    "arguments": {
+     "psi": 0.5,
+     "delta": 1.0,
+     "ambient": 1.0,
+     "angle": 0.7
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "quarter_wave_ar_reflectance",
+   "summary": "Residual reflection of a quarter wave antireflection coating",
+   "other_names": [
+    "quarter wave AR reflection",
+    "single layer matching loss"
+   ],
+   "group": "design",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "film",
+     "unit": "1",
+     "meaning": "Positive real refractive index of the antireflection film."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "Refractive index of the material beneath the coating; passive complex index where accepted."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Residual reflection of a quarter wave antireflection coating."
+    }
+   ],
+   "forms": [
+    "quarter_wave_ar_reflectance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ambient": 1.0,
+     "film": 1.38,
+     "substrate": 1.52
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "quarter_wave_thickness",
+   "summary": "Layer thickness giving one quarter wave of optical phase",
+   "other_names": [
+    "quarter wavelength coating thickness",
+    "optical quarter wave"
+   ],
+   "group": "design",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "index",
+     "unit": "1",
+     "meaning": "refractive index of the layer. No unit. A finite number above 0."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    },
+    {
+     "name": "tangential_index",
+     "unit": "1",
+     "meaning": "the ambient index times the sine of the angle of incidence. No unit. A finite number, 0 or more. Use 0 for light that goes straight in. It must be less than `index`."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "caller length unit",
+     "meaning": "Layer thickness giving one quarter wave of optical phase."
+    }
+   ],
+   "forms": [
+    "quarter_wave_thickness_f32"
+   ],
+   "example": {
+    "arguments": {
+     "index": 1.5,
+     "wavelength": 600.0,
+     "tangential_index": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "refraction_angle",
+   "summary": "Direction of a light ray after it bends through a surface",
+   "other_names": [
+    "Snell angle",
+    "bent ray direction"
+   ],
+   "group": "angles",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "real refractive index of the first medium. No unit. A finite number above 0."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "real refractive index of the second medium. No unit. A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Direction of a light ray after it bends through a surface."
+    }
+   ],
+   "forms": [
+    "refraction_angle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "incident": 1.0,
+     "transmitted": 1.5,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rho_from_angles",
+   "summary": "Complex polarization reflection ratio from amplitude and phase angles",
+   "other_names": [
+    "psi delta to rho",
+    "ellipsometric ratio"
+   ],
+   "group": "ellipsometry",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "psi",
+     "unit": "rad",
+     "meaning": "Polarization amplitude angle in [0, pi/2)."
+    },
+    {
+     "name": "delta",
+     "unit": "rad",
+     "meaning": "Polarization phase difference, finite."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Complex polarization reflection ratio from amplitude and phase angles."
+    }
+   ],
+   "forms": [
+    "rho_from_angles_f32"
+   ],
+   "example": {
+    "arguments": {
+     "psi": 0.5,
+     "delta": 1.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rough_interface_reflectance",
+   "summary": "Share of light power reflected from a rough surface",
+   "other_names": [
+    "rough surface power reflectance",
+    "Nevot Croce intensity"
+   ],
+   "group": "roughness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "Polarization code: 0 for S, 1 for P."
+    },
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "Refractive index of the incident medium; passive complex index where accepted."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "Refractive index of the transmitted medium; passive complex index where accepted."
+    },
+    {
+     "name": "tangential_index",
+     "unit": "1",
+     "meaning": "Nonnegative conserved index component along the surface: ambient index times sine of incidence angle."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "roughness",
+     "unit": "caller length unit",
+     "meaning": "Nonnegative rms surface height, in the same unit as wavelength."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light power reflected from a rough surface."
+    }
+   ],
+   "forms": [
+    "rough_interface_reflectance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "incident": 1.0,
+     "transmitted": 1.5,
+     "tangential_index": 0.0,
+     "wavelength": 600.0,
+     "roughness": 2.0
+    },
+    "result": null
+   },
+   "source": "bornwolf"
+  },
+  {
+   "function": "rough_reflection",
+   "summary": "Reflected wave size and phase at a rough surface with the Nevot Croce factor",
+   "other_names": [
+    "Nevot Croce amplitude",
+    "rough boundary reflection coefficient"
+   ],
+   "group": "roughness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "Polarization code: 0 for S, 1 for P."
+    },
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "Refractive index of the incident medium; passive complex index where accepted."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "Refractive index of the transmitted medium; passive complex index where accepted."
+    },
+    {
+     "name": "tangential_index",
+     "unit": "1",
+     "meaning": "Nonnegative conserved index component along the surface: ambient index times sine of incidence angle."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "roughness",
+     "unit": "caller length unit",
+     "meaning": "Nonnegative rms surface height, in the same unit as wavelength."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Reflected wave size and phase at a rough surface with the Nevot Croce factor."
+    }
+   ],
+   "forms": [
+    "rough_reflection_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "incident": 1.0,
+     "transmitted": 1.5,
+     "tangential_index": 0.0,
+     "wavelength": 600.0,
+     "roughness": 2.0
+    },
+    "result": null
+   },
+   "source": "bornwolf"
+  },
+  {
+   "function": "rough_transmission",
+   "summary": "Transmitted wave size and phase at a rough boundary",
+   "other_names": [
+    "rough surface transmission amplitude",
+    "roughness corrected t"
+   ],
+   "group": "roughness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "Polarization code: 0 for S, 1 for P."
+    },
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "Refractive index of the incident medium; passive complex index where accepted."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "Refractive index of the transmitted medium; passive complex index where accepted."
+    },
+    {
+     "name": "tangential_index",
+     "unit": "1",
+     "meaning": "Nonnegative conserved index component along the surface: ambient index times sine of incidence angle."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "roughness",
+     "unit": "caller length unit",
+     "meaning": "Nonnegative rms surface height, in the same unit as wavelength."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Transmitted wave size and phase at a rough boundary."
+    }
+   ],
+   "forms": [
+    "rough_transmission_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "incident": 1.0,
+     "transmitted": 1.5,
+     "tangential_index": 0.0,
+     "wavelength": 600.0,
+     "roughness": 2.0
+    },
+    "result": null
+   },
+   "source": "bornwolf"
+  },
+  {
+   "function": "slab_reflectance",
+   "summary": "Share of light reflected by a thick plate without interference fringes",
+   "other_names": [
+    "thick window reflectance",
+    "incoherent slab reflection"
+   ],
+   "group": "incoherent",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "slab",
+     "unit": "mixed",
+     "meaning": "the plate, with a complex index and a thickness (limits as for a film)."
+    },
+    {
+     "name": "exit",
+     "unit": "1",
+     "meaning": "refractive index of the medium behind the plate. No unit. A finite number above 0."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light reflected by a thick plate without interference fringes."
+    }
+   ],
+   "forms": [
+    "slab_reflectance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "slab": {
+      "index": {
+       "re": 1.5,
+       "im": 0
+      },
+      "thickness": 100.0
+     },
+     "exit": 1.0,
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "slab_transmittance",
+   "summary": "Share of light passing through a thick plate without interference fringes",
+   "other_names": [
+    "thick window throughput",
+    "incoherent slab transmission"
+   ],
+   "group": "incoherent",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "slab",
+     "unit": "mixed",
+     "meaning": "the plate, with a complex index and a thickness (limits as for a film)."
+    },
+    {
+     "name": "exit",
+     "unit": "1",
+     "meaning": "refractive index of the medium behind the plate. No unit. A finite number above 0."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light passing through a thick plate without interference fringes."
+    }
+   ],
+   "forms": [
+    "slab_transmittance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "slab": {
+      "index": {
+       "re": 1.5,
+       "im": 0
+      },
+      "thickness": 100.0
+     },
+     "exit": 1.0,
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stack_absorptance",
+   "summary": "Share of light absorbed by all layers of a coherent coating",
+   "other_names": [
+    "coherent coating heating",
+    "total multilayer absorption"
+   ],
+   "group": "stack",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light absorbed by all layers of a coherent coating."
+    }
+   ],
+   "forms": [
+    "stack_absorptance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0
+       },
+       "thickness": 100.0
+      }
+     ],
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "stack_absorption_density",
+   "summary": "Absorbed light power per unit depth inside a coating layer",
+   "other_names": [
+    "local heating density",
+    "depth resolved absorption"
+   ],
+   "group": "profile",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "Polarization code: 0 for S, 1 for P."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "Layers from ambient to substrate: index (unit 1), thickness (caller length unit)."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "Refractive index of the material beneath the coating; passive complex index where accepted."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    },
+    {
+     "name": "layer",
+     "unit": "1",
+     "meaning": "Zero based layer position, with 0 next to the ambient."
+    },
+    {
+     "name": "depth",
+     "unit": "caller length unit",
+     "meaning": "Depth from the top of the chosen layer, from 0 through its thickness."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1 / caller length unit",
+     "meaning": "Absorbed light power per unit depth inside a coating layer."
+    }
+   ],
+   "forms": [
+    "stack_absorption_density_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0.1
+       },
+       "thickness": 100.0
+      }
+     ],
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0,
+     "layer": 0,
+     "depth": 50.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stack_ellipsometric_angles",
+   "summary": "Polarization amplitude and phase angles of a multilayer coating",
+   "other_names": [
+    "stack psi and delta",
+    "coating ellipsometer prediction"
+   ],
+   "group": "ellipsometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "Layers from ambient to substrate: index (unit 1), thickness (caller length unit)."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "Refractive index of the material beneath the coating; passive complex index where accepted."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "psi",
+     "unit": "rad",
+     "meaning": "Amplitude angle, atan of the magnitude ratio."
+    },
+    {
+     "name": "delta",
+     "unit": "rad",
+     "meaning": "Phase of r_p relative to r_s."
+    }
+   ],
+   "forms": [
+    "stack_ellipsometric_angles_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0
+       },
+       "thickness": 100.0
+      }
+     ],
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.7
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "stack_flux_at",
+   "summary": "Net light power flowing at a chosen depth inside a coating layer",
+   "other_names": [
+    "local Poynting flux",
+    "internal energy flow"
+   ],
+   "group": "profile",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "Polarization code: 0 for S, 1 for P."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "Layers from ambient to substrate: index (unit 1), thickness (caller length unit)."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "Refractive index of the material beneath the coating; passive complex index where accepted."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    },
+    {
+     "name": "layer",
+     "unit": "1",
+     "meaning": "Zero based layer position, with 0 next to the ambient."
+    },
+    {
+     "name": "depth",
+     "unit": "caller length unit",
+     "meaning": "Depth from the top of the chosen layer, from 0 through its thickness."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Net light power flowing at a chosen depth inside a coating layer."
+    }
+   ],
+   "forms": [
+    "stack_flux_at_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0.1
+       },
+       "thickness": 100.0
+      }
+     ],
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0,
+     "layer": 0,
+     "depth": 50.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "stack_layer_absorptance",
+   "summary": "Share of incident light absorbed in one chosen coating layer",
+   "other_names": [
+    "individual layer heating",
+    "selected layer absorptance"
+   ],
+   "group": "profile",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "Polarization code: 0 for S, 1 for P."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "Layers from ambient to substrate: index (unit 1), thickness (caller length unit)."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "Refractive index of the material beneath the coating; passive complex index where accepted."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    },
+    {
+     "name": "layer",
+     "unit": "1",
+     "meaning": "Zero based layer position, with 0 next to the ambient."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of incident light absorbed in one chosen coating layer."
+    }
+   ],
+   "forms": [
+    "stack_layer_absorptance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0.1
+       },
+       "thickness": 100.0
+      }
+     ],
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0,
+     "layer": 0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "stack_layer_absorptances",
+   "summary": "Shares of incident light absorbed in every coating layer",
+   "other_names": [
+    "layer by layer absorption",
+    "all layer heating distribution"
+   ],
+   "group": "profile",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "Polarization code: 0 for S, 1 for P."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "Layers from ambient to substrate: index (unit 1), thickness (caller length unit)."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "Refractive index of the material beneath the coating; passive complex index where accepted."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Shares of incident light absorbed in every coating layer."
+    }
+   ],
+   "forms": [
+    "stack_layer_absorptances_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0.1
+       },
+       "thickness": 100.0
+      }
+     ],
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "stack_reflectance",
+   "summary": "Share of light reflected by a coherent multilayer coating",
+   "other_names": [
+    "multilayer mirror reflectivity",
+    "coherent stack power reflection"
+   ],
+   "group": "stack",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light reflected by a coherent multilayer coating."
+    }
+   ],
+   "forms": [
+    "stack_reflectance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0
+       },
+       "thickness": 100.0
+      }
+     ],
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stack_reflection",
+   "summary": "Reflected wave size and phase from a coherent multilayer coating",
+   "other_names": [
+    "multilayer reflection amplitude",
+    "coherent stack complex reflection"
+   ],
+   "group": "stack",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Reflected wave size and phase from a coherent multilayer coating."
+    }
+   ],
+   "forms": [
+    "stack_reflection_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0
+       },
+       "thickness": 100.0
+      }
+     ],
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stack_transmission",
+   "summary": "Transmitted wave size and phase through a coherent multilayer coating",
+   "other_names": [
+    "multilayer transmission amplitude",
+    "coherent stack complex transmission"
+   ],
+   "group": "stack",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Transmitted wave size and phase through a coherent multilayer coating."
+    }
+   ],
+   "forms": [
+    "stack_transmission_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0
+       },
+       "thickness": 100.0
+      }
+     ],
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stack_transmittance",
+   "summary": "Share of light passing through a coherent multilayer coating",
+   "other_names": [
+    "multilayer filter throughput",
+    "coherent stack power transmission"
+   ],
+   "group": "stack",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "polarization",
+     "unit": "1",
+     "meaning": "the way the light wave swings. `S` or `P`."
+    },
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "refractive index of the medium that the light comes from. No unit. A finite number above 0."
+    },
+    {
+     "name": "layers",
+     "unit": "mixed",
+     "meaning": "the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength). An empty list means a bare surface."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "complex refractive index (n + i k) of the material under the layers. No unit. n is finite and above 0. k is finite and 0 or more."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "wavelength of the light in vacuum. Same length unit as the thicknesses (for example nanometres). A finite number above 0."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the light from the normal (the line at a right angle to the surface). Radians. At least 0 and less than pi/2 (90 degrees)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Share of light passing through a coherent multilayer coating."
+    }
+   ],
+   "forms": [
+    "stack_transmittance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "polarization": 0,
+     "ambient": 1.0,
+     "layers": [
+      {
+       "index": {
+        "re": 1.5,
+        "im": 0
+       },
+       "thickness": 100.0
+      }
+     ],
+     "substrate": {
+      "re": 1.52,
+      "im": 0
+     },
+     "wavelength": 600.0,
+     "angle": 0.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "tir_phase_difference",
+   "summary": "Difference between polarization phases in total internal reflection",
+   "other_names": [
+    "Fresnel rhomb retardance",
+    "prism phase delay"
+   ],
+   "group": "angles",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "Refractive index of the incident medium; passive complex index where accepted."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "Refractive index of the transmitted medium; passive complex index where accepted."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Difference between polarization phases in total internal reflection."
+    }
+   ],
+   "forms": [
+    "tir_phase_difference_f32"
+   ],
+   "example": {
+    "arguments": {
+     "incident": 1.5,
+     "transmitted": 1.0,
+     "angle": 1.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "tir_phase_shifts",
+   "summary": "Phase changes of both polarizations during total internal reflection",
+   "other_names": [
+    "s and p phase retardation",
+    "prism reflection phases"
+   ],
+   "group": "angles",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "incident",
+     "unit": "1",
+     "meaning": "Refractive index of the incident medium; passive complex index where accepted."
+    },
+    {
+     "name": "transmitted",
+     "unit": "1",
+     "meaning": "Refractive index of the transmitted medium; passive complex index where accepted."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Incident angle from the surface normal, at least 0 and below pi/2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "s",
+     "unit": "rad",
+     "meaning": "Phase shift of S reflection."
+    },
+    {
+     "name": "p",
+     "unit": "rad",
+     "meaning": "Phase shift of P reflection."
+    }
+   ],
+   "forms": [
+    "tir_phase_shifts_f32"
+   ],
+   "example": {
+    "arguments": {
+     "incident": 1.5,
+     "transmitted": 1.0,
+     "angle": 1.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "tristimulus",
+   "summary": "Three colour values of a spectrum using caller supplied light and eye weights",
+   "other_names": [
+    "spectrum to XYZ",
+    "CIE tristimulus values"
+   ],
+   "group": "colour",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "spectrum",
+     "unit": "1",
+     "meaning": "reflectance or transmittance at each sample wavelength. No unit. A list that is not empty, with finite numbers."
+    },
+    {
+     "name": "x_weights",
+     "unit": "relative weight",
+     "meaning": "weights for X at the same wavelengths (colour-matching function times light source times step). A list of the same length, with finite numbers."
+    },
+    {
+     "name": "y_weights",
+     "unit": "relative weight",
+     "meaning": "the same for Y."
+    },
+    {
+     "name": "z_weights",
+     "unit": "relative weight",
+     "meaning": "the same for Z."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "X tristimulus value; perfect reflector Y = 100 for spectrum conversion."
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "Y tristimulus value; perfect reflector Y = 100 for spectrum conversion."
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "Z tristimulus value; perfect reflector Y = 100 for spectrum conversion."
+    }
+   ],
+   "forms": [
+    "tristimulus_f32"
+   ],
+   "example": {
+    "arguments": {
+     "spectrum": [
+      1.0,
+      1.0
+     ],
+     "x_weights": [
+      1.0,
+      1.0
+     ],
+     "y_weights": [
+      1.0,
+      1.0
+     ],
+     "z_weights": [
+      1.0,
+      1.0
+     ]
+    },
+    "result": null
+   },
+   "source": "ohno2000"
+  },
+  {
+   "function": "v_coat_thicknesses",
+   "summary": "Two coating thicknesses for zero reflection at one wavelength",
+   "other_names": [
+    "V coat design",
+    "two layer antireflection thicknesses"
+   ],
+   "group": "design",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ambient",
+     "unit": "1",
+     "meaning": "Real refractive index of the incident medium, positive and finite."
+    },
+    {
+     "name": "outer",
+     "unit": "1",
+     "meaning": "Positive real index of the outer antireflection layer."
+    },
+    {
+     "name": "inner",
+     "unit": "1",
+     "meaning": "Positive real index of the inner antireflection layer."
+    },
+    {
+     "name": "substrate",
+     "unit": "1",
+     "meaning": "Refractive index of the material beneath the coating; passive complex index where accepted."
+    },
+    {
+     "name": "wavelength",
+     "unit": "caller length unit",
+     "meaning": "Positive vacuum wavelength, in the same length unit as every thickness and roughness."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "outer",
+     "unit": "caller length unit",
+     "meaning": "Outer layer thickness."
+    },
+    {
+     "name": "inner",
+     "unit": "caller length unit",
+     "meaning": "Inner layer thickness."
+    }
+   ],
+   "forms": [
+    "v_coat_thicknesses_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ambient": 1.0,
+     "outer": 1.38,
+     "inner": 2.1,
+     "substrate": 1.52,
+     "wavelength": 600.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "xyz_from_cielab",
+   "summary": "Three colour values recovered from lightness and colour axes",
+   "other_names": [
+    "Lab to XYZ",
+    "inverse CIELAB"
+   ],
+   "group": "colour",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "lab",
+     "unit": "1",
+     "meaning": "Three CIELAB coordinates L*, a*, b*, all finite."
+    },
+    {
+     "name": "white",
+     "unit": "1",
+     "meaning": "Positive reference white tristimulus values X, Y, Z on the sample scale."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "X tristimulus value; perfect reflector Y = 100 for spectrum conversion."
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "Y tristimulus value; perfect reflector Y = 100 for spectrum conversion."
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "Z tristimulus value; perfect reflector Y = 100 for spectrum conversion."
+    }
+   ],
+   "forms": [
+    "xyz_from_cielab_f32"
+   ],
+   "example": {
+    "arguments": {
+     "lab": [
+      50.0,
+      10.0,
+      20.0
+     ],
+     "white": [
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    "result": null
+   },
+   "source": "sharmatrussell1997"
+  }
+ ]
+}

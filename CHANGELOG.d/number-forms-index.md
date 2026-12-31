@@ -1,1 +1,1 @@
-- `docs/number-forms.tsv` lists the number forms of each function; the gate check fails on a new function with no line. The README and the function page explain the `f64`, `f32`, measured and ratio forms.
+- Add a complete per-function number-form index and explain the `f64`, `f32`, measured and ratio forms in user documentation.

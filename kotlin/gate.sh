@@ -5,10 +5,10 @@ cd "$(dirname "$(readlink -f "$0")")/.."
 
 command -v kotlinc >/dev/null 2>&1 || { printf 'MISSING TOOL: kotlinc\n' >&2; exit 1; }
 fail() { echo "kotlin/gate.sh: ERROR: $*" >&2; exit 1; }
-command -v javac >/dev/null 2>&1 || fail "javac is not installed"
-command -v java >/dev/null 2>&1 || fail "java is not installed"
+command -v javac >/dev/null 2>&1 || { printf 'MISSING TOOL: javac\n' >&2; exit 1; }
+command -v java >/dev/null 2>&1 || { printf 'MISSING TOOL: java\n' >&2; exit 1; }
 STDLIB="$(dirname "$(readlink -f "$(command -v kotlinc)")")/../lib/kotlin-stdlib.jar"
-[ -f "$STDLIB" ] || fail "kotlin-stdlib.jar is not at $STDLIB"
+[ -f "$STDLIB" ] || { printf 'MISSING TOOL: kotlin-stdlib.jar\n' >&2; exit 1; }
 
 python3 tools/gen_kotlin.py --check || fail "tools/gen_kotlin.py --check found a difference; run tools/gen_kotlin.py"
 

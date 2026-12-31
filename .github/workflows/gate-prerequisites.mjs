@@ -1,7 +1,7 @@
 // Exercise the gate with isolated prerequisites before any build can run.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, symlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go
   'x86_64-w64-mingw32-gcc', 'wine', 'java', 'javac', 'javadoc', 'jar', 'dotnet',
   'kotlinc', 'php', 'swift', 'bash', 'sh', 'dirname', 'readlink', 'git', 'find',
   'sort', 'grep', 'sed', 'awk', 'head', 'tail', 'cut', 'tee', 'cat', 'cmp', 'diff',
-  'mkdir', 'mktemp', 'cp', 'mv', 'ln', 'tar', 'env', 'pkg-config', 'make', 'rustc'];
+  'mkdir', 'mktemp', 'cp', 'mv', 'ln', 'tar', 'env', 'pkg-config', 'make', 'rustc', 'nm'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown',
   'aarch64-unknown-linux-gnu', 'x86_64-pc-windows-gnu'];
 
@@ -108,6 +108,20 @@ test('preflight reports multiple missing tools in one run', (t) => {
   failsEarly(result, 'gcc');
   assert.match(result.stderr, /MISSING TOOL: node/);
 });
+
+for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`${folder} gate fails when ${tool} is missing`, (t) => {
+    const dir = sandbox(t);
+    for (const utility of ['dirname', 'readlink']) {
+      symlinkSync(`/usr/bin/${utility}`, join(dir, utility));
+    }
+    const script = fileURLToPath(new URL(`../../${folder}/gate.sh`, import.meta.url));
+    const result = spawnSync('/bin/bash', [script], {
+      env: { HOME: dir, PATH: dir }, encoding: 'utf8', timeout: 5000,
+    });
+    failsEarly(result, tool);
+  });
+}
 
 const pinStep = 'step "workflow actions are pinned by full commit hash"';
 function checkWorkflow(t, text) {

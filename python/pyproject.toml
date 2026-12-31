@@ -42,3 +42,6 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmaththinfilm._native_pyo3"
 python-source = "."
 locked = true
+
+# Assistant discovery metadata ships beside the Python modules in the wheel.
+include = [{ path = "pyrmaththinfilm/assistant.json", format = ["wheel", "sdist"] }]

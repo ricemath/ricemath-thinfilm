@@ -1,4 +1,5 @@
 //! Offline check of the "Ada: `AUnit` tests" step of tools/gate.sh: the step is cut out of the gate, run in bash with stub programs, and must not hide a compile error as SKIPPED.
+#![cfg(unix)]
 #![cfg(test)]
 
 #[cfg(test)]

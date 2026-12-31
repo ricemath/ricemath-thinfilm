@@ -2,7 +2,8 @@
 use std::process::Command;
 
 fn run_check(tools: &str, path: &str) -> (Option<i32>, String) {
-    let gate = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/gate.sh")).unwrap();
+    let gate =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/gate.sh")).unwrap();
     let start = gate.find("require_tools() {").expect("function present");
     let end = start + gate[start..].find("\n}\n").expect("function end") + 3;
     let script = format!("{}\nrequire_tools {}\n", &gate[start..end], tools);
@@ -12,7 +13,10 @@ fn run_check(tools: &str, path: &str) -> (Option<i32>, String) {
         .env("PATH", path)
         .output()
         .unwrap();
-    (out.status.code(), String::from_utf8_lossy(&out.stderr).into_owned())
+    (
+        out.status.code(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
 }
 
 #[test]

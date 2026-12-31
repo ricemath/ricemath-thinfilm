@@ -1,6 +1,7 @@
 // Overloads with Measured arguments and the Propagate methods. One pair for each function in scope of docs/uncertainty-scope.md.
 using System;
 namespace RiceMath.Thinfilm;
+
 public static unsafe partial class Thinfilm
 {
     /// <summary>Brewster angle with correlated inputs. Takes 2 values and 2 standard deviations in the order of the plain call (a complex number is re then im, a layer is index re, index im, thickness) and a correlation matrix of 2 by 2 (row-major) or an empty span for independent inputs. Calls the C function rm_thinfilm_brewster_angle_propagate.</summary>

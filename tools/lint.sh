@@ -11,7 +11,7 @@ export PATH LC_ALL=C.UTF-8
 PATH="$PATH:${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules/.bin"
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
-COBOL_FORM=-free
+COBOL_FORM=-fixed
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel"
 
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
@@ -51,9 +51,8 @@ lint_go() {
 }
 
 lint_ada() {
-    for p in $(files ada '*.gpr'); do
-        gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
-    done
+    # The test project needs the AUnit library, which is not a lint target.
+    gnatcheck -P ada/ricemath_thinfilm.gpr -rules -from="$PWD/ada/gnatcheck.rules"
 }
 
 lint_r() {

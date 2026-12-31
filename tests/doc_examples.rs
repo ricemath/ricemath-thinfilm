@@ -651,7 +651,10 @@ fn readme_explains_tasks_inputs_and_validation() {
         "brewster_angle_u(Measured::new(1.0_f64, 0.01), Measured::new(1.5, 0.01))?",
         "quarter_wave_ar_reflectance_ratio(1, (3, 2), 4)",
     ] {
-        assert!(number_types.contains(example), "missing number-form example: {example}");
+        assert!(
+            number_types.contains(example),
+            "missing number-form example: {example}"
+        );
     }
 }
 

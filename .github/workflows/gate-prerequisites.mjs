@@ -18,7 +18,7 @@ const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go
   'x86_64-w64-mingw32-gcc', 'wine', 'java', 'javac', 'javadoc', 'jar', 'dotnet',
   'kotlinc', 'php', 'swift', 'bash', 'sh', 'dirname', 'readlink', 'git', 'find',
   'sort', 'grep', 'sed', 'awk', 'head', 'tail', 'cut', 'tee', 'cat', 'cmp', 'diff',
-  'mkdir', 'mktemp', 'cp', 'mv', 'ln', 'tar', 'env', 'pkg-config', 'make', 'rustc', 'nm'];
+  'mkdir', 'mktemp', 'cp', 'mv', 'ln', 'tar', 'gzip', 'env', 'pkg-config', 'make', 'rustc', 'nm'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown',
   'aarch64-unknown-linux-gnu', 'x86_64-pc-windows-gnu'];
 
@@ -96,7 +96,7 @@ for (const outcome of ['success', 'missing', 'build failure', 'install failure']
     writeFileSync(join(dir, 'results.tsv'), '');
     const archived = spawnSync('/bin/tar', ['-czf', join(dir, 'pyrmaththinfilm-test.tar.gz'), '-C', dir, 'package']);
     assert.equal(archived.status, 0, String(archived.stderr));
-    for (const utility of ['dirname', 'basename', 'mktemp', 'find', 'head', 'mkdir', 'tar']) {
+    for (const utility of ['dirname', 'basename', 'mktemp', 'find', 'head', 'mkdir', 'tar', 'gzip']) {
       symlinkSync(`/usr/bin/${utility}`, join(bin, utility));
     }
     writeFileSync(join(bin, 'python3'), `#!/bin/bash

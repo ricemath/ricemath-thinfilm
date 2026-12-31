@@ -89,7 +89,7 @@ require_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofmt gofumpt goimport
   gprbuild gprls gnatformat gnatcheck gnatprove gfortran cobc maturin R Rscript \
   x86_64-w64-mingw32-gcc wine java javac javadoc jar dotnet kotlinc php swift \
   bash sh dirname readlink git find sort grep sed awk head tail cut tee cat cmp diff \
-  mkdir mktemp cp mv ln tar env pkg-config make rustc nm
+  mkdir mktemp cp mv ln tar gzip env pkg-config make rustc nm
 
 cd "$(dirname "$0")/.."
 # A review names the base commit of the change: the steps of the languages that the change does not

@@ -27,7 +27,7 @@ function runGate(t, { missing, target, rustupFails, module, component } = {}) {
   mkdirSync(bin);
   symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
   for (const tool of tools) {
-    if (tool === missing) continue;
+    if ([missing].flat().includes(tool)) continue;
     let body = 'exit 0';
     if (tool === 'cargo') body = `
 if [ "$2" = --version ]; then
@@ -55,7 +55,7 @@ exit 73`;
 function failsEarly(result, message) {
   assert.ifError(result.error);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(`MISSING TOOL: ${message}`), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
@@ -69,44 +69,38 @@ test('all prerequisites present allow the gate to reach cargo checks', (t) => {
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, (t) => {
-    failsEarly(runGate(t, { missing: tool }), `required tool ${tool} is not installed`);
+    failsEarly(runGate(t, { missing: tool }), tool);
   });
 }
 for (const target of targets) {
   test(`missing target ${target} fails before cargo`, (t) => {
     failsEarly(runGate(t, { target }),
-      `required Rust target ${target} is not installed (rustup target add ${target})`);
+      target);
   });
 }
 test('rustup failure is reported before cargo', (t) => {
-  failsEarly(runGate(t, { rustupFails: true }), 'cannot list installed Rust targets');
+  failsEarly(runGate(t, { rustupFails: true }), 'rustup target list --installed');
 });
 for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', '@types/node', 'typescript-eslint']) {
   test(`missing module ${module} fails before builds`, (t) => {
-    const language = module.includes('::') ? 'Perl' : module === 'pytest' ? 'Python' : 'JavaScript';
-    failsEarly(runGate(t, { module }), `required ${language} module ${module} is missing`);
+    failsEarly(runGate(t, { module }), module);
   });
 }
 for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
   test(`missing Rust component ${name} fails before builds`, (t) => {
-    failsEarly(runGate(t, { component }), `required Rust component ${name} is not installed`);
+    failsEarly(runGate(t, { component }), name);
   });
 }
 
-test('only repository-file and optional cross-target skip paths remain', () => {
+test('gate has no missing-tool skip paths', () => {
+  assert.doesNotMatch(source, /SKIPPED:/);
   assert.doesNotMatch(source, /\bhave(?:_go)?\b|CGO_ENABLED=0 go test/);
-  const skips = source.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.ok(skips.length > 0);
-  const fileSkip = /SKIPPED: (?:no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml|target\/wasm\/thinfilm\.wasm)/;
-  // The Windows cross compiler and its Rust target are outside the prerequisite list.
-  // ARM64 NEON checks also depend on an optional Rust target and cross-runner tools.
-  // The Python wheel step also skips when setuptools or wheel is not installed.
-  // The Ada steps print one SKIPPED line when their tool is missing.
-  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed|setuptools or wheel is not installed|ARM64 batch tests need qemu-aarch64 and aarch64-linux-gnu-gcc|ARM64 NEON checks need the aarch64-unknown-linux-gnu Rust target|(?:gprbuild|gnatformat|gnatcheck|gnatprove)[^;]* is not installed|gprbuild or AUnit is not installed|gfortran is not installed; Fortran tests|cobc is not installed; COBOL tests)/;
-  for (const line of skips) {
-    assert.ok(fileSkip.test(line) || crossSkip.test(line), line);
-    if (fileSkip.test(line)) assert.doesNotMatch(line, /installed|\bor tsc\b/);
-  }
+});
+
+test('preflight reports multiple missing tools in one run', (t) => {
+  const result = runGate(t, { missing: ['gcc', 'node'] });
+  failsEarly(result, 'gcc');
+  assert.match(result.stderr, /MISSING TOOL: node/);
 });
 
 const pinStep = 'step "workflow actions are pinned by full commit hash"';

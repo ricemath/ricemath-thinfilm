@@ -30,6 +30,10 @@ PLAN_ROW = re.compile(r"\bplan rows?\b", re.IGNORECASE)
 TASK_NAME = re.compile(r"\bTHINFILM(?:-[A-Z0-9]+){3,}\b")
 TASK_BEFORE = re.compile(r"\b(?:Row|task) THINFILM-[A-Z0-9-]*")
 CITATION = re.compile(r"^\s*(?:-\s*)?(source|via|read|locator|note):\s*(.*)$")
+REGISTRY_ABSENT = re.compile(
+    r"\b(?:not on|not yet on|not in)\b.*\b(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 
 
 def problems(line: str) -> list[str]:
@@ -41,6 +45,8 @@ def problems(line: str) -> list[str]:
         found.append("task name")
     if TASK_BEFORE.search(line):
         found.append("Row or task before a task name")
+    if not line.lstrip().startswith("|") and REGISTRY_ABSENT.search(line):
+        found.append("registry absence wording")
     return found
 
 
@@ -114,6 +120,11 @@ def self_test() -> None:
     assert not problems("the COBOL name RM-PRINT-LINE-OK is real"), "COBOL name must pass"
     assert not problems("(not read)"), "a plain citation must pass"
     assert not problems("source: the multilayer notes; not read"), "a plain source must pass"
+    assert problems("The package is not on NuGet yet"), "registry absence must fail"
+    assert problems("Not yet on Maven Central"), "registry absence must fail"
+    assert not problems("| Free-threaded Python 3.14t | Wheel | Not on PyPI yet |"), (
+        "platform table row must pass"
+    )
     # The code block is skipped in Markdown.
     fenced = "```\nplan row\n```\n"
     assert not [n for n, _ in markdown_lines(fenced) if n == 2], "code block must be skipped"

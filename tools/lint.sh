@@ -23,7 +23,7 @@ changed() {
 
 files() { # files FOLDER PATTERN...: the files of the repository below the folder
     folder=$1; shift
-    for pattern in "$@"; do git ls-files -- "$folder/$pattern"; done | sort -u
+    for pattern in "$@"; do git ls-files --cached --others --exclude-standard --"$folder/$pattern"; done | sort -u
 }
 
 lint_capi() {

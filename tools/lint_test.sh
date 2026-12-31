@@ -42,11 +42,11 @@ case "$out" in *"lint: capi is done"*) ;; *) fail "new capi file must lint capi:
 case "$out" in *wasm*) fail "new capi file must not lint wasm: $out" ;; esac
 
 echo 'int FINDING;' >capi/b.c
-out=$(run); rc=$?
-[ "$rc" -eq 1 ] || fail "a finding must exit 1, got $rc"
+out=$(run); rc=$?; (cd "$T/repo"; echo "LS: $(git ls-files --cached --others --exclude-standard -- "capi/*.c")" >&2; PATH=$T/bin command -v cc >&2)
+[ "$rc" -eq 1 ] || fail "a finding must exit 1, got $rc: $out"
 case "$out" in *"lint: capi has findings"*) ;; *) fail "a finding must name the language: $out" ;; esac
 
 rm "$T/bin/cc"
-out=$(run); rc=$?
+out=$(run); rc=$?; (cd "$T/repo"; echo "LS: $(git ls-files --cached --others --exclude-standard -- "capi/*.c")" >&2; PATH=$T/bin command -v cc >&2)
 [ "$rc" -eq 1 ] || fail "a missing tool must exit 1, got $rc"
 echo "lint_test: all pass"

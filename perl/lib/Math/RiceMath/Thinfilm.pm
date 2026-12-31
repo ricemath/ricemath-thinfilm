@@ -286,11 +286,14 @@ sub _install {
 sub uncertain_note_text {
     my ($note) = @_;
     croak 'uncertain_note_text takes 1 argument (note)' if @_ != 1;
-    croak 'note must be an int32' if !defined $note || ref $note
-        || $note !~ m{\A[+-]?[0-9]+\z}xms || $note < -2_147_483_648 || $note > 2_147_483_647;
-    my $function = Math::RiceMath::Thinfilm::FFI->function(
-        'rm_thinfilm_uncertain_note_text', ['sint32'], 'string'
-    );
+    croak 'note must be an int32'
+        if !defined $note
+        || ref $note
+        || $note !~ m{\A[+-]?[0-9]+\z}xms
+        || $note < -2_147_483_648
+        || $note > 2_147_483_647;
+    my $function = Math::RiceMath::Thinfilm::FFI->function( 'rm_thinfilm_uncertain_note_text',
+        ['sint32'], 'string' );
     return $function->call($note);
 }
 

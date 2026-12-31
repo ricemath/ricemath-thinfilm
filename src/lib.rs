@@ -3,6 +3,8 @@
 //! ellipsometric angles, the angles of an interface, quarter-wave mirrors and the colour of a
 //! film from caller weights.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! Every optical function works for `s` and `p` polarization ([`Polarization`]) at any angle
 //! of incidence, with complex refractive indices `n + i k` of absorbing media ([`Complex`],
 //! time factor `exp(-i omega t)`, `k >= 0`). A layer ([`Layer`]) has an index and a thickness;
@@ -50,6 +52,7 @@
 mod complex;
 mod error;
 mod float;
+mod number;
 #[cfg(all(feature = "simd", feature = "std"))]
 mod simd;
 mod types;
@@ -68,6 +71,7 @@ pub mod uncertain;
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use types::{Layer, Polarization};
 
 pub use angles::{brewster_angle, critical_angle, refraction_angle};

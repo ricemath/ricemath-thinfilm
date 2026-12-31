@@ -2,6 +2,7 @@
 
 #[cfg(test)]
 mod common;
+
 #[test]
 fn php_documentation_reader_excludes_only_generated_declarations() {
     // Given generated and hand-written forms, only generated declarations leave the page inventory.

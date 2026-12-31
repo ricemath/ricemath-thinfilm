@@ -5,6 +5,6 @@ stack_reflectance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::n
 stack_transmittance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: to do
 stack_absorptance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: to do
 stack_layer_absorptance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0	uncertain: to do
-stack_layer_absorptances	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, &mut [0.0; 1]	uncertain: to do
+stack_layer_absorptances	yes	native	-	-	-		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, &mut [0.0; 1]	uncertain: to do; ratio and integer: generated output-buffer test declares an unused mutable f32 buffer
 stack_flux_at	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0, 50.0	uncertain: to do
 stack_absorption_density	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0, 50.0	uncertain: to do

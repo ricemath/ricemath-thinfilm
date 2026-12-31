@@ -95,22 +95,6 @@ pub fn stack_layer_absorptance_ratio(
     super::stack_layer_absorptance(polarization, number::real(ambient, "ambient")?, layers, substrate, number::real(wavelength, "wavelength")?, number::real(angle, "angle")?, layer)
 }
 
-/// [`stack_layer_absorptances`](super::stack_layer_absorptances) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn stack_layer_absorptances_ratio(
-    polarization: Polarization,
-    ambient: impl ExactNumber,
-    layers: &[Layer<f64>],
-    substrate: Complex<f64>,
-    wavelength: impl ExactNumber,
-    angle: impl ExactNumber,
-    out: &mut [f64],
-) -> Result<(), Error> {
-    super::stack_layer_absorptances(polarization, number::real(ambient, "ambient")?, layers, substrate, number::real(wavelength, "wavelength")?, number::real(angle, "angle")?, out)
-}
-
 /// [`stack_flux_at`](super::stack_flux_at) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -188,14 +172,6 @@ mod tests {
     fn stack_layer_absorptance_forms() {
         assert_eq!(stack_layer_absorptance_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64, 0), super::super::stack_layer_absorptance(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0));
         let big = stack_layer_absorptance_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64, 0);
-        assert_eq!(big.err(), Some(number::refused("ambient")));
-    }
-
-    #[test]
-    fn stack_layer_absorptances_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(stack_layer_absorptances_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64, &mut out_f64), super::super::stack_layer_absorptances(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, &mut out_f64));
-        let big = stack_layer_absorptances_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64, &mut out_f64);
         assert_eq!(big.err(), Some(number::refused("ambient")));
     }
 

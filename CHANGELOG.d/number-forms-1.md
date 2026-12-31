@@ -1,0 +1,2 @@
+- Add generated ratio and integer forms for the angles, color, ellipsometry, film, incoherent, interface, quarterwave and stack modules; document native f32 support and unavailable forms.
+- Keep generated number forms under the documentation and citation of their plain functions.

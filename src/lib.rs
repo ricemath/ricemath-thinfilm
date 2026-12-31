@@ -74,25 +74,37 @@ pub use float::Float;
 pub use number::{ExactNumber, Fraction};
 pub use types::{Layer, Polarization};
 
-pub use angles::{brewster_angle, critical_angle, refraction_angle};
+pub use angles::{
+    brewster_angle, brewster_angle_ratio, critical_angle, critical_angle_ratio, refraction_angle,
+    refraction_angle_ratio,
+};
 pub use batch::{
     BatchError, batch_kernel, chromaticity_batch, delta_e76_batch, ideal_ar_index_batch,
 };
-pub use color::{chromaticity, cielab, tristimulus};
-pub use ellipsometry::{ellipsometric_angles, pseudo_dielectric};
-pub use film::{film_reflectance, film_reflection, film_transmission, film_transmittance};
-pub use incoherent::{
-    cascade_reflectance, cascade_transmittance, internal_transmittance, slab_reflectance,
-    slab_transmittance,
+pub use color::{chromaticity, cielab, tristimulus, tristimulus_ratio};
+pub use ellipsometry::{ellipsometric_angles, pseudo_dielectric, pseudo_dielectric_ratio};
+pub use film::{
+    film_reflectance, film_reflectance_ratio, film_reflection, film_reflection_ratio,
+    film_transmission, film_transmission_ratio, film_transmittance, film_transmittance_ratio,
 };
-pub use quarterwave::{bragg_bandwidth, bragg_reflectance, quarter_wave_thickness};
+pub use incoherent::{
+    cascade_reflectance, cascade_reflectance_ratio, cascade_transmittance,
+    cascade_transmittance_ratio, internal_transmittance, slab_reflectance, slab_transmittance,
+};
+pub use quarterwave::{
+    bragg_bandwidth, bragg_bandwidth_ratio, bragg_reflectance, bragg_reflectance_ratio,
+    quarter_wave_thickness, quarter_wave_thickness_ratio,
+};
 pub use stack::{
-    stack_absorptance, stack_reflectance, stack_reflection, stack_transmission, stack_transmittance,
+    stack_absorptance, stack_absorptance_ratio, stack_reflectance, stack_reflectance_ratio,
+    stack_reflection, stack_reflection_ratio, stack_transmission, stack_transmission_ratio,
+    stack_transmittance, stack_transmittance_ratio,
 };
 
 pub use interface::{
-    fresnel_reflection, fresnel_transmission, interface_reflectance, interface_transmittance,
-    normal_index,
+    fresnel_reflection, fresnel_reflection_ratio, fresnel_transmission, fresnel_transmission_ratio,
+    interface_reflectance, interface_reflectance_ratio, interface_transmittance,
+    interface_transmittance_ratio, normal_index, normal_index_ratio,
 };
 
 /// The crate version, from `Cargo.toml`.

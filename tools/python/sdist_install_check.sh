@@ -12,6 +12,11 @@ archive=$(find "$sdist_dir" -maxdepth 1 -name 'pyrmaththinfilm-*.tar.gz' | head 
 [ -n "$archive" ] || { echo "sdist_install_check: no .tar.gz in $sdist_dir" >&2; exit 1; }
 python3 -m venv --system-site-packages "$work/venv"
 py="$work/venv/bin/python"
+mkdir "$work/src"
+tar -xzf "$archive" -C "$work/src"
+top=$(find "$work/src" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+# The package holds its own copy of the shared number crate; nothing is copied in.
+[ -f "$top/vendor/generated/num-core/Cargo.toml" ] || { echo "sdist_install_check: the package misses vendor/generated/num-core" >&2; exit 1; }
 # The source-build backend must be importable in the isolated environment.
 "$py" -c "import maturin" >/dev/null 2>&1 || { printf 'MISSING TOOL: Python maturin\n' >&2; exit 1; }
 "$py" -m pip install --quiet --no-deps --no-build-isolation "$archive"

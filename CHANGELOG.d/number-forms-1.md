@@ -1,0 +1,5 @@
+- Add generated ratio and integer forms for the angles, color, ellipsometry, film, incoherent, interface, quarterwave and stack modules; document native f32 support and unavailable forms.
+- Keep generated number forms under the documentation and citation of their plain functions.
+- Check generated number forms against their plain function documentation while retaining page coverage checks for handwritten functions.
+- Keep generated Rust number forms out of the PHP documentation inventory while checking hand-written functions with the same suffixes.
+- Keep the PHP reader regression test self-contained in the crate archive and require its repository script during gate runs.

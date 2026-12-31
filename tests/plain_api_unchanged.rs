@@ -23,6 +23,10 @@ use std::path::Path;
 type Pins = BTreeMap<String, String>;
 
 fn declarations(path: &Path, pins: &mut Pins) -> std::io::Result<()> {
+    // Generated forms inherit the scope and fixtures of the plain functions.
+    if path == Path::new("src/generated") {
+        return Ok(());
+    }
     for entry in fs::read_dir(path)? {
         let path = entry?.path();
         if path.is_dir() {

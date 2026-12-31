@@ -50,6 +50,9 @@ def sections_above(source: str, start: int) -> set[str]:
 
 def check_source(source: str, where: str) -> list[str]:
     """Return file:line diagnostics for public functions missing required sections."""
+    # Number-form documentation is generated from the checked plain function.
+    if pathlib.PurePath("src/generated") in pathlib.PurePath(where).parents:
+        return []
     code = LITERALS.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), source)
     errors = []
     for match in FUNCTION.finditer(code):

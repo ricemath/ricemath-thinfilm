@@ -73,6 +73,20 @@ def test_clean_sample_passes() -> None:
     assert not faults_of()
 
 
+def test_generated_forms_inherit_plain_citations() -> None:
+    """Given generated forms, the check uses the plain function's citation only."""
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        sample(root)
+        generated = root / "src/generated/forms.rs"
+        generated.parent.mkdir()
+        generated.write_text(FN.format("alpha_ratio") + FN.format("alpha_f32"), encoding="utf-8")
+        assert not bib.check(root)
+        # Hand-written forms still need their own entries.
+        (root / "src/hand.rs").write_text(FN.format("gamma_ratio"), encoding="utf-8")
+        assert has(bib.check(root), "gamma_ratio", "no entry")
+
+
 def test_new_public_function_without_entry_fails_and_names_it() -> None:
     """Given a new public function with no entry, then the check names it."""
     assert has(faults_of(src=SRC + GAMMA), "gamma", "no entry")

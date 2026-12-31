@@ -13,8 +13,13 @@ use std::process::{Command, Output, Stdio};
 use tool_present::tool_present;
 
 fn check(source: &str) -> Result<Output, Box<dyn core::error::Error>> {
+    check_at(source, "src/sample.rs")
+}
+
+fn check_at(source: &str, path: &str) -> Result<Output, Box<dyn core::error::Error>> {
     let mut child = Command::new("python3")
-        .args(["-I", "-c", "import runpy, sys; m = runpy.run_path('tools/lint/check_fn_docs.py'); errors = m['check_source'](sys.stdin.read(), 'src/sample.rs'); print(chr(10).join(errors)); sys.exit(bool(errors))"])
+        .args(["-I", "-c", "import runpy, sys; m = runpy.run_path('tools/lint/check_fn_docs.py'); errors = m['check_source'](sys.stdin.read(), sys.argv[1]); print(chr(10).join(errors)); sys.exit(bool(errors))"])
+        .arg(path)
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -102,5 +107,25 @@ fn crate_passes_documentation_check() -> Result<(), Box<dyn core::error::Error>>
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()?;
     assert!(output.status.success(), "{output:?}");
+    Ok(())
+}
+
+#[test]
+fn only_generated_forms_inherit_documentation() -> Result<(), Box<dyn core::error::Error>> {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
+    let source = "pub fn example_ratio() -> Result<(), Error> {}";
+    assert!(
+        check_at(source, "src/generated/example.rs")?
+            .status
+            .success()
+    );
+    assert!(!check_at(source, "src/example.rs")?.status.success());
+    assert!(
+        !check_at(source, "src/generated_extra/example.rs")?
+            .status
+            .success()
+    );
     Ok(())
 }

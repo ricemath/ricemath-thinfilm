@@ -568,6 +568,11 @@ pub use crate::uncertain::{
     rough_reflection_u,
 };
 
+#[rustfmt::skip]
+#[path = "generated/interface.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{coefficients, flux, q_of};

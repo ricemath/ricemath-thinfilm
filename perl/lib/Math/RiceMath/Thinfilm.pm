@@ -342,7 +342,7 @@ with L<FFI::Platypus>. Get prebuilt binaries from
 L<https://github.com/ricemath/ricemath-thinfilm/releases>,
 or set C<RICEMATH_THINFILM_LIB> to the library file.
 
-Each function has an f64 form and an f32 form with the suffix C<_f32>. Arguments follow the Rust core.
+Each numerical function has an f64 form and an f32 form with the suffix C<_f32>. Arguments follow the Rust core.
 A complex number is a number, C<[re, im]> or C<{re =E<gt> ..., im =E<gt> ...}>; a complex result is
 a hash reference. A layer is C<{ index =E<gt> complex, thickness =E<gt> number }>. A polarization is
 C<s>, C<p>, 0 or 1. Triples and lists are array references.
@@ -373,24 +373,9 @@ Every public function is in C<@EXPORT_OK>:
 
     use Math::RiceMath::Thinfilm qw(film_reflectance film_reflectance_f32);
 
-Each function has an f64 form and an f32 form with the suffix C<_f32>.
+Each numerical function has an f64 form and an f32 form with the suffix C<_f32>.
 
 =head1 FUNCTIONS
-
-=head2 uncertain_note_text
-
-Inputs: one signed 32-bit integer note code. The low byte selects the kind;
-the encoded input position does not change the returned text.
-
-Returns the C library text: C<ok>, a C<near_limit> or C<unavailable> description,
-or C<unknown note> for an unknown kind.
-
-Errors: an invalid code dies before the C call. Library discovery can also fail.
-
-Example:
-
-    use Math::RiceMath::Thinfilm qw(uncertain_note_text);
-    print uncertain_note_text(0), "\n"; # ok
 
 Lengths and vacuum wavelength use one caller unit, such as nanometres.
 All angles are in radians. Indices and power fractions have no unit.
@@ -431,6 +416,21 @@ The groups are:
 =back
 
 Each name also exists with the suffix C<_f32>.
+
+=head2 uncertain_note_text
+
+Inputs: one signed 32-bit integer note code. The low byte selects the kind;
+the encoded input position does not change the returned text.
+
+Returns the C library text: C<ok>, a C<near_limit> or C<unavailable> description,
+or C<unknown note> for an unknown kind.
+
+Errors: an invalid code dies before the C call. Library discovery can also fail.
+
+Example:
+
+    use Math::RiceMath::Thinfilm qw(uncertain_note_text);
+    print uncertain_note_text(0), "\n"; # ok
 
 =head2 brewster_angle
 

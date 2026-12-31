@@ -200,6 +200,13 @@ static void note_text_command(int nlhs, mxArray *plhs[], int nrhs, const mxArray
     }
     plhs[0] = mxCreateString(rm_thinfilm_uncertain_note_text((int32_t)note));
 }
+static mxArray *function_names(void)
+{
+    mxArray *result = mxCreateCellMatrix(1, (mwSize)(sizeof(entries) / sizeof(entries[0]) + 1));
+    for (size_t k = 0; k < sizeof(entries) / sizeof(entries[0]); ++k) { mxSetCell(result, (mwIndex)k, mxCreateString(entries[k].name)); }
+    mxSetCell(result, (mwIndex)(sizeof(entries) / sizeof(entries[0])), mxCreateString("version"));
+    return result;
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
@@ -209,9 +216,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (strcmp(name, "uncertain_note_text") == 0) { note_text_command(nlhs, plhs, nrhs, prhs); return; }
     if (strcmp(name, "version") == 0 && nrhs == 1) { plhs[0] = mxCreateString(rm_thinfilm_version()); return; }
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
-        plhs[0] = mxCreateCellMatrix(1, (mwSize)(sizeof(entries) / sizeof(entries[0]) + 1));
-        for (size_t k = 0; k < sizeof(entries) / sizeof(entries[0]); ++k) { mxSetCell(plhs[0], (mwIndex)k, mxCreateString(entries[k].name)); }
-        mxSetCell(plhs[0], (mwIndex)(sizeof(entries) / sizeof(entries[0])), mxCreateString("version"));
+        plhs[0] = function_names();
         return;
     }
     if (strcmp(name, "propagate") == 0) { propagate_command(nlhs, plhs, nrhs, prhs); return; }

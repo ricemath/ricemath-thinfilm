@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 internal_transmittance	yes	native	yes	-	-		Layer::new(Complex::new(1.5_f64, 0.01), 100.0), 0.0, 550.0	ratio and integer: generated tests do not import Complex for Layer examples
-cascade_reflectance	yes	native	yes	exact	yes	front_reflectance + front_transmittance * front_transmittance_back * back_reflectance * internal**2 / (1 - front_reflectance_back * back_reflectance * internal**2)	0.25_f64, 0.5, 0.25, 0.5, 0.25, 0.5	
-cascade_transmittance	yes	native	yes	exact	yes	front_transmittance * back_transmittance * internal / (1 - front_reflectance_back * back_reflectance * internal**2)	0.5_f64, 0.25, 0.25, 0.5, 0.5	
+cascade_reflectance	yes	native	yes	exact	yes	front_reflectance + front_transmittance * front_transmittance_back * back_reflectance * internal**2 / (1 - front_reflectance_back * back_reflectance * internal**2)	0.25_f64, 0.5, 0.25, 0.5, 0.25, 0.5	f32: native generic form
+cascade_transmittance	yes	native	yes	exact	yes	front_transmittance * back_transmittance * internal / (1 - front_reflectance_back * back_reflectance * internal**2)	0.5_f64, 0.25, 0.25, 0.5, 0.5	f32: native generic form
 slab_reflectance	yes	native	yes	-	-		Polarization::S, 1.0_f64, Layer::new(Complex::new(1.5, 0.01), 100.0), 1.0, 550.0, 0.0	ratio and integer: generated tests do not import Complex for Layer examples
 slab_transmittance	yes	native	yes	-	-		Polarization::S, 1.0_f64, Layer::new(Complex::new(1.5, 0.01), 100.0), 1.0, 550.0, 0.0	ratio and integer: generated tests do not import Complex for Layer examples
 incoherent_stack_reflectance	yes	native	-	-	-		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1.0, 550.0, 0.0	uncertain: to do; ratio and integer: generated tests do not import Complex for Layer examples

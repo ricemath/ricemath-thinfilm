@@ -1,8 +1,8 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-film_reflection	yes	native	yes	rounded	yes		Polarization::S, 1.0_f64, Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0	
-film_transmission	yes	native	yes	rounded	yes		Polarization::S, 1.0_f64, Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0	
-film_reflectance	yes	native	yes	rounded	yes		Polarization::S, 1.0_f64, Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0	
-film_transmittance	yes	native	yes	rounded	yes		Polarization::S, 1.0_f64, Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0	
-film_phase_thickness	yes	native	yes	rounded	yes		1.0_f64, Layer::new(Complex::real(2.0), 137.5), 550.0, 0.0	
-film_extremum_wavelength	yes	native	yes	rounded	yes		1.0_f64, 2.0, 275.0, 0.0, 4.0	
-film_thickness_from_fringes	yes	native	yes	rounded	yes		1.0_f64, 2.0, 0.0, 400.0, 600.0	
+film_reflection	yes	native	yes	rounded	yes		Polarization::S, 1.0_f64, Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0	f32: native generic form
+film_transmission	yes	native	yes	rounded	yes		Polarization::S, 1.0_f64, Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0	f32: native generic form
+film_reflectance	yes	native	yes	rounded	yes		Polarization::S, 1.0_f64, Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0	f32: native generic form
+film_transmittance	yes	native	yes	rounded	yes		Polarization::S, 1.0_f64, Layer::new(Complex::real(1.0), 0.0), Complex::real(1.5), 550.0, 0.0	f32: native generic form
+film_phase_thickness	yes	native	yes	rounded	yes		1.0_f64, Layer::new(Complex::real(2.0), 137.5), 550.0, 0.0	f32: native generic form
+film_extremum_wavelength	yes	native	yes	rounded	yes		1.0_f64, 2.0, 275.0, 0.0, 4.0	f32: native generic form
+film_thickness_from_fringes	yes	native	yes	rounded	yes		1.0_f64, 2.0, 0.0, 400.0, 600.0	f32: native generic form

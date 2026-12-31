@@ -4,7 +4,7 @@
 mod common;
 
 use ricemath_thinfilm::{
-    Fraction, brewster_angle, brewster_angle_ratio, cascade_reflectance, cascade_reflectance_ratio,
+    ExactNumber, Fraction, brewster_angle, brewster_angle_ratio, cascade_reflectance, cascade_reflectance_ratio,
     cascade_transmittance, cascade_transmittance_ratio, quarter_wave_ar_reflectance_ratio,
 };
 

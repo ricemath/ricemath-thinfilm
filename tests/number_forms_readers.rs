@@ -2,15 +2,20 @@
 
 #[cfg(test)]
 mod common;
-mod tool_present;
-
-use tool_present::tool_present;
-
 #[test]
 fn php_documentation_reader_excludes_only_generated_declarations() {
     // Given generated and hand-written forms, only generated declarations leave the page inventory.
-    if !tool_present("python3", "--version") {
-        return; // the unpacked crate package has no python3
+    // The crate archive has neither repository tools nor Python on its test PATH.
+    if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tools/gen_php.py")
+        .is_file()
+    {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "the gate needs tools/gen_php.py"
+        );
+        return;
     }
     let output = std::process::Command::new("python3")
         .current_dir(env!("CARGO_MANIFEST_DIR"))

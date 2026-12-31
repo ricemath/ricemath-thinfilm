@@ -10,10 +10,17 @@ import test from 'node:test';
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const source = readFileSync(gate, 'utf8');
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
-  'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'eslint', 'prettier'];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+  'gofmt', 'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
+  'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove',
+  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'eslint', 'prettier',
+  'qemu-aarch64', 'aarch64-linux-gnu-gcc', 'gprbuild', 'gprls', 'gnatformat',
+  'gnatcheck', 'gnatprove', 'gfortran', 'cobc', 'maturin', 'R', 'Rscript',
+  'x86_64-w64-mingw32-gcc', 'wine', 'java', 'javac', 'javadoc', 'jar', 'dotnet',
+  'kotlinc', 'php', 'swift', 'bash', 'sh', 'dirname', 'readlink', 'git', 'find',
+  'sort', 'grep', 'sed', 'awk', 'head', 'tail', 'cut', 'tee', 'cat', 'cmp', 'diff',
+  'mkdir', 'mktemp', 'cp', 'mv', 'ln', 'tar', 'gzip', 'env', 'pkg-config', 'make', 'rustc', 'nm'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown',
+  'aarch64-unknown-linux-gnu', 'x86_64-pc-windows-gnu'];
 
 function sandbox(t) {
   const dir = mkdtempSync(join(tmpdir(), 'thinfilm-gate-'));
@@ -21,13 +28,12 @@ function sandbox(t) {
   return dir;
 }
 
-function runGate(t, { missing, target, rustupFails, module, component } = {}) {
+function runGate(t, { missing, target, rustupFails, module, component, reviewBase } = {}) {
   const home = sandbox(t);
   const bin = join(home, 'bin');
   mkdirSync(bin);
-  symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
   for (const tool of tools) {
-    if (tool === missing) continue;
+    if ([missing].flat().includes(tool)) continue;
     let body = 'exit 0';
     if (tool === 'cargo') body = `
 if [ "$2" = --version ]; then
@@ -38,7 +44,7 @@ echo 'unexpected cargo invocation' >&2
 exit 73`;
     if (tool === 'rustup') body = rustupFails ? 'exit 9' :
       `printf '%s\\n' ${targets.filter((name) => name !== target).join(' ')}`;
-    if (tool === 'perl' || tool === 'python3') body = module ?
+    if (['perl', 'python3', 'Rscript', 'gprls', 'php'].includes(tool)) body = module ?
       `case "$*" in *'${module}'*) exit 9;; esac\nexit 0` : 'exit 0';
     writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
   }
@@ -47,7 +53,7 @@ exit 73`;
     if (name !== module) mkdirSync(join(jsTools, 'node_modules', name), { recursive: true });
   }
   return spawnSync('/bin/bash', [gate], {
-    env: { HOME: home, PATH: bin, RICEMATH_JS_TOOLS: jsTools },
+    env: { HOME: home, PATH: bin, RICEMATH_JS_TOOLS: jsTools, ...(reviewBase ? { SKYBUILD_REVIEW_BASE: reviewBase } : {}) },
     encoding: 'utf8', timeout: 5000,
   });
 }
@@ -55,7 +61,7 @@ exit 73`;
 function failsEarly(result, message) {
   assert.ifError(result.error);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(`MISSING TOOL: ${message}`), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
@@ -67,46 +73,159 @@ test('all prerequisites present allow the gate to reach cargo checks', (t) => {
   assert.doesNotMatch(result.stdout + result.stderr, /gate: ERROR:|SKIPPED|GATE GREEN/);
 });
 
+test('standalone maturin executable needs no Python module', (t) => {
+  // Given the executable, when its Python import fails, then builds remain reachable.
+  const result = runGate(t, { module: 'maturin' });
+  assert.ifError(result.error);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.stderr, /MISSING TOOL:/);
+});
+
+for (const outcome of ['success', 'missing', 'build failure', 'install failure']) {
+  test(`source archive with standalone maturin: ${outcome}`, (t) => {
+    // Exercise archive extraction, builder selection and failure propagation without compiling Rust.
+    const dir = sandbox(t);
+    const bin = join(dir, 'bin');
+    const packageDir = join(dir, 'package');
+    const trace = join(dir, 'trace');
+    mkdirSync(bin);
+    mkdirSync(join(packageDir, 'vendor/generated/num-core'), { recursive: true });
+    writeFileSync(join(packageDir, 'vendor/generated/num-core/Cargo.toml'), '# source marker\n');
+    writeFileSync(join(packageDir, 'pyproject.toml'), '# source marker\n');
+    writeFileSync(join(dir, 'results.tsv'), '');
+    const archived = spawnSync('/bin/tar', ['-czf', join(dir, 'pyrmaththinfilm-test.tar.gz'), '-C', dir, 'package']);
+    assert.equal(archived.status, 0, String(archived.stderr));
+    for (const utility of ['dirname', 'basename', 'mktemp', 'find', 'head', 'mkdir', 'tar', 'gzip']) {
+      symlinkSync(`/usr/bin/${utility}`, join(bin, utility));
+    }
+    writeFileSync(join(bin, 'python3'), `#!/bin/bash
+if [ "$1" = -m ] && [ "$2" = venv ]; then
+  /bin/mkdir -p "$4/bin"
+  /bin/cp "$0" "$4/bin/python"
+elif [ "$1" = -c ]; then
+  case "$2" in
+    *'import maturin'*) exit 9;;
+    *'find_spec'*) printf '%s\\n' '${dir}/site';;
+  esac
+elif [ "$2" = pip ]; then
+  case "$*" in
+    *--no-index*--no-deps*|*--no-deps*--no-index*) ;;
+    *) exit 8;;
+  esac
+  [ -f "\${@: -1}" ] || exit 8
+  printf 'install\\n' >> '${trace}'
+  exit ${outcome === 'install failure' ? 7 : 0}
+elif [ "$2" = pytest ]; then
+  printf 'replay\\n' >> '${trace}'
+fi
+`, { mode: 0o755 });
+    if (outcome !== 'missing') writeFileSync(join(bin, 'maturin'), `#!/bin/bash
+[ -f pyproject.toml ] && [ -f vendor/generated/num-core/Cargo.toml ] || exit 8
+[ "$PWD" != '${packageDir}' ] && [ "$CARGO_NET_OFFLINE" = true ] || exit 8
+[ "$1" = build ] && [ -x "$5" ] || exit 8
+printf 'build\\n' >> '${trace}'
+${outcome === 'build failure' ? 'exit 6' : '/bin/mkdir -p "$7"\nprintf wheel > "$7/package.whl"'}
+`, { mode: 0o755 });
+    const script = join(root, 'tools/python/sdist_install_check.sh');
+    const result = spawnSync('/bin/bash', [script, dir, join(dir, 'results.tsv')], {
+      env: { HOME: dir, PATH: bin, TMPDIR: dir }, encoding: 'utf8', timeout: 5000,
+    });
+    assert.ifError(result.error);
+    if (outcome === 'missing') {
+      failsEarly(result, 'maturin');
+    } else {
+      assert.equal(result.status, outcome === 'success' ? 0 : outcome === 'build failure' ? 6 : 7,
+        result.stdout + result.stderr);
+      assert.equal(readFileSync(trace, 'utf8'), outcome === 'success' ? 'build\ninstall\nreplay\n' :
+        outcome === 'build failure' ? 'build\n' : 'build\ninstall\n');
+    }
+  });
+}
+
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, (t) => {
-    failsEarly(runGate(t, { missing: tool }), `required tool ${tool} is not installed`);
+    failsEarly(runGate(t, { missing: tool }), tool);
   });
 }
 for (const target of targets) {
   test(`missing target ${target} fails before cargo`, (t) => {
     failsEarly(runGate(t, { target }),
-      `required Rust target ${target} is not installed (rustup target add ${target})`);
+      target);
   });
 }
 test('rustup failure is reported before cargo', (t) => {
-  failsEarly(runGate(t, { rustupFails: true }), 'cannot list installed Rust targets');
+  failsEarly(runGate(t, { rustupFails: true }), 'rustup target list --installed');
 });
-for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', '@types/node', 'typescript-eslint']) {
+for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'pip', 'venv', 'testthat', 'codetools', 'aunit', 'ffi', '@types/node', 'typescript-eslint']) {
   test(`missing module ${module} fails before builds`, (t) => {
-    const language = module.includes('::') ? 'Perl' : module === 'pytest' ? 'Python' : 'JavaScript';
-    failsEarly(runGate(t, { module }), `required ${language} module ${module} is missing`);
+    failsEarly(runGate(t, { module }), module === 'aunit' ? 'AUnit' : module === 'ffi' ? 'PHP ffi' : module);
   });
 }
 for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
   test(`missing Rust component ${name} fails before builds`, (t) => {
-    failsEarly(runGate(t, { component }), `required Rust component ${name} is not installed`);
+    failsEarly(runGate(t, { component }), name);
   });
 }
 
-test('only repository-file and optional cross-target skip paths remain', () => {
+test('gate has no missing-tool skip paths', () => {
+  assert.doesNotMatch(source, /SKIPPED:/);
   assert.doesNotMatch(source, /\bhave(?:_go)?\b|CGO_ENABLED=0 go test/);
-  const skips = source.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.ok(skips.length > 0);
-  const fileSkip = /SKIPPED: (?:no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml|target\/wasm\/thinfilm\.wasm)/;
-  // The Windows cross compiler and its Rust target are outside the prerequisite list.
-  // ARM64 NEON checks also depend on an optional Rust target and cross-runner tools.
-  // The Python wheel step also skips when setuptools or wheel is not installed.
-  // The Ada steps print one SKIPPED line when their tool is missing.
-  const crossSkip = /SKIPPED: (?:\$XLL_CC is not installed|Rust target \$XLL_TARGET is not installed|setuptools or wheel is not installed|ARM64 batch tests need qemu-aarch64 and aarch64-linux-gnu-gcc|ARM64 NEON checks need the aarch64-unknown-linux-gnu Rust target|(?:gprbuild|gnatformat|gnatcheck|gnatprove)[^;]* is not installed|gprbuild or AUnit is not installed|gfortran is not installed; Fortran tests|cobc is not installed; COBOL tests)/;
-  for (const line of skips) {
-    assert.ok(fileSkip.test(line) || crossSkip.test(line), line);
-    if (fileSkip.test(line)) assert.doesNotMatch(line, /installed|\bor tsc\b/);
+});
+
+test('preflight reports multiple missing tools in one run', (t) => {
+  const result = runGate(t, { missing: ['gcc', 'node'] });
+  failsEarly(result, 'gcc');
+  assert.match(result.stderr, /MISSING TOOL: node/);
+});
+
+test('review shortcut cannot bypass missing prerequisites', (t) => {
+  failsEarly(runGate(t, { missing: 'gcc', reviewBase: 'HEAD' }), 'gcc');
+});
+
+test('language gates do not skip missing tools', () => {
+  for (const path of ['kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh',
+    'tools/gate.d/10-language-functions.sh', 'tools/gate.d/12-number-forms.sh',
+    'tools/gate.d/20-lint-script.sh', 'tools/python/sdist_install_check.sh']) {
+    const text = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(text, /SKIPPED:/, path);
   }
+});
+
+for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`${folder} gate fails when ${tool} is missing`, (t) => {
+    const dir = sandbox(t);
+    for (const utility of ['dirname', 'readlink']) {
+      symlinkSync(`/usr/bin/${utility}`, join(dir, utility));
+    }
+    const script = fileURLToPath(new URL(`../../${folder}/gate.sh`, import.meta.url));
+    const result = spawnSync('/bin/bash', [script], {
+      env: { HOME: dir, PATH: dir }, encoding: 'utf8', timeout: 5000,
+    });
+    failsEarly(result, tool);
+  });
+}
+
+test('fresh-points script names missing mpmath and stops', () => {
+  const result = spawnSync('python3', ['-I', '-c', `
+import builtins
+import runpy
+from unittest.mock import patch
+original = builtins.__import__
+def without_mpmath(name, *args, **kwargs):
+    if name == 'mpmath':
+        raise ImportError('missing test dependency')
+    return original(name, *args, **kwargs)
+with patch('builtins.__import__', side_effect=without_mpmath):
+    try:
+        runpy.run_path('tools/sverif/fresh_points.py', run_name='__main__')
+    except SystemExit as error:
+        assert str(error) == 'MISSING TOOL: mpmath', str(error)
+    else:
+        raise AssertionError('missing dependency must stop the script')
+`], { cwd: resolve(gate, '../..'), encoding: 'utf8', timeout: 5000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
 const pinStep = 'step "workflow actions are pinned by full commit hash"';
@@ -339,7 +458,7 @@ test('setup script fetches every tracked Cargo.lock with cargo fetch --locked', 
   assert.match(setupText, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
 test('gate requires maturin', () => {
-  assert.match(source, /command -v maturin/);
+  assert.match(source, /require_tools[\s\S]*gfortran cobc maturin R Rscript/);
 });
 test('gate job runs in the shared image by sha256 digest', (t) => {
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');

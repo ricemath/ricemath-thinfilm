@@ -1,0 +1,1 @@
+- Fail the gate before builds with all missing programs, Rust targets and language modules listed; require tools for every language and cross-target check.

@@ -20,7 +20,10 @@ skip_all('repository checkout required') if !-e "$Bin/../../.git";
 my ($make) = config_sh() =~ m{^make='([^']+)'}xms;
 $make ||= 'make';
 my ($available) = grep { -x File::Spec->catfile( $_, $make ) } File::Spec->path;
-skip_all("make is missing: $make") if !$available;
+if ( !$available ) {
+    diag("MISSING TOOL: $make");
+    exit 1;
+}
 
 sub files {
     my ($root) = @_;

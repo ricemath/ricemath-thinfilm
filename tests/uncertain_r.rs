@@ -17,6 +17,11 @@ fn have_r() -> bool {
 #[test]
 fn r_uncertain_scenarios() {
     if !tool_present("Rscript", "--version") || !have_r() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: Rscript with testthat"
+        );
         eprintln!("skipped: Rscript with testthat is not available");
         return;
     }

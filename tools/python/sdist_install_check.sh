@@ -12,17 +12,19 @@ archive=$(find "$sdist_dir" -maxdepth 1 -name 'pyrmaththinfilm-*.tar.gz' | head 
 [ -n "$archive" ] || { echo "sdist_install_check: no .tar.gz in $sdist_dir" >&2; exit 1; }
 python3 -m venv --system-site-packages "$work/venv"
 py="$work/venv/bin/python"
-if "$py" -c "import maturin" 2>/dev/null; then
-  "$py" -m pip install --quiet --no-deps --no-build-isolation "$archive"
-else
-  mkdir "$work/src" "$work/wheels"
-  tar -xzf "$archive" -C "$work/src"
-  top=$(find "$work/src" -mindepth 1 -maxdepth 1 -type d | head -n 1)
-  # The package holds its own copy of the shared number crate; nothing is copied in.
-  [ -f "$top/vendor/generated/num-core/Cargo.toml" ] || { echo "sdist_install_check: the package misses vendor/generated/num-core" >&2; exit 1; }
-  (cd "$top" && maturin build --release --offline -o "$work/wheels")
-  "$py" -m pip install --quiet --no-deps --no-index "$work"/wheels/pyrmaththinfilm-*.whl
-fi
+mkdir "$work/src"
+tar -xzf "$archive" -C "$work/src"
+top=$(find "$work/src" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+# The package holds its own copy of the shared number crate; nothing is copied in.
+[ -f "$top/vendor/generated/num-core/Cargo.toml" ] || { echo "sdist_install_check: the package misses vendor/generated/num-core" >&2; exit 1; }
+# Build only the extracted source with the same executable used by the gate.
+# This also works when maturin is installed as a standalone Rust executable.
+command -v maturin >/dev/null 2>&1 || { printf 'MISSING TOOL: maturin\n' >&2; exit 1; }
+(
+  cd "$top"
+  CARGO_BUILD_JOBS=2 CARGO_NET_OFFLINE=true maturin build --release --locked --interpreter "$py" --out "$work/wheels"
+)
+"$py" -m pip install --quiet --no-deps --no-index "$work"/wheels/*.whl
 site=$("$py" -c "import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec('pyrmaththinfilm').origin).parent)")
 if [ -e "$site/_lib" ]; then
   echo "sdist_install_check: _lib/ exists in the install: $site/_lib" >&2

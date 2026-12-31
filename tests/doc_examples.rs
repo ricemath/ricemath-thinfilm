@@ -641,6 +641,18 @@ fn readme_explains_tasks_inputs_and_validation() {
     assert!(readme.contains("no unit"));
     assert!(readme.contains("Error::InvalidInput"));
     assert!(readme.contains("Error::NoValue"));
+    let number_types = readme
+        .split_once("**Number types.**")
+        .and_then(|(_, rest)| rest.split_once("\n\n"))
+        .map_or("", |(text, _)| text);
+    for example in [
+        "brewster_angle(1.0_f64, 1.5)",
+        "quarter_wave_thickness(1.5_f32, 600.0, 0.0)",
+        "brewster_angle_u(Measured::new(1.0_f64, 0.01), Measured::new(1.5, 0.01))?",
+        "quarter_wave_ar_reflectance_ratio(1, (3, 2), 4)",
+    ] {
+        assert!(number_types.contains(example), "missing number-form example: {example}");
+    }
 }
 
 #[test]

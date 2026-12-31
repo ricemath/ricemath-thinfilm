@@ -286,7 +286,7 @@ contains
 
     if (len(thinfilm_version()) < 5) then
       call fail('version')
-    else if (scan(thinfilm_version()(1:1), '0123456789') /= 1) then
+    else if (verify(thinfilm_version(), '0123456789.') /= 0) then
       call fail('version text')
     end if
 

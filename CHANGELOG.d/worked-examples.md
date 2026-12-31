@@ -1,0 +1,1 @@
+- Pages: a worked examples page (docs/pages/examples.md) with four calculations from daily coating work. tests/worked_examples.rs checks each printed result against the crate.

@@ -1846,6 +1846,8 @@ The full list of changes, for all languages, is in the [CHANGELOG.md](https://gi
 
 ## Help
 
+- [Worked examples](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/examples.md): four calculations from daily coating work, with code and results.
+
 If you find a fault or have a question, open an issue at the [issues page](https://github.com/ricemath/ricemath-thinfilm/issues).
 
 ---

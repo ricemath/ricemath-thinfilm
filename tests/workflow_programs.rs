@@ -112,6 +112,24 @@ fn problems(file: &str, text: &str) -> Vec<String> {
                 "{file}: job {job} searches for a Java of the machine"
             ));
         }
+        let offline_line = body.lines().position(|l| {
+            let t = l.trim_start();
+            !t.starts_with('#')
+                && !t.starts_with("- name:")
+                && ((t.contains("cargo ") && t.contains("--offline"))
+                    || t.contains("csharp/pack.sh"))
+        });
+        if let Some(offline_idx) = offline_line {
+            let fetch_idx = body.lines().position(|l| {
+                let t = l.trim_start();
+                !t.starts_with('#') && !t.starts_with("- name:") && t.contains("cargo fetch")
+            });
+            if fetch_idx.is_none_or(|i| i >= offline_idx) {
+                found.push(format!(
+                    "{file}: job {job} runs cargo --offline without a preceding cargo fetch step"
+                ));
+            }
+        }
     }
     found
 }
@@ -132,6 +150,15 @@ fn checker_finds_java_without_setup() {
     assert_eq!(problems("t.yml", text).len(), 1);
     let ok = format!("{text}      - uses: actions/setup-java@abc # v5\n");
     let found = problems("t.yml", &ok);
+    assert_eq!(found.len(), 0, "{found:?}");
+}
+
+#[test]
+fn checker_finds_offline_cargo_without_fetch() {
+    let text = "jobs:\n  j:\n    runs-on: x\n    steps:\n      - run: cargo build --offline\n";
+    assert_eq!(problems("t.yml", text).len(), 1);
+    let ok = "jobs:\n  j:\n    runs-on: x\n    steps:\n      - run: cargo fetch --locked\n      - run: cargo build --offline\n";
+    let found = problems("t.yml", ok);
     assert_eq!(found.len(), 0, "{found:?}");
 }
 

@@ -13,7 +13,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LISTS = ROOT / "docs/number-forms"
 JOINED = ROOT / "docs/number-forms.tsv"
-COLUMNS = ("function", "f64", "f32", "uncertain", "ratio", "integer", "formula", "example", "reason")
+COLUMNS = (
+    "function",
+    "f64",
+    "f32",
+    "uncertain",
+    "ratio",
+    "integer",
+    "formula",
+    "example",
+    "reason",
+)
 HEAD = "\t".join(COLUMNS) + "\n"
 FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)", re.MULTILINE)
 FORM = re.compile(r"_(?:u|propagate|budget|f32|ratio)$")
@@ -56,23 +66,37 @@ def expected_list(module: str) -> str:
     path = LISTS / f"{module}.tsv"
     notes = []
     if path.is_file():
-        notes = [line for line in path.read_text(encoding="utf-8").splitlines()[1:] if line.startswith("#")]
+        notes = [
+            line
+            for line in path.read_text(encoding="utf-8").splitlines()[1:]
+            if line.startswith("#")
+        ]
     return HEAD + "".join(f"{line}\n" for line in notes + rows(module))
 
 
-def check(complete: bool) -> None:
+def check(*, complete: bool) -> None:
     """Check listed module lists and the joined index."""
-    listed = sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv")) if LISTS.is_dir() else []
+    listed = (
+        sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv"))
+        if LISTS.is_dir()
+        else []
+    )
     missing = sorted(set(modules()) - set(listed))
-    faults = [f"{m}: no docs/number-forms/{m}.tsv; run --write {m}" for m in missing] if complete else []
+    faults = (
+        [f"{m}: no docs/number-forms/{m}.tsv; run --write {m}" for m in missing]
+        if complete
+        else []
+    )
     for module in listed:
         expected = expected_list(module)
         path = LISTS / f"{module}.tsv"
         if path.read_text(encoding="utf-8") != expected:
             faults.append(f"{path.relative_to(ROOT)}: is old; run --write {module}")
-        for line in expected.splitlines()[1:]:
-            if "?" in line.split("\t"):
-                faults.append(f"{path.relative_to(ROOT)}: replace the `?`")
+        faults.extend(
+            f"{path.relative_to(ROOT)}: replace the `?`"
+            for line in expected.splitlines()[1:]
+            if "?" in line.split("\t")
+        )
     if faults:
         raise SystemExit("\n".join(faults))
     print(f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}")
@@ -87,11 +111,21 @@ def main() -> None:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(expected_list(module), encoding="utf-8")
     elif args == ["--join"]:
-        listed = sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv")) if LISTS.is_dir() else []
-        text = "module\t" + HEAD + "".join(f"{m}\t{line}\n" for m in listed for line in (LISTS / f"{m}.tsv").read_text(encoding="utf-8").splitlines()[1:] if not line.startswith("#"))
+        listed = (
+            sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv"))
+            if LISTS.is_dir()
+            else []
+        )
+        lines = (
+            f"{module}\t{line}\n"
+            for module in listed
+            for line in (LISTS / f"{module}.tsv").read_text(encoding="utf-8").splitlines()[1:]
+            if not line.startswith("#")
+        )
+        text = "module\t" + HEAD + "".join(lines)
         JOINED.write_text(text, encoding="utf-8")
     elif args and set(args) <= {"--check", "--complete"}:
-        check("--complete" in args)
+        check(complete="--complete" in args)
     else:
         raise SystemExit(__doc__)
 

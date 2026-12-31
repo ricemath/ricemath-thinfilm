@@ -3,3 +3,4 @@
 - 23:39 replaced mod tool_present with inline python3 check in tests/number_forms_index.rs (base tests/number_forms.rs kept; new file name is number_forms_index.rs)
 - 23:39 packaged test number_forms_index: 2 passed
 - 23:39 reverted Cargo.toml to base (no tool_present in tests now), removed leftover tests/zz_probe.rs, dropped unused ExactNumber import
+- 23:41 doc_examples readme_and_guide_links_resolve fails only on generated CHANGELOG.md/PROVENANCE.md/bibliography.md missing from worktree (checking base)

@@ -1,6 +1,8 @@
 //! Worked examples page: the printed results in docs/pages/examples.md match the crate.
 
-use ricemath_thinfilm::{Error, bragg_reflectance, brewster_angle, critical_angle, quarter_wave_thickness};
+use ricemath_thinfilm::{
+    Error, bragg_reflectance, brewster_angle, critical_angle, quarter_wave_thickness,
+};
 
 const PAGE: &str = "docs/pages/examples.md";
 
@@ -25,7 +27,10 @@ fn worked_examples_printed_results_match_the_crate() -> Result<(), Error> {
         format!("Mirror reflectance: {reflectance:.4}"),
     ];
     for line in &printed {
-        assert!(page.contains(line.as_str()), "printed result missing: {line}");
+        assert!(
+            page.contains(line.as_str()),
+            "printed result missing: {line}"
+        );
     }
     let calls = [
         "quarter_wave_thickness(1.38, 550.0, 0.0)",
@@ -65,8 +70,14 @@ fn readme_links_worked_examples_after_install() -> std::io::Result<()> {
     let readme = std::fs::read_to_string(root.join("README.md"))?;
     let install = readme.find("## Install").expect("## Install is missing");
     let link = "](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/pages/examples.md)";
-    let at = readme.find(link).expect("link to the examples page is missing");
+    let at = readme
+        .find(link)
+        .expect("link to the examples page is missing");
     assert!(at > install, "the link comes before ## Install");
-    assert_eq!(readme.matches(link).count(), 1, "one link to the examples page");
+    assert_eq!(
+        readme.matches(link).count(),
+        1,
+        "one link to the examples page"
+    );
     Ok(())
 }

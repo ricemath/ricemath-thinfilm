@@ -96,7 +96,7 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
         eprintln!("SKIP: python3 or tools/ is absent");
         return;
     }
-    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms-legacy");
     let _ = fs::remove_dir_all(&root);
     for folder in ["src", "tools"] {
         fs::create_dir_all(root.join(folder)).unwrap();

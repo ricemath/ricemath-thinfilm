@@ -1,0 +1,4 @@
+I will inspect the exact task base and current gate/check layout.
+I will write the provided generator verbatim and verify its pinned SHA-256.
+I will add only the number-form gate step and required task-scoped changelog entry.
+I will run focused generator and lint checks; full gate exceeds session budget.

@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `incoherent`.
 
 use super::{Layer, Polarization};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`internal_transmittance`](super::internal_transmittance) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
@@ -16,10 +16,10 @@ pub fn internal_transmittance_ratio(
     super::internal_transmittance(layer, number::real(tangential_index, "tangential_index")?, number::real(wavelength, "wavelength")?)
 }
 
-/// [`cascade_reflectance`](super::cascade_reflectance) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`cascade_reflectance`](super::cascade_reflectance) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn cascade_reflectance_ratio(
     front_reflectance: impl ExactNumber,
     front_transmittance: impl ExactNumber,
@@ -27,22 +27,62 @@ pub fn cascade_reflectance_ratio(
     front_transmittance_back: impl ExactNumber,
     back_reflectance: impl ExactNumber,
     internal: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::cascade_reflectance(number::real(front_reflectance, "front_reflectance")?, number::real(front_transmittance, "front_transmittance")?, number::real(front_reflectance_back, "front_reflectance_back")?, number::real(front_transmittance_back, "front_transmittance_back")?, number::real(back_reflectance, "back_reflectance")?, number::real(internal, "internal")?)
+) -> Result<Fraction, Error> {
+    let front_reflectance = number::ratio(front_reflectance, "front_reflectance")?;
+    let front_transmittance = number::ratio(front_transmittance, "front_transmittance")?;
+    let front_reflectance_back = number::ratio(front_reflectance_back, "front_reflectance_back")?;
+    let front_transmittance_back = number::ratio(front_transmittance_back, "front_transmittance_back")?;
+    let back_reflectance = number::ratio(back_reflectance, "back_reflectance")?;
+    let internal = number::ratio(internal, "internal")?;
+    // The plain form checks the range of the inputs.
+    super::cascade_reflectance(number::nearest(front_reflectance), number::nearest(front_transmittance), number::nearest(front_reflectance_back), number::nearest(front_transmittance_back), number::nearest(back_reflectance), number::nearest(internal))?;
+    let value = || {
+        let t0 = front_transmittance.checked_mul(front_transmittance_back)?;
+        let t1 = t0.checked_mul(back_reflectance)?;
+        let t2 = internal.checked_mul(internal)?;
+        let t3 = t1.checked_mul(t2)?;
+        let t4 = number::whole(1_i64)?;
+        let t5 = front_reflectance_back.checked_mul(back_reflectance)?;
+        let t6 = internal.checked_mul(internal)?;
+        let t7 = t5.checked_mul(t6)?;
+        let t8 = t4.checked_sub(t7)?;
+        let t9 = t3.checked_div(t8)?;
+        let t10 = front_reflectance.checked_add(t9)?;
+        Some(t10)
+    };
+    number::exact(value())
 }
 
-/// [`cascade_transmittance`](super::cascade_transmittance) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`cascade_transmittance`](super::cascade_transmittance) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn cascade_transmittance_ratio(
     front_transmittance: impl ExactNumber,
     front_reflectance_back: impl ExactNumber,
     back_reflectance: impl ExactNumber,
     back_transmittance: impl ExactNumber,
     internal: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::cascade_transmittance(number::real(front_transmittance, "front_transmittance")?, number::real(front_reflectance_back, "front_reflectance_back")?, number::real(back_reflectance, "back_reflectance")?, number::real(back_transmittance, "back_transmittance")?, number::real(internal, "internal")?)
+) -> Result<Fraction, Error> {
+    let front_transmittance = number::ratio(front_transmittance, "front_transmittance")?;
+    let front_reflectance_back = number::ratio(front_reflectance_back, "front_reflectance_back")?;
+    let back_reflectance = number::ratio(back_reflectance, "back_reflectance")?;
+    let back_transmittance = number::ratio(back_transmittance, "back_transmittance")?;
+    let internal = number::ratio(internal, "internal")?;
+    // The plain form checks the range of the inputs.
+    super::cascade_transmittance(number::nearest(front_transmittance), number::nearest(front_reflectance_back), number::nearest(back_reflectance), number::nearest(back_transmittance), number::nearest(internal))?;
+    let value = || {
+        let t0 = front_transmittance.checked_mul(back_transmittance)?;
+        let t1 = t0.checked_mul(internal)?;
+        let t2 = number::whole(1_i64)?;
+        let t3 = front_reflectance_back.checked_mul(back_reflectance)?;
+        let t4 = internal.checked_mul(internal)?;
+        let t5 = t3.checked_mul(t4)?;
+        let t6 = t2.checked_sub(t5)?;
+        let t7 = t1.checked_div(t6)?;
+        Some(t7)
+    };
+    number::exact(value())
 }
 
 /// [`slab_reflectance`](super::slab_reflectance) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -125,23 +165,54 @@ mod tests {
     use super::*;
 
     #[test]
+    fn internal_transmittance_forms() {
+        assert_eq!(internal_transmittance_ratio(Layer::new(Complex::new(1.5_f64, 0.01), 100.0), 0_i64, 550_i64), super::super::internal_transmittance(Layer::new(Complex::new(1.5_f64, 0.01), 100.0), 0.0, 550.0));
+        let big = internal_transmittance_ratio(Layer::new(Complex::new(1.5_f64, 0.01), 100.0), 9_007_199_254_740_993_i64, 550_i64);
+        assert_eq!(big.err(), Some(number::refused("tangential_index")));
+    }
+
+    #[test]
     fn cascade_reflectance_forms() {
-        assert_eq!(cascade_reflectance_ratio((1, 4), (1, 2), (1, 4), (1, 2), (1, 4), 0_i64), super::super::cascade_reflectance(0.25, 0.5, 0.25, 0.5, 0.25, 0.0));
-        let big = cascade_reflectance_ratio(9_007_199_254_740_993_i64, (1, 2), (1, 4), (1, 2), (1, 4), 0_i64);
-        assert_eq!(big.err(), Some(number::refused("front_reflectance")));
+        number::agrees(cascade_reflectance_ratio((1, 4), (1, 2), (1, 4), (1, 2), (1, 4), 0_i64), super::super::cascade_reflectance(0.25, 0.5, 0.25, 0.5, 0.25, 0.0).unwrap());
     }
 
     #[test]
     fn cascade_transmittance_forms() {
-        assert_eq!(cascade_transmittance_ratio((1, 2), (1, 4), 0_i64, (1, 2), (1, 2)), super::super::cascade_transmittance(0.5, 0.25, 0.0, 0.5, 0.5));
-        let big = cascade_transmittance_ratio(9_007_199_254_740_993_i64, (1, 4), 0_i64, (1, 2), (1, 2));
-        assert_eq!(big.err(), Some(number::refused("front_transmittance")));
+        number::agrees(cascade_transmittance_ratio((1, 2), (1, 4), 0_i64, (1, 2), (1, 2)), super::super::cascade_transmittance(0.5, 0.25, 0.0, 0.5, 0.5).unwrap());
+    }
+
+    #[test]
+    fn slab_reflectance_forms() {
+        assert_eq!(slab_reflectance_ratio(Polarization::S, 1_i64, Layer::new(Complex::new(1.5, 0.01), 100.0), 1_i64, 550_i64, 0_i64), super::super::slab_reflectance(Polarization::S, 1.0, Layer::new(Complex::new(1.5, 0.01), 100.0), 1.0, 550.0, 0.0));
+        let big = slab_reflectance_ratio(Polarization::S, 9_007_199_254_740_993_i64, Layer::new(Complex::new(1.5, 0.01), 100.0), 1_i64, 550_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
+
+    #[test]
+    fn slab_transmittance_forms() {
+        assert_eq!(slab_transmittance_ratio(Polarization::S, 1_i64, Layer::new(Complex::new(1.5, 0.01), 100.0), 1_i64, 550_i64, 0_i64), super::super::slab_transmittance(Polarization::S, 1.0, Layer::new(Complex::new(1.5, 0.01), 100.0), 1.0, 550.0, 0.0));
+        let big = slab_transmittance_ratio(Polarization::S, 9_007_199_254_740_993_i64, Layer::new(Complex::new(1.5, 0.01), 100.0), 1_i64, 550_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
     }
 
     #[test]
     fn incoherent_stack_reflectance_forms() {
-        assert_eq!(incoherent_stack_reflectance_ratio(Polarization::S, 1_i64, &[], 1_i64, 550_i64, 0_i64), super::super::incoherent_stack_reflectance(Polarization::S, 1.0, &[], 1.0, 550.0, 0.0));
-        let big = incoherent_stack_reflectance_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[], 1_i64, 550_i64, 0_i64);
+        assert_eq!(incoherent_stack_reflectance_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1_i64, 550_i64, 0_i64), super::super::incoherent_stack_reflectance(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1.0, 550.0, 0.0));
+        let big = incoherent_stack_reflectance_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1_i64, 550_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
+
+    #[test]
+    fn incoherent_stack_transmittance_forms() {
+        assert_eq!(incoherent_stack_transmittance_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1_i64, 550_i64, 0_i64), super::super::incoherent_stack_transmittance(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1.0, 550.0, 0.0));
+        let big = incoherent_stack_transmittance_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1_i64, 550_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
+
+    #[test]
+    fn incoherent_stack_absorptance_forms() {
+        assert_eq!(incoherent_stack_absorptance_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1_i64, 550_i64, 0_i64), super::super::incoherent_stack_absorptance(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1.0, 550.0, 0.0));
+        let big = incoherent_stack_absorptance_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1_i64, 550_i64, 0_i64);
         assert_eq!(big.err(), Some(number::refused("ambient")));
     }
 }

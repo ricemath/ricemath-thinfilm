@@ -71,6 +71,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn pseudo_dielectric_forms() {
+        assert_eq!(pseudo_dielectric_ratio(Complex::real(0.2_f64), Complex::real(-0.3), 1_i64, (7, 10)), super::super::pseudo_dielectric(Complex::real(0.2_f64), Complex::real(-0.3), 1.0, 0.7));
+        let big = pseudo_dielectric_ratio(Complex::real(0.2_f64), Complex::real(-0.3), 9_007_199_254_740_993_i64, (7, 10));
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
+
+    #[test]
     fn stack_ellipsometric_angles_forms() {
         assert_eq!(stack_ellipsometric_angles_ratio(1_i64, &[], Complex::real(1.5), 633_i64, (7, 10)), super::super::stack_ellipsometric_angles(1.0, &[], Complex::real(1.5), 633.0, 0.7));
         let big = stack_ellipsometric_angles_ratio(9_007_199_254_740_993_i64, &[], Complex::real(1.5), 633_i64, (7, 10));

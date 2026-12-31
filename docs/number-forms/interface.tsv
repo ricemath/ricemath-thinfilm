@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 normal_index	yes	native	yes	rounded	yes		Complex::new(1.5_f64, 0.0), 0.5	
-fresnel_reflection	yes	native	yes	rounded	yes		?	
-fresnel_transmission	yes	native	yes	rounded	yes		?	
-interface_reflectance	yes	native	yes	rounded	yes		?	
-interface_transmittance	yes	native	yes	rounded	yes		?	
+fresnel_reflection	yes	native	yes	rounded	yes		Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0	
+fresnel_transmission	yes	native	yes	rounded	yes		Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0	
+interface_reflectance	yes	native	yes	rounded	yes		Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0	
+interface_transmittance	yes	native	yes	rounded	yes		Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0	
 rough_reflection	yes	native	yes	rounded	yes		Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0, 550.0, 2.0	
 debye_waller_reflection	yes	native	yes	rounded	yes		Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0, 550.0, 2.0	
 rough_transmission	yes	native	yes	rounded	yes		Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0, 550.0, 2.0	

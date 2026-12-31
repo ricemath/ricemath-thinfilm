@@ -1,8 +1,8 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-tristimulus	yes	native	-	rounded	yes		&[1.0_f64], &[2.0], &[4.0], &[1.0]	?
-chromaticity	yes	native	-	-	-			?
-cielab	yes	native	-	-	-			?
-xyz_from_cielab	yes	native	-	-	-			?
-cielch	yes	native	-	-	-			?
-delta_e76	yes	native	-	-	-			?
-delta_e2000	yes	native	-	-	-			?
+tristimulus	yes	native	-	rounded	yes		&[1.0_f64], &[2.0], &[4.0], &[1.0]	uncertain: to do
+chromaticity	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
+cielab	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
+xyz_from_cielab	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
+cielch	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
+delta_e76	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
+delta_e2000	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form

@@ -2,6 +2,6 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 quarter_wave_thickness	yes	native	yes	rounded	yes		1.5_f64, 600.0, 0.0	
 bragg_reflectance	yes	native	yes	rounded	yes		2.0_f64, 1.5, 5, 1.0, 1.5	
 ideal_ar_index	yes	native	yes	rounded	yes		1.0_f64, 4.0	
-quarter_wave_ar_reflectance	yes	native	yes	rounded	yes		1.0_f64, 2.0, 4.0	
+quarter_wave_ar_reflectance	yes	native	yes	exact	yes	((ambient * substrate - film**2) / (ambient * substrate + film**2))**2	1.0_f64, 2.0, 4.0	
 v_coat_thicknesses	yes	native	yes	rounded	yes		1.0_f64, 2.2, 1.38, 4.0, 550.0	
 bragg_bandwidth	yes	native	yes	rounded	yes		2.0_f64, 1.5	

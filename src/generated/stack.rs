@@ -149,4 +149,67 @@ pub fn stack_absorption_density_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn stack_reflection_forms() {
+        assert_eq!(stack_reflection_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64), super::super::stack_reflection(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0));
+        let big = stack_reflection_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
+
+    #[test]
+    fn stack_transmission_forms() {
+        assert_eq!(stack_transmission_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64), super::super::stack_transmission(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0));
+        let big = stack_transmission_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
+
+    #[test]
+    fn stack_reflectance_forms() {
+        assert_eq!(stack_reflectance_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64), super::super::stack_reflectance(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0));
+        let big = stack_reflectance_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
+
+    #[test]
+    fn stack_transmittance_forms() {
+        assert_eq!(stack_transmittance_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64), super::super::stack_transmittance(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0));
+        let big = stack_transmittance_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
+
+    #[test]
+    fn stack_absorptance_forms() {
+        assert_eq!(stack_absorptance_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64), super::super::stack_absorptance(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0));
+        let big = stack_absorptance_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
+
+    #[test]
+    fn stack_layer_absorptance_forms() {
+        assert_eq!(stack_layer_absorptance_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64, 0), super::super::stack_layer_absorptance(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0));
+        let big = stack_layer_absorptance_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64, 0);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
+
+    #[test]
+    fn stack_layer_absorptances_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(stack_layer_absorptances_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64, &mut out_f64), super::super::stack_layer_absorptances(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, &mut out_f64));
+        let big = stack_layer_absorptances_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64, &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
+
+    #[test]
+    fn stack_flux_at_forms() {
+        assert_eq!(stack_flux_at_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64, 0, 50_i64), super::super::stack_flux_at(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0, 50.0));
+        let big = stack_flux_at_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64, 0, 50_i64);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
+
+    #[test]
+    fn stack_absorption_density_forms() {
+        assert_eq!(stack_absorption_density_ratio(Polarization::S, 1_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64, 0, 50_i64), super::super::stack_absorption_density(Polarization::S, 1.0, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0, 50.0));
+        let big = stack_absorption_density_ratio(Polarization::S, 9_007_199_254_740_993_i64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550_i64, 0_i64, 0, 50_i64);
+        assert_eq!(big.err(), Some(number::refused("ambient")));
+    }
 }

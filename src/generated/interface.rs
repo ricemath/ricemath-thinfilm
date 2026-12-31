@@ -139,6 +139,34 @@ mod tests {
     }
 
     #[test]
+    fn fresnel_reflection_forms() {
+        assert_eq!(fresnel_reflection_ratio(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0_i64), super::super::fresnel_reflection(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0));
+        let big = fresnel_reflection_ratio(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("tangential_index")));
+    }
+
+    #[test]
+    fn fresnel_transmission_forms() {
+        assert_eq!(fresnel_transmission_ratio(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0_i64), super::super::fresnel_transmission(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0));
+        let big = fresnel_transmission_ratio(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("tangential_index")));
+    }
+
+    #[test]
+    fn interface_reflectance_forms() {
+        assert_eq!(interface_reflectance_ratio(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0_i64), super::super::interface_reflectance(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0));
+        let big = interface_reflectance_ratio(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("tangential_index")));
+    }
+
+    #[test]
+    fn interface_transmittance_forms() {
+        assert_eq!(interface_transmittance_ratio(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0_i64), super::super::interface_transmittance(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0));
+        let big = interface_transmittance_ratio(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("tangential_index")));
+    }
+
+    #[test]
     fn rough_reflection_forms() {
         assert_eq!(rough_reflection_ratio(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0_i64, 550_i64, 2_i64), super::super::rough_reflection(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0, 550.0, 2.0));
         let big = rough_reflection_ratio(Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 9_007_199_254_740_993_i64, 550_i64, 2_i64);

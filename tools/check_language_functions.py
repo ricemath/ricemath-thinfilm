@@ -3,7 +3,8 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps/LANGUAGE.txt has the functions that LANGUAGE does not have yet, one name on each line.
+tools/language_gaps/LANGUAGE.txt has the functions that LANGUAGE does not have yet,
+one name on each line.
 This list only becomes shorter: --write takes lines away from the file of a language, removes an
 empty file, and makes the folder when there is none.
 --exports compares the header with the names in the compiled C library.
@@ -21,7 +22,10 @@ TABLE = "docs/language-coverage.md"
 GAPS = "tools/language_gaps"
 OLD_GAPS = "language_gaps.txt"
 GAPS_OLD = "tools/language_gaps.txt"
-HEAD = "# Functions of the C header that this language does not have yet. Write them; add no line.\n"
+HEAD = (
+    "# Functions of the C header that this language does not have yet. "
+    "Write them; add no line.\n"
+)
 HOW = (
     "Take the version of the base (when the base has no such file, `git rm` it), "
     "then run `python3 -I tools/check_language_functions.py --write`."

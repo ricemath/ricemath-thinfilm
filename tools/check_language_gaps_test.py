@@ -1,6 +1,7 @@
 """Test the gap files of tools/check_language_functions.py in a temporary tree."""
 
 import importlib.util
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path

@@ -1,0 +1,2 @@
+- Plan: fix the failing items: CHANGELOG.md task-name line (user text gate), tests/number_forms.rs package failure (tests/tool_present module not in crate; use a local helper instead of mod tool_present), restore base tests/number_forms.rs if deleted.
+- Check tools/gen_number_forms.py --check --complete, then --join, then focused tests only (no whole gate).

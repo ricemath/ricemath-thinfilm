@@ -1,7 +1,7 @@
 // Exercise the gate with isolated prerequisites before any build can run.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,10 +10,17 @@ import test from 'node:test';
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const source = readFileSync(gate, 'utf8');
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
-  'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'eslint', 'prettier'];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+  'gofmt', 'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
+  'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove',
+  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'eslint', 'prettier',
+  'qemu-aarch64', 'aarch64-linux-gnu-gcc', 'gprbuild', 'gprls', 'gnatformat',
+  'gnatcheck', 'gnatprove', 'gfortran', 'cobc', 'maturin', 'R', 'Rscript',
+  'x86_64-w64-mingw32-gcc', 'wine', 'java', 'javac', 'javadoc', 'jar', 'dotnet',
+  'kotlinc', 'php', 'swift', 'bash', 'sh', 'dirname', 'readlink', 'git', 'find',
+  'sort', 'grep', 'sed', 'awk', 'head', 'tail', 'cut', 'tee', 'cat', 'cmp', 'diff',
+  'mkdir', 'mktemp', 'cp', 'mv', 'ln', 'tar', 'env', 'pkg-config', 'make', 'rustc'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown',
+  'aarch64-unknown-linux-gnu', 'x86_64-pc-windows-gnu'];
 
 function sandbox(t) {
   const dir = mkdtempSync(join(tmpdir(), 'thinfilm-gate-'));
@@ -25,7 +32,6 @@ function runGate(t, { missing, target, rustupFails, module, component } = {}) {
   const home = sandbox(t);
   const bin = join(home, 'bin');
   mkdirSync(bin);
-  symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
   for (const tool of tools) {
     if ([missing].flat().includes(tool)) continue;
     let body = 'exit 0';
@@ -38,7 +44,7 @@ echo 'unexpected cargo invocation' >&2
 exit 73`;
     if (tool === 'rustup') body = rustupFails ? 'exit 9' :
       `printf '%s\\n' ${targets.filter((name) => name !== target).join(' ')}`;
-    if (tool === 'perl' || tool === 'python3') body = module ?
+    if (['perl', 'python3', 'Rscript', 'gprls', 'php'].includes(tool)) body = module ?
       `case "$*" in *'${module}'*) exit 9;; esac\nexit 0` : 'exit 0';
     writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
   }
@@ -81,9 +87,9 @@ for (const target of targets) {
 test('rustup failure is reported before cargo', (t) => {
   failsEarly(runGate(t, { rustupFails: true }), 'rustup target list --installed');
 });
-for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', '@types/node', 'typescript-eslint']) {
+for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'pip', 'venv', 'maturin', 'testthat', 'codetools', 'aunit', 'ffi', '@types/node', 'typescript-eslint']) {
   test(`missing module ${module} fails before builds`, (t) => {
-    failsEarly(runGate(t, { module }), module);
+    failsEarly(runGate(t, { module }), module === 'aunit' ? 'AUnit' : module === 'ffi' ? 'PHP ffi' : module);
   });
 }
 for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
@@ -333,7 +339,7 @@ test('setup script fetches every tracked Cargo.lock with cargo fetch --locked', 
   assert.match(setupText, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
 test('gate requires maturin', () => {
-  assert.match(source, /command -v maturin/);
+  assert.match(source, /require_tools[\s\S]*gfortran cobc maturin R Rscript/);
 });
 test('gate job runs in the shared image by sha256 digest', (t) => {
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');

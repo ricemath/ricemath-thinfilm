@@ -83,6 +83,7 @@ fn run(root: &Path, path_var: &str, env: &[(&str, &str)], body: &str) -> Output 
 fn gate_body() -> Option<String> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh");
     if !path.exists() {
+        assert_ne!(std::env::var("RICEMATH_REPO_TESTS").as_deref(), Ok("1"), "gate script is required in repository tests");
         return None;
     }
     let gate = fs::read_to_string(path).expect("read tools/gate.sh");
@@ -135,7 +136,7 @@ fn missing_aunit_exits_one_and_names_aunit() {
 }
 
 #[test]
-fn no_gprbuild_prints_skipped_and_continues() {
+fn no_gprbuild_exits_one_and_names_tool() {
     let Some(body) = gate_body() else {
         println!("SKIPPED: tools/gate.sh is absent from the unpacked crate package");
         return;
@@ -144,11 +145,11 @@ fn no_gprbuild_prints_skipped_and_continues() {
     let empty = root.join("empty");
     fs::create_dir_all(&empty).expect("mkdir empty");
     let out = run(&root, &empty.display().to_string(), &[], &body);
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success(), "step must exit 0 without gprbuild");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{stderr}");
     assert!(
-        stdout.contains("SKIPPED: gprbuild or AUnit is not installed; Ada tests"),
-        "SKIPPED line missing: {stdout}"
+        stderr.contains("MISSING TOOL: gprbuild"),
+        "missing-tool line absent: {stderr}"
     );
 }
 

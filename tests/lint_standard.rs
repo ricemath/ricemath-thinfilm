@@ -59,6 +59,10 @@ import runpy
 from unittest.mock import patch
 m = runpy.run_path('tools/lint/check_lints.py')
 root = pathlib.Path.cwd()
+faults = []
+with patch('shutil.which', return_value=None):
+    m['ruff_pairs'](root, faults)
+assert 'MISSING TOOL: ruff' in faults
 for code, stdout in [(2, ''), (2, '[]'), (0, 'not json')]:
     async def fake(cmd, cwd, code=code, stdout=stdout):
         return code, stdout, 'invalid configuration'
@@ -104,7 +108,7 @@ fn javascript_lint_requires_tools_and_keeps_file_guard() -> Result<(), Box<dyn c
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()?;
     assert!(skipped.status.success(), "{skipped:?}");
-    assert!(String::from_utf8(skipped.stdout)?.contains("SKIPPED: no JavaScript files"));
+    assert!(String::from_utf8(skipped.stdout)?.contains("no JavaScript files"));
 
     let present = format!(
         "find() {{ if [ \"$1\" = wasm ]; then echo wasm/js/sample.js; fi; }}\n\

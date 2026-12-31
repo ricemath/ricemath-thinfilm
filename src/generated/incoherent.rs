@@ -78,11 +78,11 @@ mod tests {
 
     #[test]
     fn cascade_reflectance_forms() {
-        number::agrees(cascade_reflectance_ratio((1, 4), (1, 2), (1, 4), (1, 2), (1, 4), 0_i64), super::super::cascade_reflectance(0.25, 0.5, 0.25, 0.5, 0.25, 0.0).unwrap());
+        number::agrees(cascade_reflectance_ratio((1, 4), (1, 2), (1, 4), (1, 2), (1, 4), (1, 2)), super::super::cascade_reflectance(0.25, 0.5, 0.25, 0.5, 0.25, 0.5).unwrap());
     }
 
     #[test]
     fn cascade_transmittance_forms() {
-        number::agrees(cascade_transmittance_ratio((1, 2), (1, 4), 0_i64, (1, 2), (1, 2)), super::super::cascade_transmittance(0.5, 0.25, 0.0, 0.5, 0.5).unwrap());
+        number::agrees(cascade_transmittance_ratio((1, 2), (1, 4), (1, 4), (1, 2), (1, 2)), super::super::cascade_transmittance(0.5, 0.25, 0.25, 0.5, 0.5).unwrap());
     }
 }

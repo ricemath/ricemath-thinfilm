@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn quarter_wave_ar_reflectance_forms() {
-        number::agrees(quarter_wave_ar_reflectance_ratio(1_i64, 2_i64, 4_i64), super::super::quarter_wave_ar_reflectance(1.0, 2.0, 4.0).unwrap());
+        number::agrees(quarter_wave_ar_reflectance_ratio(1_i64, (3, 2), 4_i64), super::super::quarter_wave_ar_reflectance(1.0, 1.5, 4.0).unwrap());
     }
 
     #[test]

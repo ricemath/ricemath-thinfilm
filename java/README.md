@@ -8,24 +8,6 @@ spectral weights. Use Java 22 or later. No third-party Java package is needed.
 
 ## Install
 
-The package is not on Maven Central yet. Until then, build it from the source. Build the C
-shared library for your platform with Cargo. Its name is
-`libricemath_thinfilm_capi.so` on Linux, `libricemath_thinfilm_capi.dylib` on macOS or
-`ricemath_thinfilm_capi.dll` on Windows. From the source directory:
-
-```sh
-cargo build --release -p ricemath-thinfilm-capi
-mkdir -p target/java/classes
-javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/thinfilm/*.java
-jar --create --file target/ricemath-thinfilm.jar -C target/java/classes .
-```
-
-Set the system property `ricemath.thinfilm.lib` to the full path of the C library when you
-run Java (see the example below). The environment variable `RICEMATH_THINFILM_LIB` does the same.
-
-When the package is on Maven Central, this command installs it. The jar will hold the C
-library of each platform, so you will install no C library.
-
 Maven:
 
 ```xml
@@ -42,9 +24,25 @@ Gradle:
 implementation 'com.ricemath:ricemath-thinfilm:0.1.2'
 ```
 
+The jar holds the C library of each platform, so you install no C library.
 Platforms in the jar (folder `native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`,
 `macos-x86_64`, `macos-aarch64` and `windows-x86_64`. On another platform the loader
 error names the platform; set the property `ricemath.thinfilm.lib` to your own build.
+
+If the registry does not have this version, build it from the source: build the C
+shared library for your platform with Cargo. Its name is
+`libricemath_thinfilm_capi.so` on Linux, `libricemath_thinfilm_capi.dylib` on macOS or
+`ricemath_thinfilm_capi.dll` on Windows. From the source directory:
+
+```sh
+cargo build --release -p ricemath-thinfilm-capi
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/thinfilm/*.java
+jar --create --file target/ricemath-thinfilm.jar -C target/java/classes .
+```
+
+Set the system property `ricemath.thinfilm.lib` to the full path of the C library when you
+run Java (see the example below). The environment variable `RICEMATH_THINFILM_LIB` does the same.
 
 ## Run an example
 

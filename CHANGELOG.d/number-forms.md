@@ -1,0 +1,2 @@
+- Added a generator and gate check for per-function number-form lists.
+- Number forms: replaced the partial list-only checker with the generator for typed Rust forms and generated conformance tests.

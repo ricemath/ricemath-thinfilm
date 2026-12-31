@@ -410,6 +410,8 @@ The groups are:
 
 =over 4
 
+=item uncertainty: B<uncertain_note_text> (note; text for a signed 32-bit note code)
+
 =item angles: B<brewster_angle> B<critical_angle> (incident, transmitted); B<refraction_angle> B<tir_phase_shifts> B<tir_phase_difference> (incident, transmitted, angle); B<penetration_depth> (incident, transmitted, angle, wavelength)
 
 =item color: B<tristimulus> (spectrum, x_weights, y_weights, z_weights); B<chromaticity> B<cielch> (one triple); B<cielab> B<xyz_from_cielab> (triple, white); B<delta_e76> B<delta_e2000> (lab1, lab2)

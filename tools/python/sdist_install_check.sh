@@ -22,7 +22,7 @@ top=$(find "$work/src" -mindepth 1 -maxdepth 1 -type d | head -n 1)
 command -v maturin >/dev/null 2>&1 || { printf 'MISSING TOOL: maturin\n' >&2; exit 1; }
 (
   cd "$top"
-  CARGO_NET_OFFLINE=true maturin build --release --locked --interpreter "$py" --out "$work/wheels"
+  CARGO_BUILD_JOBS=2 CARGO_NET_OFFLINE=true maturin build --release --locked --interpreter "$py" --out "$work/wheels"
 )
 "$py" -m pip install --quiet --no-deps --no-index "$work"/wheels/*.whl
 site=$("$py" -c "import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec('pyrmaththinfilm').origin).parent)")

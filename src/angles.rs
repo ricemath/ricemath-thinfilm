@@ -353,3 +353,8 @@ pub use crate::uncertain::{
     refraction_angle_u, tir_phase_difference_propagate, tir_phase_difference_u,
     tir_phase_shifts_propagate, tir_phase_shifts_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/angles.rs"]
+mod forms;
+pub use forms::*;

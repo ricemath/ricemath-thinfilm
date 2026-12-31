@@ -506,3 +506,8 @@ pub fn delta_e2000<T: Float>(lab1: [T; 3], lab2: [T; 3]) -> Result<T, Error> {
     let radicand = value(radicand)?;
     value(radicand.max(T::ZERO).sqrt())
 }
+
+#[rustfmt::skip]
+#[path = "generated/color.rs"]
+mod forms;
+pub use forms::*;

@@ -392,3 +392,8 @@ pub fn bragg_bandwidth<T: Float>(high: T, low: T) -> Result<T, Error> {
                 .atan2(T::TWO * (high.sqrt() * low.sqrt())),
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/quarterwave.rs"]
+mod forms;
+pub use forms::*;

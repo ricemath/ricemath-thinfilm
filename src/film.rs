@@ -523,3 +523,8 @@ pub fn film_thickness_from_fringes<T: Float>(
     let q = real_q(ambient, film_index, angle)?;
     value((wavelength_1 * wavelength_2) / ((T::TWO * q) * gap))
 }
+
+#[rustfmt::skip]
+#[path = "generated/film.rs"]
+mod forms;
+pub use forms::*;

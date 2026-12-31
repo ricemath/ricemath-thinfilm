@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+brewster_angle	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+critical_angle	yes	native	yes	rounded	yes		2.0_f64, 1.0	
+refraction_angle	yes	native	yes	rounded	yes		1.5_f64, 1.0, 0.0	
+tir_phase_shifts	yes	native	yes	rounded	yes		1.5_f64, 1.0, 1.0	
+tir_phase_difference	yes	native	yes	rounded	yes		1.5_f64, 1.0, 1.0	
+penetration_depth	yes	native	yes	rounded	yes		1.5_f64, 1.0, 1.0, 550.0	

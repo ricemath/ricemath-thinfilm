@@ -742,3 +742,8 @@ pub fn stack_absorption_density<T: Float>(
     let position = (wavelength, angle, layer, depth);
     profile(polarization, ambient, layers, substrate, position).and_then(|result| value(result.1))
 }
+
+#[rustfmt::skip]
+#[path = "generated/stack.rs"]
+mod forms;
+pub use forms::*;

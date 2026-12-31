@@ -656,3 +656,8 @@ pub fn incoherent_stack_absorptance<T: Float>(
     let (r, t) = incoherent_stack_terms(polarization, ambient, layers, exit, wavelength, angle)?;
     value(T::ONE - r - t)
 }
+
+#[rustfmt::skip]
+#[path = "generated/incoherent.rs"]
+mod forms;
+pub use forms::*;

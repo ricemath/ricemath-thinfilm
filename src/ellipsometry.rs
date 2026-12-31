@@ -322,3 +322,8 @@ pub fn pseudo_dielectric_from_angles<T: Float>(
         angle,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/ellipsometry.rs"]
+mod forms;
+pub use forms::*;

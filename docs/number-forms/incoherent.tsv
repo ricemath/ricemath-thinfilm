@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+internal_transmittance	yes	native	yes	rounded	yes		?	
+cascade_reflectance	yes	native	yes	rounded	yes		0.25_f64, 0.5, 0.25, 0.5, 0.25, 0.0	
+cascade_transmittance	yes	native	yes	rounded	yes		0.5_f64, 0.25, 0.0, 0.5, 0.5	
+slab_reflectance	yes	native	yes	rounded	yes		?	
+slab_transmittance	yes	native	yes	rounded	yes		?	
+incoherent_stack_reflectance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[], 1.0, 550.0, 0.0	?
+incoherent_stack_transmittance	yes	native	-	rounded	yes		?	?
+incoherent_stack_absorptance	yes	native	-	rounded	yes		?	?

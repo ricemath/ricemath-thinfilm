@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+tristimulus	yes	native	-	rounded	yes		&[1.0_f64], &[2.0], &[4.0], &[1.0]	?
+chromaticity	yes	native	-	-	-			?
+cielab	yes	native	-	-	-			?
+xyz_from_cielab	yes	native	-	-	-			?
+cielch	yes	native	-	-	-			?
+delta_e76	yes	native	-	-	-			?
+delta_e2000	yes	native	-	-	-			?

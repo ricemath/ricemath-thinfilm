@@ -226,7 +226,7 @@ mod tests {
     fn a_pair_and_a_fraction_are_equal() {
         let third = Fraction::new(1, 3);
         assert_eq!((1_i64, 3_i64).to_fraction(), third);
-        assert_eq!(Fraction::new(1, 3).to_fraction(), third);
+        assert_eq!(Fraction::new(1, 3).and_then(|f| f.to_fraction()), third);
     }
 
     #[test]

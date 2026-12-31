@@ -150,6 +150,12 @@ TYPES = """\
     real(c_double) :: thickness
   end type rm_layer
 """
+VERSION_RAW = """
+    function rm_thinfilm_version() bind(C, name="rm_thinfilm_version") result(text)
+      import :: c_ptr
+      type(c_ptr) :: text
+    end function rm_thinfilm_version
+"""
 GEN = (
     "! Written by fortran/gen/gen_binding.py from capi/include/ricemath_thinfilm.h. "
     "Do not edit by hand.\n"
@@ -160,9 +166,10 @@ GEN = (
     + "  implicit none\n  private\n\n"
     + TYPES
     + "\n  public :: "
-    + ", ".join(c for c, _, _ in fns).replace(", ", ", &\n      ")
+    + ", ".join([c for c, _, _ in fns] + ["rm_thinfilm_version"]).replace(", ", ", &\n      ")
     + "\n\n  interface\n"
     + "\n".join(RAW)
+    + VERSION_RAW
     + "  end interface\nend module ricemath_thinfilm_c\n"
 )
 (ROOT / "fortran/src/ricemath_thinfilm.f90").write_text(
@@ -172,7 +179,7 @@ GEN = (
     + "  public :: RM_OK, RM_INVALID_INPUT, RM_NO_VALUE, RM_NULL_POINTER, RM_PANIC, "
     + "RM_UNKNOWN_ERROR\n"
     + "  public :: RM_POLARIZATION_S, RM_POLARIZATION_P, RM_MAX_LAYERS, rm_error_detail, rm_layer\n"
-    + "  public :: thinfilm_detail_text\n  public :: "
+    + "  public :: thinfilm_detail_text, thinfilm_version\n  public :: "
     + ", ".join(NAMES).replace(", ", ", &\n      ")
     + "\n\ncontains\n\n"
     + """\
@@ -188,6 +195,20 @@ GEN = (
     allocate (character(len=i - 1) :: text)
     text = transfer(detail%reason(1:i - 1), text)
   end function thinfilm_detail_text
+
+  function thinfilm_version() result(text)
+    character(len=:), allocatable :: text
+    character(kind=c_char), pointer :: p(:)
+    integer :: i
+    call c_f_pointer(rm_thinfilm_version(), p, [64])
+    i = 1
+    do while (i < 64)
+      if (p(i) == c_null_char) exit
+      i = i + 1
+    end do
+    allocate (character(len=i - 1) :: text)
+    text = transfer(p(1:i - 1), text)
+  end function thinfilm_version
 
 """
     + "\n".join(WR)

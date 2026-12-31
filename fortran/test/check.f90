@@ -284,6 +284,12 @@ contains
     type(rm_layer) :: ly(1)
     integer :: st
 
+    if (len(thinfilm_version()) < 5) then
+      call fail('version')
+    else if (scan(thinfilm_version()(1:1), '0123456789') /= 1) then
+      call fail('version text')
+    end if
+
     st = thinfilm_ideal_ar_index(1.0_dp, 2.25_dp, n_ideal)
     if (st /= RM_OK .or. .not. near(n_ideal, 1.5_dp, 1.0e-12_dp)) call fail('ideal_ar_index')
 

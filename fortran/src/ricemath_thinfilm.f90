@@ -7,7 +7,7 @@ module ricemath_thinfilm
 
   public :: RM_OK, RM_INVALID_INPUT, RM_NO_VALUE, RM_NULL_POINTER, RM_PANIC, RM_UNKNOWN_ERROR
   public :: RM_POLARIZATION_S, RM_POLARIZATION_P, RM_MAX_LAYERS, rm_error_detail, rm_layer
-  public :: thinfilm_detail_text
+  public :: thinfilm_detail_text, thinfilm_version
   public :: thinfilm_normal_index, &
       thinfilm_fresnel_reflection, &
       thinfilm_fresnel_transmission, &
@@ -82,6 +82,20 @@ contains
     allocate (character(len=i - 1) :: text)
     text = transfer(detail%reason(1:i - 1), text)
   end function thinfilm_detail_text
+
+  function thinfilm_version() result(text)
+    character(len=:), allocatable :: text
+    character(kind=c_char), pointer :: p(:)
+    integer :: i
+    call c_f_pointer(rm_thinfilm_version(), p, [64])
+    i = 1
+    do while (i < 64)
+      if (p(i) == c_null_char) exit
+      i = i + 1
+    end do
+    allocate (character(len=i - 1) :: text)
+    text = transfer(p(1:i - 1), text)
+  end function thinfilm_version
 
   function thinfilm_normal_index(index, tangential_index, out, detail) result(status)
     complex(c_double), intent(in) :: index

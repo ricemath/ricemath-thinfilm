@@ -257,7 +257,9 @@ def self_test() -> None:
         faults = run(root)
         for name in ("handmade_ratio", "handmade_f32"):
             assert f"docs/pages/functions.md: no single section for {name}" in faults
-            assert any(f"docs/uncertainty-scope.md: {name} is neither documented" in f for f in faults)
+            assert any(
+                f"docs/uncertainty-scope.md: {name} is neither documented" in f for f in faults
+            )
     print("self-test ok")
 
 

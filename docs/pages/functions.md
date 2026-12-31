@@ -107,6 +107,14 @@ Each function takes real numbers of type `f32` or `f64`. The result is `Ok(value
 - **Ellipsometry:** take two stack reflection waves (S and P), then call [ellipsometric_angles](#ellipsometric_angles) or [pseudo_dielectric](#pseudo_dielectric).
 - **Angles:** [brewster_angle](#brewster_angle), [critical_angle](#critical_angle) and [refraction_angle](#refraction_angle) stand alone.
 
+**Number types.** Each function `name` takes `f64`. `name_f32` takes `f32` and rounds one time. `name_u` takes measured numbers (a value with its standard deviation) and gives a value with its standard deviation. `name_ratio` takes integers and exact ratios. Its result is exact when the function has a formula of only `+`, `-`, `*`, `/` and whole powers (for example `quarter_wave_ar_reflectance_ratio`); otherwise it is the `f64` result of the plain function, rounded one time. A 64-bit integer that `f64` cannot hold is an error, not a rounded value. The file `docs/number-forms.tsv` has the list of which form each function has.
+
+- `brewster_angle(1.0_f64, 2.0)` gives `Ok(1.1071487177940904)`.
+- `brewster_angle(1.0_f32, 2.0)` gives `Ok(1.1071488)`.
+- `brewster_angle_u` with measured `1.0 +/- 0.001` and `2.0 +/- 0.001` gives `1.107149 +/- 0.000447`.
+- `brewster_angle_ratio(1_i32, 2_i32)` gives `Ok(1.1071487177940904)`.
+- `quarter_wave_ar_reflectance_ratio(1_i32, 2_i64, 4_u64)` gives `Ok(Fraction { num: 0, den: 1 })`, which is exact.
+
 ![A map of the function groups: angles, one boundary, one film, many layers, thick plates, quarter-wave design, colour and ellipsometry, with arrows for the usual order of calls.](../images/call-map.svg)
 
 The next drawing shows what the angle functions work out at one boundary.

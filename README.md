@@ -130,6 +130,14 @@ Refractive indices, amplitudes and power fractions have no unit.
 `N = n + i k` is a refractive index.
 `xi = n0 sin(theta0)` is the tangential index (no unit).
 A thickness and the vacuum wavelength use one length unit, which you choose.
+
+**Number types.** Each function `name` takes `f64`. `name_f32` takes `f32` and rounds one time. `name_u` takes measured numbers (a value with its standard deviation) and gives a value with its standard deviation. `name_ratio` takes integers and exact ratios. Its result is exact when the function has a formula of only `+`, `-`, `*`, `/` and whole powers (for example `quarter_wave_ar_reflectance_ratio`); otherwise it is the `f64` result of the plain function, rounded one time. A 64-bit integer that `f64` cannot hold is an error, not a rounded value. The file `docs/number-forms.tsv` has the list of which form each function has.
+
+- `brewster_angle(1.0_f64, 2.0)` gives `Ok(1.1071487177940904)`.
+- `brewster_angle(1.0_f32, 2.0)` gives `Ok(1.1071488)`.
+- `brewster_angle_u` with measured `1.0 +/- 0.001` and `2.0 +/- 0.001` gives `1.107149 +/- 0.000447`.
+- `brewster_angle_ratio(1_i32, 2_i32)` gives `Ok(1.1071487177940904)`.
+- `quarter_wave_ar_reflectance_ratio(1_i32, 2_i64, 4_u64)` gives `Ok(Fraction { num: 0, den: 1 })`, which is exact.
 An incidence angle is in radians.
 
 The index below lists the 30 functions in groups. Each name links to its section.

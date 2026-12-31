@@ -1,0 +1,1 @@
+- THINFILM-NUMBER-FORMS-INDEX: `docs/number-forms.tsv` lists the number forms of each function; the gate step `--check --complete` fails on a new function with no line. The README and the function page explain the `f64`, `f32`, measured and ratio forms.

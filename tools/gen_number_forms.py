@@ -4,6 +4,7 @@ Run with ``python3 -I tools/gen_number_forms.py``. ``--write MODULE`` refreshes
 one module's list and generated forms. ``--check`` checks listed modules;
 ``--complete`` also requires a list for every module. ``--join`` joins lists.
 """
+
 from __future__ import annotations
 
 import re
@@ -83,9 +84,7 @@ def check(*, complete: bool) -> None:
     )
     missing = sorted(set(modules()) - set(listed))
     faults = (
-        [f"{m}: no docs/number-forms/{m}.tsv; run --write {m}" for m in missing]
-        if complete
-        else []
+        [f"{m}: no docs/number-forms/{m}.tsv; run --write {m}" for m in missing] if complete else []
     )
     for module in listed:
         expected = expected_list(module)

@@ -12,6 +12,7 @@ PATH="$PATH:${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modu
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-fixed
+if cobc --help 2>&1 | grep -q -- "-fformat"; then COBOL_COLUMNS=-fformat=variable; else COBOL_COLUMNS=-ftext-column=255; fi
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel"
 
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
@@ -88,7 +89,7 @@ lint_fortran() { # a file waits until the modules that it uses exist
 lint_cobol() {
     books=$(files cobol '*.cpy' | sed 's|/[^/]*$||; s|^|-I |' | sort -u)
     for f in $(files cobol '*.cbl' '*.cob'); do
-        cobc -fsyntax-only -Wall $COBOL_FORM $books "$f" || return 1
+        cobc -fsyntax-only -Wall $COBOL_FORM -fnot-reserved=DETAIL,SD $COBOL_COLUMNS $books "$f" || return 1
     done
 }
 

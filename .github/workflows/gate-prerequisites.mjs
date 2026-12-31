@@ -28,7 +28,7 @@ function sandbox(t) {
   return dir;
 }
 
-function runGate(t, { missing, target, rustupFails, module, component } = {}) {
+function runGate(t, { missing, target, rustupFails, module, component, reviewBase } = {}) {
   const home = sandbox(t);
   const bin = join(home, 'bin');
   mkdirSync(bin);
@@ -53,7 +53,7 @@ exit 73`;
     if (name !== module) mkdirSync(join(jsTools, 'node_modules', name), { recursive: true });
   }
   return spawnSync('/bin/bash', [gate], {
-    env: { HOME: home, PATH: bin, RICEMATH_JS_TOOLS: jsTools },
+    env: { HOME: home, PATH: bin, RICEMATH_JS_TOOLS: jsTools, ...(reviewBase ? { SKYBUILD_REVIEW_BASE: reviewBase } : {}) },
     encoding: 'utf8', timeout: 5000,
   });
 }
@@ -107,6 +107,19 @@ test('preflight reports multiple missing tools in one run', (t) => {
   const result = runGate(t, { missing: ['gcc', 'node'] });
   failsEarly(result, 'gcc');
   assert.match(result.stderr, /MISSING TOOL: node/);
+});
+
+test('review shortcut cannot bypass missing prerequisites', (t) => {
+  failsEarly(runGate(t, { missing: 'gcc', reviewBase: 'HEAD' }), 'gcc');
+});
+
+test('language gates do not skip missing tools', () => {
+  for (const path of ['kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh',
+    'tools/gate.d/10-language-functions.sh', 'tools/gate.d/12-number-forms.sh',
+    'tools/gate.d/20-lint-script.sh', 'tools/python/sdist_install_check.sh']) {
+    const text = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(text, /SKIPPED:/, path);
+  }
 });
 
 for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {

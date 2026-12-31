@@ -202,7 +202,9 @@ def main() -> None:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
         # Keep each function together and both copies below the task's line budget.
         text = (
-            '{\n "library": ' + json.dumps(data["library"]) + ',\n "groups": '
+            '{\n "library": '
+            + json.dumps(data["library"])
+            + ',\n "groups": '
             + json.dumps(data["groups"], ensure_ascii=False)
             + ',\n "functions": [\n'
             + ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in data["functions"])

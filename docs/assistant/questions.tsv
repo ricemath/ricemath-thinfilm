@@ -1,0 +1,50 @@
+At what angle does polarized light stop reflecting from clear glass?	brewster_angle
+When does light start staying entirely inside a glass prism?	critical_angle
+Which direction does a ray bend after entering glass?	refraction_angle
+What are both polarization phase shifts during total internal reflection?	tir_phase_shifts
+What phase delay does a Fresnel rhomb give between polarizations?	tir_phase_difference
+How far does an evanescent field reach beyond a reflecting surface?	penetration_depth
+What are the three colour values of my reflection spectrum?	tristimulus
+Where does this colour sit on a chart apart from brightness?	chromaticity
+What are the lightness and colour axes relative to my reference white?	cielab
+How do I recover XYZ from Lab coordinates?	xyz_from_cielab
+What is the hue and colour strength from Lab coordinates?	cielch
+How far apart are two colours using the 1976 rule?	delta_e76
+How different are these colours using the 2000 perceptual correction?	delta_e2000
+What is the refractive index component normal to a surface?	normal_index
+What is the reflected wave amplitude at a smooth boundary?	fresnel_reflection
+What fraction of power does a bare glass surface reflect?	interface_reflectance
+How much light power passes through a smooth surface?	interface_transmittance
+What reflection amplitude does the Nevot Croce roughness factor give?	rough_reflection
+How does Gaussian surface height variation reduce a reflected wave?	debye_waller_reflection
+What is the transmitted wave amplitude at a rough boundary?	rough_transmission
+What fraction of light power reflects from a rough surface?	rough_interface_reflectance
+What is the reflected wave size and phase from one thin coating?	film_reflection
+How much light does one thin coating reflect?	film_reflectance
+How much light passes through one thin coating?	film_transmittance
+What phase does light accumulate across a thin coating?	film_phase_thickness
+At what wavelength is an interference peak of this clear film?	film_extremum_wavelength
+How thick is my coating from two adjacent peaks in its spectrum?	film_thickness_from_fringes
+What fraction of light survives a single pass inside an absorbing layer?	internal_transmittance
+What reflected power results from repeated bounces between two surfaces?	cascade_reflectance
+How much light passes through a thick window without fringes?	slab_transmittance
+What share of light reflects from many thick layers without fringes?	incoherent_stack_reflectance
+How much light is absorbed in many thick layers without fringes?	incoherent_stack_absorptance
+How thick should a quarter wavelength coating be?	quarter_wave_thickness
+How strongly does a layer pair mirror reflect at its design wavelength?	bragg_reflectance
+What material index gives zero reflection with a single coating?	ideal_ar_index
+What residual reflection does a quarter wave antireflection coating have?	quarter_wave_ar_reflectance
+What two thicknesses give zero reflection at one design wavelength?	v_coat_thicknesses
+How wide is the high reflection band of a quarter wave mirror?	bragg_bandwidth
+What fraction of light reflects from a coherent multilayer coating?	stack_reflectance
+What fraction of light passes through a coherent multilayer filter?	stack_transmittance
+How much light does the entire coherent coating absorb?	stack_absorptance
+How much incident power is absorbed in one selected layer?	stack_layer_absorptance
+What are the absorbed shares for every layer of a coating?	stack_layer_absorptances
+What is the net light power flowing at a depth inside a layer?	stack_flux_at
+What is the local heating per unit depth inside a coating?	stack_absorption_density
+What polarization amplitude and phase angles follow from two reflected waves?	ellipsometric_angles
+What apparent dielectric response follows from two reflected polarization waves?	pseudo_dielectric
+What polarization angles would an ellipsometer see for a multilayer coating?	stack_ellipsometric_angles
+What is the complex reflection ratio from psi and delta?	rho_from_angles
+What are the normalized polarization components from amplitude and phase angles?	ellipsometric_nsc

@@ -1422,7 +1422,7 @@
       {
        "index": {
         "re": 1.5,
-        "im": 0
+        "im": 0.1
        },
        "thickness": 100.0
       }
@@ -1724,7 +1724,7 @@
      "layer": {
       "index": {
        "re": 1.5,
-       "im": 0
+       "im": 0.1
       },
       "thickness": 100.0
      },
@@ -1874,8 +1874,8 @@
    "example": {
     "arguments": {
      "r_p": {
-      "re": 0.2,
-      "im": 0
+      "re": 0.1,
+      "im": 0.0
      },
      "r_s": {
       "re": -0.2,
@@ -2072,7 +2072,7 @@
     "arguments": {
      "incident": 1.0,
      "transmitted": 1.5,
-     "angle": 0.0
+     "angle": 0.5
     },
     "result": null
    },
@@ -2509,7 +2509,7 @@
       {
        "index": {
         "re": 1.5,
-        "im": 0
+        "im": 0.1
        },
        "thickness": 100.0
       }
@@ -3455,7 +3455,7 @@
     "arguments": {
      "ambient": 1.0,
      "outer": 1.38,
-     "inner": 2.1,
+     "inner": 1.7,
      "substrate": 1.52,
      "wavelength": 600.0
     },

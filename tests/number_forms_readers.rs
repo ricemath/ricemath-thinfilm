@@ -2,10 +2,16 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
+
+use tool_present::tool_present;
 
 #[test]
 fn php_documentation_reader_excludes_only_generated_declarations() {
     // Given generated and hand-written forms, only generated declarations leave the page inventory.
+    if !tool_present("python3", "--version") {
+        return; // the unpacked crate package has no python3
+    }
     let output = std::process::Command::new("python3")
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .args([

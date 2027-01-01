@@ -1,4 +1,6 @@
-# Exact fractions stay integer ratios; cited marks measurements, exact-ok marks limits or constants.
+# Exact fractions stay integer ratios; accept only binary-exact decimals unless marked.
+# cited: source (or cited-begin:/cited-end) marks measurements; exact-ok: reason marks limits.
+# exact-ok-begin: formula or generator / exact-ok-end marks mathematical constant tables.
 """Check Rust decimal tokens for exact binary values using only the standard library."""
 
 from __future__ import annotations
@@ -68,6 +70,7 @@ def tokens(text: str) -> tuple[dict[int, list[str]], dict[int, str]]:
     numbers: dict[int, list[str]] = defaultdict(list)
     comments: dict[int, str] = {}
     pos, line = 0, 1
+    previous = ""
     while pos < len(text):
         if (pos == 0 or text[pos - 1] == "\n") and CUTOFF.match(text, pos):
             break
@@ -81,8 +84,12 @@ def tokens(text: str) -> tuple[dict[int, list[str]], dict[int, str]]:
                 number = NUMBER.match(text, pos)
                 identifier = IDENTIFIER.match(text, pos)
                 end = number.end() if number else identifier.end() if identifier else pos + 1
-                if number and (pos == 0 or text[pos - 1] != "."):
+                if text.startswith("..", pos):
+                    end = pos + 2
+                if number and previous != ".":
                     numbers[line].append(number[0])
+                if not text[pos:end].isspace():
+                    previous = text[pos:end]
         line += text.count("\n", pos, end)
         pos = end
     return numbers, comments
@@ -152,7 +159,7 @@ def self_test() -> int:
         '"escaped \\" 0.1"; r###"line\n0.1"###; 2u64; 0xff_u8',
         "/*\n#[cfg(test)]\n*/ 1.0",
         '"\n#[cfg(test)]\n"; 1.0',
-        "1..=2; 1.foo(); pair.0.1; 1.; 2_f64; 0.0e-7",
+        "1..=2; 1.foo(); pair.0.1; 1.; 2_f64; 0.0e-7; pair. 0; pair./*x*/1",
     )
     fails = (
         "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
@@ -162,6 +169,7 @@ def self_test() -> int:
         "// exact-ok-begin: formula\n// exact-ok-end\n0.1",
         "fn f<'a>() { 0.1; }", "/*\n#[cfg(test)]\n*/ 0.1",
         'r#"\n#[cfg(test)]\n"#; 0.1',
+        "1.0..0.1", "1..=0.1", "0.1..2.0",
     )
     for text in passes:
         assert not check_text(text, "case.rs"), f"expected pass: {text!r}"

@@ -2112,6 +2112,10 @@ True
 
 The same function name selects a number form from its real arguments. Python
 `float` arguments keep the existing double-precision calculation and output bits.
+Complex inputs accept Python `complex` or `Complex`. A layer is a `Layer` or an
+`(index, thickness)` pair; stacks have at most 64 layers. Floating outputs keep
+their existing scalar, tuple or result class layouts.
+
 With only `int` and `fractions.Fraction` real arguments, the C ratio form is used.
 An exact formula returns a reduced `Fraction`; other formulas return the usual
 floating result. Integer inputs and Fraction numerators and denominators must fit
@@ -2151,6 +2155,89 @@ forms are unavailable:
 
 `tristimulus`, `pseudo_dielectric`, `stack_ellipsometric_angles`, `film_reflection`, `film_transmission`, `film_reflectance`, `film_transmittance`, `film_phase_thickness`, `normal_index`, `fresnel_reflection`, `fresnel_transmission`, `interface_reflectance`, `interface_transmittance`, `rough_reflection`, `debye_waller_reflection`, `rough_transmission`, `rough_interface_reflectance`, `stack_reflection`, `stack_transmission`, `stack_reflectance`, `stack_transmittance`, `stack_absorptance`, `stack_layer_absorptance`, `stack_flux_at`, `stack_absorption_density`.
 
-These registry functions have no existing Python binding, so their number forms are unavailable: .
-
 A form marked `-` in the number-form registry is unavailable.
+
+## Accuracy
+
+- The test suite compares the results with the mpmath library, which computes with 60 digits.
+- It also checks properties, for example that reflectance plus transmittance is 1 for layers that do not absorb.
+- Each check has a tolerance that is a small multiple of machine epsilon: 2^-52 for `float` and 2^-23 for `_f32`.
+- The validation report has 6958 compared cases. The largest error is 46.499 units of the tolerance scale. The bound is 256 units.
+- See the [validation report](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/validation-report.json).
+
+Not in this language: chromaticity_batch, delta_e76_batch, ideal_ar_index_batch, batch_kernel. The batch functions are in the Rust library only.
+
+## Numbers with an uncertainty
+
+The functions above are unchanged. If you want the uncertainty of a result, pass numbers that carry an uncertainty instead of plain `float` values. An uncertain number is any object that has the attributes `nominal` and `std_dev` and the arithmetic operators of a number. The package does not import an uncertainty package and does not need one. The call uses the same function name.
+
+Plain call and uncertain call side by side:
+
+```python
+import pyrmaththinfilm as thinfilm
+
+
+class Num:
+    """A small uncertain number: nominal, std_dev and the operators the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Num(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, k):
+        return Num(k * self.nominal, abs(k) * self.std_dev)
+
+    def __radd__(self, c):
+        return Num(c + self.nominal, self.std_dev)
+
+
+plain = thinfilm.brewster_angle(1.0, 1.5)
+uncertain = thinfilm.brewster_angle(1.0, Num(1.5, 0.01))
+print(f"{plain:.6f}")
+print(f"{uncertain.nominal:.6f} {uncertain.std_dev:.6f}")
+```
+
+```text
+0.982794
+0.982794 0.003077
+```
+
+- Plain calls do not change. A call with plain numbers returns the same type and the same bits as before, and the uncertainty code is not loaded.
+- A call with an uncertain input returns an uncertain result of the same kind as your input. A function with two or more outputs returns its usual record, with an uncertain number in each field and a dictionary `unavailable` that names each field that has no value.
+- If you use one uncertain input in two calls and subtract the results, the standard deviation is the one of the combined derivative, not the one of two independent values.
+- A point where the C function gives an error raises the same error class as a plain call. The message names the input or output. Near a corner or an input limit (within 2 `std_dev`), you get the result and a `NearLimitWarning` that names the input.
+- Array inputs and integer parameters do not take uncertain numbers.
+
+For a worked example, warnings, unavailable outputs and correlated inputs, read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+## Release notes
+
+Newest first. The [full change log](https://github.com/ricemath/ricemath-thinfilm/blob/main/CHANGELOG.md) has every change.
+
+### 0.1.2 (2026-12-14)
+
+- Nothing yet.
+
+### 0.1.1 (2026-12-10)
+
+- First release of `pyrmaththinfilm` on PyPI.
+- It has every function of the library, in `float` and in `_f32` form.
+- Errors are Python exceptions: `InvalidInputError` is also a `ValueError`, and `NoValueError` is also an `ArithmeticError`.
+- It has type hints and a `py.typed` marker.
+
+### 0.1.0
+
+- No Python package. This release is the Rust crate only.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-thinfilm/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-thinfilm/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -110,12 +110,17 @@ def _render() -> dict[Path, str]:
         + "\n"
     )
     stub = _stub(forms)
-    page = (ROOT / "python/README.md").read_text().split("\n## Number types\n")[0]
+    page, _, tail = (ROOT / "python/README.md").read_text().partition("\n## Number types\n")
+    _, heading, suffix = tail.partition("\n## ")
     page += """
 ## Number types
 
 The same function name selects a number form from its real arguments. Python
 `float` arguments keep the existing double-precision calculation and output bits.
+Complex inputs accept Python `complex` or `Complex`. A layer is a `Layer` or an
+`(index, thickness)` pair; stacks have at most 64 layers. Floating outputs keep
+their existing scalar, tuple or result class layouts.
+
 With only `int` and `fractions.Fraction` real arguments, the C ratio form is used.
 An exact formula returns a reduced `Fraction`; other formulas return the usual
 floating result. Integer inputs and Fraction numerators and denominators must fit
@@ -155,11 +160,14 @@ forms are unavailable:
 
 """
     page += ", ".join("`" + n + "`" for n in aggregates) + ".\n\n"
-    page += (
-        "These registry functions have no existing Python binding, so their number forms "
-        "are unavailable: " + ", ".join("`" + n + "`" for n in absent) + ".\n\n"
-    )
+    if absent:
+        page += (
+            "These registry functions have no existing Python binding, so their number forms "
+            "are unavailable: " + ", ".join("`" + n + "`" for n in absent) + ".\n\n"
+        )
     page += "A form marked `-` in the number-form registry is unavailable.\n"
+    if heading:
+        page += "\n## " + suffix
     return {
         PACKAGE / "_number_forms.py": source,
         ROOT / "python/tests/number_examples.py": example_source,

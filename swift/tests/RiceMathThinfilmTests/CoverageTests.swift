@@ -50,6 +50,10 @@ final class CoverageTests: XCTestCase {
         for name in names where !name.hasSuffix("_f32") && !name.hasSuffix("_f32_u")
             && !name.contains("_propagate") && !name.hasSuffix("_u")
             && !["error_kind", "error_kind_name", "version", "uncertain_note_text"].contains(name) {
+            // The forms of this language come with its own task.
+            let base = name.hasSuffix("_ratio") ? String(name.dropLast(6))
+                : name.hasSuffix("_i64") ? String(name.dropLast(4)) : name
+            if base != name && names.contains(base) { continue }
             XCTAssertTrue(names.contains(name + "_f32"), "no float form of \(name)")
         }
     }

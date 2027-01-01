@@ -8,6 +8,14 @@ use super::{
 
 /// Exact-input ratio form of `brewster_angle`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::angles::brewster_angle_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -42,6 +50,14 @@ pub unsafe extern "C" fn rm_thinfilm_brewster_angle_ratio(
 
 /// Exact-input i64 form of `brewster_angle`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::angles::brewster_angle_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -76,6 +92,14 @@ pub unsafe extern "C" fn rm_thinfilm_brewster_angle_i64(
 
 /// Exact-input ratio form of `critical_angle`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::angles::critical_angle_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -110,6 +134,14 @@ pub unsafe extern "C" fn rm_thinfilm_critical_angle_ratio(
 
 /// Exact-input i64 form of `critical_angle`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::angles::critical_angle_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -144,6 +176,14 @@ pub unsafe extern "C" fn rm_thinfilm_critical_angle_i64(
 
 /// Exact-input ratio form of `refraction_angle`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::angles::refraction_angle_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -180,6 +220,14 @@ pub unsafe extern "C" fn rm_thinfilm_refraction_angle_ratio(
 
 /// Exact-input i64 form of `refraction_angle`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::angles::refraction_angle_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -216,6 +264,14 @@ pub unsafe extern "C" fn rm_thinfilm_refraction_angle_i64(
 
 /// Exact-input ratio form of `tir_phase_shifts`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::angles::tir_phase_shifts_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 2 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -252,6 +308,14 @@ pub unsafe extern "C" fn rm_thinfilm_tir_phase_shifts_ratio(
 
 /// Exact-input i64 form of `tir_phase_shifts`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::angles::tir_phase_shifts_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 2 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -288,6 +352,14 @@ pub unsafe extern "C" fn rm_thinfilm_tir_phase_shifts_i64(
 
 /// Exact-input ratio form of `tir_phase_difference`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::angles::tir_phase_difference_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -325,6 +397,14 @@ pub unsafe extern "C" fn rm_thinfilm_tir_phase_difference_ratio(
 
 /// Exact-input i64 form of `tir_phase_difference`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::angles::tir_phase_difference_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -362,6 +442,14 @@ pub unsafe extern "C" fn rm_thinfilm_tir_phase_difference_i64(
 
 /// Exact-input ratio form of `penetration_depth`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::angles::penetration_depth_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -405,6 +493,14 @@ pub unsafe extern "C" fn rm_thinfilm_penetration_depth_ratio(
 
 /// Exact-input i64 form of `penetration_depth`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::angles::penetration_depth_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -448,6 +544,14 @@ pub unsafe extern "C" fn rm_thinfilm_penetration_depth_i64(
 
 /// Exact-input ratio form of `rho_from_angles`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::ellipsometry::rho_from_angles_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -483,6 +587,14 @@ pub unsafe extern "C" fn rm_thinfilm_rho_from_angles_ratio(
 
 /// Exact-input i64 form of `rho_from_angles`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::ellipsometry::rho_from_angles_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -518,6 +630,14 @@ pub unsafe extern "C" fn rm_thinfilm_rho_from_angles_i64(
 
 /// Exact-input ratio form of `ellipsometric_nsc`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::ellipsometry::ellipsometric_nsc_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 3 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -552,6 +672,14 @@ pub unsafe extern "C" fn rm_thinfilm_ellipsometric_nsc_ratio(
 
 /// Exact-input i64 form of `ellipsometric_nsc`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::ellipsometry::ellipsometric_nsc_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 3 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -586,6 +714,14 @@ pub unsafe extern "C" fn rm_thinfilm_ellipsometric_nsc_i64(
 
 /// Exact-input ratio form of `pseudo_dielectric_from_angles`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::ellipsometry::pseudo_dielectric_from_angles_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -627,6 +763,14 @@ pub unsafe extern "C" fn rm_thinfilm_pseudo_dielectric_from_angles_ratio(
 
 /// Exact-input i64 form of `pseudo_dielectric_from_angles`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::ellipsometry::pseudo_dielectric_from_angles_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -668,6 +812,14 @@ pub unsafe extern "C" fn rm_thinfilm_pseudo_dielectric_from_angles_i64(
 
 /// Exact-input ratio form of `film_extremum_wavelength`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::film::film_extremum_wavelength_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -717,6 +869,14 @@ pub unsafe extern "C" fn rm_thinfilm_film_extremum_wavelength_ratio(
 
 /// Exact-input i64 form of `film_extremum_wavelength`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::film::film_extremum_wavelength_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -766,6 +926,14 @@ pub unsafe extern "C" fn rm_thinfilm_film_extremum_wavelength_i64(
 
 /// Exact-input ratio form of `film_thickness_from_fringes`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::film::film_thickness_from_fringes_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -819,6 +987,14 @@ pub unsafe extern "C" fn rm_thinfilm_film_thickness_from_fringes_ratio(
 
 /// Exact-input i64 form of `film_thickness_from_fringes`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::film::film_thickness_from_fringes_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -872,6 +1048,14 @@ pub unsafe extern "C" fn rm_thinfilm_film_thickness_from_fringes_i64(
 
 /// Exact-input ratio form of `cascade_reflectance`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::incoherent::cascade_reflectance_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -941,6 +1125,14 @@ pub unsafe extern "C" fn rm_thinfilm_cascade_reflectance_ratio(
 
 /// Exact-input i64 form of `cascade_reflectance`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::incoherent::cascade_reflectance_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1020,6 +1212,14 @@ pub unsafe extern "C" fn rm_thinfilm_cascade_reflectance_i64(
 
 /// Exact-input ratio form of `cascade_transmittance`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::incoherent::cascade_transmittance_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1080,6 +1280,14 @@ pub unsafe extern "C" fn rm_thinfilm_cascade_transmittance_ratio(
 
 /// Exact-input i64 form of `cascade_transmittance`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::incoherent::cascade_transmittance_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1150,6 +1358,14 @@ pub unsafe extern "C" fn rm_thinfilm_cascade_transmittance_i64(
 
 /// Exact-input ratio form of `quarter_wave_thickness`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::quarterwave::quarter_wave_thickness_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1190,6 +1406,14 @@ pub unsafe extern "C" fn rm_thinfilm_quarter_wave_thickness_ratio(
 
 /// Exact-input i64 form of `quarter_wave_thickness`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::quarterwave::quarter_wave_thickness_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1231,6 +1455,14 @@ pub unsafe extern "C" fn rm_thinfilm_quarter_wave_thickness_i64(
 
 /// Exact-input ratio form of `bragg_reflectance`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::quarterwave::bragg_reflectance_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1272,6 +1504,14 @@ pub unsafe extern "C" fn rm_thinfilm_bragg_reflectance_ratio(
 
 /// Exact-input i64 form of `bragg_reflectance`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::quarterwave::bragg_reflectance_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1313,6 +1553,14 @@ pub unsafe extern "C" fn rm_thinfilm_bragg_reflectance_i64(
 
 /// Exact-input ratio form of `ideal_ar_index`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::quarterwave::ideal_ar_index_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1347,6 +1595,14 @@ pub unsafe extern "C" fn rm_thinfilm_ideal_ar_index_ratio(
 
 /// Exact-input i64 form of `ideal_ar_index`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::quarterwave::ideal_ar_index_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1381,6 +1637,14 @@ pub unsafe extern "C" fn rm_thinfilm_ideal_ar_index_i64(
 
 /// Exact-input ratio form of `quarter_wave_ar_reflectance`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::quarterwave::quarter_wave_ar_reflectance_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1420,6 +1684,14 @@ pub unsafe extern "C" fn rm_thinfilm_quarter_wave_ar_reflectance_ratio(
 
 /// Exact-input i64 form of `quarter_wave_ar_reflectance`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::quarterwave::quarter_wave_ar_reflectance_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1459,6 +1731,14 @@ pub unsafe extern "C" fn rm_thinfilm_quarter_wave_ar_reflectance_i64(
 
 /// Exact-input ratio form of `v_coat_thicknesses`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::quarterwave::v_coat_thicknesses_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 2 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1508,6 +1788,14 @@ pub unsafe extern "C" fn rm_thinfilm_v_coat_thicknesses_ratio(
 
 /// Exact-input i64 form of `v_coat_thicknesses`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::quarterwave::v_coat_thicknesses_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 2 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1557,6 +1845,14 @@ pub unsafe extern "C" fn rm_thinfilm_v_coat_thicknesses_i64(
 
 /// Exact-input ratio form of `bragg_bandwidth`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::quarterwave::bragg_bandwidth_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.
@@ -1591,6 +1887,14 @@ pub unsafe extern "C" fn rm_thinfilm_bragg_bandwidth_ratio(
 
 /// Exact-input i64 form of `bragg_bandwidth`.
 ///
+/// # Usage
+/// Pass exact scalar inputs and a caller-owned result buffer.
+/// # Examples
+/// The Number types section of `docs/c-api.md` shows checked calls and outputs.
+/// # See also
+/// [`ricemath_thinfilm::quarterwave::bragg_bandwidth_ratio`].
+/// # Errors
+/// Returns a nonzero status for invalid inputs or an exact result outside `rm_ratio`.
 /// # Safety
 /// `out` holds 1 aligned writable result values.
 /// Optional `detail` is writable and disjoint.

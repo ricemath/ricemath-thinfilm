@@ -12,6 +12,10 @@ hdr = (ROOT / "capi/include/ricemath_thinfilm.h").read_text().splitlines()
 fns = []
 for line in hdr:
     m = re.match(r"int32_t (rm_thinfilm_(\w+))\((.*)\);", line)
+    # The forms of this language come with its own task; other unknown types still fail.
+    if m and m.group(2).endswith(("_ratio", "_i64")) and any(
+            "rm_thinfilm_" + m.group(2).rsplit("_", 1)[0] + "(" in row for row in hdr):
+        continue
     if m and not m.group(2).endswith("_f32"):
         fns.append((m.group(1), m.group(2), [a.strip() for a in m.group(3).split(",")]))
 

@@ -29,6 +29,10 @@ def declarations() -> Iterator[tuple[str, bool, list[tuple[str, str, str | None,
     """Yield (base, single, inputs) for each header function."""
     text = (ROOT / "capi/include/ricemath_thinfilm.h").read_text()
     for name, args in re.findall(r"int32_t rm_thinfilm_(\w+)\(([^;]*)\);", text):
+        # The forms of this language come with its own task; other unknown types still fail.
+        if name.endswith(("_ratio", "_i64")) and re.search(
+                r"\brm_thinfilm_" + name.rsplit("_", 1)[0] + r"\(", text):
+            continue
         if name == "error_kind":
             continue
         single = name.endswith("_f32")

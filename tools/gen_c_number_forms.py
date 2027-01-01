@@ -3,7 +3,6 @@
 import csv
 import re
 import runpy
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -30,7 +29,7 @@ def inventory() -> list[tuple[dict[str, str], Function, bool]]:
     return found
 
 
-def output_kind(func: Function, exact: bool) -> tuple[str, int]:
+def output_kind(func: Function, *, exact: bool) -> tuple[str, int]:
     """Return the C output kind and the number of fields."""
     if exact:
         return "RmRatio", 1
@@ -43,7 +42,7 @@ def output_kind(func: Function, exact: bool) -> tuple[str, int]:
 def wrapper(row: dict[str, str], func: Function, form: str) -> str:
     """Render a full exported function; exported names remain visible to source readers."""
     exact = row["ratio"] == "exact"
-    out, count = output_kind(func, exact)
+    out, count = output_kind(func, exact=exact)
     names = [p.name for p in func.params]
     params = [
         f"{p.name}: " + ("RmRatio" if form == "ratio" else "i64")
@@ -56,21 +55,25 @@ def wrapper(row: dict[str, str], func: Function, form: str) -> str:
         f"/// Exact-input {form} form of `{func.name}`.",
         "///",
         "/// # Safety",
-        f"/// `out` holds {count} aligned writable result values. Optional `detail` is writable and disjoint.",
+        f"/// `out` holds {count} aligned writable result values.",
+        "/// Optional `detail` is writable and disjoint.",
         "#[unsafe(no_mangle)]",
         f'pub unsafe extern "C" fn rm_thinfilm_{func.name}_{form}({", ".join(params)}) -> i32 {{',
         "    let result = invoke(|| {",
         "        let inputs = &[" + ", ".join(f'"{n}"' for n in [*names, "out"]) + "];",
-        '        if out.is_null() { return Err(Fault::new(argument_code(RM_THINFILM_NULL_POINTER, "out", inputs), "out", "the pointer is null")); }',
+        "        if out.is_null() { return Err(Fault::new(",
+        'argument_code(RM_THINFILM_NULL_POINTER, "out", inputs), "out", "the pointer is null")); }',
     ]
     for p in func.params:
         if p.kind == "real":
             value = p.name if form == "ratio" else f"integer({p.name})"
             code.append(
-                f'        let {p.name} = fraction({value}, "{p.name}", inputs, {str(not exact).lower()})?;'
+                f'        let {p.name} = fraction({value}, "{p.name}", inputs, '
+                f"{str(not exact).lower()})?;"
             )
     code.append(
-        f"        let value = ricemath_thinfilm::{row['module']}::{func.name}_ratio({', '.join(names)}).map_err(|e| fault_of(&e, inputs))?;"
+        f"        let value = ricemath_thinfilm::{row['module']}::{func.name}_ratio("
+        f"{', '.join(names)}).map_err(|e| fault_of(&e, inputs))?;"
     )
     if exact:
         code.append("        let value = output(value)?;")
@@ -88,7 +91,7 @@ def wrapper(row: dict[str, str], func: Function, form: str) -> str:
     return "\n".join([*code, "        Ok(())", "    });", "    finish(result, detail)", "}", ""])
 
 
-def compare(func: Function, actual: str, expected: str, exact: bool) -> list[str]:
+def compare(func: Function, actual: str, expected: str, *, exact: bool) -> list[str]:
     """Compare result components by bits, or exact numerator and denominator."""
     if exact:
         return [
@@ -140,7 +143,7 @@ def example_test(row: dict[str, str], func: Function) -> str:
     tests = []
     for form in ("ratio", "i64", "f32"):
         exact = row["ratio"] == "exact" and form != "f32"
-        _, count = output_kind(func, exact)
+        _, count = output_kind(func, exact=exact)
         scalar = "f32" if form == "f32" else "f64"
         init = f"0.0_{scalar}" if count == 1 else f"[0.0_{scalar}; {count}]"
         if exact:
@@ -165,7 +168,7 @@ def example_test(row: dict[str, str], func: Function) -> str:
             "Ok(value) => {",
             "assert_eq!(status, 0);",
         ]
-        code += compare(func, "got", "value", exact)
+        code += compare(func, "got", "value", exact=exact)
         code += ["}", "Err(_) => assert_ne!(status, 0),", "}", "}", ""]
         tests.append("\n".join(code))
     return "\n".join(tests)
@@ -175,7 +178,8 @@ def outputs() -> tuple[dict[Path, str], list[str]]:
     """Return generated exports, example tests and explicit aggregate exceptions."""
     source = [
         BANNER,
-        "use super::{Fault, RmRatio, RmThinfilmComplex, RmThinfilmErrorDetail, RM_THINFILM_NULL_POINTER, argument_code, fault_of, finish, invoke};",
+        "use super::{Fault, RmRatio, RmThinfilmComplex, RmThinfilmErrorDetail, "
+        "RM_THINFILM_NULL_POINTER, argument_code, fault_of, finish, invoke};",
         "use super::number_forms::{fraction, integer, output};",
         "",
     ]
@@ -261,14 +265,11 @@ def main() -> int:
     """Write generated files or compare them after rustfmt normalization."""
     files, _ = outputs()
     failed = False
-    rustfmt = shutil.which("rustfmt")
-    if rustfmt is None:
-        raise FileNotFoundError("rustfmt")
     for path, original in files.items():
         text = original
         if path.suffix == ".rs":
             result = subprocess.run(
-                [rustfmt, "--edition", "2024", "--emit", "stdout"],
+                ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
                 input=text,
                 text=True,
                 capture_output=True,

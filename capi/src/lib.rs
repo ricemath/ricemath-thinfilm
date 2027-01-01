@@ -5,9 +5,9 @@
 extern crate std;
 use core::ffi::c_char;
 use ricemath_thinfilm::{Complex, Error, Float, Layer, Polarization};
+mod generated_number_forms;
 mod measured;
 mod number_forms;
-mod generated_number_forms;
 pub use generated_number_forms::*;
 /// An exact signed ratio; a zero denominator is invalid.
 #[repr(C)]

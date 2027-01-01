@@ -9,7 +9,8 @@ use super::{
 /// Exact-input ratio form of `brewster_angle`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_brewster_angle_ratio(
     incident: RmRatio,
@@ -42,7 +43,8 @@ pub unsafe extern "C" fn rm_thinfilm_brewster_angle_ratio(
 /// Exact-input i64 form of `brewster_angle`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_brewster_angle_i64(
     incident: i64,
@@ -75,7 +77,8 @@ pub unsafe extern "C" fn rm_thinfilm_brewster_angle_i64(
 /// Exact-input ratio form of `critical_angle`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_critical_angle_ratio(
     incident: RmRatio,
@@ -108,7 +111,8 @@ pub unsafe extern "C" fn rm_thinfilm_critical_angle_ratio(
 /// Exact-input i64 form of `critical_angle`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_critical_angle_i64(
     incident: i64,
@@ -141,7 +145,8 @@ pub unsafe extern "C" fn rm_thinfilm_critical_angle_i64(
 /// Exact-input ratio form of `refraction_angle`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_refraction_angle_ratio(
     incident: RmRatio,
@@ -176,7 +181,8 @@ pub unsafe extern "C" fn rm_thinfilm_refraction_angle_ratio(
 /// Exact-input i64 form of `refraction_angle`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_refraction_angle_i64(
     incident: i64,
@@ -211,7 +217,8 @@ pub unsafe extern "C" fn rm_thinfilm_refraction_angle_i64(
 /// Exact-input ratio form of `tir_phase_shifts`.
 ///
 /// # Safety
-/// `out` holds 2 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 2 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_tir_phase_shifts_ratio(
     incident: RmRatio,
@@ -246,7 +253,8 @@ pub unsafe extern "C" fn rm_thinfilm_tir_phase_shifts_ratio(
 /// Exact-input i64 form of `tir_phase_shifts`.
 ///
 /// # Safety
-/// `out` holds 2 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 2 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_tir_phase_shifts_i64(
     incident: i64,
@@ -281,7 +289,8 @@ pub unsafe extern "C" fn rm_thinfilm_tir_phase_shifts_i64(
 /// Exact-input ratio form of `tir_phase_difference`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_tir_phase_difference_ratio(
     incident: RmRatio,
@@ -317,7 +326,8 @@ pub unsafe extern "C" fn rm_thinfilm_tir_phase_difference_ratio(
 /// Exact-input i64 form of `tir_phase_difference`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_tir_phase_difference_i64(
     incident: i64,
@@ -353,7 +363,8 @@ pub unsafe extern "C" fn rm_thinfilm_tir_phase_difference_i64(
 /// Exact-input ratio form of `penetration_depth`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_penetration_depth_ratio(
     incident: RmRatio,
@@ -395,7 +406,8 @@ pub unsafe extern "C" fn rm_thinfilm_penetration_depth_ratio(
 /// Exact-input i64 form of `penetration_depth`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_penetration_depth_i64(
     incident: i64,
@@ -437,7 +449,8 @@ pub unsafe extern "C" fn rm_thinfilm_penetration_depth_i64(
 /// Exact-input ratio form of `rho_from_angles`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_rho_from_angles_ratio(
     psi: RmRatio,
@@ -471,7 +484,8 @@ pub unsafe extern "C" fn rm_thinfilm_rho_from_angles_ratio(
 /// Exact-input i64 form of `rho_from_angles`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_rho_from_angles_i64(
     psi: i64,
@@ -505,7 +519,8 @@ pub unsafe extern "C" fn rm_thinfilm_rho_from_angles_i64(
 /// Exact-input ratio form of `ellipsometric_nsc`.
 ///
 /// # Safety
-/// `out` holds 3 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 3 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_ellipsometric_nsc_ratio(
     psi: RmRatio,
@@ -538,7 +553,8 @@ pub unsafe extern "C" fn rm_thinfilm_ellipsometric_nsc_ratio(
 /// Exact-input i64 form of `ellipsometric_nsc`.
 ///
 /// # Safety
-/// `out` holds 3 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 3 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_ellipsometric_nsc_i64(
     psi: i64,
@@ -571,7 +587,8 @@ pub unsafe extern "C" fn rm_thinfilm_ellipsometric_nsc_i64(
 /// Exact-input ratio form of `pseudo_dielectric_from_angles`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_pseudo_dielectric_from_angles_ratio(
     psi: RmRatio,
@@ -611,7 +628,8 @@ pub unsafe extern "C" fn rm_thinfilm_pseudo_dielectric_from_angles_ratio(
 /// Exact-input i64 form of `pseudo_dielectric_from_angles`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_pseudo_dielectric_from_angles_i64(
     psi: i64,
@@ -651,7 +669,8 @@ pub unsafe extern "C" fn rm_thinfilm_pseudo_dielectric_from_angles_i64(
 /// Exact-input ratio form of `film_extremum_wavelength`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_film_extremum_wavelength_ratio(
     ambient: RmRatio,
@@ -699,7 +718,8 @@ pub unsafe extern "C" fn rm_thinfilm_film_extremum_wavelength_ratio(
 /// Exact-input i64 form of `film_extremum_wavelength`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_film_extremum_wavelength_i64(
     ambient: i64,
@@ -747,7 +767,8 @@ pub unsafe extern "C" fn rm_thinfilm_film_extremum_wavelength_i64(
 /// Exact-input ratio form of `film_thickness_from_fringes`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_film_thickness_from_fringes_ratio(
     ambient: RmRatio,
@@ -799,7 +820,8 @@ pub unsafe extern "C" fn rm_thinfilm_film_thickness_from_fringes_ratio(
 /// Exact-input i64 form of `film_thickness_from_fringes`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_film_thickness_from_fringes_i64(
     ambient: i64,
@@ -851,7 +873,8 @@ pub unsafe extern "C" fn rm_thinfilm_film_thickness_from_fringes_i64(
 /// Exact-input ratio form of `cascade_reflectance`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_cascade_reflectance_ratio(
     front_reflectance: RmRatio,
@@ -919,7 +942,8 @@ pub unsafe extern "C" fn rm_thinfilm_cascade_reflectance_ratio(
 /// Exact-input i64 form of `cascade_reflectance`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_cascade_reflectance_i64(
     front_reflectance: i64,
@@ -997,7 +1021,8 @@ pub unsafe extern "C" fn rm_thinfilm_cascade_reflectance_i64(
 /// Exact-input ratio form of `cascade_transmittance`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_cascade_transmittance_ratio(
     front_transmittance: RmRatio,
@@ -1056,7 +1081,8 @@ pub unsafe extern "C" fn rm_thinfilm_cascade_transmittance_ratio(
 /// Exact-input i64 form of `cascade_transmittance`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_cascade_transmittance_i64(
     front_transmittance: i64,
@@ -1125,7 +1151,8 @@ pub unsafe extern "C" fn rm_thinfilm_cascade_transmittance_i64(
 /// Exact-input ratio form of `quarter_wave_thickness`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_quarter_wave_thickness_ratio(
     index: RmRatio,
@@ -1164,7 +1191,8 @@ pub unsafe extern "C" fn rm_thinfilm_quarter_wave_thickness_ratio(
 /// Exact-input i64 form of `quarter_wave_thickness`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_quarter_wave_thickness_i64(
     index: i64,
@@ -1204,7 +1232,8 @@ pub unsafe extern "C" fn rm_thinfilm_quarter_wave_thickness_i64(
 /// Exact-input ratio form of `bragg_reflectance`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_bragg_reflectance_ratio(
     high: RmRatio,
@@ -1244,7 +1273,8 @@ pub unsafe extern "C" fn rm_thinfilm_bragg_reflectance_ratio(
 /// Exact-input i64 form of `bragg_reflectance`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_bragg_reflectance_i64(
     high: i64,
@@ -1284,7 +1314,8 @@ pub unsafe extern "C" fn rm_thinfilm_bragg_reflectance_i64(
 /// Exact-input ratio form of `ideal_ar_index`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_ideal_ar_index_ratio(
     ambient: RmRatio,
@@ -1317,7 +1348,8 @@ pub unsafe extern "C" fn rm_thinfilm_ideal_ar_index_ratio(
 /// Exact-input i64 form of `ideal_ar_index`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_ideal_ar_index_i64(
     ambient: i64,
@@ -1350,7 +1382,8 @@ pub unsafe extern "C" fn rm_thinfilm_ideal_ar_index_i64(
 /// Exact-input ratio form of `quarter_wave_ar_reflectance`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_quarter_wave_ar_reflectance_ratio(
     ambient: RmRatio,
@@ -1388,7 +1421,8 @@ pub unsafe extern "C" fn rm_thinfilm_quarter_wave_ar_reflectance_ratio(
 /// Exact-input i64 form of `quarter_wave_ar_reflectance`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_quarter_wave_ar_reflectance_i64(
     ambient: i64,
@@ -1426,7 +1460,8 @@ pub unsafe extern "C" fn rm_thinfilm_quarter_wave_ar_reflectance_i64(
 /// Exact-input ratio form of `v_coat_thicknesses`.
 ///
 /// # Safety
-/// `out` holds 2 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 2 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_v_coat_thicknesses_ratio(
     ambient: RmRatio,
@@ -1474,7 +1509,8 @@ pub unsafe extern "C" fn rm_thinfilm_v_coat_thicknesses_ratio(
 /// Exact-input i64 form of `v_coat_thicknesses`.
 ///
 /// # Safety
-/// `out` holds 2 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 2 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_v_coat_thicknesses_i64(
     ambient: i64,
@@ -1522,7 +1558,8 @@ pub unsafe extern "C" fn rm_thinfilm_v_coat_thicknesses_i64(
 /// Exact-input ratio form of `bragg_bandwidth`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_bragg_bandwidth_ratio(
     high: RmRatio,
@@ -1555,7 +1592,8 @@ pub unsafe extern "C" fn rm_thinfilm_bragg_bandwidth_ratio(
 /// Exact-input i64 form of `bragg_bandwidth`.
 ///
 /// # Safety
-/// `out` holds 1 aligned writable result values. Optional `detail` is writable and disjoint.
+/// `out` holds 1 aligned writable result values.
+/// Optional `detail` is writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_thinfilm_bragg_bandwidth_i64(
     high: i64,

@@ -351,6 +351,10 @@ The sealed Float methods are listed for completeness; private implementation met
 | `src/uncertain/optics.rs::pseudo_dielectric_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::pseudo_dielectric_from_angles_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/optics.rs::pseudo_dielectric_from_angles_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::new` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::exact` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::value` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain.rs::std_dev` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain.rs::new_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 
 ## Seam definitions and domain edges
@@ -488,6 +492,8 @@ as the q probes, so their infinite slopes denote mathematical limits rather than
 finite estimates. Slopes are with respect to the crossing variable stated in the seam note;
 all other inputs and discrete polarization are held fixed. There is no claim of a single
 slope at a multidimensional singularity.
+
+Ada: every function with a `U` or `Propagate` form in the C header has an Ada uncertain form; the Ada exception list is empty (`tests/test_ada_uncertainty_coverage.py`).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

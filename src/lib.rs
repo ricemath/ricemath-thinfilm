@@ -206,3 +206,5 @@ mod tests {
         Ok(())
     }
 }
+
+mod numeric_slope;

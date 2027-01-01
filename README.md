@@ -1829,6 +1829,26 @@ Plain calls do not change. Use this section only when your inputs have a standar
 
 Read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-thinfilm/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a worked example, warnings, unavailable outputs and correlated inputs.
 
+Colour forms in `uncertain` accept independent measured components and return the
+plain values with marginal standard deviations:
+
+| Form | Inputs and output units |
+|---|---|
+| `chromaticity_u` | XYZ on one scale; dimensionless x and y |
+| `cielab_u` | XYZ and white on one scale; CIELAB coordinates |
+| `cielch_u` | CIELAB; lightness, chroma and hue in radians |
+| `delta_e2000_u` | two CIELAB triples; dimensionless colour difference |
+| `delta_e76_u` | two CIELAB triples; dimensionless colour difference |
+| `tristimulus_u` | measured spectrum and caller weights; XYZ with perfect-reflector Y = 100 |
+| `xyz_from_cielab_u` | CIELAB and white; XYZ on the white scale |
+
+`tristimulus_u` needs caller workspace of four times the spectrum length.
+Fixed-size forms reject varied inputs with no single finite slope, including hue
+seams and coincident colour differences. Exact inputs retain the plain convention.
+Output components share inputs; keep the original measurements for further propagation.
+Precision: nominal values have the bits of the plain call; derivatives use f64.
+
+
 ## Release notes
 
 

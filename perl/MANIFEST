@@ -20,4 +20,5 @@ t/21-dist.t
 t/22-docs-examples.t
 t/22-pod.t
 t/30-uncertain.t
+t/31-note-text.t
 t/lib/Replay.pm

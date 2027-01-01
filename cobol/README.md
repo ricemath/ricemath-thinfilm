@@ -73,7 +73,7 @@ bits, and they need no new argument.
 Each function below is a C function of `ricemath_thinfilm`. Its COBOL name is `rm_thinfilm_` and the
 name of the function. Use one length unit for each thickness and for the wavelength. Give angles in
 radians. A call has the arguments of the C function, then `DETAIL`. A function that gives a table of
-numbers (`tristimulus`, `chromaticity`, `ellipsometric_angles`) writes it to a table of `COMP-2`. The
+numbers (`tristimulus`, `chromaticity`, `ellipsometric_angles`, `cielch`) writes it to a table of `COMP-2`. The
 program `cobol/example/functions.cob` has one call from each group. Its output is in
 `cobol/tests/functions.out`.
 
@@ -1099,6 +1099,474 @@ program `cobol/example/functions.cob` has one call from each group. Its output i
 **Result:** The full width of the band, as a fraction of the design wavelength (in units of design wavelength divided by wavelength).
 
 **It fails when:** An input is outside the limits above. A result that is not a finite number.
+
+### rm_thinfilm_incoherent_stack_reflectance
+
+**In plain words:** Tells you the share of the light that the stack sends back, when the layers are thick and the light waves of the layers do not add up (power adds, not amplitude). You need it for a thick plate or a substrate.
+
+**Call:**
+
+```cobol
+           CALL 'rm_thinfilm_incoherent_stack_reflectance' USING
+               BY VALUE POLARIZATION AMBIENT
+               BY REFERENCE LAYERS
+               BY VALUE LAYERS-LEN EXIT-INDEX WAVELENGTH ANGLE
+               BY REFERENCE RESULT DETAIL RETURNING RC
+```
+
+**Types of the arguments, in order:**
+- `POLARIZATION`: `BINARY-LONG`, by value.
+- `AMBIENT`: `COMP-2`, by value.
+- `LAYERS`: table `RM-LAYER-TABLE`, passed at its first entry; the length is the next argument, by reference.
+- `LAYERS-LEN`: `BINARY-DOUBLE UNSIGNED`, by value.
+- `EXIT-INDEX`: `COMP-2`, by value.
+- `WAVELENGTH`: `COMP-2`, by value.
+- `ANGLE`: `COMP-2`, by value.
+- `RESULT`: `COMP-2`, by reference.
+- `DETAIL`: the error detail group (208 bytes), by reference.
+
+`RC` is 0 on success. The angle, thickness and wavelength units are those named in the inputs.
+
+**Inputs:**
+- `polarization`: the way the light wave swings. `S` or `P`.
+- `ambient`: refractive index of the medium that the light comes from. A finite number above 0.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength).
+- `exit`: real refractive index of the medium that the light leaves into. Finite, above 0.
+- `wavelength`: wavelength in vacuum, same length unit as the thicknesses. Finite, above 0.
+- `angle`: angle from the normal, in radians. At least 0 and less than pi/2.
+
+
+**Result:** A number from 0 to 1: the reflectance.
+
+**It fails when:** An input is outside the limits above. A result that is not a finite number.
+
+### rm_thinfilm_incoherent_stack_transmittance
+
+**In plain words:** Tells you the share of the light that goes through the stack, when the layers are thick and the light waves of the layers do not add up (power adds, not amplitude). You need it for a thick plate or a substrate.
+
+**Call:**
+
+```cobol
+           CALL 'rm_thinfilm_incoherent_stack_transmittance' USING
+               BY VALUE POLARIZATION AMBIENT
+               BY REFERENCE LAYERS
+               BY VALUE LAYERS-LEN EXIT-INDEX WAVELENGTH ANGLE
+               BY REFERENCE RESULT DETAIL RETURNING RC
+```
+
+**Types of the arguments, in order:**
+- `POLARIZATION`: `BINARY-LONG`, by value.
+- `AMBIENT`: `COMP-2`, by value.
+- `LAYERS`: table `RM-LAYER-TABLE`, passed at its first entry; the length is the next argument, by reference.
+- `LAYERS-LEN`: `BINARY-DOUBLE UNSIGNED`, by value.
+- `EXIT-INDEX`: `COMP-2`, by value.
+- `WAVELENGTH`: `COMP-2`, by value.
+- `ANGLE`: `COMP-2`, by value.
+- `RESULT`: `COMP-2`, by reference.
+- `DETAIL`: the error detail group (208 bytes), by reference.
+
+`RC` is 0 on success. The angle, thickness and wavelength units are those named in the inputs.
+
+**Inputs:**
+- `polarization`: the way the light wave swings. `S` or `P`.
+- `ambient`: refractive index of the medium that the light comes from. A finite number above 0.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength).
+- `exit`: real refractive index of the medium that the light leaves into. Finite, above 0.
+- `wavelength`: wavelength in vacuum, same length unit as the thicknesses. Finite, above 0.
+- `angle`: angle from the normal, in radians. At least 0 and less than pi/2.
+
+
+**Result:** A number from 0 to 1: the transmittance.
+
+**It fails when:** An input is outside the limits above. A result that is not a finite number.
+
+### rm_thinfilm_incoherent_stack_absorptance
+
+**In plain words:** Tells you the share of the light that the stack absorbs, when the layers are thick and the light waves of the layers do not add up (power adds, not amplitude). You need it for a thick plate or a substrate.
+
+**Call:**
+
+```cobol
+           CALL 'rm_thinfilm_incoherent_stack_absorptance' USING
+               BY VALUE POLARIZATION AMBIENT
+               BY REFERENCE LAYERS
+               BY VALUE LAYERS-LEN EXIT-INDEX WAVELENGTH ANGLE
+               BY REFERENCE RESULT DETAIL RETURNING RC
+```
+
+**Types of the arguments, in order:**
+- `POLARIZATION`: `BINARY-LONG`, by value.
+- `AMBIENT`: `COMP-2`, by value.
+- `LAYERS`: table `RM-LAYER-TABLE`, passed at its first entry; the length is the next argument, by reference.
+- `LAYERS-LEN`: `BINARY-DOUBLE UNSIGNED`, by value.
+- `EXIT-INDEX`: `COMP-2`, by value.
+- `WAVELENGTH`: `COMP-2`, by value.
+- `ANGLE`: `COMP-2`, by value.
+- `RESULT`: `COMP-2`, by reference.
+- `DETAIL`: the error detail group (208 bytes), by reference.
+
+`RC` is 0 on success. The angle, thickness and wavelength units are those named in the inputs.
+
+**Inputs:**
+- `polarization`: the way the light wave swings. `S` or `P`.
+- `ambient`: refractive index of the medium that the light comes from. A finite number above 0.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength).
+- `exit`: real refractive index of the medium that the light leaves into. Finite, above 0.
+- `wavelength`: wavelength in vacuum, same length unit as the thicknesses. Finite, above 0.
+- `angle`: angle from the normal, in radians. At least 0 and less than pi/2.
+
+
+**Result:** A number from 0 to 1: the absorptance.
+
+**It fails when:** An input is outside the limits above. A result that is not a finite number.
+
+### rm_thinfilm_stack_layer_absorptance
+
+**In plain words:** Tells you how much of the light one chosen layer absorbs. You need it to find which layer heats up.
+
+**Call:**
+
+```cobol
+           CALL 'rm_thinfilm_stack_layer_absorptance' USING
+               BY VALUE POLARIZATION AMBIENT
+               BY REFERENCE LAYERS
+               BY VALUE LAYERS-LEN
+               BY REFERENCE SUBSTRATE
+               BY VALUE WAVELENGTH ANGLE
+               BY VALUE LAYER
+               BY REFERENCE RESULT DETAIL RETURNING RC
+```
+
+**Types of the arguments, in order:**
+- `POLARIZATION`: `BINARY-LONG`, by value.
+- `AMBIENT`: `COMP-2`, by value.
+- `LAYERS`: table `RM-LAYER-TABLE`, passed at its first entry; the length is the next argument, by reference.
+- `LAYERS-LEN`: `BINARY-DOUBLE UNSIGNED`, by value.
+- `SUBSTRATE`: group `RM-COMPLEX` (`RE`, `IM`, both `COMP-2`), by reference.
+- `WAVELENGTH`: `COMP-2`, by value.
+- `ANGLE`: `COMP-2`, by value.
+- `LAYER`: `BINARY-DOUBLE UNSIGNED`, by value: the index of the layer, counted from 0.
+- `RESULT`: `COMP-2`, by reference.
+- `DETAIL`: the error detail group (208 bytes), by reference.
+
+`RC` is 0 on success. The angle, thickness and wavelength units are those named in the inputs.
+
+**Inputs:**
+- `polarization`: the way the light wave swings. `S` or `P`.
+- `ambient`: refractive index of the medium that the light comes from. A finite number above 0.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength).
+- `substrate`: complex refractive index (n + i k) of the material under the layers. n is finite and above 0. k is finite and 0 or more.
+- `wavelength`: wavelength in vacuum, same length unit as the thicknesses. Finite, above 0.
+- `angle`: angle from the normal, in radians. At least 0 and less than pi/2.
+- `layer`: index of the layer, from 0. Less than the number of layers.
+
+
+**Result:** A number from 0 to 1.
+
+**It fails when:** An input is outside the limits above. `layer` is not less than the number of layers. A result that is not a finite number.
+
+### rm_thinfilm_stack_layer_absorptances
+
+**In plain words:** Tells you how much of the light each layer absorbs, in one call. You need it for the heat budget of a whole coating.
+
+**Call:**
+
+```cobol
+           CALL 'rm_thinfilm_stack_layer_absorptances' USING
+               BY VALUE POLARIZATION AMBIENT
+               BY REFERENCE LAYERS
+               BY VALUE LAYERS-LEN
+               BY REFERENCE SUBSTRATE
+               BY VALUE WAVELENGTH ANGLE
+               BY REFERENCE RESULT DETAIL RETURNING RC
+```
+
+**Types of the arguments, in order:**
+- `POLARIZATION`: `BINARY-LONG`, by value.
+- `AMBIENT`: `COMP-2`, by value.
+- `LAYERS`: table `RM-LAYER-TABLE`, passed at its first entry; the length is the next argument, by reference.
+- `LAYERS-LEN`: `BINARY-DOUBLE UNSIGNED`, by value.
+- `SUBSTRATE`: group `RM-COMPLEX` (`RE`, `IM`, both `COMP-2`), by reference.
+- `WAVELENGTH`: `COMP-2`, by value.
+- `ANGLE`: `COMP-2`, by value.
+- `RESULT`: table of `COMP-2`, `OCCURS` one for each layer, by reference.
+- `DETAIL`: the error detail group (208 bytes), by reference.
+
+`RC` is 0 on success. The angle, thickness and wavelength units are those named in the inputs.
+
+**Inputs:**
+- `polarization`: the way the light wave swings. `S` or `P`.
+- `ambient`: refractive index of the medium that the light comes from. A finite number above 0.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength).
+- `substrate`: complex refractive index (n + i k) of the material under the layers. n is finite and above 0. k is finite and 0 or more.
+- `wavelength`: wavelength in vacuum, same length unit as the thicknesses. Finite, above 0.
+- `angle`: angle from the normal, in radians. At least 0 and less than pi/2.
+
+
+**Result:** One number for each layer, from the ambient side, each from 0 to 1.
+
+**It fails when:** An input is outside the limits above. A result that is not a finite number.
+
+### rm_thinfilm_stack_flux_at
+
+**In plain words:** Tells you the light power flow at a depth inside one layer. You need it to see how the light fades in a layer.
+
+**Call:**
+
+```cobol
+           CALL 'rm_thinfilm_stack_flux_at' USING
+               BY VALUE POLARIZATION AMBIENT
+               BY REFERENCE LAYERS
+               BY VALUE LAYERS-LEN
+               BY REFERENCE SUBSTRATE
+               BY VALUE WAVELENGTH ANGLE
+               BY VALUE LAYER DEPTH
+               BY REFERENCE RESULT DETAIL RETURNING RC
+```
+
+**Types of the arguments, in order:**
+- `POLARIZATION`: `BINARY-LONG`, by value.
+- `AMBIENT`: `COMP-2`, by value.
+- `LAYERS`: table `RM-LAYER-TABLE`, passed at its first entry; the length is the next argument, by reference.
+- `LAYERS-LEN`: `BINARY-DOUBLE UNSIGNED`, by value.
+- `SUBSTRATE`: group `RM-COMPLEX` (`RE`, `IM`, both `COMP-2`), by reference.
+- `WAVELENGTH`: `COMP-2`, by value.
+- `ANGLE`: `COMP-2`, by value.
+- `LAYER`: `BINARY-DOUBLE UNSIGNED`, by value: the index of the layer, counted from 0.
+- `DEPTH`: `COMP-2`, by value.
+- `RESULT`: `COMP-2`, by reference.
+- `DETAIL`: the error detail group (208 bytes), by reference.
+
+`RC` is 0 on success. The angle, thickness and wavelength units are those named in the inputs.
+
+**Inputs:**
+- `polarization`: the way the light wave swings. `S` or `P`.
+- `ambient`: refractive index of the medium that the light comes from. A finite number above 0.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength).
+- `substrate`: complex refractive index (n + i k) of the material under the layers. n is finite and above 0. k is finite and 0 or more.
+- `wavelength`: wavelength in vacuum, same length unit as the thicknesses. Finite, above 0.
+- `angle`: angle from the normal, in radians. At least 0 and less than pi/2.
+- `layer`: index of the layer, from 0.
+- `depth`: distance from the top face of the layer, same length unit as the thicknesses. From 0 to the thickness of the layer.
+
+
+**Result:** The power flow at the depth, as a share of the power of the incoming light.
+
+**It fails when:** An input is outside the limits above. `layer` or `depth` is out of range. A result that is not a finite number.
+
+### rm_thinfilm_stack_absorption_density
+
+**In plain words:** Tells you how fast the layer takes power from the light at a depth inside it. You need it for heat sources in a model of a coating.
+
+**Call:**
+
+```cobol
+           CALL 'rm_thinfilm_stack_absorption_density' USING
+               BY VALUE POLARIZATION AMBIENT
+               BY REFERENCE LAYERS
+               BY VALUE LAYERS-LEN
+               BY REFERENCE SUBSTRATE
+               BY VALUE WAVELENGTH ANGLE
+               BY VALUE LAYER DEPTH
+               BY REFERENCE RESULT DETAIL RETURNING RC
+```
+
+**Types of the arguments, in order:**
+- `POLARIZATION`: `BINARY-LONG`, by value.
+- `AMBIENT`: `COMP-2`, by value.
+- `LAYERS`: table `RM-LAYER-TABLE`, passed at its first entry; the length is the next argument, by reference.
+- `LAYERS-LEN`: `BINARY-DOUBLE UNSIGNED`, by value.
+- `SUBSTRATE`: group `RM-COMPLEX` (`RE`, `IM`, both `COMP-2`), by reference.
+- `WAVELENGTH`: `COMP-2`, by value.
+- `ANGLE`: `COMP-2`, by value.
+- `LAYER`: `BINARY-DOUBLE UNSIGNED`, by value: the index of the layer, counted from 0.
+- `DEPTH`: `COMP-2`, by value.
+- `RESULT`: `COMP-2`, by reference.
+- `DETAIL`: the error detail group (208 bytes), by reference.
+
+`RC` is 0 on success. The angle, thickness and wavelength units are those named in the inputs.
+
+**Inputs:**
+- `polarization`: the way the light wave swings. `S` or `P`.
+- `ambient`: refractive index of the medium that the light comes from. A finite number above 0.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength).
+- `substrate`: complex refractive index (n + i k) of the material under the layers. n is finite and above 0. k is finite and 0 or more.
+- `wavelength`: wavelength in vacuum, same length unit as the thicknesses. Finite, above 0.
+- `angle`: angle from the normal, in radians. At least 0 and less than pi/2.
+- `layer`: index of the layer, from 0.
+- `depth`: distance from the top face of the layer, same length unit as the thicknesses. From 0 to the thickness of the layer.
+
+
+**Result:** The absorbed power at the depth in a unit of depth, as a share of the power of the incoming light.
+
+**It fails when:** An input is outside the limits above. `layer` or `depth` is out of range. A result that is not a finite number.
+
+### rm_thinfilm_stack_ellipsometric_angles
+
+**In plain words:** Tells you the two ellipsometer angles, psi and delta, of a whole stack. You need it to compare a stack with an ellipsometer measurement.
+
+**Call:**
+
+```cobol
+           CALL 'rm_thinfilm_stack_ellipsometric_angles' USING
+               BY VALUE AMBIENT
+               BY REFERENCE LAYERS
+               BY VALUE LAYERS-LEN
+               BY REFERENCE SUBSTRATE
+               BY VALUE WAVELENGTH ANGLE
+               BY REFERENCE RESULT DETAIL RETURNING RC
+```
+
+**Types of the arguments, in order:**
+- `AMBIENT`: `COMP-2`, by value.
+- `LAYERS`: table `RM-LAYER-TABLE`, passed at its first entry; the length is the next argument, by reference.
+- `LAYERS-LEN`: `BINARY-DOUBLE UNSIGNED`, by value.
+- `SUBSTRATE`: group `RM-COMPLEX` (`RE`, `IM`, both `COMP-2`), by reference.
+- `WAVELENGTH`: `COMP-2`, by value.
+- `ANGLE`: `COMP-2`, by value.
+- `RESULT`: table of 2 `COMP-2`, `OCCURS 2`, by reference.
+- `DETAIL`: the error detail group (208 bytes), by reference.
+
+`RC` is 0 on success. The angle, thickness and wavelength units are those named in the inputs.
+
+**Inputs:**
+- `ambient`: refractive index of the medium that the light comes from. A finite number above 0.
+- `layers`: the list of layers, from the ambient side to the substrate side. Each layer has a complex index (n finite and above 0, k finite and 0 or more) and a thickness (finite, 0 or more, same length unit as the wavelength).
+- `substrate`: complex refractive index (n + i k) of the material under the layers. n is finite and above 0. k is finite and 0 or more.
+- `wavelength`: wavelength in vacuum, same length unit as the thicknesses. Finite, above 0.
+- `angle`: angle from the normal, in radians. At least 0 and less than pi/2.
+
+
+**Result:** Two numbers `[psi, delta]` in radians. psi is from 0 to pi/2. delta is from -pi to pi.
+
+**It fails when:** An input is outside the limits above. A result that is not a finite number.
+
+### rm_thinfilm_xyz_from_cielab
+
+**In plain words:** Tells you the colour values X, Y and Z from a CIELAB colour. It is the way back from `rm_thinfilm_cielab`.
+
+**Call:**
+
+```cobol
+           CALL 'rm_thinfilm_xyz_from_cielab' USING
+               BY REFERENCE LAB WHITE RESULT DETAIL RETURNING RC
+```
+
+**Types of the arguments, in order:**
+- `LAB`: table of 3 `COMP-2`, `OCCURS 3`, by reference.
+- `WHITE`: table of 3 `COMP-2`, `OCCURS 3`, by reference.
+- `RESULT`: table of 3 `COMP-2`, `OCCURS 3`, by reference.
+- `DETAIL`: the error detail group (208 bytes), by reference.
+
+`RC` is 0 on success. The angle, thickness and wavelength units are those named in the inputs.
+
+**Inputs:**
+- `lab`: `[L*, a*, b*]`. Finite numbers.
+- `white`: the colour values of the white light. Finite numbers above 0.
+
+**Result:** Three numbers `[X, Y, Z]`.
+
+**It fails when:** `lab` or `white` has a value that is not finite. `white` has a value that is 0 or less. A result that is not a finite number.
+
+### rm_thinfilm_cielch
+
+**In plain words:** Tells you a CIELAB colour as lightness, chroma and hue angle. You need it to talk about colour as people do: how strong and which tint.
+
+**Call:**
+
+```cobol
+           CALL 'rm_thinfilm_cielch' USING
+               BY REFERENCE LAB RESULT DETAIL RETURNING RC
+```
+
+**Types of the arguments, in order:**
+- `LAB`: table of 3 `COMP-2`, `OCCURS 3`, by reference.
+- `RESULT`: table of 3 `COMP-2`, `OCCURS 3`, by reference.
+- `DETAIL`: the error detail group (208 bytes), by reference.
+
+`RC` is 0 on success. The angle, thickness and wavelength units are those named in the inputs.
+
+**Inputs:**
+- `lab`: `[L*, a*, b*]`. Finite numbers.
+
+**Result:** Three numbers `[L*, C*, h]`. The hue angle h is in degrees, from 0 up to 360.
+
+**It fails when:** A value of `lab` is not finite. A result that is not a finite number.
+
+### rm_thinfilm_delta_e76
+
+**In plain words:** Tells you the distance of two colours in CIELAB (the plain distance of 1976). You need it to say if two coatings look the same.
+
+**Call:**
+
+```cobol
+           CALL 'rm_thinfilm_delta_e76' USING
+               BY REFERENCE LAB1 LAB2 RESULT DETAIL RETURNING RC
+```
+
+**Types of the arguments, in order:**
+- `LAB1`: table of 3 `COMP-2`, `OCCURS 3`, by reference.
+- `LAB2`: table of 3 `COMP-2`, `OCCURS 3`, by reference.
+- `RESULT`: `COMP-2`, by reference.
+- `DETAIL`: the error detail group (208 bytes), by reference.
+
+`RC` is 0 on success. The angle, thickness and wavelength units are those named in the inputs.
+
+**Inputs:**
+- `lab1`: `[L*, a*, b*]` of the first colour. Finite numbers.
+- `lab2`: `[L*, a*, b*]` of the second colour. Finite numbers.
+
+**Result:** One number, 0 or more. 0 means the same colour.
+
+**It fails when:** A value is not finite. A result that is not a finite number.
+
+### rm_thinfilm_delta_e2000
+
+**In plain words:** Tells you the colour difference of two colours by the CIEDE2000 formula, which is closer to what the eye sees. You need it to say if two coatings look the same.
+
+**Call:**
+
+```cobol
+           CALL 'rm_thinfilm_delta_e2000' USING
+               BY REFERENCE LAB1 LAB2 RESULT DETAIL RETURNING RC
+```
+
+**Types of the arguments, in order:**
+- `LAB1`: table of 3 `COMP-2`, `OCCURS 3`, by reference.
+- `LAB2`: table of 3 `COMP-2`, `OCCURS 3`, by reference.
+- `RESULT`: `COMP-2`, by reference.
+- `DETAIL`: the error detail group (208 bytes), by reference.
+
+`RC` is 0 on success. The angle, thickness and wavelength units are those named in the inputs.
+
+**Inputs:**
+- `lab1`: `[L*, a*, b*]` of the first colour. Finite numbers.
+- `lab2`: `[L*, a*, b*]` of the second colour. Finite numbers.
+
+**Result:** One number, 0 or more. 0 means the same colour.
+
+**It fails when:** A value is not finite. A result that is not a finite number.
+
+### rm_thinfilm_version
+
+**In plain words:** Tells you the version of the library. You need it to put the version in a log or a report.
+
+**Call:**
+
+```cobol
+       01 VERSION-PTR USAGE POINTER.
+           CALL 'rm_thinfilm_version' RETURNING VERSION-PTR
+```
+
+**Types of the arguments, in order:**
+- None. The function returns a `POINTER` to a text that ends with a zero byte (a C string). `SET ADDRESS OF` a text item to it to read the text. The library owns the text: do not change it or free it.
+
+**Inputs:**
+- None.
+
+**Result:** The version text, for example `0.1.0`.
+
+**It fails when:** It does not fail.
 
 ### Example: Angles and one boundary
 

@@ -203,7 +203,6 @@ tir_phase_shifts_propagate
 tir_phase_shifts_propagate_f32
 tir_phase_shifts_u
 tristimulus_f32
-uncertain_note_text
 v_coat_thicknesses_f32
 v_coat_thicknesses_f32_u
 v_coat_thicknesses_propagate

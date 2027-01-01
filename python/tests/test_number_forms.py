@@ -17,13 +17,13 @@ def test_exact_dispatch() -> None:
 
 def test_large_integer() -> None:
     """Given an unrepresentable integer, when rounded or mixed forms run, then they fail."""
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="exact|represent"):
         tf.brewster_angle(2**53 + 1, 1)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="exact|represent"):
         tf.brewster_angle(2**53 + 1, 1.0)
 
 
 def test_bool_refused() -> None:
     """Given bool in a real slot, when called, then it is refused."""
     with pytest.raises(TypeError):
-        tf.brewster_angle(True, 1.0)
+        tf.brewster_angle(incident=True, transmitted=1.0)

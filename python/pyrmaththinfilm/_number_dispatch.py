@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import ctypes
 import functools
+import importlib
 import inspect
 import math
+import struct
 import sys
 from fractions import Fraction
 
@@ -40,9 +42,12 @@ def _checked(value: object, *, single: bool) -> object:
         raise ValueError(msg)
     if single and isinstance(value, (float, int, Fraction)):
         number = float(value)
-        if math.isfinite(number) and abs(number) > 3.4028234663852886e38:
-            msg = "real input is outside the float32 range"
-            raise ValueError(msg)
+        if math.isfinite(number):
+            try:
+                struct.pack("f", number)
+            except OverflowError as error:
+                msg = "real input is outside the float32 range"
+                raise ValueError(msg) from error
     return float(value) if isinstance(value, (int, Fraction)) or _is_float32(value) else value
 
 
@@ -58,10 +63,10 @@ def _convert(value: object, *, single: bool) -> object:
     return _checked(value, single=single)
 
 
-def _ratio_call(
-    name: str, values: list, codes: list, output: str, exact: bool, namespace: dict
-) -> object:
-    from . import _native
+def _ratio_call(name: str, values: list, namespace: dict) -> object:
+    _native = importlib.import_module("pyrmaththinfilm._native")
+    _, codes, output, _, ratio, _ = FORMS[name]
+    exact = ratio == "exact"
 
     arguments, types = [], []
     integer = all(
@@ -102,6 +107,8 @@ def _ratio_call(
         # Both public backends use the same caller-owned detail constructor.
         kind = _native.lib.rm_thinfilm_error_kind(status)
         exception = namespace["InvalidInputError" if kind == 1 else "NoValueError"]
+        if namespace.get("_NATIVE") == "pyo3":
+            namespace["_layer"].check(status, detail.field.decode(), detail.reason.decode(), None)
         raise exception(status, detail)
     if exact:
         return Fraction(out.num, out.den)
@@ -115,7 +122,7 @@ def _ratio_call(
 def _wrap(
     name: str, plain: object, single_fn: object, namespace: dict, *, explicit: bool
 ) -> object:
-    params, codes, output, has_f32, ratio, _ = FORMS[name]
+    params, codes, _, has_f32, ratio, _ = FORMS[name]
     signature = inspect.signature(plain)
 
     @functools.wraps(plain)
@@ -139,7 +146,7 @@ def _wrap(
             and real
             and all(isinstance(v, (int, Fraction)) for v in real)
         ):
-            return _ratio_call(name, values, codes, output, ratio == "exact", namespace)
+            return _ratio_call(name, values, namespace)
         if ratio == "-" and any(isinstance(v, Fraction) for v in real):
             msg = "this aggregate input layout has no ratio form"
             raise TypeError(msg)

@@ -287,6 +287,13 @@ The sealed Float methods are listed for completeness; private implementation met
 | `src/uncertain/angles.rs::penetration_depth_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/angles.rs::tir_phase_shifts_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/angles.rs::tir_phase_shifts_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/color.rs::chromaticity_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/color.rs::cielch_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/color.rs::cielab_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/color.rs::xyz_from_cielab_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/color.rs::delta_e76_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/color.rs::delta_e2000_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
+| `src/uncertain/color.rs::tristimulus_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/film.rs::new_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/film.rs::film_phase_thickness_u` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |
 | `src/uncertain/film.rs::film_phase_thickness_propagate` | Not in scope: uncertainty API (already propagates uncertainty) | — | — |

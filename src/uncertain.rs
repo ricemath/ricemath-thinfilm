@@ -13,6 +13,8 @@ pub use num_core::Fraction;
 pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 mod angles;
+mod color;
+pub use color::*;
 mod film;
 mod interface;
 mod optics;

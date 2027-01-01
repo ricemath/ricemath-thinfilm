@@ -1,0 +1,2 @@
+- Add the exact-number gate check with in-memory self-tests for 23 hand-written Rust source files.
+- Leave src/color.rs out of the scope: 7 refused decimal literals; existing source values are unchanged.

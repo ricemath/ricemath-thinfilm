@@ -60,10 +60,42 @@ SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
+PARTS = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
+# Pages and text files that no language step reads, when the gate does not name them.
+PAGES = re.compile(r"(AGENTS\.md|README\.md|docs/.+\.(md|txt))")
+
+
+def part_owner(name: str) -> str | None:
+    """Return the language that a gate part, a language gap file or a lint file names."""
+    rest = name.split("/", 2)[2] if name.count("/") >= 2 else name
+    found: dict[str, int] = {}
+    for lang, (_, _, stems) in LANGUAGES.items():
+        for stem in stems:
+            if re.search(rf"(?<![a-z]){re.escape(stem)}(?![a-z])", rest):
+                found[lang] = max(found.get(lang, 0), len(stem))
+    best = max(found.values(), default=0)
+    top = [lang for lang, size in found.items() if size == best]
+    return top[0] if len(top) == 1 else None
+
+
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file and None for each other file."""
+    """Return the language of a changed file, "" for a neutral file, "rust" for a test file
+    and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
+    if name.startswith("tests/"):
+        return "rust"
+    if name.startswith(PARTS):
+        return part_owner(name)
+    if PAGES.fullmatch(name) and not any(
+        lang_owner(name) for lang_owner in (_lang_of,)
+    ) and name not in GATE_TEXT():
+        return ""
+    return _lang_of(name)
+
+
+def _lang_of(name: str) -> str | None:
+    """Return the language whose folder, page or tool the file is."""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -72,6 +104,11 @@ def owner(name: str) -> str | None:
             if re.fullmatch(own, name):
                 return lang
     return None
+
+
+def GATE_TEXT() -> str:  # noqa: N802
+    """Return the text of the gate; a page that it names is read by a step."""
+    return GATE.read_text() if GATE.exists() else ""
 
 
 def kept(changed: list[str]) -> set[str] | None:

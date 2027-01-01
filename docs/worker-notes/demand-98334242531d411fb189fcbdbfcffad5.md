@@ -2,3 +2,4 @@ Continue the existing C number forms implementation and resolve the retained PHP
 Read repository rules and inspect the current PHP checks before changing code.
 Keep the published C names and existing behavior; update coverage handling only where needed.
 Run focused tests and relevant lint/generator checks; the full gate is reserved for the factory.
+Reproduced the PHP inventory failure without loading the library: ratio and i64 forms are mistaken for separate PHP methods. Updated page inventory normalization only when the plain C export exists; release library build is running for the full PHP tests.

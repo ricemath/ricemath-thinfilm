@@ -50,6 +50,10 @@ fn propagate<T: Float, const N: usize, const M: usize>(
 /// ```
 /// # See also
 /// [`color::chromaticity`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain-color.md#chromaticity_u`.
 pub fn chromaticity_u<T: Float>(xyz: [Measured<T>; 3]) -> Result<[Uncertain<T>; 2], UncertainError> {
     let nominal = color::chromaticity(xyz.map(|v| v.value()))?;
     propagate(xyz, ["X", "Y", "Z"], nominal, |x| color::chromaticity(*x).ok())
@@ -74,6 +78,10 @@ pub fn chromaticity_u<T: Float>(xyz: [Measured<T>; 3]) -> Result<[Uncertain<T>; 
 /// ```
 /// # See also
 /// [`color::cielch`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain-color.md#cielch_u`.
 pub fn cielch_u<T: Float>(lab: [Measured<T>; 3]) -> Result<[Uncertain<T>; 3], UncertainError> {
     let nominal = color::cielch(lab.map(|v| v.value()))?;
     propagate(lab, ["L", "a", "b"], nominal, |x| color::cielch(*x).ok())
@@ -98,6 +106,10 @@ pub fn cielch_u<T: Float>(lab: [Measured<T>; 3]) -> Result<[Uncertain<T>; 3], Un
 /// ```
 /// # See also
 /// [`color::cielab`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain-color.md#cielab_u`.
 pub fn cielab_u<T: Float>(xyz: [Measured<T>; 3], white: [Measured<T>; 3]) -> Result<[Uncertain<T>; 3], UncertainError> {
     let nominal = color::cielab(xyz.map(|v| v.value()), white.map(|v| v.value()))?;
     let [xyz0, xyz1, xyz2] = xyz;
@@ -124,6 +136,10 @@ pub fn cielab_u<T: Float>(xyz: [Measured<T>; 3], white: [Measured<T>; 3]) -> Res
 /// ```
 /// # See also
 /// [`color::xyz_from_cielab`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain-color.md#xyz_from_cielab_u`.
 pub fn xyz_from_cielab_u<T: Float>(lab: [Measured<T>; 3], white: [Measured<T>; 3]) -> Result<[Uncertain<T>; 3], UncertainError> {
     let nominal = color::xyz_from_cielab(lab.map(|v| v.value()), white.map(|v| v.value()))?;
     let [lab0, lab1, lab2] = lab;
@@ -150,6 +166,10 @@ pub fn xyz_from_cielab_u<T: Float>(lab: [Measured<T>; 3], white: [Measured<T>; 3
 /// ```
 /// # See also
 /// [`color::delta_e76`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain-color.md#delta_e76_u`.
 pub fn delta_e76_u<T: Float>(lab1: [Measured<T>; 3], lab2: [Measured<T>; 3]) -> Result<Uncertain<T>, UncertainError> {
     let nominal = [color::delta_e76(lab1.map(|v| v.value()), lab2.map(|v| v.value()))?];
     let [l_first, a_first, b_first] = lab1;
@@ -177,6 +197,10 @@ pub fn delta_e76_u<T: Float>(lab1: [Measured<T>; 3], lab2: [Measured<T>; 3]) -> 
 /// ```
 /// # See also
 /// [`color::delta_e2000`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain-color.md#delta_e2000_u`.
 pub fn delta_e2000_u<T: Float>(lab1: [Measured<T>; 3], lab2: [Measured<T>; 3]) -> Result<Uncertain<T>, UncertainError> {
     let nominal = [color::delta_e2000(lab1.map(|v| v.value()), lab2.map(|v| v.value()))?];
     let [l_first, a_first, b_first] = lab1;
@@ -206,6 +230,10 @@ pub fn delta_e2000_u<T: Float>(lab1: [Measured<T>; 3], lab2: [Measured<T>; 3]) -
 /// ```
 /// # See also
 /// [`color::tristimulus`], [`chromaticity_u`].
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain-color.md#tristimulus_u`.
 pub fn tristimulus_u<T: Float>(
     spectrum: &[Measured<T>],
     x_weights: &[Measured<T>],

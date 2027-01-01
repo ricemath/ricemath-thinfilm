@@ -1,0 +1,1 @@
+- Record caller Monte Carlo uncertainty guidance for the twelve coherent-stack, incoherent-stack and stack ellipsometry functions with arbitrary-length layer inputs.

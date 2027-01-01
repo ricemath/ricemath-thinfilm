@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 ellipsometric_angles	yes	native	yes	-	-			ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
 pseudo_dielectric	yes	native	yes	rounded	yes		Complex::real(0.2_f64), Complex::real(-0.3), 1.0, 0.7	f32: native generic form
-stack_ellipsometric_angles	yes	native	-	rounded	yes		1.0_f64, &[], Complex::real(1.5), 633.0, 0.7	uncertain: to do
+stack_ellipsometric_angles	yes	native	-	rounded	yes		1.0_f64, &[], Complex::real(1.5), 633.0, 0.7	uncertain: list input, use Monte Carlo of the caller
 rho_from_angles	yes	native	yes	rounded	yes		0.5_f64, 0.0	f32: native generic form
 ellipsometric_nsc	yes	native	yes	rounded	yes		0.5_f64, 0.0	f32: native generic form
 pseudo_dielectric_from_angles	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0, 0.7	f32: native generic form

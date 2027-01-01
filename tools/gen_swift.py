@@ -106,8 +106,13 @@ class Kit:
 
     def swift(self, base: str) -> str:
         """Return the Swift type of a base C type."""
-        table = {"complex": "Complex", "layer": "Layer", "measured": "Measured",
-                 "measured_complex": "MeasuredComplex", "measured_layer": "MeasuredLayer"}
+        table = {
+            "complex": "Complex",
+            "layer": "Layer",
+            "measured": "Measured",
+            "measured_complex": "MeasuredComplex",
+            "measured_layer": "MeasuredLayer",
+        }
         return table[base] + self.s
 
     def ctype(self, base: str) -> str:
@@ -155,8 +160,9 @@ def piece(param: Param, kit: Kit, later: list[Param]) -> Piece:
         return Piece(f"{n}: {kit.swift(base)}", [], n + ".c")
     swift = kit.swift(base)
     if base.endswith("layer") and later and later[0].name.endswith("len"):
-        return Piece(f"{n}: [{swift}]", [f"let {local} = {n}.map {{ $0.c }}"],
-                     f"{local}, {local}.count")
+        return Piece(
+            f"{n}: [{swift}]", [f"let {local} = {n}.map {{ $0.c }}"], f"{local}, {local}.count"
+        )
     return Piece(f"{n}: {swift}", [f"var {local} = {n}.c"], "&" + local)
 
 
@@ -179,17 +185,29 @@ def output(param: Param, kit: Kit, *, meas: bool) -> tuple[str, list[str], str]:
     if meas:
         ctype = kit.ctype("measured")
         if base == "measured_complex":
-            return ("UncertainComplex" + kit.s,
-                    [f"var out = {kit.ctype('measured_complex')}()",
-                     "var note = [Int32](repeating: 0, count: 2)"],
-                    f"UncertainComplex{kit.s}(out, note)")
+            return (
+                "UncertainComplex" + kit.s,
+                [
+                    f"var out = {kit.ctype('measured_complex')}()",
+                    "var note = [Int32](repeating: 0, count: 2)",
+                ],
+                f"UncertainComplex{kit.s}(out, note)",
+            )
         if param.count:
-            lines = [f"var out = [{ctype}](repeating: {ctype}(), count: {param.count})",
-                     f"var note = [Int32](repeating: 0, count: {param.count})"]
-            return (f"[UncertainResult{kit.s}]", lines,
-                    f"(0..<{param.count}).map {{ UncertainResult{kit.s}(out[$0], note[$0]) }}")
-        return ("UncertainResult" + kit.s, [f"var out = {ctype}()", "var note: [Int32] = [0]"],
-                f"UncertainResult{kit.s}(out, note[0])")
+            lines = [
+                f"var out = [{ctype}](repeating: {ctype}(), count: {param.count})",
+                f"var note = [Int32](repeating: 0, count: {param.count})",
+            ]
+            return (
+                f"[UncertainResult{kit.s}]",
+                lines,
+                f"(0..<{param.count}).map {{ UncertainResult{kit.s}(out[$0], note[$0]) }}",
+            )
+        return (
+            "UncertainResult" + kit.s,
+            [f"var out = {ctype}()", "var note: [Int32] = [0]"],
+            f"UncertainResult{kit.s}(out, note[0])",
+        )
     if base == "complex":
         return ("Complex" + kit.s, [f"var out = {kit.ctype('complex')}()"], f"Complex{kit.s}(out)")
     if param.count:
@@ -207,7 +225,7 @@ def build(func: Func, kit: Kit, *, meas: bool) -> str:
     for i, param in enumerate(ins):
         if param.name in ("note", "detail"):
             continue
-        part = piece(param, kit, ins[i + 1:])
+        part = piece(param, kit, ins[i + 1 :])
         decls += [part.decl] if part.decl else []
         setup += part.setup
         calls += [part.call] if part.call else []
@@ -219,10 +237,12 @@ def build(func: Func, kit: Kit, *, meas: bool) -> str:
     rtype, out_setup, ret = output(out, kit, meas=meas)
     args = calls + ["&out"] + (["&note"] if meas else []) + ["&detail"]
     body = ["        " + line for line in setup + out_setup]
-    body += ["        var detail = rm_thinfilm_error_detail()",
-             f"        let code = {cname}({', '.join(args)})",
-             "        if code != 0 { throw ThinfilmError(code: code, detail: detail) }",
-             f"        return {ret}"]
+    body += [
+        "        var detail = rm_thinfilm_error_detail()",
+        f"        let code = {cname}({', '.join(args)})",
+        "        if code != 0 { throw ThinfilmError(code: code, detail: detail) }",
+        f"        return {ret}",
+    ]
     head = f"public func {camel(func.name)}({', '.join(decls)}) throws -> {rtype} {{"
     return "\n".join([head, *[b[4:] for b in body], "}"])
 
@@ -468,7 +488,9 @@ func pair(_ x: UncertainComplex@S@) -> [Pair] { pair(x.re) + pair(x.im) }
 func pair(_ x: [UncertainResult@S@]) -> [Pair] { x.flatMap { pair($0) } }
 """
 
-REPLAY_HEAD = BANNER + """@testable import RiceMathThinfilm
+REPLAY_HEAD = (
+    BANNER
+    + """@testable import RiceMathThinfilm
 
 struct Pair {
     let value: Double
@@ -483,6 +505,7 @@ struct Replayed {
 
 typealias ReplayCall = @Sendable (Polarization, [Double], [Double]) throws -> Replayed
 """
+)
 
 
 def fill(template: str, kit: Kit) -> str:
@@ -503,9 +526,15 @@ def replay_args(params: list[Param], *, meas: bool) -> str:
             continue
         n, base = camel(p.name), p.base
         cursor = "m" if meas else "p"
-        table = {"double": "real", "float": "real", "complex": "complex", "layer": "layer",
-                 "measured": "measured", "measured_complex": "mcomplex",
-                 "measured_layer": "mlayer"}
+        table = {
+            "double": "real",
+            "float": "real",
+            "complex": "complex",
+            "layer": "layer",
+            "measured": "measured",
+            "measured_complex": "mcomplex",
+            "measured_layer": "mlayer",
+        }
         if base == "int32_t":
             out.append(f"{n}: pol")
         elif base == "uint32_t" or p.name == "order":
@@ -522,25 +551,29 @@ def replay_entry(func: Func, kit: Kit) -> str:
     cursor = "Cursor" + kit.s
     plain = replay_args(func.plain, meas=False)
     meas = replay_args(func.measured, meas=True)
-    return "\n".join([
-        f'    table["{func.name}"] = {{ pol, v, s in',
-        f"        var p = {cursor}(v, s)",
-        f"        var m = {cursor}(v, s)",
-        f"        let a = plainList(try {name}({plain}))",
-        f"        let b = pair(try {name}({meas}))",
-        "        return Replayed(plain: a, measured: b, used: p.at == v.count && m.at == v.count)",
-        "    }",
-    ])
+    return "\n".join(
+        [
+            f'    table["{func.name}"] = {{ pol, v, s in',
+            f"        var p = {cursor}(v, s)",
+            f"        var m = {cursor}(v, s)",
+            f"        let a = plainList(try {name}({plain}))",
+            f"        let b = pair(try {name}({meas}))",
+            "        return Replayed(plain: a, measured: b, used: p.at == v.count && m.at == v.count)",
+            "    }",
+        ]
+    )
 
 
 def replay_file(funcs: list[Func]) -> str:
     """Return the text of the generated replay table."""
     parts = [REPLAY_HEAD, fill(CURSOR, DOUBLE), fill(CURSOR, SINGLE)]
     for kit, label in ((DOUBLE, "replayTable"), (SINGLE, "replayTableF32")):
-        parts.extend((
-            f"\nfunc {label}() -> [String: ReplayCall] {{",
-            "    var table: [String: ReplayCall] = [:]",
-        ))
+        parts.extend(
+            (
+                f"\nfunc {label}() -> [String: ReplayCall] {{",
+                "    var table: [String: ReplayCall] = [:]",
+            )
+        )
         parts += [replay_entry(f, kit) for f in funcs if f.measured]
         parts.append("    return table\n}")
     return "\n".join(parts) + "\n"
@@ -550,8 +583,11 @@ def not_in_file(names: list[str]) -> str:
     """Return the text of the table of the C functions that have no Swift call."""
     reason = "the gradient form; use the call with Measured values, which gives the same result"
     rows = [f"{n}\t{reason}" for n in names if "_propagate" in n]
-    rows += [f"{n}\tthe forms of this language come with its own task"
-             for n in names if n.endswith(("_ratio", "_i64")) and n.rsplit("_", 1)[0] in names]
+    rows += [
+        f"{n}\tthe forms of this language come with its own task"
+        for n in names
+        if n.endswith(("_ratio", "_i64")) and n.rsplit("_", 1)[0] in names
+    ]
     return "\n".join(rows) + "\n"
 
 
@@ -587,8 +623,11 @@ def input_text(func: Func) -> str:
 
 def labels(func: Func) -> str:
     """Return the call text with its argument labels."""
-    names = [camel(p.name) + ":" for p in func.plain
-             if p.name not in ("out", "detail") and not p.name.endswith("len")]
+    names = [
+        camel(p.name) + ":"
+        for p in func.plain
+        if p.name not in ("out", "detail") and not p.name.endswith("len")
+    ]
     return f"{camel(func.name)}({''.join(names)})"
 
 

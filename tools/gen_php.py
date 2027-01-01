@@ -167,13 +167,19 @@ def is_output(p: Param) -> bool:
 def php_params(func: Func) -> list[tuple[str, str, Param]]:
     """Return (php type, php name, parameter) for the inputs of a plain or measured call."""
     types = {
-        "P": "int", "T": "float", "N": "int", "C": "Complex", "L": "Layer", "M": "array",
-        "A": "array", "V": "array", "m": "Measured", "c": "MeasuredComplex",
+        "P": "int",
+        "T": "float",
+        "N": "int",
+        "C": "Complex",
+        "L": "Layer",
+        "M": "array",
+        "A": "array",
+        "V": "array",
+        "m": "Measured",
+        "c": "MeasuredComplex",
         "l": "MeasuredLayer",
     }
-    return [
-        (types[k], camel(p.name), p) for k, p in kinds(func) if not is_output(p)
-    ]
+    return [(types[k], camel(p.name), p) for k, p in kinds(func) if not is_output(p)]
 
 
 def prep_line(kind: str, name: str, f32: str) -> tuple[str, str]:
@@ -222,11 +228,17 @@ def out_spec(func: Func) -> tuple[str, str, str]:
     p = next(q for q in func.params if is_output(q))
     t = ctype(func, p.base)
     if p.base.startswith("rm_thinfilm_complex"):
-        return (f"$out = $ffi->new('{p.base}');", "FFI::addr($out)",
-                "new Complex($out->re, $out->im)")
+        return (
+            f"$out = $ffi->new('{p.base}');",
+            "FFI::addr($out)",
+            "new Complex($out->re, $out->im)",
+        )
     if func.cname.removeprefix(PREFIX).removesuffix("_f32") == "stack_layer_absorptances":
-        return (f"$out = $ffi->new('{t}[' . count($layers) . ']');", "$out",
-                "Native::items($out, count($layers))")
+        return (
+            f"$out = $ffi->new('{t}[' . count($layers) . ']');",
+            "$out",
+            "Native::items($out, count($layers))",
+        )
     count = SPECIAL_OUT.get(func.base, str(p.arr))
     if p.ptr and count == "0":
         return f"$out = $ffi->new('{t}');", "FFI::addr($out)", "$out->cdata"
@@ -322,7 +334,9 @@ def method(func: Func) -> list[str]:
     if func.form == "propagate":
         lt, ln = lead_of(func)
         sig = ([f"{lt} ${ln}"] if lt else []) + [
-            "array $values", "array $stdDevs", "?array $correlation = null",
+            "array $values",
+            "array $stdDevs",
+            "?array $correlation = null",
         ]
         body, ret = propagate_body(func), "array"
     elif func.form == "measured":
@@ -526,8 +540,11 @@ def main() -> None:
     check = "--check" in sys.argv
     all_funcs = parse_headers(ROOT)
     names = {f.cname for f in all_funcs}
-    excluded = [f for f in all_funcs if f.cname.endswith(("_ratio", "_i64"))
-                and f.cname.rsplit("_", 1)[0] in names]
+    excluded = [
+        f
+        for f in all_funcs
+        if f.cname.endswith(("_ratio", "_i64")) and f.cname.rsplit("_", 1)[0] in names
+    ]
     funcs = [f for f in all_funcs if f not in excluded]
     doc_of_propagate(funcs)
     read_counts(funcs)
@@ -539,8 +556,18 @@ def main() -> None:
     }
     missing_path = "php/not-in-this-package.tsv"
     previous = (ROOT / missing_path).read_text().splitlines()
-    previous = [line for line in previous if not line.endswith("the forms of this language come with its own task")]
-    files[missing_path] = "\n".join(previous + [f"{f.cname}\tthe forms of this language come with its own task" for f in excluded]) + "\n"
+    previous = [
+        line
+        for line in previous
+        if not line.endswith("the forms of this language come with its own task")
+    ]
+    files[missing_path] = (
+        "\n".join(
+            previous
+            + [f"{f.cname}\tthe forms of this language come with its own task" for f in excluded]
+        )
+        + "\n"
+    )
     bad = [p for p, t in files.items() if not write_or_check(ROOT / p, t, check=check)]
     if bad:
         message = "gen_php: out of date: " + ", ".join(bad)

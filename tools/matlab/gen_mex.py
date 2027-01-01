@@ -1,4 +1,5 @@
 """Generate scalar and slice MEX bindings directly from the public C header."""
+
 import argparse
 import difflib
 import re
@@ -24,26 +25,33 @@ def slice_input(field: str, offset: int, suffix: str) -> tuple[list[str], str, i
     lines = []
     cast = "(float)" if suffix else ""
     if field == "layers":
-        lines.extend([
-            f"    size_t length = mxGetNumberOfElements(in[{offset}]);",
-            f"    rm_thinfilm_layer{suffix} layers[RM_THINFILM_MAX_LAYERS] = {{0}};",
-            "    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {",
-            f"        layers[j].index.re = {cast}read_value(in[{offset}], j);",
-            f"        layers[j].index.im = {cast}read_value(in[{offset + 1}], j);",
-            f"        layers[j].thickness = {cast}read_value(in[{offset + 2}], j);",
-            "    }",
-        ])
+        lines.extend(
+            [
+                f"    size_t length = mxGetNumberOfElements(in[{offset}]);",
+                f"    rm_thinfilm_layer{suffix} layers[RM_THINFILM_MAX_LAYERS] = {{0}};",
+                "    for (size_t j = 0; j < length && j < RM_THINFILM_MAX_LAYERS; ++j) {",
+                f"        layers[j].index.re = {cast}read_value(in[{offset}], j);",
+                f"        layers[j].index.im = {cast}read_value(in[{offset + 1}], j);",
+                f"        layers[j].thickness = {cast}read_value(in[{offset + 2}], j);",
+                "    }",
+            ]
+        )
         return lines, "layers", 3
     if offset == 0:
-        lines += ["    size_t length = mxGetNumberOfElements(in[0]);",
-                  f"    const {scalar} empty = 0;"]
-    lines.append(f"    const {scalar} *{field} = length == 0 ? &empty : "
-                 f"(const {scalar} *)mxGetData(in[{offset}]);")
+        lines += [
+            "    size_t length = mxGetNumberOfElements(in[0]);",
+            f"    const {scalar} empty = 0;",
+        ]
+    lines.append(
+        f"    const {scalar} *{field} = length == 0 ? &empty : "
+        f"(const {scalar} *)mxGetData(in[{offset}]);"
+    )
     return lines, field, 1
 
 
-def fixed_input(kind: str, field: str, extent: int, offset: int,
-                suffix: str) -> tuple[str, str, int]:
+def fixed_input(
+    kind: str, field: str, extent: int, offset: int, suffix: str
+) -> tuple[str, str, int]:
     """Emit one scalar or fixed-size input, preserving precision and argument order."""
     scalar = "float" if suffix else "double"
     kind = kind.replace("double", scalar)
@@ -53,9 +61,7 @@ def fixed_input(kind: str, field: str, extent: int, offset: int,
     cast = "(float)" if suffix else ""
     values = [f"{cast}read_value(in[{offset + j}], at)" for j in range(width)]
     if kind in {"int32_t", "uint32_t", "size_t"}:
-        values = [
-            f"({kind})read_integer(in[{offset}], at, {'1' if kind == 'int32_t' else '0'})"
-        ]
+        values = [f"({kind})read_integer(in[{offset}], at, {'1' if kind == 'int32_t' else '0'})"]
     value = ", ".join(values)
     if "layer" in kind:
         value = "{" + ", ".join(values[:2]) + "}, " + values[2]
@@ -89,7 +95,8 @@ def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
     kind, _, extent = argument(args[-2])
     kind = kind.replace("double", scalar) + (suffix if kind.startswith("rm_") else "")
     width = {"tristimulus": 3, "stack_ellipsometric_angles": 2}.get(
-        name, 2 if "complex" in kind else extent)
+        name, 2 if "complex" in kind else extent
+    )
     if name == "stack_layer_absorptances":
         extent = 64
         width = 0
@@ -99,8 +106,10 @@ def adapter(name: str, args: list[str], suffix: str) -> tuple[str, int, int]:
     call.extend(["result" if extent > 1 else "&result", "detail"])
     lines.append(f"    int32_t status = rm_thinfilm_{name}{suffix}({', '.join(call)});")
     if name == "stack_layer_absorptances":
-        lines.append("    for (size_t j = 0; j < length && "
-                     "j < RM_THINFILM_MAX_LAYERS; ++j) { out[j] = result[j]; }")
+        lines.append(
+            "    for (size_t j = 0; j < length && "
+            "j < RM_THINFILM_MAX_LAYERS; ++j) { out[j] = result[j]; }"
+        )
     for j in range(width):
         value = (
             f"result.{'re' if j == 0 else 'im'}"
@@ -147,29 +156,36 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     files, table, entries, names, skipped = {"miss_hit.cfg": "enable: false\n"}, [], [], [], []
     for name, params in re.findall(r"int32_t rm_thinfilm_(\w+)\(([^;]+)\);", header):
         if name.endswith(("_ratio", "_i64")) and re.search(
-                r"\brm_thinfilm_" + name.rsplit("_", 1)[0] + r"\(", header):
+            r"\brm_thinfilm_" + name.rsplit("_", 1)[0] + r"\(", header
+        ):
             skipped.append(name + "\tthe forms of this language come with its own task")
             continue
         if name.endswith("_f32") or name == "error_kind":
             continue
         args = params.split(", ")
         slices = "layers_len" in params or name == "tristimulus"
-        inputs_args = [text for text in args[:-2]
-                       if argument(text)[1] not in {"layers_len", "len"}]
+        inputs_args = [text for text in args[:-2] if argument(text)[1] not in {"layers_len", "len"}]
         kinds = []
         for text in inputs_args:
             kind, _, extent = argument(text)
             kinds.append(
-                "layers" if argument(text)[1] == "layers" else "vector" if name == "tristimulus"
-                else "layer" if "layer" in kind else "complex" if "complex" in kind else str(extent)
+                "layers"
+                if argument(text)[1] == "layers"
+                else "vector"
+                if name == "tristimulus"
+                else "layer"
+                if "layer" in kind
+                else "complex"
+                if "complex" in kind
+                else str(extent)
             )
         for suffix in ("", "_f32"):
             code, count, width = adapter(name, args, suffix)
             table.append(code)
-        vector = {"tristimulus": -1, "stack_ellipsometric_angles": 2}.get(
-            name, 3 if slices else 0)
+        vector = {"tristimulus": -1, "stack_ellipsometric_angles": 2}.get(name, 3 if slices else 0)
         entries.append(
-            f'    {{"{name}", {width}, call_{name}, call_{name}_f32, {count}, {vector}}}')
+            f'    {{"{name}", {width}, call_{name}, call_{name}_f32, {count}, {vector}}}'
+        )
         names.append(name)
         inputs = [argument(text)[1] for text in inputs_args]
         help_lines = [
@@ -197,21 +213,29 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             output = "slice_" + output
         files[f"+ricemath/+thinfilm/{name}.m"] = (
             f"function [out, err] = {name}(varargin)\n"
-            + "\n".join(help_lines) + "\n" + COPYRIGHT
+            + "\n".join(help_lines)
+            + "\n"
+            + COPYRIGHT
             + f"    [out, err] = ricemath_thinfilm_call('{name}', {descriptor}, "
             f"'{output}', varargin, nargout, {label_text});\nend\n"
         )
     prop_code, prop_rows = propagate_entries()
     files["ricemath_thinfilm_mex_table.h"] = (
-        "/* Generated by tools/matlab/gen_mex.py; do not edit. */\n" + "".join(table)
-        + "static const Entry entries[] = {\n" + ",\n".join(entries) + "\n};\n"
+        "/* Generated by tools/matlab/gen_mex.py; do not edit. */\n"
+        + "".join(table)
+        + "static const Entry entries[] = {\n"
+        + ",\n".join(entries)
+        + "\n};\n"
         + "".join(prop_code)
-        + "static const Propagate propagates[] = {\n" + ",\n".join(prop_rows) + "\n};\n"
+        + "static const Propagate propagates[] = {\n"
+        + ",\n".join(prop_rows)
+        + "\n};\n"
     )
     files["+ricemath/+thinfilm/version.m"] = (
         "function out = version()\n% VERSION Return the C library version.\n"
         "% Usage: out = ricemath.thinfilm.version(). No inputs or errors; string output.\n"
-        + COPYRIGHT + "    out = ricemath_thinfilm_mex('version');\nend\n"
+        + COPYRIGHT
+        + "    out = ricemath_thinfilm_mex('version');\nend\n"
     )
     return files, [*names, "version"], skipped
 
@@ -236,8 +260,11 @@ def main() -> int:
         if options.check:
             if actual != expected or name in stale:
                 diff = difflib.unified_diff(
-                    actual.splitlines(keepends=True), expected.splitlines(keepends=True),
-                    fromfile=str(path), tofile="generated:" + name)
+                    actual.splitlines(keepends=True),
+                    expected.splitlines(keepends=True),
+                    fromfile=str(path),
+                    tofile="generated:" + name,
+                )
                 print("".join(diff))
                 failed = True
         elif name in stale:

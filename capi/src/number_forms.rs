@@ -19,3 +19,5 @@ pub(super) fn output(value: Fraction) -> Result<RmRatio, Fault> {
         den: i64::try_from(value.denom()).map_err(|_| overflow())?,
     })
 }
+
+pub(super) const fn integer(num: i64) -> RmRatio { RmRatio { num, den: 1 } }

@@ -28,14 +28,16 @@ extern "C" {
  * Thickness and wavelength share one caller length unit; angles are radians
  * from the normal. No state: calls may run concurrently on any thread.
  * Returned strings are static and must not be freed. */"""
-UNITS = {"interface": "indices and coefficients dimensionless",
-         "angles": "angles in radians, indices dimensionless",
-         "film": "lengths share one unit, angles in radians",
-         "stack": "lengths share one unit, angles in radians",
-         "incoherent": "lengths share one unit, angles in radians",
-         "ellipsometry": "angles in radians, dielectric values dimensionless",
-         "color": "caller weights; XYZ normalized to Y=100, chromaticity and Lab dimensionless",
-         "quarterwave": "thickness in wavelength unit; reflectance and bandwidth dimensionless"}
+UNITS = {
+    "interface": "indices and coefficients dimensionless",
+    "angles": "angles in radians, indices dimensionless",
+    "film": "lengths share one unit, angles in radians",
+    "stack": "lengths share one unit, angles in radians",
+    "incoherent": "lengths share one unit, angles in radians",
+    "ellipsometry": "angles in radians, dielectric values dimensionless",
+    "color": "caller weights; XYZ normalized to Y=100, chromaticity and Lab dimensionless",
+    "quarterwave": "thickness in wavelength unit; reflectance and bandwidth dimensionless",
+}
 
 
 def snake(name: str) -> str:
@@ -46,8 +48,16 @@ def snake(name: str) -> str:
 def c_type(kind: str) -> str:
     """Map only the supported ABI types; unknown shapes fail closed."""
     kind = kind.strip()
-    basic = {"f64": "double", "f32": "float", "i32": "int32_t", "u32": "uint32_t",
-             "u64": "uint64_t", "i64": "int64_t", "usize": "size_t", "c_char": "char"}
+    basic = {
+        "f64": "double",
+        "f32": "float",
+        "i32": "int32_t",
+        "u32": "uint32_t",
+        "u64": "uint64_t",
+        "i64": "int64_t",
+        "usize": "size_t",
+        "c_char": "char",
+    }
     if kind in basic:
         return basic[kind]
     if kind == "RmRatio":
@@ -65,19 +75,26 @@ def c_type(kind: str) -> str:
 def argument(name: str, kind: str) -> str:
     """Render a field or argument, including fixed-size arrays."""
     array = re.fullmatch(r"\[(.+); (32|128)\]", kind)
-    return (f"{c_type(array[1])} {name}[{array[2]}]" if array
-            else f"{c_type(kind)}{' ' if not kind.startswith('*') else ''}{name}")
+    return (
+        f"{c_type(array[1])} {name}[{array[2]}]"
+        if array
+        else f"{c_type(kind)}{' ' if not kind.startswith('*') else ''}{name}"
+    )
 
 
 def declaration(name: str, args: str, result: str) -> str:
     """Render a function and enforce the trailing detail contract."""
-    parts = [part.strip().split(": ", 1) for part in args.strip().rstrip(",").split(",")
-             if part.strip()]
+    parts = [
+        part.strip().split(": ", 1) for part in args.strip().rstrip(",").split(",") if part.strip()
+    ]
     if name not in FIXED and (not parts or parts[-1] != ["detail", "*mut RmThinfilmErrorDetail"]):
         msg = f"{name}: last argument must be detail: *mut RmThinfilmErrorDetail"
         raise ValueError(msg)
-    return f"{c_type(result)}{'' if result.startswith('*') else ' '}{name}(" + (
-        ", ".join(argument(*part) for part in parts) or "void") + ");"
+    return (
+        f"{c_type(result)}{'' if result.startswith('*') else ' '}{name}("
+        + (", ".join(argument(*part) for part in parts) or "void")
+        + ");"
+    )
 
 
 def matched(pattern: str, text: str) -> re.Match[str]:
@@ -92,7 +109,7 @@ def structure(text: str) -> list[str]:
     """Emit each precision of a generic struct, or one non-generic typedef."""
     match = matched(r"#\[repr\(C\)\].*?pub struct (\w+)(<T>)? \{(.*)\}", text)
     result = []
-    for precision in (["f64", "f32"] if match[2] else ["f64"]):
+    for precision in ["f64", "f32"] if match[2] else ["f64"]:
         fields = []
         for field in match[3].strip().splitlines():
             if field.strip().startswith("///"):
@@ -107,9 +124,14 @@ def structure(text: str) -> list[str]:
 
 def expanded(match: re.Match[str], precision: str, template: str) -> str:
     """Substitute the ABI kinds into the Rust export template."""
-    kinds = {"T": precision, "Pol": "i32", "u32": "u32", "In3": precision,
-             "Complex": f"RmThinfilmComplex<{precision}>",
-             "Layer": f"RmThinfilmLayer<{precision}>"}
+    kinds = {
+        "T": precision,
+        "Pol": "i32",
+        "u32": "u32",
+        "In3": precision,
+        "Complex": f"RmThinfilmComplex<{precision}>",
+        "Layer": f"RmThinfilmLayer<{precision}>",
+    }
     inputs = []
     for part in match[4].split(","):
         name, kind = part.strip().split(": ")
@@ -117,7 +139,8 @@ def expanded(match: re.Match[str], precision: str, template: str) -> str:
         inputs.append(f"{name}: {pointer}{kinds[kind]}")
     out = precision if match[5] in {"Out2", "Out3"} else kinds[match[5]]
     return template.replace("$($a: abi!(@type $t, $kind),)*", ", ".join(inputs) + ",").replace(
-        "abi!(@out $t, $out)", out)
+        "abi!(@out $t, $out)", out
+    )
 
 
 def exports(text: str, templates: dict[str, str]) -> tuple[str, list[str]]:
@@ -125,8 +148,11 @@ def exports(text: str, templates: dict[str, str]) -> tuple[str, list[str]]:
     macro, body = text.split("!(", 1)
     result = []
     if macro == "export":
-        match = matched(r'"[^"\n]*", (\w+), (\w+), (\w+)::\w+, '
-                        r'\((.*)\) -> (\w+)\);', body)
+        match = matched(
+            r'"[^"\n]*", (\w+), (\w+), (\w+)::\w+, '
+            r"\((.*)\) -> (\w+)\);",
+            body,
+        )
         for name, precision in ((match[1], "f64"), (match[2], "f32")):
             args = expanded(match, precision, templates[macro])
             rendered = declaration(name, args.replace("$t", precision), "i32")
@@ -149,8 +175,10 @@ def exports(text: str, templates: dict[str, str]) -> tuple[str, list[str]]:
         args = args.replace("$out", tail[2])
     elif parts[3]:
         raise ValueError(text)
-    return ("stack" if macro == "stack_export" else "color",
-            [declaration(parts[1], args.replace("$t", parts[2]), "i32")])
+    return (
+        "stack" if macro == "stack_export" else "color",
+        [declaration(parts[1], args.replace("$t", parts[2]), "i32")],
+    )
 
 
 def item_lines(text: str, templates: dict[str, str]) -> tuple[str, list[str]]:
@@ -170,18 +198,27 @@ def generate(source: str) -> str:
     """Read source items in order, rejecting unmapped items with their source line."""
     lines, group = [PREAMBLE], ""
     templates = {}
-    for name in ("export", "stack_export", "tristimulus_export", "incoherent_export",
-                 "stack_more_export"):
+    for name in (
+        "export",
+        "stack_export",
+        "tristimulus_export",
+        "incoherent_export",
+        "stack_more_export",
+    ):
         template = re.search(
             rf'macro_rules! {name} \{{.*?pub unsafe extern "C" fn \$name\((.*?)\) -> i32',
-            source, re.DOTALL)
+            source,
+            re.DOTALL,
+        )
         if template is None:
             msg = f"capi/src/lib.rs:1: missing supported {name} template"
             raise ValueError(msg)
         templates[name] = template[1]
-    pattern = (r"^pub const RM_THINFILM_.*?$|^#\[repr\(C\)\].*?^\}"
-               r'|^(?:export|stack_export|tristimulus_export|incoherent_export|stack_more_export)!\(.*?\);'
-               r'|^pub (?:unsafe )?extern "C" fn \w+\(.*?\) -> [^{]+')
+    pattern = (
+        r"^pub const RM_THINFILM_.*?$|^#\[repr\(C\)\].*?^\}"
+        r"|^(?:export|stack_export|tristimulus_export|incoherent_export|stack_more_export)!\(.*?\);"
+        r'|^pub (?:unsafe )?extern "C" fn \w+\(.*?\) -> [^{]+'
+    )
     for item in re.finditer(pattern, source, re.MULTILINE | re.DOTALL):
         try:
             module, rendered = item_lines(item[0], templates)
@@ -202,8 +239,11 @@ def main() -> int:
         print("usage: python3 -I tools/gen_capi.py [--check]", file=sys.stderr)
         return 2
     try:
-        output = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8") + "\n" +
-                          (ROOT / "capi/src/generated_number_forms.rs").read_text(encoding="utf-8"))
+        output = generate(
+            (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")
+            + "\n"
+            + (ROOT / "capi/src/generated_number_forms.rs").read_text(encoding="utf-8")
+        )
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2

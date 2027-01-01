@@ -193,14 +193,16 @@ def test_integer_dispatch_each_function(name: str) -> None:
         for v, k in zip(EXAMPLES[name][0](tf), FORMS[name][1], strict=True)
     ]
     float_args = [float(v) if k == "T" else v for v, k in zip(args, FORMS[name][1], strict=True)]
+    failure = None
     try:
         expected = _functions.FUNCTIONS[name](*float_args)
     except (ValueError, ArithmeticError) as error:
-        # The integer example can cross an optical domain boundary; both paths must report it.
+        # Integer examples can cross an optical domain boundary in either backend.
+        failure = (error.kind, error.name)
+    if failure is not None:
         with pytest.raises(tf.ThinfilmError) as raised:
             getattr(tf, name)(*args)
-        assert raised.value.kind == error.kind
-        assert raised.value.name == error.name
+        assert (raised.value.kind, raised.value.name) == failure
         return
     result = getattr(tf, name)(*args)
     if FORMS[name][4] == "exact":

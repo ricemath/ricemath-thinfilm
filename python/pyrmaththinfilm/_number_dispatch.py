@@ -9,7 +9,9 @@ import inspect
 import math
 import struct
 import sys
+from collections.abc import Callable, Iterable
 from fractions import Fraction
+from typing import SupportsFloat, TypeGuard, cast
 
 from ._number_forms import FORMS
 
@@ -18,7 +20,7 @@ class _Ratio(ctypes.Structure):
     _fields_ = (("num", ctypes.c_int64), ("den", ctypes.c_int64))
 
 
-def _is_float32(value: object) -> bool:
+def _is_float32(value: object) -> TypeGuard[SupportsFloat]:
     numpy = sys.modules.get("numpy")
     return numpy is not None and isinstance(value, numpy.float32)
 
@@ -28,7 +30,7 @@ def _leaves(value: object) -> list:
         return [value.real, value.imag]
     if isinstance(value, (list, tuple)):
         return [leaf for part in value for leaf in _leaves(part)]
-    if hasattr(value, "__dataclass_fields__") and hasattr(value, "__iter__"):
+    if hasattr(value, "__dataclass_fields__") and isinstance(value, Iterable):
         return [leaf for part in value for leaf in _leaves(part)]
     return [value]
 
@@ -54,8 +56,9 @@ def _checked(value: object, *, single: bool) -> object:
 def _convert(value: object, *, single: bool) -> object:
     if isinstance(value, (list, tuple)):
         return tuple(_convert(v, single=single) for v in value)
-    if hasattr(value, "__dataclass_fields__") and hasattr(value, "__iter__"):
-        return type(value)(*(_convert(v, single=single) for v in value))
+    if hasattr(value, "__dataclass_fields__") and isinstance(value, Iterable):
+        constructor = cast("Callable[..., object]", type(value))
+        return constructor(*(_convert(v, single=single) for v in value))
     if isinstance(value, complex):
         _checked(value.real, single=single)
         _checked(value.imag, single=single)
@@ -116,12 +119,18 @@ def _ratio_call(name: str, values: list, namespace: dict) -> object:
         return out.value
     if output == "C":
         return namespace["Complex"](out.re, out.im)
+    assert isinstance(out, ctypes.Array)
     return namespace["PhaseShifts"](*out) if name == "tir_phase_shifts" else tuple(out)
 
 
 def _wrap(
-    name: str, plain: object, single_fn: object, namespace: dict, *, explicit: bool
-) -> object:
+    name: str,
+    plain: Callable[..., object],
+    single_fn: Callable[..., object],
+    namespace: dict,
+    *,
+    explicit: bool,
+) -> Callable[..., object]:
     params, codes, _, has_f32, ratio, _ = FORMS[name]
     signature = inspect.signature(plain)
 

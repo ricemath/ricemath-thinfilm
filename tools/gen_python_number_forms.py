@@ -19,13 +19,21 @@ def _literal(node: ast.AST, values: dict) -> object:
     if isinstance(node, ast.Name):
         return values[node.id]
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-        return _literal(node.left, values) + _literal(node.right, values)
+        left, right = _literal(node.left, values), _literal(node.right, values)
+        if isinstance(left, str) and isinstance(right, str):
+            return left + right
+        msg = "binding table concatenation requires strings"
+        raise ValueError(msg)
     if isinstance(node, (ast.Tuple, ast.List)):
         return [_literal(item, values) for item in node.elts]
     if isinstance(node, ast.Dict):
+        if any(k is None for k in node.keys):
+            msg = "binding tables cannot contain dictionary unpacking"
+            raise ValueError(msg)
         return {
             _literal(k, values): _literal(v, values)
             for k, v in zip(node.keys, node.values, strict=True)
+            if k is not None
         }
     return ast.literal_eval(node)
 

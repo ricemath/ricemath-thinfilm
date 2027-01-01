@@ -1,0 +1,8 @@
+- Add `uncertain::chromaticity_u` for independent measured colour inputs.
+- Add `uncertain::cielab_u` for independent measured colour inputs.
+- Add `uncertain::cielch_u` for independent measured colour inputs.
+- Add `uncertain::delta_e2000_u` for independent measured colour inputs.
+- Add `uncertain::delta_e76_u` for independent measured colour inputs.
+- Add `uncertain::tristimulus_u` for independent measured colour inputs.
+- Add `uncertain::xyz_from_cielab_u` for independent measured colour inputs.
+- Record caller Monte Carlo propagation for layer absorptance lists.

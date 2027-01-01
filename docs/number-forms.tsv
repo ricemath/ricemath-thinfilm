@@ -10,13 +10,13 @@ batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
 batch	chromaticity_batch	yes	-	-	-	-			batch: one Result per item in the out list; no generated form
 batch	delta_e76_batch	yes	-	-	-	-			batch: one Result per item in the out list; no generated form
 batch	ideal_ar_index_batch	yes	-	-	-	-			batch: one Result per item in the out list; no generated form
-color	tristimulus	yes	native	-	rounded	yes		&[1.0_f64], &[2.0], &[4.0], &[1.0]	uncertain: to do
-color	chromaticity	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
-color	cielab	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
-color	xyz_from_cielab	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
-color	cielch	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
-color	delta_e76	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
-color	delta_e2000	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
+color	tristimulus	yes	native	yes	rounded	yes		&[1.0_f64], &[2.0], &[4.0], &[1.0]	uncertain: the form is tristimulus_u
+color	chromaticity	yes	native	yes	-	-			ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
+color	cielab	yes	native	yes	-	-			ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
+color	xyz_from_cielab	yes	native	yes	-	-			ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
+color	cielch	yes	native	yes	-	-			ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
+color	delta_e76	yes	native	yes	-	-			ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
+color	delta_e2000	yes	native	yes	-	-			ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
 ellipsometry	ellipsometric_angles	yes	native	yes	-	-			ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
 ellipsometry	pseudo_dielectric	yes	native	yes	rounded	yes		Complex::real(0.2_f64), Complex::real(-0.3), 1.0, 0.7	f32: native generic form
 ellipsometry	stack_ellipsometric_angles	yes	native	-	rounded	yes		1.0_f64, &[], Complex::real(1.5), 633.0, 0.7	uncertain: list input, use Monte Carlo of the caller
@@ -59,6 +59,6 @@ stack	stack_reflectance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[La
 stack	stack_transmittance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: list input, use Monte Carlo of the caller
 stack	stack_absorptance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: list input, use Monte Carlo of the caller
 stack	stack_layer_absorptance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0	uncertain: list input, use Monte Carlo of the caller
-stack	stack_layer_absorptances	yes	native	-	-	-		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, &mut [0.0; 1]	uncertain: to do; ratio and integer: generated output-buffer test declares an unused mutable f32 buffer
+stack	stack_layer_absorptances	yes	native	-	-	-		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, &mut [0.0; 1]	uncertain: list input, use Monte Carlo of the caller; ratio and integer: generated output-buffer test declares an unused mutable f32 buffer
 stack	stack_flux_at	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0, 50.0	uncertain: list input, use Monte Carlo of the caller
 stack	stack_absorption_density	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0, 50.0	uncertain: list input, use Monte Carlo of the caller

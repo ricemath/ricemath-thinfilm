@@ -1,5 +1,8 @@
 //! No function that `docs/uncertainty-scope.md` puts in scope is left out of Ada, Fortran or COBOL.
 
+#[cfg(test)]
+mod common;
+
 use std::fs;
 use std::path::Path;
 
@@ -98,3 +101,66 @@ fn ada_has_uncertain(ada: &str, name: &str) -> bool {
 }
 
 const ADA_PENDING: &[&str] = &[];
+
+#[test]
+fn stack_list_inputs_have_explicit_uncertainty_reasons() {
+    // Given arbitrary-length layer inputs, when number forms are read, then each stack
+    // function directs uncertainty evaluation to the caller's Monte Carlo calculation.
+    let groups: &[(&str, &[&str])] = &[
+        ("ellipsometry", &["stack_ellipsometric_angles"]),
+        (
+            "incoherent",
+            &[
+                "incoherent_stack_reflectance",
+                "incoherent_stack_transmittance",
+                "incoherent_stack_absorptance",
+            ],
+        ),
+        (
+            "stack",
+            &[
+                "stack_reflection",
+                "stack_transmission",
+                "stack_reflectance",
+                "stack_transmittance",
+                "stack_absorptance",
+                "stack_layer_absorptance",
+                "stack_flux_at",
+                "stack_absorption_density",
+            ],
+        ),
+    ];
+    for (module, names) in groups {
+        let table = read(&format!("docs/number-forms/{module}.tsv"));
+        let source = read(&format!("src/{module}.rs"));
+        for name in *names {
+            let rows: Vec<_> = table
+                .lines()
+                .skip(1)
+                .map(|row| row.split('\t').collect::<Vec<_>>())
+                .filter(|cells| cells.first() == Some(name))
+                .collect();
+            assert_eq!(rows.len(), 1, "{module}::{name}: one number-form row");
+            let row = &rows[0];
+            assert_eq!(row.len(), 9, "{module}::{name}: complete number-form row");
+            assert_eq!(row[3], "-", "{module}::{name}: no uncertainty form");
+            assert!(
+                row[8].split("; ").any(|reason| {
+                    reason == "uncertain: list input, use Monte Carlo of the caller"
+                }),
+                "{module}::{name}: missing list-input uncertainty reason"
+            );
+            let signature = source
+                .split_once(&format!("pub fn {name}<"))
+                .unwrap()
+                .1
+                .split_once(") ->")
+                .unwrap()
+                .0;
+            assert!(
+                signature.contains("layers: &[Layer<T>]"),
+                "{module}::{name}: the list-input reason needs a layer slice"
+            );
+        }
+    }
+}

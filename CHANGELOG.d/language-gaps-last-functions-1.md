@@ -1,0 +1,1 @@
+- Language coverage: Fortran has `thinfilm_version`; Ada, Excel, Excel XLL and Go have rows in docs/language-coverage.md for the last five functions.

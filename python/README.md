@@ -2110,12 +2110,53 @@ True
 
 ## Number types
 
-- Real inputs accept Python `int` and `float`.
-- Complex inputs accept Python `complex` or `Complex`.
-- A layer is a `Layer` or an `(index, thickness)` pair. A stack has at most 64 layers.
-- Real results are Python `float` values. Complex results are `Complex` values. A `Complex` has the fields `re` and `im`, and `complex(x)` converts it.
-- Several results are a `tuple` or a result class (`XYZ`, `Lab`, `LCh`, `Chromaticity`, `PhaseShifts`). You can unpack each of them like a tuple.
-- The `_f32` functions compute in single precision. They take and return the same Python types.
+The same function name selects a number form from its real arguments. Python
+`float` arguments keep the existing double-precision calculation and output bits.
+Complex inputs accept Python `complex` or `Complex`. A layer is a `Layer` or an
+`(index, thickness)` pair; stacks have at most 64 layers. Floating outputs keep
+their existing scalar, tuple or result class layouts.
+
+With only `int` and `fractions.Fraction` real arguments, the C ratio form is used.
+An exact formula returns a reduced `Fraction`; other formulas return the usual
+floating result. In the ratio form, integer inputs and Fraction numerators and
+denominators must fit signed 64 bits. An exact result that does not fit this C
+layout raises `NoValueError`. Rounded forms reject an integer that double precision cannot hold
+exactly, including `2**53 + 1`. A Fraction cannot have a zero denominator.
+
+If a Python float is mixed with integers or Fractions, the plain form is used.
+Every integer is checked before conversion. `bool` is refused as a real input.
+When all real inputs are `numpy.float32`, the existing `_f32` form is used.
+NumPy is never imported by this package; it remains optional. Mixed float32 and
+other floating inputs use double precision. Existing explicit `_f32` names remain
+available, including for complex values and layers. Finite values outside the
+float32 range raise an error in these forms instead of silently becoming infinity.
+
+```python
+from fractions import Fraction
+import pyrmaththinfilm as tf
+
+print(tf.ideal_ar_index(1.0, 4.0))
+print(tf.ideal_ar_index(1, 4))
+print(tf.quarter_wave_ar_reflectance(Fraction(1), Fraction(2), Fraction(4)))
+```
+
+```text
+2.0
+2.0
+0
+```
+
+After the caller imports NumPy, `tf.ideal_ar_index(np.float32(1), np.float32(4))`
+returns `2.0` through the float32 form (`import numpy as np`).
+
+The following functions keep their floating aggregate inputs, including existing
+explicit float32 forms. Their current C layout contains complex numbers, layers,
+or arrays and cannot carry exact ratios without a new layout, so ratio and integer
+forms are unavailable:
+
+`tristimulus`, `pseudo_dielectric`, `stack_ellipsometric_angles`, `film_reflection`, `film_transmission`, `film_reflectance`, `film_transmittance`, `film_phase_thickness`, `normal_index`, `fresnel_reflection`, `fresnel_transmission`, `interface_reflectance`, `interface_transmittance`, `rough_reflection`, `debye_waller_reflection`, `rough_transmission`, `rough_interface_reflectance`, `stack_reflection`, `stack_transmission`, `stack_reflectance`, `stack_transmittance`, `stack_absorptance`, `stack_layer_absorptance`, `stack_flux_at`, `stack_absorption_density`.
+
+A form marked `-` in the number-form registry is unavailable.
 
 ## Accuracy
 

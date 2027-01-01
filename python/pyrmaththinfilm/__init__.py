@@ -78,6 +78,9 @@ else:
 
     _NATIVE = "ctypes"
 
+from ._number_dispatch import _install
+
+_install(_PUBLIC_FUNCTIONS, globals())
 globals().update(_PUBLIC_FUNCTIONS)
 __all__ = [
     "XYZ",

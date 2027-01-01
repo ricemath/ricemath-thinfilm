@@ -98,4 +98,3 @@ including the white point where present, are measured independently.
 
 Validation: `tests/uncertain_color.rs` checks 4000 fixed-seed samples,
 nominal bit identity and domain or nonsmooth cases. No reference table is added.
-

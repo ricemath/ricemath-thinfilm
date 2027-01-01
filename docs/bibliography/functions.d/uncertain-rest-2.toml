@@ -39,4 +39,3 @@ kind = "derived"
 method = "docs/methods/uncertain-color.md#xyz_from_cielab_u"
 refs = []
 note = "Independent first-order propagation of xyz_from_cielab; nominal evaluation uses the plain function."
-

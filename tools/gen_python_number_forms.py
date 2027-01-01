@@ -220,8 +220,12 @@ def _stub(forms: dict) -> str:
                     f"@overload\ndef {name}({params}) -> {result}: ...\n"
                     f"@overload\ndef {name}({broad}) -> {result} | Fraction: ..."
                 )
-            prefix = "@overload\n" if match[0].startswith("@overload") else ""
-            return f"{prefix}def {name}({broad}) -> {result}: ..."
+            if broad == params:
+                return match[0]
+            return (
+                f"@overload\ndef {name}({params}) -> {result}: ...\n"
+                f"@overload\ndef {name}({broad}) -> {result}: ..."
+            )
 
         stub = pattern.sub(rewrite, stub)
     return stub

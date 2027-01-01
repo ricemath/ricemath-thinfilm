@@ -98,17 +98,23 @@ class PanicError(ThinfilmError, RuntimeError): ...
 class UnknownError(ThinfilmError, RuntimeError): ...
 
 @overload
+def brewster_angle(incident: float, transmitted: float) -> float: ...
+@overload
 def brewster_angle(
     incident: float | Fraction | _Float32, transmitted: float | Fraction | _Float32
 ) -> float: ...
 @overload
 def brewster_angle(incident: _N, transmitted: _N) -> UncertainNumber: ...
 @overload
+def critical_angle(incident: float, transmitted: float) -> float: ...
+@overload
 def critical_angle(
     incident: float | Fraction | _Float32, transmitted: float | Fraction | _Float32
 ) -> float: ...
 @overload
 def critical_angle(incident: _N, transmitted: _N) -> UncertainNumber: ...
+@overload
+def refraction_angle(incident: float, transmitted: float, angle: float) -> float: ...
 @overload
 def refraction_angle(
     incident: float | Fraction | _Float32,
@@ -118,6 +124,8 @@ def refraction_angle(
 @overload
 def refraction_angle(incident: _N, transmitted: _N, angle: _N) -> UncertainNumber: ...
 @overload
+def tir_phase_shifts(incident: float, transmitted: float, angle: float) -> PhaseShifts: ...
+@overload
 def tir_phase_shifts(
     incident: float | Fraction | _Float32,
     transmitted: float | Fraction | _Float32,
@@ -126,6 +134,8 @@ def tir_phase_shifts(
 @overload
 def tir_phase_shifts(incident: _N, transmitted: _N, angle: _N) -> UncertainResult: ...
 @overload
+def tir_phase_difference(incident: float, transmitted: float, angle: float) -> float: ...
+@overload
 def tir_phase_difference(
     incident: float | Fraction | _Float32,
     transmitted: float | Fraction | _Float32,
@@ -133,6 +143,10 @@ def tir_phase_difference(
 ) -> float: ...
 @overload
 def tir_phase_difference(incident: _N, transmitted: _N, angle: _N) -> UncertainNumber: ...
+@overload
+def penetration_depth(
+    incident: float, transmitted: float, angle: float, wavelength: float
+) -> float: ...
 @overload
 def penetration_depth(
     incident: float | Fraction | _Float32,
@@ -152,11 +166,17 @@ def cielch(lab: _V) -> LCh: ...
 def delta_e76(lab1: _V, lab2: _V) -> float: ...
 def delta_e2000(lab1: _V, lab2: _V) -> float: ...
 @overload
+def normal_index(index: _Z, tangential_index: float) -> Complex: ...
+@overload
 def normal_index(index: _Z, tangential_index: float | Fraction | _Float32) -> Complex: ...
 @overload
 def normal_index(index: _UZ, tangential_index: _N) -> UncertainResult: ...
 @overload
 def fresnel_reflection(
+    polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float
+) -> Complex: ...
+@overload
+def fresnel_reflection(
     polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float | Fraction | _Float32
 ) -> Complex: ...
 @overload
@@ -165,6 +185,10 @@ def fresnel_reflection(
 ) -> UncertainResult: ...
 @overload
 def fresnel_transmission(
+    polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float
+) -> Complex: ...
+@overload
+def fresnel_transmission(
     polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float | Fraction | _Float32
 ) -> Complex: ...
 @overload
@@ -173,6 +197,10 @@ def fresnel_transmission(
 ) -> UncertainResult: ...
 @overload
 def interface_reflectance(
+    polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float
+) -> float: ...
+@overload
+def interface_reflectance(
     polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float | Fraction | _Float32
 ) -> float: ...
 @overload
@@ -181,6 +209,10 @@ def interface_reflectance(
 ) -> UncertainNumber: ...
 @overload
 def interface_transmittance(
+    polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float
+) -> float: ...
+@overload
+def interface_transmittance(
     polarization: _Pol, incident: _Z, transmitted: _Z, tangential_index: float | Fraction | _Float32
 ) -> float: ...
 @overload
@@ -192,6 +224,15 @@ def rough_reflection(
     polarization: _Pol,
     incident: _Z,
     transmitted: _Z,
+    tangential_index: float,
+    wavelength: float,
+    roughness: float,
+) -> Complex: ...
+@overload
+def rough_reflection(
+    polarization: _Pol,
+    incident: _Z,
+    transmitted: _Z,
     tangential_index: float | Fraction | _Float32,
     wavelength: float | Fraction | _Float32,
     roughness: float | Fraction | _Float32,
@@ -210,6 +251,15 @@ def debye_waller_reflection(
     polarization: _Pol,
     incident: _Z,
     transmitted: _Z,
+    tangential_index: float,
+    wavelength: float,
+    roughness: float,
+) -> Complex: ...
+@overload
+def debye_waller_reflection(
+    polarization: _Pol,
+    incident: _Z,
+    transmitted: _Z,
     tangential_index: float | Fraction | _Float32,
     wavelength: float | Fraction | _Float32,
     roughness: float | Fraction | _Float32,
@@ -228,6 +278,15 @@ def rough_transmission(
     polarization: _Pol,
     incident: _Z,
     transmitted: _Z,
+    tangential_index: float,
+    wavelength: float,
+    roughness: float,
+) -> Complex: ...
+@overload
+def rough_transmission(
+    polarization: _Pol,
+    incident: _Z,
+    transmitted: _Z,
     tangential_index: float | Fraction | _Float32,
     wavelength: float | Fraction | _Float32,
     roughness: float | Fraction | _Float32,
@@ -241,6 +300,15 @@ def rough_transmission(
     wavelength: _N,
     roughness: _N,
 ) -> UncertainResult: ...
+@overload
+def rough_interface_reflectance(
+    polarization: _Pol,
+    incident: _Z,
+    transmitted: _Z,
+    tangential_index: float,
+    wavelength: float,
+    roughness: float,
+) -> float: ...
 @overload
 def rough_interface_reflectance(
     polarization: _Pol,
@@ -261,6 +329,10 @@ def rough_interface_reflectance(
 ) -> UncertainNumber: ...
 @overload
 def film_reflection(
+    polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float
+) -> Complex: ...
+@overload
+def film_reflection(
     polarization: _Pol,
     ambient: float | Fraction | _Float32,
     film: _L,
@@ -274,6 +346,10 @@ def film_reflection(
 ) -> UncertainResult: ...
 @overload
 def film_transmission(
+    polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float
+) -> Complex: ...
+@overload
+def film_transmission(
     polarization: _Pol,
     ambient: float | Fraction | _Float32,
     film: _L,
@@ -287,6 +363,10 @@ def film_transmission(
 ) -> UncertainResult: ...
 @overload
 def film_reflectance(
+    polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float
+) -> float: ...
+@overload
+def film_reflectance(
     polarization: _Pol,
     ambient: float | Fraction | _Float32,
     film: _L,
@@ -300,6 +380,10 @@ def film_reflectance(
 ) -> UncertainNumber: ...
 @overload
 def film_transmittance(
+    polarization: _Pol, ambient: float, film: _L, substrate: _Z, wavelength: float, angle: float
+) -> float: ...
+@overload
+def film_transmittance(
     polarization: _Pol,
     ambient: float | Fraction | _Float32,
     film: _L,
@@ -311,6 +395,8 @@ def film_transmittance(
 def film_transmittance(
     polarization: _Pol, ambient: _N, film: _UL, substrate: _UZ, wavelength: _N, angle: _N
 ) -> UncertainNumber: ...
+@overload
+def film_phase_thickness(ambient: float, film: _L, wavelength: float, angle: float) -> Complex: ...
 @overload
 def film_phase_thickness(
     ambient: float | Fraction | _Float32,
@@ -320,6 +406,10 @@ def film_phase_thickness(
 ) -> Complex: ...
 @overload
 def film_phase_thickness(ambient: _N, film: _UL, wavelength: _N, angle: _N) -> UncertainResult: ...
+@overload
+def film_extremum_wavelength(
+    ambient: float, film_index: float, thickness: float, angle: float, order: float
+) -> float: ...
 @overload
 def film_extremum_wavelength(
     ambient: float | Fraction | _Float32,
@@ -332,6 +422,10 @@ def film_extremum_wavelength(
 def film_extremum_wavelength(
     ambient: _N, film_index: _N, thickness: _N, angle: _N, order: _N
 ) -> UncertainNumber: ...
+@overload
+def film_thickness_from_fringes(
+    ambient: float, film_index: float, angle: float, wavelength_1: float, wavelength_2: float
+) -> float: ...
 @overload
 def film_thickness_from_fringes(
     ambient: float | Fraction | _Float32,
@@ -544,6 +638,8 @@ def film_thickness_from_fringes_f32(
     ambient: _N, film_index: _N, angle: _N, wavelength_1: _N, wavelength_2: _N
 ) -> UncertainNumber: ...
 @overload
+def internal_transmittance(layer: _L, tangential_index: float, wavelength: float) -> float: ...
+@overload
 def internal_transmittance(
     layer: _L,
     tangential_index: float | Fraction | _Float32,
@@ -622,6 +718,10 @@ def cascade_transmittance(
 @overload
 @overload
 def slab_reflectance(
+    polarization: _Pol, ambient: float, slab: Layer, exit: float, wavelength: float, angle: float
+) -> float: ...
+@overload
+def slab_reflectance(
     polarization: _Pol,
     ambient: float | Fraction | _Float32,
     slab: Layer,
@@ -634,6 +734,15 @@ def slab_reflectance(
     polarization: _Pol, ambient: _N, slab: Layer, exit: _N, wavelength: _N, angle: _N
 ) -> UncertainNumber: ...
 @overload
+@overload
+def slab_reflectance(
+    polarization: _Pol,
+    ambient: float,
+    slab: tuple[complex, float],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
 @overload
 def slab_reflectance(
     polarization: _Pol,
@@ -658,11 +767,29 @@ slab_transmittance = slab_reflectance
 @overload
 def incoherent_stack_reflectance(
     polarization: _Pol,
+    ambient: float,
+    layers: Sequence[Layer],
+    exit: float,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+@overload
+def incoherent_stack_reflectance(
+    polarization: _Pol,
     ambient: float | Fraction | _Float32,
     layers: Sequence[Layer],
     exit: float | Fraction | _Float32,
     wavelength: float | Fraction | _Float32,
     angle: float | Fraction | _Float32,
+) -> float: ...
+@overload
+def incoherent_stack_reflectance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    exit: float,
+    wavelength: float,
+    angle: float,
 ) -> float: ...
 @overload
 def incoherent_stack_reflectance(
@@ -678,6 +805,8 @@ incoherent_stack_transmittance = incoherent_stack_reflectance
 incoherent_stack_absorptance = incoherent_stack_reflectance
 
 @overload
+def quarter_wave_thickness(index: float, wavelength: float, tangential_index: float) -> float: ...
+@overload
 def quarter_wave_thickness(
     index: float | Fraction | _Float32,
     wavelength: float | Fraction | _Float32,
@@ -685,6 +814,10 @@ def quarter_wave_thickness(
 ) -> float: ...
 @overload
 def quarter_wave_thickness(index: _N, wavelength: _N, tangential_index: _N) -> UncertainNumber: ...
+@overload
+def bragg_reflectance(
+    high: float, low: float, pairs: int, ambient: float, substrate: float
+) -> float: ...
 @overload
 def bragg_reflectance(
     high: float | Fraction | _Float32,
@@ -697,6 +830,8 @@ def bragg_reflectance(
 def bragg_reflectance(
     high: _N, low: _N, pairs: int, ambient: _N, substrate: _N
 ) -> UncertainNumber: ...
+@overload
+def ideal_ar_index(ambient: float, substrate: float) -> float: ...
 @overload
 def ideal_ar_index(
     ambient: float | Fraction | _Float32, substrate: float | Fraction | _Float32
@@ -719,6 +854,10 @@ def quarter_wave_ar_reflectance(
 def quarter_wave_ar_reflectance(ambient: _N, film: _N, substrate: _N) -> UncertainNumber: ...
 @overload
 def v_coat_thicknesses(
+    ambient: float, outer: float, inner: float, substrate: float, wavelength: float
+) -> tuple[float, float]: ...
+@overload
+def v_coat_thicknesses(
     ambient: float | Fraction | _Float32,
     outer: float | Fraction | _Float32,
     inner: float | Fraction | _Float32,
@@ -730,11 +869,23 @@ def v_coat_thicknesses(
     ambient: _N, outer: _N, inner: _N, substrate: _N, wavelength: _N
 ) -> UncertainResult: ...
 @overload
+def bragg_bandwidth(high: float, low: float) -> float: ...
+@overload
 def bragg_bandwidth(
     high: float | Fraction | _Float32, low: float | Fraction | _Float32
 ) -> float: ...
 @overload
 def bragg_bandwidth(high: _N, low: _N) -> UncertainNumber: ...
+@overload
+def stack_reflection(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> Complex: ...
+@overload
 def stack_reflection(
     polarization: _Pol,
     ambient: float | Fraction | _Float32,
@@ -746,6 +897,16 @@ def stack_reflection(
 
 stack_transmission = stack_reflection
 
+@overload
+def stack_reflectance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> float: ...
+@overload
 def stack_reflectance(
     polarization: _Pol,
     ambient: float | Fraction | _Float32,
@@ -758,6 +919,17 @@ def stack_reflectance(
 stack_transmittance = stack_reflectance
 stack_absorptance = stack_reflectance
 
+@overload
+def stack_layer_absorptance(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+    layer: int,
+) -> float: ...
+@overload
 def stack_layer_absorptance(
     polarization: _Pol,
     ambient: float | Fraction | _Float32,
@@ -767,6 +939,16 @@ def stack_layer_absorptance(
     angle: float | Fraction | _Float32,
     layer: int,
 ) -> float: ...
+@overload
+def stack_layer_absorptances(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+) -> tuple[float, ...]: ...
+@overload
 def stack_layer_absorptances(
     polarization: _Pol,
     ambient: float | Fraction | _Float32,
@@ -775,6 +957,18 @@ def stack_layer_absorptances(
     wavelength: float | Fraction | _Float32,
     angle: float | Fraction | _Float32,
 ) -> tuple[float, ...]: ...
+@overload
+def stack_flux_at(
+    polarization: _Pol,
+    ambient: float,
+    layers: Sequence[_L],
+    substrate: _Z,
+    wavelength: float,
+    angle: float,
+    layer: int,
+    depth: float,
+) -> float: ...
+@overload
 def stack_flux_at(
     polarization: _Pol,
     ambient: float | Fraction | _Float32,
@@ -793,11 +987,18 @@ def ellipsometric_angles(r_p: _Z, r_s: _Z) -> tuple[float, float]: ...
 @overload
 def ellipsometric_angles(r_p: _UZ, r_s: _UZ) -> UncertainResult: ...
 @overload
+def pseudo_dielectric(r_p: _Z, r_s: _Z, ambient: float, angle: float) -> Complex: ...
+@overload
 def pseudo_dielectric(
     r_p: _Z, r_s: _Z, ambient: float | Fraction | _Float32, angle: float | Fraction | _Float32
 ) -> Complex: ...
 @overload
 def pseudo_dielectric(r_p: _UZ, r_s: _UZ, ambient: _N, angle: _N) -> UncertainResult: ...
+@overload
+def stack_ellipsometric_angles(
+    ambient: float, layers: Sequence[_L], substrate: _Z, wavelength: float, angle: float
+) -> tuple[float, float]: ...
+@overload
 def stack_ellipsometric_angles(
     ambient: float | Fraction | _Float32,
     layers: Sequence[_L],
@@ -806,17 +1007,25 @@ def stack_ellipsometric_angles(
     angle: float | Fraction | _Float32,
 ) -> tuple[float, float]: ...
 @overload
+def rho_from_angles(psi: float, delta: float) -> Complex: ...
+@overload
 def rho_from_angles(
     psi: float | Fraction | _Float32, delta: float | Fraction | _Float32
 ) -> Complex: ...
 @overload
 def rho_from_angles(psi: _N, delta: _N) -> UncertainResult: ...
 @overload
+def ellipsometric_nsc(psi: float, delta: float) -> tuple[float, float, float]: ...
+@overload
 def ellipsometric_nsc(
     psi: float | Fraction | _Float32, delta: float | Fraction | _Float32
 ) -> tuple[float, float, float]: ...
 @overload
 def ellipsometric_nsc(psi: _N, delta: _N) -> UncertainResult: ...
+@overload
+def pseudo_dielectric_from_angles(
+    psi: float, delta: float, ambient: float, angle: float
+) -> Complex: ...
 @overload
 def pseudo_dielectric_from_angles(
     psi: float | Fraction | _Float32,

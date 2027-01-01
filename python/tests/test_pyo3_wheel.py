@@ -75,7 +75,7 @@ def test_installed_wheel_uses_pyo3() -> None:
     layer = vars(package)["_layer"]
     assert layer.__name__ == "pyrmaththinfilm._native_pyo3"
     assert not Path(layer.__file__).resolve().is_relative_to(ROOT / "python")
-    assert package.brewster_angle is layer.brewster_angle
+    assert inspect.unwrap(package.brewster_angle) is layer.brewster_angle
     assert package.ThinfilmError is layer.ThinfilmError
 
 

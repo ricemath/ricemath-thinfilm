@@ -16,7 +16,7 @@ import numpy as np
 import pyrmaththinfilm as tf
 import pytest
 from number_examples import EXAMPLES
-from pyrmaththinfilm import _functions
+from pyrmaththinfilm import _errors, _functions
 from pyrmaththinfilm._number_forms import FORMS
 
 
@@ -200,7 +200,7 @@ def test_integer_dispatch_each_function(name: str) -> None:
     expected = None
     try:
         expected = _functions.FUNCTIONS[name](*float_args)
-    except tf.ThinfilmError as error:
+    except _errors.ThinfilmError as error:
         # Integer examples can cross an optical domain boundary in either backend.
         failure = (error.kind, error.name)
     if failure is not None:

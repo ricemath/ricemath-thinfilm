@@ -214,6 +214,18 @@ def outputs() -> tuple[dict[Path, str], list[str]]:
 
 def number_types(exceptions: list[str]) -> str:
     """Explain the forms, their results and the aggregate layout boundary."""
+    header = (ROOT / "capi/include/ricemath_thinfilm.h").read_text()
+    with (ROOT / "docs/number-forms.tsv").open() as stream:
+        absent = [
+            f"`{r['function']}`"
+            for r in csv.DictReader(stream, delimiter="\t")
+            if any(r[k] != "-" for k in ("f32", "ratio", "integer"))
+            and not re.search(r"\brm_thinfilm_" + r["function"] + r"\(", header)
+        ]
+    missing = (
+        "\nThese listed functions have no existing plain C binding, so their number forms "
+        "are unavailable here: " + ", ".join(absent) + ".\n"
+    )
     return (
         """## Number types
 

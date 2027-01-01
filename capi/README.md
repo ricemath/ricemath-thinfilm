@@ -49,4 +49,6 @@ fields or slices; the present C binding cannot carry exact aggregate inputs:
 
 Functions whose form is `-` in `docs/number-forms.tsv` have no new form.
 
+These listed functions have no existing plain C binding, so their number forms are unavailable here: .
+
 <!-- number-types:end -->

@@ -7,6 +7,7 @@ fn rounded_forms_refuse_large_integers_and_zero_denominators() {
     // SAFETY: out is aligned and writable; detail is optional.
     // SAFETY: out is aligned and writable; detail is optional.
     assert_ne!(
+        // SAFETY: out is aligned and writable; detail is optional.
         unsafe {
             c::rm_thinfilm_ideal_ar_index_i64(
                 9_007_199_254_740_993,
@@ -20,6 +21,7 @@ fn rounded_forms_refuse_large_integers_and_zero_denominators() {
     assert_eq!(out.to_bits(), 42.0_f64.to_bits());
     // SAFETY: out is aligned and writable; detail is optional.
     assert_ne!(
+        // SAFETY: out is aligned and writable; detail is optional.
         unsafe {
             c::rm_thinfilm_ideal_ar_index_ratio(
                 RmRatio {
@@ -35,6 +37,7 @@ fn rounded_forms_refuse_large_integers_and_zero_denominators() {
     );
     // SAFETY: out is aligned and writable; detail is optional.
     assert_ne!(
+        // SAFETY: out is aligned and writable; detail is optional.
         unsafe {
             c::rm_thinfilm_ideal_ar_index_ratio(
                 RmRatio { num: 1, den: 0 },

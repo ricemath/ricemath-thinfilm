@@ -178,8 +178,10 @@ def outputs() -> tuple[dict[Path, str], list[str]]:
     """Return generated exports, example tests and explicit aggregate exceptions."""
     source = [
         BANNER,
-        "use super::{Fault, RmRatio, RmThinfilmComplex, RmThinfilmErrorDetail, "
-        "RM_THINFILM_NULL_POINTER, argument_code, fault_of, finish, invoke};",
+        (
+            "use super::{Fault, RmRatio, RmThinfilmComplex, RmThinfilmErrorDetail, "
+            "RM_THINFILM_NULL_POINTER, argument_code, fault_of, finish, invoke};"
+        ),
         "use super::number_forms::{fraction, integer, output};",
         "",
     ]
@@ -258,6 +260,7 @@ fields or slices; the present C binding cannot carry exact aggregate inputs:
         + ", ".join(exceptions)
         + ".\n\n"
         + "Functions whose form is `-` in `docs/number-forms.tsv` have no new form.\n"
+        + missing
     )
 
 

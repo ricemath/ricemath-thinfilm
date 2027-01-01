@@ -558,7 +558,10 @@ def replay_entry(func: Func, kit: Kit) -> str:
             f"        var m = {cursor}(v, s)",
             f"        let a = plainList(try {name}({plain}))",
             f"        let b = pair(try {name}({meas}))",
-            "        return Replayed(plain: a, measured: b, used: p.at == v.count && m.at == v.count)",
+            (
+                "        return Replayed(plain: a, measured: b, "
+                "used: p.at == v.count && m.at == v.count)"
+            ),
             "    }",
         ]
     )

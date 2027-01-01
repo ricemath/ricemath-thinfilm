@@ -125,11 +125,11 @@ def check_text(text: str, path: str) -> list[str]:
             if comment == name + "-end":
                 active.discard(name)
         permitted = bool(active) or (mark in {"cited", "exact-ok"} and bool(reason))
-        for literal in numbers.get(line, []):
-            if not permitted and not is_exact(literal):
-                errors.append(
-                    f"{path}:{line}: literal {literal} is not exact; use a fraction or mark",
-                )
+        errors.extend(
+            f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
+            for literal in numbers.get(line, [])
+            if not permitted and not is_exact(literal)
+        )
     return errors
 
 
@@ -149,7 +149,7 @@ def self_test() -> int:
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
         "'0'; '\\x31'; '\\u{31}'; b'1'; br##\"0.1\"##",
-        '"escaped \\\" 0.1"; r###"line\n0.1"###; 2u64; 0xff_u8',
+        '"escaped \\" 0.1"; r###"line\n0.1"###; 2u64; 0xff_u8',
         "/*\n#[cfg(test)]\n*/ 1.0",
         '"\n#[cfg(test)]\n"; 1.0',
         "1..=2; 1.foo(); pair.0.1; 1.; 2_f64; 0.0e-7",

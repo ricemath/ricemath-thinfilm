@@ -6,7 +6,7 @@
   "main": "./thinfilm.js",
   "types": "./thinfilm.d.ts",
   "exports": {".": {"types": "./thinfilm.d.ts", "import": "./thinfilm.js"}},
-  "files": ["thinfilm.js", "thinfilm.d.ts", "thinfilm.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "files": ["thinfilm.js", "thinfilm.d.ts", "forms.js", "forms.d.ts", "thinfilm.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": {"access": "public"},
   "repository": {"type": "git", "url": "git+https://github.com/ricemath/ricemath-thinfilm.git", "directory": "wasm/js"},
   "homepage": "https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/docs/wasm.md",

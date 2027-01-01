@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+chromaticity_batch	yes	-	-	-	-			batch: one Result per item in the out list; no generated form
+delta_e76_batch	yes	-	-	-	-			batch: one Result per item in the out list; no generated form
+ideal_ar_index_batch	yes	-	-	-	-			batch: one Result per item in the out list; no generated form

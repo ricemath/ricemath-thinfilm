@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 try:
     import mpmath as mp
 except ImportError:
-    sys.exit("SKIPPED: mpmath is not installed")
+    sys.exit("MISSING TOOL: mpmath")
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 FIX = ROOT / "tests" / "fixtures"

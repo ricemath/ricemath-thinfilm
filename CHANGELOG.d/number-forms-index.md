@@ -1,0 +1,1 @@
+- Add a complete per-function number-form index and explain the `f64`, `f32`, measured and ratio forms in user documentation.

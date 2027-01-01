@@ -3374,6 +3374,18 @@ A warning is a note with status 0. An error is a nonzero status. The kinds 1 to 
 
 The lower-level `_propagate` calls take plain arrays: `value`, `std_dev`, then `correlation` (`NULL` for no correlation, or an n by n matrix in row-major order). They write `out_value`, `out_std_dev`, `out_note` and, when you ask, the `gradient` (outputs by inputs, row-major). For example, `rm_thinfilm_brewster_angle_propagate` has two inputs. Use this form when two inputs are correlated.
 
+The following Rust colour forms are not exported by the C library. Their measured
+array and caller-workspace interfaces require separate C bindings:
+
+- `chromaticity_u`: not exported; use caller Monte Carlo with the plain C function.
+- `cielab_u`: not exported; use caller Monte Carlo with the plain C function.
+- `xyz_from_cielab_u`: not exported; use caller Monte Carlo with the plain C function.
+- `cielch_u`: not exported; use caller Monte Carlo with the plain C function.
+- `delta_e76_u`: not exported; use caller Monte Carlo with the plain C function.
+- `delta_e2000_u`: not exported; use caller Monte Carlo with the plain C function.
+- `tristimulus_u`: not exported; use caller Monte Carlo with the plain C function.
+
+
 ## Release notes
 
 ### Unreleased

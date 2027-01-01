@@ -197,7 +197,7 @@ fn f32_nominal_values_are_bit_identical() {
     let w = [100.0_f32; 3];
     let m = |v| Measured::new(v, 0.001_f32).unwrap();
     let check = |r: [Uncertain<f32>; 3], plain: [f32; 3]| {
-        assert_eq!(r.map(|v| v.value.to_bits()), plain.map(f32::to_bits))
+        assert_eq!(r.map(|v| v.value.to_bits()), plain.map(f32::to_bits));
     };
     assert_eq!(
         chromaticity_u(v.map(m)).unwrap().map(|r| r.value.to_bits()),

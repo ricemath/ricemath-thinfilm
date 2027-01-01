@@ -128,7 +128,10 @@ def _wrap(
     @functools.wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
-        values = [bound.arguments[p] for p in params]
+        values = [
+            tuple(bound.arguments[p]) if k in {"V", "A", "M"} else bound.arguments[p]
+            for p, k in zip(params, codes, strict=True)
+        ]
         real = [
             leaf
             for value, kind in zip(values, codes, strict=True)

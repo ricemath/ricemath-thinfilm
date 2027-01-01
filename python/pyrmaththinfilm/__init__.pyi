@@ -553,15 +553,6 @@ def internal_transmittance(
 def internal_transmittance(layer: _UL, tangential_index: _N, wavelength: _N) -> UncertainNumber: ...
 @overload
 def cascade_reflectance(
-    front_reflectance: float,
-    front_transmittance: float,
-    front_reflectance_back: float,
-    front_transmittance_back: float,
-    back_reflectance: float,
-    internal: float,
-) -> float: ...
-@overload
-def cascade_reflectance(
     front_reflectance: int | Fraction,
     front_transmittance: int | Fraction,
     front_reflectance_back: int | Fraction,
@@ -569,6 +560,15 @@ def cascade_reflectance(
     back_reflectance: int | Fraction,
     internal: int | Fraction,
 ) -> Fraction: ...
+@overload
+def cascade_reflectance(
+    front_reflectance: float,
+    front_transmittance: float,
+    front_reflectance_back: float,
+    front_transmittance_back: float,
+    back_reflectance: float,
+    internal: float,
+) -> float: ...
 @overload
 def cascade_reflectance(
     front_reflectance: float | Fraction | _Float32,
@@ -589,20 +589,20 @@ def cascade_reflectance(
 ) -> UncertainNumber: ...
 @overload
 def cascade_transmittance(
-    front_transmittance: float,
-    front_reflectance_back: float,
-    back_reflectance: float,
-    back_transmittance: float,
-    internal: float,
-) -> float: ...
-@overload
-def cascade_transmittance(
     front_transmittance: int | Fraction,
     front_reflectance_back: int | Fraction,
     back_reflectance: int | Fraction,
     back_transmittance: int | Fraction,
     internal: int | Fraction,
 ) -> Fraction: ...
+@overload
+def cascade_transmittance(
+    front_transmittance: float,
+    front_reflectance_back: float,
+    back_reflectance: float,
+    back_transmittance: float,
+    internal: float,
+) -> float: ...
 @overload
 def cascade_transmittance(
     front_transmittance: float | Fraction | _Float32,
@@ -704,11 +704,11 @@ def ideal_ar_index(
 @overload
 def ideal_ar_index(ambient: _N, substrate: _N) -> UncertainNumber: ...
 @overload
-def quarter_wave_ar_reflectance(ambient: float, film: float, substrate: float) -> float: ...
-@overload
 def quarter_wave_ar_reflectance(
     ambient: int | Fraction, film: int | Fraction, substrate: int | Fraction
 ) -> Fraction: ...
+@overload
+def quarter_wave_ar_reflectance(ambient: float, film: float, substrate: float) -> float: ...
 @overload
 def quarter_wave_ar_reflectance(
     ambient: float | Fraction | _Float32,

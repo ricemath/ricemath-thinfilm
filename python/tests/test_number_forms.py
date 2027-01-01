@@ -5,6 +5,8 @@ from __future__ import annotations
 import csv
 import inspect
 import struct
+import subprocess
+import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -119,4 +121,52 @@ def test_boundaries() -> None:
         tf.ideal_ar_index(2**63, 1)
     with pytest.raises(TypeError, match="ratio form"):
         tf.chromaticity([Fraction(1), Fraction(2), Fraction(3)])
-    assert isinstance(tf.quarter_wave_ar_reflectance(2**53 + 1, 2, 4), Fraction)
+    with pytest.raises(tf.NoValueError, match="does not fit"):
+        tf.quarter_wave_ar_reflectance(2**53 + 1, 2, 4)
+
+
+@pytest.mark.parametrize("name", [n for n, f in FORMS.items() if f[4] != "-"])
+def test_large_integer_each_ratio(name: str) -> None:
+    """Given a large integer, when each rounded ratio form runs, then conversion fails."""
+    args = list(EXAMPLES[name][0](tf))
+    codes = FORMS[name][1]
+    args = [Fraction(v) if k == "T" else v for v, k in zip(args, codes, strict=True)]
+    args[codes.index("T")] = 2**53 + 1
+    if FORMS[name][4] != "exact":
+        with pytest.raises(ValueError, match=r"exact|represent"):
+            getattr(tf, name)(*args)
+    else:
+        try:
+            result = getattr(tf, name)(*args)
+        except (ValueError, ArithmeticError):
+            return
+        assert isinstance(result, Fraction)
+
+
+def test_no_numpy_import() -> None:
+    """Given a fresh process, when imported and used, then NumPy is not imported."""
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; import pyrmaththinfilm as t; "
+            "assert 'numpy' not in sys.modules; assert t.ideal_ar_index(1, 4) == 2.0; "
+            "assert 'numpy' not in sys.modules",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_mixed_and_keywords() -> None:
+    """Given mixed or keyword arguments, when dispatched, then the plain form stays available."""
+    result = tf.quarter_wave_ar_reflectance(ambient=1, film=2, substrate=4.0)
+    assert isinstance(result, float)
+    assert abs(result) < 1e-15
+    result = tf.quarter_wave_ar_reflectance(Fraction(1), Fraction(2), 4.0)
+    assert isinstance(result, float)
+    with pytest.raises(TypeError, match="bool"):
+        tf.chromaticity([1.0, True, 2.0])

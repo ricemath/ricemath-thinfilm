@@ -198,8 +198,8 @@ def _stub(forms: dict) -> str:
             if ratio == "exact":
                 exact = re.sub(r"\bfloat\b", "int | Fraction", params)
                 return (
-                    f"@overload\ndef {name}({params}) -> {result}: ...\n"
                     f"@overload\ndef {name}({exact}) -> Fraction: ...\n"
+                    f"@overload\ndef {name}({params}) -> {result}: ...\n"
                     f"@overload\ndef {name}({broad}) -> {result} | Fraction: ..."
                 )
             prefix = "@overload\n" if match[0].startswith("@overload") else ""

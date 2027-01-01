@@ -1832,6 +1832,14 @@ A panic in the module can also show as a `WebAssembly.RuntimeError`, not a `Thin
 - Use one module instance for each thread.
 - The same inputs give the same bits on every platform.
 
+Other number forms (the list is docs/number-forms.tsv):
+
+- `nameF32` rounds each number to single precision with `Math.fround`, calls the function and gives a single-precision number. Example: `m.f64.brewsterAngleF32(1, 1.5)` gives the same number as `m.f32.brewsterAngle(1, 1.5)`.
+- `nameRatio` takes a `bigint` or `{ num, den }` (both `bigint`) for each real input, also mixed. Example: `m.f64.brewsterAngleRatio(1n, {num: 3n, den: 2n})` gives the same number as `m.f64.brewsterAngle(1, 1.5)`. A function with an exact formula gives `{ num, den }`: `m.f64.quarterWaveArReflectanceRatio(1n, 3n, 4n)` gives `{ num: 25n, den: 169n }` for the reduced ratio.
+- A `bigint` outside the range of a 64-bit integer, a denominator of 0, and a number that a 64-bit float cannot hold exactly (for example 2^53 + 1) are errors. A value above the range of single precision is an error in the `F32` form.
+- A whole number is a `bigint` in the `Ratio` form: there is no separate integer form.
+- The functions with a list or an array as input (the layers of a stack, a spectrum) have the `F32` form but no `Ratio` form: a `Ratio` form would copy the list into numbers. The functions with no form in the list (for example `cielab`) have none here.
+
 ## Uncertainty
 
 Plain calls do not change. A call with plain numbers has the same signature, the same return type, the same bits and the same error messages as before. This section is for the case where your inputs come from measurements and you want to know how far the result can be off.

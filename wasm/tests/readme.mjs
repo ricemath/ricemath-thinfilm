@@ -53,7 +53,7 @@ function runInApp(code) {
   try {
     const dir = join(tmp, 'node_modules', '@ricemath', 'thinfilm');
     mkdirSync(dir, {recursive: true});
-    for (const f of ['package.json', 'thinfilm.js', 'thinfilm.d.ts']) cpSync(join(pkgDir, f), join(dir, f));
+    for (const f of ['package.json', 'thinfilm.js', 'thinfilm.d.ts', 'forms.js', 'forms.d.ts']) cpSync(join(pkgDir, f), join(dir, f));
     cpSync(wasm, join(dir, 'thinfilm.wasm'));
     writeFileSync(join(tmp, 'package.json'), APP);
     writeFileSync(join(tmp, 'example.mjs'), code);

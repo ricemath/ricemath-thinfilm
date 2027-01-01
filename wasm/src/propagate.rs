@@ -50,10 +50,7 @@ pub(crate) const PROPAGATED: [(&str, u8, usize, usize); 38] = [
 /// Look a function up by name: lead kind, input count, output count.
 #[must_use]
 pub(crate) fn lookup(name: &str) -> Option<(u8, usize, usize)> {
-    PROPAGATED
-        .iter()
-        .find(|e| e.0 == name)
-        .map(|e| (e.1, e.2, e.3))
+    PROPAGATED.iter().find(|e| e.0 == name).map(|e| (e.1, e.2, e.3))
 }
 
 /// The arguments of one core call. `v` and `s` hold the input count, `ov`, `os`, `on` the output
@@ -128,391 +125,83 @@ mod wide {
     use super::{Call, capi, ptr};
     entry!(brewster_angle, rm_thinfilm_brewster_angle_propagate, f64);
     entry!(critical_angle, rm_thinfilm_critical_angle_propagate, f64);
-    entry!(
-        refraction_angle,
-        rm_thinfilm_refraction_angle_propagate,
-        f64
-    );
+    entry!(refraction_angle, rm_thinfilm_refraction_angle_propagate, f64);
     entry!(normal_index, rm_thinfilm_normal_index_propagate, f64);
-    entry!(
-        fresnel_reflection,
-        rm_thinfilm_fresnel_reflection_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        fresnel_transmission,
-        rm_thinfilm_fresnel_transmission_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        interface_reflectance,
-        rm_thinfilm_interface_reflectance_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        interface_transmittance,
-        rm_thinfilm_interface_transmittance_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        film_reflection,
-        rm_thinfilm_film_reflection_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        film_transmission,
-        rm_thinfilm_film_transmission_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        film_reflectance,
-        rm_thinfilm_film_reflectance_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        film_transmittance,
-        rm_thinfilm_film_transmittance_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        internal_transmittance,
-        rm_thinfilm_internal_transmittance_propagate,
-        f64
-    );
-    entry!(
-        cascade_reflectance,
-        rm_thinfilm_cascade_reflectance_propagate,
-        f64
-    );
-    entry!(
-        cascade_transmittance,
-        rm_thinfilm_cascade_transmittance_propagate,
-        f64
-    );
-    entry!(
-        slab_reflectance,
-        rm_thinfilm_slab_reflectance_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        slab_transmittance,
-        rm_thinfilm_slab_transmittance_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        pseudo_dielectric,
-        rm_thinfilm_pseudo_dielectric_propagate,
-        f64
-    );
-    entry!(
-        quarter_wave_thickness,
-        rm_thinfilm_quarter_wave_thickness_propagate,
-        f64
-    );
-    entry!(
-        bragg_reflectance,
-        rm_thinfilm_bragg_reflectance_propagate,
-        f64,
-        pairs
-    );
+    entry!(fresnel_reflection, rm_thinfilm_fresnel_reflection_propagate, f64, pol);
+    entry!(fresnel_transmission, rm_thinfilm_fresnel_transmission_propagate, f64, pol);
+    entry!(interface_reflectance, rm_thinfilm_interface_reflectance_propagate, f64, pol);
+    entry!(interface_transmittance, rm_thinfilm_interface_transmittance_propagate, f64, pol);
+    entry!(film_reflection, rm_thinfilm_film_reflection_propagate, f64, pol);
+    entry!(film_transmission, rm_thinfilm_film_transmission_propagate, f64, pol);
+    entry!(film_reflectance, rm_thinfilm_film_reflectance_propagate, f64, pol);
+    entry!(film_transmittance, rm_thinfilm_film_transmittance_propagate, f64, pol);
+    entry!(internal_transmittance, rm_thinfilm_internal_transmittance_propagate, f64);
+    entry!(cascade_reflectance, rm_thinfilm_cascade_reflectance_propagate, f64);
+    entry!(cascade_transmittance, rm_thinfilm_cascade_transmittance_propagate, f64);
+    entry!(slab_reflectance, rm_thinfilm_slab_reflectance_propagate, f64, pol);
+    entry!(slab_transmittance, rm_thinfilm_slab_transmittance_propagate, f64, pol);
+    entry!(pseudo_dielectric, rm_thinfilm_pseudo_dielectric_propagate, f64);
+    entry!(quarter_wave_thickness, rm_thinfilm_quarter_wave_thickness_propagate, f64);
+    entry!(bragg_reflectance, rm_thinfilm_bragg_reflectance_propagate, f64, pairs);
     entry!(bragg_bandwidth, rm_thinfilm_bragg_bandwidth_propagate, f64);
-    entry!(
-        ellipsometric_angles,
-        rm_thinfilm_ellipsometric_angles_propagate,
-        f64
-    );
-    entry!(
-        rough_reflection,
-        rm_thinfilm_rough_reflection_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        debye_waller_reflection,
-        rm_thinfilm_debye_waller_reflection_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        rough_transmission,
-        rm_thinfilm_rough_transmission_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        rough_interface_reflectance,
-        rm_thinfilm_rough_interface_reflectance_propagate,
-        f64,
-        pol
-    );
-    entry!(
-        film_phase_thickness,
-        rm_thinfilm_film_phase_thickness_propagate,
-        f64
-    );
-    entry!(
-        film_extremum_wavelength,
-        rm_thinfilm_film_extremum_wavelength_propagate,
-        f64,
-        order
-    );
-    entry!(
-        film_thickness_from_fringes,
-        rm_thinfilm_film_thickness_from_fringes_propagate,
-        f64
-    );
+    entry!(ellipsometric_angles, rm_thinfilm_ellipsometric_angles_propagate, f64);
+    entry!(rough_reflection, rm_thinfilm_rough_reflection_propagate, f64, pol);
+    entry!(debye_waller_reflection, rm_thinfilm_debye_waller_reflection_propagate, f64, pol);
+    entry!(rough_transmission, rm_thinfilm_rough_transmission_propagate, f64, pol);
+    entry!(rough_interface_reflectance, rm_thinfilm_rough_interface_reflectance_propagate, f64, pol);
+    entry!(film_phase_thickness, rm_thinfilm_film_phase_thickness_propagate, f64);
+    entry!(film_extremum_wavelength, rm_thinfilm_film_extremum_wavelength_propagate, f64, order);
+    entry!(film_thickness_from_fringes, rm_thinfilm_film_thickness_from_fringes_propagate, f64);
     entry!(ideal_ar_index, rm_thinfilm_ideal_ar_index_propagate, f64);
-    entry!(
-        quarter_wave_ar_reflectance,
-        rm_thinfilm_quarter_wave_ar_reflectance_propagate,
-        f64
-    );
-    entry!(
-        v_coat_thicknesses,
-        rm_thinfilm_v_coat_thicknesses_propagate,
-        f64
-    );
+    entry!(quarter_wave_ar_reflectance, rm_thinfilm_quarter_wave_ar_reflectance_propagate, f64);
+    entry!(v_coat_thicknesses, rm_thinfilm_v_coat_thicknesses_propagate, f64);
     entry!(rho_from_angles, rm_thinfilm_rho_from_angles_propagate, f64);
-    entry!(
-        ellipsometric_nsc,
-        rm_thinfilm_ellipsometric_nsc_propagate,
-        f64
-    );
-    entry!(
-        pseudo_dielectric_from_angles,
-        rm_thinfilm_pseudo_dielectric_from_angles_propagate,
-        f64
-    );
-    entry!(
-        tir_phase_shifts,
-        rm_thinfilm_tir_phase_shifts_propagate,
-        f64
-    );
-    entry!(
-        tir_phase_difference,
-        rm_thinfilm_tir_phase_difference_propagate,
-        f64
-    );
-    entry!(
-        penetration_depth,
-        rm_thinfilm_penetration_depth_propagate,
-        f64
-    );
+    entry!(ellipsometric_nsc, rm_thinfilm_ellipsometric_nsc_propagate, f64);
+    entry!(pseudo_dielectric_from_angles, rm_thinfilm_pseudo_dielectric_from_angles_propagate, f64);
+    entry!(tir_phase_shifts, rm_thinfilm_tir_phase_shifts_propagate, f64);
+    entry!(tir_phase_difference, rm_thinfilm_tir_phase_difference_propagate, f64);
+    entry!(penetration_depth, rm_thinfilm_penetration_depth_propagate, f64);
 }
 mod narrow {
     use super::{Call, capi, ptr};
-    entry!(
-        brewster_angle,
-        rm_thinfilm_brewster_angle_propagate_f32,
-        f32
-    );
-    entry!(
-        critical_angle,
-        rm_thinfilm_critical_angle_propagate_f32,
-        f32
-    );
-    entry!(
-        refraction_angle,
-        rm_thinfilm_refraction_angle_propagate_f32,
-        f32
-    );
+    entry!(brewster_angle, rm_thinfilm_brewster_angle_propagate_f32, f32);
+    entry!(critical_angle, rm_thinfilm_critical_angle_propagate_f32, f32);
+    entry!(refraction_angle, rm_thinfilm_refraction_angle_propagate_f32, f32);
     entry!(normal_index, rm_thinfilm_normal_index_propagate_f32, f32);
-    entry!(
-        fresnel_reflection,
-        rm_thinfilm_fresnel_reflection_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        fresnel_transmission,
-        rm_thinfilm_fresnel_transmission_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        interface_reflectance,
-        rm_thinfilm_interface_reflectance_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        interface_transmittance,
-        rm_thinfilm_interface_transmittance_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        film_reflection,
-        rm_thinfilm_film_reflection_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        film_transmission,
-        rm_thinfilm_film_transmission_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        film_reflectance,
-        rm_thinfilm_film_reflectance_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        film_transmittance,
-        rm_thinfilm_film_transmittance_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        internal_transmittance,
-        rm_thinfilm_internal_transmittance_propagate_f32,
-        f32
-    );
-    entry!(
-        cascade_reflectance,
-        rm_thinfilm_cascade_reflectance_propagate_f32,
-        f32
-    );
-    entry!(
-        cascade_transmittance,
-        rm_thinfilm_cascade_transmittance_propagate_f32,
-        f32
-    );
-    entry!(
-        slab_reflectance,
-        rm_thinfilm_slab_reflectance_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        slab_transmittance,
-        rm_thinfilm_slab_transmittance_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        pseudo_dielectric,
-        rm_thinfilm_pseudo_dielectric_propagate_f32,
-        f32
-    );
-    entry!(
-        quarter_wave_thickness,
-        rm_thinfilm_quarter_wave_thickness_propagate_f32,
-        f32
-    );
-    entry!(
-        bragg_reflectance,
-        rm_thinfilm_bragg_reflectance_propagate_f32,
-        f32,
-        pairs
-    );
-    entry!(
-        bragg_bandwidth,
-        rm_thinfilm_bragg_bandwidth_propagate_f32,
-        f32
-    );
-    entry!(
-        ellipsometric_angles,
-        rm_thinfilm_ellipsometric_angles_propagate_f32,
-        f32
-    );
-    entry!(
-        rough_reflection,
-        rm_thinfilm_rough_reflection_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        debye_waller_reflection,
-        rm_thinfilm_debye_waller_reflection_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        rough_transmission,
-        rm_thinfilm_rough_transmission_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        rough_interface_reflectance,
-        rm_thinfilm_rough_interface_reflectance_propagate_f32,
-        f32,
-        pol
-    );
-    entry!(
-        film_phase_thickness,
-        rm_thinfilm_film_phase_thickness_propagate_f32,
-        f32
-    );
-    entry!(
-        film_extremum_wavelength,
-        rm_thinfilm_film_extremum_wavelength_propagate_f32,
-        f32,
-        order
-    );
-    entry!(
-        film_thickness_from_fringes,
-        rm_thinfilm_film_thickness_from_fringes_propagate_f32,
-        f32
-    );
-    entry!(
-        ideal_ar_index,
-        rm_thinfilm_ideal_ar_index_propagate_f32,
-        f32
-    );
-    entry!(
-        quarter_wave_ar_reflectance,
-        rm_thinfilm_quarter_wave_ar_reflectance_propagate_f32,
-        f32
-    );
-    entry!(
-        v_coat_thicknesses,
-        rm_thinfilm_v_coat_thicknesses_propagate_f32,
-        f32
-    );
-    entry!(
-        rho_from_angles,
-        rm_thinfilm_rho_from_angles_propagate_f32,
-        f32
-    );
-    entry!(
-        ellipsometric_nsc,
-        rm_thinfilm_ellipsometric_nsc_propagate_f32,
-        f32
-    );
-    entry!(
-        pseudo_dielectric_from_angles,
-        rm_thinfilm_pseudo_dielectric_from_angles_propagate_f32,
-        f32
-    );
-    entry!(
-        tir_phase_shifts,
-        rm_thinfilm_tir_phase_shifts_propagate_f32,
-        f32
-    );
-    entry!(
-        tir_phase_difference,
-        rm_thinfilm_tir_phase_difference_propagate_f32,
-        f32
-    );
-    entry!(
-        penetration_depth,
-        rm_thinfilm_penetration_depth_propagate_f32,
-        f32
-    );
+    entry!(fresnel_reflection, rm_thinfilm_fresnel_reflection_propagate_f32, f32, pol);
+    entry!(fresnel_transmission, rm_thinfilm_fresnel_transmission_propagate_f32, f32, pol);
+    entry!(interface_reflectance, rm_thinfilm_interface_reflectance_propagate_f32, f32, pol);
+    entry!(interface_transmittance, rm_thinfilm_interface_transmittance_propagate_f32, f32, pol);
+    entry!(film_reflection, rm_thinfilm_film_reflection_propagate_f32, f32, pol);
+    entry!(film_transmission, rm_thinfilm_film_transmission_propagate_f32, f32, pol);
+    entry!(film_reflectance, rm_thinfilm_film_reflectance_propagate_f32, f32, pol);
+    entry!(film_transmittance, rm_thinfilm_film_transmittance_propagate_f32, f32, pol);
+    entry!(internal_transmittance, rm_thinfilm_internal_transmittance_propagate_f32, f32);
+    entry!(cascade_reflectance, rm_thinfilm_cascade_reflectance_propagate_f32, f32);
+    entry!(cascade_transmittance, rm_thinfilm_cascade_transmittance_propagate_f32, f32);
+    entry!(slab_reflectance, rm_thinfilm_slab_reflectance_propagate_f32, f32, pol);
+    entry!(slab_transmittance, rm_thinfilm_slab_transmittance_propagate_f32, f32, pol);
+    entry!(pseudo_dielectric, rm_thinfilm_pseudo_dielectric_propagate_f32, f32);
+    entry!(quarter_wave_thickness, rm_thinfilm_quarter_wave_thickness_propagate_f32, f32);
+    entry!(bragg_reflectance, rm_thinfilm_bragg_reflectance_propagate_f32, f32, pairs);
+    entry!(bragg_bandwidth, rm_thinfilm_bragg_bandwidth_propagate_f32, f32);
+    entry!(ellipsometric_angles, rm_thinfilm_ellipsometric_angles_propagate_f32, f32);
+    entry!(rough_reflection, rm_thinfilm_rough_reflection_propagate_f32, f32, pol);
+    entry!(debye_waller_reflection, rm_thinfilm_debye_waller_reflection_propagate_f32, f32, pol);
+    entry!(rough_transmission, rm_thinfilm_rough_transmission_propagate_f32, f32, pol);
+    entry!(rough_interface_reflectance, rm_thinfilm_rough_interface_reflectance_propagate_f32, f32, pol);
+    entry!(film_phase_thickness, rm_thinfilm_film_phase_thickness_propagate_f32, f32);
+    entry!(film_extremum_wavelength, rm_thinfilm_film_extremum_wavelength_propagate_f32, f32, order);
+    entry!(film_thickness_from_fringes, rm_thinfilm_film_thickness_from_fringes_propagate_f32, f32);
+    entry!(ideal_ar_index, rm_thinfilm_ideal_ar_index_propagate_f32, f32);
+    entry!(quarter_wave_ar_reflectance, rm_thinfilm_quarter_wave_ar_reflectance_propagate_f32, f32);
+    entry!(v_coat_thicknesses, rm_thinfilm_v_coat_thicknesses_propagate_f32, f32);
+    entry!(rho_from_angles, rm_thinfilm_rho_from_angles_propagate_f32, f32);
+    entry!(ellipsometric_nsc, rm_thinfilm_ellipsometric_nsc_propagate_f32, f32);
+    entry!(pseudo_dielectric_from_angles, rm_thinfilm_pseudo_dielectric_from_angles_propagate_f32, f32);
+    entry!(tir_phase_shifts, rm_thinfilm_tir_phase_shifts_propagate_f32, f32);
+    entry!(tir_phase_difference, rm_thinfilm_tir_phase_difference_propagate_f32, f32);
+    entry!(penetration_depth, rm_thinfilm_penetration_depth_propagate_f32, f32);
 }
 impl Precision for f64 {
     fn table() -> &'static [(&'static str, Entry<Self>)] {
@@ -550,28 +239,16 @@ static WIDE: [(&str, Entry<f64>); 38] = [
     ("rough_reflection", wide::rough_reflection),
     ("debye_waller_reflection", wide::debye_waller_reflection),
     ("rough_transmission", wide::rough_transmission),
-    (
-        "rough_interface_reflectance",
-        wide::rough_interface_reflectance,
-    ),
+    ("rough_interface_reflectance", wide::rough_interface_reflectance),
     ("film_phase_thickness", wide::film_phase_thickness),
     ("film_extremum_wavelength", wide::film_extremum_wavelength),
-    (
-        "film_thickness_from_fringes",
-        wide::film_thickness_from_fringes,
-    ),
+    ("film_thickness_from_fringes", wide::film_thickness_from_fringes),
     ("ideal_ar_index", wide::ideal_ar_index),
-    (
-        "quarter_wave_ar_reflectance",
-        wide::quarter_wave_ar_reflectance,
-    ),
+    ("quarter_wave_ar_reflectance", wide::quarter_wave_ar_reflectance),
     ("v_coat_thicknesses", wide::v_coat_thicknesses),
     ("rho_from_angles", wide::rho_from_angles),
     ("ellipsometric_nsc", wide::ellipsometric_nsc),
-    (
-        "pseudo_dielectric_from_angles",
-        wide::pseudo_dielectric_from_angles,
-    ),
+    ("pseudo_dielectric_from_angles", wide::pseudo_dielectric_from_angles),
     ("tir_phase_shifts", wide::tir_phase_shifts),
     ("tir_phase_difference", wide::tir_phase_difference),
     ("penetration_depth", wide::penetration_depth),
@@ -602,28 +279,16 @@ static NARROW: [(&str, Entry<f32>); 38] = [
     ("rough_reflection", narrow::rough_reflection),
     ("debye_waller_reflection", narrow::debye_waller_reflection),
     ("rough_transmission", narrow::rough_transmission),
-    (
-        "rough_interface_reflectance",
-        narrow::rough_interface_reflectance,
-    ),
+    ("rough_interface_reflectance", narrow::rough_interface_reflectance),
     ("film_phase_thickness", narrow::film_phase_thickness),
     ("film_extremum_wavelength", narrow::film_extremum_wavelength),
-    (
-        "film_thickness_from_fringes",
-        narrow::film_thickness_from_fringes,
-    ),
+    ("film_thickness_from_fringes", narrow::film_thickness_from_fringes),
     ("ideal_ar_index", narrow::ideal_ar_index),
-    (
-        "quarter_wave_ar_reflectance",
-        narrow::quarter_wave_ar_reflectance,
-    ),
+    ("quarter_wave_ar_reflectance", narrow::quarter_wave_ar_reflectance),
     ("v_coat_thicknesses", narrow::v_coat_thicknesses),
     ("rho_from_angles", narrow::rho_from_angles),
     ("ellipsometric_nsc", narrow::ellipsometric_nsc),
-    (
-        "pseudo_dielectric_from_angles",
-        narrow::pseudo_dielectric_from_angles,
-    ),
+    ("pseudo_dielectric_from_angles", narrow::pseudo_dielectric_from_angles),
     ("tir_phase_shifts", narrow::tir_phase_shifts),
     ("tir_phase_difference", narrow::tir_phase_difference),
     ("penetration_depth", narrow::penetration_depth),

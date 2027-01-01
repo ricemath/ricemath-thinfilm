@@ -15,7 +15,10 @@ fn outputs<T: Float, const M: usize>(
     if result.iter().all(|r| r.std_dev.is_finite()) {
         Ok(result)
     } else {
-        Err(Unavailable { reason: "standard deviation is not finite in the output precision" }.into())
+        Err(Unavailable {
+            reason: "standard deviation is not finite in the output precision",
+        }
+        .into())
     }
 }
 
@@ -54,9 +57,13 @@ fn propagate<T: Float, const N: usize, const M: usize>(
 /// # References
 ///
 /// - Method: `docs/methods/uncertain-color.md#chromaticity_u`.
-pub fn chromaticity_u<T: Float>(xyz: [Measured<T>; 3]) -> Result<[Uncertain<T>; 2], UncertainError> {
+pub fn chromaticity_u<T: Float>(
+    xyz: [Measured<T>; 3],
+) -> Result<[Uncertain<T>; 2], UncertainError> {
     let nominal = color::chromaticity(xyz.map(|v| v.value()))?;
-    propagate(xyz, ["X", "Y", "Z"], nominal, |x| color::chromaticity(*x).ok())
+    propagate(xyz, ["X", "Y", "Z"], nominal, |x| {
+        color::chromaticity(*x).ok()
+    })
 }
 
 /// `cielch` with independent measured real components.
@@ -110,11 +117,19 @@ pub fn cielch_u<T: Float>(lab: [Measured<T>; 3]) -> Result<[Uncertain<T>; 3], Un
 /// # References
 ///
 /// - Method: `docs/methods/uncertain-color.md#cielab_u`.
-pub fn cielab_u<T: Float>(xyz: [Measured<T>; 3], white: [Measured<T>; 3]) -> Result<[Uncertain<T>; 3], UncertainError> {
+pub fn cielab_u<T: Float>(
+    xyz: [Measured<T>; 3],
+    white: [Measured<T>; 3],
+) -> Result<[Uncertain<T>; 3], UncertainError> {
     let nominal = color::cielab(xyz.map(|v| v.value()), white.map(|v| v.value()))?;
     let [xyz0, xyz1, xyz2] = xyz;
     let [white0, white1, white2] = white;
-    propagate([xyz0, xyz1, xyz2, white0, white1, white2], ["X", "Y", "Z", "Xn", "Yn", "Zn"], nominal, |&[a,b,c,d,e,f]| color::cielab([a,b,c], [d,e,f]).ok())
+    propagate(
+        [xyz0, xyz1, xyz2, white0, white1, white2],
+        ["X", "Y", "Z", "Xn", "Yn", "Zn"],
+        nominal,
+        |&[a, b, c, d, e, f]| color::cielab([a, b, c], [d, e, f]).ok(),
+    )
 }
 
 /// `xyz_from_cielab` with independent measured real components.
@@ -140,11 +155,19 @@ pub fn cielab_u<T: Float>(xyz: [Measured<T>; 3], white: [Measured<T>; 3]) -> Res
 /// # References
 ///
 /// - Method: `docs/methods/uncertain-color.md#xyz_from_cielab_u`.
-pub fn xyz_from_cielab_u<T: Float>(lab: [Measured<T>; 3], white: [Measured<T>; 3]) -> Result<[Uncertain<T>; 3], UncertainError> {
+pub fn xyz_from_cielab_u<T: Float>(
+    lab: [Measured<T>; 3],
+    white: [Measured<T>; 3],
+) -> Result<[Uncertain<T>; 3], UncertainError> {
     let nominal = color::xyz_from_cielab(lab.map(|v| v.value()), white.map(|v| v.value()))?;
     let [lab0, lab1, lab2] = lab;
     let [white0, white1, white2] = white;
-    propagate([lab0, lab1, lab2, white0, white1, white2], ["L", "a", "b", "Xn", "Yn", "Zn"], nominal, |&[a,b,c,d,e,f]| color::xyz_from_cielab([a,b,c], [d,e,f]).ok())
+    propagate(
+        [lab0, lab1, lab2, white0, white1, white2],
+        ["L", "a", "b", "Xn", "Yn", "Zn"],
+        nominal,
+        |&[a, b, c, d, e, f]| color::xyz_from_cielab([a, b, c], [d, e, f]).ok(),
+    )
 }
 
 /// `delta_e76` with independent measured real components.
@@ -170,11 +193,22 @@ pub fn xyz_from_cielab_u<T: Float>(lab: [Measured<T>; 3], white: [Measured<T>; 3
 /// # References
 ///
 /// - Method: `docs/methods/uncertain-color.md#delta_e76_u`.
-pub fn delta_e76_u<T: Float>(lab1: [Measured<T>; 3], lab2: [Measured<T>; 3]) -> Result<Uncertain<T>, UncertainError> {
-    let nominal = [color::delta_e76(lab1.map(|v| v.value()), lab2.map(|v| v.value()))?];
+pub fn delta_e76_u<T: Float>(
+    lab1: [Measured<T>; 3],
+    lab2: [Measured<T>; 3],
+) -> Result<Uncertain<T>, UncertainError> {
+    let nominal = [color::delta_e76(
+        lab1.map(|v| v.value()),
+        lab2.map(|v| v.value()),
+    )?];
     let [l_first, a_first, b_first] = lab1;
     let [l_second, a_second, b_second] = lab2;
-    let [result] = propagate([l_first, a_first, b_first, l_second, a_second, b_second], ["L1", "a1", "b1", "L2", "a2", "b2"], nominal, |&[a,b,c,d,e,f]| color::delta_e76([a,b,c], [d,e,f]).ok().map(|v| [v]))?;
+    let [result] = propagate(
+        [l_first, a_first, b_first, l_second, a_second, b_second],
+        ["L1", "a1", "b1", "L2", "a2", "b2"],
+        nominal,
+        |&[a, b, c, d, e, f]| color::delta_e76([a, b, c], [d, e, f]).ok().map(|v| [v]),
+    )?;
     Ok(result)
 }
 
@@ -201,11 +235,22 @@ pub fn delta_e76_u<T: Float>(lab1: [Measured<T>; 3], lab2: [Measured<T>; 3]) -> 
 /// # References
 ///
 /// - Method: `docs/methods/uncertain-color.md#delta_e2000_u`.
-pub fn delta_e2000_u<T: Float>(lab1: [Measured<T>; 3], lab2: [Measured<T>; 3]) -> Result<Uncertain<T>, UncertainError> {
-    let nominal = [color::delta_e2000(lab1.map(|v| v.value()), lab2.map(|v| v.value()))?];
+pub fn delta_e2000_u<T: Float>(
+    lab1: [Measured<T>; 3],
+    lab2: [Measured<T>; 3],
+) -> Result<Uncertain<T>, UncertainError> {
+    let nominal = [color::delta_e2000(
+        lab1.map(|v| v.value()),
+        lab2.map(|v| v.value()),
+    )?];
     let [l_first, a_first, b_first] = lab1;
     let [l_second, a_second, b_second] = lab2;
-    let [result] = propagate([l_first, a_first, b_first, l_second, a_second, b_second], ["L1", "a1", "b1", "L2", "a2", "b2"], nominal, |&[a,b,c,d,e,f]| color::delta_e2000([a,b,c], [d,e,f]).ok().map(|v| [v]))?;
+    let [result] = propagate(
+        [l_first, a_first, b_first, l_second, a_second, b_second],
+        ["L1", "a1", "b1", "L2", "a2", "b2"],
+        nominal,
+        |&[a, b, c, d, e, f]| color::delta_e2000([a, b, c], [d, e, f]).ok().map(|v| [v]),
+    )?;
     Ok(result)
 }
 
@@ -242,10 +287,16 @@ pub fn tristimulus_u<T: Float>(
     work: &mut [T],
 ) -> Result<[Uncertain<T>; 3], UncertainError> {
     let n = spectrum.len();
-    for (name, len) in [("spectrum", n), ("x_weights", x_weights.len()),
-        ("y_weights", y_weights.len()), ("z_weights", z_weights.len())] {
+    for (name, len) in [
+        ("spectrum", n),
+        ("x_weights", x_weights.len()),
+        ("y_weights", y_weights.len()),
+        ("z_weights", z_weights.len()),
+    ] {
         if len != n || n == 0 {
-            return Err(crate::error::invalid(name, "slices must have equal nonzero length").into());
+            return Err(
+                crate::error::invalid(name, "slices must have equal nonzero length").into(),
+            );
         }
     }
     if n > work.len() / 4 {
@@ -255,14 +306,22 @@ pub fn tristimulus_u<T: Float>(
     let (x, rest) = rest.split_at_mut(n);
     let (y, rest) = rest.split_at_mut(n);
     let (z, _) = rest.split_at_mut(n);
-    for (dst, src) in s.iter_mut().zip(spectrum).chain(x.iter_mut().zip(x_weights))
-        .chain(y.iter_mut().zip(y_weights)).chain(z.iter_mut().zip(z_weights)) {
+    for (dst, src) in s
+        .iter_mut()
+        .zip(spectrum)
+        .chain(x.iter_mut().zip(x_weights))
+        .chain(y.iter_mut().zip(y_weights))
+        .chain(z.iter_mut().zip(z_weights))
+    {
         *dst = src.value();
     }
     let nominal = color::tristimulus(s, x, y, z)?;
     let w = y.iter().fold(0.0, |a, v| a + v.to_f64());
-    let sums = [x, y, z].map(|weights| s.iter().zip(weights).fold(0.0,
-        |a, (v, weight)| a + v.to_f64() * weight.to_f64()));
+    let sums = [x, y, z].map(|weights| {
+        s.iter()
+            .zip(weights)
+            .fold(0.0, |a, (v, weight)| a + v.to_f64() * weight.to_f64())
+    });
     let mut sd = [0.0; 3];
     let mut w_sd = 0.0;
     for (((sample, wx), wy), wz) in spectrum.iter().zip(x_weights).zip(y_weights).zip(z_weights) {
@@ -273,12 +332,20 @@ pub fn tristimulus_u<T: Float>(
             let ds = 100.0 * (weight.value().to_f64() / w);
             let direct = 100.0 * (sample.value().to_f64() / w);
             let denominator = -100.0 * (sum / w) / w;
-            *out = libm::hypot(*out, ds * sample.std_dev().to_f64());
+            if sample.std_dev() > T::ZERO {
+                *out = libm::hypot(*out, ds * sample.std_dev().to_f64());
+            }
             if j == 1 {
-                *out = libm::hypot(*out, (direct + denominator) * wy.std_dev().to_f64());
+                if wy.std_dev() > T::ZERO {
+                    *out = libm::hypot(*out, (direct + denominator) * wy.std_dev().to_f64());
+                }
             } else {
-                *out = libm::hypot(*out, direct * weight.std_dev().to_f64());
-                *out = libm::hypot(*out, denominator * wy.std_dev().to_f64());
+                if weight.std_dev() > T::ZERO {
+                    *out = libm::hypot(*out, direct * weight.std_dev().to_f64());
+                }
+                if wy.std_dev() > T::ZERO {
+                    *out = libm::hypot(*out, denominator * wy.std_dev().to_f64());
+                }
             }
         }
     }

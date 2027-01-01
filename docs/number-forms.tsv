@@ -19,7 +19,7 @@ color	delta_e76	yes	native	-	-	-			uncertain: to do; ratio and integer: no scala
 color	delta_e2000	yes	native	-	-	-			uncertain: to do; ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
 ellipsometry	ellipsometric_angles	yes	native	yes	-	-			ratio and integer: no scalar or scalar-slice real parameter; arrays and complex structures retain the native generic form
 ellipsometry	pseudo_dielectric	yes	native	yes	rounded	yes		Complex::real(0.2_f64), Complex::real(-0.3), 1.0, 0.7	f32: native generic form
-ellipsometry	stack_ellipsometric_angles	yes	native	-	rounded	yes		1.0_f64, &[], Complex::real(1.5), 633.0, 0.7	uncertain: to do
+ellipsometry	stack_ellipsometric_angles	yes	native	-	rounded	yes		1.0_f64, &[], Complex::real(1.5), 633.0, 0.7	uncertain: list input, use Monte Carlo of the caller
 ellipsometry	rho_from_angles	yes	native	yes	rounded	yes		0.5_f64, 0.0	f32: native generic form
 ellipsometry	ellipsometric_nsc	yes	native	yes	rounded	yes		0.5_f64, 0.0	f32: native generic form
 ellipsometry	pseudo_dielectric_from_angles	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0, 0.7	f32: native generic form
@@ -35,9 +35,9 @@ incoherent	cascade_reflectance	yes	native	yes	exact	yes	front_reflectance + fron
 incoherent	cascade_transmittance	yes	native	yes	exact	yes	front_transmittance * back_transmittance * internal / (1 - front_reflectance_back * back_reflectance * internal**2)	0.5_f64, 0.25, 0.25, 0.5, 0.5	f32: native generic form
 incoherent	slab_reflectance	yes	native	yes	-	-		Polarization::S, 1.0_f64, Layer::new(Complex::new(1.5, 0.01), 100.0), 1.0, 550.0, 0.0	ratio and integer: generated tests do not import Complex for Layer examples
 incoherent	slab_transmittance	yes	native	yes	-	-		Polarization::S, 1.0_f64, Layer::new(Complex::new(1.5, 0.01), 100.0), 1.0, 550.0, 0.0	ratio and integer: generated tests do not import Complex for Layer examples
-incoherent	incoherent_stack_reflectance	yes	native	-	-	-		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1.0, 550.0, 0.0	uncertain: to do; ratio and integer: generated tests do not import Complex for Layer examples
-incoherent	incoherent_stack_transmittance	yes	native	-	-	-		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1.0, 550.0, 0.0	uncertain: to do; ratio and integer: generated tests do not import Complex for Layer examples
-incoherent	incoherent_stack_absorptance	yes	native	-	-	-		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1.0, 550.0, 0.0	uncertain: to do; ratio and integer: generated tests do not import Complex for Layer examples
+incoherent	incoherent_stack_reflectance	yes	native	-	-	-		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1.0, 550.0, 0.0	uncertain: list input, use Monte Carlo of the caller; ratio and integer: generated tests do not import Complex for Layer examples
+incoherent	incoherent_stack_transmittance	yes	native	-	-	-		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1.0, 550.0, 0.0	uncertain: list input, use Monte Carlo of the caller; ratio and integer: generated tests do not import Complex for Layer examples
+incoherent	incoherent_stack_absorptance	yes	native	-	-	-		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], 1.0, 550.0, 0.0	uncertain: list input, use Monte Carlo of the caller; ratio and integer: generated tests do not import Complex for Layer examples
 interface	normal_index	yes	native	yes	rounded	yes		Complex::new(1.5_f64, 0.0), 0.5	f32: native generic form
 interface	fresnel_reflection	yes	native	yes	rounded	yes		Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0	f32: native generic form
 interface	fresnel_transmission	yes	native	yes	rounded	yes		Polarization::S, Complex::real(1.0_f64), Complex::real(1.5), 0.0	f32: native generic form
@@ -53,12 +53,12 @@ quarterwave	ideal_ar_index	yes	native	yes	rounded	yes		1.0_f64, 4.0	f32: native 
 quarterwave	quarter_wave_ar_reflectance	yes	native	yes	exact	yes	((ambient * substrate - film**2) / (ambient * substrate + film**2))**2	1.0_f64, 1.5, 4.0	f32: native generic form
 quarterwave	v_coat_thicknesses	yes	native	yes	rounded	yes		1.0_f64, 2.2, 1.38, 4.0, 550.0	f32: native generic form
 quarterwave	bragg_bandwidth	yes	native	yes	rounded	yes		2.0_f64, 1.5	f32: native generic form
-stack	stack_reflection	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: to do
-stack	stack_transmission	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: to do
-stack	stack_reflectance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: to do
-stack	stack_transmittance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: to do
-stack	stack_absorptance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: to do
-stack	stack_layer_absorptance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0	uncertain: to do
+stack	stack_reflection	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: list input, use Monte Carlo of the caller
+stack	stack_transmission	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: list input, use Monte Carlo of the caller
+stack	stack_reflectance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: list input, use Monte Carlo of the caller
+stack	stack_transmittance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: list input, use Monte Carlo of the caller
+stack	stack_absorptance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0	uncertain: list input, use Monte Carlo of the caller
+stack	stack_layer_absorptance	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0	uncertain: list input, use Monte Carlo of the caller
 stack	stack_layer_absorptances	yes	native	-	-	-		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, &mut [0.0; 1]	uncertain: to do; ratio and integer: generated output-buffer test declares an unused mutable f32 buffer
-stack	stack_flux_at	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0, 50.0	uncertain: to do
-stack	stack_absorption_density	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0, 50.0	uncertain: to do
+stack	stack_flux_at	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0, 50.0	uncertain: list input, use Monte Carlo of the caller
+stack	stack_absorption_density	yes	native	-	rounded	yes		Polarization::S, 1.0_f64, &[Layer::new(Complex::new(1.5, 0.01), 100.0)], Complex::real(1.5), 550.0, 0.0, 0, 50.0	uncertain: list input, use Monte Carlo of the caller

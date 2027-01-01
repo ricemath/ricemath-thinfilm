@@ -7,6 +7,8 @@
  * @typedef {{memory: WebAssembly.Memory, [name: string]: any}} ModuleExports
  */
 
+import {FORMS} from "./forms.js";
+
 /** C error kinds; argument positions remain encoded in the returned status. */
 export const STATUS = Object.freeze({OK: 0, INVALID_INPUT: 1, NO_VALUE: 2,
   NULL_POINTER: 3, PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100});
@@ -101,6 +103,53 @@ const LEADS = new Set(["polarization", "pairs", "order"]);
 /** Output count of the functions whose result is an array. */
 /** @type {Record<string, number>} */
 const OUTPUTS = {ellipsometric_angles: 2, v_coat_thicknesses: 2, ellipsometric_nsc: 3, tir_phase_shifts: 2};
+
+
+const INT64_MIN = -(2n ** 63n), INT64_MAX = 2n ** 63n - 1n;
+/** @param {bigint} a @param {bigint} b @returns {bigint} */
+function gcd(a, b) { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; }
+/** @param {bigint} n @param {bigint} d @returns {{num: bigint, den: bigint}} */
+function fraction(n, d) {
+  if (d === 0n) throw new ThinfilmError(STATUS.INVALID_INPUT, "division_by_zero", "", "a denominator is 0");
+  const g = gcd(n, d) || 1n, s = d < 0n ? -1n : 1n;
+  return {num: s * n / g, den: s * d / g};
+}
+/** Exact fractions for the formulas of the generated list. */
+const q = {
+  int: (/** @type {bigint | number} */ n) => fraction(BigInt(n), 1n),
+  add: (/** @type {any} */ a, /** @type {any} */ b) => fraction(a.num * b.den + b.num * a.den, a.den * b.den),
+  sub: (/** @type {any} */ a, /** @type {any} */ b) => fraction(a.num * b.den - b.num * a.den, a.den * b.den),
+  mul: (/** @type {any} */ a, /** @type {any} */ b) => fraction(a.num * b.num, a.den * b.den),
+  div: (/** @type {any} */ a, /** @type {any} */ b) => fraction(a.num * b.den, a.den * b.num),
+  pow: (/** @type {any} */ a, /** @type {number} */ n) => fraction(a.num ** BigInt(n), a.den ** BigInt(n)),
+};
+/** A bigint or { num, den } as an exact fraction in the range of 64-bit integers.
+ * @param {any} v @param {string} label @returns {{num: bigint, den: bigint}} */
+function toFraction(v, label) {
+  const ok = (/** @type {any} */ x) => typeof x === "bigint" && x >= INT64_MIN && x <= INT64_MAX;
+  const part = typeof v === "bigint" ? {num: v, den: 1n} : v;
+  if (part === null || typeof part !== "object" || !ok(part.num) || !ok(part.den)) {
+    throw new ThinfilmError(STATUS.INVALID_INPUT, "bad_ratio", label, `${label} must be a bigint or { num, den } in the range of a 64-bit integer`);
+  }
+  if (part.den === 0n) throw new ThinfilmError(STATUS.INVALID_INPUT, "bad_ratio", label, `the denominator of ${label} is 0`);
+  return fraction(part.num, part.den);
+}
+/** The nearest number of a fraction; an error when a part is not exact in a 64-bit float.
+ * @param {{num: bigint, den: bigint}} f @param {string} label @returns {number} */
+function toNumber(f, label) {
+  const n = Number(f.num), d = Number(f.den);
+  if (BigInt(n) !== f.num || BigInt(d) !== f.den) {
+    throw new ThinfilmError(STATUS.INVALID_INPUT, "bad_ratio", label, `${label} has a part that a 64-bit float cannot hold exactly`);
+  }
+  return n / d;
+}
+/** @param {any} v @returns {any} */
+function roundSingle(v) {
+  if (typeof v === "number") return Math.fround(v);
+  if (Array.isArray(v) || ArrayBuffer.isView(v)) return Array.from(/** @type {ArrayLike<any>} */ (v), roundSingle);
+  if (v !== null && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, roundSingle(x)]));
+  return v;
+}
 
 /** @param {any} v @returns {v is {value: any, stdDev?: any}} */
 function isRecord(v) {
@@ -236,6 +285,29 @@ export async function load(source) {
         if (shape === "complex") return Object.freeze({re: values[0], im: values[1]});
         return values;
       };
+    }
+    for (const [member, form] of Object.entries(/** @type {Record<string, any>} */ (FORMS))) {
+      const plainForm = result[member];
+      const fields = MEMBERS.find(m => m[0] === member)?.[2].split(" ") ?? [];
+      if (form.f32) {
+        result[`${member}F32`] = (...args) => roundSingle(plainForm(...roundSingle(args)));
+      }
+      if (form.real) {
+        result[`${member}Ratio`] = (...args) => {
+          if (args.length !== fields.length) return bad(`invalid arguments for ${member}Ratio`);
+          const converted = args.map((a, i) => {
+            if (!form.real.includes(i)) return a;
+            const f = toFraction(a, fields[i]);
+            return form.exact ? 0 : toNumber(f, fields[i]);
+          });
+          if (!form.exact) return plainForm(...converted);
+          const r = form.exact(...args.map((a, i) => toFraction(a, fields[i])));
+          if (r.num < INT64_MIN || r.num > INT64_MAX || r.den > INT64_MAX) {
+            throw new ThinfilmError(STATUS.INVALID_INPUT, "bad_ratio", "", "the exact result is outside the range of a 64-bit integer");
+          }
+          return Object.freeze(r);
+        };
+      }
     }
     /** Run the uncertain form when an argument is a record; undefined when none is.
      * @param {string} member @param {string} name @param {string[]} fields @param {readonly any[]} args

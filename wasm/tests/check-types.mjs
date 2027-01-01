@@ -13,7 +13,8 @@ assert.deepEqual(names(types, values), Object.keys(wrapper).sort());
 const body = types.match(/export interface Functions\s*\{([^}]+)\}/)?.[1];
 assert.ok(body, 'missing Functions declaration');
 const m = await wrapper.load(read(process.argv[2] ?? 'target/wasm/thinfilm.wasm'));
-const members = [...new Set(names(body, /^\s*(\w+)\s*\(/gm))]; // overloads repeat a name
+const forms = read(new URL('../js/forms.d.ts', import.meta.url), 'utf8').match(/export interface FormFunctions\s*\{([^}]+)\}/)?.[1] ?? '';
+const members = [...new Set(names(body, /^\s*(\w+)\s*\(/gm).concat(names(forms, /^\s*(\w+)\s*\(/gm)))].sort(); // overloads repeat a name
 assert.deepEqual(members, Object.keys(m.f64).sort());
 assert.deepEqual(members, Object.keys(m.f32).sort());
 const pkg = JSON.parse(read(new URL('../js/package.json', import.meta.url), 'utf8'));

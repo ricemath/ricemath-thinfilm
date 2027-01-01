@@ -1,3 +1,5 @@
+import type {FormFunctions} from './forms.js';
+export type {Exact, Ratio} from './forms.js';
 /** Immutable complex result, also accepted as an input. */
 export type Complex = Readonly<{re: number; im: number}>;
 export type Layer = Readonly<{index: Complex; thickness: number}>;
@@ -33,7 +35,7 @@ export class ThinfilmError extends Error {
   readonly reason: string;
 }
 /** Both precisions have these members; f32 inputs and outputs still use JS numbers. */
-export interface Functions {
+export interface Functions extends FormFunctions {
   call(name: string, args: NumericArray): readonly number[];
   normalIndex(index: Complex, tangentialIndex: number): Complex;
   normalIndex(index: Complex | MeasuredComplex, tangentialIndex: number | Measured): UncertainComplexResult;

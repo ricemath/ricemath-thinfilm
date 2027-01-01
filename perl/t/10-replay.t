@@ -41,10 +41,12 @@ for my $precision (qw(f64 f32)) {
     is( \@missing, [],
         "Given the stream, when counted, then every $precision function has a line" );
 }
-my @public = sort map { ( $_, "${_}_f32" ) } @names;
+
+# The text-only protocol lookup is exercised by 31-note-text.t, outside numeric replay.
+my @public = sort ( 'uncertain_note_text', map { ( $_, "${_}_f32" ) } @names );
 is( \@public,
     [ sort @Math::RiceMath::Thinfilm::EXPORT_OK ],
-    "Replay table covers every public sub"
+    "Numeric replay and note-text tests cover every public sub"
 );
 
 # Given a matching row, changing each expected component must expose a difference.

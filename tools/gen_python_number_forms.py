@@ -123,8 +123,9 @@ their existing scalar, tuple or result class layouts.
 
 With only `int` and `fractions.Fraction` real arguments, the C ratio form is used.
 An exact formula returns a reduced `Fraction`; other formulas return the usual
-floating result. Integer inputs and Fraction numerators and denominators must fit
-signed 64 bits. Rounded forms reject an integer that double precision cannot hold
+floating result. In the ratio form, integer inputs and Fraction numerators and
+denominators must fit signed 64 bits. An exact result that does not fit this C
+layout raises `NoValueError`. Rounded forms reject an integer that double precision cannot hold
 exactly, including `2**53 + 1`. A Fraction cannot have a zero denominator.
 
 If a Python float is mixed with integers or Fractions, the plain form is used.

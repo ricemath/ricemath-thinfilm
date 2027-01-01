@@ -152,9 +152,9 @@ pub fn xyz_from_cielab_u<T: Float>(lab: [Measured<T>; 3], white: [Measured<T>; 3
 /// [`color::delta_e76`].
 pub fn delta_e76_u<T: Float>(lab1: [Measured<T>; 3], lab2: [Measured<T>; 3]) -> Result<Uncertain<T>, UncertainError> {
     let nominal = [color::delta_e76(lab1.map(|v| v.value()), lab2.map(|v| v.value()))?];
-    let [lab10, lab11, lab12] = lab1;
-    let [lab20, lab21, lab22] = lab2;
-    let [result] = propagate([lab10, lab11, lab12, lab20, lab21, lab22], ["L1", "a1", "b1", "L2", "a2", "b2"], nominal, |&[a,b,c,d,e,f]| color::delta_e76([a,b,c], [d,e,f]).ok().map(|v| [v]))?;
+    let [l_first, a_first, b_first] = lab1;
+    let [l_second, a_second, b_second] = lab2;
+    let [result] = propagate([l_first, a_first, b_first, l_second, a_second, b_second], ["L1", "a1", "b1", "L2", "a2", "b2"], nominal, |&[a,b,c,d,e,f]| color::delta_e76([a,b,c], [d,e,f]).ok().map(|v| [v]))?;
     Ok(result)
 }
 
@@ -179,9 +179,9 @@ pub fn delta_e76_u<T: Float>(lab1: [Measured<T>; 3], lab2: [Measured<T>; 3]) -> 
 /// [`color::delta_e2000`].
 pub fn delta_e2000_u<T: Float>(lab1: [Measured<T>; 3], lab2: [Measured<T>; 3]) -> Result<Uncertain<T>, UncertainError> {
     let nominal = [color::delta_e2000(lab1.map(|v| v.value()), lab2.map(|v| v.value()))?];
-    let [lab10, lab11, lab12] = lab1;
-    let [lab20, lab21, lab22] = lab2;
-    let [result] = propagate([lab10, lab11, lab12, lab20, lab21, lab22], ["L1", "a1", "b1", "L2", "a2", "b2"], nominal, |&[a,b,c,d,e,f]| color::delta_e2000([a,b,c], [d,e,f]).ok().map(|v| [v]))?;
+    let [l_first, a_first, b_first] = lab1;
+    let [l_second, a_second, b_second] = lab2;
+    let [result] = propagate([l_first, a_first, b_first, l_second, a_second, b_second], ["L1", "a1", "b1", "L2", "a2", "b2"], nominal, |&[a,b,c,d,e,f]| color::delta_e2000([a,b,c], [d,e,f]).ok().map(|v| [v]))?;
     Ok(result)
 }
 

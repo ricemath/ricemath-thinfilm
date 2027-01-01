@@ -2129,6 +2129,7 @@ float32 range raise an error in these forms instead of silently becoming infinit
 ```python
 from fractions import Fraction
 import pyrmaththinfilm as tf
+
 print(tf.ideal_ar_index(1.0, 4.0))
 print(tf.ideal_ar_index(1, 4))
 print(tf.quarter_wave_ar_reflectance(Fraction(1), Fraction(2), Fraction(4)))

@@ -149,9 +149,11 @@ def test_no_numpy_import() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; import pyrmaththinfilm as t; "
-            "assert 'numpy' not in sys.modules; assert t.ideal_ar_index(1, 4) == 2.0; "
-            "assert 'numpy' not in sys.modules",
+            (
+                "import sys; import pyrmaththinfilm as t; "
+                "assert 'numpy' not in sys.modules; assert t.ideal_ar_index(1, 4) == 2.0; "
+                "assert 'numpy' not in sys.modules"
+            ),
         ],
         check=False,
         capture_output=True,

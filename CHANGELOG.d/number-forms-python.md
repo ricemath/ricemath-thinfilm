@@ -1,0 +1,1 @@
+- Python selects double, single-precision, integer and Fraction forms from real argument types, keeps exact results as Fraction values, and checks lossy integer conversions. Generate dispatch metadata, type hints and example coverage from the number-form registry; document aggregate layout limits.

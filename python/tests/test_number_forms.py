@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import csv
 import inspect
 import struct
@@ -18,6 +19,21 @@ import pytest
 from number_examples import EXAMPLES
 from pyrmaththinfilm import _errors, _functions
 from pyrmaththinfilm._number_forms import FORMS
+
+
+def test_existing_stub_signatures() -> None:
+    """Given existing signatures, when forms are generated, then every signature remains."""
+    package = Path(__file__).resolve().parents[1]
+    original = ast.parse((package / "tools/number_forms.pyi.in").read_text())
+    generated = ast.parse((package / "pyrmaththinfilm/__init__.pyi").read_text())
+    signatures = {
+        (node.name, ast.dump(node.args), ast.dump(node.returns))
+        for node in generated.body
+        if isinstance(node, ast.FunctionDef) and node.returns is not None
+    }
+    for node in original.body:
+        if isinstance(node, ast.FunctionDef) and node.returns is not None:
+            assert (node.name, ast.dump(node.args), ast.dump(node.returns)) in signatures, node.name
 
 
 def test_exact_dispatch() -> None:

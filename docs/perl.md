@@ -154,6 +154,7 @@ Perl numbers for real components. See the [C guide](https://github.com/ricemath/
 
 | Function | Arguments | Result |
 |---|---|---|
+| `uncertain_note_text` | `note` (signed 32-bit integer) | C note description; low byte selects the kind, upper bits are ignored |
 | [`brewster_angle`](#brewster_angle), `brewster_angle_f32` | `incident, transmitted` | number: angle |
 | [`critical_angle`](#critical_angle), `critical_angle_f32` | `incident, transmitted` | number: angle |
 | [`refraction_angle`](#refraction_angle), `refraction_angle_f32` | `incident, transmitted, angle` | number: refracted angle |

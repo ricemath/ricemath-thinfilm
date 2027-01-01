@@ -34,6 +34,8 @@ function test_pkg()
     pkg('load', 'ricemath-thinfilm');
     assert(strncmp(which('ricemath_thinfilm_mex'), folder, numel(folder)));
     assert(strncmp(which('ricemath.thinfilm.brewster_angle'), folder, numel(folder)));
+    assert(strncmp(which('ricemath.thinfilm.uncertain_note_text'), folder, numel(folder)));
+    assert(ricemath.thinfilm.uncertain_note_text(0), 'ok');
     angle = ricemath.thinfilm.brewster_angle(1, 1.5);
     assert(abs(angle - atan(1.5)) < 1e-14);
     assert(isa(ricemath.thinfilm.brewster_angle(single(1), single(1.5)), 'single'));

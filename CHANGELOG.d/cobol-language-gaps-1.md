@@ -1,0 +1,1 @@
+- COBOL: the page cobol/README.md has a section for 13 more functions (colour, incoherent stack, layer absorptance, flux, ellipsometry, version); the list of gaps is shorter.

@@ -197,8 +197,10 @@ def test_integer_dispatch_each_function(name: str) -> None:
         expected = _functions.FUNCTIONS[name](*float_args)
     except (ValueError, ArithmeticError) as error:
         # The integer example can cross an optical domain boundary; both paths must report it.
-        with pytest.raises(type(error)):
+        with pytest.raises(tf.ThinfilmError) as raised:
             getattr(tf, name)(*args)
+        assert raised.value.kind == error.kind
+        assert raised.value.name == error.name
         return
     result = getattr(tf, name)(*args)
     if FORMS[name][4] == "exact":

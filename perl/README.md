@@ -18,3 +18,8 @@ printf "Brewster angle: %.6f rad\n", brewster_angle(1.0, 1.5);
 
 Read the [Perl API guide](https://github.com/ricemath/ricemath-thinfilm/blob/HEAD/docs/perl.md).
 See `LICENSE` for the MIT OR Apache-2.0 terms and notices.
+
+`uncertain_note_text($note)` returns the C description of a signed 32-bit note
+code. Import it from `Math::RiceMath::Thinfilm`. The low byte selects `ok`, a
+`near_limit` or `unavailable` description, or `unknown note`; the input position
+in the upper bits does not affect the text. Invalid codes die before the C call.

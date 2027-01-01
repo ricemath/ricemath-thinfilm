@@ -22,8 +22,8 @@ function archive = build_pkg(out_dir, mex_file)
     package = fullfile(stage, name);
     mkdir(package);
     copyfile(fullfile(root, 'matlab', 'src'), fullfile(package, 'inst'));
-    copyfile(fullfile(root, 'matlab', 'generated', '+ricemath'), ...
-             fullfile(package, 'inst', '+ricemath'));
+    copyfile(fullfile(root, 'matlab', 'generated', '+ricemath', '+thinfilm', '*.m'), ...
+             fullfile(package, 'inst', '+ricemath', '+thinfilm'));
     copyfile(mex_file, fullfile(package, 'inst', ['ricemath_thinfilm_mex.' mexext()]));
     copyfile(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'), package);
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(package, 'COPYING'));
@@ -34,7 +34,7 @@ function archive = build_pkg(out_dir, mex_file)
     quoted = [quote strrep(generator, quote, [quote '"' quote '"' quote]) quote];
     [status, listed] = system(['python3 -I ' quoted ' --list']);
     assert(status == 0, 'Could not list generated functions');
-    names = strsplit(strtrim(listed));
+    names = [strsplit(strtrim(listed)) {'uncertain_note_text'}];
     index = fopen(fullfile(package, 'INDEX'), 'w');
     assert(index >= 0, 'Could not create package INDEX');
     index_cleanup = onCleanup(@() fclose(index));

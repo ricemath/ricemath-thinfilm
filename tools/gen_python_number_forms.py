@@ -83,11 +83,21 @@ def _render() -> dict[Path, str]:
             examples[name] = (_example(row["example"]), row["formula"])
         if not ratio and row["ratio"] != "-":
             aggregates.append(name)
-    source = BANNER + "\nFORMS = " + repr(forms) + "\n\n"
-    example_source = BANNER + "\nEXAMPLES = {\n"
+    source = (
+        BANNER
+        + '"""Number forms available through the Python binding."""\n\nFORMS = '
+        + repr(forms)
+        + "\n\n"
+    )
+    example_source = (
+        BANNER + '"""Executable registry examples for each existing binding."""\n\nEXAMPLES = {\n'
+    )
     for name, (example, formula) in examples.items():
-        expected = "lambda " + ", ".join(forms[name][0]) + ": " + formula if formula else "None"
-        example_source += f"{name!r}: (lambda tf: {example}, {expected}),\n"
+        short = {p: f"x{i}" for i, p in enumerate(forms[name][0])}
+        expression = re.sub(r"\b\w+\b", lambda m: short.get(m[0], m[0]), formula)
+        expected = "lambda " + ", ".join(short.values()) + ": " + expression if formula else "None"
+        example_source += f"{name!r}: (lambda _tf: {example.replace('tf.', '_tf.')}, {expected}),\n"
+    example_source += f"{name!r}: (lambda tf: {example}, {expected}),\n"
     example_source += "}\n"
     # These are the actual ABI symbols used by the shared dispatch, also visible to coverage tools.
     source += (
@@ -100,40 +110,7 @@ def _render() -> dict[Path, str]:
         + repr(tuple("rm_thinfilm_" + n + "_i64" for n, f in forms.items() if f[5]))
         + "\n"
     )
-    stub = (ROOT / "python/tools/number_forms.pyi.in").read_text()
-    stub = stub.replace("import enum\n", "import enum\nfrom fractions import Fraction\n")
-    stub = stub.replace(
-        "_N: TypeAlias = float | UncertainNumber",
-        "_N: TypeAlias = float | int | Fraction | _Float32 | UncertainNumber",
-    )
-    stub = stub.replace(
-        "_V: TypeAlias = Sequence[float]", "_V: TypeAlias = Sequence[float | int | _Float32]"
-    )
-    stub += (
-        "\nclass _Float32(Protocol):\n    def __float__(self) -> float: ...\n"
-        "    @property\n    def dtype(self) -> object: ...\n"
-    )
-    for name, (_, _, _, _, ratio, _) in forms.items():
-        pattern = re.compile(
-            r"(?m)^(?:@overload\n)?def " + name + r"\(([^)]*)\) -> ([^\n]+): \.\.\.$"
-        )
-
-        def rewrite(match: re.Match[str], ratio: str = ratio, name: str = name) -> str:
-            params, result = match.groups()
-            if "_N" in params or "_UZ" in params or "_UL" in params:
-                return match[0]
-            broad = re.sub(r"\bfloat\b", "float | int | Fraction | _Float32", params)
-            if ratio == "exact":
-                exact = re.sub(r"\bfloat\b", "int | Fraction", params)
-                return (
-                    f"@overload\ndef {name}({params}) -> {result}: ...\n"
-                    f"@overload\ndef {name}({exact}) -> Fraction: ...\n"
-                    f"@overload\ndef {name}({broad}) -> {result} | Fraction: ..."
-                )
-            prefix = "@overload\n" if match[0].startswith("@overload") else ""
-            return f"{prefix}def {name}({broad}) -> {result}: ..."
-
-        stub = pattern.sub(rewrite, stub)
+    stub = _stub(forms)
     page = (ROOT / "python/README.md").read_text().split("\n## Number types\n")[0]
     page += """
 ## Number types
@@ -191,6 +168,48 @@ forms are unavailable:
     }
 
 
+def _stub(forms: dict) -> str:
+    """Generate type hints while retaining existing signatures and uncertain overloads."""
+    stub = (ROOT / "python/tools/number_forms.pyi.in").read_text()
+    stub = stub.replace(
+        "from collections.abc import Iterator, Sequence\n",
+        "from collections.abc import Iterator, Sequence\nfrom fractions import Fraction\n",
+    )
+    stub = stub.replace(
+        "_N: TypeAlias = float | UncertainNumber",
+        "_N: TypeAlias = float | Fraction | _Float32 | UncertainNumber",
+    )
+    stub = stub.replace(
+        "_V: TypeAlias = Sequence[float]", "_V: TypeAlias = Sequence[float | _Float32]"
+    )
+    stub += (
+        "\nclass _Float32(Protocol):\n    def __float__(self) -> float: ...\n"
+        "    @property\n    def dtype(self) -> object: ...\n"
+    )
+    for name, (_, _, _, _, ratio, _) in forms.items():
+        pattern = re.compile(
+            r"(?m)^(?:@overload\n)?def " + name + r"\(([^)]*)\) -> ([^\n]+): \.\.\.$"
+        )
+
+        def rewrite(match: re.Match[str], ratio: str = ratio, name: str = name) -> str:
+            params, result = match.groups()
+            if "_N" in params or "_UZ" in params or "_UL" in params:
+                return match[0]
+            broad = re.sub(r"\bfloat\b", "float | Fraction | _Float32", params)
+            if ratio == "exact":
+                exact = re.sub(r"\bfloat\b", "int | Fraction", params)
+                return (
+                    f"@overload\ndef {name}({params}) -> {result}: ...\n"
+                    f"@overload\ndef {name}({exact}) -> Fraction: ...\n"
+                    f"@overload\ndef {name}({broad}) -> {result} | Fraction: ..."
+                )
+            prefix = "@overload\n" if match[0].startswith("@overload") else ""
+            return f"{prefix}def {name}({broad}) -> {result}: ..."
+
+        stub = pattern.sub(rewrite, stub)
+    return stub
+
+
 def main() -> int:
     """Write generated files, or check their normalized Python formatting."""
     failed = False
@@ -203,11 +222,12 @@ def main() -> int:
                     "ruff",
                     "format",
                     "--config",
-                    str(ROOT / "tools/lint/ruff.toml"),
+                    "tools/lint/ruff.toml",
                     "--stdin-filename",
-                    str(path),
+                    "generated.pyi",
                     "-",
                 ],
+                cwd=ROOT,
                 input=content,
                 text=True,
                 capture_output=True,

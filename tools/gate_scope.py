@@ -79,8 +79,10 @@ def part_owner(name: str) -> str | None:
 
 
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file, "rust" for a test file
-    and None for each other file."""
+    """Return the language of a changed file.
+
+    "" is a neutral file, "rust" is a test file and None is each other file.
+    """
     if name.startswith(NEUTRAL):
         return ""
     if name.startswith("tests/"):

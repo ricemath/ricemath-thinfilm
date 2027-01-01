@@ -763,11 +763,7 @@ fn film_reflection_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_film_reflection_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             &raw const c_film,
             &raw const c_substrate,
@@ -808,11 +804,7 @@ fn film_transmission_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_film_transmission_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             &raw const c_film,
             &raw const c_substrate,
@@ -850,11 +842,7 @@ fn film_reflectance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_film_reflectance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             &raw const c_film,
             &raw const c_substrate,
@@ -891,11 +879,7 @@ fn film_transmittance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_film_transmittance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             &raw const c_film,
             &raw const c_substrate,
@@ -1332,11 +1316,7 @@ fn slab_reflectance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_slab_reflectance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             &raw const c_slab,
             exit,
@@ -1372,11 +1352,7 @@ fn slab_transmittance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_slab_transmittance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             &raw const c_slab,
             exit,
@@ -1412,11 +1388,7 @@ fn incoherent_stack_reflectance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_incoherent_stack_reflectance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             c_layers.as_ptr(),
             layers.len(),
@@ -1453,11 +1425,7 @@ fn incoherent_stack_transmittance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_incoherent_stack_transmittance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             c_layers.as_ptr(),
             layers.len(),
@@ -1494,11 +1462,7 @@ fn incoherent_stack_absorptance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_incoherent_stack_absorptance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             c_layers.as_ptr(),
             layers.len(),
@@ -1560,11 +1524,7 @@ fn fresnel_reflection_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_fresnel_reflection_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             &raw const c_incident,
             &raw const c_transmitted,
             tangential_index,
@@ -1599,11 +1559,7 @@ fn fresnel_transmission_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_fresnel_transmission_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             &raw const c_incident,
             &raw const c_transmitted,
             tangential_index,
@@ -1635,11 +1591,7 @@ fn interface_reflectance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_interface_reflectance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             &raw const c_incident,
             &raw const c_transmitted,
             tangential_index,
@@ -1670,11 +1622,7 @@ fn interface_transmittance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_interface_transmittance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             &raw const c_incident,
             &raw const c_transmitted,
             tangential_index,
@@ -1712,11 +1660,7 @@ fn rough_reflection_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_rough_reflection_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             &raw const c_incident,
             &raw const c_transmitted,
             tangential_index,
@@ -1757,11 +1701,7 @@ fn debye_waller_reflection_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_debye_waller_reflection_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             &raw const c_incident,
             &raw const c_transmitted,
             tangential_index,
@@ -1802,11 +1742,7 @@ fn rough_transmission_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_rough_transmission_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             &raw const c_incident,
             &raw const c_transmitted,
             tangential_index,
@@ -1844,11 +1780,7 @@ fn rough_interface_reflectance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_rough_interface_reflectance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             &raw const c_incident,
             &raw const c_transmitted,
             tangential_index,
@@ -2328,11 +2260,7 @@ fn stack_reflection_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_stack_reflection_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             c_layers.as_ptr(),
             layers.len(),
@@ -2374,11 +2302,7 @@ fn stack_transmission_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_stack_transmission_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             c_layers.as_ptr(),
             layers.len(),
@@ -2417,11 +2341,7 @@ fn stack_reflectance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_stack_reflectance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             c_layers.as_ptr(),
             layers.len(),
@@ -2459,11 +2379,7 @@ fn stack_transmittance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_stack_transmittance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             c_layers.as_ptr(),
             layers.len(),
@@ -2501,11 +2417,7 @@ fn stack_absorptance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_stack_absorptance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             c_layers.as_ptr(),
             layers.len(),
@@ -2545,11 +2457,7 @@ fn stack_layer_absorptance_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_stack_layer_absorptance_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             c_layers.as_ptr(),
             layers.len(),
@@ -2590,11 +2498,7 @@ fn stack_layer_absorptances_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_stack_layer_absorptances_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             c_layers.as_ptr(),
             layers.len(),
@@ -2638,11 +2542,7 @@ fn stack_flux_at_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_stack_flux_at_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             c_layers.as_ptr(),
             layers.len(),
@@ -2686,11 +2586,7 @@ fn stack_absorption_density_f32_example() {
     // SAFETY: the caller-owned inputs and outputs have their declared extents.
     let status = unsafe {
         c::rm_thinfilm_stack_absorption_density_f32(
-            if matches!(polarization, Polarization::S) {
-                0
-            } else {
-                1
-            },
+            i32::from(!matches!(polarization, Polarization::S)),
             ambient,
             c_layers.as_ptr(),
             layers.len(),

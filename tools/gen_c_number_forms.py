@@ -191,7 +191,7 @@ def native_input(param: Param, example: str) -> tuple[list[str], str]:
     value = example.replace("_f64", "_f32")
     code = [f"let {name}: {kind} = {value};"]
     if kind == "Polarization":
-        return code, f"if matches!({name}, Polarization::S) {{ 0 }} else {{ 1 }}"
+        return code, f"i32::from(!matches!({name}, Polarization::S))"
     if kind.startswith("&[Layer"):
         count = len(PARSER["split_top"](value.strip()[2:-1]))
         code.append(

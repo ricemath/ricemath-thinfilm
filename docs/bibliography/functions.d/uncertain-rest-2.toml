@@ -1,0 +1,42 @@
+["chromaticity_u"]
+kind = "derived"
+method = "docs/methods/uncertain-color.md#chromaticity_u"
+refs = []
+note = "Independent first-order propagation of chromaticity; nominal evaluation uses the plain function."
+
+["cielab_u"]
+kind = "derived"
+method = "docs/methods/uncertain-color.md#cielab_u"
+refs = []
+note = "Independent first-order propagation of cielab; nominal evaluation uses the plain function."
+
+["cielch_u"]
+kind = "derived"
+method = "docs/methods/uncertain-color.md#cielch_u"
+refs = []
+note = "Independent first-order propagation of cielch; nominal evaluation uses the plain function."
+
+["delta_e2000_u"]
+kind = "derived"
+method = "docs/methods/uncertain-color.md#delta_e2000_u"
+refs = []
+note = "Independent first-order propagation of delta_e2000; nominal evaluation uses the plain function."
+
+["delta_e76_u"]
+kind = "derived"
+method = "docs/methods/uncertain-color.md#delta_e76_u"
+refs = []
+note = "Independent first-order propagation of delta_e76; nominal evaluation uses the plain function."
+
+["tristimulus_u"]
+kind = "derived"
+method = "docs/methods/uncertain-color.md#tristimulus_u"
+refs = []
+note = "Independent first-order propagation of tristimulus; nominal evaluation uses the plain function."
+
+["xyz_from_cielab_u"]
+kind = "derived"
+method = "docs/methods/uncertain-color.md#xyz_from_cielab_u"
+refs = []
+note = "Independent first-order propagation of xyz_from_cielab; nominal evaluation uses the plain function."
+

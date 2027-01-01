@@ -133,6 +133,13 @@ mod tests {
             let Some((name, _)) = rest.split_once('(') else {
                 continue;
             };
+            // Number forms share the plain section and the Number types section.
+            if ["_ratio", "_i64"].iter().any(|suffix| {
+                name.strip_suffix(suffix)
+                    .is_some_and(|base| header.contains(&format!("rm_thinfilm_{base}(")))
+            }) {
+                continue;
+            }
             if name.ends_with("_f32") || name.starts_with("error_kind") {
                 continue;
             }

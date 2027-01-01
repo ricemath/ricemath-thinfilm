@@ -75,6 +75,9 @@ def parse(header: str) -> list:
         name = m.group(1)
         if name in SKIP:
             continue
+        # The forms of this language come with its own task; other unknown types still fail.
+        if name.endswith(("_ratio", "_i64")) and name.rsplit("_", 1)[0] + "(" in header:
+            continue
         f32 = name.endswith("_f32")
         params = [Param(p, f32=f32) for p in m.group(2).split(", ")]
         funcs.append((name, f32, params))

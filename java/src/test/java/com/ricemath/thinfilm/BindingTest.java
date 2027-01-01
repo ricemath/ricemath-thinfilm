@@ -52,6 +52,11 @@ public final class BindingTest {
                 utilities++;
                 continue;
             }
+            // The forms of this language come with its own task; keep checking unknown names.
+            if ((symbol.endsWith("_ratio") || symbol.endsWith("_i64"))
+                    && header.contains(symbol.replaceFirst("_(ratio|i64)$", "") + "(")) {
+                continue;
+            }
             boolean single = symbol.endsWith("_f32");
             String name = symbol.replaceFirst("_f32$", "");
             List<Class<?>> types = new ArrayList<>();

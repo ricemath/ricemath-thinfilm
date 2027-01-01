@@ -224,6 +224,9 @@ static int test_uncertain(HMODULE module) {
 static int in_scope(const char *name) {
     size_t length = strlen(name);
     if (length >= 4 && strcmp(name + length - 4, "_f32") == 0) { return 0; }
+    /* The forms of this language come with its own task. */
+    if (length >= 6 && strcmp(name + length - 6, "_ratio") == 0) { return 0; }
+    if (length >= 4 && strcmp(name + length - 4, "_i64") == 0) { return 0; }
     if (strcmp(name, "error_kind") == 0 || strcmp(name, "error_kind_name") == 0 || strcmp(name, "version") == 0) { return 0; }
     return strstr(name, "callback") == NULL;
 }

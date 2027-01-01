@@ -1,0 +1,2 @@
+- Add generated C ratio and integer forms for scalar inputs, checked exact outputs, example tests and number-type documentation.
+- Record the new forms as separate language work in binding coverage checks without changing existing C APIs.

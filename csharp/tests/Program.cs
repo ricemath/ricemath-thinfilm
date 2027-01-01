@@ -32,7 +32,14 @@ internal static class Program
         string header = File.ReadAllText("capi/include/ricemath_thinfilm.h");
         foreach (Match m in Regex.Matches(header, @"(?:int32_t|const char \*)\s*rm_thinfilm_(\w+)\(([^;]*)\);"))
         {
-            yield return m.Groups[1].Value;
+            string symbol = m.Groups[1].Value;
+            // The forms of this language come with its own task; unknown names stay checked.
+            if ((symbol.EndsWith("_ratio", StringComparison.Ordinal) || symbol.EndsWith("_i64", StringComparison.Ordinal))
+                && header.Contains("rm_thinfilm_" + Regex.Replace(symbol, "_(ratio|i64)$", "") + "(", StringComparison.Ordinal))
+            {
+                continue;
+            }
+            yield return symbol;
         }
     }
 

@@ -25,7 +25,13 @@ $printed = (string) shell_exec($command);
 check($printed === $out[1], "the example prints:\n$printed\nthe page says:\n{$out[1]}");
 
 $missing = [];
-foreach (header_functions() as $name) {
+$names = header_functions();
+foreach ($names as $name) {
+    // Number forms use the plain function's entry only when that C function exists.
+    $plain = preg_replace('~_(ratio|i64)$~', '', $name);
+    if (in_array($plain, $names, true)) {
+        $name = $plain;
+    }
     $base = preg_replace('~(_propagate)?(_f32)?(_u)?$~', '', substr($name, strlen('rm_thinfilm_')));
     $base = preg_replace('~_f32$~', '', (string) $base);
     if (!str_contains($page, '`' . camel((string) $base) . '`')) {

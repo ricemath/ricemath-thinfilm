@@ -7,9 +7,10 @@ import inspect
 import struct
 import subprocess
 import sys
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from fractions import Fraction
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pyrmaththinfilm as tf
@@ -122,7 +123,7 @@ def test_boundaries() -> None:
     with pytest.raises(OverflowError):
         tf.ideal_ar_index(2**63, 1)
     with pytest.raises(TypeError, match="ratio form"):
-        getattr(tf, "chromaticity")([Fraction(1), Fraction(2), Fraction(3)])
+        cast("Callable[..., object]", tf.chromaticity)([Fraction(1), Fraction(2), Fraction(3)])
     with pytest.raises(tf.NoValueError, match="does not fit"):
         tf.quarter_wave_ar_reflectance(2**53 + 1, 2, 4)
 
@@ -195,13 +196,17 @@ def test_integer_dispatch_each_function(name: str) -> None:
         for v, k in zip(EXAMPLES[name][0](tf), FORMS[name][1], strict=True)
     ]
     float_args = [float(v) if k == "T" else v for v, k in zip(args, FORMS[name][1], strict=True)]
+    failure = None
+    expected = None
     try:
         expected = _functions.FUNCTIONS[name](*float_args)
     except tf.ThinfilmError as error:
         # Integer examples can cross an optical domain boundary in either backend.
+        failure = (error.kind, error.name)
+    if failure is not None:
         with pytest.raises(tf.ThinfilmError) as raised:
             getattr(tf, name)(*args)
-        assert (raised.value.kind, raised.value.name) == (error.kind, error.name)
+        assert (raised.value.kind, raised.value.name) == failure
         return
     result = getattr(tf, name)(*args)
     if FORMS[name][4] == "exact":

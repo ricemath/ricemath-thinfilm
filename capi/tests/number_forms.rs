@@ -58,6 +58,14 @@ fn every_listed_form_has_an_export_or_a_documented_reason() {
     let table = std::fs::read_to_string(root.join("docs/number-forms.tsv")).unwrap();
     let header = std::fs::read_to_string(root.join("capi/include/ricemath_thinfilm.h")).unwrap();
     let page = std::fs::read_to_string(root.join("docs/c-api.md")).unwrap();
+    let section = page
+        .split("<!-- number-types:start -->")
+        .nth(1)
+        .unwrap()
+        .split("<!-- number-types:end -->")
+        .next()
+        .unwrap();
+    let exceptions = section.split("The following functions").nth(1).unwrap();
     for line in table.lines().skip(1) {
         let cells: Vec<_> = line.split('\t').collect();
         for (column, suffix) in [(3, "f32"), (5, "ratio"), (6, "i64")] {
@@ -66,7 +74,7 @@ fn every_listed_form_has_an_export_or_a_documented_reason() {
             }
             let name = format!("rm_thinfilm_{}_{}(", cells[1], suffix);
             assert!(
-                header.contains(&name) || page.contains(&format!("`{}`", cells[1])),
+                header.contains(&name) || exceptions.contains(&format!("`{}`", cells[1])),
                 "no C form or reason for {name}"
             );
         }

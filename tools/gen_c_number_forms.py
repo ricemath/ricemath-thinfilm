@@ -150,6 +150,8 @@ def example_test(row: dict[str, str], func: Function) -> str:
     """Exercise each generated form and existing f32 form using the listed example."""
     tests = []
     for form in ("ratio", "i64", "f32"):
+        if row["integer" if form == "i64" else form] == "-":
+            continue
         exact = row["ratio"] == "exact" and form != "f32"
         _, count = output_kind(func, exact=exact)
         scalar = "f32" if form == "f32" else "f64"
@@ -200,7 +202,9 @@ def outputs() -> tuple[dict[Path, str], list[str]]:
             if row["ratio"] != "-":
                 exceptions.append(f"`{row['function']}`")
             continue
-        source += [wrapper(row, func, "ratio"), wrapper(row, func, "i64")]
+        source.append(wrapper(row, func, "ratio"))
+        if row["integer"] != "-":
+            source.append(wrapper(row, func, "i64"))
         tests.append(example_test(row, func))
     files = {
         ROOT / "capi/src/generated_number_forms.rs": "\n".join(source),

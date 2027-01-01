@@ -87,11 +87,12 @@ def owner(name: str) -> str | None:
         return "rust"
     if name.startswith(PARTS):
         return part_owner(name)
-    if PAGES.fullmatch(name) and not any(
-        lang_owner(name) for lang_owner in (_lang_of,)
-    ) and name not in GATE_TEXT():
+    own = _lang_of(name)
+    if own:
+        return own
+    if name in ("AGENTS.md", "README.md") or (PAGES.fullmatch(name) and name not in GATE_TEXT()):
         return ""
-    return _lang_of(name)
+    return None
 
 
 def _lang_of(name: str) -> str | None:
@@ -197,7 +198,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and "rust" not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -248,6 +253,21 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/film.rs"], {"rust"}),
+            (["tests/film.rs", "perl/a.pm"], {"rust", "perl"}),
+            (["tests/film.rs", "src/lib.rs"], None),
+            (["capi/x.rs", "tests/film.rs"], None),
+            (["tools/gate.d/10-language-functions.sh"], None),
+            (["tools/gate.d/30-perl.sh"], {"perl"}),
+            (["tools/language_gaps/go.txt"], {"go"}),
+            (["tools/language_gaps/excel-xll.txt"], {"xll", "excel", "wasm"}),
+            (["tools/lint/baseline.d/perl.txt"], {"perl"}),
+            (["tools/lint/ruff.toml"], None),
+            (["AGENTS.md", "perl/a.pm"], {"perl"}),
+            (["AGENTS.md"], None),
+            (["docs/c-api.md", "perl/a.pm"], None),
+            (["docs/unknown-page.md", "perl/a.pm"], {"perl"}),
+            (["mystery/file.txt", "perl/a.pm"], None),
         )
         if kept(files) != want
     ]
@@ -259,6 +279,11 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    rust_short, rust_out = shorten(text, {"rust"})
+    if any(CORE.match(title) for title in rust_out):
+        errors.append("rust: a Rust step is left out")
+    if not any(language(title) for title in rust_out):
+        errors.append("rust: no language step is left out")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 

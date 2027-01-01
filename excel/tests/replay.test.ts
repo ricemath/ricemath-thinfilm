@@ -74,7 +74,9 @@ await test("every bound f64 fixture replays with equal bits or an Excel error", 
   coverage(
     // The F32 and Ratio forms exist only in the JavaScript package: a cell holds a double, so a
     // sheet has no bigint input and no single-precision result; the f64 function is its form.
-    Object.keys(module.f64).filter((name): boolean => name !== "call" && !/(F32|Ratio)$/.test(name)),
+    Object.keys(module.f64).filter(
+      (name): boolean => name !== "call" && !/(F32|Ratio)$/.test(name),
+    ),
     bindings,
   );
   let replayed = 0;

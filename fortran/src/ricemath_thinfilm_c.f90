@@ -89,7 +89,8 @@ module ricemath_thinfilm_c
       rm_thinfilm_film_phase_thickness, &
       rm_thinfilm_film_extremum_wavelength, &
       rm_thinfilm_film_thickness_from_fringes, &
-      rm_thinfilm_error_kind
+      rm_thinfilm_error_kind, &
+      rm_thinfilm_version
 
   interface
     function rm_thinfilm_normal_index(index, tangential_index, out, detail) &
@@ -829,5 +830,10 @@ module ricemath_thinfilm_c
       integer(c_int32_t), value :: code
       integer(c_int32_t) :: status
     end function rm_thinfilm_error_kind
+
+    function rm_thinfilm_version() bind(C, name="rm_thinfilm_version") result(text)
+      import :: c_ptr
+      type(c_ptr) :: text
+    end function rm_thinfilm_version
   end interface
 end module ricemath_thinfilm_c

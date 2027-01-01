@@ -82,7 +82,7 @@ It is optional.
 **How to read an error.** A status of `RM_OK` (0) means success. Any other value is an error code.
 Use `thinfilm_error_kind(status)` to get the kind: `RM_INVALID_INPUT` (1), `RM_NO_VALUE` (2),
 `RM_NULL_POINTER` (3), `RM_PANIC` (4) or `RM_UNKNOWN_ERROR` (5). Test the status with `/= RM_OK`.
-Pass a `type(rm_error_detail)` as `detail` for more. `thinfilm_detail_text(detail)` gives the reason as text.
+Pass a `type(rm_error_detail)` as `detail` for more. `thinfilm_detail_text(detail)` gives the reason as text. `thinfilm_version()` gives the library version as text.
 The number of the argument that failed is `iand(ishft(detail%code, -8), 255) - 1`; a value of -1 means none.
 On an error the value in `out` is not set.
 

@@ -71,6 +71,8 @@ def parse_headers() -> tuple[list[Func], list[str]]:
     decls = read_decls()
     funcs: dict[str, Func] = {}
     for name, params in decls.items():
+        if name.endswith(("_ratio", "_i64")) and name.rsplit("_", 1)[0] in decls:
+            continue
         if name.endswith(("_f32", "_f32_u", "_propagate", "_propagate_f32")) or name in HAND:
             continue
         if name.endswith("_u"):
@@ -548,6 +550,8 @@ def not_in_file(names: list[str]) -> str:
     """Return the text of the table of the C functions that have no Swift call."""
     reason = "the gradient form; use the call with Measured values, which gives the same result"
     rows = [f"{n}\t{reason}" for n in names if "_propagate" in n]
+    rows += [f"{n}\tthe forms of this language come with its own task"
+             for n in names if n.endswith(("_ratio", "_i64")) and n.rsplit("_", 1)[0] in names]
     return "\n".join(rows) + "\n"
 
 

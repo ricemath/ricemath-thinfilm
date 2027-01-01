@@ -125,7 +125,7 @@ def example_test(row, func):
 
 def outputs():
     """Return generated exports, example tests and explicit aggregate exceptions."""
-    source = [BANNER, "use super::*;", "use super::number_forms::{fraction, output};", ""]
+    source = [BANNER, "use super::{Fault, RmRatio, RmThinfilmComplex, RmThinfilmErrorDetail, RM_THINFILM_NULL_POINTER, argument_code, fault_of, finish, invoke};", "use super::number_forms::{fraction, output};", ""]
     tests = [BANNER, "use ricemath_thinfilm_capi::{self as c, RmRatio, RmThinfilmComplex};", ""]
     exceptions = []
     for row, func, supported in inventory():
@@ -135,8 +135,66 @@ def outputs():
             continue
         source += [wrapper(row, func, "ratio"), wrapper(row, func, "i64")]
         tests.append(example_test(row, func))
-    return {ROOT / "capi/src/generated_number_forms.rs": "\n".join(source),
-            ROOT / "capi/tests/generated_number_forms.rs": "\n".join(tests)}, exceptions
+    files = {ROOT / "capi/src/generated_number_forms.rs": "\n".join(source),
+             ROOT / "capi/tests/generated_number_forms.rs": "\n".join(tests)}
+    for name in ("docs/c-api.md", "capi/README.md"):
+        page = (ROOT / name).read_text()
+        start, end = "<!-- number-types:start -->", "<!-- number-types:end -->"
+        section = number_types(exceptions)
+        if start in page:
+            before, rest = page.split(start, 1)
+            _, after = rest.split(end, 1)
+            page = before + start + "\n" + section + "\n" + end + after
+        else:
+            page += "\n" + start + "\n" + section + "\n" + end + "\n"
+        files[ROOT / name] = page
+    return files, exceptions
+
+
+def number_types(exceptions):
+    """Explain the forms, their results and the aggregate layout boundary."""
+    return """## Number types
+
+The plain C names use `double`. Names ending in `_f32` take and return `float`
+(including float fields in structures). These existing forms use native f32 arithmetic.
+A finite value above the float range cannot be represented: converting it to float
+produces infinity, and checked optical functions reject it.
+
+Names ending in `_ratio` take `rm_ratio { int64_t num; int64_t den; }` for each
+real input. A zero denominator is an input error. For an exact formula the output
+is a reduced `rm_ratio` with a positive denominator. If either output integer does
+not fit int64_t, the call returns `no_value` and preserves the output buffer.
+For other formulas each ratio is rounded once to double and the output has the
+plain function's double layout, including complex fields and fixed output arrays.
+An integral ratio that double cannot represent exactly is an input error.
+
+Names ending in `_i64` take `int64_t` for each real input and return the same type
+as `_ratio`. An `int32_t` enters this form without loss. These names are necessary
+because C converts int64_t to double without a message, including above 2^53.
+The integer 9007199254740993 is refused by rounded forms; exact formulas keep it
+exact or return an error. Existing count and index parameters keep their types.
+All forms use caller-owned error details and write outputs only on success.
+
+```c
+float single = 0.0f;
+double integer = 0.0;
+rm_ratio exact = {0, 1};
+int32_t status = rm_thinfilm_ideal_ar_index_f32(1.0f, 4.0f, &single, NULL);
+status |= rm_thinfilm_ideal_ar_index_i64(1, 4, &integer, NULL);
+status |= rm_thinfilm_quarter_wave_ar_reflectance_ratio(
+    (rm_ratio){1, 1}, (rm_ratio){2, 1}, (rm_ratio){4, 1}, &exact, NULL);
+printf("%d %.1f %.1f %lld/%lld\\n", (int)status, (double)single, integer,
+       (long long)exact.num, (long long)exact.den);
+```
+
+```text
+0 2.0 2.0 0/1
+```
+
+The following functions retain their existing double and float aggregate input
+layouts. They have no ratio or integer form because those layouts contain floating
+fields or slices; the present C binding cannot carry exact aggregate inputs:
+""" + ", ".join(exceptions) + ".\n\n" + "Functions whose form is `-` in `docs/number-forms.tsv` have no new form.\n"
 
 
 def main():
@@ -144,14 +202,16 @@ def main():
     files, _ = outputs()
     failed = False
     for path, text in files.items():
-        result = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=text,
-                                text=True, capture_output=True, check=True)
+        if path.suffix == ".rs":
+            result = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=text,
+                                    text=True, capture_output=True, check=True)
+            text = result.stdout
         if "--check" in sys.argv:
-            if not path.is_file() or path.read_text() != result.stdout:
+            if not path.is_file() or path.read_text() != text:
                 print("stale: " + str(path.relative_to(ROOT)))
                 failed = True
         else:
-            path.write_text(result.stdout)
+            path.write_text(text)
     return int(failed)
 
 

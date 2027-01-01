@@ -74,3 +74,41 @@ tir_phase_shifts_propagate	the gradient form; use the call with Measured values,
 tir_phase_shifts_propagate_f32	the gradient form; use the call with Measured values, which gives the same result
 v_coat_thicknesses_propagate	the gradient form; use the call with Measured values, which gives the same result
 v_coat_thicknesses_propagate_f32	the gradient form; use the call with Measured values, which gives the same result
+bragg_bandwidth_i64	the forms of this language come with its own task
+bragg_bandwidth_ratio	the forms of this language come with its own task
+bragg_reflectance_i64	the forms of this language come with its own task
+bragg_reflectance_ratio	the forms of this language come with its own task
+brewster_angle_i64	the forms of this language come with its own task
+brewster_angle_ratio	the forms of this language come with its own task
+cascade_reflectance_i64	the forms of this language come with its own task
+cascade_reflectance_ratio	the forms of this language come with its own task
+cascade_transmittance_i64	the forms of this language come with its own task
+cascade_transmittance_ratio	the forms of this language come with its own task
+critical_angle_i64	the forms of this language come with its own task
+critical_angle_ratio	the forms of this language come with its own task
+ellipsometric_nsc_i64	the forms of this language come with its own task
+ellipsometric_nsc_ratio	the forms of this language come with its own task
+film_extremum_wavelength_i64	the forms of this language come with its own task
+film_extremum_wavelength_ratio	the forms of this language come with its own task
+film_thickness_from_fringes_i64	the forms of this language come with its own task
+film_thickness_from_fringes_ratio	the forms of this language come with its own task
+ideal_ar_index_i64	the forms of this language come with its own task
+ideal_ar_index_ratio	the forms of this language come with its own task
+penetration_depth_i64	the forms of this language come with its own task
+penetration_depth_ratio	the forms of this language come with its own task
+pseudo_dielectric_from_angles_i64	the forms of this language come with its own task
+pseudo_dielectric_from_angles_ratio	the forms of this language come with its own task
+quarter_wave_ar_reflectance_i64	the forms of this language come with its own task
+quarter_wave_ar_reflectance_ratio	the forms of this language come with its own task
+quarter_wave_thickness_i64	the forms of this language come with its own task
+quarter_wave_thickness_ratio	the forms of this language come with its own task
+refraction_angle_i64	the forms of this language come with its own task
+refraction_angle_ratio	the forms of this language come with its own task
+rho_from_angles_i64	the forms of this language come with its own task
+rho_from_angles_ratio	the forms of this language come with its own task
+tir_phase_difference_i64	the forms of this language come with its own task
+tir_phase_difference_ratio	the forms of this language come with its own task
+tir_phase_shifts_i64	the forms of this language come with its own task
+tir_phase_shifts_ratio	the forms of this language come with its own task
+v_coat_thicknesses_i64	the forms of this language come with its own task
+v_coat_thicknesses_ratio	the forms of this language come with its own task

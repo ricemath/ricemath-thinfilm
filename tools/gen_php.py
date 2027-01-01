@@ -524,7 +524,11 @@ def page_text(root: Path, block: str) -> str:
 def main() -> None:
     """Write or check the generated files."""
     check = "--check" in sys.argv
-    funcs = parse_headers(ROOT)
+    all_funcs = parse_headers(ROOT)
+    names = {f.cname for f in all_funcs}
+    excluded = [f for f in all_funcs if f.cname.endswith(("_ratio", "_i64"))
+                and f.cname.rsplit("_", 1)[0] in names]
+    funcs = [f for f in all_funcs if f not in excluded]
     doc_of_propagate(funcs)
     read_counts(funcs)
     files = {
@@ -533,6 +537,10 @@ def main() -> None:
         "php/src/Uncertain.php": php_file("Uncertain", {"propagate", "measured"}, funcs),
         "php/README.md": page_text(ROOT, page_block(funcs, ROOT)),
     }
+    missing_path = "php/not-in-this-package.tsv"
+    previous = (ROOT / missing_path).read_text().splitlines()
+    previous = [line for line in previous if not line.endswith("the forms of this language come with its own task")]
+    files[missing_path] = "\n".join(previous + [f"{f.cname}\tthe forms of this language come with its own task" for f in excluded]) + "\n"
     bad = [p for p, t in files.items() if not write_or_check(ROOT / p, t, check=check)]
     if bad:
         message = "gen_php: out of date: " + ", ".join(bad)

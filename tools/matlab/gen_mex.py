@@ -146,6 +146,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     header = (ROOT / "capi/include/ricemath_thinfilm.h").read_text()
     files, table, entries, names, skipped = {"miss_hit.cfg": "enable: false\n"}, [], [], [], []
     for name, params in re.findall(r"int32_t rm_thinfilm_(\w+)\(([^;]+)\);", header):
+        if name.endswith(("_ratio", "_i64")) and re.search(
+                r"\brm_thinfilm_" + name.rsplit("_", 1)[0] + r"\(", header):
+            skipped.append(name + "\tthe forms of this language come with its own task")
+            continue
         if name.endswith("_f32") or name == "error_kind":
             continue
         args = params.split(", ")

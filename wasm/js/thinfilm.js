@@ -301,7 +301,7 @@ export async function load(source) {
             return form.exact ? 0 : toNumber(f, fields[i]);
           });
           if (!form.exact) return plainForm(...converted);
-          const r = form.exact(...args.map((a, i) => toFraction(a, fields[i])));
+          const r = form.exact(q, ...args.map((a, i) => toFraction(a, fields[i])));
           if (r.num < INT64_MIN || r.num > INT64_MAX || r.den > INT64_MAX) {
             throw new ThinfilmError(STATUS.INVALID_INPUT, "bad_ratio", "", "the exact result is outside the range of a 64-bit integer");
           }

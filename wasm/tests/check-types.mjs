@@ -10,7 +10,7 @@ assert.doesNotMatch(source, /\bexport\s*(?:\{|default\b)/);
 const values = /\bexport\s+(?:async\s+)?(?:const|let|var|function|class)\s+(\w+)/g;
 assert.deepEqual(names(source, values), Object.keys(wrapper).sort());
 assert.deepEqual(names(types, values), Object.keys(wrapper).sort());
-const body = types.match(/export interface Functions\s*\{([^}]+)\}/)?.[1];
+const body = types.match(/export interface Functions(?: extends \w+)?\s*\{([^}]+)\}/)?.[1];
 assert.ok(body, 'missing Functions declaration');
 const m = await wrapper.load(read(process.argv[2] ?? 'target/wasm/thinfilm.wasm'));
 const forms = read(new URL('../js/forms.d.ts', import.meta.url), 'utf8').match(/export interface FormFunctions\s*\{([^}]+)\}/)?.[1] ?? '';

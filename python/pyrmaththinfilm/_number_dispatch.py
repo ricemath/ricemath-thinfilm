@@ -28,7 +28,7 @@ def _leaves(value: object) -> list:
         return [value.real, value.imag]
     if isinstance(value, (list, tuple)):
         return [leaf for part in value for leaf in _leaves(part)]
-    if hasattr(value, "__dataclass_fields__"):
+    if hasattr(value, "__dataclass_fields__") and hasattr(value, "__iter__"):
         return [leaf for part in value for leaf in _leaves(part)]
     return [value]
 
@@ -54,7 +54,7 @@ def _checked(value: object, *, single: bool) -> object:
 def _convert(value: object, *, single: bool) -> object:
     if isinstance(value, (list, tuple)):
         return tuple(_convert(v, single=single) for v in value)
-    if hasattr(value, "__dataclass_fields__"):
+    if hasattr(value, "__dataclass_fields__") and hasattr(value, "__iter__"):
         return type(value)(*(_convert(v, single=single) for v in value))
     if isinstance(value, complex):
         _checked(value.real, single=single)

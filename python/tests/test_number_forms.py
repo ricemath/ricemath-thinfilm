@@ -172,3 +172,39 @@ def test_mixed_and_keywords() -> None:
     assert isinstance(result, float)
     with pytest.raises(TypeError, match="bool"):
         tf.chromaticity([1.0, True, 2.0])
+
+
+@pytest.mark.parametrize("name", [n for n, f in FORMS.items() if "T" in f[1]])
+def test_float32_range_each_function(name: str) -> None:
+    """Given an out-of-range real, when each single form runs, then it rejects overflow."""
+    if name not in EXAMPLES:
+        pytest.fail(f"no registry example for {name}")
+    args = list(EXAMPLES[name][0](tf))
+    args[FORMS[name][1].index("T")] = 1e40
+    with pytest.raises(ValueError, match="float32 range"):
+        getattr(tf, name + "_f32")(*args)
+
+
+@pytest.mark.parametrize("name", [n for n, f in FORMS.items() if f[5]])
+def test_integer_dispatch_each_function(name: str) -> None:
+    """Given integer real inputs, when called, then dispatch matches the plain form."""
+    args = [
+        int(v) if k == "T" else v
+        for v, k in zip(EXAMPLES[name][0](tf), FORMS[name][1], strict=True)
+    ]
+    float_args = [float(v) if k == "T" else v for v, k in zip(args, FORMS[name][1], strict=True)]
+    try:
+        expected = _functions.FUNCTIONS[name](*float_args)
+    except (ValueError, ArithmeticError) as error:
+        # The integer example can cross an optical domain boundary; both paths must report it.
+        with pytest.raises(type(error)):
+            getattr(tf, name)(*args)
+        return
+    result = getattr(tf, name)(*args)
+    if FORMS[name][4] == "exact":
+        assert isinstance(result, Fraction)
+        assert result == EXAMPLES[name][1](*[Fraction(v) for v in args])
+    else:
+        assert [struct.pack("d", v) for v in _parts(result)] == [
+            struct.pack("d", v) for v in _parts(expected)
+        ]

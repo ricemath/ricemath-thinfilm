@@ -2,10 +2,18 @@
 
 from __future__ import annotations
 
+import csv
+import inspect
+import struct
 from fractions import Fraction
+from pathlib import Path
 
+import numpy as np
 import pyrmaththinfilm as tf
 import pytest
+from number_examples import EXAMPLES
+from pyrmaththinfilm import _functions
+from pyrmaththinfilm._number_forms import FORMS
 
 
 def test_exact_dispatch() -> None:
@@ -31,11 +39,6 @@ def test_bool_refused() -> None:
 
 def test_registry_coverage() -> None:
     """Given every registry form, when coverage runs, then it exists or has a page reason."""
-    import csv
-    from pathlib import Path
-
-    from pyrmaththinfilm._number_forms import FORMS
-
     root = Path(__file__).resolve().parents[2]
     page = (root / "python/README.md").read_text().split("## Number types")[1]
     rows = csv.DictReader((root / "docs/number-forms.tsv").open(), delimiter="\t")
@@ -48,7 +51,7 @@ def test_registry_coverage() -> None:
             continue
         params, _, _, single, ratio, integer = FORMS[name]
         assert callable(getattr(tf, name))
-        assert list(__import__("inspect").signature(getattr(tf, name)).parameters) == params
+        assert list(inspect.signature(getattr(tf, name)).parameters) == params
         assert row["f32"] == "-" or (single and callable(getattr(tf, name + "_f32")))
         assert row["ratio"] == "-" or ratio != "-" or f"`{name}`" in page
         assert row["integer"] == "-" or integer or f"`{name}`" in page
@@ -61,8 +64,6 @@ def _parts(value: object) -> tuple:
 
 
 def _example_cases() -> list:
-    from number_examples import EXAMPLES
-    from pyrmaththinfilm._number_forms import FORMS
 
     return [
         (name, form)
@@ -75,12 +76,6 @@ def _example_cases() -> list:
 @pytest.mark.parametrize(("name", "form"), _example_cases())
 def test_registry_examples(name: str, form: str) -> None:
     """Given each listed example, when each form runs, then it matches plain or exact output."""
-    import struct
-
-    from number_examples import EXAMPLES
-    from pyrmaththinfilm import _functions
-    from pyrmaththinfilm._number_forms import FORMS
-
     example, formula = EXAMPLES[name]
     args = list(example(tf))
     codes = FORMS[name][1]
@@ -105,10 +100,6 @@ def test_registry_examples(name: str, form: str) -> None:
 
 def test_float32_dispatch() -> None:
     """Given float32 inputs, when the plain name runs, then it uses the single form."""
-    import numpy as np
-    from number_examples import EXAMPLES
-    from pyrmaththinfilm._number_forms import FORMS
-
     for name, (example, _) in EXAMPLES.items():
         codes = FORMS[name][1]
         if set(codes) - {"T", "U"}:

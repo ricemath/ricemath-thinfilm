@@ -498,17 +498,4 @@ EXAMPLES = {
         ),
         None,
     ),
-    "stack_absorption_density": (
-        lambda tf: (
-            tf.Polarization.S,
-            1.0,
-            [tf.Layer(complex(1.5, 0.01), 100.0)],
-            complex(1.5),
-            550.0,
-            0.0,
-            0,
-            50.0,
-        ),
-        None,
-    ),
 }

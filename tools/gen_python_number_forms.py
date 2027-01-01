@@ -94,10 +94,9 @@ def _render() -> dict[Path, str]:
     )
     for name, (example, formula) in examples.items():
         short = {p: f"x{i}" for i, p in enumerate(forms[name][0])}
-        expression = re.sub(r"\b\w+\b", lambda m: short.get(m[0], m[0]), formula)
+        expression = re.sub(r"\b\w+\b", lambda m, short=short: short.get(m[0], m[0]), formula)
         expected = "lambda " + ", ".join(short.values()) + ": " + expression if formula else "None"
         example_source += f"{name!r}: (lambda _tf: {example.replace('tf.', '_tf.')}, {expected}),\n"
-    example_source += f"{name!r}: (lambda tf: {example}, {expected}),\n"
     example_source += "}\n"
     # These are the actual ABI symbols used by the shared dispatch, also visible to coverage tools.
     source += (

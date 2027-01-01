@@ -93,7 +93,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### quarter_wave_ar_reflectance
 
-**In plain words:** Tells you what share of light a film reflects at the colour it was designed for when light arrives straight on. Use it when checking a coating whose thickness is chosen to reduce reflection and which does not absorb light.
+**In plain words:** Tells you what share of light a film reflects at the wavelength it was designed for when light arrives straight on. Use it when checking a coating whose thickness is chosen to reduce reflection and which does not absorb light.
 
 ### v_coat_thicknesses
 

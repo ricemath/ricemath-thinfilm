@@ -17,9 +17,9 @@ def test_exact_dispatch() -> None:
 
 def test_large_integer() -> None:
     """Given an unrepresentable integer, when rounded or mixed forms run, then they fail."""
-    with pytest.raises(ValueError, match="exact|represent"):
+    with pytest.raises(ValueError, match=r"exact|represent"):
         tf.brewster_angle(2**53 + 1, 1)
-    with pytest.raises(ValueError, match="exact|represent"):
+    with pytest.raises(ValueError, match=r"exact|represent"):
         tf.brewster_angle(2**53 + 1, 1.0)
 
 

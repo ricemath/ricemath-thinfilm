@@ -107,7 +107,7 @@ def _lang_of(name: str) -> str | None:
     return None
 
 
-def GATE_TEXT() -> str:  # noqa: N802
+def GATE_TEXT() -> str:
     """Return the text of the gate; a page that it names is read by a step."""
     return GATE.read_text() if GATE.exists() else ""
 
@@ -279,7 +279,7 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
-    rust_short, rust_out = shorten(text, {"rust"})
+    _, rust_out = shorten(text, {"rust"})
     if any(CORE.match(title) for title in rust_out):
         errors.append("rust: a Rust step is left out")
     if not any(language(title) for title in rust_out):

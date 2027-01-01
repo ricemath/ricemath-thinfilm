@@ -17,8 +17,15 @@ pub(super) fn fraction(
     };
     let exact = Fraction::new(i128::from(value.num), i128::from(value.den)).ok_or_else(invalid)?;
     if rounded && exact.denom() == 1 {
-        let integer = i64::try_from(exact.numer()).map_err(|_| invalid())?;
-        integer.to_f64().ok_or_else(invalid)?;
+        let converted = i64::try_from(exact.numer())
+            .ok()
+            .and_then(ExactNumber::to_f64)
+            .or_else(|| {
+                u64::try_from(exact.numer())
+                    .ok()
+                    .and_then(ExactNumber::to_f64)
+            });
+        converted.ok_or_else(invalid)?;
     }
     Ok(exact)
 }

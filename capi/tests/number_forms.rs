@@ -141,3 +141,26 @@ fn range_and_null_errors_preserve_outputs() {
         c::RM_THINFILM_NULL_POINTER
     );
 }
+
+#[test]
+fn signed_denominators_accept_representable_integral_ratios() {
+    let mut out = 0.0_f64;
+    // SAFETY: out holds one writable double; optional detail is null.
+    let status = unsafe {
+        c::rm_thinfilm_brewster_angle_ratio(
+            RmRatio {
+                num: i64::MIN,
+                den: -1,
+            },
+            RmRatio {
+                num: i64::MIN,
+                den: -1,
+            },
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    let expected = ricemath_thinfilm::brewster_angle(2.0_f64.powi(63), 2.0_f64.powi(63)).unwrap();
+    assert_eq!(out.to_bits(), expected.to_bits());
+}

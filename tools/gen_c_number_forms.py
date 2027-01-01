@@ -254,7 +254,10 @@ def native_example_test(row: dict[str, str], func: Function) -> str:
         code.extend(
             (
                 "expected.unwrap();",
-                "for (a, b) in got.iter().zip(expected_out) { assert_eq!(a.to_bits(), b.to_bits()); }",
+                (
+                    "for (a, b) in got.iter().zip(expected_out) { "
+                    "assert_eq!(a.to_bits(), b.to_bits()); }"
+                ),
             )
         )
     else:
